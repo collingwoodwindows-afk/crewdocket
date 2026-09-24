@@ -91,7 +91,7 @@
   // `clients`/`dayJobs` — see EmptyState.isDayOne for why there is one test.
   const dayOne   = $derived(isDayOne(store));
   const clients  = $derived(isAdmin ? store.clients  : scopedClients());
-  // Dashboard scheduling view is CWC (Collingwood Window Cleaning) only —
+  // Dashboard scheduling view is CWC (the first business) only —
   // contractor sub-jobs (Dazzle, Northern) are financial-only tracking that
   // live on /contractors. Without this filter they'd pollute "Today's
   // schedule" + the WeekStrip with houses Sam doesn't dispatch. Contractor

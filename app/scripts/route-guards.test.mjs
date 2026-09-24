@@ -7,7 +7,7 @@
 // email and address, the AR ledger with amounts owed, every price ever quoted,
 // and every SMS thread. On 2026-08-03 not one of them had a route guard:
 //
-//   Clients · Leads · Commercial · Comms   → zero role checks of any kind
+//   Clients · Leads · Comms   → zero role checks of any kind
 //   Invoices · Quotes                      → five canManage() calls each, and
 //                                            all ten were UI affordances — the
 //                                            follow-up radar, empty-state CTAs
@@ -52,13 +52,12 @@ function ok(cond, msg) { if (!cond) throw new Error(msg || 'expected true'); }
 
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
-// The six. Each entry names where a non-manager is sent instead — the guard
+// The five. Each entry names where a non-manager is sent instead — the guard
 // must REDIRECT, never merely return, or the route renders empty and the user
 // is stranded on a page with no navigation of its own.
 const GUARDED = [
   { file: 'routes/Clients.svelte',    to: '/dashboard' },
   { file: 'routes/Leads.svelte',      to: '/dashboard' },
-  { file: 'routes/Commercial.svelte', to: '/dashboard' },
   { file: 'routes/Comms.svelte',      to: '/dashboard' },
   { file: 'routes/Quotes.svelte',     to: '/dashboard' },
   // Invoices sends a cleaner to the money page that IS theirs.
@@ -94,7 +93,7 @@ t('the palette does not advertise a door it knows is locked', () => {
   const m = raw.match(/MANAGER_ONLY_PAGES\s*=\s*\[([^\]]*)\]/);
   ok(m, 'MANAGER_ONLY_PAGES is gone — the palette filter has been rewritten');
   const list = m[1];
-  for (const p of ['/clients', '/leads', '/quotes', '/invoices', '/commercial', '/comms', '/crew']) {
+  for (const p of ['/clients', '/leads', '/quotes', '/invoices', '/comms', '/crew']) {
     ok(list.includes(`'${p}'`), `${p} must stay out of a non-manager's palette`);
   }
 });
@@ -114,7 +113,7 @@ t('the palette never offers a non-manager an action that lands on /comms', () =>
 
 t('the 404 page does not suggest a route the viewer will be bounced from', () => {
   const raw = read('routes/NotFound.svelte');
-  for (const p of ['/comms', '/leads', '/quotes', '/clients', '/invoices', '/commercial']) {
+  for (const p of ['/comms', '/leads', '/quotes', '/clients', '/invoices']) {
     // Each destination is one object literal; find it and require need:'manage'
     // inside the same one.
     const i = raw.indexOf(`{ path: '${p}'`);

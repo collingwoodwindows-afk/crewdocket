@@ -68,6 +68,7 @@
 // waiting for its price, which is the first real thing the operator does.
 
 import { SEED_MODE } from './demo.js';
+import { allowedDrop, sessionBudget } from './data/core.js';
 import { TRADES, DEFAULT_TRADE_KEY, tradeServices } from './trades.js';
 
 /** The field every seeded row carries. The contract, in one place. */
@@ -98,13 +99,13 @@ function makeRng(seed) {
 }
 
 // ─── pools (all invented) ───
-const FIRST = ['James','Mary','Robert','Linda','Michael','Patricia','David','Jennifer','Wendy','Susan','Daniel','Karen','Paul','Nancy','Mark','Lisa','Brian','Sandra','Kevin','Donna','George','Carol','Edward','Ruth','Ronald','Sharon','Anthony','Michelle','Kenneth','Laura','Gregory','Diane','Frank','Heather','Raymond','Cynthia'];
-const LAST  = ['Marsh','Caldwell','Whitfield','Brennan','Holloway','Abernathy','Lockhart','Sinclair','Pemberton','Hartley','Ashford','Donnelly','Fairbanks','Kowalski','Mercer','Ridley','Stamford','Vance','Ainsworth','Bramble','Crandall','Ellery','Frobisher','Garrick','Hawkridge','Ingleby','Jardine','Kingsley','Lambourne','Maddox','Norcross','Oakley','Prendergast','Quill','Radcliffe','Thornbury'];
-const STREETS = ['Birch View Trail','Sixth Street','Maple Lane','Pine Ridge Rd','Beaver Valley Cres','Georgian Dr','Tremont Cres','Silver Glen Blvd','Cranberry Trail','Lockhart Rd','Mountain Rd','Osler Bluff Rd','Sunset Blvd','Harbour St','Niagara St','Pretty River Pkwy','Raglan St','Stewart Rd','Cedar St','Escarpment Cres','Fairway Cres','High St','Balsam St','Hume St','Spruce Crt'];
-const TOWNS = ['Collingwood','Blue Mountains','Wasaga Beach','Thornbury','Stayner','Clarksburg','Craigleith'];
+const FIRST = ['James','Mary','Robert','Linda','Michael','Patricia','David','Jennifer','Wendy','Susan','Daniel','Karen','Paul','Nancy','Mark','Lisa','Brian','Sandra','Kyle','Donna','George','Carol','Edward','Ruth','Ronald','Sharon','Anthony','Michelle','Kenneth','Laura','Gregory','Diane','Frank','Heather','Raymond','Cynthia'];
+const LAST  = ['Marsh','Caldwell','Whitfield','Brennan','Holloway','Abernathy','Lockhart','Sinclair','Pemberton','Hartley','Ashford','Donnelly','Fairbanks','Kowalski','Mercer','Ridley','Stamford','Vance','Ainsworth','Bramble','Crandall','Ellery','Frobisher','Garrick','Hawkridge','Ingleby','Jardine','Kingsley','Lambourne','Maddox','Norcross','Oakley','Prendergast','Quill','Radcliffe','Thornton'];
+const STREETS = ['Birch View Trail','Sixth Street','Maple Lane','Pine Ridge Rd','Alder Cres','Heron Dr','Willow Cres','Silver Glen Blvd','Cranberry Trail','Fox Hollow Rd','Ridge Rd','Quarry Lane','Sunset Blvd','Harbour St','Orchard Way','Mill Pond Pkwy','Wharf St','Stewart Rd','Cedar St','Escarpment Cres','Fairway Cres','High St','Balsam St','Linden Ave','Spruce Crt'];
+const TOWNS = ['Riverbend','Fairhaven','Eastport','Millgrove','Cedar Point','Lakeview','Stonebridge'];
 const SERVICES = ['Exterior Windows','Interior + Exterior Windows','Full service — windows, tracks & screens','Eavestrough cleaning','Window + gutter package','Post-construction window clean','Storefront glass','Skylights + hard-to-reach glass','Screens + tracks','Pressure washing + windows'];
-const CLEANERS = ['Duk','Chris','Shiro','Kevin'];
-const CLEANER_PCT = { duk: 0.30, kevin: 0.30, sam: 0.35, me: 0.35, chris: 0.30, shiro: 0.25, ian: 0 };
+const CLEANERS = ['Marcus','Priya','Tomas','Ana'];
+const CLEANER_PCT = { marcus: 0.30, ana: 0.30, jordan: 0.35, priya: 0.30, tomas: 0.25, dana: 0 };
 const COMPLETION_NOTES = ['All glass streak-free, screens wiped.','Customer home, very happy.','Gate code 4821, back deck access.','Hard water spots on south side — flagged.','Tracks vacuumed, sills wiped down.','Two storm windows reseated.',''];
 const SUBJECTS = ['Hi, looking for a quote on exterior windows','Eavestroughs overflowing — can you help?','Referred by a neighbour, need full service','Storefront needs weekly glass cleaning','Spring clean for a 2-storey','Post-reno construction clean-up'];
 
@@ -157,7 +158,7 @@ export function fullBookSeed() {
     const id = 401 + i;
     const town = pick(TOWNS);
     const type = i < 30 ? pick(TYPES) : (i < 33 ? 'commercial' : 'lead');
-    const soldBy = rand() < 0.32 ? pick(['ian-direct', 'ian-online']) : 'admin';
+    const soldBy = rand() < 0.32 ? pick(['dana-direct', 'dana-online']) : 'admin';
     clients.push({
       id,
       name,
@@ -187,7 +188,7 @@ export function fullBookSeed() {
     const client = pick(realClients);
     const cleaner = pick(CLEANERS);
     const total = randint(12, 62) * 10;       // $120–$620 in $10 steps
-    const soldBy = client.soldBy !== 'admin' && rand() < 0.7 ? client.soldBy : (rand() < 0.18 ? pick(['ian-direct', 'ian-online']) : 'admin');
+    const soldBy = client.soldBy !== 'admin' && rand() < 0.7 ? client.soldBy : (rand() < 0.18 ? pick(['dana-direct', 'dana-online']) : 'admin');
     const id = jobId++;
     const j = {
       id,
@@ -213,15 +214,15 @@ export function fullBookSeed() {
       invoiceNum: null,
       sortOrder: id,
       createdAt: ts(offsetDays - randint(3, 20)),
-      createdBy: 'Sam',
+      createdBy: 'Jordan',
       lastEditedAt: ts(offsetDays),
-      lastEditedBy: 'Sam'
+      lastEditedBy: 'Jordan'
     };
     return j;
   };
 
-  // Past — mostly done. Mix of paid methods; some cash collected by Ian (the
-  // "Ian drove out after the job and pocketed the cash" case) and some by the
+  // Past — mostly done. Mix of paid methods; some cash collected by Dana (the
+  // \"Dana drove out after the job and pocketed the cash" case) and some by the
   // cleaner. A few done-but-unpaid to feed the AR / outstanding views.
   for (let k = 0; k < 46; k++) {
     const off = -randint(1, 150);
@@ -236,9 +237,9 @@ export function fullBookSeed() {
       const method = pick(['etransfer', 'etransfer', 'cash', 'cheque']);
       j.payMethod = method;
       if (method === 'cash') {
-        // ~45% of cash jobs: Ian went out and collected (kept the cash →
+        // ~45% of cash jobs: Dana went out and collected (kept the cash →
         // deducted from his sales pay). Otherwise the cleaner collected.
-        j.cashCollector = rand() < 0.45 ? 'Ian' : j.cleaner;
+        j.cashCollector = rand() < 0.45 ? 'Dana' : j.cleaner;
       }
     }
     jobs.push(j);
@@ -332,9 +333,9 @@ export function fullBookSeed() {
       source,
       sourceForm: source === 'web' ? 'website-contact' : null,
       webLead: source === 'web',
-      assignedTo: source === 'web' && rand() < 0.7 ? 'Ian' : null,
+      assignedTo: source === 'web' && rand() < 0.7 ? 'Dana' : null,
       assignedAt: source === 'web' ? ts(off) : null,
-      soldBy: quoted ? pick(['ian-direct', 'ian-online']) : null,
+      soldBy: quoted ? pick(['dana-direct', 'dana-online']) : null,
       quotedAt: quoted ? ts(off + 1) : null,
       sentAt: quoted ? ts(off + 1) : null,
       wonAt: status === 'won' ? ts(off + 3) : null,
@@ -353,9 +354,9 @@ export function fullBookSeed() {
       id: 7001, clientId: clients.find(c => c.type === 'commercial')?.id || 433,
       projectName: 'Cranberry Resort — atrium glass', contactCompany: 'Cranberry Resort',
       contactName: 'Operations Mgr', contactEmail: 'ops@cranberryresort.example.com', contactPhone: '705-445-0100',
-      siteAddress: '19 Keith Ave, Collingwood, ON', stage: 'active',
+      siteAddress: '19 Keel Ave, Riverbend, ON', stage: 'active',
       scheduleStart: iso(-2), scheduleEnd: iso(3), daysCount: 6, crewSize: 3,
-      assignedCleaners: ['Duk', 'Chris', 'Shiro'],
+      assignedCleaners: ['Marcus', 'Priya', 'Tomas'],
       preTaxTotal: 12500, taxTotal: 1625, contractAmount: 12500, amount: 12500, priceTotal: 12500,
       invoiceTotal: 0, holdbackAmount: 0, deposit: 3000, payStatus: 'deposit',
       invoiceNum: null, notes: 'Lift required for atrium. Booked through Aug.', docs: [],
@@ -367,7 +368,7 @@ export function fullBookSeed() {
       contactName: 'Facilities', contactEmail: 'facilities@bmlodge.example.com', contactPhone: '705-445-0200',
       siteAddress: '108 Jozo Weider Blvd, Blue Mountains, ON', stage: 'scheduled',
       scheduleStart: iso(9), scheduleEnd: iso(12), daysCount: 4, crewSize: 2,
-      assignedCleaners: ['Duk', 'Kevin'],
+      assignedCleaners: ['Marcus', 'Ana'],
       preTaxTotal: 8200, taxTotal: 1066, contractAmount: 8200, amount: 8200, priceTotal: 8200,
       invoiceTotal: 0, holdbackAmount: 0, deposit: 0, payStatus: 'unpaid',
       invoiceNum: null, notes: 'Quote accepted, scheduling crew.', docs: [],
@@ -377,9 +378,9 @@ export function fullBookSeed() {
       id: 7003, clientId: 435,
       projectName: 'Georgian storefront row — quarterly', contactCompany: 'Georgian Retail Group',
       contactName: 'Property Mgr', contactEmail: 'pm@georgianretail.example.com', contactPhone: '705-445-0300',
-      siteAddress: '50 Hurontario St, Collingwood, ON', stage: 'invoiced',
+      siteAddress: '50 Harbour St, Riverbend, ON', stage: 'invoiced',
       scheduleStart: iso(-16), scheduleEnd: iso(-14), daysCount: 3, crewSize: 2,
-      assignedCleaners: ['Chris', 'Shiro'],
+      assignedCleaners: ['Priya', 'Tomas'],
       preTaxTotal: 4251, taxTotal: 552.63, contractAmount: 4251, amount: 4251, priceTotal: 4251,
       invoiceTotal: 4803.63, holdbackAmount: 0, deposit: 1000, payStatus: 'unpaid',
       invoiceNum: 1048, notes: 'Invoiced — net 30. Deposit received.', docs: [],
@@ -389,9 +390,9 @@ export function fullBookSeed() {
       id: 7004, clientId: 436,
       projectName: 'Westin condo tower — annual', contactCompany: 'Westin Residences',
       contactName: 'Board Chair', contactEmail: 'board@westinres.example.com', contactPhone: '705-445-0400',
-      siteAddress: '220 Beach Dr, Wasaga Beach, ON', stage: 'done',
+      siteAddress: '220 Beach Dr, Lakeview, ON', stage: 'done',
       scheduleStart: iso(-50), scheduleEnd: iso(-46), daysCount: 5, crewSize: 3,
-      assignedCleaners: ['Duk', 'Chris', 'Kevin'],
+      assignedCleaners: ['Marcus', 'Priya', 'Ana'],
       preTaxTotal: 9800, taxTotal: 1274, contractAmount: 9800, amount: 9800, priceTotal: 9800,
       invoiceTotal: 11074, holdbackAmount: 0, deposit: 9800, payStatus: 'paid',
       invoiceNum: 1041, notes: 'Paid in full. Rebook next spring.', docs: [],
@@ -445,8 +446,8 @@ export function fullBookSeed() {
       acceptedAt: status === 'accepted' ? ts(off + 2) : null,
       createdAt: ts(off),
       updatedAt: ts(off),
-      createdBy: 'Sam',
-      lastEditedBy: 'Sam',
+      createdBy: 'Jordan',
+      lastEditedBy: 'Jordan',
       lastEditedAt: ts(off),
       notes: ''
     });
@@ -454,17 +455,17 @@ export function fullBookSeed() {
 
   // ─── CREW LEDGER — extras (adjustments) + a settled payout ───
   const cleanerExtras = [
-    { id: 'ex1', cleaner: 'duk',   cleanerName: 'Duk',   type: 'add',    amount: 45,  label: 'Gas reimbursement', note: 'Wasaga round trip', date: iso(-6),  createdAt: ts(-6),  createdBy: 'Sam' },
-    { id: 'ex2', cleaner: 'chris', cleanerName: 'Chris', type: 'deduct', amount: 30,  label: 'Squeegee replacement', note: '', date: iso(-9),  createdAt: ts(-9),  createdBy: 'Sam' },
-    { id: 'ex3', cleaner: 'duk',   cleanerName: 'Duk',   type: 'add',    amount: 100, label: 'Bonus — 5-star month', note: '', date: iso(-3),  createdAt: ts(-3),  createdBy: 'Sam' },
-    { id: 'ex4', cleaner: 'shiro', cleanerName: 'Shiro', type: 'extra',  amount: 60,  label: 'Extra haul-away', note: 'Construction debris', date: iso(-12), createdAt: ts(-12), createdBy: 'Sam' },
-    { id: 'ex5', cleaner: 'kevin', cleanerName: 'Kevin', type: 'deduct', amount: 50,  label: 'Cash advance', note: '', date: iso(-15), createdAt: ts(-15), createdBy: 'Sam' },
-    { id: 'ex6', cleaner: 'chris', cleanerName: 'Chris', type: 'add',    amount: 40,  label: 'Gas reimbursement', note: '', date: iso(-2),  createdAt: ts(-2),  createdBy: 'Sam' }
+    { id: 'ex1', cleaner: 'marcus',   cleanerName: 'Marcus',   type: 'add',    amount: 45,  label: 'Gas reimbursement', note: 'Fairhaven round trip', date: iso(-6),  createdAt: ts(-6),  createdBy: 'Jordan' },
+    { id: 'ex2', cleaner: 'priya', cleanerName: 'Priya', type: 'deduct', amount: 30,  label: 'Squeegee replacement', note: '', date: iso(-9),  createdAt: ts(-9),  createdBy: 'Jordan' },
+    { id: 'ex3', cleaner: 'marcus',   cleanerName: 'Marcus',   type: 'add',    amount: 100, label: 'Bonus — 5-star month', note: '', date: iso(-3),  createdAt: ts(-3),  createdBy: 'Jordan' },
+    { id: 'ex4', cleaner: 'tomas', cleanerName: 'Tomas', type: 'extra',  amount: 60,  label: 'Extra haul-away', note: 'Construction debris', date: iso(-12), createdAt: ts(-12), createdBy: 'Jordan' },
+    { id: 'ex5', cleaner: 'ana', cleanerName: 'Ana', type: 'deduct', amount: 50,  label: 'Cash advance', note: '', date: iso(-15), createdAt: ts(-15), createdBy: 'Jordan' },
+    { id: 'ex6', cleaner: 'priya', cleanerName: 'Priya', type: 'add',    amount: 40,  label: 'Gas reimbursement', note: '', date: iso(-2),  createdAt: ts(-2),  createdBy: 'Jordan' }
   ];
   const payoutRecords = [
-    { cleaner: 'duk',   crewMember: 'Duk',   method: 'etransfer', amount: 620, notes: 'Week of ' + iso(-21), date: iso(-18), recordedAt: ts(-18) },
-    { cleaner: 'chris', crewMember: 'Chris', method: 'etransfer', amount: 540, notes: 'Week of ' + iso(-21), date: iso(-18), recordedAt: ts(-18) },
-    { cleaner: 'shiro', crewMember: 'Shiro', method: 'cash',      amount: 300, notes: '', date: iso(-11), recordedAt: ts(-11) }
+    { cleaner: 'marcus',   crewMember: 'Marcus',   method: 'etransfer', amount: 620, notes: 'Week of ' + iso(-21), date: iso(-18), recordedAt: ts(-18) },
+    { cleaner: 'priya', crewMember: 'Priya', method: 'etransfer', amount: 540, notes: 'Week of ' + iso(-21), date: iso(-18), recordedAt: ts(-18) },
+    { cleaner: 'tomas', crewMember: 'Tomas', method: 'cash',      amount: 300, notes: '', date: iso(-11), recordedAt: ts(-11) }
   ];
 
   // ─── CONTRACTOR BATCH (Dazzle) — sub-jobs tagged so they stay OUT of the
@@ -477,21 +478,21 @@ export function fullBookSeed() {
     label: 'Dazzle — May residential block',
     status: 'invoiced',
     date: iso(-8),
-    notes: '16-home block, Shiro crew.',
+    notes: '16-home block, Tomas crew.',
     photoUrl: null,
     invoiceId: null,
     invoicedAt: ts(-7),
     paidAt: null,
     createdAt: ts(-9),
     updatedAt: ts(-7),
-    createdBy: 'Sam'
+    createdBy: 'Jordan'
   }];
   for (let k = 0; k < 6; k++) {
     const j = newJob(-randint(8, 14), 'done');
     j.contractorId = 'dazzle';
     j.contractorBatchId = batchId;
-    j.cleaner = 'Shiro';
-    j.cleanerPayout = round2(j.total * pctFor('shiro'));
+    j.cleaner = 'Tomas';
+    j.cleanerPayout = round2(j.total * pctFor('tomas'));
     j.soldBy = 'admin';
     j.paid = true; j.payStatus = 'paid'; j.payMethod = 'etransfer'; j.paidAt = ts(-7);
     jobs.push(j);
@@ -502,10 +503,12 @@ export function fullBookSeed() {
   // match the pre-seeded cleaner keys so recomputeCleaners overlays phones
   // onto every crew-texting surface (Day Sheet, Crew page) in the sandbox.
   const crewRoster = [
-    { name: 'Duk',   phone: '+17055550141' },
-    { name: 'Shiro', phone: '+17055550142' },
-    { name: 'Kevin', phone: '+17055550143' },
-    { name: 'Chris', phone: '+17055550144' }
+    { key: 'jordan', name: 'Jordan', role: 'owner', phone: '+17055550140', notCrew: true },
+    { key: 'marcus', name: 'Marcus', role: 'cleaner', phone: '+17055550141' },
+    { key: 'tomas', name: 'Tomas', role: 'cleaner', phone: '+17055550142' },
+    { key: 'ana', name: 'Ana', role: 'cleaner', phone: '+17055550143' },
+    { key: 'priya', name: 'Priya', role: 'cleaner', phone: '+17055550144' },
+    { key: 'dana', name: 'Dana', role: 'sales', phone: '+17055550145', notCrew: true }
   ];
 
   // ─── assemble cwc/data doc + cwc/quotes doc ───
@@ -523,6 +526,14 @@ export function fullBookSeed() {
     contractorBatches,
     contractorJobs: [],
     cleanerRateBands: {},
+    // The same invented business as the demo, with this crew's rates.
+    settings: {
+      business: { ...DEMO_BUSINESS },
+      pay: {
+        cleanerPct: { marcus: 0.30, ana: 0.30, jordan: 0.35, priya: 0.30, tomas: 0.25 },
+        salesPct: { dana: { online: 0.30, direct: 0.40 } }
+      }
+    },
     blockedDays: [],
     activityLog: [],
     nextClientId: 507,
@@ -718,15 +729,9 @@ export function starterSeed(tradeKey = DEFAULT_TRADE_KEY) {
 //      reason `crewdocket` exists as a separate project is that
 //      cwc-pro-34d0f is a real company.
 //
-// ── WHY IT IS A DIFFERENT COMPANY, NOT AN ANONYMISED ONE ───────────────────
-// `fullBookSeed()` invents names but keeps the live business's furniture: its
-// towns (Collingwood, Blue Mountains, Wasaga), its crew keys (Duk, Chris,
-// Shiro, Kevin), its service list, its price shape. That is correct for what
-// it is — an anonymous sandbox where nothing belongs to the visitor. It is
-// wrong for a product demo, where the visitor is a PROSPECT and the first
-// question a prospect asks a multi-tenant product is "whose data am I looking
-// at". So this seed ships an entire second business: its own identity block
-// written into `settings.business`, its own crew, its own town, its own book.
+// ── A WHOLE INVENTED BUSINESS ───────────────────────────────────────────────
+// Its own identity block in `settings.business`, its own crew, town and book,
+// so a prospect never wonders whose data they are looking at.
 //
 // ── THE COVENANT, APPLIED TO FAKE DATA ─────────────────────────────────────
 // Nothing here can reach a human, by construction and by test:
@@ -794,10 +799,7 @@ export const DEMO_PHOTO_JOB = Object.freeze({
 });
 
 // The identity block written into `settings.business`. Every key here is a
-// `TENANT_REQUIRED` field in business.js, and writing them is what stops the
-// demo workspace printing "Collingwood Window Cleaning", Sam's phone number
-// and — the highest-severity field in that file — Sam's e-transfer address
-// onto a prospect's invoice.
+// `TENANT_REQUIRED` field in business.js, so the demo's documents are complete.
 //
 // `demo: true` is inert to every resolver (business.js reads named keys only,
 // never enumerates) and is what `stripDemoSettings()` matches on, so the
@@ -1417,8 +1419,9 @@ export function stripDemoRows(raw) {
 // ═══════════════════════════════════════════════════════════════════════════
 // THE GUARD, MIRRORED — all three of its rules, not one
 // ═══════════════════════════════════════════════════════════════════════════
-// `firestore.js` refuses a write on THREE independent grounds, and a caller
-// that only knows about the first plans a clear that gets refused halfway.
+// The data layer (lib/data/core.js checkDeletes) refuses a write on THREE
+// independent grounds, and a caller that only knows about the first plans a
+// clear that gets refused halfway.
 //
 //   WIPE        `array → []` when the array held TWO OR MORE. Emptying an
 //               array of one is "deleting the last record" and is allowed.
@@ -1429,7 +1432,7 @@ export function stripDemoRows(raw) {
 //               rules meeting, and the resolution needs no waiver — peel all
 //               but one row first, then remove the last one.
 //
-//   TRUNCATION  one write may remove at most `max(3, ceil(prevLen × 0.10))`
+//   TRUNCATION  one write may remove at most `max(3, floor(prevLen × 0.10))`
 //               rows from an array. THIS IS THE ONE THE ORIGINAL TWO-PASS
 //               PLAN MISSED. It never showed up because the only thing that
 //               had ever been cleared was a three-row sliver, where the
@@ -1437,7 +1440,7 @@ export function stripDemoRows(raw) {
 //               ten jobs would have had its very first pass refused: nine
 //               removals against an allowance of three.
 //
-//   DRAIN       a SESSION may remove at most `max(10, ceil(hiWater × 0.05))`
+//   DRAIN       a SESSION may remove at most `max(10, floor(size × 0.2))`
 //               rows from any one array, cumulatively, across every write.
 //               THIS ONE CANNOT BE PLANNED AROUND. Chunking does not help —
 //               the budget is on the total, not the write — and the only
@@ -1446,24 +1449,18 @@ export function stripDemoRows(raw) {
 //               `demoWorkspaceSeed()` holds at most ten rows, and why
 //               `clearDemoPlan()` reports `overBudget` instead of pretending.
 //
-// The numbers are duplicated here rather than imported because seed.js must
-// stay importable by the sandbox path, which never loads firestore.js. They
-// are pinned against the real ones by `scripts/demo-workspace.test.mjs`, which
-// reads them back out of firestore.js's source — so a change there fails here
-// instead of silently drifting.
+// The limits are the data layer's own (lib/data/core.js), imported rather
+// than copied so the clear can never plan against different numbers than the
+// guard enforces.
 const GUARD_EMPTIABLE = new Set(['templates']);
-const GUARD_SHRINK_FLOOR = 3;
-const GUARD_SHRINK_FRACTION = 0.10;
-const GUARD_BUDGET_FLOOR = 10;
-const GUARD_BUDGET_FRACTION = 0.05;
 
-/** Rows one write may remove from an array of `prevLen`. firestore.js allowedDrop(). */
+/** Rows one write may remove from a collection of `prevLen`. */
 export function guardAllowedDrop(prevLen) {
-  return Math.max(GUARD_SHRINK_FLOOR, Math.ceil(prevLen * GUARD_SHRINK_FRACTION));
+  return allowedDrop(prevLen);
 }
-/** Rows one SESSION may remove from an array. firestore.js lossBudgetFor(). */
+/** Rows one SESSION may remove from a collection. */
 export function guardSessionBudget(hiWater) {
-  return Math.max(GUARD_BUDGET_FLOOR, Math.ceil(hiWater * GUARD_BUDGET_FRACTION));
+  return sessionBudget(hiWater);
 }
 
 /**

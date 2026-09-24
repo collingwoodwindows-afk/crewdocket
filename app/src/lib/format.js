@@ -15,13 +15,6 @@ const CAD_CENTS = new Intl.NumberFormat('en-CA', {
 export const money       = (n) => CAD.format(Number(n) || 0);
 export const moneyCents  = (n) => CAD_CENTS.format(Number(n) || 0);
 
-// The business's Google review link — the COMPILED DEFAULT. The owner can now
-// override it in Settings; read `reviewUrl()` from settings.svelte.js wherever
-// the link is actually sent (invoice "ask for review", the review campaign,
-// the brain's praise auto-reply). This constant is what that resolver falls
-// back to, and it is what settings.svelte.js shows as "default".
-export const REVIEW_URL = 'https://share.google/RxyGx3tFpdZOBQ';
-
 // ─── HST — the compiled default rate ───────────────────────────────────────
 // Ontario HST, 13%. This is the DEFAULT, not the only possible value: the
 // owner can override it at `tax.hstRate` in Settings, and the two functions
@@ -620,7 +613,7 @@ export function toDateString(val) {
 // contract, for anything that must line up with a UTC-keyed external system
 // (a bank statement cut in UTC, a provider's daily export). NOTHING in the app
 // calls this today, and a new caller should have to justify itself: if it is a
-// day a human in Collingwood experienced, it is toDateString.
+// day a human in a small town experienced, it is toDateString.
 export function toUtcDateString(val) {
   if (!val) return '';
   let t;
@@ -866,7 +859,11 @@ export function colorFor(s) {
 export function initials(s) {
   if (!s) return '?';
   const p = String(s).trim().split(/\s+/);
-  return ((p[0]?.[0] || '?') + (p[1]?.[0] || '')).toUpperCase();
+  // First CODE POINT, not first code unit: a name that starts with an emoji
+  // would otherwise yield half a surrogate pair, which renders as a broken
+  // glyph and makes encodeURIComponent() throw.
+  const first = (w) => (w ? [...w][0] : '') || '';
+  return ((first(p[0]) || '?') + first(p[1])).toUpperCase();
 }
 
 // Display-case a crew name from raw data. Legacy data has 'duk'/'DUK'/'Duk'

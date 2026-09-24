@@ -386,13 +386,10 @@ export const WORKSPACE_DEFAULTS = Object.freeze({
   /**
    * The workspace's display name.
    *
-   * NOT A SECOND NAME FIELD. This literal is only reached when the
-   * `businessName` resolver is not installed — the customer-facing public
-   * chunk, or a boot where business.js was not wired. It is deliberately the
-   * same string business.js compiles as `BUSINESS_DEFAULTS.name`, and if the
-   * two ever disagree, business.js is right and this is stale.
+   * Only reached when the `businessName` resolver is not installed; like
+   * business.js, it names no business rather than a made-up one.
    */
-  name: 'Collingwood Window Cleaning',
+  name: '',
 
   /**
    * The current business's trade. Every vocabulary answer follows from it.

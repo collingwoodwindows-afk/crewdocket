@@ -69,6 +69,7 @@ export const LAST_BACKUP_KEY = 'cwc-v2:lastBackup';
  * If these two maps ever disagree, backup.test.mjs fails: a rename that the
  * guard knows about and the backup does not is a silent restore failure.
  */
+// Backups written before CrewDocket stored leads as `formspreeLeads`.
 export const LEAD_FIELD_ALIASES = { leads: 'formspreeLeads', formspreeLeads: 'leads' };
 
 /**
@@ -90,14 +91,16 @@ export const BACKUP_COLLECTIONS = [
   { key: 'jobs',              label: 'Jobs',               source: 'data',   kind: 'array' },
   { key: 'invoices',          label: 'Invoices',           source: 'data',   kind: 'array' },
   { key: 'quotes',            label: 'Quotes',             source: 'quotes', kind: 'array' },
-  { key: 'formspreeLeads',    label: 'Leads',              source: 'data',   kind: 'array' },
+  { key: 'leads',             label: 'Leads',              source: 'data',   kind: 'array' },
   { key: 'payments',          label: 'Payments',           source: 'data',   kind: 'array' },
   { key: 'recurringSeries',   label: 'Recurring plans',    source: 'data',   kind: 'array' },
   { key: 'campaigns',         label: 'Campaigns',          source: 'data',   kind: 'array' },
-  { key: 'crewRoster',        label: 'Crew',               source: 'data',   kind: 'array' },
+  { key: 'smsDrafts',         label: 'Drafts',             source: 'data',   kind: 'array' },
+  { key: 'crewRoster',        label: 'Team',               source: 'data',   kind: 'array' },
   { key: 'cleanerExtras',     label: 'Crew adjustments',   source: 'data',   kind: 'array' },
   { key: 'payoutRecords',     label: 'Payouts',            source: 'data',   kind: 'array' },
   { key: 'templates',         label: 'Message templates',  source: 'data',   kind: 'array' },
+  { key: 'photoTombstones',   label: 'Deleted photos log', source: 'data',   kind: 'array' },
   { key: 'settings',          label: 'Settings',           source: 'data',   kind: 'map'   }
 ];
 
@@ -163,7 +166,7 @@ export function extraCollectionsIn(obj) {
   const data = obj?.data;
   if (isPlainObject(data)) {
     for (const k of Object.keys(data)) {
-      if (Array.isArray(data[k]) && !claimed.has(k)) found.add(k);
+      if (Array.isArray(data[k]) && !claimed.has(k) && !k.startsWith('__')) found.add(k);
     }
   }
   if (isPlainObject(obj?.counts)) {

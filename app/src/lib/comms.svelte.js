@@ -441,8 +441,8 @@ export function startEmailSubscription() {
       em(240, {
         fromEmail: 'newperson@gmail.com', fromName: 'Dana Whitfield',
         subject: 'Quote for eaves + windows',
-        snippet: 'Hello, how much would it cost for eaves and exterior windows on a 2-storey in Collingwood? 705-555-0142',
-        bodyText: 'Hello,\n\nHow much would it cost for eaves and exterior windows on a 2-storey in Collingwood?\n\nDana\n705-555-0142',
+        snippet: 'Hello, how much would it cost for eaves and exterior windows on a 2-storey in Riverbend? 705-555-0142',
+        bodyText: 'Hello,\n\nHow much would it cost for eaves and exterior windows on a 2-storey in Riverbend?\n\nDana\n705-555-0142',
         matchedKind: 'unknown', matchedId: null, matchedName: ''
       })
     ];

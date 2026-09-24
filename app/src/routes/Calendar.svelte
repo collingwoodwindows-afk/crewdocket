@@ -45,7 +45,7 @@
   const today = $derived(todayISO());
 
   // Scoped jobs — manager view (admin + sales) sees all, cleaner sees own.
-  // Calendar shows CWC (Collingwood Window Cleaning) work only — contractor
+  // Calendar shows CWC (the first business) work only — contractor
   // sub-jobs (Dazzle, Northern) are financial tracking artifacts, not real
   // scheduling. They live on /contractors and roll up there. If they leaked
   // into the calendar they'd clutter Sam's actual day view with houses he

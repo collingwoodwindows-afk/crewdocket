@@ -14,10 +14,9 @@
 // A backup that is wrong is worse than no backup, because it is believed. The
 // four ways this one could be wrong:
 //
-//   1. A COLLECTION IS MISSING. Someone adds a business array to the app,
-//      guards it against loss, and never adds it here. §2 pins the roster
-//      against functions/wipe-guard.js's GUARDED_ARRAY_FIELDS so that cannot
-//      happen quietly.
+//   1. A COLLECTION IS MISSING. Someone adds a collection to the data layer
+//      and never adds it here. §2 pins the roster against lib/data/core.js's
+//      COLLECTION_KEYS and SHARED_KEYS so that cannot happen quietly.
 //   2. THE LEAD KEY IS WRONG. The array is stored on disk as `formspreeLeads`
 //      and read into the store as `leads`. A file that writes the other name
 //      holds the rows and cannot be restored — the app would not find them.
@@ -45,7 +44,15 @@ import {
 } from '../src/lib/backup.js';
 
 const require = createRequire(import.meta.url);
-const guard = require('../../reference/cwc-functions/wipe-guard.js');
+const core = await import('../src/lib/data/core.js');
+// Old-format backups keyed leads under `formspreeLeads`; this is the rule the
+// backup counts by, written out so the table below grades it independently.
+const prevLengthOf = (doc, field) => {
+  const own = Array.isArray(doc?.[field]) ? doc[field].length : 0;
+  const alias = LEAD_FIELD_ALIASES[field];
+  const other = alias && Array.isArray(doc?.[alias]) ? doc[alias].length : 0;
+  return Math.max(own, other);
+};
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -95,9 +102,9 @@ const FIXTURE_DATA = {
   invoices: rows(214, 'inv'),
   formspreeLeads: rows(27, 'lead'),
   payments: rows(19, 'pay'),
-  commercialJobs: rows(7, 'comm'),
   recurringSeries: rows(5, 'series'),
-  contractorBatches: rows(3, 'batch'),
+  smsDrafts: rows(4, 'draft'),
+  photoTombstones: rows(2, 'tomb'),
   campaigns: rows(11, 'camp'),
   crewRoster: rows(6, 'crew'),
   cleanerExtras: rows(23, 'extra'),
@@ -108,20 +115,20 @@ const FIXTURE_DATA = {
   // be what the quote count is taken from.
   quotes: [],
   settings: { pricing: {}, tax: {}, pay: {}, business: {} },
-  emailSignature: '— Sam, Collingwood Window Cleaning'
+  emailSignature: '— Jordan, Riverside Window Care'
 };
 const FIXTURE_QUOTES = rows(48, 'quote');
 const SOURCE = { data: FIXTURE_DATA, quotes: FIXTURE_QUOTES };
 const AT = '2026-08-02T14:35:09.000Z';
 
 const EXPECTED_COUNTS = {
-  clients: 36, jobs: 812, invoices: 214, quotes: 48, formspreeLeads: 27,
-  payments: 19, commercialJobs: 7, recurringSeries: 5, contractorBatches: 3,
+  clients: 36, jobs: 812, invoices: 214, quotes: 48, leads: 27,
+  payments: 19, recurringSeries: 5, smsDrafts: 4, photoTombstones: 2,
   campaigns: 11, crewRoster: 6, cleanerExtras: 23, payoutRecords: 41,
   templates: 9, settings: 4
 };
 // Every array collection, settings excluded (it is a map, not records).
-const EXPECTED_TOTAL_ROWS = 36 + 812 + 214 + 48 + 27 + 19 + 7 + 5 + 3 + 11 + 6 + 23 + 41 + 9;
+const EXPECTED_TOTAL_ROWS = 36 + 812 + 214 + 48 + 27 + 19 + 5 + 4 + 2 + 11 + 6 + 23 + 41 + 9;
 
 const backup = buildBackup(SOURCE, { now: AT });
 
@@ -169,22 +176,19 @@ section('clock');
 // collection is added to the app and guarded, and nobody adds it here, the
 // only copy of it silently stops containing it.
 
-section('the roster covers the guarded roster');
+section('the roster covers everything the data layer stores');
 {
-  // leads / formspreeLeads are two names for one array — the roster carries
-  // the on-disk name, so the alias resolves to the same entry.
   const covered = new Set(BACKUP_COLLECTIONS.map(s => s.key));
-  for (const field of guard.GUARDED_ARRAY_FIELDS) {
-    const hit = covered.has(field) || covered.has(LEAD_FIELD_ALIASES[field]);
-    ok(`guarded array "${field}" is in the backup roster`, hit,
-       'the wipe guard defends a collection the backup does not save');
+  // Every collection, and every shared list or map except the send lock
+  // (ephemeral) and the email signature (a string, copied verbatim with data).
+  const mustSave = [...core.COLLECTION_KEYS,
+    ...core.SHARED_KEYS.filter(k => k !== 'campaignLease' && k !== 'emailSignature')];
+  for (const key of mustSave) {
+    ok(`"${key}" is in the backup roster`, covered.has(key),
+       'the app stores records the backup does not name');
   }
-  for (const field of guard.GUARDED_MAP_FIELDS) {
-    ok(`guarded map "${field}" is in the backup roster`, covered.has(field));
-  }
-  ok('the roster adds nothing the guard has never heard of',
-     BACKUP_COLLECTIONS.every(s =>
-       guard.GUARDED_ARRAY_FIELDS.includes(s.key) || guard.GUARDED_MAP_FIELDS.includes(s.key)),
+  ok('the roster names nothing the data layer does not store',
+     BACKUP_COLLECTIONS.every(s => mustSave.includes(s.key)),
      JSON.stringify(BACKUP_COLLECTIONS.map(s => s.key)));
   ok('the roster names no collection twice', covered.size === BACKUP_COLLECTIONS.length);
   ok('every entry has a human label',
@@ -272,20 +276,16 @@ section('the derivation does not invent collections');
      collectionsIn(backup).length, BACKUP_COLLECTIONS.length);
 }
 
-section('every array the wipe guard would defend is one the backup counts');
+section('an array the backup has never heard of is still counted');
 {
-  // The strongest available form of "a new collection cannot be silently
-  // omitted". Take the guard's OWN derived field set for a document — the
-  // roster floor plus every top-level array actually present — and assert the
-  // backup counted every one of them. The guard derives from the live shape;
-  // so, now, does the backup. Neither list can drift from the document.
+  // A new collection added to the app later still lands in the counts, so a
+  // file that lost it can be caught.
   const live = { ...FIXTURE_DATA, subcontractors: rows(14, 'sub') };
   const b = buildBackup({ data: live, quotes: FIXTURE_QUOTES }, { now: AT });
-  const counted = new Set(Object.keys(b.counts));
-  for (const field of guard.guardedArrayFieldsFor(live)) {
-    ok(`the guard defends "${field}" and the backup counts it`,
-       counted.has(field) || counted.has(LEAD_FIELD_ALIASES[field]),
-       'the wipe guard would protect this array but the backup does not count it');
+  eq('the unrostered array is counted', b.counts.subcontractors, 14);
+  for (const key of Object.keys(FIXTURE_DATA)) {
+    if (!Array.isArray(FIXTURE_DATA[key]) || key === 'quotes') continue;
+    ok(`"${key}" is counted`, key in b.counts || LEAD_FIELD_ALIASES[key] in b.counts);
   }
 }
 
@@ -317,9 +317,9 @@ section('an empty workspace is a legitimate backup');
 // 4 · THE LEAD ALIAS — the one that makes a file restorable or not
 // ═══════════════════════════════════════════════════════════════════════════
 
-section('the alias map has not drifted from the wipe guard');
-deepEq('LEAD_FIELD_ALIASES matches functions/wipe-guard.js FIELD_ALIASES',
-       LEAD_FIELD_ALIASES, guard.FIELD_ALIASES);
+section('the lead alias reads old-format backups');
+deepEq('LEAD_FIELD_ALIASES pairs the two spellings',
+       LEAD_FIELD_ALIASES, { leads: 'formspreeLeads', formspreeLeads: 'leads' });
 for (const k of Object.keys(LEAD_FIELD_ALIASES)) {
   eq(`${k} round-trips through the alias map`, LEAD_FIELD_ALIASES[LEAD_FIELD_ALIASES[k]], k);
   ok(`${k} does not alias itself`, LEAD_FIELD_ALIASES[k] !== k);
@@ -356,7 +356,7 @@ section('rowsUnder IS prevLengthOf');
   ];
   for (const [doc, field, want] of table) {
     const mine = rowsUnder(doc, field);
-    const theirs = guard.prevLengthOf(doc, field);
+    const theirs = prevLengthOf(doc, field);
     eq(`rowsUnder(${JSON.stringify(doc)?.slice(0, 44)}…, '${field}')`, mine, want);
     ok(`…and the wipe guard agrees ('${field}')`, mine === theirs, `guard says ${theirs}, backup says ${mine}`);
   }
@@ -372,7 +372,7 @@ section('the lead key is never rewritten');
   ok('`leads` is NOT invented alongside it',
      !Object.prototype.hasOwnProperty.call(a.data, 'leads'),
      'the backup added a second name for the same array');
-  eq('the count resolves', a.counts.formspreeLeads, 27);
+  eq('the count resolves', a.counts.leads, 27);
   eq('leadFieldOf names the on-disk key', leadFieldOf(a.data), 'formspreeLeads');
 
   // (b) A doc that keeps its leads under `leads`. THE KEY MUST NOT BE
@@ -383,7 +383,7 @@ section('the lead key is never rewritten');
   ok('formspreeLeads is NOT invented alongside it',
      !Object.prototype.hasOwnProperty.call(b.data, 'formspreeLeads'),
      'the backup renamed the lead array — those rows would not be found on restore');
-  eq('the count still resolves through the alias', b.counts.formspreeLeads, 27);
+  eq('the count still resolves through the alias', b.counts.leads, 27);
   eq('leadFieldOf names the key actually used', leadFieldOf(b.data), 'leads');
 
   // (c) THE INCIDENT SHAPE. Both names present, one of them empty. Both must
@@ -392,18 +392,18 @@ section('the lead key is never rewritten');
   ok('both names survive', Array.isArray(c.data.formspreeLeads) && Array.isArray(c.data.leads));
   eq('the empty one stays empty', c.data.formspreeLeads.length, 0);
   eq('the populated one keeps all 27', c.data.leads.length, 27);
-  eq('the count is 27, not 0', c.counts.formspreeLeads, 27);
+  eq('the count is 27, not 0', c.counts.leads, 27);
   eq('leadFieldOf points at the populated name', leadFieldOf(c.data), 'leads');
   ok('and it validates', validateBackup(c).ok, validateBackup(c).error);
 
   // (d) The mirror image.
   const d = buildBackup({ data: { leads: [], formspreeLeads: rows(27) } }, { now: AT });
-  eq('mirror image: the count is 27', d.counts.formspreeLeads, 27);
+  eq('mirror image: the count is 27', d.counts.leads, 27);
   eq('mirror image: leadFieldOf points at formspreeLeads', leadFieldOf(d.data), 'formspreeLeads');
 
   // (e) Neither present.
   const e = buildBackup({ data: { clients: rows(4) } }, { now: AT });
-  eq('a doc with no leads counts zero', e.counts.formspreeLeads, 0);
+  eq('a doc with no leads counts zero', e.counts.leads, 0);
   eq('leadFieldOf has nothing to name', leadFieldOf(e.data), null);
 }
 
@@ -494,7 +494,7 @@ section('it refuses a truncated file');
 
   const missingCount = clone(backup);
   delete missingCount.counts.crewRoster;
-  rejects('a missing count', missingCount, 'Crew has no count');
+  rejects('a missing count', missingCount, 'Team has no count');
 }
 
 section('re-keying the leads does not make the file unreadable');

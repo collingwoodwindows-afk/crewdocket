@@ -32,7 +32,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..');
 const src  = (p) => readFileSync(join(REPO, p), 'utf8');
 const require_ = createRequire(import.meta.url);
-const meter = require_(join(REPO, 'reference', 'cwc-functions', 'metering.js'));
+const meter = require_(join(REPO, 'reference', 'cwc-functions', 'sms-failure-reasons.js'));
 
 let pass = 0, fail = 0;
 const failures = [];

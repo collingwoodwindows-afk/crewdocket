@@ -102,7 +102,7 @@
 // Every seed service outside window cleaning carries `rate: null`.
 //
 // This is not laziness — it is the only defensible answer. A gutter job in
-// Collingwood, a gutter job in Phoenix and a gutter job in a coastal town with
+// a small town, a gutter job in Phoenix and a gutter job in a coastal town with
 // three storeys of cedar are three different prices, and a number typed into
 // this file by someone who has never quoted that work would be WORSE than an
 // empty field: an empty field asks the operator a question, and a wrong number
@@ -1776,13 +1776,13 @@ function tradeSpec(key, label, help, kind, extra = {}) {
 //   VISIBLE  v2/src/lib/ClientDrill.svelte:601,615  'Window cleaning' /
 //              'Window cleaning service' in the printed client statement
 //   VISIBLE  v2/src/lib/ClientDrill.svelte:589      'Prepared by',
-//              'Collingwood Window Cleaning' — a hard-coded business NAME on a
+//              'the first business' — a hard-coded business NAME on a
 //              customer document. business.js businessName() already exists;
 //              this is the highest-value single line in the whole inventory.
 //   VISIBLE  v2/src/lib/QuoteDrill.svelte:810       ' — Window Cleaning Quote'
 //   VISIBLE  v2/index.html:96,123,124,127,132,135   og/twitter title +
-//              description: "Collingwood Window Cleaning", "window care in
-//              Collingwood". This is what a customer sees when a share link is
+//              description: "the first business", "window care in
+//              a small town". This is what a customer sees when a share link is
 //              pasted into a text message.
 //   VISIBLE  v2/public/manifest.json:6              PWA description
 //

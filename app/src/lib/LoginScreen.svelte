@@ -275,7 +275,7 @@
   // `ownerFirstName()`, `businessName()` and `phone()` are CUSTOMER-FACING
   // resolvers. business.js `customerFacingField()` returns '' for every one of
   // them on any build that is not the house's own install — deliberately, so a
-  // second operator can never print Collingwood's identity. Sign-in happens
+  // second operator can never print one town's identity. Sign-in happens
   // before any workspace is known, so on that build they are ALWAYS empty, and
   // every sentence on this screen interpolated them raw. What the live card
   // actually renders:

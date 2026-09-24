@@ -137,15 +137,15 @@ t('parseLeadPaste: headerless, empty and junk pastes produce nothing rather than
 
 // ─── the write ────────────────────────────────────────────────────────────
 await t('importLeads: one write, ids from the live max, stamped as imported', async () => {
-  const s = fakeStore({ formspreeLeads: [{ id: 7, phone: '7055551111' }], clients: [] });
+  const s = fakeStore({ leads: [{ id: 7, phone: '7055551111' }], clients: [] });
   const res = await importLeads(
     [{ name: 'Jane', phone: '705-555-0134', email: 'jane@example.com', createdAt: '2026-08-14T09:12:00.000Z' },
      { name: 'Bob', phone: '7055550199' }],
     s
   );
   eq(res.created, 2); eq(res.skipped, 0);
-  eq(s.doc.formspreeLeads.length, 3);
-  const added = s.doc.formspreeLeads.slice(1);
+  eq(s.doc.leads.length, 3);
+  const added = s.doc.leads.slice(1);
   eq(added.map(l => l.id).join(','), '8,9', 'ids continue from the live max');
   eq(added[0].createdAt, '2026-08-14T09:12:00.000Z', 'the submitted date is preserved');
   eq(added[0]._createdBy, 'lead-import');
@@ -154,17 +154,17 @@ await t('importLeads: one write, ids from the live max, stamped as imported', as
   eq(added[0]._importedBy, 'Sam');
 });
 await t('importLeads: pressing it twice cannot double a lead', async () => {
-  const s = fakeStore({ formspreeLeads: [], clients: [] });
+  const s = fakeStore({ leads: [], clients: [] });
   const rows = [{ name: 'Jane', phone: '705-555-0134', email: 'jane@example.com' }];
   const first = await importLeads(rows, s);
   const second = await importLeads(rows, s);
   eq(first.created, 1);
   eq(second.created, 0); eq(second.skipped, 1);
-  eq(s.doc.formspreeLeads.length, 1);
+  eq(s.doc.leads.length, 1);
 });
 await t('importLeads: dedupes against the CLIENT book, and on either phone or email', async () => {
   const s = fakeStore({
-    formspreeLeads: [{ id: 1, email: 'bob@example.com' }],
+    leads: [{ id: 1, email: 'bob@example.com' }],
     clients: [{ id: 5, phone: '(705) 555-0134' }]
   });
   const res = await importLeads([
@@ -173,26 +173,27 @@ await t('importLeads: dedupes against the CLIENT book, and on either phone or em
     { name: 'Carol', phone: '7055550222' }                // genuinely new
   ], s);
   eq(res.created, 1); eq(res.skipped, 2);
-  eq(s.doc.formspreeLeads.length, 2);
-  eq(s.doc.formspreeLeads[1].name, 'Carol');
+  eq(s.doc.leads.length, 2);
+  eq(s.doc.leads[1].name, 'Carol');
 });
 await t('importLeads: a row with no phone and no email is skipped at write time too', async () => {
-  const s = fakeStore({ formspreeLeads: [], clients: [] });
+  const s = fakeStore({ leads: [], clients: [] });
   const res = await importLeads([{ name: 'Ghost' }], s);
   eq(res.created, 0); eq(res.skipped, 1);
-  eq(s.doc.formspreeLeads.length, 0);
+  eq(s.doc.leads.length, 0);
 });
 await t('importLeads: nothing to do writes nothing at all', async () => {
-  const s = fakeStore({ formspreeLeads: [{ id: 1 }], clients: [] });
+  const s = fakeStore({ leads: [{ id: 1 }], clients: [] });
   const res = await importLeads([], s);
   eq(res.created, 0);
-  eq(s.doc.formspreeLeads.length, 1);
+  eq(s.doc.leads.length, 1);
 });
-t('importLeads: reads the formspreeLeads/leads alias the way createLead does, in one transaction', () => {
+t('importLeads: one transaction, ids from nextId', () => {
   const mod = src('src/lib/leadImport.js');
   eq((mod.match(/await patchData\(/g) || []).length, 1, 'exactly one write, never one per row');
-  ok(mod.includes('raw.formspreeLeads || raw.leads'), 'the alias that has destroyed data before has one spelling');
-  ok(!/^import /m.test(mod), 'the module imports nothing, so it can be tested and stays off the boot path');
+  ok(mod.includes("nextId(raw, 'leads')"), 'new ids come from the counter-aware nextId, not max+1 over the array');
+  ok((mod.match(/^import .*$/gm) || []).every((l) => /from '\.\/data\/core\.js'/.test(l)),
+     'the module imports only the pure id helper, so it can be tested and stays off the boot path');
   ok(!mod.includes('sendSMS'), 'importing contacts nobody');
 });
 

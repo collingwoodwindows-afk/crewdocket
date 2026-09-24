@@ -375,21 +375,14 @@ lockRegion('day sheet body', 'app/src/lib/DaySheet.svelte',
   const csm = bodyCode(fnBody(ds, 'function crewStopMoney(j) {'));
   ok('crewStopMoney pays the cut, to the cent', /moneyCents\(jobCut\(j\)\)/.test(csm), csm);
   ok('crewStopMoney never reaches for the customer price', !/j\.total/.test(csm), csm);
-  // A commercial day block bills once for the whole project: no per-day dollar
-  // may be invented for it, on the screen or in a text.
-  ok('crewStopMoney prints nothing on a commercial day block',
-     /_synthetic \? '' :/.test(csm), csm);
   ok('only the owner branch reaches unpaidOnRoute', /for \(const u of unpaidOnRoute\)/.test(body.slice(tTo)));
 
   // The send loop composes per person rather than reusing one body.
   ok('textCrew composes a body per cleaner', /const blocks = sheetBlocksFor\(t\.key\);/.test(ds));
 
-  // WHOSE ROW IS THIS. A commercial day block names a crew; reading `cleaner`
-  // alone put everybody but the first name on that site off the morning text.
+  // WHOSE ROW IS THIS — folded the same way the pay math folds names.
   const rif = bodyCode(fnBody(ds, 'function rowIsFor(x, key) {'));
   ok('row ownership folds through normCleaner', /normCleaner\(n\) === key/.test(rif), rif);
-  const rc = bodyCode(fnBody(ds, 'function rowCrew(j) {'));
-  ok('a commercial row offers its whole crew, not just the first', /_synthetic \? \(j\.crew \|\| \[\]\)/.test(rc), rc);
 }
 
 /** The text of one function body, brace-matched from its declaration line. */

@@ -135,9 +135,13 @@ export function firestoreBackend(db, scope) {
 // Holds one org's data in plain objects. Snapshots are delivered on a
 // microtask, like a real listener, so nothing downstream can come to depend
 // on them arriving synchronously.
-export function memoryBackend(seed = {}) {
+//
+// opts.afterRead(path, attempt) — awaited after every transactional read, so a
+// test can hold two devices inside the same transaction window.
+export function memoryBackend(seed = {}, opts = {}) {
   const orgs = new Map();
   const subs = new Map();
+  const stats = { commits: 0, conflicts: 0 };
 
   function org(orgId) {
     if (!orgs.has(orgId)) {
@@ -191,10 +195,21 @@ export function memoryBackend(seed = {}) {
           async get(key, id) {
             note(`${key}/${id}`);
             const r = d.rows[key].get(String(id));
+            if (opts.afterRead) await opts.afterRead(`${key}/${id}`, attempt);
             return r ? clone(r) : null;
           },
-          async getShared() { note('__shared'); return clone(d.shared); },
-          async getCounters() { note('__counters'); return { ...d.counters }; },
+          async getShared() {
+            note('__shared');
+            const v = clone(d.shared);
+            if (opts.afterRead) await opts.afterRead('__shared', attempt);
+            return v;
+          },
+          async getCounters() {
+            note('__counters');
+            const v = { ...d.counters };
+            if (opts.afterRead) await opts.afterRead('__counters', attempt);
+            return v;
+          },
           set(key, id, row) { staged.sets.push([key, String(id), clone(row)]); },
           delete(key, id) { staged.deletes.push([key, String(id)]); },
           setShared(fields) { staged.shared = { ...(staged.shared || {}), ...clone(fields) }; },
@@ -203,6 +218,7 @@ export function memoryBackend(seed = {}) {
         const out = await fn(api);
         const stale = [...readAt].some(([path, v]) => (d.versions.get(path) || 0) !== v);
         if (stale) {
+          stats.conflicts++;
           if (attempt >= maxAttempts) {
             throw Object.assign(new Error('transaction contention'), { code: 'aborted' });
           }
@@ -215,6 +231,7 @@ export function memoryBackend(seed = {}) {
         if (staged.shared) { d.shared = { ...d.shared, ...staged.shared }; bump('__shared'); touched.add('__shared'); }
         if (staged.counters) { d.counters = { ...d.counters, ...staged.counters }; bump('__counters'); touched.add('__counters'); }
         d.attempts = (d.attempts || 0) + attempt;
+        stats.commits++;
         publish(orgId, [...touched]);
         return out;
       }
@@ -235,6 +252,32 @@ export function memoryBackend(seed = {}) {
       if (!silent) publish(orgId, ['__counters']);
     },
     _attempts(orgId) { return org(orgId).attempts || 0; },
+    _stats() { return stats; },
+    // Throw away an org's data and start it again from `next` (same shape as
+    // the seed). Listeners stay attached and receive the new state.
+    _reset(orgId, next = {}) {
+      orgs.delete(orgId);
+      const prevSeed = seed;
+      seed = next;
+      org(orgId);
+      seed = prevSeed;
+      stats.commits = 0;
+      stats.conflicts = 0;
+      publish(orgId, [...COLLECTION_KEYS, '__shared', '__counters']);
+    },
+    // Replace shared fields directly, as another device's commit would.
+    _serverSetShared(orgId, fields, { silent = false } = {}) {
+      const d = org(orgId);
+      d.shared = { ...d.shared, ...clone(fields) };
+      d.versions.set('__shared', (d.versions.get('__shared') || 0) + 1);
+      if (!silent) publish(orgId, ['__shared']);
+    },
+    _serverDelete(orgId, key, id) {
+      const d = org(orgId);
+      d.rows[key].delete(String(id));
+      d.versions.set(`${key}/${id}`, (d.versions.get(`${key}/${id}`) || 0) + 1);
+      publish(orgId, [key]);
+    },
     _serverRows(orgId, key) {
       return [...org(orgId).rows[key].values()].map(clone);
     },

@@ -522,23 +522,12 @@ async function run(server) {
   // ═════════════════════════════════════════════════════════════════════════
   section('6 · CLEARABILITY — the whole thing comes back out');
   // ═════════════════════════════════════════════════════════════════════════
-  // The guard's real numbers, read out of firestore.js's SOURCE. seed.js
-  // duplicates them (it must stay importable by the sandbox, which never loads
-  // firestore.js); this is what stops the duplicate drifting.
-  const fsSrc = fs.readFileSync(path.join(V2_ROOT, 'src/lib/firestore.js'), 'utf8');
-  const num = (name) => {
-    const m = fsSrc.match(new RegExp(`const\\s+${name}\\s*=\\s*([\\d.]+)\\s*;`));
-    return m ? Number(m[1]) : null;
-  };
-  const realFloor = num('SHRINK_FLOOR');
-  const realFraction = num('SHRINK_FRACTION');
-  const realBudgetFloor = num('LOSS_BUDGET_FLOOR');
-  const realBudgetFraction = num('LOSS_BUDGET_FRACTION');
-  ok("seed.js's mirrored guard arithmetic still matches firestore.js",
-    guardAllowedDrop(100) === Math.max(realFloor, Math.ceil(100 * realFraction)) &&
-    guardAllowedDrop(4) === Math.max(realFloor, Math.ceil(4 * realFraction)) &&
-    guardSessionBudget(400) === Math.max(realBudgetFloor, Math.ceil(400 * realBudgetFraction)),
-    `floor ${realFloor}/${realFraction}, budget ${realBudgetFloor}/${realBudgetFraction}`);
+  // seed.js plans the clear against the data layer's own guard limits.
+  const core = await import('../src/lib/data/core.js');
+  ok("seed.js plans against the data layer's guard limits",
+    guardAllowedDrop(100) === core.allowedDrop(100) &&
+    guardAllowedDrop(4) === core.allowedDrop(4) &&
+    guardSessionBudget(400) === core.sessionBudget(400));
 
   // A fresh workspace holding nothing but the demo: what the operator taps
   // "clear the sample data" on.

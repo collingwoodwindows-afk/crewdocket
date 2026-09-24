@@ -2,7 +2,7 @@
 // the app should know it. Free, keyless, CORS-friendly open-meteo. The
 // forecast location comes from business.js coordinates() — the owner's saved
 // settings first (Settings → Business → Weather latitude/longitude), the
-// compiled Collingwood pair when nothing is set.
+// compiled a small town pair when nothing is set.
 //
 // RESILIENCE CONTRACT — three properties every consumer leans on:
 //
@@ -28,10 +28,10 @@
 import { todayISO } from './format.js';
 // business.js is a LEAF (imports only format.js) — adding this edge closes no
 // cycle. coordinates() reads the owner's settings via the installed resolver
-// and returns the compiled Collingwood pair when nothing is set or the
+// and returns the compiled a small town pair when nothing is set or the
 // override is malformed, so on an empty settings map the request URL below is
 // byte-identical to the old hardcoded one.
-import { coordinates } from './business.js';
+import { coordinates, timeZone } from './business.js';
 
 // ─── THE REMAINING HARDCODED FACTS ──────────────────────────────────────
 // LAT/LON moved onto business.js coordinates() — read at CALL time on every
@@ -39,7 +39,7 @@ import { coordinates } from './business.js';
 // poke after the owner saves new coordinates fetches the new town instead of
 // serving the old one from cache. Two assumptions still live here:
 //
-//   TZ        — the timezone the API buckets its DAYS in.
+//   timeZone() — the business's zone, which the API buckets its DAYS in.
 //   todayISO() — the DEVICE's local day, which every consumer matches against
 //               `day.date`. These two only agree while the crew's phones and
 //               the business region sit in the same zone. They do here. A
@@ -48,7 +48,6 @@ import { coordinates } from './business.js';
 //               day boundary and the device's have drifted apart — which is
 //               why weatherWindow() exists, so a consumer can tell "outside
 //               the forecast" from "the forecast is down" and say so.
-const TZ = 'America/Toronto';
 
 const CACHE_MS   = 3 * 3600 * 1000;    // a fresh forecast is good for 3h
 const RETRY_MS   = 60 * 1000;          // after a failure, one attempt a minute
@@ -184,6 +183,14 @@ export async function loadWeather(force = false) {
   // Read the business location at CALL time, not module-eval time, so a
   // settings save is picked up by the very next poke — no reload needed.
   const { lat, lon } = coordinates();
+  // No location set yet: no forecast, and the strips stay hidden ('idle'),
+  // rather than asking the API for somewhere that isn't the business.
+  if (lat == null || lon == null) {
+    weather.days = [];
+    weather.status = 'idle';
+    weather.fetchedCoords = '';
+    return;
+  }
   const coordsKey = `${lat},${lon}`;
   if (!force) {
     // Fresh, still anchored to today, AND still for the business's location.
@@ -210,7 +217,7 @@ async function fetchForecast(today, lat, lon, coordsKey) {
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
       `&daily=weather_code,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,temperature_2m_max,temperature_2m_min` +
-      `&timezone=${encodeURIComponent(TZ)}&forecast_days=7`;
+      `&timezone=${encodeURIComponent(timeZone())}&forecast_days=7`;
     const r = await fetch(url, ctl ? { signal: ctl.signal } : undefined);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const body = await r.json();

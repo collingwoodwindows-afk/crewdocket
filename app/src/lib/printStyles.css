@@ -514,7 +514,7 @@
   .command-band { padding-left: 0 !important; padding-right: 0 !important; }
 
   /* Truncation rails exist because screens are finite. Paper is not: a name
-     cut to "Collingwood Ski Club — Alpi…" on a statement is a defect. Applied
+     cut to "Riverbend Curling Club — Alpi…" on a statement is a defect. Applied
      to label-shaped elements only, so pre-wrap note bodies keep their
      linebreaks and money columns keep their alignment. */
   :where(.ds, .dshell, .main, .modal-body, .doc, .bundle-wrap)

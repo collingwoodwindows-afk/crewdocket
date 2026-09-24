@@ -61,7 +61,11 @@ export function initials(s) {
     return '#' + (digits || '');
   }
   const p = raw.split(/\s+/);
-  return ((p[0]?.[0] || '?') + (p[1]?.[0] || '')).toUpperCase();
+  // First CODE POINT, not first code unit: a name that starts with an emoji
+  // would otherwise yield half a surrogate pair, which renders as a broken
+  // glyph and makes encodeURIComponent() throw.
+  const first = (w) => (w ? [...w][0] : '') || '';
+  return ((first(p[0]) || '?') + first(p[1])).toUpperCase();
 }
 
 /* ───────── WHO SENT THIS, when it was not you ─────────

@@ -18,10 +18,7 @@
 //
 // Pure node, zero deps. Run: node v2/scripts/format-edges.test.mjs
 import {
-  coerceText, coerceUrl, formatPhone, toE164, REVIEW_URL,
-  invoiceDue, invoiceTotals, subtotalOf, normalizeInvoiceItems, invoiceFallbackLine,
-  toDateString, daysSince, isoOffsetDays, relativeDay, todayISO, fmtTime, timeAgo,
-  compactNum, HST_RATE
+  coerceText, coerceUrl, formatPhone, toE164, invoiceDue, invoiceTotals, subtotalOf, normalizeInvoiceItems, invoiceFallbackLine, toDateString, daysSince, isoOffsetDays, relativeDay, todayISO, fmtTime, timeAgo, compactNum, HST_RATE, initials
 } from '../src/lib/format.js';
 
 let pass = 0, fail = 0;
@@ -49,7 +46,7 @@ function near(name, got, want) {
 section('coerceUrl');
 eq('https survives',            coerceUrl('https://collingwoodwindowcleaning.ca'), 'https://collingwoodwindowcleaning.ca/');
 eq('http survives',             coerceUrl('http://example.com/a'), 'http://example.com/a');
-eq('the compiled review link round-trips', coerceUrl(REVIEW_URL), REVIEW_URL);
+eq('a share.google review link round-trips', coerceUrl('https://share.google/AbCdEf123'), 'https://share.google/AbCdEf123');
 eq('query and hash survive',    coerceUrl('https://a.com/b?x=1&y=2#z'), 'https://a.com/b?x=1&y=2#z');
 eq('surrounding whitespace is trimmed', coerceUrl('  https://a.com/b  '), 'https://a.com/b');
 eq('scheme case is normalised', coerceUrl('HTTPS://X.COM'), 'https://x.com/');
@@ -441,6 +438,15 @@ eq('a small negative is exact',  compactNum(-250), '-250');
 // the magnitude, so -50,000 keeps a decimal where +50,000 does not.
 eq('positive 50k drops the decimal', compactNum(50000), '50k');
 eq('negative 50k keeps it',          compactNum(-50000), '-50.0k');
+
+section('initials');
+eq('two words',                   initials('Ann Field'), 'AF');
+eq('one word',                    initials('Priya'), 'P');
+eq('empty is ?',                  initials(''), '?');
+// An emoji first letter is one code point but two UTF-16 units; half of it is
+// a lone surrogate that renders broken and breaks encodeURIComponent().
+eq('an emoji name keeps the whole emoji', initials('🌲 Pine Ridge'), '🌲P');
+ok('an emoji initial can be URL-encoded', (() => { try { encodeURIComponent(initials('🏠 Home')); return true; } catch { return false; } })());
 
 // ─── report ────────────────────────────────────────────────────────────────
 if (failures.length) {

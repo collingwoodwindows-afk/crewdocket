@@ -12,7 +12,7 @@
 // each one is a correctness rule, not a style preference):
 //
 //   1. The SUBJECT says what the mail IS. "Invoice #118 — $11,074" beats
-//      "Collingwood Window Cleaning". The From line already carries who.
+//      "the first business". The From line already carries who.
 //   2. NOTHING renders a missing value. Every optional field is guarded:
 //      a missing url must remove its whole sentence, not print
 //      "View online: undefined"; a missing number must not print "#".
@@ -33,13 +33,9 @@
 // popup is blocked we fall back to mailto so the action never dead-ends.
 
 import { store } from './store.svelte.js';
-// Identity comes from business.js — the leaf module that answers "who is this
-// business", reading the owner's saved settings first and falling back to the
-// exact literals that used to be compiled here ('collingwoodwindows@gmail.com',
-// 'Sam — Collingwood Window Cleaning'), so with no saved settings every email
-// is byte-identical to what shipped. reviewUrl() delegates to the installed
-// settings resolver, so a changed link in Settings still changes what
-// customers receive.
+// Identity comes from business.js — the business's own saved settings, blank
+// where unset. reviewUrl() delegates to the installed settings resolver, so a
+// changed link in Settings changes what customers receive.
 import { email as businessEmail, etransferEmail, signoff as businessSignoff,
          reviewUrl, phone } from './business.js';
 

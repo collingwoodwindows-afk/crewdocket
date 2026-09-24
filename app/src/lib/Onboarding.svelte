@@ -131,10 +131,10 @@
   //   check: () => { const n = businessName(); return { done: !!n } }
   //
   // `businessName()` is a RESOLVER WITH A COMPILED FALLBACK. With an empty
-  // settings map it returns 'Collingwood Window Cleaning' — Sam's real
+  // settings map it returns 'the first business' — Sam's real
   // business (`business.js` TENANT_REQUIRED.name). So on a brand-new tenant's
   // very first paint the guide ticked "Make it yours" GREEN and printed
-  // "Signing off as Collingwood Window Cleaning" as the proof. A stranger's
+  // "Signing off as the first business" as the proof. A stranger's
   // day-one checklist told them their identity was already correct while
   // every quote and invoice they were about to send carried another
   // company's name, in another town, in another trade.
@@ -190,7 +190,7 @@
   // On a WHITE-LABEL build they are both false, and measurably so: business.js
   // `customerFacingField()` hands the compiled literal to the house install and
   // '' to everybody else, so on `--mode crewdocket` `businessName()`,
-  // `etransferEmail()` and the rest resolve to EMPTY, not to Collingwood's.
+  // `etransferEmail()` and the rest resolve to EMPTY, not to one town's.
   // Nothing is defaulted, so nothing prints, and `paymentLine()` drops to its
   // cash-or-cheque sentence rather than naming a stranger's inbox.
   //
@@ -281,17 +281,7 @@
   import { store, canManage, scopedJobs } from './store.svelte.js';
   import { isJobDone, isInvoicePaid } from './pay.js';
   import { businessName, tenantIdentityGaps, BUSINESS_DEFAULTS } from './business.js';
-  // A NAMESPACE IMPORT OF THE SAME MODULE, on purpose and in one place. The
-  // step below wants `isHouseBuild()` — the authoritative answer to "do the
-  // compiled identity defaults reach a document on this build" — but a NAMED
-  // import of it is a hard module error under any harness whose business.js
-  // stub predates that export (v2/scripts/front-door.test.mjs builds one, and
-  // it is not this scope's file to edit). A namespace import resolves whether
-  // or not the symbol is there, so the guide asks for the answer when it
-  // exists and falls back to identityStepState's own inference when it does
-  // not. Same module instance either way — this costs nothing at runtime.
-  import * as businessModule from './business.js';
-  // Same namespace-import reasoning for the trade layer, and the same harness
+  // A namespace import for the trade layer, because of a test-harness
   // constraint: front-door.test.mjs compiles this component against a stub
   // table and rewrites any unlisted specifier to something unresolvable, so a
   // NEW dependency here fails that suite loudly. `trades.js` is on the list;
@@ -349,19 +339,10 @@
   // reader or a malformed settings map degrades to exactly the behaviour this
   // step had before: the resolver answers, and the step closes.
   //
-  // `defaultsReach()` is what stops this step telling a CrewDocket operator
-  // that their customer's money is heading to a stranger. On the house's own
-  // install it answers true and every sentence is unchanged; on any other build
-  // the compiled identity resolves to '' rather than to Collingwood's values,
-  // so "still the built-in default" is not a thing that happened.
-  // `undefined` hands the decision back to the pure inference in the module
-  // block, which gets the day-one case right on its own.
+  // No business ever inherits compiled identity (business.js), so a field is
+  // either the owner's own value or blank — never "still the built-in default".
   function defaultsReach() {
-    try {
-      return typeof businessModule.isHouseBuild === 'function'
-        ? businessModule.isHouseBuild()
-        : undefined;
-    } catch (_) { return undefined; }
+    return false;
   }
   function identityStep() {
     const reach = defaultsReach();
@@ -379,7 +360,7 @@
       // safe path. `businessName()` is a resolver with a compiled fallback, so
       // on any workspace that has not saved a name it returns the house's own
       // — and a stranger's day-one checklist ticked green reading "Signing off
-      // as Collingwood Window Cleaning". The one place a failure must not
+      // as the first business". The one place a failure must not
       // invent an answer is the step whose entire job is asking whose name
       // goes on the invoice.
       //
@@ -414,7 +395,7 @@
       // true. See `identityStepState` in the module block for the whole
       // argument; the short version is that `businessName()` never returns
       // empty, so the old check greeted every brand-new tenant with a green
-      // tick reading "Signing off as Collingwood Window Cleaning".
+      // tick reading "Signing off as the first business".
       id: 'yours',
       label: 'Make it yours',
       line: 'Your business name, your number, your e-transfer address. These three print on every quote and invoice a customer opens, so they are worth the two minutes before you send the first one.',

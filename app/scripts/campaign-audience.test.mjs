@@ -176,7 +176,7 @@ const CLIENTS = [
   { id: 18, name: 'Sam Storefront', type: 'recurring',  service: 'Window Cleaning — Commercial',  phone: '705-555-0180', address: '20 Hurontario St, Collingwood, ON' },
   { id: 19, name: 'Uma Unknown',    type: '',           service: '',                              phone: '705-555-0190', address: '1 Ridge Rd, Thornbury, ON' },
   { id: 20, name: 'Bev Business',   type: 'recurring',  service: '',                              phone: '705-555-0200', address: '2 Ridge Rd, Thornbury, ON', businessName: 'Bev Co' },
-  { id: 60, name: 'Pete Project',   type: 'recurring',  service: '',                              phone: '705-555-0600', address: '99 Mountain Rd, Collingwood, ON' }
+  { id: 60, name: 'Pete Project',   type: 'recurring',  service: '', businessName: 'Pete Projects Ltd', phone: '705-555-0600', address: '99 Mountain Rd, Collingwood, ON' }
 ];
 
 const LEADS = [
@@ -199,11 +199,6 @@ const JOBS = [
 const INVOICES = [
   { id: 700, num: 1001, clientId: 12, total: 300, payStatus: 'unpaid', date: isoDaysAgo(20) },
   { id: 701, num: 1002, clientId: 11, total: 200, payStatus: 'paid',   date: isoDaysAgo(28) }
-];
-
-const COMMERCIAL_JOBS = [
-  { id: 1, projectName: 'Windfall Phase 6', clientId: 60 },     // links Pete
-  { id: 2, projectName: 'Hospital glass',   clientId: null }    // the real book's shape: no client link
 ];
 
 // One blast, five days ago, that actually reached Bob (outcome 's') and failed
@@ -243,7 +238,6 @@ try {
   store.leads = LEADS.map(l => ({ ...l }));
   store.jobs = JOBS.map(j => ({ ...j }));
   store.invoices = INVOICES.map(i => ({ ...i }));
-  store.commercialJobs = COMMERCIAL_JOBS.map(x => ({ ...x }));
   store.campaigns = CAMPAIGNS.map(x => ({ ...x }));
   store.quotes = [];
   store.payments = [];
@@ -364,22 +358,22 @@ try {
   // ══════════════════════════════════════════════════════════════════════════
   section('§5 · PROPERTY CLASS — measured against the shapes the real book has');
   // ══════════════════════════════════════════════════════════════════════════
-  const commIds = new Set([60]);
-  const cls = (rec, kind = 'client') => C.propertyClassOf(rec, { commercialIds: commIds, kind });
+  const cls = (rec) => C.propertyClassOf(rec);
   eq("type: 'commercial' → commercial",         cls(CLIENTS[0]).kind, 'commercial');
   ok("type: 'commercial' is EXPLICIT",          cls(CLIENTS[0]).explicit);
   eq('service saying Commercial → commercial',  cls(CLIENTS[8]).kind, 'commercial');
   eq('businessName on file → commercial',       cls(CLIENTS[10]).kind, 'commercial');
-  eq('a linked commercial project → commercial', cls(CLIENTS[11]).kind, 'commercial');
+  eq('a business name on a recurring client → commercial', cls(CLIENTS[11]).kind, 'commercial');
   eq('service saying Residential → residential', cls(CLIENTS[2]).kind, 'residential');
   ok('service saying Residential is EXPLICIT',   cls(CLIENTS[2]).explicit);
   eq("type: 'recurring' → residential",          cls(CLIENTS[1]).kind, 'residential');
   ok("type: 'recurring' is INFERRED, not explicit — it is a billing rhythm",
      !cls(CLIENTS[1]).explicit);
   eq('no type and no service → unknown',         cls(CLIENTS[9]).kind, 'unknown');
-  // The id-collision guard.
-  eq('a LEAD whose id matches a commercial client is NOT commercial',
-     cls(LEADS[3], 'lead').kind, 'residential');
+  // Property class reads the record itself, so a lead sharing an id with a
+  // commercial client is still classed by its own fields.
+  eq('a LEAD whose id matches a commercial client is classed on its own',
+     cls(LEADS[3]).kind, 'residential');
 
   const census = C.propertyCensus();
   // THE DENOMINATOR AND THE CHIP MUST DESCRIBE THE SAME BOOK.
@@ -571,7 +565,6 @@ try {
   store.jobs = [];
   store.invoices = [];
   store.campaigns = [];
-  store.commercialJobs = [];
   for (const key of ALL_KEYS) {
     const a = C.buildAudience(key);
     ok(`[${key}] survives an empty book`, Array.isArray(a.recipients) && a.recipients.length === 0);
@@ -612,7 +605,6 @@ try {
   // both conditions under test here.
   store.jobs = JOBS.map(j => ({ ...j }));
   store.invoices = INVOICES.map(i => ({ ...i }));
-  store.commercialJobs = COMMERCIAL_JOBS.map(x => ({ ...x }));
   store.campaigns = CAMPAIGNS.map(x => ({ ...x }));
 
   const collingwood = C.addressAreas(2).find(a => a.token === 'collingwood');

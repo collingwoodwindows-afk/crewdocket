@@ -149,7 +149,7 @@ export function blastCost(body, recipients) {
 // ═══ THE BUG THIS FUNCTION EXISTS FOR ═════════════════════════════════════
 // twilioSend refuses any body over SERVER_BODY_LIMIT characters and answers
 // with a bare "Body too long (max 1600 chars)". A MEASURED twelve-stop day
-// sheet — real Collingwood / Thornbury / Wasaga addresses, real access notes —
+// sheet — real small-town addresses, real access notes —
 // is 1,625 characters. So the crew text failed for EVERY crew member on exactly
 // the days the crew most needs the sheet, and the operator was told "Send
 // failed" and nothing else.

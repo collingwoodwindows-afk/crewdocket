@@ -100,7 +100,7 @@ export const SEED_MODE =
 // every row the viewer touches, it is what `viewerName()` returns, and it is
 // the name a prospect reads in the top-left corner of a product demo. A demo
 // of a multi-tenant product that greets its prospect as "Sam" from
-// collingwoodwindowcleaning.ca has answered the only question that matters —
+// the business's website has answered the only question that matters —
 // whose app is this — with the wrong name.
 //
 // DEMO-MODE ONLY in every branch. This object is read at exactly one call

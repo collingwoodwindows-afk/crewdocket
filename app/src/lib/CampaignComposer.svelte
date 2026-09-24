@@ -233,7 +233,7 @@
   // lead at the same address, and blind to whether any of them can be texted.
   // The tag chips showed the size of the tag audience ON ITS OWN. Neither is
   // what happens when you press them, because a press INTERSECTS with every
-  // condition already set: pressing "collingwood · 84" while Commercial was
+  // condition already set: pressing "riverbend · 84" while Commercial was
   // selected landed on four people.
   //
   // Two numbers rendered identically, one a head count and one not, is the

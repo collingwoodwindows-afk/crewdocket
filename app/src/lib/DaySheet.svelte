@@ -13,7 +13,7 @@
   // shown, and human-confirmed inline before it fires.
   //
   // THE RUN IS A DRIVE ORDER, NOT A BOOKING ORDER. The territory is
-  // Collingwood / Blue Mountain / Thornbury / Wasaga — spread out enough
+  // small-town — spread out enough
   // that windshield time is the real cost — so the owner can REORDER the
   // run (drag on desktop; up/down buttons that work on a phone and a
   // keyboard) and save it as `runOrder` on the jobs, one atomic patchData
@@ -560,7 +560,7 @@
   // twilioSend refuses any body over SERVER_BODY_LIMIT characters and answers
   // with a bare "Body too long (max 1600 chars)", which reached the crew as
   // "Send failed" and nothing else — on exactly the days the sheet matters
-  // most. MEASURED, not estimated: a 12-stop day of real Collingwood /
+  // most. MEASURED, not estimated: a 12-stop day of real a small town /
   // Thornbury / Wasaga records with their access notes is 1,625 characters,
   // and it is already ASCII — the em-dash work saved 14 segments on this body
   // but not one character of its length. The 4-stop Tuesday that everybody

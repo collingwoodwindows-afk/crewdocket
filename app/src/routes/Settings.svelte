@@ -34,8 +34,7 @@
   import { store, isAdminView } from '../lib/store.svelte.js';
   import { navigate, route } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
-  import { actionFailed, db } from '../lib/firestore.js';
-  import { doc, getDoc } from 'firebase/firestore';
+  import { actionFailed } from '../lib/firestore.js';
   import { moneyCents, timeAgo } from '../lib/format.js';
   import Panel from '../lib/Panel.svelte';
   import Modal from '../lib/Modal.svelte';
@@ -53,7 +52,7 @@
     manifestFor, validateSetting,
     saveSetting, saveSettings, resetSetting, rawOverride,
     toInputValue, fromInputValue, formatSettingValue,
-    catalogRate, usageTenantId
+    catalogRate
   } from '../lib/settings.svelte.js';
 
   import {
@@ -226,71 +225,6 @@
     const lon = businessRows.find(r => r.path === 'business.longitude');
     if (!lat || !lon || lat.isOverridden === lon.isOverridden) return null;
     return lat.isOverridden ? lon.label : lat.label;
-  });
-
-  // ═══════════════════════════════════════════════════════════════════════
-  // Texts this month — the meter, read rather than guessed
-  // ═══════════════════════════════════════════════════════════════════════
-  // `functions/metering.js` writes one document per month at
-  // `usage/{tenantId}/months/{YYYY-MM}`, counters nested from flat `a/b/c`
-  // keys (`sms/out/CA/seg`). This reads that document and nothing else: no
-  // aggregate, no estimate, no chart.
-  //
-  // THE MONTH KEY IS UTC, deliberately, because that is what the server used.
-  // `periodKeys(at, ev.timeZone)` falls back to METER_TZ_FALLBACK ('UTC') and
-  // no call site in functions/index.js passes a zone, so every document on
-  // disk is keyed by the UTC month. A client that keyed by the device's zone
-  // would read a document that does not exist for the first hours of a month
-  // and report "not measured" on a busy day. The document's own `timeZone`
-  // stamp is rendered as provenance so the caption cannot outlive the rule.
-  //
-  // NOT MEASURED IS NOT ZERO. A missing document, a denied read, an unknown
-  // tenant id and a month with genuinely no texts are four different facts,
-  // and only the last one is a zero. Everything else renders the words.
-  const usageMonth = utcMonthKey();
-  let usage = $state({ state: 'loading', out: null, in: null, at: '', zone: '' });
-
-  function utcMonthKey(now = new Date()) {
-    // en-CA is the one locale that renders ISO-shaped YYYY-MM-DD unaided —
-    // the same reason functions/metering.js periodKeys() uses it.
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).format(now).slice(0, 7);
-  }
-
-  /** Sum one counter across every region the meter split it into. */
-  function segTotal(node) {
-    if (!node || typeof node !== 'object') return null;
-    let n = 0;
-    let found = false;
-    for (const region of Object.keys(node)) {
-      const seg = node[region]?.seg;
-      if (typeof seg === 'number' && Number.isFinite(seg)) { n += seg; found = true; }
-    }
-    return found ? n : null;
-  }
-
-  onMount(async () => {
-    if (!isAdminView()) return;
-    const tenant = usageTenantId();
-    if (!tenant) { usage = { state: 'unknown-tenant', out: null, in: null, at: '', zone: '' }; return; }
-    try {
-      const snap = await getDoc(doc(db, 'usage', tenant, 'months', usageMonth));
-      if (!snap.exists()) { usage = { state: 'none', out: null, in: null, at: '', zone: '' }; return; }
-      const d = snap.data() || {};
-      usage = {
-        state: 'ready',
-        out: segTotal(d?.sms?.out),
-        in: segTotal(d?.sms?.in),
-        at: typeof d.updatedAt === 'string' ? d.updatedAt : '',
-        zone: typeof d.timeZone === 'string' ? d.timeZone : ''
-      };
-    } catch (e) {
-      // Default-denied until the `/usage` rule deploys. Say "not measured",
-      // never 0 — and never a raw exception in a toast.
-      console.error('[settings] usage is not readable', e);
-      usage = { state: 'denied', out: null, in: null, at: '', zone: '' };
-    }
   });
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -1588,43 +1522,6 @@
       {/each}
     </div>
 
-    <div class="sub-sect">
-      <p class="sub-head">
-        This month
-        <span class="sub-head-help">Message segments the server counted for {usageMonth}.</span>
-      </p>
-      <ul class="use-list">
-        <li class="use-row">
-          <span class="use-name">Sent</span>
-          <span class="use-val num">
-            {#if usage.state === 'ready' && usage.out != null}{usage.out.toLocaleString('en-CA')}{:else}not measured{/if}
-          </span>
-          <span class="use-unit">segments out</span>
-        </li>
-        <li class="use-row">
-          <span class="use-name">Received</span>
-          <span class="use-val num">
-            {#if usage.state === 'ready' && usage.in != null}{usage.in.toLocaleString('en-CA')}{:else}not measured{/if}
-          </span>
-          <span class="use-unit">segments in</span>
-        </li>
-      </ul>
-      <p class="use-note">
-        {#if usage.state === 'loading'}
-          Reading the meter…
-        {:else if usage.state === 'denied'}
-          This device can't read the meter yet. Nothing is missing — the counts
-          are on the server and are still being written.
-        {:else if usage.state === 'unknown-tenant'}
-          This workspace has no meter id yet, so there is nothing to read.
-        {:else if usage.state === 'none'}
-          No traffic has been counted this month yet.
-        {:else}
-          A long text is more than one segment, and that is what a carrier
-          bills.{usage.zone ? ` Counted on the ${usage.zone} calendar.` : ''}{usage.at ? ` Last counted ${timeAgo(usage.at)}.` : ''}
-        {/if}
-      </p>
-    </div>
   </Panel>
   {/if}
 
@@ -1962,38 +1859,6 @@
   }
   .kit-acts { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
 
-  /* ───────── The meter ─────────
-     Two hairline rows, ink-first and tabular. "not measured" is a WORD in the
-     value slot, never a zero — a denied read and a quiet month must not look
-     the same. No chart, deliberately. */
-  .use-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; }
-  .use-row {
-    display: grid;
-    grid-template-columns: minmax(0, 130px) auto minmax(0, 1fr);
-    gap: var(--s-3);
-    align-items: baseline;
-    padding: 8px 0;
-    border-top: 1px solid var(--line);
-  }
-  .use-row:first-child { border-top: none; }
-  .use-name { font-size: var(--t-sm); font-weight: 500; color: var(--ink-2); }
-  .use-val {
-    font-size: var(--t-md);
-    font-weight: 600;
-    color: var(--ink-0);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
-    white-space: nowrap;
-  }
-  .use-unit { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); }
-  .use-note {
-    margin: var(--s-2) 0 0;
-    max-width: 72ch;
-    font-size: var(--t-xs);
-    font-weight: 500;
-    line-height: 1.55;
-    color: var(--ink-3);
-  }
   /* A note that belongs to a whole sub-section rather than to one row — today
      only the latitude/longitude pairing rule. Same amber-dot voice as
      .fld-warn, its own spacing because it sits under .flds, not inside a row. */
@@ -2553,8 +2418,6 @@
     .kit-row { grid-template-columns: minmax(0, 1fr) 116px; }
     .kit-unit { grid-column: 1; grid-row: 2; }
     .kit-price { grid-column: 2; grid-row: 1 / span 2; }
-    .use-row { grid-template-columns: minmax(0, 1fr) auto; }
-    .use-unit { grid-column: 1 / -1; }
     .ro-def { grid-column: 1 / -1; text-align: left; }
     .log-row { grid-template-columns: minmax(0, 1fr) auto; }
     .log-when { order: 2; text-align: right; }

@@ -99,7 +99,7 @@ export const SERVICE_FACTS = [
     cues: ['snow', 'plow', 'plough', 'driveway', 'shovel', 'salt', 'ice', 'walkway', 'clearing', 'winter', 'storm'],
     status: 'offered',
     // ON CALL ONLY — decided 2026-08-26 after the interest check came back at
-    // nine real yeses. A seasonal contract in the Collingwood/Blue Mountains
+    // nine real yeses. A seasonal contract in the small-town
     // snow belt (330cm+/yr) is unlimited visits for a fixed price, which hands
     // every heavy winter straight to the operator as a loss. Per-visit keeps
     // the revenue attached to the work.
@@ -119,7 +119,7 @@ export const SERVICE_FACTS = [
     // ═══ THE WALKWAY IS AN ADD-ON, NEVER A JOB ═══════════════════════════
     // $25 is the price of clearing a walk WHILE THE MACHINE IS ALREADY THERE.
     // It is not the price of a visit. Sending a truck and an operator across
-    // Collingwood in a storm to hand-shovel one path earns $25 against an
+    // a small town in a storm to hand-shovel one path earns $25 against an
     // hour of driving, and the first person who books it that way teaches
     // everyone else that it is on the menu. So the walkway price only ever
     // appears attached to a driveway, and the answer that quotes it says the

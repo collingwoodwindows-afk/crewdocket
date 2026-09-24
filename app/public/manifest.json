@@ -1,9 +1,8 @@
 {
-  "_tenantConfig": "WHITE-LABEL SWAP LIST — name, short_name and description below carry operator identity. A manifest is static by spec (the browser reads it outside the app's JS), so these cannot resolve through business.js like in-app surfaces do; a second operator swaps them at deploy time in their own Firebase project. See the matching block in v2/index.html and docs/multi-tenant.md. Unknown keys are ignored by every browser, so this note is inert.",
   "id": "/",
-  "name": "CWC Pro",
-  "short_name": "CWC",
-  "description": "Collingwood Window Cleaning — job management, scheduling, and crew comms",
+  "name": "CrewDocket",
+  "short_name": "CrewDocket",
+  "description": "Jobs, scheduling, invoicing and crew texting for outdoor service crews",
   "lang": "en-CA",
   "dir": "ltr",
   "start_url": "/",
@@ -34,7 +33,6 @@
       "url": "/#/comms"
     }
   ],
-  "_icons": "PNG FIRST, and the maskable pair is not optional. Android's adaptive mask crops any 'any' icon to a circle or squircle of its own choosing, so a mark drawn to the full frame loses its edges; the maskable pair keeps the whole mark inside the safe zone (the circle of 80% diameter, with two points of headroom) on a full-bleed ground. The SVGs are listed last as a progressive extra for desktop installs. All six PNGs are rendered and re-rendered by v2/scripts/tools/render-icons.mjs.",
   "icons": [
     {
       "src": "/icon-192.png",

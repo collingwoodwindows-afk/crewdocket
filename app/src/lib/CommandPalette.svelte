@@ -100,7 +100,7 @@
   // must not advertise a door it knows is locked, or every cleaner learns the
   // app has pages that bounce them. ONE list, and it is the same set the
   // route guards enforce: everything a non-manager cannot manage.
-  const MANAGER_ONLY_PAGES = ['/leads', '/crew', '/comms', '/clients', '/quotes', '/invoices', '/commercial'];
+  const MANAGER_ONLY_PAGES = ['/leads', '/crew', '/comms', '/clients', '/quotes', '/invoices'];
   const visiblePages = $derived(
     (isManager ? PAGES : PAGES.filter(p => !MANAGER_ONLY_PAGES.includes(p.path)))
       .filter(p => p.path !== '/admin' || isAdmin)

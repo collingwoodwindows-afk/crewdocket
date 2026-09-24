@@ -3492,7 +3492,7 @@ export function replyTally(campaign) {
     // read the preview regardless, so the row rendered "they said" above a
     // sentence we had typed ourselves. Three of forty rows on the winter
     // blast were our own text quoted back, one of them a message that opens
-    // "Hey Filomena! Sam is the Owner of Collingwood window cleaning".
+    // "Hey Filomena! Sam is the Owner of a small town window cleaning".
     //
     // A quote we cannot attribute is worse than no quote: it gets answered.
     // So when the newest message is ours the row still exists — they did reply,

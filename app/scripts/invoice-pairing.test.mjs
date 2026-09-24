@@ -54,6 +54,7 @@
 //
 // Pure node, zero deps. Run: node v2/scripts/invoice-pairing.test.mjs
 import { readFileSync } from 'node:fs';
+import { nextId } from '../src/lib/data/core.js';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { invoiceTotals } from '../src/lib/format.js';
@@ -109,7 +110,8 @@ function declOf(src, name) {
 }
 
 // Build a live module out of the named declarations, with `deps` in scope.
-function sandbox(names, deps = {}) {
+function sandbox(names, extra = {}) {
+  const deps = { nextId, ...extra };
   const parts = [];
   for (const n of names) {
     const d = declOf(storeSrc, n);

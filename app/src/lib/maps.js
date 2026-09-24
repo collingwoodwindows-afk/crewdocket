@@ -17,7 +17,7 @@ function escapeRe(s) {
  *
  * v2's eight map links currently pass the raw address with no locality (e.g.
  * lib/ClientDrill.svelte:684, lib/JobDrill.svelte:749); the legacy app appends
- * ", Collingwood, Ontario" (src/modules/address-maps-link.js:16). This helper
+ * ", a small Ontario town" (src/modules/address-maps-link.js:16). This helper
  * is the legacy behaviour, tenant-aware. It skips the suffix when the address
  * already names the town, so an out-of-area job is not dragged back home.
  */

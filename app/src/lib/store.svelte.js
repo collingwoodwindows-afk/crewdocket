@@ -755,11 +755,21 @@ function startDemoSubscription() {
     .then(([{ buildSeed }, { fromFatDoc }]) => {
       if (epochAtStart !== sessionEpoch) return;
       const seed = buildSeed();
-      layer = makeLayer(memoryBackend(fromFatDoc(seed.data, seed.quotes)));
-      layer.start('demo');
+      startWithBackend(memoryBackend(fromFatDoc(seed.data, seed.quotes)), 'demo');
     })
     .catch((e) => { store.error = e; store.loadState = 'error'; })
     .finally(() => { demoLoading = null; });
+}
+
+/**
+ * Run the store on a given backend and org — the demo's memory backend, or a
+ * test's shared one standing in for two devices on the same business.
+ */
+export function startWithBackend(backend, orgId) {
+  if (layer) layer.stop();
+  layer = makeLayer(backend);
+  store.loadState = 'loading';
+  layer.start(orgId);
 }
 
 function onLayerError(err, where) {

@@ -511,52 +511,18 @@
       .cwcp-band { height: 176px; border-bottom: 1px solid rgba(255,255,255,0.07); }
       .cwcp-blk { background: #121215; border-radius: var(--r-xl, 14px); }
     </style>
-    <meta
-      name="description"
-      content="Professional residential & commercial window care in Collingwood, Ontario — view your proposal or invoice from Collingwood Window Cleaning."
-    />
-    <!-- Open Graph / link unfurl — the same index.html serves customer
-         proposal/invoice share links, so a texted or emailed link unfurls
-         as a branded card (title + description; thumbnail falls back to the
-         apple-touch-icon brand mark) instead of a naked URL.
-
-         ══ TENANT DEPLOY CONFIG — the white-label swap list ══
-         Every operator-identity string in THIS file is deploy config, not a
-         runtime setting, and that is not an oversight: a crawler or a
-         messaging app reads these tags before a single line of JavaScript
-         runs, so they cannot resolve through business.js the way every
-         in-app surface does. A second operator gets their own Firebase
-         project (see docs/multi-tenant.md) and swaps these at deploy time.
-         THE COMPLETE LIST for this file — nothing else here names the
-         business:
-           • line ~52  apple-mobile-web-app-title   (installed PWA label)
-           • line ~53  <title>                      (initial tab title only —
-                       PublicApp overwrites it per document at runtime, e.g.
-                       "Invoice #118 — <business>", via business.js)
-           • the description meta above
-           • og:site_name / og:title / og:description / og:url
-           • twitter:title / twitter:description
-         Siblings that need the same pass: v2/public/manifest.json (name,
-         short_name, description) and the icon set — the two SVGs plus the
-         PNGs beside them, which a second operator re-renders by editing the
-         geometry and colours at the top of
-         v2/scripts/tools/render-icons.mjs and running it. -->
-
+    <meta name="description" content="Your quote or invoice, ready to view." />
+    <!-- Link unfurl for customer share links. One deployment serves every
+         business, so these tags cannot name one; the page sets a branded
+         title at runtime. Per-business previews need the share links served
+         by a function that writes these tags (planned with the integrations). -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Collingwood Window Cleaning" />
-    <meta property="og:title" content="Collingwood Window Cleaning" />
-    <meta
-      property="og:description"
-      content="Professional residential & commercial window care in Collingwood, Ontario."
-    />
-    <meta property="og:url" content="https://cwc-pro-app.web.app/" />
+    <meta property="og:title" content="Your quote or invoice" />
+    <meta property="og:description" content="Tap to view, accept or pay." />
     <meta property="og:locale" content="en_CA" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Collingwood Window Cleaning" />
-    <meta
-      name="twitter:description"
-      content="Professional residential & commercial window care in Collingwood, Ontario."
-    />
+    <meta name="twitter:title" content="Your quote or invoice" />
+    <meta name="twitter:description" content="Tap to view, accept or pay." />
     <!-- The tab mark stays SVG (crisp at every favicon size), with a PNG
          listed after it for the browsers that ignore SVG favicons. The
          home-screen face MUST be a PNG: iOS ignores an SVG apple-touch-icon

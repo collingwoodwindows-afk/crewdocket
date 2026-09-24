@@ -28,9 +28,7 @@
 //   §6  the `forwardInbound` tunable exists with the shape the SERVER reads,
 //       and its resolver spells "anything but an explicit false is on" the
 //       same way `functions/index.js` does.
-//   §7  `usageTenantId()` mirrors `functions/tenant.js` — same regex, same
-//       legacy id — because a client that guesses a different tenant id reads
-//       an empty meter and reports no traffic on a busy month.
+//   (§7, the usage meter, was retired with the per-tenant functions)
 //   §8  routes/Settings.svelte holds no writer of its own any more.
 //
 // Run: node v2/scripts/settings.test.mjs
@@ -193,63 +191,6 @@ function installMinimalGlobals() {
   ok(/kitApplyPlan\(/.test(src), '...and writes exactly the plan the kit module builds', S);
   ok(/inputmode="decimal"/.test(src), 'the per-service price box is a decimal keypad on a phone', S);
 
-  const panel = readFileSync(path.join(V2_ROOT, 'src', 'lib', 'SupportAccessPanel.svelte'), 'utf8');
-  ok(/configureSupportTransport\(\{\s*endpoint:\s*fnUrl\('support'\)/.test(panel),
-    'the support panel takes its endpoint from env.js fnUrl, never a literal', S);
-  ok(/consentCopy\(/.test(panel) && /grantState\(/.test(panel) && /bannerFor\(/.test(panel),
-    '...and renders the module\'s own copy rather than writing its own', S);
-
-  // THE ONLY-IMPORTER RULE. supportAccess.svelte.js stays loadable in plain
-  // node, which is what lets support.test.mjs compare it to functions/support.js.
-  const importers = [];
-  const scanDirs = [path.join(V2_ROOT, 'src')];
-  const { readdirSync, statSync } = await import('node:fs');
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      if (name === 'node_modules') continue;
-      const full = path.join(dir, name);
-      if (statSync(full).isDirectory()) { walk(full); continue; }
-      if (!/\.(js|svelte)$/.test(name)) continue;
-      if (full.endsWith(path.join('lib', 'supportAccess.svelte.js'))) continue;
-      const text = readFileSync(full, 'utf8');
-      if (/from\s*['"][^'"]*supportAccess\.svelte\.js['"]/.test(text)) {
-        importers.push(path.relative(REPO, full).split(path.sep).join('/'));
-      }
-    }
-  };
-  for (const d of scanDirs) walk(d);
-  eq(importers, ['app/src/lib/SupportAccessPanel.svelte'],
-    'SupportAccessPanel is the ONLY importer of supportAccess.svelte.js', S);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// §7 — the tenant id the meter is keyed on, mirrored from the server.
-// ═══════════════════════════════════════════════════════════════════════════
-{
-  const S = 'meter-id';
-  const server = readFileSync(path.join(REPO, 'reference', 'cwc-functions', 'tenant.js'), 'utf8');
-  const client = readFileSync(path.join(V2_ROOT, 'src', 'lib', 'settings.svelte.js'), 'utf8');
-
-  const serverId = server.match(/const LEGACY_TENANT_ID = "([^"]+)"/)?.[1] || null;
-  const clientId = client.match(/const LEGACY_TENANT_ID = '([^']+)'/)?.[1] || null;
-  ok(serverId !== null, 'reference/cwc-functions/tenant.js still compiles a legacy tenant id', S);
-  eq(clientId, serverId, 'the client mirror of the legacy tenant id matches the server', S);
-
-  const serverRe = server.match(/const TENANT_ID_RE = (\/[^\n]+\/);/)?.[1] || null;
-  ok(serverRe !== null, 'reference/cwc-functions/tenant.js still compiles a tenant-id shape', S);
-  ok(client.includes(serverRe.slice(1, -1)),
-    'and the client uses the SAME shape — a looser one would read another tenant\'s meter', S);
-
-  // The meter's own paths, so a rename on the server fails here rather than
-  // rendering "not measured" forever on the settings screen.
-  const metering = readFileSync(path.join(REPO, 'reference', 'cwc-functions', 'metering.js'), 'utf8');
-  ok(/monthDocPath\(tenantId, monthKey\) \{ return `usage\/\$\{tenantId\}\/months\/\$\{monthKey\}`; \}/.test(metering),
-    'the month document is still usage/{tenantId}/months/{YYYY-MM}', S);
-  const route = readFileSync(path.join(V2_ROOT, 'src', 'routes', 'Settings.svelte'), 'utf8');
-  ok(/doc\(db, 'usage', tenant, 'months', usageMonth\)/.test(route),
-    '...and the settings screen reads exactly that path', S);
-  ok(/not measured/.test(route),
-    'a meter it cannot read says "not measured", never 0', S);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -274,13 +215,16 @@ async function writerSuite() {
     // A workspace the owner is signed into, with a loaded (empty) document.
     // patchData refuses without `store.raw`, and requireOwner() refuses
     // without an admin/owner viewer — both of which are the point.
-    const reset = () => {
-      store.settings = {};
-      store.raw = { settings: {} };
-      store.currentUser = { uid: 'u1', role: 'owner', email: 'owner@test.ca', displayName: 'Test Owner' };
+    // A fresh, empty business on the in-memory backend — the same write path
+    // a real one takes, with nothing leaving the process.
+    const { memoryBackend } = await server.ssrLoadModule('/src/lib/data/backends.js');
+    const reset = async () => {
+      store.currentUser = { uid: 'u1', org: 'test', role: 'owner', key: 'test owner', email: 'owner@test.ca', displayName: 'Test Owner' };
       store.viewAsOverride = null;
+      storeMod.startWithBackend(memoryBackend({ shared: { settings: {} } }), 'test');
+      for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
     };
-    reset();
+    await reset();
 
     // ── §1. Two paths, one write, one audit row each ──────────────────────
     const S1 = 'batch';
@@ -307,7 +251,7 @@ async function writerSuite() {
 
     // ── §2. Manifest paths validate; structural paths pass through ────────
     const S2 = 'validation';
-    reset();
+    await reset();
     const e1 = await throws(
       () => settings.saveSettings([{ path: 'tax.hstRate', value: 3 }]),
       'a rate outside its manifest range is refused', S2
@@ -316,7 +260,7 @@ async function writerSuite() {
       '...with the same plain-English range sentence a single save gives', S2);
     eq(store.settings.tax?.hstRate, undefined, 'and nothing was written', S2);
 
-    reset();
+    await reset();
     await settings.saveSettings([
       { path: 'pricing.catalog.wc-int.rate', value: 9 },
       { path: 'pricing.catalog.wc-int.label', value: 'Inside glass' },
@@ -339,7 +283,7 @@ async function writerSuite() {
 
     // ── §4. A bad path aborts the whole batch ─────────────────────────────
     const S4 = 'all-or-nothing';
-    reset();
+    await reset();
     await throws(
       () => settings.saveSettings([
         { path: 'tax.hstRate', value: 0.14 },
@@ -355,14 +299,14 @@ async function writerSuite() {
 
     // ── §5. The gates ─────────────────────────────────────────────────────
     const S5 = 'gates';
-    reset();
+    await reset();
     await throws(
       () => settings.saveSettings([{ path: 'pricing.catalog.__proto__.rate', value: 1 }]),
       'a prototype-walking path is refused', S5
     );
     eq(store.settings.pricing, undefined, 'and writes nothing', S5);
 
-    reset();
+    await reset();
     store.currentUser = { uid: 'u2', role: 'cleaner', email: 'crew@test.ca', displayName: 'Crew' };
     await throws(
       () => settings.saveSettings([{ path: 'tax.hstRate', value: 0.14 }]),
@@ -370,13 +314,13 @@ async function writerSuite() {
     );
     eq(store.settings.tax?.hstRate, undefined, '...and nothing moved', S5);
 
-    reset();
+    await reset();
     store.viewAsOverride = 'duk';
     await throws(
       () => settings.saveSettings([{ path: 'pay.defaultCleanerPct', value: 0.9 }]),
       'an owner IMPERSONATING a crew member cannot move a pay rate either', S5
     );
-    reset();
+    await reset();
 
     // saveSetting and resetSetting are the same writer.
     const S1b = 'single';
@@ -400,7 +344,7 @@ async function writerSuite() {
 
     // ── §6. forwardInbound — the shape the server reads ───────────────────
     const S6 = 'forward-inbound';
-    reset();
+    await reset();
     const spec = settings.manifestFor('forwardInbound');
     ok(!!spec, 'forwardInbound is a real manifest row, not a hidden key', S6);
     eq(spec.kind, 'toggle', 'it is a toggle', S6);
@@ -422,17 +366,7 @@ async function writerSuite() {
     ok(/s\.forwardInbound\s*!==\s*false/.test(index),
       'reference/cwc-functions/index.js reads settings.forwardInbound with the "anything but false is on" rule', S6);
 
-    // ── §7 runtime half. usageTenantId on the house build. ────────────────
-    const S7 = 'meter-id';
-    reset();
-    eq(settings.usageTenantId(), 't_cwc0000000',
-      'with no marker on the house build, the meter id is the legacy one', S7);
-    store.settings = { tenant: { id: 'not-a-tenant-id' } };
-    eq(settings.usageTenantId(), 't_cwc0000000',
-      'a malformed marker is ignored rather than guessed at', S7);
-    store.settings = { tenant: { id: 't_abc234567x' } };
-    eq(settings.usageTenantId(), 't_abc234567x', 'a minted marker wins', S7);
-    reset();
+    await reset();
   } finally {
     await server.close();
   }

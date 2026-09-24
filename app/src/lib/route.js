@@ -1,6 +1,6 @@
 // route.js — the day as a DRIVE ORDER, not a booking order.
 //
-// Collingwood / Blue Mountain / Thornbury / Wasaga is a spread-out service
+// small-town is a spread-out service
 // area and windshield time is the real cost: a crew running the day in
 // booking order burns fuel and daylight. The R&D verdict (docs/rnd-field-ops
 // finding 3, rnd-competitors A5) is deliberate: at 4–8 stops a human ordering

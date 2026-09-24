@@ -162,22 +162,18 @@ export function parseLeadPaste(text) {
 /**
  * BULK LEAD IMPORT — the write half of the recovery path.
  *
- * WRITES: appends N rows to `formspreeLeads[]` in ONE transaction. One write,
- * not N: the fat doc is a single document, and N sequential patchData calls on
- * a 40-row import is 40 read-modify-writes racing each other and the snapshot.
+ * WRITES: appends N rows to `leads` in ONE transaction, so an import lands
+ * whole or not at all.
  *
  * GUARANTEES:
- *   · ids are allocated INSIDE the transaction, sequentially from the live max,
- *     so an import cannot collide with a lead the webhook or another device
- *     appended while the operator was reading the preview.
+ *   · ids are allocated INSIDE the transaction with nextId(), so an import
+ *     cannot collide with a lead the webhook or another device appended while
+ *     the operator was reading the preview.
  *   · DEDUPE RUNS AGAIN IN HERE, against the fresh `raw`, on normalised phone
  *     and lowercased email, across BOTH the lead book and the client book. The
  *     preview the operator approved was computed against a snapshot; this is
  *     the check that is actually true at write time, and it is what makes the
  *     button safe to press twice.
- *   · the `formspreeLeads` / `leads` alias is read the same way createLead
- *     reads it — that alias has destroyed real data before and there is one
- *     spelling of it.
  *   · every row is stamped `_createdBy: 'lead-import'`, so an imported lead can
  *     always be told from one the webhook delivered.
  *
@@ -236,7 +232,7 @@ await patchData((raw) => {
       id: lastId
     });
   }
-  return add.length ? { formspreeLeads: [...arr, ...add] } : {};
+  return add.length ? { leads: [...arr, ...add] } : {};
 });
 
 return { created, skipped };

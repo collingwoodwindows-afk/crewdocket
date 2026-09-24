@@ -157,7 +157,7 @@ import {
   normCleaner,
   salesAttribution
 } from './pay.js';
-import { REVIEW_URL, coerceText, coerceUrl } from './format.js';
+import { coerceText, coerceUrl } from './format.js';
 // IMPORT DIRECTION CHECK (done before this edge was added): business.js is a
 // LEAF — it imports ONLY format.js, which imports nothing. None of this
 // module's other imports (store.svelte.js, pay.js, catalog.js, format.js)
@@ -169,7 +169,7 @@ import {
   BUSINESS_SETTINGS_SPECS,
   phone as businessPhone, phoneE164 as businessPhoneE164,
   coercePhoneE164, coerceEmail, coerceHost, coerceLatitude, coerceLongitude,
-  coerceTimeZone, isHouseBuild
+  coerceTimeZone
 } from './business.js';
 // trades.js is a LEAF (format.js + catalog.js, both dependency-free). This
 // module already imports catalog.js, and store.svelte.js already imports
@@ -231,7 +231,7 @@ const SEGMENT_RE = /^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$/;
  *   toggle     boolean
  *   text       short single-line string
  *   url        absolute http(s) URL
- *   phone      a dialable number, stored in E.164 (+16475619500)
+ *   phone      a dialable number, stored in E.164 (+17055550100)
  *   email      a single deliverable address, stored lowercased
  *   host       a bare hostname (example.ca) — scheme and path stripped
  *   latitude   degrees, -90..90, 6dp
@@ -812,7 +812,7 @@ const CORE_SPECS = Object.freeze([
     label: 'Google review link',
     help: 'The link customers are sent when you ask for a review. Copy it from your Google Business profile.',
     kind: 'url', min: null, max: null,
-    default: REVIEW_URL,
+    default: '',
     group: 'business',
     sensitivity: 'ops',
     affects: 'The review ask on an invoice, the review campaign, and the auto-reply to a happy customer.',
@@ -820,22 +820,7 @@ const CORE_SPECS = Object.freeze([
     retroRisk: 'none',
     retroNote: 'Only affects messages sent from now on.',
     conflictsWith: null,
-    // ── HOUSE-ONLY, and it was the one customer-facing row that was not ──────
-    // REVIEW_URL is a live https://share.google/… link that resolves to
-    // Collingwood Window Cleaning's Google Business profile. Served to a tenant
-    // it does not merely look wrong — it sends that tenant's happy customer to
-    // rate ANOTHER COMPANY, and the star lands on Sam's listing.
-    //
-    // Every other row of that kind is guarded because it lives in
-    // BUSINESS_SETTINGS_SPECS, where `houseOnly` is derived from
-    // CUSTOMER_FACING_KEYS. This row predates that block (see the note at the
-    // top of business.js: `business.reviewUrl` was ALREADY a manifest entry
-    // when the identity split was written) and sits in CORE_SPECS, so it was
-    // outside the derivation and nothing withheld it. The severity is the same
-    // as `website` — brand, customer-facing — so the answer is the same flag,
-    // and `reviewUrl()` below blanks to match, exactly as business.js's
-    // customerFacingField() does for the rest.
-    houseOnly: true
+    customerFacing: true
   },
   {
     // ── THE COST SWITCH THAT WAS ENV-ONLY ────────────────────────────────
@@ -1076,10 +1061,8 @@ export const SETTINGS_SPECS = Object.freeze(
 //                         disable the control — the value goes live the moment
 //                         the consumer lands, and making the operator come back
 //                         is worse than letting them answer early.
-//   row.isHouseWithheld   true when the row is blank because its compiled
-//                         default is ANOTHER company's real value and this is
-//                         not their install. This is the empty state that
-//                         replaces "pay Sam" — it deserves a real prompt
+//   row.needsAnswer       true when a customer-facing row is unset. It has no
+//                         default by design — it deserves a real prompt
 //                         ("We can't answer this for you — it goes on every
 //                         invoice"), not a dash.
 //
@@ -1309,105 +1292,15 @@ function matchPattern(pattern, path) {
 
 const SPEC_BY_PATH = new Map(SETTINGS_SPECS.map(s => [s.path, s]));
 
-// ═══════════════════════════════════════════════════════════════════════════
-// WITHHELD ON THE HOUSE BUILD — the OFFER, not the spec
-//
-// `trade.key` and the six vocabulary/duration rows beside it are a genuine
-// tenant need. Picking your trade is the FIRST REAL THING a roofer does on a
-// white-label install, and it is what turns "cleaner" into "technician" and
-// "Window Cleaning" into "Roof Repair" everywhere at once. The specs stay.
-//
-// On the HOUSE build the same row is a one-tap "rename my whole app" control
-// that nobody asked for. Sam's crew of six run their working day on this
-// screen; `trade.key` changes the worker noun in six components, the service
-// title store.svelte.js WRITES INTO NEW FIRESTORE ROWS, the conditions label
-// and the default booking length. Behaviour is identical today only because
-// nothing has ever been written to it — that is luck, not a design.
-//
-// So: the manifest keeps every trade spec (SETTINGS_SPECS is still the complete
-// scalar manifest, the DEV guard still validates all seven rows, and a tenant
-// build offers all seven), and only the OFFER is withheld here.
-//
-// ─── WHY CALL TIME, NOT THE ARRAY LITERAL ──────────────────────────────────
-// SETTINGS_SPECS is frozen at module scope. `isHouseBuild()` is a RUNTIME
-// question whose answer changes inside a single process — business.js exposes
-// an installable `houseBuild` reader, settings-identity.test.mjs flips it to
-// exercise the tenant branch in the same import, and onboarding will do the
-// same. A gate evaluated once at import is correct for whichever branch ran
-// first and silently wrong for the other. Everything below asks per call.
-//
-// ─── WHY THE WRITE PATH TOO, NOT JUST THE RENDER ───────────────────────────
-// A hidden control with an open write path is the shape of gate that gets
-// bypassed: a stale settings deep-link, a console call, a component that still
-// remembers the path. `manifestFor()` is the ONE door every write goes through
-// — saveSetting(), resetSetting(), validateSetting() and isOverridden() all
-// resolve their spec there — so withholding the spec there closes all four in
-// one place, and a withheld path is refused with the same "Unknown setting"
-// a typo gets.
-//
-// `rawOverride()` is gated for the same reason pointed the other way. It is the
-// reader trades.js was handed at the bottom of this file, so gating it means a
-// value hand-written into Firestore, restored from a backup, or left behind by
-// a future migration still cannot re-word the house's app. Unwritable AND
-// unread is the only version of this that does not depend on nobody trying.
-// ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * Path prefixes whose rows exist for TENANTS and are withheld from the house.
- * A prefix, not a list, because `trade.vocabulary.*` is the same decision as
- * `trade.key` and a row added to trades.js later is the same decision again.
- */
-const TENANT_ONLY_PREFIXES = Object.freeze(['trade.']);
-
-function isTenantOnlyPath(path) {
-  const p = String(path || '');
-  return TENANT_ONLY_PREFIXES.some(prefix => p.startsWith(prefix));
-}
-
-/**
- * False when `path` is a real tunable that THIS BUILD does not offer.
- * Asked on every render and every write — see the block above for why.
- */
-function isOfferedPath(path) {
-  return !(isTenantOnlyPath(path) && isHouseBuild());
-}
-
-/**
- * Rows this BUILD does not offer, and why. Empty on a tenant build.
- *
- * Exported for the same reason `supersededSettings()` is: a row that silently
- * disappears is indistinguishable from a row somebody deleted by accident. This
- * makes the withholding inspectable at runtime and assertable in a test.
- *
- * @returns {ReadonlyArray<{path:string,label:string,reason:string}>}
- */
-export function withheldSettings() {
-  const out = [];
-  for (const spec of SETTINGS_SPECS) {
-    if (isOfferedPath(spec.path)) continue;
-    out.push(Object.freeze({
-      path: spec.path,
-      label: spec.label,
-      reason: 'Withheld on the house build. This row re-words the whole app — the worker noun, the service title written onto new rows, the default booking length — and the house’s words are its business. A tenant build offers it.'
-    }));
-  }
-  return Object.freeze(out);
-}
-
 /**
  * The spec for a path, or null if the path is not a tunable.
  *
  * Works for collection members that are not currently expanded (a crew member
  * hired today, a contractor added later), so saveSetting can validate a path
  * the manifest has never listed.
- *
- * Also returns null for a path this BUILD withholds — see WITHHELD ON THE HOUSE
- * BUILD above. That is what closes the write path: every caller that can change
- * a stored value resolves its spec here first.
  */
 export function manifestFor(path) {
   if (!isValidSettingPath(path)) return null;
-  if (!isOfferedPath(path)) return null;
   const exact = SPEC_BY_PATH.get(String(path));
   if (exact) return normalizeSpec(exact);
   for (const col of SETTINGS_COLLECTIONS) {
@@ -1475,24 +1368,15 @@ function normalizeSpec(spec) {
     options: Object.freeze(normalizeOptions(spec.options)),
     // See business.js CUSTOMER_FACING_KEYS: true when `default` is the HOUSE'S
     // own live value and is therefore withheld from every other install.
-    houseOnly: spec.houseOnly === true,
+    customerFacing: spec.customerFacing === true,
     pending: pendingFor(spec.path),
     groupLabel: SETTINGS_GROUPS.find(g => g.key === spec.group)?.label || spec.group
   };
 }
 
-/**
- * The default IN FORCE for this install.
- *
- * For a `houseOnly` row on a build that is not the house, the compiled literal
- * is NOT what an unset field resolves to — business.js `customerFacingField()`
- * returns '' there, so reporting the compiled value as the effective default
- * would have the settings screen showing another company's e-transfer address
- * while the documents (correctly) render a blank. Same answer, one place.
- */
+/** The default for a row. Customer-facing rows have none — see business.js. */
 function defaultFor(spec) {
-  if (spec.houseOnly && !isHouseBuild()) return '';
-  return spec.default;
+  return spec.customerFacing ? '' : spec.default;
 }
 
 /**
@@ -1515,7 +1399,6 @@ export function settingsManifest() {
     // The offer gate. A withheld row is not rendered, and settingsGroups()
     // already drops a group left empty — so the house's settings screen shows
     // exactly the sections it showed before the trade block was merged in.
-    if (!isOfferedPath(spec.path)) continue;
     rows.push(withState(normalizeSpec(spec)));
   }
   for (const col of SETTINGS_COLLECTIONS) {
@@ -1542,27 +1425,15 @@ function withState(spec) {
   return {
     ...spec,
     override: raw,
-    // `default` ON A ROW MEANS "what you get if you clear this", NOT "what is
-    // compiled in". They differ on exactly one axis — a houseOnly row on an
-    // install that is not the house — and the difference is load-bearing:
-    // routes/Settings.svelte prints `Default {formatSettingValue(spec,
-    // spec.default)}` under every field, so leaving the compiled literal here
-    // put "Default collingwoodwindows@gmail.com" on a tenant's settings screen
-    // while their invoices (correctly) rendered a blank. Caught by running
-    // fresh-workspace.test.mjs with VITE_FB_PROJECT_ID set to something else.
-    // The compiled value is still reachable as `compiledDefault` for anything
-    // that genuinely wants it; SETTINGS_SPECS itself is untouched, which is
-    // what the DEV guard validates against.
+    // `default` on a row means "what you get if you clear this".
     default: fallback,
     compiledDefault: spec.default,
     value: coerced == null ? fallback : coerced,
     isOverridden: coerced != null,
     isStale: raw !== undefined && raw !== null && coerced == null,
-    // True when this row is BLANK because the compiled default belongs to
-    // another company and this is not their install. The UI should read it as
-    // "we cannot answer this for you" — an empty state with a prompt — never as
-    // "the default is nothing".
-    isHouseWithheld: coerced == null && spec.houseOnly === true && !isHouseBuild()
+    // A customer-facing row nobody has answered: an empty state with a
+    // prompt, never "the default is nothing".
+    needsAnswer: coerced == null && spec.customerFacing === true
   };
 }
 
@@ -1592,7 +1463,6 @@ export function effectiveValue(path) {
  */
 export function rawOverride(path) {
   if (!isValidSettingPath(path)) return undefined;
-  if (!isOfferedPath(path)) return undefined;
   return getPath(settingsDoc(), path);
 }
 
@@ -1723,27 +1593,9 @@ export function includeHstByDefault() {
 
 // ── Business ───────────────────────────────────────────────────────────────
 
-/**
- * The Google review link.
- *
- * The owner's link when they have set one. UNSET, the compiled REVIEW_URL is
- * served to the HOUSE ONLY — it is a live link to Collingwood Window Cleaning's
- * Google Business profile, and a tenant's happy customer following it would
- * leave their five stars on another company's listing. Same rule, same shape
- * and same blank as business.js's customerFacingField(); see the houseOnly note
- * on the `business.reviewUrl` spec.
- *
- * Every consumer already handles the blank: emailTemplates.paymentReceipt()
- * drops the whole review paragraph via `only(!!review, …)`, InvoicePublic
- * renders its review line under `{#if gReview}`, and smartParse's praise reply
- * trims to empty. business.js's identity() OMITS an empty token, so `{review}`
- * survives visibly into a draft — a hole the OPERATOR can see and fix, which is
- * the documented preferred failure over a link to the wrong company.
- */
+/** The Google review link the owner set, or '' — consumers hide it when blank. */
 export function reviewUrl() {
-  const ov = override('business.reviewUrl');
-  if (ov != null) return ov;
-  return isHouseBuild() ? REVIEW_URL : '';
+  return override('business.reviewUrl') ?? '';
 }
 
 // ── Crew pay ───────────────────────────────────────────────────────────────
@@ -1929,38 +1781,6 @@ export function forwardInbound() {
   return override('forwardInbound') !== false;
 }
 
-/**
- * The house's own tenant id, compiled in `functions/tenant.js:263`. Written
- * out rather than imported because that file is CommonJS inside the deployed
- * backend and this one ships in the browser bundle; `v2/scripts/settings
- * .test.mjs` reads both and fails when they drift.
- */
-const LEGACY_TENANT_ID = 't_cwc0000000';
-
-/**
- * WHICH TENANT'S METER TO READ — `usage/{tenantId}/…`.
- *
- * A MIRROR of `functions/tenant.js` (`tenantMarker()` at :301 and the
- * `marker || (isLegacy ? LEGACY_TENANT_ID : "")` line at :477), because the
- * meter documents are keyed by whatever the SERVER decided and a client that
- * guesses differently reads an empty document and reports zero traffic on a
- * busy month. Two copies of one rule, and this is the cheap side: the server's
- * copy is canonical and this one is the reader.
- *
- * '' — never a guess — when the workspace carries no marker and this is not
- * the house's own build. A settings screen renders "not measured" for that,
- * which is true: there is no document to read.
- *
- * @returns {string} the tenant id, or '' when it is not knowable here
- */
-export function usageTenantId() {
-  const raw = rawOverride('tenant.id');
-  const id = typeof raw === 'string' ? raw.trim() : '';
-  // functions/tenant.js TENANT_ID_RE (:269), mirrored exactly: `t_` plus ten
-  // characters of the no-i/l/o/u alphabet. A minted id, never a name.
-  if (/^t_[0-9abcdefghjkmnpqrstvwxyz]{10}$/.test(id)) return id;
-  return isHouseBuild() ? LEGACY_TENANT_ID : '';
-}
 
 // ───────────────────────────────────────────────────────────────────────────
 // WRITES
@@ -2266,10 +2086,6 @@ export function settingOptions(path) {
 export function pendingSettings() {
   const out = [];
   for (const spec of SETTINGS_SPECS) {
-    // A row this build does not offer cannot be saved, so it cannot be
-    // "saveable but unread". Reporting it would put a row the operator has no
-    // way to reach onto an honesty report about rows they can.
-    if (!isOfferedPath(spec.path)) continue;
     const reason = pendingFor(spec.path);
     if (reason) out.push(Object.freeze({ path: spec.path, label: spec.label, reason }));
   }
@@ -2301,9 +2117,10 @@ if (import.meta.env?.DEV) {
     if (norm.control === 'select' && norm.options.length === 0) {
       console.error('[settings] picker has no options —', spec.path);
     }
-    // The whole promise of this layer: an empty settings map behaves exactly
-    // like today. That only holds if every default survives its own validation.
-    if (coerceForSpec(norm, spec.default) == null) {
+    // Every default must survive its own validation — except a row whose
+    // default is deliberately blank (business identity: see business.js).
+    const blankByDesign = spec.default === '' || spec.default == null;
+    if (!blankByDesign && coerceForSpec(norm, spec.default) == null) {
       console.error('[settings] DEFAULT FAILS ITS OWN VALIDATION —', spec.path, spec.default);
     }
     // A closed picker whose own default is off its own list would resolve to a
@@ -2324,12 +2141,6 @@ if (import.meta.env?.DEV) {
   // they are printed so nobody has to read a comment block to find them.
   for (const s of supersededSettings()) {
     console.info('[settings] not shipped —', s.path, '· superseded by', s.supersededBy);
-  }
-  // One line, not one per row: seven identical sentences is noise, and noise in
-  // a DEV console is how the two lines above stop being read.
-  const withheld = withheldSettings();
-  if (withheld.length) {
-    console.info('[settings] not offered on this build —', withheld.map(w => w.path).join(', '), '·', withheld[0].reason);
   }
   for (const p of pendingSettings()) {
     console.warn('[settings] saveable but unread —', p.path, '·', p.reason);

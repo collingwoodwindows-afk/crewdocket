@@ -128,89 +128,35 @@ globalThis.setTimeout = function (fn, ms, ...rest) {
 // THE FAKE FIRESTORE — one document, versioned, with real optimistic
 // concurrency. Shared by BOTH device module graphs.
 // ═══════════════════════════════════════════════════════════════════════════
-const FS = {
-  docs: new Map(),          // path -> { data, version }
-  commits: 0,
-  conflicts: 0,
-  onCommit: [],
-  barrier: null,            // { need, seen, release }
-
-  ref(p) { return { path: p, id: p.split('/').pop() }; },
-  entry(p) {
-    let e = this.docs.get(p);
-    if (!e) { e = { data: null, version: 0 }; this.docs.set(p, e); }
-    return e;
-  },
-  seed(p, data) { this.docs.set(p, { data: { ...data }, version: 1 }); },
-  raw(p) { return this.entry(p).data; },
-  snap(p) {
-    const e = this.entry(p);
-    const d = e.data;
-    return { exists: () => d != null, data: () => (d == null ? undefined : { ...d }), id: p.split('/').pop(), metadata: { fromCache: false } };
-  },
-
-  // Both devices must be inside their claim transaction, having READ, before
-  // either is allowed to commit. Without this the second device simply reads
-  // after the first has finished and the race is never actually run.
+// THE SHARED BUSINESS. Both devices run their store on this one in-memory
+// backend (lib/data/backends.js memoryBackend), which re-checks every
+// transactional read at commit and re-runs a transaction whose reads went
+// stale — the same optimistic concurrency Firestore gives the real app.
+// `barrier` holds attempt-1 transactions after their first read until `need`
+// devices are inside, which is how §1 forces a true race.
+const ORG = 'org-test';
+const DB = {
+  backend: null,
+  fromFatDoc: null,
+  barrier: null,
   armBarrier(need) {
     let release;
     const gate = new Promise(r => { release = r; });
     this.barrier = { need, seen: 0, gate, release };
   },
-  async afterGet(p, attempt) {
+  async afterRead(path, attempt) {
     const b = this.barrier;
     if (!b || attempt !== 1) return;
     b.seen++;
     if (b.seen >= b.need) { this.barrier = null; b.release(); return; }
     await b.gate;
   },
-
-  commit(p, data, merge) {
-    const e = this.entry(p);
-    if (merge && e.data) {
-      const next = { ...e.data };
-      for (const [k, v] of Object.entries(data)) next[k] = v;
-      e.data = next;
-    } else {
-      e.data = { ...data };
-    }
-    e.version++;
-    this.commits++;
-    for (const fn of this.onCommit) fn(p, e.data);
-  },
-
-  async runTransaction(fn, opts) {
-    const maxAttempts = Number(opts?.maxAttempts) || 5;
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const reads = new Map();
-      const buf = [];
-      const tx = {
-        get: async (ref) => {
-          reads.set(ref.path, this.entry(ref.path).version);
-          await this.afterGet(ref.path, attempt);
-          return this.snap(ref.path);
-        },
-        set: (ref, data, o) => { buf.push([ref.path, data, !!o?.merge]); }
-      };
-      // A builder that throws (refuseWrite) aborts the transaction outright —
-      // it is a DECISION, not contention, and re-running it would just refuse
-      // again. Firestore behaves the same way.
-      const out = await fn(tx);
-      // ── no `await` between here and the commit: this block is atomic in a
-      //    single-threaded runtime, which is what makes the version check mean
-      //    something.
-      let conflict = false;
-      for (const [p, v] of reads) if (this.entry(p).version !== v) conflict = true;
-      if (conflict) { this.conflicts++; continue; }
-      for (const [p, data, merge] of buf) this.commit(p, data, merge);
-      return out;
-    }
-    const e = new Error('Transaction failed: too much contention');
-    e.code = 'aborted';
-    throw e;
-  }
+  get commits() { return this.backend._stats().commits; },
+  get conflicts() { return this.backend._stats().conflicts; },
+  campaigns() { return this.backend._serverRows(ORG, 'campaigns'); },
+  clients() { return this.backend._serverRows(ORG, 'clients'); },
+  shared() { return this.backend._serverShared(ORG); }
 };
-globalThis.__CWC_FS__ = FS;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TWILIO — every outbound text, recorded. The headline assertion is a count.
@@ -271,7 +217,6 @@ function resetSends() { SENT.length = 0; sendHook = null; sendFails = null; }
 // through to the real SDK, because "the stub quietly did not apply" is exactly
 // the failure being fixed.
 const FB_SRC = `
-const FS = globalThis.__CWC_FS__;
 const noop = () => {};
 export const initializeApp = () => ({});
 export const getApps = () => [];
@@ -282,20 +227,21 @@ export const persistentLocalCache = () => ({});
 export const persistentSingleTabManager = () => ({});
 export const persistentMultipleTabManager = () => ({});
 export const memoryLocalCache = () => ({});
-export const doc = (db, ...parts) => FS.ref(parts.join('/'));
-export const collection = (db, ...parts) => FS.ref(parts.join('/'));
+export const doc = (db, ...parts) => ({ path: parts.join('/'), id: parts[parts.length - 1] });
+export const collection = (db, ...parts) => ({ path: parts.join('/') });
 export const collectionGroup = () => ({});
-export const getDoc = async (ref) => FS.snap(ref.path);
-export const getDocFromServer = async (ref) => FS.snap(ref.path);
-export const getDocFromCache = async (ref) => FS.snap(ref.path);
+const emptySnap = (ref) => ({ exists: () => false, data: () => undefined, id: ref?.id, metadata: { fromCache: false } });
+export const getDoc = async (ref) => emptySnap(ref);
+export const getDocFromServer = async (ref) => emptySnap(ref);
+export const getDocFromCache = async (ref) => emptySnap(ref);
 export const getDocs = async () => ({ docs: [], forEach: noop });
-export const setDoc = async (ref, data, o) => { FS.commit(ref.path, data, !!(o && o.merge)); };
+export const setDoc = async () => {};
 export const updateDoc = async () => {};
 export const deleteDoc = async () => {};
 export const addDoc = async () => ({ id: 'stub' });
 export const onSnapshot = () => noop;
 export const writeBatch = () => ({ set: noop, update: noop, delete: noop, commit: async () => {} });
-export const runTransaction = (db, fn, opts) => FS.runTransaction(fn, opts);
+export const runTransaction = async () => { throw new Error('the lock suite runs on the memory backend'); };
 export const deleteField = () => ({ _delete: true });
 export const serverTimestamp = () => new Date().toISOString();
 export const query = (...a) => a[0];
@@ -392,16 +338,16 @@ const LEADS = [];
 const BODY = 'Hi {first}, snow clearing is open this winter. Reply YES. Reply STOP to opt out.';
 
 function seedDoc(extra = {}) {
-  FS.docs.clear();
-  FS.commits = 0;
-  FS.conflicts = 0;
-  FS.seed('cwc/data', {
+  DB.backend._reset(ORG, DB.fromFatDoc({
     clients: CLIENTS.map(c => ({ ...c })),
     formspreeLeads: LEADS.map(l => ({ ...l })),
     jobs: [], invoices: [], campaigns: [],
     ...extra
-  });
+  }, {}));
 }
+
+// Let every device's listener deliver what the backend published.
+const settle = async () => { for (let i = 0; i < 6; i++) await new Promise(r => realSetTimeout(r, 0)); };
 
 // ═══════════════════════════════════════════════════════════════════════════
 // A DEVICE — its own module graph, its own campaignRun, its own DEVICE_TOKEN
@@ -418,38 +364,29 @@ async function bootDevice(label, who) {
   const storeMod = await server.ssrLoadModule('/src/lib/store.svelte.js');
   const C = await server.ssrLoadModule('/src/lib/campaigns.svelte.js');
   const store = storeMod.store;
-  store.currentUser = { uid: 'u-' + label, email: who.toLowerCase() + '@cwc.ca', displayName: who, role: 'admin' };
+  store.currentUser = { uid: 'u-' + label, email: who.toLowerCase() + '@example.com', displayName: who, org: ORG, role: 'admin', key: who.toLowerCase() };
   store.authState = 'in';
   const dev = { label, who, server, store, C };
-  dev.sync = () => {
-    const d = FS.raw('cwc/data') || {};
-    store.raw = { ...d };
-    store.clients = Array.isArray(d.clients) ? d.clients.map(x => ({ ...x })) : [];
-    store.leads = Array.isArray(d.formspreeLeads) ? d.formspreeLeads.map(x => ({ ...x })) : [];
-    store.campaigns = Array.isArray(d.campaigns) ? d.campaigns.map(x => ({ ...x })) : [];
-    store.jobs = Array.isArray(d.jobs) ? d.jobs.map(x => ({ ...x })) : [];
-    store.invoices = Array.isArray(d.invoices) ? d.invoices.map(x => ({ ...x })) : [];
-    store.quotes = [];
-    store.payments = [];
-    store.commercialJobs = [];
-  };
+  storeMod.startWithBackend(DB.backend, ORG);
   return dev;
 }
 
 // Recipients in the shape the composer hands runCampaign.
 const pick = (...ids) => CLIENTS.filter(c => ids.includes(c.id)).map(c => ({ id: c.id, kind: 'client', name: c.name, phone: c.phone }));
 
-const campaignsOnDisk = () => (FS.raw('cwc/data')?.campaigns || []);
+const campaignsOnDisk = () => DB.campaigns();
 const recordById = (id) => campaignsOnDisk().find(c => c.id === id) || null;
-const leaseOnDisk = () => (FS.raw('cwc/data') || {}).campaignLease;
+const leaseOnDisk = () => DB.shared().campaignLease;
 
 // Write straight into the document, the way another device's commit would
 // arrive. Bumps the version, so an in-flight transaction that already read
 // will correctly lose and re-run.
 function poke(mutate) {
-  const d = { ...(FS.raw('cwc/data') || {}) };
+  const d = { clients: DB.clients(), campaigns: DB.campaigns(), ...DB.shared() };
   mutate(d);
-  FS.commit('cwc/data', d, false);
+  for (const r of d.clients || []) DB.backend._serverSet(ORG, 'clients', r);
+  for (const r of d.campaigns || []) DB.backend._serverSet(ORG, 'campaigns', r);
+  if ('campaignLease' in d) DB.backend._serverSetShared(ORG, { campaignLease: d.campaignLease });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -472,6 +409,10 @@ process.env.VITE_DEMO_SEED = 'empty';
 let A, B;
 let exitCode = 0;
 try {
+  const { memoryBackend } = await import('../src/lib/data/backends.js');
+  DB.fromFatDoc = (await import('../src/lib/data/fromFatDoc.js')).fromFatDoc;
+  DB.backend = memoryBackend({}, { afterRead: (path, attempt) => DB.afterRead(path, attempt) });
+  seedDoc();
   A = await bootDevice('a', 'Sam');
   B = await bootDevice('b', 'Ian');
 
@@ -488,9 +429,10 @@ try {
     // zero, every count below is measuring nothing.
     ok('the firebase stub actually applied (fake Firestore, not the real SDK)', fbStubLoads > 0,
        `registerHooks served the stub ${fbStubLoads} times`);
-    ok('both device graphs reached the same fake document', FS.docs.has('cwc/data') || FS.commits >= 0);
+    ok('both devices run on the same shared business', A.store.loadState === 'ready' && B.store.loadState === 'ready',
+       `A ${A.store.loadState}, B ${B.store.loadState}`);
     seedDoc();
-    A.sync(); B.sync();
+    await settle();
     resetSends();
     const rec = await A.C.runCampaign({ name: 'Smoke', body: BODY, audienceKey: 'custom', recipients: pick(1) });
     eq('a one-person blast sends exactly one text', SENT.length, 1);
@@ -509,8 +451,8 @@ try {
   // claim transaction until both have READ, which is the exact interleaving
   // that produced 229 double-texts.
   {
-    seedDoc(); A.sync(); B.sync(); resetSends();
-    FS.armBarrier(2);
+    seedDoc(); await settle(); resetSends();
+    DB.armBarrier(2);
     const results = await Promise.allSettled([
       A.C.runCampaign({ name: 'Snow', body: BODY, audienceKey: 'custom', recipients: pick(1, 2, 3) }),
       B.C.runCampaign({ name: 'Snow', body: BODY, audienceKey: 'custom', recipients: pick(1, 2, 3) })
@@ -520,8 +462,8 @@ try {
 
     eq('exactly one device is allowed to send', won.length, 1);
     eq('exactly one device is refused', lost.length, 1);
-    ok('the two devices really did race (the loser re-ran its transaction)', FS.conflicts >= 1,
-       `the fake recorded ${FS.conflicts} version conflicts — 0 means they were serialised, not raced`);
+    ok('the two devices really did race (the loser re-ran its transaction)', DB.conflicts >= 1,
+       `the fake recorded ${DB.conflicts} version conflicts — 0 means they were serialised, not raced`);
 
     // THE ONE THAT MATTERS.
     eq('THREE people, THREE texts — nobody was texted twice', SENT.length, 3);
@@ -544,7 +486,7 @@ try {
   {
     // A claim taken forty seconds ago by another device.
     seedDoc({ campaignLease: { token: 'other-device', by: 'Ian', device: 'PC', at: CLOCK - 40_000, ttl: A.C.LEASE_TTL_MS, campaignId: 'cmp-theirs' } });
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
     let refused = null;
     try { await A.C.runCampaign({ name: 'Snow', body: BODY, audienceKey: 'custom', recipients: pick(1, 2) }); }
     catch (e) { refused = e; }
@@ -562,7 +504,7 @@ try {
     // The same lease, past its TTL: a crashed tab, a phone that slept, a lid
     // that closed mid-run. It must NOT lock the campaign forever.
     seedDoc({ campaignLease: { token: 'other-device', by: 'Ian', device: 'PC', at: CLOCK - (A.C.LEASE_TTL_MS + 60_000), ttl: A.C.LEASE_TTL_MS, campaignId: 'cmp-theirs' } });
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
     eq('an expired lease reads as free', A.C.readSendLease().status, 'free');
     eq('and is flagged stale so a surface can say whose run died', A.C.readSendLease().stale, true);
     const rec = await A.C.runCampaign({ name: 'Snow', body: BODY, audienceKey: 'custom', recipients: pick(1, 2) });
@@ -584,7 +526,7 @@ try {
   section('§3 · A LIVE RUN RENEWS — and is never killed by its own lease');
   // ════════════════════════════════════════════════════════════════════════
   {
-    seedDoc(); A.sync(); B.sync(); resetSends();
+    seedDoc(); await settle(); resetSends();
     // Each throttle sleep buys 50 virtual seconds. Six recipients is FIVE
     // sleeps (the runner does not sleep after the last one), so the run spans
     // 250 virtual seconds against a 180-second TTL. Without renewal it would
@@ -613,14 +555,14 @@ try {
   section('§4 · A STOLEN LEASE STOPS THE RUN — the second sender is the incident');
   // ════════════════════════════════════════════════════════════════════════
   {
-    seedDoc(); A.sync(); B.sync(); resetSends();
+    seedDoc(); await settle(); resetSends();
     CLOCK_SCALE = 25;
     // After the second text, another device takes the claim — which is what a
     // reclaim after an apparent expiry looks like from in here.
     sendHook = async (n) => {
       if (n !== 2) return;
       poke((d) => { d.campaignLease = { token: 'thief', by: 'Ian', device: 'PC', at: CLOCK, ttl: A.C.LEASE_TTL_MS, campaignId: 'cmp-theirs' }; });
-      A.sync(); B.sync();
+      await settle();
     };
     const rec = await A.C.runCampaign({ name: 'Stolen', body: BODY, audienceKey: 'custom', recipients: pick(1, 2, 3, 4, 5, 6) });
     CLOCK_SCALE = 1;
@@ -657,7 +599,7 @@ try {
 
     // MID-RUN: the other device's checkpoint lands on the shared document
     // while this run is walking the list. The slot it claims must not be sent.
-    seedDoc(); A.sync(); B.sync(); resetSends();
+    seedDoc(); await settle(); resetSends();
     sendHook = async (n, body) => {
       if (n !== 1) return;
       const id = body.campaignId;
@@ -670,7 +612,7 @@ try {
           return { ...c, results: { ...c.results, outcomes: o.join('') } };
         });
       });
-      A.sync();
+      await settle();
     };
     const rec = await A.C.runCampaign({ name: 'Claimed', body: BODY, audienceKey: 'custom', recipients: pick(1, 2, 3, 4, 5) });
     sendHook = null;
@@ -697,7 +639,7 @@ try {
         results: { total: 3, attempted: 1, sent: 1, failed: 0, outcomes: 'd..' }
       }]
     });
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
     const plan = A.C.planResume('cmp-dup');
     ok('the resume plan is valid', plan.ok, plan.reason);
     eq('only Ann is left — Hank shares a number that already got it', plan.send.length, 1);
@@ -744,7 +686,7 @@ try {
         }
       }]
     });
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
 
     const plan = A.C.planResume('cmp-sam');
     ok('the plan is valid', plan.ok, plan.reason);
@@ -802,9 +744,9 @@ try {
     // resumable, because an 'o' means nothing ever left the wire. Pure — this
     // plans and sends nothing.
     {
-      const cleared = (FS.raw('cwc/data').clients || []).map(c => ({ ...c, smsOptOut: false }));
+      const cleared = DB.clients().map(c => ({ ...c, smsOptOut: false }));
       poke(d => { d.clients = cleared; });
-      A.sync();
+      await settle();
       const p2 = A.C.planResume('cmp-sam');
       ok('with the opt-out lifted, the o slot becomes resumable', p2.ok, p2.reason);
       ok('…and it is Fay, alone', p2.ok && p2.send.length === 1 && p2.send[0] === 5,
@@ -830,7 +772,7 @@ try {
         results: { total: 3, attempted: 3, sent: 3, failed: 0, outcomes: 'dus' }
       }]
     });
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
     const plan = A.C.planResume('cmp-done');
     eq('the plan refuses', plan.ok, false);
     ok('it says everybody has already been texted', /already been texted/i.test(plan.reason), plan.reason);
@@ -860,7 +802,7 @@ try {
         results: { total: 3, ...results }
       }]
     });
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
     const plan = A.C.planResume('cmp-bad');
     eq(`[${label}] the plan refuses`, plan.ok, false);
     ok(`[${label}] and says why in English`, re.test(String(plan.reason)), String(plan.reason));
@@ -880,7 +822,7 @@ try {
         results: { total: 3, outcomes: 'd..' }
       }]
     });
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
     const plan = A.C.planResume('cmp-noid');
     eq('[a roster entry with no id] the plan refuses', plan.ok, false);
     ok('[a roster entry with no id] and says why', /no id on it/.test(String(plan.reason)), String(plan.reason));
@@ -888,7 +830,7 @@ try {
   }
   {
     // The record simply is not here.
-    seedDoc(); A.sync(); B.sync(); resetSends();
+    seedDoc(); await settle(); resetSends();
     const plan = A.C.planResume('cmp-nowhere');
     eq('[a record that is not on this device] the plan refuses', plan.ok, false);
     ok('[a record that is not on this device] and refuses to guess',
@@ -899,7 +841,7 @@ try {
     // An unreadable lease. It cannot be proved free, so it is not treated as
     // free — and it is not silently overwritten either.
     seedDoc({ campaignLease: { by: 'somebody', device: 'unknown' } });   // no `at`
-    A.sync(); B.sync(); resetSends();
+    await settle(); resetSends();
     eq('[an unreadable lease] readSendLease says unknown, never free', A.C.readSendLease().status, 'unknown');
     let threw = null;
     try { await A.C.runCampaign({ name: 'X', body: BODY, audienceKey: 'custom', recipients: pick(1) }); }
@@ -911,13 +853,13 @@ try {
   }
   {
     // The document itself is unreachable. Not knowing is not permission.
-    seedDoc(); A.sync(); B.sync(); resetSends();
-    const realRun = FS.runTransaction.bind(FS);
-    FS.runTransaction = async () => { const e = new Error('network'); e.code = 'unavailable'; throw e; };
+    seedDoc(); await settle(); resetSends();
+    const realRun = DB.backend.transact;
+    DB.backend.transact = async () => { const e = new Error('network'); e.code = 'unavailable'; throw e; };
     let threw = null;
     try { await A.C.runCampaign({ name: 'X', body: BODY, audienceKey: 'custom', recipients: pick(1, 2) }); }
     catch (e) { threw = e; }
-    FS.runTransaction = realRun;
+    DB.backend.transact = realRun;
     ok('[the lock cannot be written] the send is refused', !!threw);
     ok('[the lock cannot be written] and says it could not confirm',
        /Could not confirm that nobody else is sending/.test(String(threw?.message)), String(threw?.message));
@@ -927,7 +869,7 @@ try {
   {
     // The record on the server stops matching the roster in this run's hand.
     // Every index decision after that is a coin flip about a real person.
-    seedDoc(); A.sync(); B.sync(); resetSends();
+    seedDoc(); await settle(); resetSends();
     sendHook = async (n, body) => {
       if (n !== 1) return;
       const id = body.campaignId;
@@ -938,7 +880,7 @@ try {
           results: { ...c.results, outcomes: '..' }
         }));
       });
-      A.sync();
+      await settle();
     };
     const rec = await A.C.runCampaign({ name: 'Drift', body: BODY, audienceKey: 'custom', recipients: pick(1, 2, 3, 4) });
     sendHook = null;
@@ -952,7 +894,7 @@ try {
   section('§10 · THE BRAKE — stopping is what makes a resume possible');
   // ════════════════════════════════════════════════════════════════════════
   {
-    seedDoc(); A.sync(); B.sync(); resetSends();
+    seedDoc(); await settle(); resetSends();
     ok('campaignRun carries the brake CampaignDrill probes for', 'stopRequested' in A.C.campaignRun);
     sendHook = async (n) => { if (n === 2) A.C.campaignRun.stopRequested = true; };
     const rec = await A.C.runCampaign({ name: 'Braked', body: BODY, audienceKey: 'custom', recipients: pick(1, 2, 3, 4, 5) });
@@ -1000,10 +942,10 @@ try {
 
     // The read side must be exactly that — a read. Both UI files call it from
     // a $derived that re-runs on every render.
-    seedDoc(); A.sync(); B.sync();
-    const before = FS.commits;
+    seedDoc(); await settle();
+    const before = DB.commits;
     for (let i = 0; i < 200; i++) A.C.readSendLease();
-    eq('readSendLease writes nothing, ever', FS.commits, before);
+    eq('readSendLease writes nothing, ever', DB.commits, before);
     ok('and it never returns a promise a $derived cannot consume',
        typeof A.C.readSendLease().then !== 'function');
     // The shape both surfaces probe for.
