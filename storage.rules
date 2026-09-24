@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Job photos live under their business: orgs/{org}/photos/{scope}/{owner}/{file}
+// (app/src/lib/photos.js fileRef). Anyone on the team can add and view them;
+// deleting evidence is the office's call.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /orgs/{o}/photos/{scope}/{owner}/{file} {
+      function inOrg() { return request.auth != null && request.auth.token.org == o; }
+      allow read: if inOrg();
+      allow create: if inOrg()
+        && request.resource.size < 15 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if inOrg() && request.auth.token.role in ['owner', 'admin', 'sales'];
+      allow update: if false;
+    }
+  }
+}

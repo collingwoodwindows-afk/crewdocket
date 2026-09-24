@@ -232,7 +232,7 @@ export function startThreadsSubscription() {
     return;
   }
   comms.threadsLoadState = 'loading';
-  const ref = query(collection(db, 'threads'), orderBy('lastMsgAt', 'desc'), limit(200));
+  const ref = query(collection(db, ...orgBase(), 'threads'), orderBy('lastMsgAt', 'desc'), limit(200));
   unsubThreads = onSnapshot(ref,
     (snap) => {
       comms.threads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -310,7 +310,7 @@ export function subscribeScheduledReminders() {
   if (DEMO) { unsubScheduled = () => {}; refoldDemoScheduled(); return; }
   let ref;
   try {
-    ref = query(collectionGroup(db, 'messages'), where('status', '==', 'scheduled'));
+    ref = query(collectionGroup(db, 'messages'), where('org', '==', orgBase()[1]), where('status', '==', 'scheduled'));
   } catch (err) {
     if (!scheduledWarned) { scheduledWarned = true; console.warn('[comms] scheduled reminders unavailable', err); }
     clearScheduled();
@@ -353,7 +353,7 @@ async function readStagedReminder(threadId, msgId) {
     const m = list.find(x => x.id === msgId) || null;
     return m && m.status === 'scheduled' ? m : null;
   }
-  const snap = await getDoc(doc(db, 'threads', threadId, 'messages', msgId));
+  const snap = await getDoc(doc(db, ...orgBase(), 'threads', threadId, 'messages', msgId));
   if (!snap.exists()) return null;
   const m = { id: snap.id, ...snap.data() };
   return m.status === 'scheduled' ? m : null;
@@ -367,7 +367,7 @@ async function removeStagedReminder(threadId, msgId) {
     refoldDemoScheduled();
     return;
   }
-  await deleteDoc(doc(db, 'threads', threadId, 'messages', msgId));
+  await deleteDoc(doc(db, ...orgBase(), 'threads', threadId, 'messages', msgId));
 }
 
 // A refusal, not a failure: the send never left, the reminder is still there,
@@ -450,7 +450,7 @@ export function startEmailSubscription() {
     return;
   }
   comms.emailsLoadState = 'loading';
-  const ref = query(collection(db, 'emails'), orderBy('receivedAt', 'desc'), limit(100));
+  const ref = query(collection(db, ...orgBase(), 'emails'), orderBy('receivedAt', 'desc'), limit(100));
   unsubEmails = onSnapshot(ref,
     (snap) => {
       comms.emails = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -467,7 +467,7 @@ export async function patchEmail(id, fields) {
   const i = comms.emails.findIndex(e => e.id === id);
   if (i >= 0) comms.emails[i] = { ...comms.emails[i], ...fields }; // optimistic
   if (DEMO) return;
-  await updateDoc(doc(db, 'emails', id), fields);
+  await updateDoc(doc(db, ...orgBase(), 'emails', id), fields);
 }
 
 export function selectThread(id) {
@@ -488,7 +488,7 @@ export function selectThread(id) {
   }
 
   comms.messagesLoadState = 'loading';
-  const ref = query(collection(db, 'threads', id, 'messages'), orderBy('ts', 'asc'), limit(500));
+  const ref = query(collection(db, ...orgBase(), 'threads', id, 'messages'), orderBy('ts', 'asc'), limit(500));
   unsubMessages = onSnapshot(ref,
     (snap) => {
       const messages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -541,7 +541,7 @@ export function markThreadRead(id) {
   if (!hasUnread(t?.unread)) return;
   const zeroed = zeroedUnread(t.unread);
   if (DEMO) { t.unread = zeroed; return; }
-  updateDoc(doc(db, 'threads', id), { unread: zeroed }).catch(() => {});
+  updateDoc(doc(db, ...orgBase(), 'threads', id), { unread: zeroed }).catch(() => {});
 }
 
 // ─────────────── Phone helpers ───────────────
@@ -593,6 +593,14 @@ export function phoneMatches(storedPhone, term) {
 //     No literal name, address or link belongs in a body below — a second
 //     operator's invoice reminder must never tell their customer to pay Sam.
 import { store } from './store.svelte.js';
+
+// Every conversation and email lives under the signed-in business:
+// orgs/{org}/threads/{id}/messages/{id}, orgs/{org}/emails/{id}.
+function orgBase() {
+  const org = store.currentUser?.org;
+  if (!org) throw new Error('Not signed in to a business.');
+  return ['orgs', org];
+}
 import { identity, ownerFirstName, businessName } from './business.js';
 
 // VOICE: the owner texting a neighbour. Plain sentences, no exclamation spam,
@@ -764,7 +772,8 @@ export async function sendSMS({ toPhone, body, clientId = null, jobId = null, le
       // sends it. `from` is null because no line has sent it and none will
       // until fireStagedReminder() runs under somebody's finger; `staged`
       // says so to every reader that finds the doc.
-      await addDoc(collection(db, 'threads', threadId, 'messages'), {
+      await addDoc(collection(db, ...orgBase(), 'threads', threadId, 'messages'), {
+        org: orgBase()[1],
         direction: 'out',
         body: trimmed,
         from: null,
@@ -967,19 +976,19 @@ if (typeof window !== 'undefined') {
 
 // ─────────────── Thread actions ───────────────
 export async function pinThread(threadId, value = true) {
-  await updateDoc(doc(db, 'threads', threadId), { pinned: !!value });
+  await updateDoc(doc(db, ...orgBase(), 'threads', threadId), { pinned: !!value });
 }
 export async function snoozeThread(threadId, untilMs) {
-  await updateDoc(doc(db, 'threads', threadId), { snoozedUntil: untilMs || null });
+  await updateDoc(doc(db, ...orgBase(), 'threads', threadId), { snoozedUntil: untilMs || null });
 }
 export async function archiveThread(threadId, value = true) {
-  await updateDoc(doc(db, 'threads', threadId), { archived: !!value });
+  await updateDoc(doc(db, ...orgBase(), 'threads', threadId), { archived: !!value });
 }
 export async function markResolved(threadId, value = true) {
   // Zero every numeric unread key so per-owner counts also reset — the same
   // rule markThreadRead() writes, so the two paths can never drift.
   const t = comms.threads.find(x => x.id === threadId);
-  await updateDoc(doc(db, 'threads', threadId), {
+  await updateDoc(doc(db, ...orgBase(), 'threads', threadId), {
     resolved: !!value,
     unread: zeroedUnread(t?.unread)
   });
@@ -989,7 +998,8 @@ export async function markResolved(threadId, value = true) {
 // Stored as a message-subcollection doc with direction='note'.
 export async function addInternalNote(threadId, body, author = null) {
   if (!threadId || !body || !body.trim()) throw new Error('Note body required');
-  await addDoc(collection(db, 'threads', threadId, 'messages'), {
+  await addDoc(collection(db, ...orgBase(), 'threads', threadId, 'messages'), {
+    org: orgBase()[1],
     direction: 'note',
     body: body.trim(),
     ts: serverTimestamp(),
@@ -1018,7 +1028,7 @@ export async function deleteInternalNote(threadId, msgId) {
     if (comms.activeThreadId === threadId) comms.activeMessages = [...list];
     return;
   }
-  await deleteDoc(doc(db, 'threads', threadId, 'messages', msgId));
+  await deleteDoc(doc(db, ...orgBase(), 'threads', threadId, 'messages', msgId));
 }
 
 // ─────────────── Smart replies ───────────────
@@ -1070,7 +1080,7 @@ export async function ensureThreadForPhone(phone) {
   const e164 = normalizePhone(phone);
   if (!e164) return null;
   const id = threadIdForPhone(e164);
-  const ref = doc(db, 'threads', id);
+  const ref = doc(db, ...orgBase(), 'threads', id);
   const snap = await getDoc(ref);
   if (!snap.exists()) {
     await setDoc(ref, {

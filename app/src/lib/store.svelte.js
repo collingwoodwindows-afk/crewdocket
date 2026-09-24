@@ -86,53 +86,13 @@ import { todayISO, toDateString, normalizeInvoiceItems, invoiceFallbackLine, inv
 import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner } from './pay.js';
 // The trade vocabulary registry. It imports format.js and catalog.js and is
 // documented as never importing settings.svelte.js or store.svelte.js, so
-// there is no cycle. `identity` is a namespace import ON PURPOSE — see below.
-import { serviceTitleLabel, serviceNoun, defaultJobHours } from './trades.js';
-import * as identity from './business.js';
+// there is no cycle.
+import { serviceTitleLabel, serviceNoun, defaultJobHours, defaultService as tradeDefaultService } from './trades.js';
 
-// ═══ THE SERVICE DEFAULT ON THE WRITE PATH ═══════════════════════════════
-// Seven places in this file used to stamp the literal string 'Window Cleaning'
-// into a PERSISTED row: the job created by createJob(), the plan created by
-// createSeries(), the job minted from a plan by bookSeriesOccurrence(), the
-// auto line-item description on three invoice paths, and the `service`
-// headline on the world-readable invoice share doc.
-//
-// That is not a label — it is data. It lands in Firestore, then flows onto the
-// customer's invoice, the client statement, and the {service} token in the SMS
-// their customer receives. A landscaping crew running this software would have
-// "Window Cleaning" written into their book permanently; no display-layer fix
-// repairs a row that is already wrong.
-//
-// SO IT RESOLVES, and the resolver already existed: trades.js's
-// serviceTitleLabel() is documented in its own source as the replacement for
-// exactly these fallbacks, and it carries the write-path warning that matters
-// (changing the resolver changes what NEW rows say; historical rows keep the
-// string they were written with, which is correct — an invoice must not
-// re-word itself years later).
-//
-// BYTE-IDENTICAL FOR CWC, VERIFIED, NOT ASSUMED. trades.js's resolvers are not
-// installed by main.js today, and even installed they read
-// `settings.trade.vocabulary.*` first, which CWC has never written. Both paths
-// land on TRADES['window-cleaning'].serviceTitle === 'Window Cleaning' — the
-// exact string every one of these sites wrote before. serviceNoun({cap:true})
-// is likewise exactly 'Window cleaning' for the one site that wrote sentence
-// case.
-//
-// THE business.js HOOK. Program item 8 names `defaultService()` from
-// business.js as the contract. That export does not exist yet, and business.js
-// says in its own header that trade vocabulary belongs in the trade seam and
-// not in the identity seam — so this consumes trades.js and lets a future
-// business.js resolver win the moment it ships, with no call site moving.
-// Whoever writes it: it MUST resolve to 'Window Cleaning' for CWC, and it must
-// NOT be derived from a trade's suggested-services list (window cleaning's
-// first suggestion is 'Window Cleaning · Interior', which would silently start
-// stamping a different string onto live jobs and live invoice line items).
-//
-// Callers HOIST it out of the patchData builder (one evaluation per mutation,
-// captured by the closure) for the same reason `who` and `nowIso` are hoisted:
-// a builder runs optimistically and again on every transaction attempt, and
-// the value it writes must not depend on which run it was.
-const defaultService = () => identity.defaultService?.() || serviceTitleLabel();
+// The service name stamped on NEW rows (jobs, plans, invoice lines) when the
+// caller gives none: the business's trade default. It is data, not a label —
+// old rows keep the words they were written with.
+const defaultService = () => tradeDefaultService() || serviceTitleLabel();
 
 // ═══ §1 STATE ════════════════════════════════════════════════════════════
 // The one $state object the whole app reads. Every array here is replaced
@@ -1416,7 +1376,7 @@ export async function mintQuoteShare(num) {
     q.shareId,
     (id) => persistQuoteShareId(num, id)
   );
-  await writePublicShare(shareId, shareDoc);
+  await writePublicShare(shareId, { ...shareDoc, org: store.currentUser?.org || null });
   return shareId;
 }
 
@@ -1592,7 +1552,7 @@ export async function mintInvoiceShare(num) {
     inv.shareId,
     (id) => persistInvoiceShareId(num, id)
   );
-  await writePublicShare(shareId, shareDoc);
+  await writePublicShare(shareId, { ...shareDoc, org: store.currentUser?.org || null });
   return shareId;
 }
 
@@ -1739,7 +1699,7 @@ export async function mintBundleShare(clientId) {
     c.bundleShareId,
     (id) => persistClientBundleShareId(clientId, id)
   );
-  await writePublicShare(token, shareDoc);
+  await writePublicShare(token, { ...shareDoc, org: store.currentUser?.org || null });
   return token;
 }
 

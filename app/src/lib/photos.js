@@ -200,6 +200,21 @@ const MAX_UPLOAD_RETRY_MS = 45 * 1000;
 const MAX_OPERATION_RETRY_MS = 20 * 1000;
 
 let _storage = null;
+// Every business's photos live under its own prefix in the bucket. The app
+// keeps the short logical path (`photos/jobs/j_1/…`) everywhere else —
+// records, tombstones, prefixes — and this is the one place it becomes a
+// storage location. Storage rules check the same `orgs/{org}` prefix.
+function fileRef(path) {
+  const org = store.currentUser?.org;
+  if (!org) throw new Error('Not signed in to a business.');
+  return storageRef(storage(), `orgs/${org}/${String(path).replace(/^\/+/, '')}`);
+}
+
+/** The logical path for a storage location this file handed out. */
+function logicalPath(fullPath) {
+  return String(fullPath || '').replace(/^orgs\/[^/]+\//, '');
+}
+
 function storage() {
   if (!_storage) {
     _storage = getStorage(auth.app);
@@ -760,7 +775,7 @@ if (typeof window !== 'undefined' && !DEMO) {
 
 function putBlob(path, blob, contentType, customMetadata, onTick) {
   return new Promise((resolve, reject) => {
-    const task = uploadBytesResumable(storageRef(storage(), path), blob, {
+    const task = uploadBytesResumable(fileRef(path), blob, {
       contentType,
       // Paths are unique forever, so the object at a path never changes and can
       // be cached hard. This is what makes a revisited job's strip paint from
@@ -935,7 +950,7 @@ export async function uploadPhotos(prefix, files, opts = {}) {
         // next time the record is opened.
         let url = '';
         try {
-          url = await getDownloadURL(storageRef(storage(), path));
+          url = await getDownloadURL(fileRef(path));
         } catch (e) {
           console.warn('[photos] uploaded, but the download URL did not resolve', path, e);
         }
@@ -981,14 +996,14 @@ export async function uploadPhotos(prefix, files, opts = {}) {
 export async function listPhotos(prefix) {
   if (!prefix) return [];
   if (DEMO) return demoList(prefix);
-  const res = await listAll(storageRef(storage(), prefix));
+  const res = await listAll(fileRef(prefix));
   const items = res.items.slice().sort((a, b) => a.name.localeCompare(b.name));
   const out = await Promise.all(items.map(async (item) => {
     try {
       const [url, md] = await Promise.all([getDownloadURL(item), getMetadata(item)]);
       const cm = md.customMetadata || {};
       return {
-        path: item.fullPath,
+        path: logicalPath(item.fullPath),
         id: item.name.replace(/\.[^.]+$/, ''),
         url,
         name: cm.origName || item.name,
@@ -1257,7 +1272,7 @@ export async function deletePhoto(photoOrPath) {
   // effort only — a missing size is a nicety, a missing tombstone is not.
   if (!DEMO && (!photo.bytes || !photo.uploadedAt)) {
     try {
-      const md = await getMetadata(storageRef(storage(), path));
+      const md = await getMetadata(fileRef(path));
       const cm = md?.customMetadata || {};
       photo = {
         ...photo,
@@ -1284,7 +1299,7 @@ export async function deletePhoto(photoOrPath) {
 
   if (DEMO) { forgetTakenHere(path); return demoDelete(path); }
   try {
-    await deleteObject(storageRef(storage(), path));
+    await deleteObject(fileRef(path));
     forgetTakenHere(path);
     return true;
   } catch (err) {

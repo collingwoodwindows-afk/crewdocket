@@ -1,5 +1,5 @@
-node_modules/
-dist/
 *.log
 .env*.local
 .firebase/
+dist/
+node_modules/

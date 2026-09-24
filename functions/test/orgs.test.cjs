@@ -1,0 +1,124 @@
+// Account logic: signup validation, the documents a new business starts with,
+// invite planning, code redemption rules and rate limiting.
+//
+//   node functions/test/orgs.test.cjs
+
+'use strict';
+const O = require('../lib/orgs.js');
+
+let pass = 0, fail = 0;
+const failures = [];
+function ok(cond, name, detail = '') {
+  if (cond) pass++;
+  else { fail++; failures.push(name + (detail ? ' — ' + detail : '')); }
+}
+function eq(got, want, name) {
+  ok(JSON.stringify(got) === JSON.stringify(want), name, `want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
+}
+
+// ─── signup validation ────────────────────────────────────────────────────
+const good = { businessName: 'Northside Exteriors', email: ' Priya@Example.com ', password: 'hunter22x', trade: 'pressure-washing', ownerName: 'Priya' };
+{
+  const r = O.validateSignup(good);
+  ok(!r.error, 'a complete signup is accepted', r.error);
+  eq(r.value.email, 'priya@example.com', 'email is trimmed and lowercased');
+  eq(r.value.key, 'priya', 'the owner key is the lowercase name');
+  eq(r.value.trade, 'pressure-washing', 'trade kept');
+}
+eq(O.validateSignup({ ...good, businessName: 'A' }).error, 'invalid-name', 'one-letter business name refused');
+eq(O.validateSignup({ ...good, email: 'nope' }).error, 'invalid-email', 'bad email refused');
+eq(O.validateSignup({ ...good, password: 'short' }).error, 'weak-password', 'short password refused');
+eq(O.validateSignup({ ...good, password: 'x'.repeat(201) }).error, 'password', 'overlong password refused');
+eq(O.validateSignup({ ...good, trade: 'Window Cleaning!' }).error, 'invalid-trade', 'malformed trade refused');
+eq(O.validateSignup({ ...good, trade: '' }).value.trade, 'window-cleaning', 'no trade means the default');
+eq(O.validateSignup({ ...good, ownerName: '' }).value.ownerName, 'Priya', 'no name falls back to the email');
+eq(O.validateSignup({ ...good, ownerName: 'Owner' }).error, 'invalid-name', "a reserved name ('owner') is refused");
+eq(O.validateSignup(null).error, 'invalid-name', 'an empty body is refused, not thrown on');
+eq(O.cleanText('  a\u0000b \n c  '), 'a b c', 'control characters and runs of space collapse');
+
+// ─── a new business ───────────────────────────────────────────────────────
+{
+  const value = O.validateSignup(good).value;
+  const plan = O.planOrg({ orgId: 'org1', uid: 'u1', value, now: Date.parse('2026-09-24T12:00:00Z') });
+  const paths = plan.writes.map(([p]) => p);
+  eq(paths, ['orgs/org1', 'orgs/org1/members/u1', 'orgs/org1/meta/shared', 'orgs/org1/meta/private',
+    'orgs/org1/meta/counters', 'users/u1'], 'exactly the six starting documents');
+  const org = plan.writes[0][1];
+  eq(org.status, 'trial', 'starts on a trial');
+  eq(org.trialEndsAt, '2026-10-24T12:00:00.000Z', 'thirty-day trial');
+  const shared = plan.writes[2][1];
+  eq(shared.settings.business.name, 'Northside Exteriors', 'business name seeded into settings');
+  eq(shared.settings.business.ownerName, 'Priya', 'owner name seeded');
+  eq(shared.settings.trade.key, 'pressure-washing', 'trade seeded where trades.js reads it');
+  eq(shared.crewRoster[0].role, 'owner', 'the roster starts with the owner');
+  ok(shared.crewRoster[0].notCrew, 'the owner is not a crew pay line');
+  eq(plan.writes[3][1], { pay: {} }, 'pay rates start empty, owner-only');
+  eq(plan.claims, { org: 'org1', role: 'owner', key: 'priya' }, 'claims carry org, role and key');
+  ok(!JSON.stringify(plan).includes('hunter22x'), 'the password is written nowhere');
+}
+
+// ─── invites ──────────────────────────────────────────────────────────────
+const roster = [
+  { key: 'priya', name: 'Priya', role: 'owner' },
+  { key: 'marcus', name: 'Marcus', role: 'cleaner', phone: '+17055550110' }
+];
+{
+  const r = O.planInvite({ body: { name: 'Tomas', role: 'cleaner' }, roster, memberKeys: ['priya'], callerRole: 'owner' });
+  eq(r.value.key, 'tomas', 'a new person gets their own key');
+  eq(r.value.entry, { key: 'tomas', name: 'Tomas', role: 'cleaner', phone: '', notCrew: false }, 'and a crew roster row');
+}
+{
+  const r = O.planInvite({ body: { name: 'marcus', role: 'cleaner' }, roster, memberKeys: ['priya'], callerRole: 'owner' });
+  eq(r.value.name, 'Marcus', 'inviting someone already on the roster keeps their spelling');
+  eq(r.value.entry.phone, '+17055550110', '…and their phone');
+}
+eq(O.planInvite({ body: { name: 'Marcus' }, roster, memberKeys: ['priya', 'marcus'], callerRole: 'owner' }).error,
+  'already-member', 'someone who already has a login is not invited twice');
+eq(O.planInvite({ body: { name: 'Priya' }, roster, memberKeys: [], callerRole: 'owner' }).error,
+  'invalid-name', 'the owner cannot be invited as crew');
+eq(O.planInvite({ body: { name: 'Dana' }, roster, memberKeys: [], callerRole: 'cleaner' }).error,
+  'permission-denied', 'crew cannot invite');
+eq(O.planInvite({ body: { name: 'Dana', role: 'admin' }, roster, memberKeys: [], callerRole: 'admin' }).error,
+  'permission-denied', 'only the owner makes an admin');
+eq(O.planInvite({ body: { name: 'Dana', role: 'sales' }, roster, memberKeys: [], callerRole: 'admin' }).value.entry.notCrew,
+  true, 'a salesperson is not a crew pay line');
+eq(O.planInvite({ body: { name: 'Dana', role: 'emperor' }, roster, memberKeys: [], callerRole: 'owner' }).value.role,
+  'cleaner', 'an unknown role becomes crew');
+eq(O.planInvite({ body: { name: '' }, roster, memberKeys: [], callerRole: 'owner' }).error, 'invalid-name', 'a name is required');
+
+eq(O.withRosterEntry(roster, { key: 'marcus', name: 'Marcus', role: 'cleaner', uid: 'u2' })[1].uid, 'u2',
+  'withRosterEntry updates a row in place');
+eq(O.withRosterEntry(roster, { key: 'tomas', name: 'Tomas', role: 'cleaner' }).length, 3,
+  'withRosterEntry appends a new row');
+
+// ─── codes and redemption ─────────────────────────────────────────────────
+{
+  let i = 0;
+  const seq = [0, 4, 2, 9, 1, 7, 5];
+  const code = O.makeCode(() => seq[i++ % seq.length]);
+  eq(code.length, 6, 'codes are six digits');
+  ok(code[0] !== '0', 'a code never starts with 0', code);
+  ok(/^[a-z2-9]{22}$/.test(O.makeLinkToken(() => 3)), 'link tokens are 22 unambiguous characters');
+}
+const now = Date.parse('2026-09-24T12:00:00Z');
+const live = { org: 'o', key: 'tomas', expiresAt: '2026-09-30T00:00:00Z' };
+eq(O.checkInvite(live, now), { ok: true }, 'a live code redeems');
+eq(O.checkInvite(null, now).error, 'no-such-code', 'a missing code is no-such-code');
+eq(O.checkInvite({ ...live, usedAt: 'x' }, now).status, 410, 'a used code is 410');
+eq(O.checkInvite({ ...live, expiresAt: '2026-09-01T00:00:00Z' }, now).error, 'expired', 'an old code is expired');
+eq(O.checkInvite({ ...live, revokedAt: 'x' }, now).error, 'no-such-code', 'a revoked code reads as missing');
+
+// ─── rate limiting ────────────────────────────────────────────────────────
+{
+  let state = null;
+  const results = [];
+  for (let k = 0; k < 7; k++) {
+    const r = O.rateStep(state, { now: 1000 + k, windowMs: 3600e3, max: 5 });
+    results.push(r.allowed); state = r.next;
+  }
+  eq(results, [true, true, true, true, true, false, false], 'the sixth call in a window is refused');
+  eq(O.rateStep(state, { now: 1000 + 3600e3, windowMs: 3600e3, max: 5 }).allowed, true, 'a new window starts fresh');
+}
+
+console.log(`\norgs: ${pass} passed, ${fail} failed`);
+if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

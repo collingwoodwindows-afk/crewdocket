@@ -1,0 +1,109 @@
+rules_version = '2';
+
+// CrewDocket. Every business's data lives under orgs/{org}; a signed-in
+// person's token carries { org, role, key } custom claims set only by the
+// server (functions/index.js). Nothing here trusts a value the client wrote
+// about who it is.
+//
+// Roles: owner · admin (owner-equivalent) · sales (runs the book, no payroll)
+// · cleaner (crew: the work, their own pay, nobody else's).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myOrg() { return request.auth.token.get('org', ''); }
+    function role() { return request.auth.token.get('role', 'cleaner'); }
+    function myKey() { return request.auth.token.get('key', ''); }
+    function inOrg(o) { return signedIn() && myOrg() == o; }
+    function owner(o) { return inOrg(o) && role() in ['owner', 'admin']; }
+    function manager(o) { return inOrg(o) && role() in ['owner', 'admin', 'sales']; }
+
+    // ── Server-only ─────────────────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /invites/{code} { allow read, write: if false; }
+    match /rateLimits/{id} { allow read, write: if false; }
+
+    // ── Customer share links ───────────────────────────────────────────────
+    // A customer opens one by its unguessable id without signing in. Only the
+    // business that wrote a share can change it; nobody can list them.
+    match /publicShares/{token} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.org == myOrg();
+      allow update: if signedIn() && resource.data.org == myOrg()
+                    && request.resource.data.org == myOrg();
+      allow delete: if false;
+    }
+
+    // ── A business ─────────────────────────────────────────────────────────
+    match /orgs/{o} {
+      allow read: if inOrg(o);
+      allow write: if false;
+
+      match /members/{uid} {
+        allow read: if manager(o) || (inOrg(o) && request.auth.uid == uid);
+        allow write: if false;
+      }
+
+      // Settings, templates, the team roster. Crew may only record a deleted
+      // photo (the tombstone ledger); everything else is the office's.
+      match /meta/shared {
+        allow read: if inOrg(o);
+        allow update: if manager(o)
+          || (inOrg(o) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoTombstones']));
+        allow create, delete: if false;
+      }
+      // Pay rates.
+      match /meta/private {
+        allow read, update: if owner(o);
+        allow create, delete: if false;
+      }
+      // Id counters for the data layer: every writer bumps them.
+      match /meta/counters {
+        allow read, create, update: if inOrg(o);
+        allow delete: if false;
+      }
+
+      // The work: everyone on the team.
+      match /clients/{id}   { allow read, write: if inOrg(o); }
+      match /jobs/{id}      { allow read, write: if inOrg(o); }
+      match /invoices/{id}  { allow read, write: if inOrg(o); }
+      match /quotes/{id}    { allow read, write: if inOrg(o); }
+      match /recurring/{id} { allow read, write: if inOrg(o); }
+
+      // Selling and money in: the office.
+      match /leads/{id}     { allow read, write: if manager(o); }
+      match /payments/{id}  { allow read, write: if manager(o); }
+      match /campaigns/{id} { allow read, write: if manager(o); }
+      match /smsDrafts/{id} { allow read, write: if manager(o); }
+      match /emails/{id}    { allow read, write: if manager(o); }
+
+      // Crew pay: each person reads their own rows (stamped `_who` by the
+      // data layer); only the owner writes them.
+      match /payouts/{id} {
+        allow read: if manager(o) || (inOrg(o) && resource.data._who == myKey());
+        allow write: if owner(o);
+      }
+      match /crewExtras/{id} {
+        allow read: if manager(o) || (inOrg(o) && resource.data._who == myKey());
+        allow write: if owner(o);
+      }
+
+      // Conversations: the crew text the customers they serve.
+      match /threads/{t} {
+        allow read, write: if inOrg(o);
+        match /messages/{m} {
+          allow read, write: if inOrg(o);
+        }
+      }
+    }
+
+    // Scheduled reminders are found across every conversation of one business.
+    match /{path=**}/messages/{m} {
+      allow read: if signedIn() && resource.data.org == myOrg();
+    }
+  }
+}
