@@ -45,7 +45,6 @@
   import PushSettings from '../lib/PushSettings.svelte';
   import PaySettings from '../lib/PaySettings.svelte';
   import BackupPanel from '../lib/BackupPanel.svelte';
-  import SupportAccessPanel from '../lib/SupportAccessPanel.svelte';
   import AppHealth from '../lib/AppHealth.svelte';
 
   import {
@@ -900,7 +899,6 @@
     ] },
     { label: 'Records', items: [
       { id: 'set-backup',  label: 'Backup' },
-      { id: 'set-access',  label: 'Who can see your workspace' },
       { id: 'set-health',  label: 'App health' },
       { id: 'set-history', label: 'Recent changes' }
     ] }
@@ -1643,22 +1641,6 @@
       <span class="phead-meta">saves to this device</span>
     {/snippet}
     <BackupPanel />
-  </Panel>
-
-  <!-- ───────── Who can see your workspace ─────────
-       The consent surface for support access. lib/SupportAccessPanel.svelte is
-       the ONLY importer of lib/supportAccess.svelte.js, and that is load-
-       bearing: the module's zero-import property is what lets its suite compare
-       its vocabulary to functions/support.js in plain node. ───────── -->
-  <Panel span={12} class={sectCls('set-access')}>
-    {#snippet header()}
-      <div class="phead" id="set-access">
-        <span class="eyebrow">Your records</span>
-        <h2 class="phead-title">Who can see your workspace</h2>
-      </div>
-      <span class="phead-meta">nothing opens without you</span>
-    {/snippet}
-    <SupportAccessPanel />
   </Panel>
 
   <!-- ───────── App health — the field-recovery lever. ─────────
