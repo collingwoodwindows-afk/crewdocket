@@ -110,9 +110,7 @@
     { path: '/invoices',  label: 'Invoices',  icon: 'invoices',  group: 'Money' },
     { path: '/crew',      label: 'Crew',      icon: 'crew',      group: 'Money' },
     // Sam-only — profit cockpit (route guards on mount via isAdminView()).
-    { path: '/admin',     label: 'Profit',    icon: 'dollar',    group: 'Money' },
-    { path: '/commercial', label: 'Commercial', icon: 'building', group: 'Projects' },
-    { path: '/contractors', label: 'Contractors', icon: 'link',   group: 'Projects' }
+    { path: '/admin',     label: 'Profit',    icon: 'dollar',    group: 'Money' }
   ];
 
   const cleanerNav = [
@@ -135,8 +133,7 @@
     { path: '/quotes',    label: 'Quotes',     icon: 'quote',     group: 'Sell' },
     { path: '/clients',   label: 'Clients',    icon: 'clients',   group: 'Sell' },
     { path: '/invoices',  label: 'Invoices',   icon: 'invoices',  group: 'Money' },
-    { path: '/my-pay',    label: 'Commissions', icon: 'dollar',   group: 'Money' },
-    { path: '/commercial', label: 'Commercial', icon: 'building', group: 'Projects' }
+    { path: '/my-pay',    label: 'Commissions', icon: 'dollar',   group: 'Money' }
   ];
 
   const nav = $derived(

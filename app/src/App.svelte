@@ -39,7 +39,6 @@
     '/invoices':    () => import('./routes/Invoices.svelte'),
     '/leads':       () => import('./routes/Leads.svelte'),
     '/quotes':      () => import('./routes/Quotes.svelte'),
-    '/commercial':  () => import('./routes/Commercial.svelte'),
     '/campaigns':   () => import('./routes/Campaigns.svelte'),
     '/comms':       () => import('./routes/Comms.svelte'),
     '/drafts':      () => import('./routes/Drafts.svelte'),
@@ -47,7 +46,6 @@
     '/crew':        () => import('./routes/Crew.svelte'),
     '/my-pay':      () => import('./routes/MyPay.svelte'),
     '/admin':       () => import('./routes/Admin.svelte'),
-    '/contractors': () => import('./routes/Contractors.svelte'),
     // Owner-only. The route component redirects a non-admin on mount, same as
     // /admin; this map is only about which chunk to fetch.
     '/settings':    () => import('./routes/Settings.svelte')
