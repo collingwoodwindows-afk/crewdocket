@@ -14,7 +14,8 @@
   // the calendar came from a human pressing Book. What changed is that the
   // DUE work is now impossible to miss and exactly one tap away.
 
-  import { store, updateSeries, createSeries, deleteSeries, bookSeriesOccurrence, skipSeriesOccurrence } from './store.svelte.js';
+  import { store, updateSeries, createSeries, deleteSeries, bookSeriesOccurrence, skipSeriesOccurrence, cleanerOptions } from './store.svelte.js';
+  import { displayName } from './people.js';
   import {
     FREQUENCIES, freqLabel, seriesStatus, suggestSeries, firstOccurrence,
     nextNOccurrences, computeNextDate, annualValue, standingValue, bookTarget,
@@ -42,13 +43,8 @@
   const series = $derived((store.recurringSeries || []).filter(s => s.clientId === clientId));
 
   const DOW = [['', 'Any day'], ['1', 'Mon'], ['2', 'Tue'], ['3', 'Wed'], ['4', 'Thu'], ['5', 'Fri'], ['6', 'Sat'], ['0', 'Sun']];
-  // The crew picker was a frozen four-name array. Anyone hired after it was
-  // written could never be put on a standing plan — the plan would carry a
-  // crew member the dropdown could not name, and editing it would silently
-  // reassign them. Read the roster off the work that actually exists, keep the
-  // four seeds so an empty book still offers something, and never drop a name
-  // a live plan is already using.
-  const SEED_CREW = ['Duk', 'Kevin', 'Chris', 'Shiro'];
+  // The crew picker: the team roster and everyone assigned work, and never
+  // drop a name a live plan is already using.
   const CLEANERS = $derived.by(() => {
     const byKey = new Map();
     const add = (raw) => {
@@ -57,7 +53,7 @@
       const k = v.toLowerCase();
       if (!byKey.has(k)) byKey.set(k, v);
     };
-    for (const n of SEED_CREW) add(n);
+    for (const k of cleanerOptions()) add(displayName(k));
     for (const j of store.jobs || []) add(j?.cleaner);
     for (const s of series) add(s?.cleaner);
     return ['', ...Array.from(byKey.values()).sort((a, b) => a.localeCompare(b))];

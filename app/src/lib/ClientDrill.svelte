@@ -27,6 +27,7 @@
   import RecurringPanel from './RecurringPanel.svelte';
   import { money, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger } from './format.js';
   import { isInvoicePaid, isJobPaid, isJobDone, isJobCash, avgGapDays, isClientOverdue, salesAttribution } from './pay.js';
+  import { displayName } from './people.js';
   // THE AUDIT TRAIL. audit.js reconstructs the relationship arc from stamps
   // that already exist — the client's own (added, converted from a lead) plus
   // a rolled-up window of the jobs, invoices and quotes hanging off it. It is
@@ -102,8 +103,7 @@
     const linkedCount =
       clientJobs.length +
       clientInvoices.length +
-      clientQuotes.length +
-      clientCommercial.length;
+      clientQuotes.length;
     if (linkedCount > 0) {
       toast.error(
         'Client has ' + linkedCount + ' linked records. Delete or reassign them first.'
@@ -204,8 +204,7 @@
     clientId = $bindable(null),
     onJob = null,
     onInvoice = null,
-    onQuote = null,
-    onCommercial = null
+    onQuote = null
   } = $props();
 
   const open    = $derived(clientId !== null);
@@ -223,8 +222,6 @@
     const s = String(q.status || 'draft');
     return s !== 'declined' && s !== 'expired';
   }));
-  // Commercial projects (multi-day jobs) linked to this client.
-  const clientCommercial = $derived(client ? store.commercialJobs.filter(cj => cj.clientId === client.id).sort((a, b) => (b.scheduleStart || '').localeCompare(a.scheduleStart || '')) : []);
   // THE CONVERSATION, FOUND TWO WAYS. `threadForClient` matches on the
   // server-written `matchedKind`/`matchedId` pair — which is only ever
   // stamped when an INBOUND text arrived while this client was already on the
@@ -697,7 +694,7 @@
     if (raw === 'direct') return 'direct contact';
     for (const j of clientJobs) {
       const a = salesAttribution(j.soldBy);
-      if (a) return a.channel === 'online' ? 'a web lead, closed by Ian' : 'Ian, direct';
+      if (a) return a.channel === 'online' ? `a web lead, closed by ${displayName(a.person)}` : `${displayName(a.person)}, ${a.channel}`;
     }
     if (l) return 'an enquiry';
     return client.createdBy ? 'added by ' + client.createdBy : '';
@@ -933,9 +930,6 @@
       { key: 'quotes',    label: 'Quotes',   count: clientQuotes.length },
       { key: 'invoices',  label: 'Invoices', count: clientInvoices.length }
     ];
-    if (clientCommercial.length > 0) {
-      tabs.push({ key: 'commercial', label: 'Commercial', count: clientCommercial.length });
-    }
     tabs.push({ key: 'message', label: 'Send SMS' });
     return tabs;
   });
@@ -947,11 +941,8 @@
   // every paid row carries method + collector and who marked it, and rows the
   // record can't attribute say "unknown" instead of rendering blank.
   //
-  // Two streams are appended LOCALLY because audit.js has no roll-up for
-  // them: commercial projects (audit.js has a per-project auditForCommercial,
-  // but one summary row per project is the right altitude for a relationship
-  // feed) and the conversation's last text (audit.js reads no comms store at
-  // all). Both are built in the same rich event shape ActivityFeed renders.
+  // The conversation's last text is appended LOCALLY because audit.js reads
+  // no comms store; it is built in the same event shape ActivityFeed renders.
   const trail = $derived.by(() => {
     if (!client) return [];
     const base = auditForClient(client, {
@@ -961,25 +952,6 @@
       limits: { jobs: 6, invoices: 4, quotes: 4 }
     });
     const extra = [];
-    clientCommercial.slice(0, 3).forEach(cj => {
-      // Commercial projects use `stage` (lead | planning | scheduled | active |
-      // invoiced | done | cancelled), NOT the residential `status` field.
-      // Treat 'done' or 'invoiced' as complete for the activity feed.
-      const s = String(cj.stage || cj.status || '').toLowerCase();
-      const done = s === 'done' || s === 'invoiced' || s === 'completed';
-      const at = cj.completedAt || cj.scheduleStart || null;
-      extra.push({
-        id: 'commercial:' + (cj.id ?? 'x'),
-        kind: 'commercial',
-        at, atMs: toMs(at),
-        label: done ? 'Commercial project complete' : 'Commercial project ' + (cj.stage || cj.status || 'planned'),
-        detail: cj.projectName || 'Project',
-        amount: Number(cj.totalValue) || Number(cj.priceTotal) || 0,
-        tone: done ? 'green' : 'amber',
-        source: { type: 'commercial', id: cj.id },
-        gap: at ? null : 'No date on this project — legacy row.'
-      });
-    });
     // The conversation — the last text joins the story so the timeline reads
     // as one thread of the whole relationship, not just money + jobs.
     // Reuse the `thread` derived — re-calling threadForClient here ran the
@@ -1522,15 +1494,15 @@
             </section>
 
             <!-- Danger zone — delete the client record. Refuses if there's
-                 linked work (jobs / invoices / quotes / commercial). Owner
+                 linked work (jobs / invoices / quotes). Owner
                  must clean those up first to avoid orphaning AR data. -->
             <section class="block danger-block">
               <h4 class="mt">Danger</h4>
               {#if confirmDelete}
                 <ConfirmInline
                   bind:open={confirmDelete}
-                  label={(clientJobs.length + clientInvoices.length + clientQuotes.length + clientCommercial.length) > 0
-                    ? 'Cannot delete — ' + (clientJobs.length + clientInvoices.length + clientQuotes.length + clientCommercial.length) + ' linked records. Remove them first.'
+                  label={(clientJobs.length + clientInvoices.length + clientQuotes.length) > 0
+                    ? 'Cannot delete — ' + (clientJobs.length + clientInvoices.length + clientQuotes.length) + ' linked records. Remove them first.'
                     : 'Delete this client permanently?'}
                   confirmLabel="Delete"
                   cancelLabel="Cancel"
@@ -1540,7 +1512,7 @@
               {:else}
                 <div class="danger-row">
                   <p class="danger-hint">
-                    {#if (clientJobs.length + clientInvoices.length + clientQuotes.length + clientCommercial.length) > 0}
+                    {#if (clientJobs.length + clientInvoices.length + clientQuotes.length) > 0}
                       {clientJobs.length} job{clientJobs.length === 1 ? '' : 's'} · {clientInvoices.length} invoice{clientInvoices.length === 1 ? '' : 's'} · {clientQuotes.length} quote{clientQuotes.length === 1 ? '' : 's'} linked. Delete those first to remove the client.
                     {:else}
                       No linked records. Safe to remove.
@@ -1691,29 +1663,6 @@
                       <span class="row-main">{inv.date}{inv.notes ? ' · ' + inv.notes : ''}</span>
                       <span class="row-status" data-tone={paid ? 'green' : 'amber'}><i class="pd"></i>{paid ? 'Paid' : 'Open'}</span>
                       <span class="row-amt mono num">{money(invoiceDue(inv))}</span>
-                      <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
-                    </button>
-                  </li>
-                {/each}
-              </ul>
-            {/if}
-          {/if}
-
-          {#if tab === 'commercial'}
-            {#if clientCommercial.length === 0}
-              <div class="empty"><p>No commercial projects yet.</p></div>
-            {:else}
-              <ul class="rows">
-                {#each clientCommercial as cj, i (cj.id ?? 'cj' + i)}
-                  {@const cjStage = String(cj.stage || cj.status || '').toLowerCase()}
-                  {@const done = cjStage === 'done' || cjStage === 'invoiced' || cjStage === 'completed'}
-                  {@const active = cjStage === 'active' || cjStage === 'scheduled'}
-                  <li>
-                    <button class="row" type="button" onclick={() => { close(); onCommercial?.(cj.id); }}>
-                      <span class="row-date mono">{cj.scheduleStart || '—'}</span>
-                      <span class="row-main">{cj.projectName || cj.contactCompany || 'Project'}</span>
-                      <span class="row-status" data-tone={done ? 'green' : active ? 'cobalt' : 'amber'}><i class="pd"></i>{cj.stage || cj.status || 'planning'}</span>
-                      <span class="row-amt mono num">{money(Number(cj.totalValue) || Number(cj.priceTotal) || 0)}</span>
                       <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                     </button>
                   </li>

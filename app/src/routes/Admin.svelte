@@ -16,7 +16,7 @@
   // current quarter, current month, last 12 weeks).
 
   import { onMount, untrack } from 'svelte';
-  import { store, isAdminView } from '../lib/store.svelte.js';
+  import { store, isAdminView, isCrewKey } from '../lib/store.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   import { money, todayISO, invoiceDue, colorFor, initials, timeAgo } from '../lib/format.js';
   import { workerNoun } from '../lib/trades.js';
@@ -28,12 +28,8 @@
   const Worker  = $derived(workerNoun({ cap: true }));
   const Workers = $derived(workerNoun({ plural: true, cap: true }));
   const worker  = $derived(workerNoun());
-  import {
-    isJobDone, isJobPaid, isInvoicePaid,
-    jobCut, salesCut, salesAttribution, ownerRevenue,
-    extraSignedAmount, extraCleanerOf, normCleaner, documentHstRate,
-    hstStampMismatches
-  } from '../lib/pay.js';
+  import { isJobDone, isJobPaid, isInvoicePaid, jobCut, salesCut, salesAttribution, ownerRevenue, extraSignedAmount, extraCleanerOf, normCleaner, documentHstRate, hstStampMismatches, isOwner, isSalesPerson, pctForCleaner } from '../lib/pay.js';
+  import { displayName } from '../lib/people.js';
   // The three detectors that had no reader. See the integrity block below.
   import { getGuardTrips } from '../lib/data/core.js';
   import { campaignRetentionReport } from '../lib/campaigns.svelte.js';
@@ -225,7 +221,7 @@
   // expense. He's the owner paying himself — that money stays in the
   // company. So we filter Sam out of the payouts sum. His revenue is 100%
   // profit on those jobs (less Ian's commission if Ian also sold it).
-  function isSamCleaner(j) { return normCleaner(j?.cleaner) === 'sam'; }
+  function isSamCleaner(j) { return isOwner(j?.cleaner); }
   const cleanerPayoutsCollected = $derived(
     paidJobs.filter(j => !isSamCleaner(j)).reduce((s, j) => s + jobCut(j), 0)
   );
@@ -246,7 +242,7 @@
   // EXCLUDE Sam's own extras (he's the owner, paying himself a bonus isn't
   // a business expense).
   const bonusesNet = $derived(scopedExtras
-    .filter(e => normCleaner(extraCleanerOf(e)) !== 'sam')
+    .filter(e => !isOwner(extraCleanerOf(e)))
     .reduce((s, e) => s + extraSignedAmount(e), 0));
 
   // PROFIT = collected revenue − collected cleaner cuts − collected
@@ -269,7 +265,7 @@
     const sales    = paid.reduce((s, j) => s + salesCut(j), 0);
     const bonus    = (store.cleanerExtras || [])
       .filter(e => inPrior(e.date))
-      .filter(e => normCleaner(extraCleanerOf(e)) !== 'sam')
+      .filter(e => !isOwner(extraCleanerOf(e)))
       .reduce((s, e) => s + extraSignedAmount(e), 0);
     const profit = Math.round((revenue - cleaners - sales - bonus) * 100) / 100;
     return {
@@ -471,10 +467,12 @@
     const map = new Map();
     for (const j of paidJobs) {
       const key = payeeKey(j);
-      if (key === 'ian' || key === 'sam') continue;
+      // The owner's own work is profit, not a crew cost; a salesperson who
+      // never cleans has no crew line.
+      if (key !== '_unassigned' && !isCrewKey(key)) continue;
       const cur = map.get(key) || {
         key,
-        label: key === '_unassigned' ? 'Unassigned' : key.charAt(0).toUpperCase() + key.slice(1),
+        label: key === '_unassigned' ? 'Unassigned' : displayName(key),
         unassigned: key === '_unassigned',
         cut: 0, count: 0
       };
@@ -485,11 +483,25 @@
     return Array.from(map.values()).sort((a, b) => b.cut - a.cut);
   });
 
-  // How many jobs did Sam personally do this period? Surfaces as a small
+  // One commission lane per salesperson who sold something this period.
+  const salesLanes = $derived.by(() => {
+    const by = new Map();
+    for (const j of paidJobs) {
+      const a = salesAttribution(j.soldBy);
+      if (!a) continue;
+      const cur = by.get(a.person) || { key: a.person, name: displayName(a.person), count: 0, earned: 0 };
+      cur.count += 1;
+      cur.earned += salesCut(j);
+      by.set(a.person, cur);
+    }
+    return [...by.values()].filter((l) => l.earned > 0).sort((a, b) => b.earned - a.earned);
+  });
+
+  // How many jobs did the owner personally do this period? Surfaces as a small
   // info chip in the cleaner-payouts block ("Sam did N jobs · kept $X as
   // owner profit"). Important context — without it, Sam would wonder where
   // his cleaning hours went.
-  const samJobsThisPeriod = $derived(paidJobs.filter(j => normCleaner(j.cleaner) === 'sam'));
+  const samJobsThisPeriod = $derived(paidJobs.filter(j => isOwner(j.cleaner)));
   const samRevenueThisPeriod = $derived(samJobsThisPeriod.reduce((s, j) => s + ownerRevenue(j), 0));
 
   // (The cleaner/client bar rows used to carry 72×22px inline sparklines —
@@ -695,15 +707,6 @@
     }
   }
 
-  // ─── Fat-doc reading (see store.svelte.js · recomputeDocBytes) ───
-  // The whole app lives in ONE Firestore document with a hard 1 MiB ceiling,
-  // and crossing it fails EVERY write at once. This is the only place that
-  // reading is surfaced. Read-only: nothing here writes or mutates.
-  // Below 60% it stays a grey footnote; a dot only appears once it matters.
-  const dbKb   = $derived(Math.round((store.docBytes || 0) / 1024));
-  const dbPct  = $derived(Math.round(store.docPct || 0));
-  const dbTone = $derived((store.docPct || 0) >= 80 ? 'red' : (store.docPct || 0) >= 60 ? 'amber' : 'quiet');
-
   // ─── Integrity ───────────────────────────────────────────────────────
   // Three detectors that were written, tested and read by nobody. Each one
   // watches something that cannot be seen from any other screen, and each one
@@ -815,7 +818,7 @@
           <dd class="pl-share num mono">{shareOfRevenue(cleanerPayoutsCollected)}</dd>
         </div>
         <div class="pl-line">
-          <dt>Sales commissions (Ian)</dt>
+          <dt>Sales commissions</dt>
           <dd class="pl-amt num mono">− {money(salesCommissionsCollected)}</dd>
           <dd class="pl-share num mono">{shareOfRevenue(salesCommissionsCollected)}</dd>
         </div>
@@ -1002,20 +1005,8 @@
       </p>
     {/if}
 
-    <!-- Storage instrument — a footnote until it isn't. Deliberately not a
-         card, not a banner, and toneless below 60%: it earns a dot at 60%
-         and a plain-language warning past 80%. -->
-    {#if store.docBytes}
-      <p class="db-line" class:warn={dbTone === 'amber'} class:crit={dbTone === 'red'}>
-        {#if dbTone !== 'quiet'}<span class="db-dot" aria-hidden="true"></span>{/if}
-        Database
-        <strong class="num mono">{dbKb.toLocaleString('en-CA')} KB</strong>
-        <span class="db-sub">· {dbPct}% of limit{dbTone === 'red' ? " · approaching Firestore's 1 MB document limit" : ''}</span>
-      </p>
-    {/if}
-
     <!-- ───────── Integrity ─────────
-         Three watchdogs, same footnote voice as the storage line above. A dot
+         Three watchdogs in the footnote voice. A dot
          appears only on the row that has something to say. -->
     <p class="db-line" class:warn={hstOff.count > 0}>
       {#if hstOff.count > 0}<span class="db-dot" aria-hidden="true"></span>{/if}
@@ -1103,16 +1094,16 @@
       {/if}
     {/if}
 
-    {#if salesCommissionsCollected > 0}
-      <button class="lane-row lane-amber" type="button" onclick={() => openSales('ian')} aria-label="Open Ian's sales commission drill">
+    {#each salesLanes as lane (lane.key)}
+      <button class="lane-row lane-amber" type="button" onclick={() => openSales(lane.key)} aria-label={`Open ${lane.name}'s sales commission drill`}>
         <span class="lane-ico" aria-hidden="true"><Icon name="trending-up" size={14} /></span>
         <span class="lane-body">
-          <span class="lane-name">Ian · sales commission</span>
-          <span class="lane-meta">{paidJobs.filter(j => salesAttribution(j.soldBy)?.person === 'ian').length} sold · {money(salesCommissionsCollected)} earned</span>
+          <span class="lane-name">{lane.name} · sales commission</span>
+          <span class="lane-meta">{lane.count} sold · {money(lane.earned)} earned</span>
         </span>
         <span class="lane-cta">Open drill <Icon name="chevron-right" size={13} /></span>
       </button>
-    {/if}
+    {/each}
     {#if samJobsThisPeriod.length > 0}
       <div class="lane-row lane-green lane-static">
         <span class="lane-ico" aria-hidden="true"><Icon name="check" size={14} /></span>

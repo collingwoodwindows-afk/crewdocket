@@ -43,7 +43,7 @@ const {
   endpointDocId, hhmmToMinutes, normalizeQuiet, localMinutes,
   inQuietHours, normalizeCategories, wantsCategory,
   cleanLine, shapePushPayload, pruneDecision,
-} = require('../../functions/push-core.js');
+} = require('../../reference/cwc-functions/push-core.js');
 
 let pass = 0, fail = 0;
 const failures = [];

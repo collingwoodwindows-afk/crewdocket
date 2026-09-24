@@ -1147,7 +1147,7 @@ export const SETTINGS_COLLECTIONS = Object.freeze([
       frozenBy: 'job.cleanerPayout + job.cleanerPctApplied (stamped when the job is marked done)',
       retroRisk: 'partial',
       retroNote: 'Completed jobs keep their stamped payout. Legacy jobs with no stamp — and jobs the old app stamped at 100%, which are deliberately recomputed — read this rate live.',
-      conflictsWith: 'cwc/crewPcts (the legacy app\'s crew editor writes the same number to a different document)',
+      conflictsWith: null,
       collection: 'cleanerPct',
       itemKey,
       known: CLEANER_PCT[itemKey] != null
@@ -1176,7 +1176,7 @@ export const SETTINGS_COLLECTIONS = Object.freeze([
       frozenBy: 'job.salesCommissionApplied (stamped at done-time, but only when the commission was already non-zero)',
       retroRisk: 'partial',
       retroNote: 'A job that was attributed to a salesperson AFTER it was completed has no stamped commission and reads this rate live.',
-      conflictsWith: 'cwc/crewPcts (the legacy app stores Ian\'s pctDirect / pctOnline there)',
+      conflictsWith: null,
       collection: 'salesPct',
       itemKey: `${person}.${channel}`,
       known: SALES_PCT[person]?.[channel] != null
@@ -2334,103 +2334,4 @@ if (import.meta.env?.DEV) {
   for (const p of pendingSettings()) {
     console.warn('[settings] saveable but unread —', p.path, '·', p.reason);
   }
-}
-
-// ─────────────────────────────────────────────────────────────────────────
-// LEGACY CREW-RATE DIVERGENCE DETECTOR
-//
-// There are TWO live sources of truth for what a crew member earns:
-//   1. cwc/crewPcts — written by the legacy app's "Save Crew Settings" screen.
-//   2. CLEANER_PCT / SALES_PCT in pay.js — a hand-copied snapshot of (1),
-//      compiled into this bundle, and what v2 actually pays on.
-//
-// Nothing keeps them in step. If anyone has touched the legacy editor since
-// that copy was made, the two apps disagree about real money and the answer
-// depends on which one you happen to open. Nobody would ever be told.
-//
-// This does NOT change the pay math — wiring the legacy doc into pay.js would
-// silently move payouts, which is exactly the class of change that must never
-// happen without the owner's word. It only compares and reports, so a
-// disagreement becomes visible instead of staying silent.
-// ─────────────────────────────────────────────────────────────────────────
-
-// The snapshot lives on the STORE (store.legacyCrewPcts), not here. This
-// module already imports store.svelte.js, so holding the state here and
-// having the store push into it would close an ESM cycle — the same trap
-// documented at the top of this file for pay.js. Dependencies flow one way:
-// settings → store, never back.
-
-// The legacy shape is { settings: { duk: {pct}, ian: {pct, pctDirect, pctOnline} } }
-// with percentages stored as WHOLE NUMBERS (30), while v2 stores fractions
-// (0.30). Comparing without normalising would report every rate as differing.
-function legacyToFraction(v) {
-  const n = toFiniteNumber(v);
-  if (n === null) return null;
-  if (n < 0) return null;
-  // A legacy value > 1 is a whole percent; <= 1 is already a fraction.
-  const frac = n > 1 ? n / 100 : n;
-  return frac > 1 ? null : frac;
-}
-
-/**
- * Compare the legacy crew-rate doc against the constants v2 is paying on.
- *
- * @returns {{
- *   status: 'unknown'|'absent'|'match'|'diverged',
- *   rows: Array<{ who: string, kind: string, legacy: number, live: number }>,
- *   note: string
- * }}
- *   'unknown' — the doc hasn't loaded yet (or we're in the sandbox).
- *   'absent'  — no legacy doc exists, so there is nothing to disagree with.
- *   'match'   — the two agree; nothing to show the owner.
- *   'diverged'— they disagree; `rows` is exactly which rates and by how much.
- */
-export function crewPctDivergence() {
-  if (!store.legacyCrewPctsLoaded) return { status: 'unknown', rows: [], note: '' };
-  const s = store.legacyCrewPcts?.settings;
-  if (!s || typeof s !== 'object') {
-    return { status: 'absent', rows: [], note: 'No legacy crew-rate document — v2 is the only source.' };
-  }
-
-  const rows = [];
-  for (const [rawWho, cfg] of Object.entries(s)) {
-    if (!cfg || typeof cfg !== 'object') continue;
-    const who = String(rawWho).toLowerCase();
-
-    // Cleaning rate. Compare against the RESOLVED rate — settings override
-    // first, compiled fallback — because that is what a payout actually
-    // uses (pay.js consults the installed resolvers before its constants).
-    // Comparing against the raw compiled CLEANER_PCT was a live lie: the
-    // moment the owner saved an override on this very screen, the panel
-    // reported against numbers the app was no longer paying.
-    const legacyClean = legacyToFraction(cfg.pct);
-    if (legacyClean !== null && Object.prototype.hasOwnProperty.call(CLEANER_PCT, who)) {
-      const live = cleanerPct(who);
-      if (typeof live === 'number' && Math.abs(legacyClean - live) > 0.0005) {
-        rows.push({ who, kind: 'Cleaning rate', legacy: legacyClean, live });
-      }
-    }
-    // Sales rates (the legacy editor keys these per person too) — same
-    // resolved-first rule via salesTable().
-    const liveSales = salesTable()[who] || SALES_PCT[who];
-    if (liveSales) {
-      const pairs = [['pctOnline', 'online', 'Online sale'], ['pctDirect', 'direct', 'Direct sale']];
-      for (const [legacyKey, liveKey, label] of pairs) {
-        const legacyVal = legacyToFraction(cfg[legacyKey]);
-        const liveVal = liveSales[liveKey];
-        if (legacyVal !== null && typeof liveVal === 'number' && Math.abs(legacyVal - liveVal) > 0.0005) {
-          rows.push({ who, kind: label, legacy: legacyVal, live: liveVal });
-        }
-      }
-    }
-  }
-
-  if (rows.length === 0) {
-    return { status: 'match', rows: [], note: 'The legacy crew-rate screen and this app agree.' };
-  }
-  return {
-    status: 'diverged',
-    rows,
-    note: 'The legacy app’s crew-rate screen and this app disagree. This app pays the rates on the right; the legacy screen shows the ones on the left. Until they are reconciled, a payout depends on which app you open.'
-  };
 }

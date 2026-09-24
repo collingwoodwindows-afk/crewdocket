@@ -49,7 +49,7 @@
   import { navigate } from '../lib/router.svelte.js';
   import { money, daysSince, relativeDay, todayISO, colorFor, initials,
            quoteValue } from '../lib/format.js';
-  import { salesAttribution } from '../lib/pay.js';
+  import { salesAttribution, isSalesPerson } from '../lib/pay.js';
   import { phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { rowSwipe, longPress } from '../lib/comms/ui.js';
   import { searchRecords } from '../lib/search.js';
@@ -193,8 +193,10 @@
   function needsSalesChannel(qt) {
     const raw = String(qt?.soldBy || '').toLowerCase().trim();
     if (!raw) return false;
-    if (raw === 'sam' || raw === 'admin' || raw === 'owner' || raw === 'me') return false;
-    return salesAttribution(raw) === null && /^[a-z]+$/.test(raw);
+    // Only a salesperson named without a channel needs a pick; any other
+    // name is whoever booked it in-house.
+    if (!isSalesPerson(raw)) return false;
+    return salesAttribution(raw) === null;
   }
 
   // KPI rollups — one loop over the tagged quotes buckets every count + sum

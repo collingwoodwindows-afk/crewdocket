@@ -17,7 +17,7 @@
   // The page itself is rendered by a snippet App.svelte passes in: route
   // resolution, the on-demand chunk loader and its error surface all stay
   // with the router, so this file is only the chrome and the overlays.
-  import { store, canManage, isAdminView } from './store.svelte.js';
+  import { store, canManage, isAdminView, isSalesView } from './store.svelte.js';
   import { route } from './router.svelte.js';
   import { MOD_KEY } from './format.js';
   import Shell from './Shell.svelte';
@@ -116,12 +116,8 @@
   // The RAIL's predicate, mirrored exactly (Shell.svelte's `nav` derive) —
   // the chords and the sheet must agree with the nav, not with canManage().
   // canManage() goes false the moment the owner impersonates ANYONE, but the
-  // rail deliberately keeps the full sales nav for "view as Ian".
-  const isManagerView = $derived(
-    store.viewAs === 'admin' ||
-    store.currentUser?.role === 'sales' ||
-    store.viewAs === 'ian'
-  );
+  // rail deliberately keeps the full sales nav when viewing as a salesperson.
+  const isManagerView = $derived(store.viewAs === 'admin' || isSalesView());
   // The assistant keeps its own, stricter gate: it renders off canManage()
   // and stays hidden during any impersonation, so its keys are only
   // advertised where the panel actually exists.

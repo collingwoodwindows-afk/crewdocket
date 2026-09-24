@@ -631,21 +631,15 @@
   // Resolve the display name for an invoice the same way the row snippet
   // does, so the avatar monogram + row name always agree. Mirrors the
   // fallback chain already used inline (client → linked-job client →
-  // stamped name → commercial project).
+  // stamped name).
   function nameOf(inv) {
     const c = clientById.get(inv.clientId);
     const job = inv.jobId ? jobById.get(inv.jobId) : null;
     const jobClient = job?.clientId ? clientById.get(job.clientId) : null;
-    const commProj = inv.jobId && String(inv.jobId).startsWith('_comm_')
-      ? (store.commercialJobs || []).find(p => String(inv.jobId).startsWith('_comm_' + p.id + '_'))
-      : null;
     return c?.name
       || jobClient?.name
       || inv.clientName
       || inv.to
-      || commProj?.clientName
-      || commProj?.contactCompany
-      || commProj?.projectName
       || 'Client #' + (inv.clientId ?? '?');
   }
 

@@ -32,7 +32,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..');
 const src  = (p) => readFileSync(join(REPO, p), 'utf8');
 const require_ = createRequire(import.meta.url);
-const meter = require_(join(REPO, 'functions', 'metering.js'));
+const meter = require_(join(REPO, 'reference', 'cwc-functions', 'metering.js'));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -156,8 +156,8 @@ for (const [code, row] of Object.entries(UNDELIVERED_CODES)) {
 }
 
 // ═══════════════ 5. THE SEND PATH'S CONTRACT, IN ITS SOURCE ═══════════════
-const COMMS = src('v2/src/lib/comms.svelte.js');
-const LEAF  = src('v2/src/lib/smsReasons.js');
+const COMMS = src('app/src/lib/comms.svelte.js');
+const LEAF  = src('app/src/lib/smsReasons.js');
 // The import needles are assembled at run time so the orphan scanner does
 // not read a test string as an import of a file beside this script.
 const imp = (names, spec) => 'import { ' + names + " } from '" + spec + "'";

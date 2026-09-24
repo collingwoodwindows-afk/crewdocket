@@ -922,7 +922,7 @@ export function demoWorkspaceSeed() {
       cleaner: o.cleaner,
       total: o.total,
       status: o.status,
-      soldBy: 'admin',
+      soldBy: o.soldBy ?? 'admin',
       payStatus: o.payStatus ?? 'unpaid',
       payMethod: o.payMethod ?? null,
       paid: o.paid ?? false,
@@ -1227,7 +1227,16 @@ export function demoWorkspaceSeed() {
     { cleaner: 'priya',  crewMember: 'Priya',  method: 'etransfer', amount: 210, notes: 'Week of ' + day(-28), date: day(-24), recordedAt: at(-24) },
     { cleaner: 'tomas',  crewMember: 'Tomas',  method: 'cash',      amount: 140, notes: '',                    date: day(-17), recordedAt: at(-17) }
   ];
-  const crewRoster = DEMO_CREW.map(c => ({ name: c.name, phone: c.phone }));
+  // The team: the owner, the three crew, and a salesperson on commission.
+  const crewRoster = [
+    { key: 'jordan', name: 'Jordan', role: 'owner', phone: DEMO_BUSINESS.phoneE164, notCrew: true },
+    ...DEMO_CREW.map(c => ({ key: c.name.toLowerCase(), name: c.name, role: 'cleaner', phone: c.phone })),
+    { key: 'dana', name: 'Dana', role: 'sales', phone: '+17055550113', notCrew: true }
+  ];
+  // Two of the finished jobs came in through Dana.
+  const doneJobs = jobs.filter(j => j.status === 'done');
+  if (doneJobs[0]) doneJobs[0].soldBy = 'dana-online';
+  if (doneJobs[1]) doneJobs[1].soldBy = 'dana-direct';
 
   // ─── RECURRING (3) ───────────────────────────────────────────────────────
   // The standing plans behind the three `recurring` clients. Nothing here
@@ -1271,7 +1280,13 @@ export function demoWorkspaceSeed() {
   });
   // The identity block is NOT an array and is NOT stamped by stampDoc — it
   // carries its own DEMO_FLAG and comes out through stripDemoSettings().
-  seed.data.settings = { business: { ...DEMO_BUSINESS } };
+  seed.data.settings = {
+    business: { ...DEMO_BUSINESS },
+    pay: {
+      cleanerPct: DEMO_PCT,
+      salesPct: { dana: { online: 0.10, direct: 0.15 } }
+    }
+  };
 
   return {
     data: stampDoc(seed.data),

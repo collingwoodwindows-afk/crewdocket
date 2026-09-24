@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { store, canManage, createLead, updateLead, updateClient, setLeadStatus, assignLeadTo } from '../lib/store.svelte.js';
+  import { defaultSalesperson } from '../lib/people.js';
   import { navigate } from '../lib/router.svelte.js';
   // `drills` is read, not only written: the row whose drill is open stays
   // marked (see `.is-open` in the stylesheet).
@@ -305,10 +306,12 @@
   const activeLeads   = $derived(allLeads.filter(l => !l._archived));
   const archivedLeads = $derived(allLeads.filter(l =>  l._archived));
 
-  // Admin: toggle assignment of a web lead to Ian.
-  async function toggleAssignToIan(l) {
+  // Admin: hand a web lead to the salesperson, or take it back.
+  const salesperson = $derived(defaultSalesperson());
+  async function toggleAssignToSales(l) {
+    const newAssignee = l.assignedTo ? null : (salesperson?.name || null);
+    if (!l.assignedTo && !newAssignee) return;
     try {
-      const newAssignee = l.assignedTo ? null : 'Ian';
       if (l._origin === 'client') {
         await updateClient(l.id, {
           assignedTo: newAssignee,
@@ -317,7 +320,7 @@
       } else {
         await assignLeadTo(l.id, newAssignee);
       }
-      toast.success(newAssignee ? 'Assigned to Ian' : 'Unassigned');
+      toast.success(newAssignee ? `Assigned to ${newAssignee}` : 'Unassigned');
     } catch (e) { toast.error(actionFailed(newAssignee ? 'assign this lead' : 'unassign this lead', e)); }
   }
 
@@ -1040,15 +1043,15 @@
                         <Icon name="check" size={11} /> {stage.action}
                       </button>
                     {/if}
-                    {#if isAdminUser && (l.webLead || l.source === 'web') && stage.k !== 'lost' && stage.k !== 'booked'}
+                    {#if isAdminUser && (salesperson || l.assignedTo) && (l.webLead || l.source === 'web') && stage.k !== 'lost' && stage.k !== 'booked'}
                       <button
                         class="card-action card-action-assign"
                         class:assigned={l.assignedTo}
                         type="button"
-                        onclick={(e) => { e.stopPropagation(); toggleAssignToIan(l); }}
-                        title={l.assignedTo ? `Unassign from ${l.assignedTo}` : 'Assign to Ian'}
+                        onclick={(e) => { e.stopPropagation(); toggleAssignToSales(l); }}
+                        title={l.assignedTo ? `Unassign from ${l.assignedTo}` : `Assign to ${salesperson?.name}`}
                       >
-                        {l.assignedTo ? '✕ ' + l.assignedTo : '→ Ian'}
+                        {l.assignedTo ? '✕ ' + l.assignedTo : '→ ' + salesperson?.name}
                       </button>
                     {/if}
                   </div>
@@ -1243,9 +1246,9 @@
                       <Icon name="check" size={11} /> {stage.action}
                     </button>
                   {/if}
-                  {#if isAdminUser && (l.webLead || l.source === 'web') && l.status !== 'lost' && l.status !== 'booked'}
-                    <button class="card-action card-action-assign row-action" class:assigned={l.assignedTo} type="button" onclick={() => toggleAssignToIan(l)}>
-                      {l.assignedTo ? '✕ ' + l.assignedTo : '→ Ian'}
+                  {#if isAdminUser && (salesperson || l.assignedTo) && (l.webLead || l.source === 'web') && l.status !== 'lost' && l.status !== 'booked'}
+                    <button class="card-action card-action-assign row-action" class:assigned={l.assignedTo} type="button" onclick={() => toggleAssignToSales(l)}>
+                      {l.assignedTo ? '✕ ' + l.assignedTo : '→ ' + salesperson?.name}
                     </button>
                   {/if}
                 </div>

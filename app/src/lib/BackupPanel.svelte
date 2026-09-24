@@ -48,7 +48,7 @@
   // The size of the last copy, or the doc probe as a stand-in before the first
   // one. store.docBytes measures cwc/data only, so it reads a little low —
   // labelled "about" for exactly that reason.
-  const approxBytes = $derived(last?.bytes || store.docBytes || 0);
+  const approxBytes = $derived(last?.bytes || 0);
 
   async function take() {
     if (busy || !ready) return;

@@ -46,7 +46,7 @@ function lacks(name, hay, needle) {
 }
 
 // ═══════════════ 0. THE LEAF IS A LEAF ════════════════════════════════════
-const LEAF = src('v2/src/lib/consent.js').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+const LEAF = src('app/src/lib/consent.js').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
 lacks('consent.js imports nothing',       LEAF, '\nimport ');
 lacks('consent.js never reads the store', LEAF, 'store.');
 lacks('consent.js is runes-free',         LEAF, '$state');
@@ -97,7 +97,7 @@ function sliceFn(text, startNeedle, label) {
   fail++; failures.push(`${label}: unbalanced braces`);
   return '';
 }
-const CAMPAIGNS = src('v2/src/lib/campaigns.svelte.js');
+const CAMPAIGNS = src('app/src/lib/campaigns.svelte.js');
 const campRule = new Function(
   `${sliceFn(CAMPAIGNS, 'function digitsOf(raw)', 'digitsOf')}\n` +
   `${sliceFn(CAMPAIGNS, 'function isSendablePhone(raw)', 'isSendablePhone')}\n` +
@@ -297,15 +297,15 @@ eq('reachAt: null is null', consent.reachAt(null), null);
 // comms-links.test.mjs holds the copies identical while they last. This
 // section only says how many are left, so the close-out can flip it strict.
 let copies = 0;
-for (const f of ['v2/src/lib/ChaseQueue.svelte', 'v2/src/lib/ClientDrill.svelte', 'v2/src/lib/LeadDrill.svelte',
-                 'v2/src/lib/comms/ConversationPane.svelte']) {
+for (const f of ['app/src/lib/ChaseQueue.svelte', 'app/src/lib/ClientDrill.svelte', 'app/src/lib/LeadDrill.svelte',
+                 'app/src/lib/comms/ConversationPane.svelte']) {
   const text = src(f);
   const imports = text.includes("from './consent.js'") || text.includes("from '../consent.js'");
   const copy = text.includes('REACH-BLOCK-START') || /export function consentOf\(/.test(text);
   if (copy && !imports) copies++;
   ok(`${f} either imports consent.js or still carries a copy`, imports || copy);
 }
-has('this suite admits it has never seen a handset', src('v2/scripts/consent.test.mjs'), 'UNVERIFIED-ON-DEVICE');
+has('this suite admits it has never seen a handset', src('app/scripts/consent.test.mjs'), 'UNVERIFIED-ON-DEVICE');
 
 if (failures.length) {
   console.log('\nFAILURES:');

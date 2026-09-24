@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { store, backfillCashCollectors, upsertCrewMember } from '../lib/store.svelte.js';
+  import { store, backfillCashCollectors, upsertCrewMember, isCrewKey } from '../lib/store.svelte.js';
   import { formatPhone, normalizePhone } from '../lib/comms.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   // `drills` / `lastOpened` are READ here, not only written: the person card
@@ -41,7 +41,8 @@
   const worker  = $derived(workerNoun());
   // (`salesCut` went with the dead commission sparkline — every remaining
   // sales dollar on this page comes out of computeSalesStats.)
-  import { computeOwnerStats, computePayStats, jobCut, isJobDone, isJobPaid, pctForCleaner, salesPctFor, isSalesPerson, SALES_PCT, orphanJobsStats, computeSalesStats, normCleaner, payoutCleanerOf } from '../lib/pay.js';
+  import { computeOwnerStats, computePayStats, jobCut, isJobDone, isJobPaid, pctForCleaner, salesPctFor, isSalesPerson, isOwner, orphanJobsStats, computeSalesStats, normCleaner, payoutCleanerOf } from '../lib/pay.js';
+  import { displayName, salesPeople } from '../lib/people.js';
   import {
     STATEMENT_PERIODS, resolvePeriod, buildStatement, buildSalesStatement,
     makeStatementContext,
@@ -79,11 +80,13 @@
   // O(cards × roster) — and the phone-edit state lives in that same loop, so
   // it re-ran on every open/cancel of the inline input. First entry wins on a
   // duplicate name, which is exactly the record `.find()` returned.
+  // Crew come from store.cleaners; salespeople and the owner are on the
+  // roster only, so both are indexed.
   const rosterByName = $derived.by(() => {
     const m = new Map();
-    for (const r of (store.cleaners || [])) {
-      const k = String(r?.name || '').toLowerCase().trim();
-      if (!m.has(k)) m.set(k, r);
+    for (const r of [...(store.cleaners || []), ...(store.crewRoster || [])]) {
+      const k = normCleaner(r?.key || r?.name);
+      if (k && !m.has(k)) m.set(k, r);
     }
     return m;
   });
@@ -188,61 +191,24 @@
   // Use the shared pro avatar palette
   const initials = sharedInitials;
 
-  // Cleaner-name normalization (Sam alias folding) is the shared normCleaner
-  // from pay.js — imported above so Crew + pay rollups key off the same logic.
   function cleanerLabel(key) {
-    if (key === 'sam') return 'Sam';
-    return key.charAt(0).toUpperCase() + key.slice(1);
+    return displayName(key);
   }
 
-  // Excluded from the cleaner roster — they have their own surfaces:
-  //   'sam'  → admin / owner cockpit (and the new /admin profit page)
-  //   'ian'  → sales lane (SalesDrill), never cleans
-  // Old jobs may still have these names in j.cleaner from the legacy app,
-  // but Sam should NOT appear here as a crew member. The pay math for any
-  // such jobs still works because pctForCleaner returns 0.35 for sam — they
-  // just don't generate a Crew row.
-  const EXCLUDED_CLEANER_KEYS = new Set(['sam', 'ian']);
+  // The owner and salespeople who never clean have their own surfaces (the
+  // Profit page and the sales drill), not a crew row. Their old jobs still pay
+  // correctly; they just don't generate a Crew card.
+  function isExcludedFromCrew(key) {
+    return !isCrewKey(key);
+  }
 
-  // ── THE ROSTER SEED, AND WHY IT IS NO LONGER FOUR NAMES IN A LITERAL ────
-  //
-  // This line used to read `const KNOWN_CLEANERS = ['duk','kevin','chris',
-  // 'shiro']` — the first names of four real people who work for ONE business,
-  // compiled into a product that is being sold to other businesses. A roofer
-  // in another town who signs up gets a crew page listing Sam's employees, with
-  // "$0.00 owed" and a Settle button under each of them. It is the same class
-  // of defect as a compiled default telling a tenant's customer to pay Sam:
-  // one operator's facts hardcoded where a tenant's facts belong.
-  //
-  // The seed's PURPOSE is real and stays: somebody who has been hired but has
-  // no job on the book yet must still appear, or you cannot see them to give
-  // them a phone number. So the seed now comes from the workspace's own roster
-  // — `store.cleaners`, the merged [{ name, phone }] list built from the jobs
-  // plus the `crewRoster` records this page's phone editor writes. A tenant is
-  // seeded with THEIR people; this business is seeded with its own.
-  //
-  // BEHAVIOUR HERE IS UNCHANGED FOR THIS WORKSPACE, deliberately and checkably:
-  // store.svelte.js's buildCleanerOptions() still injects those same four keys
-  // into store.cleaners, so the set this produces today is identical. What
-  // changes is that there is now exactly ONE place the names live instead of
-  // two, and killing them is a one-line edit in the seam that owns the roster.
-  //
-  //   ⇒ HANDOFF (file not owned by this wave — v2/src/lib/store.svelte.js:473)
-  //     `for (const k of ['duk','kevin','chris','shiro']) set.add(k);`
-  //     inside buildCleanerOptions(). That literal is the last copy, and it
-  //     reaches further than this page — it also seeds the "view as" picker
-  //     and DaySheet's crew texting list. It should read the workspace's own
-  //     crewRoster instead:
-  //         for (const m of (store.crewRoster || [])) {
-  //           const k = normCleaner(m?.name); if (k) set.add(k);
-  //         }
-  //     Removing it outright would drop any of the four who currently have no
-  //     job on this book, so the crewRoster read has to land in the same edit.
+  // The roster seed: everyone on the team roster (store.cleaners), so someone
+  // hired with no job yet still appears and can be given a phone number.
   const seedCleanerKeys = $derived.by(() => {
     const keys = [];
     for (const r of (store.cleaners || [])) {
       const k = normCleaner(r?.name);
-      if (k && !EXCLUDED_CLEANER_KEYS.has(k)) keys.push(k);
+      if (k && !isExcludedFromCrew(k)) keys.push(k);
     }
     return keys;
   });
@@ -274,7 +240,7 @@
       if (!j.cleaner) continue;
       const key = normCleaner(j.cleaner);
       if (!key) continue;
-      if (EXCLUDED_CLEANER_KEYS.has(key)) continue;
+      if (isExcludedFromCrew(key)) continue;
       if (!map.has(key)) map.set(key, makeRow(key));
       let bucket = jobsByCleaner.get(key);
       if (!bucket) { bucket = []; jobsByCleaner.set(key, bucket); }
@@ -318,7 +284,7 @@
 
   // ─── Salespeople ───
   // Distinct from cleaners. Pulled from any job where `soldBy` parses to a
-  // known salesperson (currently only Ian in SALES_PCT). Per-channel split:
+  // salesperson in the owner's commission settings. Per-channel split:
   // online vs direct.
   //
   // All sales money math (commission, cash, extras, payouts, the Pre-Data-Loss
@@ -334,13 +300,13 @@
   // bucket on this page — `crewWeekly` — reads `cleaners`, never `salespeople`.
   // Verified before removal: `weekly` had no reader outside the cleaner loop.
   const salespeople = $derived.by(() => {
-    const known = Object.keys(SALES_PCT); // ['ian']
+    const known = salesPeople().map((p) => p.key);
     return known
       .map((key) => {
         const st = computeSalesStats(store.jobs, key, store.cleanerExtras, store.payoutRecords, { scope: 'cy', today });
         return {
           key,
-          label: key.charAt(0).toUpperCase() + key.slice(1),
+          label: displayName(key),
           // ACTIVE rates (owner override over compiled), read through the
           // same salesPctFor the commission dollars run through — so the
           // rate chip on the card can never state a % the math isn't paying.
@@ -383,7 +349,7 @@
   // roster below shows Ian's card with its own Settle button — so the hero
   // could read "all square with the crew" while a card underneath said
   // "Settle · $500". The header now sums every person the page invites you
-  // to settle. No double count is possible: 'sam' and 'ian' are excluded
+  // to settle. No double count is possible: the owner and sales-only people are excluded
   // from the cleaner roster, so nobody appears in both lists. The sales
   // terms mirror teamRows' projection exactly (ready = client-paid
   // commission + flat bonuses; AR = commission waiting on clients).

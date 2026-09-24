@@ -156,8 +156,8 @@ eq('a clean body has no offenders', smsParts('Hi Jane, all done - thanks!').offe
 // moves, this is the assertion that says so.
 eq('SERVER_BODY_LIMIT is 1600', SERVER_BODY_LIMIT, 1600);
 ok('the server really does refuse over 1600',
-   /text\.length\s*>\s*1600/.test(src('functions/index.js')),
-   'functions/index.js no longer contains `text.length > 1600` — update SERVER_BODY_LIMIT to match');
+   /text\.length\s*>\s*1600/.test(src('reference/cwc-functions/index.js')),
+   'reference/cwc-functions/index.js no longer contains `text.length > 1600` — update SERVER_BODY_LIMIT to match');
 ok('1600 chars is not over the limit',  smsParts(A(1600)).overServerLimit === false);
 ok('1601 chars is over the limit',      smsParts(A(1601)).overServerLimit === true);
 
@@ -221,7 +221,7 @@ for (const s of TRANSLIT_CORPUS) {
 //      evaluated below with smsParts injected, so what runs is the real one),
 //   b) no second alphabet regex exists in campaigns.svelte.js,
 //   c) the two inputs that used to diverge now agree — see the bottom.
-const campSrc = src('v2/src/lib/campaigns.svelte.js');
+const campSrc = src('app/src/lib/campaigns.svelte.js');
 const campStart = campSrc.indexOf('export function smsSegments');
 const campEnd   = campSrc.indexOf('\n}', campStart) + 2;
 ok('campaigns.smsSegments could be located in source', campStart > 0 && campEnd > campStart);
@@ -254,7 +254,7 @@ const AGREE_CORPUS = [
 
 // comms.svelte.js cannot be imported either (firebase + store), so the eleven
 // default templates are read out of the file.
-const commsSrc = src('v2/src/lib/comms.svelte.js');
+const commsSrc = src('app/src/lib/comms.svelte.js');
 function defaultTemplateBodies() {
   const start = commsSrc.indexOf('export const DEFAULT_TEMPLATES');
   const block = commsSrc.slice(start, commsSrc.indexOf('\n];', start));
@@ -338,9 +338,9 @@ function lockRegion(label, file, from, to) {
   ok(`${label}: every literal is GSM-7`, p.encoding === 'GSM-7',
      p.offenders.map(o => `${JSON.stringify(o.char)} (U+${o.codepoint.toString(16).toUpperCase()}) x${o.count}`).join(', '));
 }
-lockRegion('chase drafts', 'v2/src/lib/ChaseQueue.svelte',
+lockRegion('chase drafts', 'app/src/lib/ChaseQueue.svelte',
   'function invoiceSMS(', 'const invoiceCalc = $derived.by(');
-lockRegion('day sheet body', 'v2/src/lib/DaySheet.svelte',
+lockRegion('day sheet body', 'app/src/lib/DaySheet.svelte',
   'function sheetBlocksFor(', 'const sheetText = $derived(');
 
 // ── THE CREW SHEET IS NOT THE OWNER'S SHEET ────────────────────────────────
@@ -351,7 +351,7 @@ lockRegion('day sheet body', 'v2/src/lib/DaySheet.svelte',
 // body instead. These lock the two halves of that: the money a crew body may
 // print, and the flag lines it may not.
 {
-  const ds = src('v2/src/lib/DaySheet.svelte');
+  const ds = src('app/src/lib/DaySheet.svelte');
   const from = ds.indexOf('function sheetBlocksFor(');
   const to   = ds.indexOf('const sheetText = $derived(', from);
   ok('day sheet: the per-cleaner composer exists', from >= 0 && to > from);

@@ -43,12 +43,6 @@
     smsParts, toGsm7, planMessageParts, formatSegmentCost, SERVER_BODY_LIMIT
   } from './sms-encoding.js';
   import { sortRun, runWarnings, mapsRunUrl, MAPS_MAX_STOPS } from './route.js';
-  // The one place that knows which commercial projects are on site on a given
-  // day AND which ones the legacy admin already decomposed into `_comm_*` day
-  // blocks. Without it this sheet read store.jobs alone and a five-day office
-  // job simply did not exist on the morning brief.
-  import { commercialDayStops, commercialStageMeta } from './commercialLedger.js';
-  import { openCommercial } from './drills.svelte.js';
   import { resolvePrefix, listPhotos, uploadPhotos, onPhotoQueueChange } from './photos.js';
   import { isOnline, onNetChange, actionFailed } from './firestore.js';
   import { money, moneyCents, fmtTime, todayISO, relativeDay, displayCleaner, invoiceBalance } from './format.js';
@@ -73,35 +67,10 @@
 
   // Drive order first (route.js): a saved runOrder wins, everything else
   // falls back to the old sort — time, then a stable id tiebreak.
-  // Commercial projects that were never dispatched into day blocks are real
-  // crews on real sites, and this sheet could not see them. They join the run
-  // as READ-ONLY rows: no price (a commercial project bills once for the whole
-  // job, so a per-day dollar would be a lie), no OMW ladder, no camera, no
-  // drag handle, and one action that opens the project. `_synthetic` is the
-  // gate every mutation handler checks — nothing here may write a row that
-  // does not exist in `jobs`.
-  //
-  // On a crew device the same scoping rule as the rest of the sheet: a cleaner
-  // sees the sites they are on, folded by the same normCleaner the pay math
-  // uses, and nobody else's.
-  const myKey = $derived(normCleaner(viewerName()));
-  const commercialRun = $derived.by(() => {
-    const rows = commercialDayStops(store.commercialJobs || [], store.jobs || [], date);
-    const mine = crewView
-      ? rows.filter(r => (r.crew || []).some(n => normCleaner(n) === myKey))
-      : rows;
-    return mine.map(r => ({
-      j: { ...r, clientName: r.client },
-      // A commercial site's address lives on the project, not on a client
-      // card, so the row carries its own stand-in when there is no record.
-      c: clientById.get(r.clientId) || { name: r.client, address: r.address }
-    }));
-  });
-  const run = $derived([
-    ...sortRun(jobs.filter(j => j.date === date))
-      .map(j => ({ j, c: clientById.get(j.clientId) || null })),
-    ...commercialRun
-  ]);
+  const run = $derived(
+    sortRun(jobs.filter(j => j.date === date))
+      .map(j => ({ j, c: clientById.get(j.clientId) || null }))
+  );
   const dayTotal = $derived(run.reduce((s, x) => s + (Number(x.j.total) || 0), 0));
 
   // ─── WHOSE MONEY IS ON THIS SHEET ────────────────────────────────────────
@@ -118,13 +87,10 @@
   // Owner view is untouched: canManage() still sees the customer totals it
   // always has, to the dollar, in the same places.
   const crewView = $derived(!canManage());
-  // Synthetic commercial rows carry no per-day dollar and no payout, so they
-  // are not in anybody's cut.
-  const cutTotal = $derived(run.reduce((s, x) => s + (x.j._synthetic ? 0 : jobCut(x.j)), 0));
+  const cutTotal = $derived(run.reduce((s, x) => s + jobCut(x.j), 0));
   // Pay crosses the payee boundary, so it is stated to the cent — a cut read
   // as $373 and transferred as $372.50 is how a pay dispute starts.
   function stopMoney(j) {
-    if (j._synthetic) return '';
     return crewView ? moneyCents(jobCut(j)) : money(j.total);
   }
 
@@ -151,15 +117,13 @@
     for (const x of byId.values()) out.push(x);
     return out;
   });
-  // Read-only commercial rows sit after the run and cannot be dragged, so the
-  // last MOVEABLE row is the last real one.
-  const orderableCount = $derived(view.filter(x => !x.j._synthetic).length);
+  const orderableCount = $derived(view.length);
   const hasSavedOrder = $derived(run.some(x =>
     Number.isFinite(Number(x.j.runOrder)) && x.j.runOrderDate === x.j.date));
 
   function startOrdering() {
     etaFor = null; omwConfirm = null; doneOffer = null;
-    draftIds = view.filter(x => !x.j._synthetic).map(x => x.j.id);
+    draftIds = view.map(x => x.j.id);
     ordering = true;
   }
   function cancelOrdering() {
@@ -229,7 +193,7 @@
   async function resetOrder() {
     if (orderBusy) return;
     orderBusy = true;
-    const idSet = new Set(run.filter(x => !x.j._synthetic).map(x => String(x.j.id)));
+    const idSet = new Set(run.map(x => String(x.j.id)));
     const nowIso = new Date().toISOString();
     const who = viewerName();
     try {
@@ -338,10 +302,8 @@
   });
 
   // ─── Flags ───────────────────────────────────────────────────────────────
-  // A commercial project's stage is not a booking confirmation, so a synthetic
-  // row is never "not confirmed".
   const unconfirmed = $derived(
-    run.filter(x => !x.j._synthetic && !isJobDone(x.j) && x.j.status !== 'confirmed')
+    run.filter(x => !isJobDone(x.j) && x.j.status !== 'confirmed')
   );
   // Clients on today's route with money outstanding — grouped per client so
   // the flag reads "Jane owes $340", not one row per invoice.
@@ -386,30 +348,18 @@
   // visible rows.
   const flagCount = $derived((unconfirmed.length > 0 ? 1 : 0) + unpaidOnRoute.length);
 
-  // WHO IS ON THIS ROW. One folding rule for both row shapes, so crew identity
-  // means the same thing on the screen, in the text and in the pay math.
+  // WHO IS ON THIS ROW, folded the same way the pay math folds names.
   function rowCrew(j) {
-    const names = j?._synthetic ? (j.crew || []) : [j?.cleaner];
-    const out = [];
-    for (const raw of names) {
-      const v = String(raw || '').trim();
-      // Folded before the dedupe: a project listing 'duk' under assignedCleaners
-      // and 'Duk' under crew is one person, and rendering both is a duplicate
-      // keyed-each key as well as a lie about who is on site.
-      if (!v || out.some(x => normCleaner(x) === normCleaner(v))) continue;
-      out.push(v);
-    }
-    return out;
+    const v = String(j?.cleaner || '').trim();
+    return v ? [v] : [];
   }
   function rowIsFor(x, key) {
     return rowCrew(x?.j).some(n => normCleaner(n) === key);
   }
   // A crew line prices a stop the only way it may: the cut this person earns
-  // on it, to the cent, never the customer's price. A commercial project bills
-  // once for the whole job and pays nothing per day, so its rows carry no
-  // figure at all rather than a $0.00 that reads like an unpaid shift.
+  // on it, to the cent, never the customer's price.
   function crewStopMoney(j) {
-    return j._synthetic ? '' : moneyCents(jobCut(j));
+    return moneyCents(jobCut(j));
   }
 
   // ─── Crew texting targets ────────────────────────────────────────────────
@@ -433,10 +383,6 @@
     }
     const out = new Map();
     for (const x of run) {
-      // A house stop names ONE cleaner; a commercial day block names a crew,
-      // and `cleaner` on a synthetic row is only the first of them. Reading
-      // that field alone left everybody but the first name on a commercial
-      // site out of the morning text entirely.
       for (const raw of rowCrew(x.j)) {
         const key = normCleaner(raw);
         if (!key || out.has(key)) continue;
@@ -483,13 +429,6 @@
   function openCrewPage() {
     open = false;
     location.hash = '#/crew';
-  }
-
-  // The one action a synthetic commercial row offers. The sheet closes first:
-  // the project drill is where its stage, crew and money actually live.
-  function goProject(j) {
-    open = false;
-    openCommercial(j.commercialId);
   }
 
   // A stop whose client record is missing or unnamed. "Unknown" read like a
@@ -563,8 +502,7 @@
         j.service || '',
         cleanerKey ? crewStopMoney(j) : stopMoney(j),
         // On a one-person sheet every stop carries the same name, so the
-        // column is noise that costs segments. On the owner's copy a commercial
-        // day block names its whole crew, not just the first of them.
+        // column is noise that costs segments.
         cleanerKey ? '' : rowCrew(j).map(displayCleaner).join(', ')
       ].filter(Boolean);
       const block = [bits.join(' - ')];
@@ -575,9 +513,7 @@
 
     const tail = [];
     if (cleanerKey) {
-      // Only the rows that pay. A day of nothing but a commercial site is not
-      // a $0.00 day, so the line is withheld rather than stated wrong.
-      const paid = rows.filter(x => !x.j._synthetic);
+      const paid = rows;
       if (paid.length > 0) {
         const cut = paid.reduce((s, x) => s + jobCut(x.j), 0);
         tail.push('', `Your cut today - ${moneyCents(cut)}`);
@@ -795,13 +731,6 @@
   }
 
   function statusMeta(j) {
-    // A commercial day block carries no job stamps — its STAGE is its status,
-    // and the stage vocabulary belongs to commercialLedger. Falling through to
-    // the job ladder labelled a site the crew was standing on "Scheduled".
-    if (j._synthetic) {
-      const m = commercialStageMeta(j.status);
-      return { label: m.label, tone: m.tone };
-    }
     if (isJobDone(j))            return { label: 'Done',      tone: 'green' };
     if (j.status === 'confirmed') return { label: 'Confirmed', tone: 'cobalt' };
     return { label: 'Scheduled', tone: 'amber' };
@@ -891,7 +820,6 @@
   }
   function pickEta(j, c, opt) {
     etaFor = null;
-    if (j._synthetic) return;
     const phone = normalizePhone(c?.phone || '');
     if (!phone) return;  // button is disabled without a phone; belt-and-braces
     omwConfirm = {
@@ -923,7 +851,7 @@
   }
 
   async function doStart(j) {
-    if (j._synthetic || j.startedAt || stopBusy) return;
+    if (j.startedAt || stopBusy) return;
     stopBusy = j.id + ':start';
     try { await startJob(j.id); toast.success('Job started'); }
     catch (e) { toast.error(actionFailed('start that job', e)); }
@@ -931,9 +859,7 @@
   }
 
   async function doDone(j, c) {
-    // A synthetic commercial row has no job document to stamp; its stage moves
-    // on the project itself, which is what "Open project" is for.
-    if (j._synthetic || stopBusy) return;
+    if (stopBusy) return;
     stopBusy = j.id + ':done';
     try {
       await markJobDone(j.id);
@@ -1020,7 +946,7 @@
   let countSig = '';
   async function refreshCounts() {
     const mine = ++countToken;
-    const stops = run.filter(x => !x.j._synthetic).map(x => x.j.id).filter(id => id != null);
+    const stops = run.map(x => x.j.id).filter(id => id != null);
     const next = new Map(photoCounts);
     for (const id of stops) {
       const prefix = jobPrefix(id);
@@ -1069,7 +995,7 @@
   }
 
   function snapPhoto(j) {
-    if (j._synthetic || photoBusy.has(j.id)) return;
+    if (photoBusy.has(j.id)) return;
     photoTarget = j;
     photoInput?.click();
   }
@@ -1234,8 +1160,8 @@
             <li
               class="stop"
               class:dragging={dragId === j.id}
-              class:orderable={ordering && !j._synthetic}
-              draggable={ordering && !j._synthetic}
+              class:orderable={ordering}
+              draggable={ordering}
               ondragstart={(e) => onDragStart(e, j.id)}
               ondragover={(e) => onDragOver(e, j.id)}
               ondrop={onDrop}
@@ -1270,20 +1196,15 @@
                 {/if}
               </div>
               <div class="stop-side">
-                <!-- A commercial project bills once for the whole job, so its
-                     day rows carry no dollar at all rather than a share of one
-                     that would multiply the contract by its own day count. -->
-                {#if !j._synthetic}
-                  <div class="stop-total num">{stopMoney(j)}</div>
-                  {#if crewView}
-                    <!-- Said on every row, not just once at the top: the column
-                         a cleaner glances at down a run has to be unambiguous
-                         about whose money it is. -->
-                    <div class="stop-cut-cap">your cut</div>
-                  {/if}
+                <div class="stop-total num">{stopMoney(j)}</div>
+                {#if crewView}
+                  <!-- Said on every row, not just once at the top: the column
+                       a cleaner glances at down a run has to be unambiguous
+                       about whose money it is. -->
+                  <div class="stop-cut-cap">your cut</div>
                 {/if}
                 <div class="stop-pills">
-                  {#if j.id != null && !j._synthetic}
+                  {#if j.id != null}
                     <!-- Capture AT the stop — rear camera in one tap, straight
                          onto this job's photo prefix. The count chip rides
                          inside the button so the photo state costs the row one
@@ -1319,9 +1240,6 @@
                       {/if}
                     </button>
                   {/if}
-                  <!-- A commercial day block names a CREW; `cleaner` is only
-                       the first of them, and a row that shows one name of three
-                       reads like the other two are somewhere else today. -->
                   {#each rowCrew(j) as who (who)}
                     <span class="stop-cleaner">{displayCleaner(who)}</span>
                   {/each}
@@ -1329,31 +1247,7 @@
                 </div>
               </div>
 
-              {#if j._synthetic}
-                <!-- A read-only row, and OWNER-ONLY beyond the row itself. The
-                     project drill states the contract value, the bill and what
-                     the customer still owes; a cleaner has no route into the
-                     commercial world anywhere else in this app (Shell's
-                     cleanerNav has no /commercial), and opening that door from
-                     the morning sheet is the on-screen twin of the day-sheet
-                     text leak. The crew keep the row — they are standing on
-                     that site today — and nothing behind it. -->
-                {#if !crewView}
-                  <div class="stop-run">
-                    <div class="stop-acts">
-                      <button
-                        class="act"
-                        type="button"
-                        aria-label="Open the commercial project for {stopName(j, c)}"
-                        onclick={() => goProject(j)}
-                      >Open project</button>
-                      {#if j.projectValue > 0}
-                        <span class="act-hint num">{money(j.projectValue)} contract</span>
-                      {/if}
-                    </div>
-                  </div>
-                {/if}
-              {:else if ordering}
+              {#if ordering}
                 <!-- Reorder controls — position, then up/down. Real buttons:
                      they work from a phone and a keyboard, drag is extra. -->
                 <div class="ord-row">

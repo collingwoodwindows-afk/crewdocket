@@ -132,7 +132,7 @@ for (const r of RANK_RULES) {
 }
 // THE LADDER STAYS IN ONE PLACE. ui.js must never learn what 'd' or 'u' mean.
 {
-  const UI = src('v2/src/lib/comms/ui.js');
+  const UI = src('app/src/lib/comms/ui.js');
   lacks('ui.js does not restate the delivery ladder', UI, "'d': { key: 'delivered'");
   lacks('ui.js does not branch on an outcome character', UI, "outcome === 'u'");
   lacks('ui.js does not branch on delivered', UI, "outcome === 'd'");
@@ -438,12 +438,12 @@ ok('the pinned row does not spend a word on the pin glyph',
 // ═══════════════ 7. WIRING — what the runes must do ══════════════════════
 // $derived inside a .svelte file cannot be executed here. These are the rules
 // those derives have to obey, asserted against the source.
-const COMMS = src('v2/src/routes/Comms.svelte');
+const COMMS = src('app/src/routes/Comms.svelte');
 const CS = COMMS.slice(0, COMMS.indexOf('</script>'));
 const CM = COMMS.slice(COMMS.indexOf('</script>'), COMMS.lastIndexOf('<style>'));
 const CSS = COMMS.slice(COMMS.lastIndexOf('<style>'));
 
-const TL = src('v2/src/lib/comms/ThreadList.svelte');
+const TL = src('app/src/lib/comms/ThreadList.svelte');
 const TLS = TL.slice(0, TL.lastIndexOf('</script>'));
 const TLM = TL.slice(TL.lastIndexOf('</script>'), TL.lastIndexOf('<style>'));
 const TLC = TL.slice(TL.lastIndexOf('<style>'));
@@ -476,7 +476,7 @@ lacks('the route no longer decides consent itself', CS, "optedOut: !!(t.smsOptOu
 {
   // The leaf itself must still read all three, or "one place" just means the
   // bug moved.
-  const CONSENT = src('v2/src/lib/consent.js');
+  const CONSENT = src('app/src/lib/consent.js');
   has('the leaf reads the THREAD stamp', CONSENT, 'thread?.smsOptOut === true');
   has('and the CRM card stamp too',      CONSENT, 'record?.smsOptOut');
   has('and the carrier verdict',         CONSENT, 'record?.smsUnreachable');
@@ -973,7 +973,7 @@ lacks('the route no longer computes an all-jobs lifetime', CS, 'const ctxLifetim
 lacks('nor passes one to a rail that ignores it', COMMS, '{ctxLifetime}');
 
 // ── What this file will not pretend ──
-has('the suite admits it never saw a phone', src('v2/scripts/inbox-triage.test.mjs'), 'UNVERIFIED ON A REAL DEVICE');
+has('the suite admits it never saw a phone', src('app/scripts/inbox-triage.test.mjs'), 'UNVERIFIED ON A REAL DEVICE');
 
 if (failures.length) {
   console.log('\nFAILURES:');

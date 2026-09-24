@@ -11,11 +11,12 @@
   // cash, not an abstract attribution. Both degrade to nothing — a call
   // site that passes neither renders exactly the sheet it always did.
 
-  import { store } from './store.svelte.js';
+  import { store, cleanerOptions } from './store.svelte.js';
   import Icon from './Icon.svelte';
   import { haptic, HAPTIC } from './haptics.js';
   import { colorFor, initials, money } from './format.js';
-  import { normCleaner, CLEANER_PCT, SALES_PCT } from './pay.js';
+  import { normCleaner, ownerKey, isSalesPerson } from './pay.js';
+  import { displayName } from './people.js';
   // The overlay kernel — one scroll-lock census, one Escape stack, one Tab
   // trap, one exit ghost, shared with Modal and every other layer.
   import {
@@ -68,13 +69,11 @@
       const key = normCleaner(raw);
       if (!key || seen.has(key)) return;
       seen.add(key);
-      // Display label: capitalize first letter (matches Crew page convention)
-      out.push(key.charAt(0).toUpperCase() + key.slice(1));
+      out.push(displayName(key));
     };
-    for (const k of Object.keys(CLEANER_PCT)) add(k);   // cleaners (+ Ian @ 0)
-    for (const k of Object.keys(SALES_PCT))   add(k);   // salespeople (Ian)
-    for (const j of store.jobs || [])         add(j.cleaner); // legacy crew
-    add('sam');                                          // owner always
+    for (const k of cleanerOptions()) add(k);                          // crew
+    for (const m of store.crewRoster || []) add(m?.key || m?.name);   // everyone on the team
+    add(ownerKey());                                                    // the owner, always
     out.sort((a, b) => a.localeCompare(b));
     // Move suggested (the cleaner on this job) to the front, then the most
     // recent collector right behind them.
@@ -119,9 +118,7 @@
   // the suggested cleaner, which already carries the "on this job" tag.
   function roleHint(name) {
     const k = normCleaner(name);
-    const isSales   = !!SALES_PCT[k];
-    const isCleaner = (CLEANER_PCT[k] || 0) > 0;
-    return (isSales && !isCleaner) ? 'sales' : '';
+    return (isSalesPerson(k) && !cleanerOptions().includes(k)) ? 'sales' : '';
   }
 
   let modalEl = $state(null);

@@ -73,7 +73,7 @@ function lacks(name, hay, needle) {
   ok(name, !hay.includes(needle), `present but must not be: ${JSON.stringify(needle)}`);
 }
 
-const DRILL = src('v2/src/lib/CampaignDrill.svelte');
+const DRILL = src('app/src/lib/CampaignDrill.svelte');
 // The three regions, kept apart so a CSS rule name cannot satisfy a logic
 // assertion and a markup string cannot satisfy a wiring one.
 const SCRIPT = DRILL.slice(0, DRILL.indexOf('</script>'));
@@ -100,7 +100,7 @@ const CODE_SCRIPT = stripComments(SCRIPT);
 const CODE_STYLE  = stripComments(STYLE);
 // The resume engine — where the never-text-anybody-twice guarantees actually
 // live since the drill stopped computing its own retry list.
-const ENGINE      = stripComments(src('v2/src/lib/campaigns.svelte.js'));
+const ENGINE      = stripComments(src('app/src/lib/campaigns.svelte.js'));
 const ENGINE_RESUME = ENGINE.slice(ENGINE.indexOf('export function planResume'),
                                    ENGINE.indexOf('export function resumeCampaign'));
 const CODE_MARKUP = stripComments(MARKUP);
@@ -332,7 +332,7 @@ has('the two quiets are told apart',         CODE_MARKUP, 'Quiet · it arrived')
 // characters by hand kept compiling and started lying. This is a CROSS-FILE
 // assertion — both files off disk — because two copies of one rule is the
 // shape that caused the 2026-05-15 lead wipe.
-const CAMPAIGNS = src('v2/src/lib/campaigns.svelte.js');
+const CAMPAIGNS = src('app/src/lib/campaigns.svelte.js');
 {
   const block = CAMPAIGNS.slice(CAMPAIGNS.indexOf('export const OUTCOME = Object.freeze('));
   const alphabet = [...block.slice(0, block.indexOf('});')).matchAll(/'([.a-z])'/g)].map(m => m[1]);

@@ -45,7 +45,7 @@ import {
 } from '../src/lib/backup.js';
 
 const require = createRequire(import.meta.url);
-const guard = require('../../functions/wipe-guard.js');
+const guard = require('../../reference/cwc-functions/wipe-guard.js');
 
 let pass = 0, fail = 0;
 const failures = [];

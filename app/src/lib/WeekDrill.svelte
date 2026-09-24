@@ -25,7 +25,7 @@
   // here before, so this business reads exactly as it did.
   const Worker  = $derived(workerNoun({ cap: true }));
   const worker  = $derived(workerNoun());
-  import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isJobCash, normCleaner, extraCleanerOf, extraSignedAmount } from './pay.js';
+  import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isJobCash, normCleaner, extraCleanerOf, extraSignedAmount, isOwner } from './pay.js';
   import Modal from './Modal.svelte';
   import DrillShell from './DrillShell.svelte';
   import CashBadge from './CashBadge.svelte';
@@ -113,10 +113,10 @@
   const curPaid       = $derived(curDone.filter(isJobPaid));
   const curCollected  = $derived(sum(curPaid));
   const curUnpaid     = $derived(curDoneVal - curCollected);
-  const curCrewCost   = $derived(curPaid.filter(j => normCleaner(j.cleaner) !== 'sam').reduce((s, j) => s + jobCut(j), 0));
+  const curCrewCost   = $derived(curPaid.filter(j => !isOwner(j.cleaner)).reduce((s, j) => s + jobCut(j), 0));
   const curSalesComm  = $derived(curPaid.reduce((s, j) => s + salesCut(j), 0));
   const curBonusesNet = $derived((store.cleanerExtras || [])
-    .filter(e => normCleaner(extraCleanerOf(e)) !== 'sam')
+    .filter(e => !isOwner(extraCleanerOf(e)))
     .filter(e => e.date && e.date >= cur.start && e.date <= cur.end)
     .reduce((s, e) => s + extraSignedAmount(e), 0));
   const curProfit     = $derived(Math.round((curCollected - curCrewCost - curSalesComm - curBonusesNet) * 100) / 100);

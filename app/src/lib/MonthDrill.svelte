@@ -22,7 +22,7 @@
   // here before, so this business reads exactly as it did.
   const Worker  = $derived(workerNoun({ cap: true }));
   const worker  = $derived(workerNoun());
-  import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isJobCash, isInvoicePaid, normCleaner, extraCleanerOf, extraSignedAmount, documentHstRate } from './pay.js';
+  import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isJobCash, isInvoicePaid, normCleaner, extraCleanerOf, extraSignedAmount, documentHstRate, isOwner } from './pay.js';
   import { invoiceDue } from './format.js';
   import Modal from './Modal.svelte';
   import DrillShell from './DrillShell.svelte';
@@ -131,13 +131,13 @@
   const curPaidVal     = $derived(sum(curPaid));
   // Cleaner cuts on this month's paid jobs — exclude Sam (owner pays self
   // = no expense). Matches Admin/OwnerDrill convention.
-  const curOwed        = $derived(curPaid.filter(j => normCleaner(j.cleaner) !== 'sam').reduce((s, j) => s + jobCut(j), 0));
+  const curOwed        = $derived(curPaid.filter(j => !isOwner(j.cleaner)).reduce((s, j) => s + jobCut(j), 0));
   // Sales commissions earned this month (Ian's cut on paid jobs).
   const curSalesComm   = $derived(curPaid.reduce((s, j) => s + salesCut(j), 0));
   // Bonuses + deductions logged against crew this month (signed). Exclude
   // Sam's own. Same shape as Admin's bonusesNet so the math ties out.
   const curBonusesNet  = $derived((store.cleanerExtras || [])
-    .filter(e => normCleaner(extraCleanerOf(e)) !== 'sam')
+    .filter(e => !isOwner(extraCleanerOf(e)))
     .filter(e => e.date && e.date >= cur.start && e.date <= cur.end)
     .reduce((s, e) => s + extraSignedAmount(e), 0));
   // NET profit for the month: paid revenue − labor − sales − bonuses.

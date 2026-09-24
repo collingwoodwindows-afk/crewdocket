@@ -5,7 +5,7 @@
   import { actionFailed } from '../lib/firestore.js';
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import { money, fmtTime, todayISO, relativeDay, displayCleaner, colorFor, initials, isoOffsetDays } from '../lib/format.js';
-  import { salesAttribution, isJobDone, isJobPaid, normCleaner } from '../lib/pay.js';
+  import { salesAttribution, isJobDone, isJobPaid, normCleaner, isSalesPerson } from '../lib/pay.js';
   import { phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { rowSwipe, longPress } from '../lib/comms/ui.js';
   import { searchRecords } from '../lib/search.js';
@@ -313,9 +313,11 @@
   function needsSalesChannel(j) {
     const raw = String(j?.soldBy || '').toLowerCase().trim();
     if (!raw) return false;
-    if (raw === 'sam' || raw === 'admin' || raw === 'owner' || raw === 'me') return false;
+    // Only a salesperson named without a channel needs a pick; any other
+    // name is whoever booked it in-house.
+    if (!isSalesPerson(raw)) return false;
     // Has a person name but no valid `<person>-<channel>` form → needs picking.
-    return salesAttribution(raw) === null && /^[a-z]+$/.test(raw);
+    return salesAttribution(raw) === null;
   }
   function needsCashCollector(j) {
     if (!isJobDone(j)) return false;

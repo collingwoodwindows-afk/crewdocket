@@ -7,7 +7,7 @@
   // opened stays marked while the sheet is up and after it closes. Same
   // contract Jobs.svelte and Clients.svelte already paint (`.is-open` /
   // `.is-seen` in the stylesheet below).
-  import { drills, lastOpened, openJob, openClient, openCommercial, openWeek, openMonth } from '../lib/drills.svelte.js';
+  import { drills, lastOpened, openJob, openClient, openWeek, openMonth } from '../lib/drills.svelte.js';
   import { recall, rememberAll } from '../lib/viewMemory.js';
   import JobDots from '../lib/JobDots.svelte';
   import { freqLabel } from '../lib/recurring.js';
@@ -69,16 +69,6 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   function parseDay(iso) { return new Date(iso + 'T12:00:00'); }
-  // A project's window as a person says it: "Sep 12 – 17", "Sep 28 – Oct 3".
-  // The ISO pair ("2026-09-12 → 2026-09-17") was the database talking.
-  function spanLabel(a, b) {
-    const da = parseDay(a), db = parseDay(b);
-    if (isNaN(da) || isNaN(db)) return a + ' – ' + b;
-    const mon = (d) => d.toLocaleDateString('en-CA', { month: 'short' });
-    return da.getMonth() === db.getMonth() && da.getFullYear() === db.getFullYear()
-      ? mon(da) + ' ' + da.getDate() + ' – ' + db.getDate()
-      : mon(da) + ' ' + da.getDate() + ' – ' + mon(db) + ' ' + db.getDate();
-  }
   function shiftISO(iso, days) {
     const d = parseDay(iso);
     d.setDate(d.getDate() + days);
@@ -392,7 +382,7 @@
     return out;
   });
 
-  // Index jobs / commercial by date. $derived.by so the Map is cached and
+  // Index jobs by date. $derived.by so the Map is cached and
   // each grid cell does an O(1) lookup instead of re-running the full
   // grouping loop (was O(jobs × cells) on every render).
   const jobsByDate = $derived.by(() => {
@@ -403,22 +393,6 @@
       m.get(j.date).push(j);
     }
     for (const arr of m.values()) arr.sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-    return m;
-  });
-  const commercialByDate = $derived.by(() => {
-    const m = new Map();
-    for (const cj of store.commercialJobs) {
-      if (!cj.scheduleStart) continue;
-      const s = new Date(cj.scheduleStart + 'T12:00:00');
-      const e = new Date((cj.scheduleEnd || cj.scheduleStart) + 'T12:00:00');
-      // Cap the span — a malformed scheduleEnd (e.g. a year typo) would
-      // otherwise build a multi-thousand-entry map and freeze the tab.
-      for (let d = new Date(s), i = 0; d <= e && i < 60; d.setDate(d.getDate() + 1), i++) {
-        const iso = isoOf(d);
-        if (!m.has(iso)) m.set(iso, []);
-        m.get(iso).push(cj);
-      }
-    }
     return m;
   });
 
@@ -479,7 +453,6 @@
   const overdueSeries = $derived(activeSeries.filter(s => String(s.nextDate).slice(0, 10) < today));
 
   const selectedJobs = $derived(jobsByDate.get(selectedDay) || []);
-  const selectedCommercial = $derived(commercialByDate.get(selectedDay) || []);
   const selectedTotal = $derived(selectedJobs.reduce((s, j) => s + (Number(j.total) || 0), 0));
 
   // Ghosts for the selected day: plans due EXACTLY here, plus overdue plans
@@ -538,7 +511,6 @@
   // morning (nobody assigned / customer never confirmed), and the forecast.
   function readinessOf(iso) {
     const s = dayStats.get(iso);
-    const comm = (commercialByDate.get(iso) || []).length;
     const ghosts = (seriesByDate.get(iso) || []).length;
     const gaps = [];
     if (s?.unassigned)  gaps.push(`${s.unassigned} unassigned`);
@@ -546,11 +518,11 @@
     const jobs = s?.count || 0;
     return {
       iso,
-      jobs, comm, ghosts,
+      jobs, ghosts,
       total: s?.total || 0,
       gaps,
       wx: weatherFor(iso),
-      state: (jobs + comm) === 0 ? 'clear' : (gaps.length ? 'gap' : 'ready')
+      state: jobs === 0 ? 'clear' : (gaps.length ? 'gap' : 'ready')
     };
   }
   const tomorrowISO = $derived(shiftISO(today, 1));
@@ -564,9 +536,6 @@
     }
     const bits = [];
     if (t.jobs) bits.push(`${t.jobs} job${t.jobs === 1 ? '' : 's'}`);
-    if (t.comm) bits.push(`${t.comm} commercial`);
-    // A day of commercial blocks alone carries no per-day money (the
-    // project holds it), and "· $0" read as work for nothing.
     if (t.total > 0) bits.push(money(t.total));
     return bits.join(' · ');
   });
@@ -657,11 +626,10 @@
     for (let i = 0; i < AGENDA_DAYS; i++) {
       const iso = shiftISO(today, i);
       const jobs = jobsByDate.get(iso) || [];
-      const comm = commercialByDate.get(iso) || [];
       const ghosts = seriesByDate.get(iso) || [];
-      if (i > 1 && !jobs.length && !comm.length && !ghosts.length) continue;
+      if (i > 1 && !jobs.length && !ghosts.length) continue;
       out.push({
-        iso, jobs, comm, ghosts,
+        iso, jobs, ghosts,
         stats: dayStats.get(iso) || null,
         wx: weatherFor(iso),
         label: relativeDay(iso) || parseDay(iso).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }),
@@ -1346,8 +1314,6 @@
     } else {
       parts.push('no jobs');
     }
-    const dc = commercialByDate.get(c.iso);
-    if (dc?.length) parts.push(`${dc.length} commercial`);
     const g = seriesByDate.get(c.iso);
     if (g?.length) parts.push(`${g.length} recurring plan${g.length === 1 ? '' : 's'} due`);
     const wx = weatherFor(c.iso);
@@ -1691,7 +1657,7 @@
                 </span>
               </button>
 
-              {#if !d.jobs.length && !d.comm.length && !d.ghosts.length}
+              {#if !d.jobs.length && !d.ghosts.length}
                 <p class="ag-empty">Nothing booked</p>
               {/if}
 
@@ -1700,17 +1666,6 @@
                   {#if d.stats.unassigned}{d.stats.unassigned} unassigned{/if}{#if d.stats.unassigned && d.stats.unconfirmed}{' · '}{/if}{#if d.stats.unconfirmed}{d.stats.unconfirmed} unconfirmed{/if}
                 </p>
               {/if}
-
-              {#each d.comm as cj, i (`agc-${cj.id ?? i}`)}
-                <button class="ag-row commercial" type="button" onclick={() => openCommercial(cj.id)}>
-                  <span class="ag-time">All day</span>
-                  <span class="ag-main">
-                    <span class="ag-name">{cj.projectName || cj.contactCompany || cj.clientName || 'Commercial'}</span>
-                    <span class="ag-meta">Commercial</span>
-                  </span>
-                  {#if cj.totalValue}<span class="ag-amt num">{money(cj.totalValue)}</span>{/if}
-                </button>
-              {/each}
 
               {#each d.jobs as j (`ag-${j.id}`)}
                 {@const c = clientById.get(j.clientId)}
@@ -1790,7 +1745,6 @@
               <div class="wk" role="row">
                 {#each wk as c (c.iso)}
                   {@const stats = dayStats.get(c.iso)}
-                  {@const dc = commercialByDate.get(c.iso) || []}
                   {@const ghosts = seriesByDate.get(c.iso) || []}
                   {@const wx = weatherFor(c.iso)}
                   <div
@@ -1800,7 +1754,7 @@
                     class:today={c.isToday}
                     class:weekend={c.isWeekend}
                     class:selected={selectedDay === c.iso}
-                    class:has-jobs={!!stats || dc.length > 0}
+                    class:has-jobs={!!stats}
                     class:drop-target={dropTarget === c.iso}
                     ondragover={(e) => onCellDragOver(e, c.iso)}
                     ondragleave={() => onCellDragLeave(c.iso)}
@@ -1826,9 +1780,6 @@
                         {/each}
                         {#if (stats?.cleaners?.length || 0) > 3}
                           <span class="crew-more num" title="{stats.cleaners.length} crew">+{stats.cleaners.length - 3}</span>
-                        {/if}
-                        {#if dc.length > 0}
-                          <span class="cm-dot" title="{dc.length} commercial"></span>
                         {/if}
                         {#if ghosts.length > 0}
                           <span class="ghost-dot" title="{ghosts.length} recurring plan{ghosts.length === 1 ? '' : 's'} due"></span>
@@ -1941,7 +1892,7 @@
       {/if}
 
       <div class="dp-body">
-        {#if selectedJobs.length === 0 && selectedCommercial.length === 0 && selectedGhosts.length === 0}
+        {#if selectedJobs.length === 0 && selectedGhosts.length === 0}
           <!-- This was a THIRD hand-rolled empty variant, and the only one in
                the app with a bordered icon tile — the exact thing Invoices'
                own empty-state comment says must not exist. It renders through
@@ -1990,34 +1941,6 @@
           {/if}
         {/if}
 
-        {#if selectedCommercial.length > 0}
-          <p class="block-label">Commercial</p>
-          <div class="cm-list">
-            {#each selectedCommercial as cj, i (`cm-${cj.id ?? i}`)}
-              <div
-                class="cm-row"
-                role="button"
-                tabindex="0"
-                onclick={() => openCommercial(cj.id)}
-                onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCommercial(cj.id); } }}
-              >
-                <span class="cm-main">
-                  <span class="cm-name">{cj.projectName || cj.contactCompany || cj.clientName || 'Commercial'}</span>
-                  <span class="cm-sub">
-                    {#if cj.siteAddress}<span class="cm-addr"><Icon name="map-pin" size={11} /> {cj.siteAddress}</span>{/if}
-                    {#if cj.scheduleEnd && cj.scheduleEnd !== cj.scheduleStart}
-                      <span class="cm-span">{spanLabel(cj.scheduleStart, cj.scheduleEnd)}</span>
-                    {:else}
-                      <span class="cm-span">One day</span>
-                    {/if}
-                  </span>
-                </span>
-                {#if cj.totalValue}<span class="cm-val">{money(cj.totalValue)}</span>{/if}
-              </div>
-            {/each}
-          </div>
-        {/if}
-
         {#if selectedGhosts.length > 0}
           <p class="block-label">
             {selectedGhosts.length} recurring plan{selectedGhosts.length === 1 ? '' : 's'} to book
@@ -2028,7 +1951,7 @@
         <!-- Time-slot ledger: hour rows · drag or tap to place · the row
              itself is the drop target. Suggested recurring visits sit in it
              as dashed ghosts at the hour their plan asks for. -->
-        {#if selectedCommercial.length > 0}<p class="block-label">Residential</p>{/if}
+        
         <div class="hourgrid" class:has-drag={!!lift} role="grid" aria-label="Hour ledger for {selectedLabel}">
           {#each dayHours as h (h)}
             {@const jobs = jobsByHour.get(h) || []}
@@ -2071,9 +1994,6 @@
                   {@const isPaid = isJobPaid(j)}
                   {@const stage = stageOf(j)}
                   {@const held = lift?.kind === 'job' && lift.id === j.id}
-                  {@const commProj = j.id && String(j.id).startsWith('_comm_')
-                    ? (store.commercialJobs || []).find(p => String(j.id).startsWith('_comm_' + p.id + '_'))
-                    : null}
                   <div
                     class="slot-job"
                     class:on-hour={!j.time || fmtTime(j.time) === hourLabel(h)}
@@ -2096,7 +2016,7 @@
                   >
                     <span class="sj-time">{fmtTime(j.time) || hourLabel(h)}</span>
                     <span class="sj-main">
-                      <span class="sj-name">{c?.name || j.clientName || commProj?.projectName || commProj?.clientName || commProj?.contactCompany || 'Unknown'}</span>
+                      <span class="sj-name">{c?.name || j.clientName || 'Unknown'}</span>
                       <span class="sj-line">
                         {#if j.service || c?.service}<span class="sj-meta">{j.service || c?.service}</span>{/if}
                         {#if j.cleaner}
@@ -2790,7 +2710,7 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
   }
-  /* Crew presence, readiness, commercial, recurring — compact tone dots and
+  /* Crew presence, readiness, recurring — compact tone dots and
      nothing louder. Order is deliberate: the WARNING dot leads. */
   .day-marks { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
   .tone-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
@@ -2800,7 +2720,6 @@
      unassigned, because someone is at least going. */
   .tone-dot.dot-unconfirmed { background: none; box-shadow: inset 0 0 0 1.5px var(--amber); }
   .crew-more { font-size: var(--t-xs); font-weight: 600; color: var(--ink-4); line-height: 1; }
-  .cm-dot { width: 5px; height: 5px; border-radius: 1.5px; background: var(--accent); flex-shrink: 0; }
   /* Recurring due — a hollow cobalt ring. Suggested, not booked. */
   .ghost-dot {
     width: 5px; height: 5px; border-radius: 50%;
@@ -2932,9 +2851,8 @@
      still outranks it: being carried is the louder fact.) */
   .ag-row.job.is-open { background: var(--accent-fill); }
   .ag-row.held { background: var(--accent-fill); }
-  /* Commercial rows and ghosts are single controls, not [open | grip] pairs,
-     so they carry the 3-track layout themselves. */
-  .ag-row.commercial,
+  /* Ghosts are single controls, not [open | grip] pairs, so they carry the
+     3-track layout themselves. */
   .ag-open {
     appearance: none;
     flex: 1;
@@ -2946,10 +2864,6 @@
     padding: 8px var(--s-2) 8px var(--s-3);
     background: none; border: none; color: inherit; font: inherit;
     text-align: left; cursor: pointer; min-width: 0;
-  }
-  /* Commercial work names itself in the meta line; no accent edge. */
-  .ag-row.commercial {
-    border-top: 1px solid var(--line);
   }
   .ag-row.ghost {
     border-left-color: var(--accent);
@@ -3082,36 +2996,6 @@
      the app's only third empty-state variant and the component's mark is the
      one vocabulary for this. */
 
-  /* Commercial — hairline rows with a cobalt leading rail. */
-  .cm-list { display: flex; flex-direction: column; }
-  .cm-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--s-3);
-    padding: 10px var(--s-2) 10px var(--s-3);
-    border-top: 1px solid var(--line);
-    cursor: pointer;
-    min-width: 0;
-    transition: background var(--d-norm) var(--ease-out);
-  }
-  .cm-row:first-child { border-top: none; }
-  @media (hover: hover) {
-    .cm-row:hover { background: rgba(255,255,255,0.035); transition-duration: 0ms; }
-  }
-  .cm-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .cm-name { font-weight: 600; font-size: var(--t-sm); color: var(--ink-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cm-sub { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-xs); color: var(--ink-3); }
-  .cm-addr { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cm-span { white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-  .cm-val {
-    font-size: var(--t-sm);
-    font-weight: 600;
-    color: var(--ink-0);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
-    white-space: nowrap;
-  }
 
   /* Floating drag ghost — the one element that genuinely floats, so it is the
      one element allowed a shadow. Flat fill, hairline, no glow. */

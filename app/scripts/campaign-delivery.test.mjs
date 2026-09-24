@@ -119,7 +119,7 @@ function fatal(msg) {
 // CAMPAIGN_RECEIPTS_COLL constant and `exports.twilioStatus`. Everything it
 // reaches for outside itself is injected, so it evaluates standalone.
 
-const FN_SRC = fs.readFileSync(path.join(REPO, 'functions', 'index.js'), 'utf8');
+const FN_SRC = fs.readFileSync(path.join(REPO, 'reference', 'cwc-functions', 'index.js'), 'utf8');
 const CAMPAIGNS_SRC = fs.readFileSync(path.join(V2_ROOT, 'src', 'lib', 'campaigns.svelte.js'), 'utf8');
 
 const REGION_A = FN_SRC.indexOf('const CAMPAIGN_RECEIPTS_COLL');
@@ -155,8 +155,8 @@ function sandbox(src, { db = {}, logger = makeLogger(), phoneTail = (p) => Strin
   return factory(db, logger, phoneTail, guard);
 }
 
-const REAL_GUARD = require_(path.join(REPO, 'functions', 'wipe-guard.js')).assertNoArrayLoss;
-if (typeof REAL_GUARD !== 'function') fatal('functions/wipe-guard.js no longer exports assertNoArrayLoss.');
+const REAL_GUARD = require_(path.join(REPO, 'reference', 'cwc-functions', 'wipe-guard.js')).assertNoArrayLoss;
+if (typeof REAL_GUARD !== 'function') fatal('reference/cwc-functions/wipe-guard.js no longer exports assertNoArrayLoss.');
 
 // The pure-core sandbox: shipped constants, no Firestore, no clock of its own.
 // Every §2–§6 test drives foldReceiptsIntoCampaigns directly with an explicit

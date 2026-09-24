@@ -83,7 +83,7 @@ import { todayISO, toDateString, normalizeInvoiceItems, invoiceFallbackLine, inv
 // that accepted ANY finite number: the drill clamped and the share link did
 // not, so the same invoice read $X in the app and $14X on the customer's page.
 // One definition now; pay.js imports only format.js, so there is no cycle.
-import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, ADMIN_VIEWER_KEY, SALES_PCT } from './pay.js';
+import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner } from './pay.js';
 // The trade vocabulary registry. It imports format.js and catalog.js and is
 // documented as never importing settings.svelte.js or store.svelte.js, so
 // there is no cycle. `identity` is a namespace import ON PURPOSE — see below.
@@ -154,20 +154,12 @@ export const store = $state({
   // True while the current snapshot is from IndexedDB persistence, before
   // the fresh Firestore read has reconciled. UI can show a "syncing…" pill.
   fromCache: false,
-  // ─── Fat-doc size probe (READ-ONLY — written by recomputeDocBytes) ───
-  // Accounted size of the whole cwc/data document as of the last snapshot,
-  // and that size as a percent of Firestore's 1 MiB per-document ceiling.
-  // null / 0 until the first snapshot lands. See recomputeDocBytes below for
-  // why this is instrumented at all; surfaced as one quiet line on Admin.
-  docBytes: null,
-  docPct: 0,
   // raw arrays (unscoped, the source of truth)
   clients: [],
   jobs: [],
   invoices: [],
   leads: [],
   payments: [],
-  commercialJobs: [],
   quotes: [],
   templates: [],
   // Mass-SMS campaign records (drafts + send history) — see campaigns.svelte.js.
@@ -192,10 +184,6 @@ export const store = $state({
   // into computePayStats' netOwed math.
   cleanerExtras: [],
   payoutRecords: [],
-  // Contractor batches — Dazzle / Northern subcontracting dispatches.
-  // Each batch wraps a set of regular jobs (tagged with contractorBatchId).
-  // See lib/contractors.js for the math + storage shape.
-  contractorBatches: [],
   // Crew roster — the phone-book layer the derived crew list never had.
   // Fat-doc array of { name, phone, ratePct? } records; write through
   // upsertCrewMember() only. Matching is by lowercased trimmed name (the
@@ -221,17 +209,12 @@ export const store = $state({
   //   { pricing: { catalog: { 'wc-int': { rate: 6 } } },
   //     tax: { hstRate: 0.13, includeHstByDefault: true },
   //     business: { reviewUrl: '…' },
-  //     pay: { cleanerPct: { duk: 0.30 }, salesPct: { ian: { direct: 0.40 } },
-  //            contractorOwnerPct: { dazzle: 0.60 }, defaultCleanerPct: 0.30 },
+  //     pay: { cleanerPct: { marcus: 0.30 }, salesPct: { dana: { direct: 0.40 } },
+  //            defaultCleanerPct: 0.30 },
   //     thresholds: { staleLeadDays: 7, … },
   //     auditLog: [ { at, by, path, label, from, to } ],  // reserved, capped
   //     updatedAt, updatedBy }                            // reserved
   settings: {},
-  // The legacy app's crew-rate doc (cwc/crewPcts), read ONLY to compare
-  // against the compiled pay constants — see crewPctDivergence() in
-  // settings.svelte.js. Nothing here feeds the pay math.
-  legacyCrewPcts: null,
-  legacyCrewPctsLoaded: false,
   // ─── Auth ───
   authState: 'loading',   // 'loading' | 'unauthed' | 'authed'
   currentUser: null,       // { uid, email, displayName, role, claims }
@@ -257,7 +240,7 @@ function recomputeViewAs() {
   if (u.role === 'admin' || u.role === 'owner') {
     store.viewAs = store.viewAsOverride || 'admin';
   } else {
-    store.viewAs = (u.displayName || u.email.split('@')[0] || '').toLowerCase().trim();
+    store.viewAs = (u.key || u.displayName || u.email.split('@')[0] || '').toLowerCase().trim();
   }
 }
 
@@ -283,6 +266,13 @@ export function canManage() {
   }
   // Sales is a full operator (admin minus money cockpit).
   return u.role === 'sales';
+}
+
+// The sales view: a salesperson signed in, or the owner viewing as one.
+export function isSalesView() {
+  if (store.currentUser?.role === 'sales') return true;
+  const va = store.viewAs;
+  return !!va && va !== ADMIN_VIEWER_KEY && isSalesPerson(va);
 }
 
 export function viewerName() {
@@ -312,6 +302,17 @@ export function setCurrentUser(u) {
   store.authState = u ? 'authed' : 'unauthed';
   if (!u) store.viewAsOverride = null;
   recomputeViewAs();
+  syncOwnerKey();
+}
+
+// The pay math folds 'Owner' / 'Me' into the owner's own key. The roster
+// says who that is; failing that, the signed-in owner.
+function syncOwnerKey() {
+  const fromRoster = (store.crewRoster || []).find((m) => m?.role === 'owner');
+  const u = store.currentUser;
+  const key = fromRoster ? (fromRoster.key || fromRoster.name)
+    : (u?.role === 'owner' ? (u.key || u.displayName) : null);
+  setOwnerKey(key);
 }
 
 /**
@@ -361,15 +362,10 @@ function currentRole() {
   // by soldBy attribution, not by cleaner assignment. Detect via the
   // SALES list (currently just Ian; future-proof if more sales added).
   const va = (store.viewAs || '').toLowerCase().trim();
-  if (va && SALES_LIST.has(va)) return 'sales';
+  if (va && va !== ADMIN_VIEWER_KEY && isSalesPerson(va)) return 'sales';
   return store.currentUser?.role || 'cleaner';
 }
-// Set of known salesperson keys, derived from the commission table in pay.js
-// so a new salesperson only has to be added in ONE place. (The old hand-kept
-// `new Set(['ian'])` copy carried a note about avoiding an import cycle —
-// stale: pay.js imports format.js only, never this module, and store.svelte.js
-// has imported pay.js since the auto-invoice work.)
-const SALES_LIST = new Set(Object.keys(SALES_PCT));
+
 
 // Memoized cleaner scope — scopedClients/scopedInvoices both need the scoped
 // job list + its clientId Set; uncached, a page calling all three getters
@@ -478,31 +474,36 @@ function buildCleanerOptions(jobs) {
     const k = normCleaner(m?.key || m?.name);
     if (k && !m?.notCrew) set.add(k);
   }
-  for (const k of nonCrewKeys()) set.delete(k);
-  return Array.from(set).filter(Boolean).sort();
+  return Array.from(set).filter((k) => isCrewKey(k)).sort();
 }
 
-// Roster members who sell or own rather than clean.
-function nonCrewKeys() {
-  const out = new Set();
-  for (const m of (store.crewRoster || [])) {
-    if (m?.role === 'owner' || m?.role === 'sales' || m?.notCrew) out.add(normCleaner(m?.key || m?.name));
-  }
-  return out;
-}
-
+// store.cleaners: the crew phone book (DaySheet's "Text to crew", the Crew
+// page seed) — crew only, with the roster's phone numbers merged in.
 function recomputeCleaners() {
   const byKey = new Map();
   for (const key of cleanerOptions()) {
     byKey.set(key, { name: capFirst(key), phone: '' });
   }
   for (const m of (store.crewRoster || [])) {
-    const key = String(m?.name || '').toLowerCase().trim();
-    if (!key) continue;
-    const base = byKey.get(key) || { name: String(m.name).trim(), phone: '' };
-    byKey.set(key, { ...base, ...m, name: String(m.name).trim() || base.name });
+    const key = normCleaner(m?.key || m?.name);
+    if (!key || !byKey.has(key)) continue;
+    const base = byKey.get(key);
+    byKey.set(key, { ...base, ...m, name: String(m.name || '').trim() || base.name });
   }
   store.cleaners = Array.from(byKey.values());
+}
+
+/**
+ * True when this person does crew work: not the owner, and not someone the
+ * roster marks as sales or not-crew. Someone off the roster counts as crew
+ * unless they are a salesperson (old jobs name people the roster never had).
+ */
+export function isCrewKey(key) {
+  const k = normCleaner(key);
+  if (!k || k === ADMIN_VIEWER_KEY || isOwner(k)) return false;
+  const m = (store.crewRoster || []).find((r) => normCleaner(r?.key || r?.name) === k);
+  if (m) return !(m.notCrew || m.role === 'owner' || m.role === 'sales');
+  return !isSalesPerson(k);
 }
 
 // The data layer for the signed-in person's business. See lib/data/.
@@ -798,6 +799,7 @@ function refreshFromLayer(keys) {
     store.templates = Array.isArray(sh.templates) ? sh.templates : [];
     store.emailSignature = typeof sh.emailSignature === 'string' ? sh.emailSignature : '';
     store.crewRoster = Array.isArray(sh.crewRoster) ? sh.crewRoster : [];
+    syncOwnerKey();
   }
   if (want('jobs') || want('__shared')) recomputeCleaners();
   store.raw = L.raw();
@@ -833,7 +835,6 @@ function resetStoreData() {
   store.invoices = [];
   store.leads = [];
   store.payments = [];
-  store.commercialJobs = [];
   store.quotes = [];
   store.templates = [];
   store.campaigns = [];
@@ -842,7 +843,6 @@ function resetStoreData() {
   store.recurringSeries = [];
   store.cleanerExtras = [];
   store.payoutRecords = [];
-  store.contractorBatches = [];
   store.crewRoster = [];
   store.cleaners = [];
   store.settings = {};
@@ -1774,300 +1774,6 @@ export async function createQuote(fields = {}) {
     };
   });
   return newNum;
-}
-
-// ─── §9b Commercial jobs ──────────────────────────────────────────────────
-// Commercial jobs are multi-day project bookings (windows on a condo build,
-// post-construction cleans, recurring office contracts). Stored in their
-// own array because the residential job schema doesn't fit:
-//   - multi-day schedule (scheduleStart → scheduleEnd)
-//   - per-project value with separate deposit + paid tracking
-//   - contact may be a company name rather than an individual client
-//
-// Fields:
-//   id, projectName, clientId?, contactCompany, contactName, contactPhone,
-//   contactEmail, siteAddress, scheduleStart, scheduleEnd, totalValue,
-//   deposit, payStatus ('unpaid'|'partial'|'paid'), paidAt, status
-//   ('planning'|'scheduled'|'active'|'done'|'cancelled'), crew (string[]),
-//   estimatedHours, notes, createdAt, createdBy, lastEditedAt, lastEditedBy.
-/**
- * WRITES: `commercialJobs[]` — the matched row merged with `fields`, plus
- * lastEditedBy/At. GUARANTEES: an unknown id is a no-op patch, never an
- * array rewrite; nothing else in the doc is touched.
- */
-export async function updateCommercialJob(id, fields) {
-  const nowIso = new Date().toISOString();
-  const who = viewerName();
-  await patchData((raw) => ({
-    commercialJobs: replaceById(raw.commercialJobs, id, (j) => ({
-      ...j, ...fields, lastEditedBy: who, lastEditedAt: nowIso
-    }))
-  }));
-}
-/**
- * WRITES: appends one row to `commercialJobs[]` with the full default schema
- * plus `fields`. GUARANTEES: the id is allocated inside the transaction from
- * the freshest array, so concurrent creates can't collide. Returns the id.
- */
-export async function createCommercialJob(fields = {}) {
-  const nowIso = new Date().toISOString();
-  const who = viewerName();
-  let newId;
-  await patchData((raw) => {
-    newId = (raw.commercialJobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0) + 1;
-    const newJob = {
-      id: newId,
-      projectName: '', contactCompany: '', contactName: '', contactPhone: '', contactEmail: '',
-      siteAddress: '',
-      scheduleStart: todayISO(), scheduleEnd: todayISO(),
-      totalValue: 0, deposit: 0,
-      payStatus: 'unpaid', paidAt: null,
-      status: 'planning',
-      crew: [], estimatedHours: 0, notes: '',
-      createdAt: nowIso, createdBy: who,
-      lastEditedAt: nowIso, lastEditedBy: who,
-      _createdAt: nowIso, _createdBy: 'v2-commercial',
-      ...fields
-    };
-    return { commercialJobs: [...(raw.commercialJobs || []), newJob] };
-  });
-  return newId;
-}
-/**
- * WRITES: `commercialJobs[]` minus the matched row. GUARANTEES: the
- * wipe-guard refuses this if it would empty a collection of them; the
- * project's invoice (a separate record) is left alone.
- */
-export async function deleteCommercialJob(id) {
-  await patchData((raw) => ({
-    commercialJobs: (raw.commercialJobs || []).filter(j => j.id !== id)
-  }));
-}
-/**
- * Undo for deleteCommercialJob: the EXACT snapshot row goes back. Nothing is
- * invented — no new id, no fresh stamps — so a project that was deleted by a
- * mis-tap reads exactly as it did before. WRITES: appends the row to
- * `commercialJobs[]`. GUARANTEES: a row whose id is already present is left
- * alone (a double Undo cannot mint a twin); a snapshot without an id throws
- * so the toast's Undo stays open on failure instead of pretending.
- * @param snapshot the row as it was before deleteCommercialJob.
- */
-export async function restoreCommercialJob(snapshot) {
-  if (!snapshot) throw new Error('Nothing to restore');
-  if (snapshot.id == null) throw new Error('That project has no id — it cannot be restored');
-  await patchData((raw) => {
-    const rows = raw.commercialJobs || [];
-    if (rows.some(j => j?.id === snapshot.id)) return {};   // already back
-    return { commercialJobs: [...rows, snapshot] };
-  });
-}
-/**
- * WRITES: `stage` AND `status` (two names for one thing — the legacy admin
- * tool reads `stage`, v2 reads `status`) plus a `<status>At` stamp.
- * GUARANTEES: reads from either field find the same value, so the two apps
- * can never disagree about where a project is.
- */
-export async function setCommercialStatus(id, status) {
-  // Write to both `stage` (the canonical field used by the legacy admin tool
-  // and the data we read from) and `status` (legacy v2 field) so reads from
-  // either field find the value. Also stamp `<stage>At` for the activity feed.
-  await updateCommercialJob(id, {
-    stage: status,
-    status,
-    [`${status}At`]: new Date().toISOString()
-  });
-}
-/**
- * MONEY. WRITES: `commercialJobs[]` — payStatus, paidAt, payMethod and
- * (when an amount is given) paymentReceived on the matched project.
- * GUARANTEES: paidAt is only stamped on a full 'paid'; a 'partial' keeps
- * whatever paidAt was already there, and anything else clears it — so a
- * project can be walked back to unpaid without leaving a false paid date.
- */
-export async function markCommercialPaid(id, opts = {}) {
-  const { payStatus = 'paid', amount = null, payMethod = null } = opts;
-  const nowIso = new Date().toISOString();
-  const who = viewerName();
-  await patchData((raw) => ({
-    commercialJobs: replaceById(raw.commercialJobs, id, (j) => ({
-      ...j,
-      payStatus,
-      paidAt: payStatus === 'paid' ? nowIso : (payStatus === 'partial' ? j.paidAt : null),
-      payMethod: payMethod || j.payMethod || null,
-      ...(amount != null ? { paymentReceived: Number(amount) || 0 } : {}),
-      lastEditedBy: who,
-      lastEditedAt: nowIso
-    }))
-  }));
-}
-
-// ─── §9c Contractor batches (Dazzle / Northern) ──────────────────────────
-// A "batch" wraps one dispatch from a contractor — typically a list of houses
-// from Dazzle, or a multi-day commercial project from Northern. Sub-jobs live
-// in the normal `jobs` collection tagged with contractorId + contractorBatchId,
-// so the regular crew flow handles them (Mark Done, cash collector, pay).
-//
-// Batches store the meta + audit trail: who created, when, status of the
-// invoice flow (open → invoiced → paid → closed), optional photo of the
-// source list, contractor-side notes.
-//
-// Lifecycle: open → in_progress → invoiced → paid → closed
-//   open         = dispatch just received, no jobs scheduled yet
-//   in_progress  = jobs scheduled, some/all not yet done
-//   invoiced     = all jobs done, invoice sent to contractor
-//   paid         = contractor paid the invoice
-//   closed       = manual close (e.g. cancelled dispatch)
-
-/**
- * WRITES: appends one row to `contractorBatches[]` at status 'open'.
- * GUARANTEES: the id is a timestamp+random STRING minted before the write, so
- * two devices dispatching at once cannot collide even before the snapshot
- * reconciles. Creates no jobs — sub-jobs come from addContractorSubJob.
- * Returns the new batch id.
- */
-export async function createContractorBatch(fields = {}) {
-  const nowIso = new Date().toISOString();
-  const who = viewerName();
-  // String IDs (timestamp + random) so multiple devices can mint without
-  // colliding before the Firestore snapshot reconciles.
-  const newId = 'cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-  await patchData((raw) => ({
-    contractorBatches: [
-      ...(raw.contractorBatches || []),
-      {
-        id:             newId,
-        contractorId:   'dazzle',
-        label:          '',
-        date:           todayISO(),
-        status:         'open',
-        photoUrl:       null,
-        notes:          '',
-        invoiceId:      null,
-        invoicedAt:     null,
-        paidAt:         null,
-        createdAt:      nowIso,
-        createdBy:      who,
-        updatedAt:      nowIso,
-        ...fields,
-      }
-    ]
-  }));
-  return newId;
-}
-
-/**
- * WRITES: `contractorBatches[]` — the matched row merged with `fields`, plus
- * updatedAt/updatedBy. GUARANTEES: the batch's sub-jobs are untouched; an
- * unknown id is a no-op.
- */
-export async function updateContractorBatch(id, fields) {
-  const nowIso = new Date().toISOString();
-  const who = viewerName();
-  await patchData((raw) => ({
-    contractorBatches: (raw.contractorBatches || []).map(b =>
-      b.id === id ? { ...b, ...fields, updatedAt: nowIso, updatedBy: who } : b
-    )
-  }));
-}
-
-/**
- * WRITES: `contractorBatches[]` minus the matched row, AND `jobs[]` with the
- * batch's sub-jobs UNLINKED (contractorBatchId/contractorId nulled).
- * GUARANTEES: the sub-jobs themselves survive — the work history and the pay
- * already earned on it are never deleted by removing a batch. One atomic
- * write, so a job can't be left pointing at a batch that no longer exists.
- */
-export async function deleteContractorBatch(id) {
-  await patchData((raw) => ({
-    contractorBatches: (raw.contractorBatches || []).filter(b => b.id !== id),
-    // Also unlink any sub-jobs (don't delete the jobs themselves — Sam may
-    // want to keep the work history even if the batch is gone).
-    jobs: (raw.jobs || []).map(j =>
-      j.contractorBatchId === id
-        ? { ...j, contractorBatchId: null, contractorId: null }
-        : j
-    )
-  }));
-}
-
-/**
- * Create a sub-job for a contractor batch — like quickScheduleJob, but always
- * tagged with the batch metadata so it flows through the contractor math.
- * WRITES: appends one row to `jobs[]` and bumps the batch to 'in_progress'
- * (both in ONE patch, so a job can never exist under a still-'open' batch).
- * GUARANTEES: sub-job ids start at 100000 so they can't collide with the
- * residential id sequence. The status bump is idempotent — a batch already
- * past 'open' is left where it is. Returns the new job id.
- * @throws if the batch doesn't exist (checked inside the builder against
- *         fresh server state, so a batch deleted mid-flight is caught).
- */
-export async function addContractorSubJob(batchId, {
-  date     = todayISO(),
-  time     = '09:00',
-  dur      = 1.5,
-  cleaner  = '',
-  total    = 0,
-  service  = '',
-  address  = '',
-  notes    = '',
-  cleanerPayoutOverride = null     // for flat-payout contractors (Northern)
-} = {}) {
-  if (!batchId) throw new Error('addContractorSubJob: batchId required');
-  const nowIso = new Date().toISOString();
-  const who = viewerName();
-  let newId;
-  await patchData((raw) => {
-    const batch = (raw.contractorBatches || []).find(b => b.id === batchId);
-    if (!batch) throw new Error('Batch not found: ' + batchId);
-    newId = nextId(raw, 'jobs', { floor: 100000 });
-    const newJob = {
-      id:                newId,
-      clientId:          null,
-      clientName:        address || batch.label || '',
-      date, time, dur,
-      cleaner,
-      total:             Number(total) || 0,
-      service:           service || '',
-      notes:             notes || '',
-      status:            'scheduled',
-      contractorId:      batch.contractorId,
-      contractorBatchId: batchId,
-      contractorAddress: address || '',
-      ...(cleanerPayoutOverride != null
-        ? { cleanerPayoutOverride: Number(cleanerPayoutOverride) || 0 }
-        : {}),
-      _createdAt:        nowIso,
-      _createdBy:        who,
-      lastEditedAt:      nowIso,
-      lastEditedBy:      who
-    };
-    // Bump batch status to in_progress now that there's a sub-job. Idempotent
-    // — if it's already past that, leave it alone.
-    const bumpStatus = batch.status === 'open' ? 'in_progress' : batch.status;
-    return {
-      jobs: [...(raw.jobs || []), newJob],
-      contractorBatches: (raw.contractorBatches || []).map(b =>
-        b.id === batchId
-          ? { ...b, status: bumpStatus, updatedAt: nowIso, updatedBy: who }
-          : b
-      )
-    };
-  });
-  return newId;
-}
-
-/**
- * Remove the batch-link from a job, keeping the job (Sam mis-assigned it).
- * WRITES: `jobs[]` — contractorBatchId/contractorId nulled, contractorAddress
- * cleared, on the matched row. GUARANTEES: the job keeps its money, crew and
- * completion state. For "delete this house entirely", follow with deleteJob.
- */
-export async function unlinkJobFromBatch(jobId) {
-  await patchData((raw) => ({
-    jobs: replaceById(raw.jobs, jobId, (j) => ({
-      ...j, contractorBatchId: null, contractorId: null, contractorAddress: ''
-    }))
-  }));
 }
 
 // ─── §9d Jobs ─────────────────────────────────────────────────────────────
@@ -3366,13 +3072,13 @@ export async function backfillCashCollectors() {
  * @throws if `name` is empty.
  */
 export async function upsertCrewMember(name, fields = {}) {
-  const key = String(name || '').toLowerCase().trim();
+  const key = normCleaner(name);
   if (!key) throw new Error('upsertCrewMember: name required');
   const nowIso = new Date().toISOString();
   const who = viewerName();
   await patchData((raw) => {
     const arr = Array.isArray(raw.crewRoster) ? raw.crewRoster : [];
-    const idx = arr.findIndex(m => String(m?.name || '').toLowerCase().trim() === key);
+    const idx = arr.findIndex(m => normCleaner(m?.key || m?.name) === key);
     if (idx >= 0) {
       const next = arr.slice();
       next[idx] = { ...next[idx], ...fields, lastEditedAt: nowIso, lastEditedBy: who };
@@ -3380,7 +3086,9 @@ export async function upsertCrewMember(name, fields = {}) {
     }
     return {
       crewRoster: [...arr, {
+        key,
         name: String(name).trim(),
+        role: 'cleaner',
         phone: '',
         ...fields,
         createdAt: nowIso, createdBy: who,
@@ -3391,10 +3099,7 @@ export async function upsertCrewMember(name, fields = {}) {
 }
 
 /**
- * WRITES: `formspreeLeads[]` — the matched row merged with `fields` +
- * lastEditedBy/At. (The builder says `leads`; patchData aliases it to the
- * on-disk field name. Writing `leads` directly is what destroyed 27 records
- * in May 2026 — never bypass the alias.)
+ * WRITES: the matched lead merged with `fields` + lastEditedBy/At.
  * GUARANTEES: an unknown id is a no-op; the array never changes length.
  */
 export async function updateLead(id, fields) {

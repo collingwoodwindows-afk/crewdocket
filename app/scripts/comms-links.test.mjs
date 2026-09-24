@@ -87,10 +87,10 @@ function lacks(name, hay, needle) {
   ok(name, !hay.includes(needle), `present but must not be: ${JSON.stringify(needle)}`);
 }
 
-const CLIENT_DRILL = src('v2/src/lib/ClientDrill.svelte');
-const LEAD_DRILL   = src('v2/src/lib/LeadDrill.svelte');
-const CHASE        = src('v2/src/lib/ChaseQueue.svelte');
-const CAMPAIGNS    = src('v2/src/lib/campaigns.svelte.js');
+const CLIENT_DRILL = src('app/src/lib/ClientDrill.svelte');
+const LEAD_DRILL   = src('app/src/lib/LeadDrill.svelte');
+const CHASE        = src('app/src/lib/ChaseQueue.svelte');
+const CAMPAIGNS    = src('app/src/lib/campaigns.svelte.js');
 
 // ── COMMENTS ARE NOT CODE ────────────────────────────────────────────────
 // These three files are heavily commented, and several comments NAME the
@@ -685,7 +685,7 @@ for (const [label, style] of [['ClientDrill', CODE.cdStyle], ['LeadDrill', CODE.
 // Nothing in this suite has seen a phone. Say so where the work lives, not
 // only here — a claim that only exists in a test file rots silently.
 has('this suite admits it has never seen a handset',
-  src('v2/scripts/comms-links.test.mjs'), 'UNVERIFIED-ON-DEVICE');
+  src('app/scripts/comms-links.test.mjs'), 'UNVERIFIED-ON-DEVICE');
 
 if (failures.length) {
   console.log('\nFAILURES:');

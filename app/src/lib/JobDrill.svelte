@@ -3,10 +3,11 @@
     store, markJobDone, markJobPaid, unmarkJobPaid, reassignJob, rescheduleJob,
     updateJob, patchData, viewerName, deleteJob, isAdminView,
     arriveAtJob, startJob, omwJob, mintInvoiceShare, canManage, bookSeriesOccurrence, shareIdForInvoice,
-    findInvoiceForJob
+    findInvoiceForJob, cleanerOptions
   } from './store.svelte.js';
   import { openInvoice, openJob } from './drills.svelte.js';
-  import { jobCut, pctForCleaner, salesAttribution, salesCut, isJobDone, isJobPaid, isJobCash, isInvoicePaid } from './pay.js';
+  import { jobCut, pctForCleaner, salesAttribution, salesCut, isJobDone, isJobPaid, isJobCash, isInvoicePaid, isOwner } from './pay.js';
+  import { salesOptions, ownerName, displayName } from './people.js';
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
@@ -573,21 +574,21 @@
   // none of the three segments is active and an amber "needs pick" hint
   // appears — same intent as before, just inline with the switcher.
   //
-  // Options array stays small because we only have one salesperson today;
-  // adding more salespeople = adding entries to SALES_PCT and to this list.
-  const SALES_SEGMENTS = [
-    { key: 'sam',         label: 'Sam (in-house)', soldBy: null,         person: 'sam', channel: null,    pct: 0 },
-    { key: 'ian-online',  label: 'Ian · Online',   soldBy: 'ian-online', person: 'ian', channel: 'online', pct: 0.30 },
-    { key: 'ian-direct',  label: 'Ian · Direct',   soldBy: 'ian-direct', person: 'ian', channel: 'direct', pct: 0.40 }
-  ];
+  // One segment for the business itself, then one per salesperson × channel
+  // from the owner's commission settings.
+  const SALES_SEGMENTS = $derived([
+    { key: 'owner', label: `${ownerName() || 'Owner'} (in-house)`, soldBy: null, person: null, channel: null, pct: 0 },
+    ...salesOptions().map((o) => ({ key: o.soldBy, label: o.label, soldBy: o.soldBy, person: o.person, channel: o.channel, pct: o.pct }))
+  ]);
   const saleAttr = $derived(salesAttribution(job?.soldBy));
   const saleCutDollars = $derived(salesCut(job));
   const soldByRaw = $derived(String(job?.soldBy || '').toLowerCase().trim());
   const activeSegmentKey = $derived.by(() => {
-    if (!soldByRaw) return 'sam';
-    if (soldByRaw === 'sam' || soldByRaw === 'admin' || soldByRaw === 'owner' || soldByRaw === 'me') return 'sam';
     if (saleAttr) return `${saleAttr.person}-${saleAttr.channel}`;
-    return null; // ambiguous (e.g. bare 'ian') — no segment active
+    // Anything that is not a salesperson attribution is an in-house sale —
+    // except a bare salesperson name with no channel, which needs a pick.
+    const bare = SALES_SEGMENTS.some((seg) => seg.person && seg.person === soldByRaw);
+    return bare ? null : 'owner';
   });
   const needsPick = $derived(activeSegmentKey === null);
   function chooseSegment(seg) {
@@ -659,23 +660,9 @@
     // Collect canonical title-cased crew names. Legacy data has 'duk'/'DUK'/
     // 'Duk' interchangeably — collapse to the canonical 'Duk' so the
     // assign-pill row doesn't show 'duk' alongside 'Duk'.
-    const byKey = new Map();   // norm-key → title-cased name (via displayCleaner)
-    for (const j of store.jobs) {
-      if (!j.cleaner) continue;
-      const k = String(j.cleaner).toLowerCase().trim();
-      if (!k) continue;
-      const norm = (k === 'me (owner)' || k === 'me' || k === 'owner') ? 'sam' : k;
-      if (norm === 'sam' || norm === 'ian') continue;
-      // displayCleaner returns 'Duk'/'Kevin'/etc. — same casing as the rest
-      // of the app, so 'duk' and 'Duk' collapse to one row.
-      if (!byKey.has(norm)) byKey.set(norm, displayCleaner(j.cleaner));
-    }
-    // Always show the known active crew, even if no jobs assigned yet.
-    for (const k of ['Duk', 'Kevin', 'Chris', 'Shiro']) {
-      const norm = k.toLowerCase();
-      if (!byKey.has(norm)) byKey.set(norm, k);
-    }
-    return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b));
+    // Everyone on the roster plus anyone ever assigned work, minus the owner
+    // and salespeople (cleanerOptions() already applies both rules).
+    return cleanerOptions().map(displayName).sort((a, b) => a.localeCompare(b));
   });
 
   // Tabs. Cleaners see Overview / Send SMS / Activity — the Actions tab is
@@ -1403,7 +1390,7 @@
                             type="button"
                             class="sb-seg"
                             class:active={activeSegmentKey === seg.key}
-                            data-tone={seg.key === 'sam' ? 'neutral' : seg.channel === 'online' ? 'cobalt' : 'amber'}
+                            data-tone={seg.key === 'owner' ? 'neutral' : seg.channel === 'online' ? 'cobalt' : 'amber'}
                             role="radio"
                             aria-checked={activeSegmentKey === seg.key}
                             onclick={() => chooseSegment(seg)}

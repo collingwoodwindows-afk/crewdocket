@@ -61,8 +61,8 @@ import { documentHstRate } from '../src/lib/pay.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));       // v2/scripts
 const REPO = join(HERE, '..', '..');
-const STORE_PATH = join(REPO, 'v2', 'src', 'lib', 'store.svelte.js');
-const DRILL_PATH = join(REPO, 'v2', 'src', 'lib', 'QuoteDrill.svelte');
+const STORE_PATH = join(REPO, 'app', 'src', 'lib', 'store.svelte.js');
+const DRILL_PATH = join(REPO, 'app', 'src', 'lib', 'QuoteDrill.svelte');
 
 const storeSrc = readFileSync(STORE_PATH, 'utf8');
 const drillSrc = readFileSync(DRILL_PATH, 'utf8');

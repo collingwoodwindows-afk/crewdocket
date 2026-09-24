@@ -1,6 +1,6 @@
 <script>
   import { tick } from 'svelte';
-  import { drills, openJob, openClient, openInvoice, openLead, openQuote, openCommercial, openCleaner, openSales, openOwner, openReports, openWeek, openMonth, openContractorBatch, openCampaign } from './drills.svelte.js';
+  import { drills, openJob, openClient, openInvoice, openLead, openQuote, openCleaner, openSales, openOwner, openReports, openWeek, openMonth, openCampaign } from './drills.svelte.js';
   import { route } from './router.svelte.js';
   import ErrorBoundary from './ErrorBoundary.svelte';
 
@@ -45,14 +45,12 @@
     invoice:    slot('invoiceId'),
     lead:       slot('leadId'),
     quote:      slot('quoteId'),
-    commercial: slot('commercialId'),
     cleaner:    slot('cleanerKey'),
     sales:      slot('salesKey'),
     owner:      slot('ownerOpen', false),
     reports:    slot('reportsOpen', false),
     week:       slot('weekOpen', false),
     month:      slot('monthOpen', false),
-    batch:      slot('contractorBatchId'),
     campaign:   slot('campaignId')
   };
 
@@ -60,10 +58,10 @@
   // as it reads mid-sentence ("Couldn't open job details").
   const LABEL = {
     job: 'job details',      client: 'client details', invoice: 'invoice details',
-    lead: 'lead details',    quote: 'quote details',   commercial: 'project details',
+    lead: 'lead details',    quote: 'quote details',
     cleaner: 'crew details', sales: 'sales details',   owner: 'the profit view',
     reports: 'reports',      week: 'the week view',    month: 'the month view',
-    batch: 'batch details',  campaign: 'campaign details'
+    campaign: 'campaign details'
   };
 
   // Consecutive chunk-load failures per drill kind. Retry REMOUNTS the whole
@@ -110,14 +108,12 @@
   const loadInvoice    = loader('invoice',    () => import('./InvoiceDrill.svelte'));
   const loadLead       = loader('lead',       () => import('./LeadDrill.svelte'));
   const loadQuote      = loader('quote',      () => import('./QuoteDrill.svelte'));
-  const loadCommercial = loader('commercial', () => import('./CommercialDrill.svelte'));
   const loadCleaner    = loader('cleaner',    () => import('./CleanerDrill.svelte'));
   const loadSales      = loader('sales',      () => import('./SalesDrill.svelte'));
   const loadOwner      = loader('owner',      () => import('./OwnerDrill.svelte'));
   const loadReports    = loader('reports',    () => import('./ReportsDrill.svelte'));
   const loadWeek       = loader('week',       () => import('./WeekDrill.svelte'));
   const loadMonth      = loader('month',      () => import('./MonthDrill.svelte'));
-  const loadBatch      = loader('batch',      () => import('./ContractorBatchDrill.svelte'));
   const loadCampaign   = loader('campaign',   () => import('./CampaignDrill.svelte'));
 
   // Idle warm-up (called by App.svelte after routes finish preloading) —
@@ -154,7 +150,7 @@
   function stripDrillParams() {
     const next = { ...route.query };
     let dirty = false;
-    for (const k of ['job', 'client', 'invoice', 'lead', 'quote', 'commercial', 'cleaner', 'sales', 'owner', 'reports', 'week', 'month', 'batch', 'campaign']) {
+    for (const k of ['job', 'client', 'invoice', 'lead', 'quote', 'cleaner', 'sales', 'owner', 'reports', 'week', 'month', 'campaign']) {
       if (k in next) { delete next[k]; dirty = true; }
     }
     if (!dirty) return;
@@ -184,14 +180,12 @@
       ['invoice',    (v) => { const n = asNum(v); if (n != null) openInvoice(n); }],
       ['lead',       (v) => { const n = asNum(v); if (n != null) openLead(n); }],
       ['quote',      (v) => { const n = asNum(v); if (n != null) openQuote(n); }],
-      ['commercial', (v) => { const n = asNum(v); if (n != null) openCommercial(n); }],
       ['cleaner',    (v) => { if (v) openCleaner(String(v).toLowerCase().trim()); }],
       ['sales',      (v) => { if (v) openSales(String(v).toLowerCase().trim()); }],
       ['owner',      (_) => { openOwner(); }],
       ['reports',    (_) => { openReports(); }],
       ['week',       (v) => { openWeek(asNum(v) || 0); }],
       ['month',      (v) => { openMonth(asNum(v) || 0); }],
-      ['batch',      (v) => { if (v) openContractorBatch(String(v)); }],
       ['campaign',   (v) => { if (v) openCampaign(String(v)); }]
     ];
     let handled = false;
@@ -231,7 +225,7 @@
     <ErrorBoundary variant="sheet" label={LABEL.client} onclose={() => close('client')}>
       <M.default
         bind:clientId={() => drills.clientId, (v) => drills.clientId = v}
-        onJob={openJob} onInvoice={openInvoice} onQuote={openQuote} onCommercial={openCommercial}
+        onJob={openJob} onInvoice={openInvoice} onQuote={openQuote}
       />
     </ErrorBoundary>
   {:catch e}
@@ -263,15 +257,6 @@
     </ErrorBoundary>
   {:catch e}
     {@render failPanel(e, 'quote')}
-  {/await}
-{/if}
-{#if drills.commercialId !== null}
-  {#await loadCommercial() then M}
-    <ErrorBoundary variant="sheet" label={LABEL.commercial} onclose={() => close('commercial')}>
-      <M.default bind:commercialId={() => drills.commercialId, (v) => drills.commercialId = v} onClient={openClient} />
-    </ErrorBoundary>
-  {:catch e}
-    {@render failPanel(e, 'commercial')}
   {/await}
 {/if}
 {#if drills.cleanerKey !== null}
@@ -326,15 +311,6 @@
     </ErrorBoundary>
   {:catch e}
     {@render failPanel(e, 'month')}
-  {/await}
-{/if}
-{#if drills.contractorBatchId !== null}
-  {#await loadBatch() then M}
-    <ErrorBoundary variant="sheet" label={LABEL.batch} onclose={() => close('batch')}>
-      <M.default bind:contractorBatchId={() => drills.contractorBatchId, (v) => drills.contractorBatchId = v} />
-    </ErrorBoundary>
-  {:catch e}
-    {@render failPanel(e, 'batch')}
   {/await}
 {/if}
 {#if drills.campaignId !== null}

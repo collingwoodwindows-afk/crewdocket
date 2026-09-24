@@ -302,21 +302,8 @@
   // sees THE payday answer (net owed). Values unchanged from the old hero.
   const heroMoney = $derived(isSales ? ianLifetimeEarned : lifetimeEarned);
 
-  // ─── O(1) row lookups ─────────────────────────────────────────────────
-  // The three job lists (~70 rows) each did a store.clients.find() plus a
-  // store.commercialJobs.find() with string building PER ROW on every
-  // re-render. Hoist both into derived Maps/arrays built once per store change.
+  // ─── O(1) row lookups ───
   const clientById = $derived(new Map(store.clients.map(c => [c.id, c])));
-  // Prefix pairs for the synthetic `_comm_<projectId>_...` day-block job ids —
-  // same startsWith semantics as before, minus the per-row string allocation.
-  const commPrefixes = $derived((store.commercialJobs || []).map(p => ['_comm_' + p.id + '_', p]));
-  function commercialProjectFor(id) {
-    if (!id) return null;
-    const s = String(id);
-    if (!s.startsWith('_comm_')) return null;
-    for (const [pre, p] of commPrefixes) if (s.startsWith(pre)) return p;
-    return null;
-  }
 
   // ─── The evidence behind the payable figure ──────────────────────────────
   // "Ready (client paid)" is the one line on this page that turns into money in
@@ -640,8 +627,7 @@
       <ul class="rows">
         {#each todayJobs as j, i (j.id ?? i)}
           {@const c = clientById.get(j.clientId)}
-          {@const commProj = commercialProjectFor(j.id)}
-          {@const jobName = c?.name || j.clientName || commProj?.projectName || commProj?.clientName || commProj?.contactCompany || 'Unknown'}
+          {@const jobName = c?.name || j.clientName || 'Unknown'}
           {@const earned = earnedFor(j)}
           {@const cash = isJobCash(j)}
           {@const st = statusFor(j)}
@@ -685,8 +671,7 @@
       <ul class="rows">
         {#each owedRows as j, i (j.id ?? i)}
           {@const c = clientById.get(j.clientId)}
-          {@const commProj = commercialProjectFor(j.id)}
-          {@const jobName = c?.name || j.clientName || commProj?.projectName || commProj?.clientName || commProj?.contactCompany || 'Unknown'}
+          {@const jobName = c?.name || j.clientName || 'Unknown'}
           {@const earned = earnedFor(j)}
           {@const attr = isSales ? salesAttribution(j.soldBy) : null}
           {@const cash = isJobCash(j)}
@@ -818,8 +803,7 @@
       <ul class="rows rows-split">
         {#each historyRows as j, i (j.id ?? i)}
           {@const c = clientById.get(j.clientId)}
-          {@const commProj = commercialProjectFor(j.id)}
-          {@const jobName = c?.name || j.clientName || commProj?.projectName || commProj?.clientName || commProj?.contactCompany || 'Unknown'}
+          {@const jobName = c?.name || j.clientName || 'Unknown'}
           {@const earned = earnedFor(j)}
           {@const paid = isJobPaid(j)}
           {@const attr = isSales ? salesAttribution(j.soldBy) : null}
@@ -876,8 +860,7 @@
         <ul class="ev-list" id="ready-evidence">
           {#each readyRows as j, i (j.id ?? i)}
             {@const c = clientById.get(j.clientId)}
-            {@const commProj = commercialProjectFor(j.id)}
-            {@const jobName = c?.name || j.clientName || commProj?.projectName || commProj?.clientName || commProj?.contactCompany || 'Unknown'}
+            {@const jobName = c?.name || j.clientName || 'Unknown'}
             <li>
               <button class="ev-row" type="button" onclick={() => openJob(j.id)} aria-label="Open {jobName} on {j.date}">
                 <span class="ev-date">{j.date || '—'}</span>

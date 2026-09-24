@@ -86,7 +86,7 @@ const BONUS_DATE = 30;   // the record falls inside a month/year the query named
 const BONUS_CEILING = 0.12;
 const KIND_BIAS = Object.freeze({
   client: 8, job: 6, invoice: 5, quote: 4, lead: 4,
-  thread: 3, message: 3, campaign: 1, batch: 1
+  thread: 3, message: 3, campaign: 1
 });
 
 // Every term after the first that a doc also satisfies. This is what makes
@@ -253,8 +253,7 @@ const KIND_ALIASES = new Map(Object.entries({
   lead: 'lead', leads: 'lead',
   text: 'thread', texts: 'thread', sms: 'thread', msg: 'thread',
   message: 'thread', messages: 'thread',
-  campaign: 'campaign', campaigns: 'campaign', blast: 'campaign',
-  batch: 'batch', batches: 'batch', contractor: 'batch'
+  campaign: 'campaign', campaigns: 'campaign', blast: 'campaign'
 }));
 // 'thread' as a kind filter also admits individual message bubbles — when you
 // type "text gate code" you want the bubble, not just the conversation.
@@ -488,7 +487,7 @@ const joinList = (v) => Array.isArray(v) ? v.filter(Boolean).join(' · ') : '';
  * Pass `[]` for a collection the viewer has no business searching.
  *
  * @param {object} sources
- *   clients, jobs, invoices, quotes, leads, threads, campaigns, batches — arrays
+ *   clients, jobs, invoices, quotes, leads, threads, campaigns — arrays
  *   messages      — raw message docs for the OPEN thread (see note below)
  *   messageThread — { id, name } naming context for those messages
  *   today         — ISO date override, for tests
@@ -496,7 +495,7 @@ const joinList = (v) => Array.isArray(v) ? v.filter(Boolean).join(' · ') : '';
 export function buildSearchIndex(sources = {}) {
   const {
     clients = [], jobs = [], invoices = [], quotes = [], leads = [],
-    threads = [], messages = [], campaigns = [], batches = [],
+    threads = [], messages = [], campaigns = [],
     messageThread = null
   } = sources;
   const today = sources.today || todayISO();
@@ -677,7 +676,7 @@ export function buildSearchIndex(sources = {}) {
     });
   }
 
-  // ── Campaigns / contractor batches ──
+  // ── Campaigns ──
   for (const c of campaigns) {
     if (!c || c.id == null) continue;
     pushDoc(docs, {
@@ -689,20 +688,6 @@ export function buildSearchIndex(sources = {}) {
         field('audience', c.audienceLabel, 0.6),
         field('text', c.body, 0.45, { long: true }),
         field('status', c.status, 0.4)
-      ]
-    });
-  }
-  for (const b of batches) {
-    if (!b || b.id == null) continue;
-    pushDoc(docs, {
-      key: 'b:' + b.id, kind: 'batch', ref: b,
-      date: b.date || b.createdAt || '',
-      open: String(b.status || 'open') === 'open',
-      fields: [
-        field('name', b.label, 1.0),
-        field('contractor', b.contractorId, 0.7),
-        field('status', b.status, 0.4),
-        field('note', b.notes, 0.45, { long: true })
       ]
     });
   }
@@ -1062,7 +1047,7 @@ export function searchIndex(index, raw, opts = {}) {
 const KIND_SOURCE = Object.freeze({
   client: 'clients', job: 'jobs', invoice: 'invoices',
   quote: 'quotes', lead: 'leads', thread: 'threads',
-  campaign: 'campaigns', batch: 'batches'
+  campaign: 'campaigns'
 });
 /** Plural source key → doc kind, so a caller may pass either spelling. */
 const SOURCE_KIND = Object.freeze(

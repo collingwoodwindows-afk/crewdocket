@@ -330,7 +330,7 @@ const planSheet = (sheet) => planMessageParts(sheet, DAYSHEET_OPTS);
 // Every assertion above is worthless if the component quietly keeps its own
 // copy of the splitter. These check the wiring in the files that send.
 {
-  const ds = src('v2/src/lib/DaySheet.svelte');
+  const ds = src('app/src/lib/DaySheet.svelte');
 
   ok('DaySheet imports the shared planner', /planMessageParts/.test(ds) && /from '\.\/sms-encoding\.js'/.test(ds));
   ok('DaySheet plans against the SERVER limit, not a local number',
@@ -363,14 +363,14 @@ const planSheet = (sheet) => planMessageParts(sheet, DAYSHEET_OPTS);
   ok('DaySheet prices the TAP, not the body (every crew member pays)',
      /perPerson \* Math\.max\(1, textable\.length\)/.test(ds));
 
-  const cq = src('v2/src/lib/ChaseQueue.svelte');
+  const cq = src('app/src/lib/ChaseQueue.svelte');
   ok('ChaseQueue counts each row with the real counter', /smsParts\(r\.sms\)/.test(cq));
   ok('ChaseQueue shows the per-row segment count', /\{seg\.segments\} seg/.test(cq));
   ok('ChaseQueue prices the batch all-in', /formatSegmentCost\(segments\)/.test(cq));
   ok('ChaseQueue shows that price beside the send button', /about <span class="num">\{batchSeg\.cost\}<\/span>/.test(cq));
   ok('ChaseQueue names who missed a batch send', /missed\.push\(row\.name\)/.test(cq));
 
-  const cm = src('v2/src/lib/comms.svelte.js');
+  const cm = src('app/src/lib/comms.svelte.js');
   ok('sendSMS refuses an over-limit body before the network call',
      /SERVER_BODY_LIMIT/.test(cm) && /trimmed\.length > SERVER_BODY_LIMIT/.test(cm));
   ok('...measuring it exactly as the server does (trim, then length)',
@@ -378,7 +378,7 @@ const planSheet = (sheet) => planMessageParts(sheet, DAYSHEET_OPTS);
 
   // The ceiling itself, against the function that owns it. If someone raises or
   // lowers twilioSend's limit, this suite says so on the next run.
-  const fn = src('functions/index.js');
+  const fn = src('reference/cwc-functions/index.js');
   const m = fn.match(/text\.length\s*>\s*(\d+)/);
   ok('the mirrored ceiling still matches twilioSend', !!m && Number(m[1]) === SERVER_BODY_LIMIT,
      m ? `server says ${m[1]}, sms-encoding.js says ${SERVER_BODY_LIMIT}` : 'no length check found in functions/index.js');

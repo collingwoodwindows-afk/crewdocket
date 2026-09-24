@@ -218,7 +218,7 @@ function installMinimalGlobals() {
     }
   };
   for (const d of scanDirs) walk(d);
-  eq(importers, ['v2/src/lib/SupportAccessPanel.svelte'],
+  eq(importers, ['app/src/lib/SupportAccessPanel.svelte'],
     'SupportAccessPanel is the ONLY importer of supportAccess.svelte.js', S);
 }
 
@@ -227,22 +227,22 @@ function installMinimalGlobals() {
 // ═══════════════════════════════════════════════════════════════════════════
 {
   const S = 'meter-id';
-  const server = readFileSync(path.join(REPO, 'functions', 'tenant.js'), 'utf8');
+  const server = readFileSync(path.join(REPO, 'reference', 'cwc-functions', 'tenant.js'), 'utf8');
   const client = readFileSync(path.join(V2_ROOT, 'src', 'lib', 'settings.svelte.js'), 'utf8');
 
   const serverId = server.match(/const LEGACY_TENANT_ID = "([^"]+)"/)?.[1] || null;
   const clientId = client.match(/const LEGACY_TENANT_ID = '([^']+)'/)?.[1] || null;
-  ok(serverId !== null, 'functions/tenant.js still compiles a legacy tenant id', S);
+  ok(serverId !== null, 'reference/cwc-functions/tenant.js still compiles a legacy tenant id', S);
   eq(clientId, serverId, 'the client mirror of the legacy tenant id matches the server', S);
 
   const serverRe = server.match(/const TENANT_ID_RE = (\/[^\n]+\/);/)?.[1] || null;
-  ok(serverRe !== null, 'functions/tenant.js still compiles a tenant-id shape', S);
+  ok(serverRe !== null, 'reference/cwc-functions/tenant.js still compiles a tenant-id shape', S);
   ok(client.includes(serverRe.slice(1, -1)),
     'and the client uses the SAME shape — a looser one would read another tenant\'s meter', S);
 
   // The meter's own paths, so a rename on the server fails here rather than
   // rendering "not measured" forever on the settings screen.
-  const metering = readFileSync(path.join(REPO, 'functions', 'metering.js'), 'utf8');
+  const metering = readFileSync(path.join(REPO, 'reference', 'cwc-functions', 'metering.js'), 'utf8');
   ok(/monthDocPath\(tenantId, monthKey\) \{ return `usage\/\$\{tenantId\}\/months\/\$\{monthKey\}`; \}/.test(metering),
     'the month document is still usage/{tenantId}/months/{YYYY-MM}', S);
   const route = readFileSync(path.join(V2_ROOT, 'src', 'routes', 'Settings.svelte'), 'utf8');
@@ -418,9 +418,9 @@ async function writerSuite() {
     eq(settings.forwardInbound(), true, 'and back on again', S6);
 
     // The server's rule, spelled out: anything but an explicit false is ON.
-    const index = readFileSync(path.join(REPO, 'functions', 'index.js'), 'utf8');
+    const index = readFileSync(path.join(REPO, 'reference', 'cwc-functions', 'index.js'), 'utf8');
     ok(/s\.forwardInbound\s*!==\s*false/.test(index),
-      'functions/index.js reads settings.forwardInbound with the "anything but false is on" rule', S6);
+      'reference/cwc-functions/index.js reads settings.forwardInbound with the "anything but false is on" rule', S6);
 
     // ── §7 runtime half. usageTenantId on the house build. ────────────────
     const S7 = 'meter-id';

@@ -88,8 +88,8 @@ function section(label) {
 const spanOf = (body, r) => body.slice(r.start, r.end);
 const kinds = (rs) => rs.map(r => r.kind).join(',');
 
-const PANE = src('v2/src/lib/comms/ConversationPane.svelte');
-const LINKS = src('v2/src/lib/comms/links.js');
+const PANE = src('app/src/lib/comms/ConversationPane.svelte');
+const LINKS = src('app/src/lib/comms/links.js');
 
 say('═'.repeat(76));
 say('BUBBLE LINKS — a number you can dial, and nothing you cannot trust');

@@ -11,7 +11,7 @@
   // here before, so this business reads exactly as it did.
   const Worker  = $derived(workerNoun({ cap: true }));
   const worker  = $derived(workerNoun());
-  import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isInvoicePaid, normCleaner, extraCleanerOf, extraSignedAmount, documentHstRate } from './pay.js';
+  import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isInvoicePaid, normCleaner, extraCleanerOf, extraSignedAmount, documentHstRate, isOwner } from './pay.js';
   import { economicsTotals, rollupByService, rollupByClient, rollupByCrew } from './jobcost.js';
   import Modal, { isSheetViewport, watchSheetViewport } from './Modal.svelte';
   import Button from './Button.svelte';
@@ -87,11 +87,11 @@
     const collected = paid.reduce((s, j) => s + ownerRevenue(j), 0);
     // Cleaner pay excludes Sam's own jobs (owner-self payouts aren't an
     // expense). PAID basis matches Admin so numbers tie out app-wide.
-    const crew  = paid.filter(j => normCleaner(j.cleaner) !== 'sam').reduce((s, j) => s + jobCut(j), 0);
+    const crew  = paid.filter(j => !isOwner(j.cleaner)).reduce((s, j) => s + jobCut(j), 0);
     const sales = paid.reduce((s, j) => s + salesCut(j), 0);
     // Bonuses + deductions logged within the window (signed). Skip Sam-self.
     const bonuses = (store.cleanerExtras || [])
-      .filter(e => normCleaner(extraCleanerOf(e)) !== 'sam')
+      .filter(e => !isOwner(extraCleanerOf(e)))
       .filter(e => e.date && e.date >= from && e.date <= to)
       .reduce((s, e) => s + extraSignedAmount(e), 0);
     // OWNER NET = collected − cleaner pay − sales commission − bonuses.

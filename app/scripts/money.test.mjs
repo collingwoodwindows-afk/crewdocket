@@ -30,7 +30,7 @@ import {
 import {
   ownerRevenue, jobCut, cleanerPayBasis, pctForCleaner,
   contractorOwnerPctFor, salesCut, pctForSale,
-  installPayResolvers, resetPayResolvers, payResolverStatus,
+  installPayResolvers, resetPayResolvers, payResolverStatus, setOwnerKey, normCleaner,
   isJobDone, isJobPaid, computeOwnerStats, isInvoicePaid, refundOwed, isCardLinkLive
 } from '../src/lib/pay.js';
 import {
@@ -58,6 +58,35 @@ function eqT(name, got, want) {
   ok(name, hit, `want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
 }
 function section(label) { lines.push(label); }
+
+// The rates a business has saved in settings.pay. pay.js ships with none of
+// its own, so every pay assertion below runs against this fixture business,
+// installed the way main.js installs a real one's settings. Unknown names
+// resolve to undefined, exactly like the settings resolver, and fall back to
+// the default crew share.
+const HOUSE = {
+  cleanerPct: { duk: 0.30, kevin: 0.30, sam: 0.35, chris: 0.30, shiro: 0.25, ian: 0 },
+  salesPct: { ian: { commercial: 0.25, online: 0.30, direct: 0.40 } }
+};
+const hasOwnKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function houseCleanerPct(name) {
+  const k = normCleaner(name);
+  return hasOwnKey(HOUSE.cleanerPct, k) ? HOUSE.cleanerPct[k] : undefined;
+}
+function installHouse(over = {}) {
+  return installPayResolvers({
+    cleanerPct: houseCleanerPct,
+    salesTable: () => HOUSE.salesPct,
+    contractorOwnerPct: () => undefined,
+    staleLeadDays: () => undefined,
+    overdueCadenceMultiplier: () => undefined,
+    overdueMinDays: () => undefined,
+    maxPlausibleGapDays: () => undefined,
+    ...over
+  });
+}
+setOwnerKey('sam');
+installHouse();
 const lines = [];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -200,7 +229,7 @@ ok('balance never exceeds due',
 // there is no component harness here.
 section('InvoicePublic ladder exclusivity');
 {
-  const src = readFileSync(resolve('v2/src/lib/InvoicePublic.svelte'), 'utf8');
+  const src = readFileSync(resolve('app/src/lib/InvoicePublic.svelte'), 'utf8');
   const ladder  = /const hasLadder\s*=\s*\$derived\(([^;]*)\);/.exec(src)?.[1] || '';
   const settled = /const hasSettled\s*=\s*\$derived\(([^;]*)\);/.exec(src)?.[1] || '';
   ok('the still-owing ladder is read', !!ladder);
@@ -228,14 +257,14 @@ section('the card link retires when it is spent');
   ok('a paid invoice never offers one', !isCardLinkLive({ id: 1, stripeUrl: url, paid: true }));
   ok('no invoice at all is not live', !isCardLinkLive(null) && !isCardLinkLive(undefined));
 
-  const src = readFileSync(resolve('v2/src/lib/InvoicePublic.svelte'), 'utf8');
+  const src = readFileSync(resolve('app/src/lib/InvoicePublic.svelte'), 'utf8');
   const live = /const cardLinkLive\s*=\s*\$derived\(([^;]*)\);/.exec(src)?.[1] || '';
   ok('the customer page asks the shared rule, not its own', /isCardLinkLive\(/.test(live), live);
   ok('...and also refuses once money has landed', /!hasSettled/.test(live), live);
   ok('the CTA renders off that decision, not off the raw url',
      /\{#if cardLinkLive\}/.test(src) && !/\{#if inv\.stripeUrl\}/.test(src));
 
-  const storeSrcPin = readFileSync(resolve('v2/src/lib/store.svelte.js'), 'utf8');
+  const storeSrcPin = readFileSync(resolve('app/src/lib/store.svelte.js'), 'utf8');
   ok('the share doc carries the retired flag to the customer',
      /stripeLinkActive:\s*inv\.stripeLinkActive !== false/.test(storeSrcPin),
      'mintInvoiceShare publishes stripeUrl but not whether it is still live');
@@ -348,39 +377,22 @@ section('scenario A · normal job');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 5 · SCENARIO B — a contractor sub-job (Dazzle 60% · Northern flat)
+// 5 · SCENARIO B — a flat crew payout, and revenue is the whole ticket
 // ═══════════════════════════════════════════════════════════════════════════
-// The contractor split is NOT stamped on any job, so it is recomputed on every
-// read — the one rate in the app that rewrites history when it changes.
 
-section('scenario B · contractor sub-job');
+section('scenario B · flat payout');
 {
-  const dazzle = { id: 100341, total: 200, cleaner: 'Duk', contractorId: 'dazzle',
-                   contractorBatchId: 'b_2026_07', clientId: null, status: 'done' };
-  eqN('B · Dazzle take is 60%',        ownerRevenue(dazzle), 120);
-  eqN('B · crew still gets 30% of gross', jobCut(dazzle), 60);
-  eqN('B · owner nets 60 on the house', ownerRevenue(dazzle) - jobCut(dazzle), 60);
-  eqN('B · split resolves for dazzle',  contractorOwnerPctFor('dazzle'), 0.6);
-  eqN('B · casing/whitespace tolerated', contractorOwnerPctFor(' Dazzle '), 0.6);
-
-  // Northern: flat payout typed in by Sam beats every percentage.
-  const northern = { id: 100422, total: 1800, cleaner: 'Shiro', contractorId: 'northern',
-                     cleanerPayoutOverride: 400, status: 'done' };
-  eqN('B · Northern take is 100%',      ownerRevenue(northern), 1800);
-  eqN('B · flat override is the pay',   jobCut(northern), 400);
-  ok('B · flat override reads as frozen', cleanerPayBasis(northern).reason === 'flat-override' &&
-     cleanerPayBasis(northern).live === false);
-
-  // An unknown contractor must NOT silently zero or double the revenue.
-  const unknown = { id: 7, total: 500, contractorId: 'someone-else', cleaner: 'Duk' };
-  eqN('B · unknown contractor keeps full total', ownerRevenue(unknown), 500);
-  ok('B · unknown contractor pct is null', contractorOwnerPctFor('someone-else') === null);
-  ok('B · empty contractorId is null',     contractorOwnerPctFor('') === null);
-  // Prototype-chain safety: a lookup for money must not walk Object.prototype.
-  ok('B · "constructor" is not a contractor', contractorOwnerPctFor('constructor') === null);
-
-  eqN('B · rounds to cents',            ownerRevenue({ total: 199.99, contractorId: 'dazzle' }), 119.99);
-  eqN('B · $0 job is $0 revenue',       ownerRevenue({ total: 0, contractorId: 'dazzle' }), 0);
+  // A flat payout the owner typed in beats every percentage.
+  const flat = { id: 100422, total: 1800, cleaner: 'Shiro', cleanerPayoutOverride: 400, status: 'done' };
+  eqN('B · revenue is the full total',  ownerRevenue(flat), 1800);
+  eqN('B · flat override is the pay',   jobCut(flat), 400);
+  ok('B · flat override reads as frozen', cleanerPayBasis(flat).reason === 'flat-override' &&
+     cleanerPayBasis(flat).live === false);
+  // No business ships a subcontract split, so a stray contractorId on an old
+  // row must not zero or shrink the revenue.
+  eqN('B · a stray contractorId keeps full total', ownerRevenue({ total: 500, contractorId: 'someone', cleaner: 'Duk' }), 500);
+  ok('B · no contractor split exists', contractorOwnerPctFor('someone') === null);
+  eqN('B · $0 job is $0 revenue',       ownerRevenue({ total: 0 }), 0);
   eqN('B · missing job is $0',          ownerRevenue(null), 0);
 }
 
@@ -546,8 +558,10 @@ eqN('pctForSale garbage',            pctForSale('???'), 0);
 
 section('pay resolvers');
 {
-  ok('nothing installed by default', payResolverStatus().installed === false);
-  eqN('compiled duk before install',  pctForCleaner('duk'), 0.3);
+  resetPayResolvers();
+  ok('nothing installed after a reset', payResolverStatus().installed === false);
+  eqN('no saved rate → the default share', pctForCleaner('duk'), 0.3);
+  eqN('no saved rate → no commission',    salesCut({ total: 1000, soldBy: 'ian-online' }), 0);
 
   // A full, healthy install: the owner raised Duk to 35% and Dazzle to 65%.
   installPayResolvers({
@@ -563,11 +577,8 @@ section('pay resolvers');
   eqN('override moves the crew rate',  pctForCleaner('duk'), 0.35);
   eqN('override moves the live jobCut', jobCut({ total: 400, cleaner: 'Duk' }), 140);
   eqN('a SNAPSHOT still does not move', jobCut({ total: 400, cleaner: 'Duk', cleanerPayout: 120 }), 120);
-  eqN('override moves the split',       contractorOwnerPctFor('dazzle'), 0.65);
-  eqN('override moves owner revenue',   ownerRevenue({ total: 200, contractorId: 'dazzle' }), 130);
   eqN('override moves commission',      salesCut({ total: 1000, soldBy: 'ian-online' }), 250);
-  eqN('unmapped crew falls back',       pctForCleaner('shiro'), 0.25);
-  eqN('unmapped contractor falls back', contractorOwnerPctFor('northern'), 1);
+  eqN('unmapped crew gets the default', pctForCleaner('shiro'), 0.3);
 
   // Hostile resolvers: every one of these must degrade to compiled behaviour.
   installPayResolvers({
@@ -580,8 +591,7 @@ section('pay resolvers');
     maxPlausibleGapDays: () => 'soon'
   });
   eqN('a throwing resolver falls back',  pctForCleaner('duk'), 0.3);
-  eqN('an out-of-range pct falls back',  contractorOwnerPctFor('dazzle'), 0.6);
-  eqN('a junk sales table falls back',   salesCut({ total: 1000, soldBy: 'ian-online' }), 300);
+  eqN('a junk sales table pays nothing rather than a wrong rate', salesCut({ total: 1000, soldBy: 'ian-online' }), 0);
   eqN('junk resolvers keep jobCut sane', jobCut({ total: 400, cleaner: 'Duk' }), 120);
 
   // A partial install must report itself as NOT installed — a settings UI has
@@ -592,33 +602,27 @@ section('pay resolvers');
 
   resetPayResolvers();
   ok('reset restores compiled status', payResolverStatus().installed === false);
-  eqN('reset restores the compiled rate', pctForCleaner('duk'), 0.3);
-  eqN('reset restores the compiled split', contractorOwnerPctFor('dazzle'), 0.6);
+  eqN('reset restores the default rate', pctForCleaner('duk'), 0.3);
+  installHouse();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 10 · Cross-surface reconciliation — the batch/owner/crew rollups agree
+// 10 · Margin holds — revenue minus crew pay over a mixed-rate crew
 // ═══════════════════════════════════════════════════════════════════════════
-// contractors.rollupBatch reports myTake/crewPay/myNet; computeOwnerStats
-// reports revenue/payout/profit over the same jobs. They are two summations of
-// the same two functions and must land on the same dollars.
 
 section('rollup parity');
 {
-  const batch = [
-    { id: 1, total: 200, cleaner: 'Duk',   contractorId: 'dazzle', status: 'done', payMethod: 'cash' },
-    { id: 2, total: 240, cleaner: 'Shiro', contractorId: 'dazzle', status: 'done' },
-    { id: 3, total: 180, cleaner: 'Duk',   contractorId: 'dazzle', status: 'scheduled' }
+  const day = [
+    { id: 1, total: 200, cleaner: 'Duk',   status: 'done', payMethod: 'cash' },
+    { id: 2, total: 240, cleaner: 'Shiro', status: 'done' },
+    { id: 3, total: 180, cleaner: 'Duk',   status: 'scheduled' }
   ];
-  const myTake  = batch.reduce((s, j) => s + ownerRevenue(j), 0);
-  const crewPay = batch.reduce((s, j) => s + jobCut(j), 0);
-  eqN('take is 60% of the whole list', myTake, (200 + 240 + 180) * 0.6);
-  eqN('crew pay mixes 30% and 25%',    crewPay, 60 + 60 + 54);
-  eqN('net is take − crew',            myTake - crewPay, 372 - 174);
-  // Sam's take must never fall below what he owes the crew on a % contractor:
-  // 60% gross vs 30%/25% gross is a structural margin, and a regression that
-  // flips the split is an instant negative-margin batch.
-  for (const j of batch) {
+  const take    = day.reduce((s, j) => s + ownerRevenue(j), 0);
+  const crewPay = day.reduce((s, j) => s + jobCut(j), 0);
+  eqN('revenue is the whole list',  take, 200 + 240 + 180);
+  eqN('crew pay mixes 30% and 25%', crewPay, 60 + 60 + 54);
+  eqN('net is take − crew',         take - crewPay, 620 - 174);
+  for (const j of day) {
     ok(`margin holds on job ${j.id}`, ownerRevenue(j) - jobCut(j) > 0,
        `take ${ownerRevenue(j)} <= pay ${jobCut(j)}`);
   }
@@ -655,14 +659,8 @@ section('jobcost · per-job economics');
   eqN('crewPay still reports the 35% owed a payslip', jobEconomics(samJob).crewPay, 140);
   ok('ownerRun flag is set',            jobEconomics(samJob).ownerRun === true);
 
-  // Contractor sub-job: revenue at the split, crew paid on gross — margin honest.
-  const dz = { id: 5, total: 200, cleaner: 'Duk', contractorId: 'dazzle', status: 'done' };
-  eqN('dazzle revenue is the 60% take', jobEconomics(dz).revenue, 120);
-  eqN('dazzle GP is take − crew',       jobEconomics(dz).grossProfit, 60);
-  eqN('dazzle margin is 50%',           jobEconomics(dz).margin, 0.5);
-
   // Trace pins: jobEconomics may never disagree with the pay.js primitives.
-  for (const j of [screens, sold, samJob, dz]) {
+  for (const j of [screens, sold, samJob]) {
     const e = jobEconomics(j);
     ok(`traces ownerRevenue on job ${j.id}`, near(e.revenue, ownerRevenue(j)));
     ok(`traces jobCut on job ${j.id}`,       near(e.crewPay, jobCut(j)));

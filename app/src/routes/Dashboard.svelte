@@ -12,7 +12,6 @@
   import InstallHint from '../lib/InstallHint.svelte';
   import JobDots from '../lib/JobDots.svelte';
   import ListSkeleton from '../lib/ListSkeleton.svelte';
-  import { COMM_JOB_PREFIX, commPrefix } from '../lib/commercialLedger.js';
   import Icon from '../lib/Icon.svelte';
   import AnimatedNumber from '../lib/AnimatedNumber.svelte';
 
@@ -1360,16 +1359,10 @@
           {@const c = clientById.get(inv.clientId)}
           {@const job = inv.jobId ? jobById.get(inv.jobId) : null}
           {@const jobClient = job?.clientId ? clientById.get(job.clientId) : null}
-          {@const commProj = inv.jobId && String(inv.jobId).startsWith(COMM_JOB_PREFIX)
-            ? (store.commercialJobs || []).find(p => String(inv.jobId).startsWith(commPrefix(p.id)))
-            : null}
           {@const invName = c?.name
             || jobClient?.name
             || inv.clientName
             || inv.to
-            || commProj?.clientName
-            || commProj?.contactCompany
-            || commProj?.projectName
             || 'Client'}
           {@const invAge = daysSince(inv.date)}
           <!-- Ledger row, not a card: aging reads as a dot in the leading

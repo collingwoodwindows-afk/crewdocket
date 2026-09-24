@@ -68,16 +68,14 @@ export const drills = $state({
   invoiceId:    null,
   leadId:       null,
   quoteId:      null,
-  commercialId: null, // multi-day commercial project
   cleanerKey:   null, // lowercased cleaner name, opens CleanerDrill
-  salesKey:     null, // lowercased salesperson name (e.g. 'ian'), opens SalesDrill
+  salesKey:     null, // salesperson key, opens SalesDrill
   ownerOpen:    false, // when true, opens the OwnerDrill (admin financial cockpit)
   reportsOpen:  false, // when true, opens the ReportsDrill (owner-only)
   weekOpen:     false, // when true, opens WeekDrill — focused weekly cockpit
   weekAnchor:   0,     // week offset for WeekDrill (0 = this week, -1 = last)
   monthOpen:    false, // when true, opens MonthDrill — focused monthly cockpit
   monthAnchor:  0,     // month offset for MonthDrill
-  contractorBatchId: null, // ContractorBatchDrill (Dazzle / Northern dispatches)
   campaignId:   null   // CampaignDrill (mass-SMS blast record — roster, replies, bookings)
 });
 
@@ -86,9 +84,9 @@ export const drills = $state({
 // quietly miss out on single-active enforcement, the open check, or teardown.
 const SLOTS = [
   ['jobId', null], ['clientId', null], ['invoiceId', null], ['leadId', null],
-  ['quoteId', null], ['commercialId', null], ['cleanerKey', null], ['salesKey', null],
+  ['quoteId', null], ['cleanerKey', null], ['salesKey', null],
   ['ownerOpen', false], ['reportsOpen', false], ['weekOpen', false], ['monthOpen', false],
-  ['contractorBatchId', null], ['campaignId', null]
+  ['campaignId', null]
 ];
 
 function closeAllExcept(keepKey) {
@@ -134,10 +132,8 @@ export const lastOpened = $state({
   invoiceId:    null,
   leadId:       null,
   quoteId:      null,
-  commercialId: null,
   cleanerKey:   null,
   salesKey:     null,
-  contractorBatchId: null,
   campaignId:   null
 });
 
@@ -169,7 +165,6 @@ export function openClient(id)     { openDrill('clientId', Number(id)); }
 export function openInvoice(id)    { openDrill('invoiceId', id); }
 export function openLead(id)       { openDrill('leadId', id); }
 export function openQuote(id)      { openDrill('quoteId', id); }
-export function openCommercial(id) { openDrill('commercialId', id); }
 export function openCleaner(key)   { openDrill('cleanerKey', key); }
 export function openSales(key)     { openDrill('salesKey', key); }
 // ─── Owner-money drills ───────────────────────────────────────────────
@@ -199,7 +194,6 @@ export function openOwner()        { openOwnerMoney('ownerOpen'); }
 export function openReports()      { openOwnerMoney('reportsOpen'); }
 export function openWeek(offset = 0)  { drills.weekAnchor  = offset; openDrill('weekOpen', true); }
 export function openMonth(offset = 0) { drills.monthAnchor = offset; openDrill('monthOpen', true); }
-export function openContractorBatch(id) { openDrill('contractorBatchId', id); }
 export function openCampaign(id)   { openDrill('campaignId', id); }
 
 /**
@@ -352,8 +346,6 @@ const RESOLVERS = {
   invoiceId:         { label: 'invoice',   list: () => store.invoices,          hit: (r, id) => r.id === id },
   leadId:            { label: 'lead',      list: () => store.leads,             hit: (r, id) => r.id === id },
   quoteId:           { label: 'quote',     list: () => store.quotes,            hit: (r, id) => r.id === id },
-  commercialId:      { label: 'project',   list: () => store.commercialJobs,    hit: (r, id) => r.id === id },
-  contractorBatchId: { label: 'batch',     list: () => store.contractorBatches, hit: (r, id) => r.id === id },
   campaignId:        { label: 'campaign',  list: () => store.campaigns,         hit: (r, id) => r.id === id }
 };
 // cleanerKey / salesKey are deliberately absent: they key off a NAME, not a

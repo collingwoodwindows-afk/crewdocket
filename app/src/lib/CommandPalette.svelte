@@ -3,7 +3,7 @@
   import { directionsUrl } from './maps.js';
   import { store, canManage, isAdminView, scopedJobs, scopedInvoices, scopedClients, shareIdForInvoice } from './store.svelte.js';
   import { comms, selectThread, formatPhone, threadForPhone } from './comms.svelte.js';
-  import { openJob, openClient, openInvoice, openLead, openReports, openOwner, openQuote, openContractorBatch, openCampaign } from './drills.svelte.js';
+  import { openJob, openClient, openInvoice, openLead, openReports, openOwner, openQuote, openCampaign } from './drills.svelte.js';
   import { navigate, route } from './router.svelte.js';
   import { isInvoicePaid } from './pay.js';
   import { money, relativeDay, fmtTime, invoiceDue, toE164, todayISO, isoOffsetDays, daysSince, daysPastDue, displayCleaner, MOD_KEY } from './format.js';
@@ -309,7 +309,6 @@
     if (kind === 'l') { const l = visibleLeads.find(x => String(x.id) === id); return l ? leadRow(l) : null; }
     if (kind === 'q') { const qt = (store.quotes || []).find(x => String(x.num ?? x.id) === id); return qt ? quoteRow(qt) : null; }
     if (kind === 'cmp') { const c = (store.campaigns || []).find(x => String(x.id) === id); return c ? campaignRow(c) : null; }
-    if (kind === 'b') { const b = (store.contractorBatches || []).find(x => String(x.id) === id); return b ? batchRow(b) : null; }
     return null;
   }
 
@@ -418,16 +417,6 @@
       _score: s
     };
   }
-  function batchRow(b, s = 0) {
-    return {
-      key: 'b:' + b.id,
-      kind: 'batch',
-      label: b.label || 'Untitled batch',
-      hint: 'Contractor · ' + (b.contractorId || '—') + ' · ' + (b.status || 'open'),
-      onclick: () => openContractorBatch(b.id),
-      _score: s
-    };
-  }
   function threadRow(t, s = 0) {
     return {
       key: 't:' + t.id,
@@ -476,7 +465,6 @@
     leads:     visibleLeads,
     quotes:    isManager ? (store.quotes || []) : [],
     campaigns: isManager ? (store.campaigns || []) : [],
-    batches:   isManager ? (store.contractorBatches || []) : [],
     // THREADS ARE MANAGER-ONLY, both halves.
     //
     // This used to index thread NAME and phone for every role and blank only
@@ -518,7 +506,6 @@
       case 'thread':   return threadRow(h.ref, h.score);
       case 'message':  return messageRow(h.ref, h.score);
       case 'campaign': return campaignRow(h.ref, h.score);
-      case 'batch':    return batchRow(h.ref, h.score);
     }
     return null;
   }
@@ -890,7 +877,7 @@
     return {
       page: 'home', action: 'plus', client: 'clients', job: 'jobs',
       invoice: 'invoices', lead: 'leads', thread: 'messages', campaign: 'send',
-      quote: 'quote', batch: 'building', message: 'messages'
+      quote: 'quote', message: 'messages'
     }[kind] || 'search';
   }
 </script>

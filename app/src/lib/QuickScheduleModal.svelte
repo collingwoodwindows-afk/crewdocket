@@ -11,7 +11,7 @@
   // client on a day → createJob) and does not open this sheet.
 
   import { untrack } from 'svelte';
-  import { store, quickScheduleJob } from './store.svelte.js';
+  import { store, quickScheduleJob, cleanerOptions } from './store.svelte.js';
   // livePriceBook, NOT the compiled CATALOG: main.js installs the settings
   // resolvers into catalog.js at boot, so this call composes the owner's
   // price overrides at render time. An owner who re-priced gutters in
@@ -28,7 +28,7 @@
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
   import { openJob } from './drills.svelte.js';
-  import { SALES_PCT } from './pay.js';
+  import { salesOptions, ownerName, displayName } from './people.js';
   import Icon from './Icon.svelte';
   // The overlay kernel — one scroll-lock census, one Escape stack, one Tab
   // trap, one exit ghost, shared with Modal and every other layer.
@@ -106,29 +106,8 @@
 
   // The list of cleaners we've ever seen on a job — picker keeps it short
   // and avoids ambiguity (admin can type a new one but the chips cover 95%).
-  // Title-case + dedupe by lowercase key so 'duk'/'DUK'/'Duk' collapse into
-  // a single 'Duk' chip.
-  function titleCase(s) {
-    const t = String(s || '').trim();
-    if (!t) return '';
-    if (/[A-Z]/.test(t) && /[a-z]/.test(t)) return t;
-    return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
-  }
   const cleaners = $derived.by(() => {
-    const byKey = new Map();
-    for (const j of store.jobs || []) {
-      const raw = String(j?.cleaner || '').trim();
-      if (!raw) continue;
-      const k = raw.toLowerCase();
-      // Exclude Ian (he sells, doesn't clean) and Sam aliases.
-      if (k === 'ian' || k === 'sam' || k === 'me' || k === 'me (owner)' || k === 'owner') continue;
-      if (!byKey.has(k)) byKey.set(k, titleCase(raw));
-    }
-    // Ensure the active crew is always pickable, even if no jobs yet.
-    for (const k of ['Duk', 'Kevin', 'Chris', 'Shiro']) {
-      if (!byKey.has(k.toLowerCase())) byKey.set(k.toLowerCase(), k);
-    }
-    return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b));
+    return cleanerOptions().map(displayName).sort((a, b) => a.localeCompare(b));
   });
 
   // Seed fields on the closed→open transition only. A suggested date/time
@@ -370,9 +349,10 @@
         <div class="field">
           <span class="field-label">Sold by <span class="optional">commission attribution</span></span>
           <div class="chip-row">
-            <button type="button" class="chip" class:active={!soldBy || soldBy === 'admin'} onclick={() => soldBy = null}>Sam · default</button>
-            <button type="button" class="chip" class:active={soldBy === 'ian-online'} onclick={() => soldBy = 'ian-online'}>Ian · online ({SALES_PCT.ian.online * 100}%)</button>
-            <button type="button" class="chip" class:active={soldBy === 'ian-direct'} onclick={() => soldBy = 'ian-direct'}>Ian · direct ({SALES_PCT.ian.direct * 100}%)</button>
+            <button type="button" class="chip" class:active={!soldBy || soldBy === 'admin'} onclick={() => soldBy = null}>{ownerName() || 'Owner'} · in-house</button>
+            {#each salesOptions() as o (o.soldBy)}
+              <button type="button" class="chip" class:active={soldBy === o.soldBy} onclick={() => soldBy = o.soldBy}>{o.label} ({Math.round(o.pct * 100)}%)</button>
+            {/each}
           </div>
         </div>
 

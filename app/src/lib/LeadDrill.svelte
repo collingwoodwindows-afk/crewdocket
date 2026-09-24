@@ -1,4 +1,5 @@
 ﻿<script>
+  import { salesOptions, ownerName, keyOf } from './people.js';
   import { store, updateLead, updateClient, setLeadStatus, convertLeadToClient, createQuote, patchData } from './store.svelte.js';
   import { mapsUrl } from './maps.js';
   import { openQuote, openCampaign } from './drills.svelte.js';
@@ -46,6 +47,16 @@
   // that is stamped on every classified error including the silent ones, whose
   // sentence this drill still owes.
   import { actionFailed } from './firestore.js';
+
+  // A lead assigned to a salesperson is their sale when it converts: web
+  // leads on their online rate, everything else on their direct rate.
+  function assignedSoldBy(lead) {
+    if (!lead?.assignedTo) return null;
+    const person = keyOf(lead.assignedTo);
+    const want = lead.webLead ? 'online' : 'direct';
+    const opts = salesOptions().filter((o) => o.person === person);
+    return (opts.find((o) => o.channel === want) || opts[0])?.soldBy || null;
+  }
 
   // Post-conversion quick-schedule state. After Ian converts a quoted lead
   // to a client, we open this modal pre-filled with the lead's price/service/
@@ -342,7 +353,7 @@
       quickScheduleSeed = {
         total:   Number(lead.total) || 0,
         service: String(lead.service || ''),
-        soldBy:  lead.soldBy || (lead.assignedTo ? (lead.webLead ? 'ian-online' : 'ian-direct') : null)
+        soldBy:  lead.soldBy || assignedSoldBy(lead)
       };
       quickScheduleClientId = newId;
       quickScheduleOpen = true;
@@ -843,10 +854,10 @@
                       value={lead.soldBy || ''}
                       onchange={(e) => saveSoldBy(e.currentTarget.value)}
                     >
-                      <option value="">— Sam (default)</option>
-                      <option value="ian-online">Ian · online (30%)</option>
-                      <option value="ian-direct">Ian · direct (40%)</option>
-                      <option value="sam">Sam</option>
+                      <option value="">— {ownerName() || 'Owner'} (in-house)</option>
+                      {#each salesOptions() as o (o.soldBy)}
+                        <option value={o.soldBy}>{o.label} ({Math.round(o.pct * 100)}%)</option>
+                      {/each}
                     </select>
                   </dd>
                 </dl>

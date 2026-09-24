@@ -38,7 +38,6 @@
    * disabled in that state, with the reason and the fix on screen.
    */
   import { store, isAdminView } from './store.svelte.js';
-  import { crewPctDivergence } from './settings.svelte.js';
   import {
     settingsGroups,
     saveSetting,
@@ -143,7 +142,6 @@
   // snapshot of it. Nothing keeps them in step, so they can already disagree
   // about real money with nobody told. This compares them and reports; it
   // changes no math. Silence means they match.
-  const crewDrift = $derived(crewPctDivergence());
 
   // ─── Editing ────────────────────────────────────────────────────────────
   let editingPath = $state(null);
@@ -289,41 +287,6 @@
         {#if wiring.missing.length}
           <p class="notice-text dim">Not connected: {wiring.missing.join(', ')}.</p>
         {/if}
-      </div>
-    </div>
-  {/if}
-
-  <!-- Two live sources of truth for real pay. The LEGACY app has its own
-       crew-rate screen writing to cwc/crewPcts; this app pays on a compiled
-       snapshot of it. Nothing keeps them in step, so if they have drifted a
-       payout depends on which app you open. Shown only when they actually
-       disagree — silence means they match. -->
-  {#if crewDrift.status === 'diverged'}
-    <div class="notice notice-stop" role="alert">
-      <span class="dot dot-red" aria-hidden="true"></span>
-      <div class="notice-body">
-        <p class="notice-title">
-          The old app’s crew-rate screen and this app disagree about
-          {crewDrift.rows.length === 1 ? 'a rate' : `${crewDrift.rows.length} rates`}.
-        </p>
-        <p class="notice-text">{crewDrift.note}</p>
-        <ul class="drift-list">
-          {#each crewDrift.rows as r (r.who + r.kind)}
-            <li class="drift-row">
-              <span class="drift-who">{r.who}</span>
-              <span class="drift-kind">{r.kind}</span>
-              <span class="drift-vals">
-                <span class="drift-old">{Math.round(r.legacy * 1000) / 10}%</span>
-                <span class="drift-arrow" aria-hidden="true">→</span>
-                <span class="drift-live num">{Math.round(r.live * 1000) / 10}%</span>
-              </span>
-            </li>
-          {/each}
-        </ul>
-        <p class="notice-text dim">
-          This app is paying the figure on the right. Nothing here has changed anyone’s pay —
-          it is only telling you the two disagree.
-        </p>
       </div>
     </div>
   {/if}

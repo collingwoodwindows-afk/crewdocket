@@ -84,7 +84,7 @@ export const SEED_MODES = ['book', 'starter', 'empty', 'demo'];
 export const SEED_MODE =
   SEED_MODES.includes(import.meta.env.VITE_DEMO_SEED)
     ? import.meta.env.VITE_DEMO_SEED
-    : 'book';
+    : 'demo';
 
 // Synthetic authenticated owner. Mirrors the { uid, email, displayName, role,
 // claims } shape watchAuth() produces, with role 'owner' so canManage() and
@@ -106,21 +106,14 @@ export const SEED_MODE =
 // DEMO-MODE ONLY in every branch. This object is read at exactly one call
 // site (App.svelte:110, inside `if (DEMO)`), and a production build collapses
 // DEMO to the literal `false` and eliminates it.
-const DEMO_OWNERS = {
-  demo: {
-    uid: 'demo-owner',
-    email: 'jordan@example.com',
-    displayName: 'Jordan',
-    role: 'owner',
-    claims: { role: 'owner' }
-  },
-  default: {
-    uid: 'demo-owner',
-    email: 'demo@collingwoodwindowcleaning.ca',
-    displayName: 'Sam',
-    role: 'owner',
-    claims: { role: 'owner' }
-  }
+const DEMO_OWNER = {
+  uid: 'demo-owner',
+  email: 'jordan@example.com',
+  displayName: 'Jordan',
+  org: 'demo',
+  role: 'owner',
+  key: 'jordan',
+  claims: { org: 'demo', role: 'owner', key: 'jordan' }
 };
 
-export const DEMO_USER = DEMO_OWNERS[SEED_MODE] || DEMO_OWNERS.default;
+export const DEMO_USER = DEMO_OWNER;

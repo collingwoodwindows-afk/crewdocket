@@ -12,7 +12,7 @@
   import { openJob, openClient } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
   import { money, todayISO, relativeDay, colorFor } from './format.js';
-  import { salesAttribution, salesCut, salesPctFor, isSalesPerson, ownerRevenue, jobCut, normCleaner, isJobDone, isJobPaid, computeSalesStats, isDataLossExtra, dataLossExtraFor } from './pay.js';
+  import { salesAttribution, salesCut, salesPctFor, isSalesPerson, ownerRevenue, jobCut, normCleaner, isJobDone, isJobPaid, computeSalesStats, isDataLossExtra, dataLossExtraFor, isOwner } from './pay.js';
   import { rollupByService, rollupByClient } from './jobcost.js';
   import {
     STATEMENT_PERIODS, resolvePeriod, buildSalesStatement,
@@ -134,7 +134,7 @@
     for (const j of paid) {
       gross      += Number(j.total) || 0;
       revenue    += ownerRevenue(j);
-      crew       += normCleaner(j.cleaner) === 'sam' ? 0 : jobCut(j);
+      crew       += isOwner(j.cleaner) ? 0 : jobCut(j);
       commission += salesCut(j);
     }
     const kept = Math.round((revenue - crew - commission) * 100) / 100;
@@ -169,7 +169,7 @@
       counts[weekIdx]     += 1;
       if (isJobPaid(j)) {
         kept[weekIdx] += ownerRevenue(j)
-          - (normCleaner(j.cleaner) === 'sam' ? 0 : jobCut(j))
+          - (isOwner(j.cleaner) ? 0 : jobCut(j))
           - salesCut(j);
       }
     }

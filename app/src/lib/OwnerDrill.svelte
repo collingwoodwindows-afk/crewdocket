@@ -12,11 +12,8 @@
   // here before, so this business reads exactly as it did.
   const Worker  = $derived(workerNoun({ cap: true }));
   const worker  = $derived(workerNoun());
-  import { computeOwnerStats, weeklyOwnerRevenue, weeklyOwnerProfit, ownerPayoutByCleaner, ownerRevenue, isJobPaid, isInvoicePaid, normCleaner, documentHstRate } from './pay.js';
+  import { computeOwnerStats, weeklyOwnerRevenue, weeklyOwnerProfit, ownerPayoutByCleaner, ownerRevenue, isJobPaid, isInvoicePaid, normCleaner, documentHstRate, isOwner } from './pay.js';
   import { rollupByCrew } from './jobcost.js';
-  // The synthetic day-block id shape has ONE owner. Hand-rolling '_comm_' here
-  // is how project 1 quietly starts swallowing project 11.
-  import { commPrefix, COMM_JOB_PREFIX } from './commercialLedger.js';
   import { downloadCsv } from './crewStatement.js';
   // White-label: the export's title row and filename resolve through
   // business.js rather than naming a business in this file.
@@ -149,19 +146,12 @@
     // O(1) lookups — built once per recompute instead of a find() per invoice.
     const jobById = new Map(store.jobs.map(j => [j.id, j]));
     const clientById = new Map(store.clients.map(c => [c.id, c]));
-    const commPrefixes = (store.commercialJobs || []).map(p => [commPrefix(p.id), p]);
     return store.invoices
       .filter(i => !isInvoicePaid(i))
       .map(i => {
         const job = i.jobId ? jobById.get(i.jobId) || null : null;
         const client = clientById.get(i.clientId);
         const jobClient = job?.clientId ? clientById.get(job.clientId) : null;
-        // Commercial-job invoices have jobId like "_comm_1_4_0" — match
-        // against commercialJobs by the embedded project id so the AR row
-        // shows the project name instead of a bare "Client" label.
-        const commProj = i.jobId && String(i.jobId).startsWith(COMM_JOB_PREFIX)
-          ? (commPrefixes.find(([pre]) => String(i.jobId).startsWith(pre))?.[1] || null)
-          : null;
         return {
           ...i,
           _age: i.date ? daysSince(i.date) : 0,
@@ -178,9 +168,6 @@
             || jobClient?.name
             || i.clientName
             || i.to
-            || commProj?.clientName
-            || commProj?.contactCompany
-            || commProj?.projectName
             || 'Client',
           _cleaner: job?.cleaner || ''
         };
@@ -463,7 +450,7 @@
   // does NOT (owner labour stays in the company), so the crew bars sum higher
   // than the cost line above them. Rather than hide Sam — his workload is
   // real information — the tab says so in a footnote when he's in the list.
-  const samCrewRow = $derived(byCleaner.find(r => normCleaner(r.key) === 'sam') || null);
+  const samCrewRow = $derived(byCleaner.find(r => isOwner(r.key)) || null);
   // WHOSE BOOK THIS IS. The owner's name is RESOLVED here, never spelled in
   // the prose below: on a white-label build "Sam's share of the gross" is a
   // stranger's first name sitting in the operator's own P&L. `normCleaner`

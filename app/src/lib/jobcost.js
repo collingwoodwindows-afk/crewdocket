@@ -36,7 +36,7 @@
 // Pure module: no store import, no runes, safe inside $derived, testable in
 // bare node (money.test.mjs §11).
 
-import { ownerRevenue, jobCut, salesCut, isJobDone, normCleaner } from './pay.js';
+import { ownerRevenue, jobCut, salesCut, isJobDone, normCleaner, isOwner } from './pay.js';
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -83,7 +83,7 @@ export function jobMinutes(j) {
  */
 export function jobEconomics(j) {
   const revenue = ownerRevenue(j);
-  const ownerRun = normCleaner(j?.cleaner) === 'sam';
+  const ownerRun = isOwner(j?.cleaner);
   const crewPay = jobCut(j);
   const crewCost = ownerRun ? 0 : crewPay;
   const salesCost = salesCut(j);

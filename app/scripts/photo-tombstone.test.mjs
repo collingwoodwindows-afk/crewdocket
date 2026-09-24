@@ -568,7 +568,7 @@ section('handoff');
     clientGuarded = new RegExp(`'${TOMBSTONE_FIELD}'`).test(fs);
   } catch (_) {}
   try {
-    const wg = readFileSync(join(here, '..', '..', 'functions', 'wipe-guard.js'), 'utf8');
+    const wg = readFileSync(join(here, '..', '..', 'reference', 'cwc-functions', 'wipe-guard.js'), 'utf8');
     serverGuarded = new RegExp(`'${TOMBSTONE_FIELD}'`).test(wg);
   } catch (_) {}
   ok('the guard wiring is recorded, whichever way round it currently is',
@@ -577,7 +577,7 @@ section('handoff');
     sections.push(
       `NOTE: '${TOMBSTONE_FIELD}' is NOT yet in ` +
       [!clientGuarded && 'firestore.js GUARDED_ARRAY_FIELDS',
-       !serverGuarded && 'functions/wipe-guard.js'].filter(Boolean).join(' or ') +
+       !serverGuarded && 'reference/cwc-functions/wipe-guard.js'].filter(Boolean).join(' or ') +
       ' — the ledger is unguarded until it is.'
     );
   }

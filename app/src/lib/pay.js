@@ -11,59 +11,42 @@
 // the owner AR math reuse the exact same rule the share links render.
 import { invoiceDue, hstRateOf } from './format.js';
 
-// ─── Cleaner pay percentages ───
-// % of job.total paid to whoever did the work (j.cleaner). Per-person.
-export const CLEANER_PCT = {
-  duk:   0.30,
-  kevin: 0.30,
-  sam:   0.35,
-  chris: 0.30,
-  shiro: 0.25,
-  ian:   0     // Ian doesn't clean — he sells. See SALES_PCT below.
-};
+// ─── Compiled pay tables ───
+// Empty on purpose: every business sets its own rates (settings.pay, owner
+// only). A crew member with no rate set falls back to DEFAULT_CLEANER_PCT.
+//
+//   settings.pay.cleanerPct         { [crewKey]: 0.30 }        share of job.total
+//   settings.pay.salesPct           { [person]: { online, direct, commercial } }
+//   settings.pay.contractorOwnerPct { [contractorId]: 0.60 }
+//
+// A job's `soldBy` is '<person>-<channel>' when a salesperson earns on it.
+export const CLEANER_PCT = Object.freeze({});
+export const SALES_PCT = Object.freeze({});
+export const CONTRACTOR_OWNER_PCT = Object.freeze({});
+export const DEFAULT_CLEANER_PCT = 0.30;
 
-// ─── Sales commission percentages ───
-// % of job.total paid to whoever SOLD the job (j.soldBy). Different rates
-// depending on whether the deal came in online vs Ian closing it himself.
-//
-//   soldBy: 'ian-online' → Ian gets 30% (warm web lead, less effort)
-//   soldBy: 'ian-direct' → Ian gets 40% (cold outreach / direct close)
-//   soldBy: 'sam' / 'admin' / null → no commission (Sam sold it)
-//
-// To add another salesperson later, drop them in here.
-//   soldBy: 'ian-commercial' → Ian gets 25%
-//
-// COMMERCIAL IS ITS OWN RATE, set by the owner 2026-08-31 and applied to past
-// jobs as well as future ones. A commercial deal is a bigger ticket for a
-// similar amount of selling — a condo corporation or a property manager signs
-// one contract covering a whole building — so it does not carry the 30% a
-// one-off residential web lead earns, let alone the 40% for a cold close.
-//
-// It is listed FIRST because the attribution regex is not ordered, but a human
-// reading this table should see the rate that governs the largest invoices
-// before the ones that govern a $200 window clean.
-export const SALES_PCT = {
-  ian: {
-    commercial: 0.25,
-    online: 0.30,
-    direct: 0.40
-  }
-};
+// ─── The owner ───
+// Old records name the owner as 'Me (Owner)', 'Me' or 'Owner'; all of them
+// mean whoever owns this business. The store sets the key from the team
+// roster, so `normCleaner('owner')` and the owner's own name land on the same
+// pay line.
+let OWNER_KEY = 'owner';
+const OWNER_ALIASES = new Set(['me (owner)', 'me', 'owner']);
 
-// ─── Contractor take percentages ───
-// When Sam works for an outside contractor (Dazzle, Northern), only a slice
-// of each sub-job's `total` actually flows into Sam's revenue — the rest is
-// the contractor's margin.
-//
-// THIS is the source of truth for the take %. `lib/contractors.js` holds the
-// rest of the contractor config (display name, crew model, colour, terms) and
-// reads its `myTakePct` straight off this table — the dependency runs
-// contractors.js → pay.js, never the other way, so there is no import cycle
-// and no second copy of the rate to keep in sync.
-export const CONTRACTOR_OWNER_PCT = {
-  dazzle:   0.60,   // Sam invoices Dazzle for 60% of each house's gross
-  northern: 1.00    // Sam keeps Northern's full payout; pays crew flat
-};
+export function setOwnerKey(key) {
+  const k = String(key || '').toLowerCase().trim();
+  const next = k && !OWNER_ALIASES.has(k) ? k : 'owner';
+  if (next === OWNER_KEY) return;
+  OWNER_KEY = next;
+  clearPayMemo();
+}
+
+export function ownerKey() { return OWNER_KEY; }
+
+/** True when this name is the business owner (any alias). */
+export function isOwner(name) {
+  return normCleaner(name) === OWNER_KEY;
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SETTINGS READ-THROUGH — the late-bound resolver layer
@@ -151,7 +134,7 @@ function usableMultiplier(v) {
 const COMPILED = {
   cleanerPct(cleanerName) {
     const k = normCleaner(cleanerName);
-    return hasOwn(CLEANER_PCT, k) && usablePct(CLEANER_PCT[k]) ? CLEANER_PCT[k] : 0.30;
+    return hasOwn(CLEANER_PCT, k) && usablePct(CLEANER_PCT[k]) ? CLEANER_PCT[k] : DEFAULT_CLEANER_PCT;
   },
   salesTable: () => SALES_PCT,
   contractorOwnerPct(contractorId) {
@@ -292,6 +275,11 @@ function activeSalesTable() {
   const out = (t && typeof t === 'object' && !Array.isArray(t)) ? t : SALES_PCT;
   if (memo) memoSalesTable = out;
   return out;
+}
+
+/** The commission table in force: { [person]: { [channel]: pct } }. */
+export function salesTable() {
+  return activeSalesTable();
 }
 
 /**
@@ -611,7 +599,7 @@ export function isJobCash(j) {
 // into 'sam' so reporting/scope/payouts consolidate.
 export function normCleaner(name) {
   const k = String(name || '').toLowerCase().trim();
-  if (k === 'me (owner)' || k === 'me' || k === 'owner') return 'sam';
+  if (OWNER_ALIASES.has(k)) return OWNER_KEY;
   return k;
 }
 
@@ -1645,7 +1633,7 @@ export function computeOwnerStats(jobs, invoices, todayIso, extras = [], payouts
   // Cleaner cut sum that EXCLUDES Sam's own jobs. Sam is the owner — his
   // "cut" stays in the company, so it's not a business expense. Matches
   // the /admin Profit page logic exactly.
-  const isSamCleaner = (jb) => normCleaner(jb?.cleaner) === 'sam';
+  const isSamCleaner = (jb) => isOwner(jb?.cleaner);
   // Accumulate directly — the filter() built a throwaway copy of the job list
   // on every call, and this runs twice per computeOwnerStats.
   const sumCut   = (arr) => { let s = 0; for (const x of arr) if (!isSamCleaner(x)) s += jobCut(x); return s; };
@@ -1670,7 +1658,7 @@ export function computeOwnerStats(jobs, invoices, todayIso, extras = [], payouts
   // against lifetime profit. Excluding Sam's own extras (he's the owner;
   // a bonus to himself isn't a business expense).
   const bonusesNet = (extras || [])
-    .filter(e => normCleaner(extraCleanerOf(e)) !== 'sam')
+    .filter(e => !isOwner(extraCleanerOf(e)))
     .reduce((s, e) => s + extraSignedAmount(e), 0);
 
   // Invoice "what's owed" / "what was collected" uses grand (HST-included)
@@ -1819,7 +1807,7 @@ export function weeklyOwnerProfit(jobs, todayIso) {
     const dayDiff = Math.floor((t0 - jd.getTime()) / 86_400_000);
     const weekIdx = 11 - Math.floor(dayDiff / 7);
     if (weekIdx >= 0 && weekIdx < 12) {
-      const cleanerCost = normCleaner(j.cleaner) === 'sam' ? 0 : jobCut(j);
+      const cleanerCost = isOwner(j.cleaner) ? 0 : jobCut(j);
       out[weekIdx] += ownerRevenue(j) - cleanerCost - salesCut(j);
     }
   }

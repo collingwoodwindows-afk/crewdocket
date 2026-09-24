@@ -254,11 +254,11 @@ section('§1  THE WIRE — four files, one payload, pinned to each other off dis
 // campaign-delivery.test.mjs, and it exists for the same reason: the lead wipe
 // of 2026-05-15 was one rule written in two files that quietly disagreed.
 
-const COMMS_SRC = src('v2/src/lib/comms.svelte.js');
-const FN_SRC    = src('functions/index.js');
-const CAMP_SRC  = src('v2/src/lib/campaigns.svelte.js');
-const STORE_SRC = src('v2/src/lib/store.svelte.js');
-const PANE_SRC  = src('v2/src/lib/comms/ConversationPane.svelte');
+const COMMS_SRC = src('app/src/lib/comms.svelte.js');
+const FN_SRC    = src('reference/cwc-functions/index.js');
+const CAMP_SRC  = src('app/src/lib/campaigns.svelte.js');
+const STORE_SRC = src('app/src/lib/store.svelte.js');
+const PANE_SRC  = src('app/src/lib/comms/ConversationPane.svelte');
 
 // ── The client end ────────────────────────────────────────────────────────
 ok('sendSMS accepts campaignId',

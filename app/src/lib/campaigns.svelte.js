@@ -429,8 +429,6 @@ export function audienceLabel(key) {
 //   service matching /commercial/i         0 of 181 clients ·  2 of 27 leads
 //   service matching /residential/i        7 of 181 clients · 17 of 27 leads
 //   businessName present                   1 of 181
-//   commercialJobs[].clientId set          0 of 3   — all three are project
-//                                                     rows with no client link
 //   tags[]                                 0 of 181 — THE TAG AUDIENCE IS
 //                                                     EMPTY against the real
 //                                                     book; nobody tags
@@ -451,32 +449,18 @@ export function audienceLabel(key) {
 const COMMERCIAL_RE  = /commercial/i;
 const RESIDENTIAL_RE = /residential/i;
 
-// Client ids that have a commercial PROJECT against them. Only meaningful for
-// clients: client ids and lead ids are separate sequences, so testing a lead's
-// id against this set would match a stranger.
-function commercialClientIds() {
-  const ids = new Set();
-  for (const cj of store.commercialJobs || []) {
-    if (cj?.clientId != null) ids.add(cj.clientId);
-  }
-  return ids;
-}
-
 /**
  * @returns {{kind:'commercial'|'residential'|'unknown', why:string, explicit:boolean}}
  * `explicit: true` means the record itself says so. `false` means we inferred
  * it from the billing rhythm — true often enough to route a blast, never true
  * enough to state as a fact.
  */
-export function propertyClassOf(rec, { commercialIds = null, kind = 'client' } = {}) {
+export function propertyClassOf(rec) {
   if (!rec) return { kind: 'unknown', why: 'no record', explicit: false };
   const type = String(rec.type || '').toLowerCase();
   const service = String(rec.service || '');
   if (type === 'commercial') return { kind: 'commercial', why: 'marked commercial', explicit: true };
   if (COMMERCIAL_RE.test(service)) return { kind: 'commercial', why: 'commercial service on file', explicit: true };
-  if (kind !== 'lead' && commercialIds && rec.id != null && commercialIds.has(rec.id)) {
-    return { kind: 'commercial', why: 'has a commercial project', explicit: true };
-  }
   if (String(rec.businessName || '').trim()) return { kind: 'commercial', why: 'business name on file', explicit: true };
   if (RESIDENTIAL_RE.test(service)) return { kind: 'residential', why: 'residential service on file', explicit: true };
   if (type === 'recurring' || type === 'one-time' || type === 'onetime' || type === 'client') {
@@ -522,10 +506,9 @@ export function propertyClassOf(rec, { commercialIds = null, kind = 'client' } =
  * had no property type while the chip beside it could reach nine.
  */
 export function propertyCensus() {
-  const commercialIds = commercialClientIds();
   const out = { total: 0, commercial: 0, residential: 0, unknown: 0, marked: 0, inferred: 0 };
   const tally = (rec, kind) => {
-    const p = propertyClassOf(rec, { commercialIds, kind });
+    const p = propertyClassOf(rec);
     out.total++;
     out[p.kind]++;
     if (p.explicit) out.marked++;
@@ -1088,7 +1071,6 @@ function unpaidByClient() {
 // Candidates for a segment, in book order, each carrying the REASON it
 // qualified so the recipient list can show its work instead of a bare name.
 function segmentCandidates(f) {
-  const commercialIds = commercialClientIds();
   const lastServed = lastServedByClient();
   const owed = unpaidByClient();
   const area = String(f.area || '').trim().toLowerCase();
@@ -1103,7 +1085,7 @@ function segmentCandidates(f) {
 
   const out = [];
   const consider = (rec, kind) => {
-    const p = propertyClassOf(rec, { commercialIds, kind });
+    const p = propertyClassOf(rec);
     if (f.prop !== 'any' && p.kind !== f.prop) return;
 
     const type = String(rec.type || '').toLowerCase();

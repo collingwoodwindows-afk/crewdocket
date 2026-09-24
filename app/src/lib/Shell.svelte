@@ -1,6 +1,6 @@
 <script>
   import { route, navigate, isActive } from './router.svelte.js';
-  import { store, setViewAs, cleanerOptions, viewerName, scopedJobs, scopedInvoices, canManage, isAdminView } from './store.svelte.js';
+  import { store, setViewAs, cleanerOptions, viewerName, scopedJobs, scopedInvoices, canManage, isAdminView, isSalesView } from './store.svelte.js';
   import { comms } from './comms.svelte.js';
   import { isInvoicePaid } from './pay.js';
   import { signOut, onNetChange } from './firestore.js';
@@ -9,7 +9,7 @@
   // edge cannot start a cycle). The chrome used to spell the operator's company
   // name into a `title` attribute on every screen of every session; it now asks
   // the resolvers, so a second crew sees their own name and never Sam's.
-  import { businessName, appName, shortName, BUSINESS_DEFAULTS } from './business.js';
+  import { businessName, appName, shortName } from './business.js';
   import { toast } from './toast.svelte.js';
   import Icon from './Icon.svelte';
   import ActionMenu from './ActionMenu.svelte';
@@ -67,28 +67,6 @@
   const brandTitle = $derived(`${bizName} · ${appName()}`);
 
   // ─── The Legacy escape hatch — CWC ONLY (rollout item 10) ────────────────
-  // `public/legacy/` is Collingwood Window Cleaning's 2023 window-cleaning app.
-  // It is deployed to CWC's Firebase project and to no other: a second tenant
-  // runs on their own project, where `/` serves nothing but this app's own
-  // index. Ungated, the link was a one-tap trip into another company's dead
-  // software — a landscaper tapping "Legacy" and landing in a window-cleaning
-  // CRM from three years ago.
-  //
-  // The gate is the resolved identity, not a build flag, because the build is
-  // identical for every tenant today and a flag defaulting to ON gates nothing.
-  // `VITE_LEGACY_APP=off` is the explicit kill switch for a CWC-branded build
-  // that no longer ships the legacy bundle. Unset in every build that exists,
-  // so this renders byte-for-byte as before for Sam.
-  //
-  // Note the pre-settings render: before `store.settings` arrives, the resolver
-  // returns the compiled default, so a brand-new tenant can see the link for
-  // one paint. Harmless — on their project that href 404s to their own shell —
-  // and the alternative (gating on load state) would hide it from Sam offline,
-  // which is exactly when he is most likely to want the old app.
-  const showLegacy = $derived(
-    (import.meta.env?.VITE_LEGACY_APP !== 'off') && bizName === BUSINESS_DEFAULTS.name
-  );
-
   // v3 IA — nav grouped by the owner's mental model, not a flat list:
   // OPERATE (the daily loop) · SELL (pipeline -> relationship) ·
   // MONEY (what's owed in + out) · PROJECTS (multi-day tracks).
@@ -138,7 +116,7 @@
 
   const nav = $derived(
     store.viewAs === 'admin'              ? adminNav
-    : (store.currentUser?.role === 'sales' || store.viewAs === 'ian') ? salesNav
+    : isSalesView() ? salesNav
     : cleanerNav
   );
 
@@ -176,7 +154,7 @@
   ];
   const mobileNav = $derived(
     store.viewAs === 'admin'              ? adminMobile
-    : (store.currentUser?.role === 'sales' || store.viewAs === 'ian') ? salesMobile
+    : isSalesView() ? salesMobile
     : cleanerMobile
   );
 
@@ -646,9 +624,8 @@
         <span class="viewer-name">{viewerName()}</span>
         <span class="viewer-role">{
           store.viewAs === 'admin' ? 'Owner'
-          : store.viewAs === 'ian' ? 'Sales'
-          : store.currentUser?.role === 'sales' ? 'Sales'
-          : 'Cleaner'
+          : isSalesView() ? 'Sales'
+          : 'Crew'
         }</span>
       </span>
       <span class="viewer-caret" class:open={viewerOpen}><Icon name="arrow-left" size={14} /></span>
@@ -750,12 +727,6 @@
           {#if demo}<span class="brand-sub brand-sub-demo" title="Sandbox — synthetic data, no login. Changes reset on reload.">Sandbox</span>{/if}
         </span>
       </div>
-      {#if showLegacy}
-        <a href="/" class="back-link" title="Open the legacy app">
-          <Icon name="arrow-left" size={11} />
-          <span>Legacy</span>
-        </a>
-      {/if}
     </div>
   </aside>
 
@@ -1037,12 +1008,6 @@
           <span class="vm-mark vm-mark-out"><Icon name="arrow-left" size={12} /></span>
           <span class="vm-label-text">Sign out</span>
         </button>
-        {#if showLegacy}
-          <a href="/" class="back-link ms-legacy" title="Open the legacy app">
-            <Icon name="arrow-left" size={11} />
-            <span>Legacy</span>
-          </a>
-        {/if}
       </div>
     </div>
   </div>
