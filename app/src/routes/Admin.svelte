@@ -35,7 +35,7 @@
     hstStampMismatches
   } from '../lib/pay.js';
   // The three detectors that had no reader. See the integrity block below.
-  import { getGuardTrips } from '../lib/firestore.js';
+  import { getGuardTrips } from '../lib/data/core.js';
   import { campaignRetentionReport } from '../lib/campaigns.svelte.js';
   import { rollupByService, rollupByCrew } from '../lib/jobcost.js';
   // WHITE-LABEL: this page narrates the owner by name in four places. The name

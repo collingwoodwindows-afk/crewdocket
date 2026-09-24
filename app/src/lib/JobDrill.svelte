@@ -17,6 +17,7 @@
   // may be spelled out in a body below. business.js is a leaf module
   // (imports only format.js), so this edge is cycle-safe.
   import { businessName, paymentLine } from './business.js';
+  import { nextId } from './data/core.js';
   import { directionsUrl, mapsUrl } from './maps.js';
   // THE AUDIT TRAIL. audit.js reconstructs this job's history from stamps that
   // already exist on the record — it writes nothing. Using it here instead of a
@@ -614,7 +615,6 @@
       const count    = Math.max(1, Math.min(52, Number(recurCount) || 4));
       const nowIso = new Date().toISOString();
       const who = viewerName();
-      let maxId = (store.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
       const newJobs = [];
       // Strip audit + outcome fields from the source job so each child starts
       // fresh — otherwise every child inherits the source's lastEditedBy etc.
@@ -625,10 +625,8 @@
         ...sourceClean
       } = job;
       for (let i = 1; i <= count; i++) {
-        maxId += 1;
         newJobs.push({
           ...sourceClean,
-          id: maxId,
           date: isoOffsetDays(job.date, interval * i),
           status: 'scheduled',
           payStatus: 'unpaid',
@@ -640,7 +638,10 @@
           _createdAt: nowIso, _createdBy: 'v2-recurring'
         });
       }
-      await patchData((raw) => ({ jobs: [...(raw.jobs || []), ...newJobs] }));
+      await patchData((raw) => {
+        const first = nextId(raw, 'jobs');
+        return { jobs: [...(raw.jobs || []), ...newJobs.map((j, i) => ({ ...j, id: first + i }))] };
+      });
       await updateJob(jobId, { recurring: { interval, count, createdAt: nowIso, createdBy: who } });
       toast.success(`Scheduled ${count} recurring jobs · every ${interval} days`);
       recurOpen = false;
@@ -934,7 +935,6 @@
               try {
                 const nowIso = new Date().toISOString();
                 const who = viewerName();
-                const maxId = (store.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
                 const {
                   lastEditedBy: _x1, lastEditedAt: _x2,
                   completedBy: _x3, completedAt: _x4,
@@ -943,13 +943,12 @@
                 } = job;
                 const copy = {
                   ...clean,
-                  id: maxId + 1,
                   status: 'scheduled', payStatus: 'unpaid', paid: false, payMethod: '',
                   createdAt: nowIso, createdBy: who,
                   lastEditedAt: nowIso, lastEditedBy: who,
                   _createdAt: nowIso, _createdBy: 'v2-duplicate'
                 };
-                await patchData((raw) => ({ jobs: [...(raw.jobs || []), copy] }));
+                await patchData((raw) => ({ jobs: [...(raw.jobs || []), { ...copy, id: nextId(raw, 'jobs') }] }));
                 toast.success('Duplicated · new draft created');
               } catch (e) { toast.error(actionFailed('duplicate this job', e)); }
             } },

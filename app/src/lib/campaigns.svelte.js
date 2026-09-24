@@ -104,12 +104,12 @@
 // by hand — see campaignRetentionReport(); this module deletes nothing it was
 // not explicitly asked to delete.
 
-import { store, patchData, viewerName, DOC_LIMIT_BYTES, findInvoiceForJob } from './store.svelte.js';
+import { store, patchData, decideData, viewerName, findInvoiceForJob } from './store.svelte.js';
 // THE LOCK LAYER's transport. decideDataPatchTx is an atomic read-decide-write
 // against cwc/data that hands the decision back; refuseWrite is how a builder
 // aborts its own write on purpose, with a sentence a human reads verbatim and
 // no Retry button under it. See THE SEND LEASE below.
-import { decideDataPatchTx, refuseWrite, isRefusal } from './firestore.js';
+import { refuseWrite, isRefusal } from './firestore.js';
 // DEMO is not a detail here. In the sandbox decideDataPatchTx reads nothing and
 // writes nothing, so an unbranched caller would read "no lease on the document"
 // as "the lock is free" when no document was consulted at all.
@@ -1651,7 +1651,7 @@ async function claimSendLease(campaignId, name) {
 
   let res;
   try {
-    res = await decideDataPatchTx((raw) => {
+    res = await decideData((raw) => {
       const now = Date.now();
       const cur = readLease(raw, now);
       if (cur && !cur.readable) {
@@ -1704,7 +1704,7 @@ async function claimSendLease(campaignId, name) {
 async function renewSendLease(campaignId, name) {
   let res;
   try {
-    res = await decideDataPatchTx((raw) => {
+    res = await decideData((raw) => {
       const now = Date.now();
       const cur = readLease(raw, now);
       if (!cur || !cur.readable || !cur.mine || !cur.live) {
@@ -1738,7 +1738,7 @@ async function renewSendLease(campaignId, name) {
  */
 async function releaseSendLease() {
   try {
-    await decideDataPatchTx((raw) => {
+    await decideData((raw) => {
       const cur = readLease(raw, Date.now());
       // Only ever release OUR OWN claim. Releasing a lease that has already
       // been reclaimed by another device would unlock a run that is in flight.
@@ -2132,13 +2132,9 @@ export function campaignRetentionReport({ records = null, now = Date.now() } = {
   const totalBytes = rows.reduce((n, r) => n + r.bytes, 0);
   const dropBytes = rows.reduce((n, r) => n + (r.verdict === 'drop' ? r.reclaimable : 0), 0);
   const slimBytes = rows.reduce((n, r) => n + (r.verdict === 'slim' ? r.reclaimable : 0), 0);
-  const docBytes = Number(store.docBytes) || 0;
-
   const summary = [];
   summary.push(
-    rows.length + ' campaign record' + (rows.length === 1 ? '' : 's') + ' · ' + kb(totalBytes) + ' KB' +
-    (docBytes ? ' — ' + Math.round(totalBytes / docBytes * 100) + '% of the document as it stands' : '') +
-    ' · ' + Math.round(totalBytes / DOC_LIMIT_BYTES * 1000) / 10 + '% of the 1 MiB ceiling.'
+    rows.length + ' campaign record' + (rows.length === 1 ? '' : 's') + ' · ' + kb(totalBytes) + ' KB.'
   );
   if (rows.length >= RETENTION_POLICY.maxRecords) {
     summary.push('History is at its ' + RETENTION_POLICY.maxRecords + '-record cap: the oldest blast rolls off on the next send. That is the cap working, not a fault.');
@@ -2159,8 +2155,8 @@ export function campaignRetentionReport({ records = null, now = Date.now() } = {
   return {
     count: rows.length,
     totalBytes,
-    docShare: docBytes ? totalBytes / docBytes : null,
-    limitShare: totalBytes / DOC_LIMIT_BYTES,
+    docShare: null,
+    limitShare: null,
     reclaimable: { drop: dropBytes, slim: slimBytes, total: dropBytes + slimBytes },
     policy: RETENTION_POLICY,
     rows,

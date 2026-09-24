@@ -22,6 +22,7 @@
   // knows one, the trade profile's otherwise, and exactly 2 with nothing
   // installed, so this install's numbers are unchanged.
   import { defaultJobHours } from './trades.js';
+  import { nextId } from './data/core.js';
   import { actionFailed } from './firestore.js';
   import Modal from './Modal.svelte';
   import Button from './Button.svelte';
@@ -288,7 +289,7 @@
       // drill, job and invoice keys on that id.
       await patchData((raw) => {
         const list = raw.clients || [];
-        const maxId = list.reduce((m, c) => Math.max(m, Number(c.id) || 0), 0);
+        const maxId = nextId(raw, 'clients') - 1;
         created = {
           id: maxId + 1,
           name: nm.value,                 // 'jane doe' → 'Jane Doe'; 'McDonald' untouched

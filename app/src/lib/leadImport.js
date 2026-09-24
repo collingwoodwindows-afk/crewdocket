@@ -14,7 +14,7 @@
 //
 // NOTHING HERE CONTACTS ANYBODY. It creates lead records.
 //
-// IT IMPORTS NOTHING. importLeads() is handed patchData and viewerName by
+// It imports only the pure id helper. importLeads() is handed patchData and viewerName by
 // its caller rather than reaching for the store, which is what lets the id
 // allocation and the dedupe — the two parts that can silently duplicate a
 // customer — be run against a fake document in a plain node test.
@@ -33,6 +33,8 @@
  * spreadsheet is tab-separated and looks identical to the eye.
  * @returns {string[][]} rows of cells
  */
+import { nextId } from './data/core.js';
+
 export function parseDelimited(text) {
   const src = String(text || '').replace(/\r\n?/g, '\n');
   if (!src.trim()) return [];
@@ -194,14 +196,14 @@ const mail = (e) => String(e || '').trim().toLowerCase();
 let created = 0, skipped = 0;
 
 await patchData((raw) => {
-  const arr = raw.formspreeLeads || raw.leads || [];
+  const arr = raw.leads || [];
   const seenPhone = new Set();
   const seenEmail = new Set();
   for (const r of [...arr, ...(raw.clients || [])]) {
     const d = digits(r?.phone); if (d) seenPhone.add(d);
     const m = mail(r?.email);   if (m) seenEmail.add(m);
   }
-  let nextId = arr.reduce((m, l) => Math.max(m, Number(l.id) || 0), 0);
+  let lastId = nextId(raw, 'leads') - 1;
   const add = [];
   created = 0; skipped = 0;
   for (const r of list) {
@@ -214,7 +216,7 @@ await patchData((raw) => {
     if ((d && seenPhone.has(d)) || (m && seenEmail.has(m))) { skipped++; continue; }
     if (d) seenPhone.add(d);
     if (m) seenEmail.add(m);
-    nextId += 1;
+    lastId += 1;
     created += 1;
     add.push({
       name: String(r?.name || '').trim(),
@@ -231,7 +233,7 @@ await patchData((raw) => {
       _createdBy: 'lead-import',
       _importedBy: viewerName(),
       lastContacted: null,
-      id: nextId
+      id: lastId
     });
   }
   return add.length ? { formspreeLeads: [...arr, ...add] } : {};

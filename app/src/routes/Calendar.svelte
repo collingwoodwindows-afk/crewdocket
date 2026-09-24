@@ -823,10 +823,6 @@
   // Roster drag/tap → a booked job, stamped by createJob().
   async function bookClientAt(clientId, date, time, source) {
     const client = clientById.get(clientId);
-    // createJob() derives the new id as max(existing) + 1 from the same array
-    // we can see here, so the id it will use is predictable — which is what
-    // lets us delete the phantom if the write fails.
-    const predictedId = (store.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0) + 1;
     let newId = null;
     const ok = await commit(
       'Booking',
@@ -845,14 +841,9 @@
           total: client?.total || 0
         }, { source });
       },
-      async () => {
-        // Only remove a row that is unmistakably the one we just tried to
-        // create — never guess at someone else's job.
-        const phantom = (store.jobs || []).find(j => j.id === predictedId);
-        if (phantom && phantom.clientId === clientId && phantom.date === date && phantom.time === time) {
-          await deleteJob(predictedId);
-        }
-      }
+      // A failed write never reaches the board (the data layer drops its
+      // paint), so there is nothing to revert.
+      null
     );
     return ok ? newId : null;
   }
@@ -884,21 +875,13 @@
   // One tap accepts a standing plan onto the day you're looking at. Nothing
   // auto-books; this is the accept.
   async function bookRecurringHere(s, targetDay = selectedDay) {
-    const snapshot = (store.recurringSeries || []).find(x => x.id === s.id);
-    const predictedId = (store.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0) + 1;
     let jobId = null;
     const ok = await commit(
       'Booking',
       async () => { jobId = await bookSeriesOccurrence(s.id, targetDay); },
-      // Booking advances the SERIES as well as creating the job, so the
-      // rollback has to put both back or the plan silently skips a cycle.
-      async () => {
-        if (!snapshot) return;
-        await patchData((raw) => ({
-          jobs: (raw.jobs || []).filter(j => j.id !== (jobId ?? predictedId)),
-          recurringSeries: (raw.recurringSeries || []).map(x => x.id === s.id ? snapshot : x)
-        }));
-      }
+      // The job and the series advance in one transaction; if it fails,
+      // neither changed.
+      null
     );
     if (!ok) return;
     toast.success('Booked recurring · ' + (clientById.get(s.clientId)?.name || ''));

@@ -44,7 +44,8 @@
   // The price book knows how long a service takes. `dur: 2` was a literal in
   // the one-tap booking below, so a gutter clean and a single storm window
   // both blocked two hours on the calendar.
-  import { defaultJobHours } from '../trades.js';
+  import { defaultJobHours, defaultService } from '../trades.js';
+  import { nextId } from '../data/core.js';
   // `comms` for the email lane below — read-only, and no new subscription:
   // /comms starts the email feed and this rail only renders inside /comms.
   import { comms, formatPhone } from '../comms.svelte.js';
@@ -640,10 +641,8 @@
     if (!c) return;
     qaBusy = true;
     try {
-      const maxId = (store.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
-      const service = qaService || c.service || 'Window Cleaning';
+      const service = qaService || c.service || defaultService();
       const job = {
-        id: maxId + 1,
         clientId: c.id,
         clientName: c.name || '',
         date: qaDate,
@@ -659,7 +658,7 @@
         _createdAt: new Date().toISOString(),
         _createdBy: 'comms-quickadd'
       };
-      await patchData((raw) => ({ jobs: [...(raw.jobs || []), job] }));
+      await patchData((raw) => ({ jobs: [...(raw.jobs || []), { ...job, id: nextId(raw, 'jobs') }] }));
       toast.success(`Job scheduled · ${qaDate} ${qaTime}`);
       qaOpen = false;
     } catch (e) { toast.error(actionFailed('schedule that job', e)); }

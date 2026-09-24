@@ -44,6 +44,7 @@
   // here would be the first place they drifted.
   import { secondAsk } from './ThreadList.svelte';
   import { store, patchData, viewerName, markInvoicePaid } from '../store.svelte.js';
+  import { nextId } from '../data/core.js';
   import { openClient, openLead, openInvoice } from '../drills.svelte.js';
   import { depositForEmail, AUTO_SAFE } from '../etransferMatch.js';
   import { gmailCompose, gmailThread, EMAIL_TEMPLATES } from '../emailTemplates.js';
@@ -676,8 +677,7 @@
       let newId = null;
       await patchData((raw) => {
         const leads = raw.leads || [];
-        const maxId = leads.reduce((m, l) => Math.max(m, Number(l.id) || 0), 0);
-        newId = maxId + 1;
+        newId = nextId(raw, 'leads');
         return { leads: [...leads, {
           id: newId,
           name: e.fromName || e.fromEmail,

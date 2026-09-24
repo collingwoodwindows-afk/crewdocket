@@ -241,7 +241,7 @@ await section('layer: a builder that skips nextId is caught, not silently overwr
 await section('layer: decide() reads fresh and never paints', async () => {
   const { layer, backend } = makeLayer({ shared: {} });
   layer.start('org1'); await settle();
-  const LEASE = 'campaignSendLease';
+  const LEASE = 'campaignLease';
   const r1 = await layer.decide((raw) => {
     if (raw[LEASE]) throw new Error('held');
     return { patch: { [LEASE]: { at: 1, by: 'a' } }, value: 'mine' };

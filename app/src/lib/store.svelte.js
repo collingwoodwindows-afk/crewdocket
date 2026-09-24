@@ -66,7 +66,10 @@
 //   (pendingWrites, sessionEpoch, quotesRaw) and needs a small internal
 //   module to own it.
 
-import { subscribeToData, subscribeToQuotes, subscribeToCrewPcts, writeDataPatch, writeDataPatchTx, writeQuotesPatchTx, writePublicShare, resetLossBudgets, db } from './firestore.js';
+import { writePublicShare, guardedWrite, setPendingProbe, classifyError, db } from './firestore.js';
+import { createDataLayer } from './data/layer.js';
+import { firestoreBackend, memoryBackend } from './data/backends.js';
+import { nextId } from './data/core.js';
 // Share-token hardening needs two things firestore.js doesn't wrap: an
 // existence probe on publicShares (so an already-minted doc keeps its id) and
 // the deleteField() sentinel (so PII already written to a world-readable doc
@@ -465,39 +468,29 @@ export function cleanerOptions() {
 }
 
 function buildCleanerOptions(jobs) {
-  // Consolidate aliases ('me', 'me (owner)', 'owner' → 'sam') so the
-  // viewer picker doesn't show duplicates of the same person. Uses pay.js's
-  // normCleaner — the exact same alias folding the pay math applies — rather
-  // than the byte-identical inline copy that used to live here and could
-  // silently drift from it.
+  // Everyone who has been assigned work, plus everyone on the roster. The
+  // owner and salespeople are not crew options.
   const set = new Set();
   for (const j of jobs) {
     if (j.cleaner) set.add(normCleaner(j.cleaner));
   }
-  // Pre-seed known active cleaners so they always appear, even when there
-  // are no jobs assigned yet (Kevin was missing from the picker because no
-  // jobs had his name on them yet).
-  for (const k of ['duk', 'kevin', 'chris', 'shiro']) set.add(k);
-  // Sam is the owner — he has a dedicated "Myself · Owner" entry at the top
-  // of the picker. Don't duplicate him in the cleaner list. Ian sells, never
-  // cleans — exclude him too so the picker only shows real cleaning crew.
-  set.delete('sam');
-  set.delete('ian');
+  for (const m of (store.crewRoster || [])) {
+    const k = normCleaner(m?.key || m?.name);
+    if (k && !m?.notCrew) set.add(k);
+  }
+  for (const k of nonCrewKeys()) set.delete(k);
   return Array.from(set).filter(Boolean).sort();
 }
 
-// ═══ §4 CREW ROSTER DERIVATION ═══════════════════════════════════════════
-// Rebuild `store.cleaners` — the [{ name, phone, ratePct? }] roster contract
-// DaySheet's crew texting (and any future crew-comms surface) consumes.
-// Derived crew names (same normalized keys as the viewAs picker) seed the
-// list so every active cleaner appears even before a roster record exists;
-// crewRoster entries then overlay by lowercased name, so roster fields
-// (phone, ratePct, canonical spelling) always win. Roster-only members
-// (e.g. Ian, who never appears in j.cleaner) are appended.
-//
-// Same explicit-recompute idiom as recomputeViewAs — called from every path
-// that replaces store.jobs or store.crewRoster (applyData, patchData's
-// optimistic branch, maybeBackfillIds).
+// Roster members who sell or own rather than clean.
+function nonCrewKeys() {
+  const out = new Set();
+  for (const m of (store.crewRoster || [])) {
+    if (m?.role === 'owner' || m?.role === 'sales' || m?.notCrew) out.add(normCleaner(m?.key || m?.name));
+  }
+  return out;
+}
+
 function recomputeCleaners() {
   const byKey = new Map();
   for (const key of cleanerOptions()) {
@@ -512,26 +505,13 @@ function recomputeCleaners() {
   store.cleaners = Array.from(byKey.values());
 }
 
-let unsub = null;
-let unsubQuotes = null;
-let unsubCrewPcts = null;
-let backfillRan = false;
-// Raw shape of cwc/quotes doc (separate from cwc/data). Keeps `quotes`,
-// `nextQuoteNum`, `updatedAt`. We keep the raw around so writers can
-// merge against the latest server state in the transactional patch.
-let quotesRaw = null;
-// While > 0, in-flight writes; cache snapshots are ignored so the optimistic
-// local update doesn't get clobbered by a delayed cache replay.
-let pendingWrites = 0;
-// Bumped by stopSubscription(). A write that was in flight across a user swap
-// resolves into a session that is no longer its own; its rollback ledger (§7)
-// refers to the PREVIOUS account's arrays and must not be replayed over the
-// new session's data. Everything that survives an await compares this.
+// The data layer for the signed-in person's business. See lib/data/.
+let layer = null;
 let sessionEpoch = 0;
-// Bumped by applyData(). Lets the rollback tell "nothing has landed since I
-// painted" from "the server has spoken" for the one optimistic field that is
-// a primitive (emailSignature) and so has no reference identity to test.
+// Bumps on every change the layer reports; some callers compare it to tell
+// whether the server has spoken since they last looked.
 let snapshotSeq = 0;
+setPendingProbe(() => layer?.pending || 0);
 
 // ═══ §5 QUOTE SERIALIZATION ══════════════════════════════════════════════
 // ─── Quote shape normalizer ────────────────────────────────────────────────
@@ -658,228 +638,6 @@ function denormalizeQuote(q) {
   return out;
 }
 
-function backfillMissingIds(arr, opts = {}) {
-  // Returns { arr: array possibly with new ids, changed: boolean }
-  // When opts.alsoSetNum is true, also mirror id → num if num is missing.
-  // (Legacy app uses inv.num for ?share=inv_NNNN customer links.)
-  if (!Array.isArray(arr) || arr.length === 0) return { arr, changed: false };
-  let maxId = arr.reduce((m, x) => {
-    const id = Number(x?.id);
-    const num = Number(x?.num);
-    return Math.max(m, Number.isFinite(id) ? id : 0, Number.isFinite(num) ? num : 0);
-  }, 0);
-  let changed = false;
-  const next = arr.map((x) => {
-    if (!x) return x;
-    const next = { ...x };
-    let touched = false;
-    if (next.id === undefined || next.id === null) {
-      maxId += 1;
-      next.id = maxId;
-      touched = true;
-    }
-    if (opts.alsoSetNum && (next.num === undefined || next.num === null || next.num === '')) {
-      next.num = next.id;
-      touched = true;
-    }
-    if (touched) changed = true;
-    return next;
-  });
-  return { arr: next, changed };
-}
-
-async function maybeBackfillIds(d) {
-  if (backfillRan) return;
-  backfillRan = true;
-  try {
-    // THE ALIAS SEAM, ON BOTH SIDES. This loop reads the LOGICAL name `leads`,
-    // but the live document holds the array under `formspreeLeads` and carries
-    // no `leads` key at all — so `d.leads` was undefined, the branch measured
-    // an empty array, `changed` came back false, and the lead half of this
-    // backfill has repaired exactly nothing since the day it shipped. That is
-    // the silent half.
-    //
-    // The armed half is what happened if it ever HAD produced rows: the write
-    // below goes through writeDataPatch, a plain merge, and a `leads` key in
-    // that patch lands as a SECOND top-level array beside `formspreeLeads` —
-    // which permanently disarms aliasLeadsIn (it only aliases when `leads` is
-    // absent) and points every builder in the app at the fossil. Alias in here,
-    // alias out at the write, exactly like patchData does.
-    const src = aliasLeadsIn(d);
-    const patch = {};
-    // Note: quotes live in cwc/quotes (separate doc), not cwc/data — no backfill here.
-    for (const key of ['invoices', 'jobs', 'clients', 'leads']) {
-      const arr = Array.isArray(src?.[key]) ? src[key] : [];
-      const { arr: next, changed } = backfillMissingIds(arr, { alsoSetNum: key === 'invoices' });
-      if (changed) patch[key] = next;
-    }
-    // One-time cleanup of bogus test jobs created by an earlier click-to-add
-    // empty hour bug. Safe to keep running — only matches jobs with the
-    // specific v2-hour-click stamp.
-    if (Array.isArray(src?.jobs)) {
-      const cleaned = (patch.jobs || src.jobs).filter(j => j?._createdBy !== 'v2-hour-click');
-      if (cleaned.length < (patch.jobs || src.jobs).length) {
-        patch.jobs = cleaned;
-      }
-    }
-    if (Object.keys(patch).length > 0) {
-      // Painted through the same ledger as every other write (§7). This one
-      // matters for a specific reason: the guard in firestore.js SKIPS the
-      // backfill when there is no confirmed snapshot to measure against, and
-      // it can be refused outright when a repair looks like a truncation.
-      // Either way the write doesn't land — and without an undo the store
-      // would keep ids and a job-list that only ever existed on this device,
-      // which is a worse starting point for the rest of the session than the
-      // un-repaired data. The backfill is idempotent, so the next load retries.
-      const ledger = beginOptimistic();
-      for (const k of Object.keys(patch)) {
-        // store.leads holds the NORMALIZED shape; store.raw holds the on-disk
-        // rows. Painting raw rows into store.leads here would hand the Leads
-        // page a shape it never otherwise sees.
-        ledger.stage(k, k === 'leads' ? patch[k].map(normalizeLead) : patch[k]);
-      }
-      // store.raw carries the ON-DISK shape. Mirror both spellings the way
-      // patchData does, so nothing downstream ever sees a shadow doc where the
-      // two names disagree about which rows exist.
-      const nextRaw = { ...store.raw, ...patch };
-      if (patch.leads) {
-        nextRaw.formspreeLeads = patch.leads;
-        nextRaw.leads = patch.leads;
-      }
-      ledger.stage('raw', nextRaw);
-      if (patch.jobs) recomputeCleaners();
-      try {
-        // aliasLeadsOut mutates, so it gets a copy — `patch` is still read
-        // below for the log line and must not lose its logical key names.
-        await writeDataPatch(aliasLeadsOut({ ...patch }));
-      } catch (e) {
-        const restored = rollbackOptimistic(ledger);
-        if (restored.has('jobs')) recomputeCleaners();
-        throw e;
-      }
-      console.info('[store] backfill/cleanup applied:', Object.keys(patch).join(', '));
-    }
-  } catch (e) {
-    console.warn('[store] backfill failed (rolled back; retries on next load)', e);
-  }
-}
-
-// ═══ §6 SUBSCRIPTION LIFECYCLE ═══════════════════════════════════════════
-// Three live listeners: cwc/data (the fat doc), cwc/quotes, cwc/crewPcts.
-// App.svelte owns the pairing — it calls stopSubscription() then
-// startSubscription() whenever the Firebase uid changes, and setCurrentUser()
-// BEFORE either. So stopSubscription must leave this module in the exact
-// state a cold boot would, minus the auth fields.
-
-/**
- * Open the three Firestore listeners and start filling the store.
- * WRITES: store.loadState / error / raw and every data array (via applyData),
- * store.quotes (via the cwc/quotes handler), store.legacyCrewPcts.
- * GUARANTEES: idempotent — a second call while live is a no-op, so it can
- * never double-subscribe. Each listener is registered exactly once and its
- * unsubscribe is held for stopSubscription().
- */
-export function startSubscription() {
-  // Sandbox: load synthetic seed instead of subscribing to Firestore.
-  if (DEMO) { startDemoSubscription(); return; }
-  if (unsub) return;
-  // Quotes doc (cwc/quotes) — separate from cwc/data because the legacy app
-  // has always written them there. Both v2 and the legacy CRM read this same
-  // doc so quote-num collisions can't happen.
-  if (!unsubQuotes) {
-    unsubQuotes = subscribeToQuotes(
-      (d, meta) => {
-        // Same resync exception as applyData — see the note there.
-        if (pendingWrites > 0 && meta?.fromCache && !meta?.resync) return;
-        quotesRaw = d || {};
-        const arr = Array.isArray(d?.quotes) ? d.quotes : [];
-        store.quotes = arr.map(normalizeQuote);
-      },
-      (e) => { console.warn('[store] cwc/quotes error', e); }
-    );
-  }
-  // The legacy app's crew-rate editor writes to its own doc (cwc/crewPcts).
-  // v2 pays on the compiled CLEANER_PCT/SALES_PCT snapshot of it, so the two
-  // can silently disagree about real money. Read it ONLY to compare — nothing
-  // here feeds the pay math. See crewPctDivergence() in settings.svelte.js.
-  if (!unsubCrewPcts) {
-    unsubCrewPcts = subscribeToCrewPcts(
-      (d) => { store.legacyCrewPcts = (d && typeof d === 'object') ? d : null; store.legacyCrewPctsLoaded = true; },
-      // A read failure here costs nothing the user can act on — it just means
-      // we can't compare, and crewPctDivergence() stays 'unknown'.
-      (e) => { console.warn('[store] cwc/crewPcts error', e); store.legacyCrewPcts = null; store.legacyCrewPctsLoaded = true; }
-    );
-  }
-  unsub = subscribeToData(applyData, (e) => {
-    store.error = e;
-    store.loadState = 'error';
-  });
-}
-
-// ─── Fat-doc size probe ────────────────────────────────────────────────────
-// EVERY array in this app lives in ONE Firestore document (cwc/data), and
-// Firestore caps a single document at 1,048,576 bytes. That ceiling is a
-// CLIFF, not a slope: the first write that would cross it is rejected
-// server-side, and because every mutation in this app is a patch of cwc/data,
-// that one rejection takes down job creation, mark-done, invoicing, payouts,
-// the Formspree lead webhook and the Stripe reconcile webhook — simultaneously
-// and without warning. So we take a reading on every snapshot.
-//
-// JSON byte length is a close PROXY, not exact Firestore accounting. Firestore
-// charges: document name bytes, then per field (field-name UTF-8 bytes + 1)
-// plus the typed value (8 bytes for any number/boolean, string bytes + 1,
-// 1 byte for null, arrays/maps = sum of entries + overhead), plus 32 bytes of
-// document overhead. Versus that, JSON runs a little HIGH on strings (quotes,
-// commas, escapes) and a little LOW on numbers (a 2-char number costs 8 bytes
-// on the server). In practice the two land within a few percent of each other,
-// which is all a tripwire needs — read this as "how close are we", never as a
-// number to do arithmetic against.
-export const DOC_LIMIT_BYTES = 1_048_576;
-
-// Recompute is guarded on the raw-doc reference: Firestore hands us a fresh
-// object per snapshot, so this measures once per snapshot and never on a
-// re-render.
-//
-// The measurement itself is DEFERRED off the snapshot handler. Serializing the
-// whole fat doc and UTF-8 encoding it is the single most expensive thing that
-// used to happen inside applyData — at 150–300 KB it is milliseconds of
-// stringify plus a same-size byte array, and it ran BEFORE the fresh business
-// data reached a single derivation. A burst of writes (optimistic echo, then
-// the server snapshot, then a retry) paid it once per echo. This is a
-// diagnostic — a tripwire read on an Admin line — so it can land a beat late;
-// what it must never do is hold up the frame that shows Sam his jobs.
-//
-// One timer in flight at a time, always measuring the LATEST doc: a continuous
-// snapshot stream can't starve it (the timer is never cancelled/rescheduled)
-// and can't queue up a backlog of stringifies either. If it throws (cyclic
-// value, OOM on a pathological doc) the reading simply goes stale — a
-// diagnostic must never be able to break the data path.
-const DOC_SIZE_DELAY_MS = 400;
-let _docSizeRaw = null;
-let _docSizePending = null;
-let _docSizeTimer = null;
-function recomputeDocBytes(raw) {
-  if (raw === _docSizeRaw) return;
-  _docSizePending = raw;
-  if (_docSizeTimer != null) return;          // a reading is already queued
-  _docSizeTimer = setTimeout(() => {
-    _docSizeTimer = null;
-    const target = _docSizePending;
-    _docSizePending = null;
-    if (target === _docSizeRaw) return;       // already measured (or both null)
-    _docSizeRaw = target;
-    try {
-      // TextEncoder, not String.length — client names carry accents and notes
-      // carry emoji; UTF-16 code units would undercount both.
-      const bytes = target ? new TextEncoder().encode(JSON.stringify(target)).length : 0;
-      store.docBytes = bytes;
-      store.docPct = Math.round((bytes / DOC_LIMIT_BYTES) * 1000) / 10;
-    } catch (e) {
-      console.warn('[store] doc size probe failed (reading left stale)', e);
-    }
-  }, DOC_SIZE_DELAY_MS);
-}
-
 /**
  * One on-disk lead row → the shape every surface reads off `store.leads`.
  * Pure; writes nothing.
@@ -950,238 +708,126 @@ function normalizeLead(l) {
   };
 }
 
-// ─── THE FOSSIL WATCH ──────────────────────────────────────────────────────
-// The document holds leads under `formspreeLeads`, and NOTHING is allowed to
-// create a top-level `leads` array beside it. If one ever appears, aliasLeadsIn
-// stops aliasing (it only fills `leads` when `leads` is absent) and every
-// builder in the app silently switches to reading that second array instead —
-// which is precisely how 27 leads died on 2026-05-15. Firestore has no undo and
-// no client can repair it, so the one thing left is that it must be SEEN rather
-// than discovered months later in a lead count that looks plausible.
-//
-// Both client write paths now alias (patchData always did; writeDataPatch does
-// as of this change), so this should never fire. That is the point: it is an
-// assertion, and an assertion that fires means a write path was added without
-// the alias.
-let leadsFossilWarned = false;
-function assertNoLeadsFossil(d) {
-  if (leadsFossilWarned || !Array.isArray(d?.leads)) return;
-  leadsFossilWarned = true;   // once per session — a per-snapshot shout is noise
-  const fossil = d.leads.length;
-  const disk = Array.isArray(d.formspreeLeads) ? d.formspreeLeads.length : null;
-  console.error(
-    '%c[store] TOP-LEVEL `leads` KEY ON cwc/data',
-    'background:#b91c1c;color:#fff;padding:2px 6px',
-    {
-      leads: fossil,
-      formspreeLeads: disk,
-      meaning: disk === null
-        ? 'the on-disk name is gone — every lead now lives under the wrong key'
-        : `aliasLeadsIn is disarmed: every builder reads these ${fossil} rows, not the ${disk} under formspreeLeads`,
-      cause: 'a client write path merged a `leads` patch without aliasing it out'
-    }
-  );
+// ═══ §6 SUBSCRIPTION LIFECYCLE ═══════════════════════════════════════════
+// App.svelte calls setCurrentUser() first, then startSubscription() once a
+// signed-in person has a business (the `org` claim), and stopSubscription()
+// whenever the account changes.
+
+function myKey() {
+  const u = store.currentUser;
+  return normCleaner(u?.key || u?.displayName || '');
 }
 
-// Apply a cwc/data snapshot to the store. Extracted from the subscription so
-// the DEMO seed path (startDemoSubscription) runs the EXACT same normalization
-// as live Firestore data — zero drift between sandbox and production behavior.
-function applyData(d, meta) {
-      // If a local write is in flight AND this snapshot is from cache
-      // (i.e. echoing our own optimistic state with possibly stale
-      // server data), skip it. The next non-cache snapshot will reconcile.
-      //
-      // EXCEPT a resync. firestore.js flags the re-read it performs after a
-      // REFUSED write with `resync: true`; offline that read comes from the
-      // local cache, and dropping it here is exactly how the refused value
-      // stays on screen looking saved — the failure this whole path exists to
-      // correct. A resync is authoritative by construction (it is the last
-      // state the server confirmed), so it always applies.
-      if (pendingWrites > 0 && meta?.fromCache && !meta?.resync) return;
-      snapshotSeq++;
-      store.raw = d;
-      // Boot-time (and every-snapshot) assertion — see assertNoLeadsFossil.
-      assertNoLeadsFossil(d);
-      store.fromCache = !!meta?.fromCache;
-      store.clients        = Array.isArray(d?.clients)        ? d.clients        : [];
-      store.jobs           = Array.isArray(d?.jobs)           ? d.jobs           : [];
-      store.invoices       = Array.isArray(d?.invoices)       ? d.invoices       : [];
-      // Leads from the Formspree webhook (website form fills). The OTHER
-      // kind of lead — `clients[].type === 'lead'` — is read directly by
-      // the Leads page from store.clients, since updates need to go through
-      // updateClient() and the ClientDrill is what opens.
-      const rawLeads = Array.isArray(d?.formspreeLeads) ? d.formspreeLeads
-                     : Array.isArray(d?.leads)          ? d.leads
-                     : [];
-      store.leads = rawLeads.map(normalizeLead);
-      store.payments       = Array.isArray(d?.payments)       ? d.payments       : [];
-      store.commercialJobs = Array.isArray(d?.commercialJobs) ? d.commercialJobs : [];
-      // Quotes live in cwc/quotes (separate doc, populated by the
-      // subscribeToQuotes handler below). We DO NOT read d?.quotes anymore —
-      // it was empty in production anyway, and reading it here would race
-      // with the cwc/quotes snapshot.
-      store.templates      = Array.isArray(d?.templates)      ? d.templates      : [];
-      // ─── campaigns: the fastest-growing array in the fat doc ───
-      // Append-only mass-SMS send history. Nothing ever prunes it.
-      //
-      // WHERE THE BYTES GO (campaigns.svelte.js · runCampaign): the message
-      // body and the results counters are small change. The weight is the
-      // per-recipient roster — `recipientRefs` ({id, kind} per recipient) and
-      // `recipientIds`, which is a straight id-only MIRROR of the same list,
-      // plus `results.failedPhones`. A 300-name blast is ~5–8 KB, most of it
-      // that duplicated roster. At ~2 blasts/month that's 120–190 KB/yr of
-      // ballast — roughly a third of the doc's whole 350–650 KB/yr growth.
-      //
-      // Nothing derives money, scheduling, or opt-out state from it: the
-      // opt-out rails read `clients`. The only readers are display surfaces
-      // (CampaignComposer's history list, CampaignDrill by id, CommandPalette
-      // search) and none of them need the roster once a blast has landed.
-      //
-      // The doc measured ~144 KB (13.7% of the 1 MiB ceiling) in 2026-07,
-      // leaving ~885 KB of headroom — so on current growth the cliff (see
-      // DOC_LIMIT_BYTES above: EVERY write in the app fails at once, with no
-      // warning) lands somewhere between late 2027 and early 2029, sooner if
-      // campaign cadence picks up.
-      //
-      // NEXT STEP — needs Sam's explicit word, because all three options
-      // delete records he may consider his: (a) drop `recipientIds` at write
-      // time, since it is fully derivable from `recipientRefs` (cheapest, and
-      // arguably not data loss at all); (b) strip the roster off campaigns
-      // older than ~90 days, keeping body + counts + audience label, which is
-      // everything the drill actually renders for old blasts; (c) migrate
-      // campaigns to their own Firestore collection, one doc per campaign, so
-      // history stops competing with the operating data for the same 1 MiB.
-      // (c) is the real fix; (a)+(b) buy years in an afternoon. Do NOT prune
-      // from here — this is business history, not cache.
-      store.campaigns      = Array.isArray(d?.campaigns)      ? d.campaigns      : [];
-      store.smsDrafts      = Array.isArray(d?.smsDrafts)      ? d.smsDrafts      : [];
-      store.emailSignature = typeof d?.emailSignature === 'string' ? d.emailSignature : '';
-      store.recurringSeries = Array.isArray(d?.recurringSeries) ? d.recurringSeries : [];
-      // Crew payout audit trail (matches legacy field names so this app can
-      // read what the old app writes, and vice versa). Both default to [] so
-      // every downstream `computePayStats` call is safe.
-      store.cleanerExtras  = Array.isArray(d?.cleanerExtras)  ? d.cleanerExtras  : [];
-      store.payoutRecords  = Array.isArray(d?.payoutRecords)  ? d.payoutRecords  : [];
-      store.contractorBatches = Array.isArray(d?.contractorBatches) ? d.contractorBatches : [];
-      // Crew phone book + the derived store.cleaners merge (jobs are already
-      // assigned above, so the recompute sees this snapshot's crew names).
-      store.crewRoster = Array.isArray(d?.crewRoster) ? d.crewRoster : [];
-      recomputeCleaners();
-      // Owner-editable tunables. Guarded to a plain object: a null, a string or
-      // an array here would make every `settings.pay?.cleanerPct` read in the
-      // accessor layer throw or silently mis-resolve, and this field is on the
-      // money path. Missing/garbage → {} → every resolver returns its compiled
-      // default, i.e. the app behaves exactly as it did before settings existed.
-      store.settings = (d?.settings && typeof d.settings === 'object' && !Array.isArray(d.settings))
-        ? d.settings
-        : {};
-      // Size reading for THIS snapshot (see recomputeDocBytes). Purely a
-      // diagnostic — reads `d`, writes only store.docBytes / store.docPct.
-      recomputeDocBytes(d);
-      store.loadState = 'ready';
-      store.error = null;
-      // One-time backfill for legacy data that arrived without ids. Only
-      // run on a FRESH server snapshot — otherwise we could assign new IDs
-      // against stale IndexedDB-cached data that's about to be replaced.
-      if (!meta?.fromCache) {
-        maybeBackfillIds(d);
-      }
-}
-
-// Sandbox data path — load the synthetic seed (dynamic import so the chunk is
-// tree-shaken out of the production bundle) and feed it through applyData,
-// exactly as a real Firestore snapshot would be. No network, no listeners,
-// no writes. All subsequent edits live purely in memory until reload.
-function startDemoSubscription() {
-  if (unsub) return;
-  unsub = () => {};            // sentinel so re-entry is a no-op
-  import('./seed.js')
-    .then(({ buildSeed }) => {
-      const seed = buildSeed();
-      quotesRaw = seed.quotes || { quotes: [], nextQuoteNum: 1001 };
-      store.quotes = (quotesRaw.quotes || []).map(normalizeQuote);
-      applyData(seed.data, { fromCache: false });
-    })
-    .catch((e) => { store.error = e; store.loadState = 'error'; });
+function makeLayer(backend) {
+  return createDataLayer({
+    backend,
+    onChange: refreshFromLayer,
+    onError: onLayerError
+  });
 }
 
 /**
- * Tear the three listeners down and return this module to a cold-boot state.
- * WRITES: every data field on `store` back to its empty value, loadState back
- * to 'loading', and all module-level caches back to null/0.
- * DOES NOT WRITE: currentUser / authState / viewAs / viewAsOverride — those
- * belong to setCurrentUser(), which App.svelte has ALREADY called with the new
- * identity by the time it calls this. Clearing them here would sign the
- * incoming user back out.
- * GUARANTEES: idempotent, and after it returns nothing on screen or in this
- * module can be traced to the previous account.
+ * Start filling the store from the signed-in person's business.
+ * Idempotent while the same business is live.
+ */
+export function startSubscription() {
+  if (DEMO) { startDemoSubscription(); return; }
+  const orgId = store.currentUser?.org || null;
+  if (!orgId) {
+    store.loadState = 'no-org';
+    return;
+  }
+  if (layer && layer.orgId === orgId) return;
+  if (layer) layer.stop();
+  layer = makeLayer(firestoreBackend(db, () => ({ role: store.currentUser?.role || 'cleaner', key: myKey() })));
+  store.loadState = 'loading';
+  layer.start(orgId);
+}
+
+// Demo mode: the seed business, held in memory, through the same layer and
+// the same write path a real business uses. Nothing leaves the device.
+let demoLoading = null;
+function startDemoSubscription() {
+  if (layer || demoLoading) return;
+  const epochAtStart = sessionEpoch;
+  demoLoading = Promise.all([import('./seed.js'), import('./data/fromFatDoc.js')])
+    .then(([{ buildSeed }, { fromFatDoc }]) => {
+      if (epochAtStart !== sessionEpoch) return;
+      const seed = buildSeed();
+      layer = makeLayer(memoryBackend(fromFatDoc(seed.data, seed.quotes)));
+      layer.start('demo');
+    })
+    .catch((e) => { store.error = e; store.loadState = 'error'; })
+    .finally(() => { demoLoading = null; });
+}
+
+function onLayerError(err, where) {
+  const info = classifyError(err, 'read');
+  console.warn(`[store] ${where} listener failed (${info.kind})`, err);
+  if (store.loadState !== 'ready') {
+    store.error = err;
+    store.loadState = 'error';
+  }
+}
+
+function plainObject(v) {
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
+
+// Copy what the layer holds into the store, for the keys that changed.
+function refreshFromLayer(keys) {
+  const L = layer;
+  if (!L) return;
+  snapshotSeq++;
+  const all = keys.includes('*');
+  const want = (k) => all || keys.includes(k);
+  if (want('clients'))         store.clients = L.rows('clients');
+  if (want('jobs'))            store.jobs = L.rows('jobs');
+  if (want('invoices'))        store.invoices = L.rows('invoices');
+  if (want('leads'))           store.leads = L.rows('leads').map(normalizeLead);
+  if (want('payments'))        store.payments = L.rows('payments');
+  if (want('quotes'))          store.quotes = L.rows('quotes').map(normalizeQuote);
+  if (want('campaigns'))       store.campaigns = L.rows('campaigns');
+  if (want('smsDrafts'))       store.smsDrafts = L.rows('smsDrafts');
+  if (want('recurringSeries')) store.recurringSeries = L.rows('recurringSeries');
+  if (want('cleanerExtras'))   store.cleanerExtras = L.rows('cleanerExtras');
+  if (want('payoutRecords'))   store.payoutRecords = L.rows('payoutRecords');
+  if (want('__shared')) {
+    const sh = L.shared();
+    store.settings = plainObject(sh.settings);
+    store.templates = Array.isArray(sh.templates) ? sh.templates : [];
+    store.emailSignature = typeof sh.emailSignature === 'string' ? sh.emailSignature : '';
+    store.crewRoster = Array.isArray(sh.crewRoster) ? sh.crewRoster : [];
+  }
+  if (want('jobs') || want('__shared')) recomputeCleaners();
+  store.raw = L.raw();
+  if (L.ready()) {
+    store.loadState = 'ready';
+    store.error = null;
+  }
+}
+
+/**
+ * Tear the listeners down and return this module to a cold-boot state. Does
+ * not touch the auth fields — App.svelte has already set the new identity.
  */
 export function stopSubscription() {
-  if (unsub) { unsub(); unsub = null; }
-  if (unsubQuotes) { unsubQuotes(); unsubQuotes = null; }
-  if (unsubCrewPcts) { unsubCrewPcts(); unsubCrewPcts = null; }
-  // Any write still in flight belongs to the OUTGOING session. Bumping the
-  // epoch is what stops its rollback ledger (§7) from replaying the previous
-  // account's arrays over the incoming one when it finally settles.
+  const L = layer;
+  layer = null;
+  if (L) L.stop();
   sessionEpoch++;
-  // Module-level state has to come down with the listeners. This only runs
-  // on a real identity change (App.svelte tears down when the auth uid
-  // changes), and leaving any of it behind poisons the next session:
-  //   • backfillRan  — suppresses the one-time id/num backfill forever
-  //   • quotesRaw    — a quote write would merge against the PREVIOUS
-  //                    account's cwc/quotes snapshot
-  //   • pendingWrites — if a write was in flight when we tore down, the
-  //                    counter can stay >0 and applyData then silently drops
-  //                    every cached snapshot for the rest of the session
-  //                    (the app looks frozen on stale data offline)
-  //   • _scopeMemo   — keyed on the old user object
-  //   • _cleanerOptsMemo — keyed on the previous account's jobs array
-  //   • shareIdCache — legacyId → resolved token, and the legacy ids
-  //                    (inv_0042) are not account-scoped, so a stale entry
-  //                    would point a fresh mint at a token resolved under the
-  //                    previous session's read permissions
-  //   • _docSizeRaw / pending / timer — keyed on the previous account's raw
-  //                    doc; the timer must also be cancelled, or a queued
-  //                    reading would land after teardown and publish the old
-  //                    account's size into the fresh session
-  //   • leadsFossilWarned — a once-per-session shout; the incoming account has
-  //                    its own document and deserves its own warning
-  //   • the wipe guard's session loss budgets — they are keyed by field, not by
-  //                    account, so rows the OUTGOING user legitimately deleted
-  //                    would otherwise still be charged against the incoming
-  //                    one and refuse their first honest deletion
-  backfillRan = false;
-  leadsFossilWarned = false;
-  resetLossBudgets();
-  quotesRaw = null;
-  pendingWrites = 0;
   _scopeMemo = null;
   _cleanerOptsMemo = null;
   shareIdCache.clear();
-  if (_docSizeTimer != null) { clearTimeout(_docSizeTimer); _docSizeTimer = null; }
-  _docSizePending = null;
-  _docSizeRaw = null;
-  // ─── AND THE SCREEN ───
-  // Tearing down the listeners stops NEW data arriving; it does nothing about
-  // the data already painted. Without this the incoming user sat looking at
-  // the outgoing user's clients, jobs, invoices and payout records — with
-  // loadState still 'ready', so no surface showed a loading state and nothing
-  // said the numbers were someone else's. A cleaner signing in after Sam saw
-  // the whole book until the first snapshot landed, which offline is never.
-  // It is also a live money surface: MyPay and the payout drill would render
-  // the previous person's netOwed under the new person's name.
   resetStoreData();
 }
 
 // Every data field on `store`, back to the value a cold boot starts with.
-// Auth fields are deliberately absent — see stopSubscription's JSDoc.
 function resetStoreData() {
   store.loadState = 'loading';
   store.error = null;
   store.raw = null;
   store.fromCache = false;
-  store.docBytes = null;
-  store.docPct = 0;
   store.clients = [];
   store.jobs = [];
   store.invoices = [];
@@ -1200,251 +846,72 @@ function resetStoreData() {
   store.crewRoster = [];
   store.cleaners = [];
   store.settings = {};
-  store.legacyCrewPcts = null;
-  store.legacyCrewPctsLoaded = false;
 }
 
 // ═══ §7 THE WRITE CORE ═══════════════════════════════════════════════════
-// patchData() and patchQuotes() are the ONLY two doors to Firestore in this
-// app. Both do the same three things in the same order:
+// Every mutation is a builder `(raw) => patch`. patchData paints it at once,
+// commits it in a transaction that re-runs the builder against fresh server
+// state, and unpaints it if the server refuses. See lib/data/layer.js.
 //
-//   1. run the builder once against the local raw doc and PAINT the result
-//      (that is what makes the UI feel instant on rural cell)
-//   2. run the write, which re-runs the builder inside a transaction against
-//      fresh server state (so two writers can't eat each other's arrays)
-//   3. if the write is refused — UNDO the paint
-//
-// Step 3 is the part that did not exist. The old code painted, wrote, and on
-// failure logged "remote will overwrite optimistic update" — which is not
-// true and cannot be. A refused write leaves the document UNCHANGED, so
-// Firestore emits no snapshot, so nothing was ever coming to correct the
-// screen. The value the server rejected just sat there looking saved. That
-// matters most in exactly the cases the app most wants to be honest about:
-//
-//   · the wipe-guard tripping — the value on screen is precisely the deletion
-//     we refused to commit, so the crew sees the records gone
-//   · offline — there is deliberately NO offline write queue, so the edit is
-//     lost, and the toast says "you'll need to redo them" while the screen
-//     shows the change as applied
-//   · permission-denied — a cleaner edits a field rules won't let them; the
-//     screen agrees with them and the server doesn't
-//
-// HOW THE UNDO STAYS SAFE
-// It is a ledger of { key, before, after } captured at paint time, replayed
-// in reverse. Two guards stop it from ever writing stale data forward:
-//   · reference identity — a key is only restored if store[key] is STILL the
-//     exact object we painted. If a snapshot (or a later write) has replaced
-//     it, that is newer truth than our pre-patch copy and we leave it alone.
-//   · session epoch — a write that spans a user swap is not ours to undo.
-// firestore.js ALSO schedules a server re-read on every refused write, so the
-// two mechanisms converge: the rollback is instant and local, the resync is
-// authoritative and a beat later.
-
-// Non-object optimistic fields have no reference identity to test, so they
-// carry the snapshot counter instead: restore only if nothing has landed from
-// Firestore since we painted.
-const PRIMITIVE_OPTIMISTIC_KEYS = new Set(['emailSignature']);
+// Builders pick new ids with nextId(raw, key) — never max+1 over the array,
+// which two phones can compute at the same moment.
 
 /**
- * Open a rollback ledger. `stage(key, value)` paints one store field and
- * records how to unpaint it. Nothing is written to Firestore here.
+ * @param makePatch (raw) => patchObject. Must be pure: it runs once to paint
+ *        and once per transaction attempt.
+ * @param opts.allowShrink  collection keys a deliberate bulk delete may shrink
+ * Rejects with the classified error after unpainting; the toast has already
+ * been shown (err.toasted).
  */
-function beginOptimistic() {
-  return {
-    epoch: sessionEpoch,
-    seq: snapshotSeq,
-    entries: [],
-    stage(key, value) {
-      this.entries.push({ key, before: store[key], after: value });
-      store[key] = value;
+export async function patchData(makePatch, opts = {}) {
+  if (!layer) throw new Error('data not loaded');
+  const L = layer;
+  const build = (raw) => {
+    const p = makePatch(raw);
+    if (p && typeof p === 'object' && Array.isArray(p.formspreeLeads) && !p.leads) {
+      const { formspreeLeads, ...rest } = p;
+      return { ...rest, leads: formspreeLeads };
     }
+    return p;
   };
+  return guardedWrite(() => L.write(build, opts), {
+    channel: 'write',
+    isRetry: !!opts.isRetry,
+    retry: opts.noRetry ? null : () => patchData(makePatch, { ...opts, isRetry: true })
+  });
 }
 
 /**
- * Undo a ledger opened by beginOptimistic(). Returns the set of keys actually
- * restored so the caller can re-run whatever derives from them.
+ * Read, decide and write atomically, returning what was decided. For locks
+ * (the campaign send lease): never paints, always reads the shared doc fresh,
+ * never offers a retry.
  */
-function rollbackOptimistic(ledger) {
-  const restored = new Set();
-  if (!ledger || ledger.epoch !== sessionEpoch) return restored;   // not ours
-  for (let i = ledger.entries.length - 1; i >= 0; i--) {
-    const { key, before, after } = ledger.entries[i];
-    if (PRIMITIVE_OPTIMISTIC_KEYS.has(key)) {
-      if (snapshotSeq !== ledger.seq) continue;                    // server spoke
-    } else if (store[key] !== after) {
-      continue;                                                    // newer truth
-    }
-    store[key] = before;
-    restored.add(key);
-  }
-  return restored;
+export async function decideData(decide) {
+  if (!layer) throw new Error('data not loaded');
+  const L = layer;
+  return guardedWrite(() => L.decide(decide), { channel: 'write', retry: null });
 }
 
-// Firestore stores leads under `formspreeLeads`. All v2 makePatch builders
-// reference `raw.leads`. If we hand them the raw doc directly, `raw.leads` is
-// undefined and any `replaceById(raw.leads, ...)` returns [] — which then gets
-// written as `formspreeLeads: []`, wiping the whole array. We MUST alias on
-// both the optimistic-local path AND every transaction run (Firestore can
-// retry the txn against fresh state).
-function aliasLeadsIn(raw) {
-  return (Array.isArray(raw?.formspreeLeads) && !Array.isArray(raw?.leads))
-    ? { ...raw, leads: raw.formspreeLeads }
-    : raw;
-}
-function aliasLeadsOut(patch) {
-  if (patch && patch.leads) {
-    patch.formspreeLeads = patch.leads;
-    delete patch.leads;
-  }
-  return patch;
-}
-
-/**
- * THE write path for cwc/data. Every mutation in §9 funnels through here.
- *
- * @param makePatch (raw) => patchObject — must be PURE. It runs at least
- *        twice (once to paint, once per transaction attempt), so anything it
- *        mutates outside itself double-fires. Assign, never accumulate.
- *
- * WRITES: the matching store arrays + store.raw immediately (optimistic), then
- * cwc/data transactionally. Recomputes store.cleaners when jobs or crewRoster
- * are in the patch.
- * GUARANTEES:
- *   · the server write re-runs the builder against fresh state, so a
- *     concurrent writer cannot have its array mutation eaten
- *   · every top-level array is wipe-guarded server-side (firestore.js)
- *   · if the write is REFUSED, the optimistic paint is rolled back — the
- *     screen never keeps a value the server rejected
- *   · rethrows the classified error (e.cwc / e.userMessage) after rolling
- *     back, so callers can still branch on failure
- */
-export async function patchData(makePatch) {
-  if (!store.raw) throw new Error('data not loaded');
-  // Run the builder once for the OPTIMISTIC local update. The actual write
-  // re-runs it inside a Firestore transaction against fresh server state —
-  // so if Sam and a cleaner both edit at the same moment, neither write is
-  // lost. The local-tab UI updates instantly; the snapshot will reconcile.
-  // A builder that early-returns nothing means "nothing to do" — treat it as
-  // an empty patch rather than dereferencing undefined below.
-  const localPatch = makePatch(aliasLeadsIn(store.raw)) || {};
-  // Normalize: a builder can return either `leads:` (logical name) or
-  // `formspreeLeads:` (on-disk name). Mirror both so the optimistic shadow
-  // is consistent regardless of which spelling the builder used.
-  const leadsArr = localPatch.leads || localPatch.formspreeLeads || null;
-  const optimistic = { ...store.raw, ...localPatch };
-  if (leadsArr) {
-    optimistic.formspreeLeads = leadsArr;
-    optimistic.leads = leadsArr;
-  }
-  // Every assignment below goes through the ledger so a refused write can be
-  // unpainted. `stage` writes the field AND records how to put it back.
-  const ledger = beginOptimistic();
-  ledger.stage('raw', optimistic);
-  if (localPatch.clients)        ledger.stage('clients', localPatch.clients);
-  if (localPatch.jobs)           ledger.stage('jobs', localPatch.jobs);
-  if (localPatch.invoices)       ledger.stage('invoices', localPatch.invoices);
-  // Normalized, exactly as a snapshot would deliver it. Painting the RAW rows
-  // here — what this used to do — meant the Leads page briefly rendered a
-  // different shape than the one it settles on: `notes` blank on a row whose
-  // text lives in `message`, the Web chip gone, status re-derived. The paint
-  // must be indistinguishable from the snapshot it is standing in for.
-  if (leadsArr)                  ledger.stage('leads', leadsArr.map(normalizeLead));
-  if (localPatch.payments)       ledger.stage('payments', localPatch.payments);
-  if (localPatch.commercialJobs) ledger.stage('commercialJobs', localPatch.commercialJobs);
-  // Note: quotes are handled by patchQuotes() against cwc/quotes, not here.
-  if (localPatch.templates)      ledger.stage('templates', localPatch.templates);
-  if (localPatch.campaigns)      ledger.stage('campaigns', localPatch.campaigns);
-  if (localPatch.smsDrafts)      ledger.stage('smsDrafts', localPatch.smsDrafts);
-  if (typeof localPatch.emailSignature === 'string') ledger.stage('emailSignature', localPatch.emailSignature);
-  if (localPatch.recurringSeries) ledger.stage('recurringSeries', localPatch.recurringSeries);
-  if (localPatch.cleanerExtras)  ledger.stage('cleanerExtras', localPatch.cleanerExtras);
-  if (localPatch.payoutRecords)  ledger.stage('payoutRecords', localPatch.payoutRecords);
-  if (localPatch.contractorBatches) ledger.stage('contractorBatches', localPatch.contractorBatches);
-  if (localPatch.crewRoster)     ledger.stage('crewRoster', localPatch.crewRoster);
-  // Settings writes (saveSetting / resetSetting in settings.svelte.js) always
-  // hand back a REBUILT settings map — never a partial — so mirroring it whole
-  // is correct. Same object identity rule as the arrays above, which is what
-  // makes a $derived over a resolver re-run the moment a rate changes, without
-  // waiting for the Firestore round-trip.
-  if (localPatch.settings && typeof localPatch.settings === 'object' && !Array.isArray(localPatch.settings)) {
-    ledger.stage('settings', localPatch.settings);
-  }
-  // store.cleaners is DERIVED from jobs + crewRoster, so it is rebuilt rather
-  // than staged: whatever those two end up holding after a rollback, this
-  // recompute is run again against them.
-  if (localPatch.jobs || localPatch.crewRoster) recomputeCleaners();
-
-  // Transactional write: re-runs makePatch against fresh server state so
-  // concurrent writers can't eat each other's array mutations.
-  pendingWrites++;
-  try {
-    await writeDataPatchTx((raw) => aliasLeadsOut(makePatch(aliasLeadsIn(raw))));
-  } catch (e) {
-    // THE WRITE DID NOT LAND. Put the screen back to what the server actually
-    // holds. Do this BEFORE decrementing pendingWrites so a resync snapshot
-    // racing us can't interleave with a half-unpainted store.
-    const restored = rollbackOptimistic(ledger);
-    if (restored.has('jobs') || restored.has('crewRoster')) recomputeCleaners();
-    console.error(
-      `[store] write failed — rolled back ${restored.size} optimistic field(s):`,
-      [...restored].join(', ') || '(none; newer data had already landed)', e
-    );
-    throw e;
-  } finally {
-    pendingWrites = Math.max(0, pendingWrites - 1);
-  }
-}
-
-// THE write path for cwc/quotes — the separate doc the legacy CRM and the
-// customer portal both read. Same three-step contract as patchData: paint,
-// write transactionally, unpaint on refusal. The one extra concern is shape:
-// what goes ON DISK is legacy-shaped (num / lines / clientName), what sits in
-// store.quotes is v2-shaped, and denormalize/normalize bridge the two.
+// Quotes are stored in the shape the customer page and PDFs read (num,
+// lines, clientName…); store.quotes holds the app's normalized shape. Builders
+// here receive `{ quotes, nextQuoteNum }` in the stored shape.
 async function patchQuotes(makePatch) {
-  if (!quotesRaw) {
-    // Snapshot hasn't loaded yet; build a synthetic empty raw so the local
-    // optimistic update still works. The server write picks up real state.
-    quotesRaw = { quotes: store.quotes.map(denormalizeQuote), nextQuoteNum: 1001 };
-  }
-  // Local optimistic update — normalize the result so QuoteDrill sees v2 fields.
-  const localPatch = makePatch(quotesRaw) || {};
-  // quotesRaw is module state, not store state, so it gets its own two-line
-  // undo rather than a ledger entry.
-  const prevQuotesRaw = quotesRaw;
-  quotesRaw = { ...quotesRaw, ...localPatch };
-  const ledger = beginOptimistic();
-  if (Array.isArray(localPatch.quotes)) {
-    ledger.stage('quotes', localPatch.quotes.map(normalizeQuote));
-  }
-  pendingWrites++;
-  try {
-    await writeQuotesPatchTx((raw) => {
-      const patch = makePatch(raw) || {};
-      // Ensure quotes array in the patch is in legacy on-disk shape.
-      if (Array.isArray(patch.quotes)) {
-        patch.quotes = patch.quotes.map(denormalizeQuote);
-      }
-      return patch;
-    });
-  } catch (e) {
-    // Refused. Unpaint — otherwise an edited price the server rejected sits
-    // on screen looking saved, and the customer's /?share=quote_NNNN page
-    // (which reads the SERVER doc) disagrees with what Sam is looking at.
-    const restored = rollbackOptimistic(ledger);
-    // Only restore the module-level raw if nothing newer replaced it, and only
-    // within our own session — same two guards the ledger uses.
-    if (ledger.epoch === sessionEpoch && quotesRaw !== prevQuotesRaw) {
-      const stillOurs = Object.keys(localPatch).every(k => quotesRaw[k] === localPatch[k]);
-      if (stillOurs) quotesRaw = prevQuotesRaw;
+  return patchData((raw) => {
+    const stored = raw.quotes || [];
+    const qraw = {
+      quotes: stored,
+      nextQuoteNum: Math.max(1001, nextId(raw, 'quotes', { field: 'num' }))
+    };
+    const p = makePatch(qraw);
+    if (!p) return p;
+    const out = {};
+    if (Array.isArray(p.quotes)) {
+      const unchanged = new Set(stored);
+      out.quotes = p.quotes.map((q) => unchanged.has(q) ? q : denormalizeQuote(q));
     }
-    console.error(
-      `[store] quotes write failed — rolled back ${restored.size} optimistic field(s)`, e
-    );
-    throw e;
-  } finally {
-    pendingWrites = Math.max(0, pendingWrites - 1);
-  }
+    if (p.nextQuoteNum != null) out.nextQuoteNum = p.nextQuoteNum;
+    return out;
+  });
 }
 
 // ═══ §9 MUTATIONS ════════════════════════════════════════════════════════
@@ -2281,8 +1748,7 @@ export async function createQuote(fields = {}) {
   let newNum;
   await patchQuotes((raw) => {
     const arr = Array.isArray(raw.quotes) ? raw.quotes : [];
-    const maxNum = arr.reduce((m, q) => Math.max(m, Number(q.num) || Number(q.id) || 0), 0);
-    newNum = Math.max(maxNum + 1, Number(raw.nextQuoteNum) || 1001);
+    newNum = Math.max(Number(raw.nextQuoteNum) || 1001, nextId({ quotes: arr }, 'quotes', { field: 'num' }));
     const newQ = {
       num: newNum,
       id: newNum,
@@ -2348,8 +1814,7 @@ export async function createCommercialJob(fields = {}) {
   const who = viewerName();
   let newId;
   await patchData((raw) => {
-    const maxId = (raw.commercialJobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
-    newId = maxId + 1;
+    newId = (raw.commercialJobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0) + 1;
     const newJob = {
       id: newId,
       projectName: '', contactCompany: '', contactName: '', contactPhone: '', contactEmail: '',
@@ -2554,8 +2019,7 @@ export async function addContractorSubJob(batchId, {
   await patchData((raw) => {
     const batch = (raw.contractorBatches || []).find(b => b.id === batchId);
     if (!batch) throw new Error('Batch not found: ' + batchId);
-    const maxId = (raw.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
-    newId = Math.max(maxId + 1, 100000);
+    newId = nextId(raw, 'jobs', { floor: 100000 });
     const newJob = {
       id:                newId,
       clientId:          null,
@@ -2757,8 +2221,7 @@ export async function createJob(fields = {}, { source = 'v2' } = {}) {
   const svcDefault = defaultService();
   let newId;
   await patchData((raw) => {
-    const maxId = (raw.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
-    newId = maxId + 1;
+    newId = nextId(raw, 'jobs');
     const newJob = {
       id: newId,
       clientId: null, clientName: '', date: todayISO(), time: '09:00',
@@ -2899,8 +2362,7 @@ export async function bookSeriesOccurrence(id, overrideDate = null) {
     if (!s) return {};
     const client = (raw.clients || []).find(c => c.id === s.clientId);
     const bookDate = overrideDate || s.nextDate || _recSnap(s.startDate, s.dayOfWeek);
-    const maxJobId = (raw.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
-    newJobId = maxJobId + 1;
+    newJobId = nextId(raw, 'jobs');
     const job = {
       id: newJobId,
       clientId: s.clientId,
@@ -2969,7 +2431,7 @@ export async function skipSeriesOccurrence(id) {
 // match invoices to jobs by (clientId, date) keep working.
 
 function nextInvoiceId(raw) {
-  return (raw.invoices || []).reduce((m, i) => Math.max(m, Number(i.id) || 0), 0) + 1;
+  return Math.max(nextId(raw, 'invoices'), nextId(raw, 'invoices', { field: 'num' }));
 }
 
 // THE SECOND RUNG IS WHY A CUSTOMER USED TO GET TWO BILLS FOR ONE JOB.
@@ -3569,7 +3031,7 @@ export async function createClient(fields = {}) {
   // retry) can't both bake the same id off a stale snapshot and collide.
   let newId;
   await patchData((raw) => {
-    newId = (raw.clients || []).reduce((m, c) => Math.max(m, Number(c.id) || 0), 0) + 1;
+    newId = nextId(raw, 'clients');
     return { clients: [...(raw.clients || []), { ...newClient, id: newId }] };
   });
   return newId;
@@ -3605,8 +3067,7 @@ export async function createLead(fields = {}) {
   const who = viewerName();
   let newId;
   await patchData((raw) => {
-    const arr = raw.formspreeLeads || raw.leads || [];
-    newId = arr.reduce((m, l) => Math.max(m, Number(l.id) || 0), 0) + 1;
+    newId = nextId(raw, 'leads');
     return {
       formspreeLeads: [...arr, {
         name: '', phone: '', email: '', address: '', service: '',
@@ -3637,8 +3098,7 @@ export async function createInvoice(fields = {}) {
   const who = viewerName();
   let newId;
   await patchData((raw) => {
-    const maxId = (raw.invoices || []).reduce((m, i) => Math.max(m, Number(i.id) || 0, Number(i.num) || 0), 0);
-    newId = maxId + 1;
+    newId = nextInvoiceId(raw);
     const newInv = {
       id: newId,
       num: newId,
@@ -4305,8 +3765,7 @@ export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2
   // local id; the txn reruns against fresh server state for the real one.
   let newJobId = null;
   await patchData((raw) => {
-    const maxId = (raw.jobs || []).reduce((m, j) => Math.max(m, Number(j.id) || 0), 0);
-    newJobId = maxId + 1;
+    newJobId = nextId(raw, 'jobs');
     const newJob = {
       id:           newJobId,
       clientId:     Number(clientId),
@@ -4435,7 +3894,7 @@ export async function convertLeadToClient(leadId) {
   // pointer use the same freshly-computed id.
   let newId;
   await patchData((raw) => {
-    newId = (raw.clients || []).reduce((m, c) => Math.max(m, Number(c.id) || 0), 0) + 1;
+    newId = nextId(raw, 'clients');
     return {
       clients: [...(raw.clients || []), { ...newClientBase, id: newId }],
       leads:   replaceById(raw.leads, leadId, (l) => ({

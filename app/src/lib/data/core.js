@@ -36,7 +36,8 @@ export const SHARED_KEYS = Object.freeze([
   'templates',
   'emailSignature',
   'crewRoster',
-  'campaignSendLease'
+  'campaignLease',      // campaigns.svelte.js — the one-sender-at-a-time lock
+  'photoTombstones'     // photos.js — the record of every deleted job photo
 ]);
 
 // Patch keys that are accepted and deliberately dropped: CWC-era counters and
@@ -224,11 +225,19 @@ export function sessionBudget(size) {
   return Math.max(10, Math.floor(size * 0.2));
 }
 
+// Every refusal this session, newest first — shown on the owner's Profit page.
+const guardTrips = [];
+export function getGuardTrips() { return guardTrips.slice(); }
+
 export class GuardError extends Error {
   constructor(message, detail) {
     super(message);
     this.code = 'wipe-guard';
+    // firestore.js classifyError reads this for the toast.
+    this.guardMessage = message;
     Object.assign(this, detail);
+    guardTrips.unshift({ at: new Date().toISOString(), field: detail?.field, kind: detail?.guardKind, removed: detail?.removed });
+    if (guardTrips.length > 50) guardTrips.length = 50;
   }
 }
 

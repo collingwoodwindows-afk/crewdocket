@@ -45,14 +45,11 @@ const app = initializeApp(FB_CONFIG);
 const db = initializeFirestore(app, {
   localCache: persistentLocalCache({
     tabManager: persistentSingleTabManager()
-  })
+  }),
+  // Records are written whole; a field left undefined is simply absent.
+  ignoreUndefinedProperties: true
 });
 
-const DATA_REF = doc(db, 'cwc', 'data');
-// Quotes live in a SEPARATE doc (cwc/quotes) because that's where the legacy
-// app has always written them. The customer-facing portal at /share?quote=NNN
-// reads from cwc/quotes too. v2 must subscribe to both docs.
-const QUOTES_REF = doc(db, 'cwc', 'quotes');
 
 // ─── Connectivity signal ──────────────────────────────────────────────
 // The crew works rural Ontario cell. `navigator.onLine` is necessary but
@@ -106,7 +103,6 @@ function handleBrowserOnline() {
   // app "offline" forever.
   transportOk = true;
   emitNet();
-  flushDeferredResyncs();
 }
 function handleBrowserOffline() { emitNet(); }
 
@@ -147,10 +143,6 @@ export function onNetChange(fn) {
 export const connectivity = { subscribe: onNetChange };
 
 function noteTransportOk() {
-  // Always drain the deferred re-reads, even when the flag was already true —
-  // a doc can be left dirty by a permission or guard refusal while the network
-  // was never in doubt, and that correction must not wait for an outage.
-  flushDeferredResyncs();
   if (transportOk) return;
   transportOk = true;
   emitNet();
@@ -488,8 +480,8 @@ function reportFailure(info, retry) {
  * `.code`, `.name` and `.stack` are untouched; the original text survives on
  * `.rawMessage`, and the full classification on `.cwc`.
  */
-async function runGuardedWrite(run, opts = {}) {
-  const { channel = 'write', retry = null, isRetry = false, retrySuccess = 'Saved.', ref = null } = opts;
+export async function guardedWrite(run, opts = {}) {
+  const { channel = 'write', retry = null, isRetry = false, retrySuccess = 'Saved.' } = opts;
   try {
     const out = await run();
     noteTransportOk();            // a committed write proves the path works
@@ -532,7 +524,6 @@ async function runGuardedWrite(run, opts = {}) {
     // The rollback restores the last state THIS TAB knew; the resync restores
     // the last state the SERVER confirmed. Where they differ, the server wins,
     // because this lands second.
-    if (ref && needsResync(info.kind)) scheduleResync(ref);
     reportFailure(info, retry);
     try {
       err.rawMessage = info.raw;
@@ -550,937 +541,11 @@ async function runGuardedWrite(run, opts = {}) {
   }
 }
 
-// ─── Doc registry ─────────────────────────────────────────────────────
-// Every live subscription registers itself here, keyed by doc path. Two
-// things need it, and neither can be done from the snapshot callback alone:
-//
-//   1. RESYNC. When a write is refused, Firestore emits nothing — the doc
-//      never changed, so no snapshot follows. The store's optimistic shadow
-//      keeps the value that was never saved, and the screen quietly lies.
-//      With the handlers registered here we can re-read the doc ourselves and
-//      push the authoritative state back down the same pipe the listener uses.
-//   2. The wipe guard on the NON-transactional path (writeDataPatch), which
-//      has no `tx.get` to compare against. `lastData` is the last state the
-//      server actually confirmed, which is exactly the baseline it needs.
-const docRegistry = new Map();   // path -> { ref, handlers:Set, lastData }
-
-function registryFor(ref) {
-  let entry = docRegistry.get(ref.path);
-  if (!entry) {
-    entry = { ref, handlers: new Set(), lastData: null };
-    docRegistry.set(ref.path, entry);
-  }
-  return entry;
-}
-
-// Coalesce a burst of failures into one re-read, and give the caller's own
-// `finally` (the store decrements its pendingWrites counter there) time to run
-// before the corrected state arrives — otherwise the store's in-flight-write
-// filter would drop the very snapshot sent to correct it.
-const RESYNC_DELAY_MS = 250;
-// How long a resync may be held back waiting for the doc to go quiet. A busy
-// tab must not be able to postpone the correction forever — past this, a brief
-// flicker on an in-flight edit is the lesser evil against leaving a refused
-// deletion sitting on screen looking saved.
-const RESYNC_MAX_HOLD_MS = 5000;
-const resyncQueue = new Map();     // path -> ms timestamp it was first queued
-const resyncDeferred = new Set();  // paths that couldn't be read at all yet
-let resyncTimer = null;
-
-function scheduleResync(ref) {
-  if (!docRegistry.has(ref.path)) return;
-  if (!resyncQueue.has(ref.path)) resyncQueue.set(ref.path, Date.now());
-  if (resyncTimer != null) return;
-  resyncTimer = setTimeout(flushResync, RESYNC_DELAY_MS);
-}
-
-async function flushResync() {
-  resyncTimer = null;
-  const pending = [...resyncQueue.entries()];
-  resyncQueue.clear();
-  for (const [path, queuedAt] of pending) {
-    const entry = docRegistry.get(path);
-    if (!entry || entry.handlers.size === 0) continue;
-    // Don't correct the screen out from under a write that's still in flight —
-    // we'd revert an edit that is about to land. Wait for the doc to go quiet,
-    // but not past the hold ceiling.
-    if (writesInFlight(path) > 0 && Date.now() - queuedAt < RESYNC_MAX_HOLD_MS) {
-      resyncQueue.set(path, queuedAt);
-      continue;
-    }
-    const online = isOnline();
-    try {
-      // Offline, the local cache is still the right answer: a refused
-      // transaction never became a pending mutation, so the cache holds the
-      // last state the server confirmed — precisely what the screen should show.
-      const snap = online ? await getDocFromServer(entry.ref) : await getDocFromCache(entry.ref);
-      const data = snap.exists() ? snap.data() : null;
-      entry.lastData = data;
-      if (online) noteTransportOk();
-      // `resync: true` is load-bearing, not decoration. The store drops a
-      // cache-sourced snapshot while its own writes are in flight (so a stale
-      // cache replay can't clobber an optimistic paint) — and offline, the
-      // read above IS cache-sourced. Without this flag the one snapshot sent
-      // to correct a refused write would be the one snapshot thrown away.
-      for (const fn of [...entry.handlers]) {
-        try {
-          fn(data, { fromCache: !online, hasPendingWrites: false, resync: true });
-        } catch (e) { console.error('[firestore] resync handler threw', e); }
-      }
-      console.info(`[firestore] resynced ${path} after a refused write`);
-    } catch (e) {
-      // Nothing readable anywhere. Keep the doc on the dirty list and try
-      // again the moment the transport proves itself.
-      resyncDeferred.add(path);
-      console.warn(`[firestore] resync of ${path} failed — will retry on reconnect`, e);
-    }
-  }
-  if (resyncQueue.size > 0 && resyncTimer == null) {
-    resyncTimer = setTimeout(flushResync, RESYNC_DELAY_MS);
-  }
-}
-
-function flushDeferredResyncs() {
-  if (resyncDeferred.size === 0) return;
-  for (const path of resyncDeferred) {
-    const entry = docRegistry.get(path);
-    if (entry) scheduleResync(entry.ref);
-  }
-  resyncDeferred.clear();
-}
-
-function subscribeDoc(ref, label, onData, onError, opts = {}) {
-  const entry = registryFor(ref);
-  entry.handlers.add(onData);
-  const stop = onSnapshot(
-    ref,
-    (snap) => {
-      // A snapshot that didn't come from cache is proof of connectivity.
-      if (!snap.metadata.fromCache) noteTransportOk();
-      const data = snap.exists() ? snap.data() : null;
-      // Only CONFIRMED state becomes the guard's baseline. A snapshot carrying
-      // pending writes is echoing a local mutation the server hasn't accepted,
-      // and a guard that measured against unconfirmed local state would
-      // happily wave through the second half of a two-step wipe. A cache
-      // snapshot with nothing pending is fine — that IS the last state the
-      // server confirmed, which is exactly the baseline we want, and it is all
-      // a cold offline boot will ever have.
-      if (!snap.metadata.hasPendingWrites) entry.lastData = data;
-      onData(
-        data,
-        { fromCache: !!snap.metadata.fromCache, hasPendingWrites: !!snap.metadata.hasPendingWrites }
-      );
-    },
-    (err) => {
-      const info = classifyError(err, 'read');
-      if (info.kind === 'offline' || info.kind === 'timeout') noteTransportDown();
-      console.warn(`[v2] ${label} subscription error`, err);
-      // Listener errors fire as normal teardown noise at sign-out — don't
-      // shout at someone who just logged out. `notify: false` is for the doc
-      // whose failure the store already renders as a full-page error state;
-      // a toast on top of that is just clutter.
-      if (opts.notify !== false && auth?.currentUser && info.severity !== 'silent') {
-        toast.warn(info.message, { key: 'read:' + info.kind, duration: 8000, icon: info.icon });
-      }
-      onError?.(err);
-    }
-  );
-  // Deregister on teardown (sign-out swaps accounts): a stale handler left in
-  // the registry would push the OLD account's doc into the NEW session's store
-  // the first time anything triggered a resync.
-  let live = true;
-  return () => {
-    if (!live) return;
-    live = false;
-    entry.handlers.delete(onData);
-    if (entry.handlers.size === 0) entry.lastData = null;
-    stop();
-  };
-}
-
-export function subscribeToData(onData, onError) {
-  // notify:false — store.svelte.js turns this into loadState='error', which
-  // App.svelte renders as a full "Couldn't load data" screen.
-  return subscribeDoc(DATA_REF, 'cwc/data', onData, onError, { notify: false });
-}
-
-export function subscribeToQuotes(onData, onError) {
-  // The store only console.warns this one, so quotes would silently go stale
-  // (a customer's /?share= page keeps the old price) with nothing on screen.
-  return subscribeDoc(QUOTES_REF, 'cwc/quotes', onData, onError);
-}
-
-// The LEGACY app's crew-percentage editor writes here — a second, older
-// source of truth for real pay rates. v2's CLEANER_PCT / SALES_PCT in pay.js
-// are a hand-copied snapshot of this doc, so if anyone has touched the legacy
-// editor since that copy was made, the two apps disagree about what a crew
-// member earns and the answer depends on which app you open.
-//
-// v2 reads it ONLY to compare. Nothing here feeds the pay math — see
-// crewPctDivergence() in settings.svelte.js, which turns a mismatch into a
-// visible warning instead of a silent difference in someone's pay.
-export function subscribeToCrewPcts(onData, onError) {
-  return subscribeDoc(doc(db, 'cwc', 'crewPcts'), 'cwc/crewPcts', onData, onError);
-}
-
-// ─── Write serialization ──────────────────────────────────────────────
-// EVERY user of this app shares ONE document. Firestore's per-document write
-// ceiling is roughly 1/sec, and a transaction that loses a race pays for the
-// whole thing again: another full read of a ~150 KB doc, another builder run,
-// another commit attempt. Two writes fired from the same tab a beat apart were
-// contending with each other for no reason at all — self-inflicted contention
-// on top of whatever Sam and the crew are already doing to the doc.
-//
-// So a tab's writes to a given doc now go one at a time. The UI does not wait
-// on this (the store applies its optimistic patch before the write is even
-// queued), so the cost is invisible, and each transaction now reads state that
-// already includes its predecessor instead of racing it.
-//
-// The chain links on SETTLE, never on success: one failed write must not
-// wedge every write after it. And a link that hangs (a stalled socket on rural
-// cell, where nothing rejects and nothing resolves) is abandoned after
-// CHAIN_MAX_WAIT_MS — degrading to the old concurrent behaviour is bad, but a
-// permanently frozen Save button is worse.
-const CHAIN_MAX_WAIT_MS = 15000;
-const writeChains = new Map();   // path -> { tail: Promise, depth: number }
-
-function writesInFlight(path) {
-  return writeChains.get(path)?.depth || 0;
-}
-
-/**
- * How many writes this tab has in flight across all docs. Anything that judges
- * the store's contents against reality has to know: mid-write, the store holds
- * an optimistic shadow the server hasn't confirmed, and a server snapshot can
- * legitimately arrive without a record that is still on its way up.
- */
-export function pendingWriteCount() {
-  let n = 0;
-  for (const chain of writeChains.values()) n += chain.depth;
-  return n;
-}
-
-function enqueueWrite(ref, task) {
-  const path = ref.path;
-  let chain = writeChains.get(path);
-  if (!chain) { chain = { tail: Promise.resolve(), depth: 0 }; writeChains.set(path, chain); }
-  chain.depth++;
-  const gate = Promise.race([
-    chain.tail,
-    new Promise((resolve) => setTimeout(resolve, CHAIN_MAX_WAIT_MS))
-  ]);
-  const run = gate.then(task, task);
-  // The tail must never carry a rejection — an unhandled one here would
-  // surface as a spurious global error for a failure the caller already owns.
-  chain.tail = run.then(() => {}, () => {});
-  return run.then(
-    (v) => { chain.depth = Math.max(0, chain.depth - 1); return v; },
-    (e) => { chain.depth = Math.max(0, chain.depth - 1); throw e; }
-  );
-}
-
-// Whether a failed write leaves the screen showing something that was never
-// saved. Offline/timeout do too, but there is nothing to re-read until the
-// signal is back — those get deferred and flushed on reconnect.
-function needsResync(kind) {
-  return kind !== 'cancelled';
-}
-
-// THE 2026-05-15 SEAM, CLOSED AT THE LAST DOOR.
-//
-// `leads` is the logical name every v2 builder uses; `formspreeLeads` is what
-// is actually on disk. store.svelte.js aliases on the way out of patchData —
-// but this path never did, and it is a plain merge. Anything that handed it a
-// `leads` patch would therefore have MINTED A SECOND TOP-LEVEL ARRAY beside
-// `formspreeLeads`. That is not a cosmetic duplicate: the instant `leads`
-// exists as an array, aliasLeadsIn stops aliasing (it only fills `leads` when
-// `leads` is absent), and from then on every builder in the app reads the new,
-// wrong array forever. Firestore has no undo.
-//
-// So no client write path is allowed to mint that key. Nothing is dropped — the
-// rows are moved onto the canonical name.
-function canonicalizeLeadsKey(patch) {
-  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return patch;
-  if (!('leads' in patch)) return patch;
-  const { leads, ...rest } = patch;
-  // `leads: undefined` is a key that would fail the SDK's own validation, and a
-  // patch carrying BOTH names is a builder that already aliased — the on-disk
-  // name wins either way rather than being silently overwritten.
-  if (leads === undefined || 'formspreeLeads' in rest) return rest;
-  rest.formspreeLeads = leads;
-  return rest;
-}
-
-export async function writeDataPatch(patch) {
-  if (DEMO) return;            // sandbox: never write to production
-  const safe = canonicalizeLeadsKey(patch);
-  // Boot-time backfill (id repair + the v2-hour-click cleanup). It rewrites
-  // `jobs`, `clients` and `invoices` WHOLESALE through a plain merge — the
-  // highest-consequence write in the app — and it was the one write path with
-  // no guard on it whatsoever. Being non-transactional it has no `tx.get` to
-  // measure against, so it measures against the last CONFIRMED snapshot the
-  // listener saw, which is the same thing a transaction would have read.
-  // A signal failure here self-heals on the next load.
-  return runGuardedWrite(
-    async () => {
-      const entry = docRegistry.get(DATA_REF.path);
-      let losses = null;
-      if (entry?.lastData) {
-        losses = assertNotWiping(entry.lastData, safe, 'cwc/data (backfill)');
-      } else if (patchTouchesGuardedField(safe)) {
-        // No confirmed baseline exists, so there is no way to tell a repair
-        // from a wipe. Skip rather than guess — the backfill is idempotent and
-        // runs again on the next load. Silent on purpose: this is a benign
-        // skip, not a failure the crew can act on.
-        console.info('[firestore] backfill skipped — no confirmed snapshot to guard against yet');
-        return;
-      }
-      const out = await enqueueWrite(DATA_REF, () => setDoc(DATA_REF, safe, { merge: true }));
-      commitLossTally(losses);
-      return out;
-    },
-    { channel: 'background', ref: DATA_REF }
-  );
-}
-
-function patchTouchesGuardedField(patch) {
-  if (!patch || typeof patch !== 'object') return false;
-  return GUARDED_ARRAY_FIELDS.some((f) => Array.isArray(patch[f])) ||
-         GUARDED_MAP_FIELDS.some((f) => patch[f] && typeof patch[f] === 'object');
-}
-
-// ─── SAFETY GUARD ──────────────────────────────────────────────────────
-// A builder bug destroyed 27 formspreeLeads on 2026-05-15: the builder read
-// `raw.leads` (undefined — the on-disk field is `formspreeLeads`),
-// `replaceById(undefined, ...)` returned [], and `formspreeLeads: []` went to
-// the server. Firestore has no undo. This guard is the last thing between a
-// builder typo and a permanent hole in the business record.
-//
-// It defends against TWO shapes, not one:
-//
-//   TOTAL     array → []. What happened in May.
-//   PARTIAL   array 100 → 3. An inverted `.filter()` predicate, a `.map()`
-//             over the wrong collection, a merge that dropped everything it
-//             didn't recognize. Strictly more likely than a total wipe, and
-//             until now completely undefended — the old guard only ever
-//             compared against zero, so 97 rows could leave in silence.
-//
-// EVERY top-level array in the doc is listed. Anything that isn't listed is
-// unguarded, so the list must be extended in the same commit that introduces
-// a new array — `crewRoster`, `recurringSeries`, `contractorBatches` and
-// `campaigns` all shipped after the original guard and spent their whole
-// lives outside it.
-const GUARDED_ARRAY_FIELDS = [
-  'clients', 'jobs', 'invoices', 'formspreeLeads', 'leads',
-  'payments', 'commercialJobs', 'quotes', 'templates',
-  'cleanerExtras', 'payoutRecords',
-  'campaigns', 'contractorBatches', 'crewRoster', 'recurringSeries'
-];
-
-// Object-valued fields where emptiness is also destruction. `settings` is the
-// pay-rate map — zeroing it silently reverts every cleaner's cut to the code
-// default, which is a money bug that looks like nothing at all on screen.
-const GUARDED_MAP_FIELDS = ['settings'];
-
-// Fields whose EMPTY state is a real, chosen state rather than a loss.
-// `templates` is an override list: empty means "use the built-in templates",
-// and Settings → Templates has a confirmed "Back to the built-in templates"
-// button that writes exactly `templates: []`. The original guard listed
-// `templates` alongside the ledgers, so that button has been failing in
-// production with "that change would have erased records" — a correct-looking
-// refusal of a deliberate reset. These fields still get the truncation check;
-// only the wipe check is waived.
-const EMPTIABLE_FIELDS = new Set(['templates']);
-
-// Fields that are two names for one array. The store aliases `leads` →
-// `formspreeLeads` on the way out, but a builder that skipped the alias would
-// otherwise be measured against `raw.leads` (undefined → prevLen 0) and walk
-// straight through the guard that exists because of this exact confusion.
-const FIELD_ALIASES = { leads: 'formspreeLeads', formspreeLeads: 'leads' };
-
-// What the crew and Sam call these things.
-const FIELD_LABEL = {
-  clients: 'clients', jobs: 'jobs', invoices: 'invoices',
-  formspreeLeads: 'leads', leads: 'leads', payments: 'payments',
-  commercialJobs: 'commercial projects', quotes: 'quotes',
-  templates: 'templates', cleanerExtras: 'crew adjustments',
-  payoutRecords: 'payout records', campaigns: 'campaigns',
-  contractorBatches: 'contractor batches', crewRoster: 'crew roster entries',
-  recurringSeries: 'recurring plans', settings: 'settings'
-};
-
-// How much of an array one write may legitimately remove. Real deletions in
-// this app are one record at a time (delete a job, delete a client, drop a
-// recurring plan); nothing legitimately removes a tenth of a collection in a
-// single patch. The floor keeps small collections workable — with 8 payout
-// records you can still delete 3.
-const SHRINK_FLOOR = 3;
-const SHRINK_FRACTION = 0.10;
-function allowedDrop(prevLen) {
-  return Math.max(SHRINK_FLOOR, Math.ceil(prevLen * SHRINK_FRACTION));
-}
-
-// ─── IDENTITY, NOT COUNT ───────────────────────────────────────────────
-// The rule above compares `.length` and NOTHING ELSE, which makes a
-// SAME-LENGTH REPLACEMENT completely invisible to it. Fifty stale fossil rows
-// written over forty live ones scores as GROWTH and commits — no refusal, no
-// toast, no log line. The same hole covers an inverted `.filter()` that happens
-// to preserve length, a `.map()` over the wrong collection, and a one-for-one
-// merge swap. Every one of those is a live way to lose the business record with
-// the guard standing right there saying yes.
-//
-// What these paths actually promise is that a record which was there is STILL
-// there. That is an invariant about IDS, not about counts, so the guard now
-// measures it: how many ids present in the prior array are absent from the
-// patch. Net length loss can only ever be ≤ that number, so this is strictly
-// stronger and nothing that passes today's rule for the right reason starts
-// failing — one-at-a-time deletion still drops exactly one id.
-//
-// Every row in the fat doc is keyed by `id`; quotes carry `num` as the legacy
-// spelling of the same number (and maybeBackfillIds exists precisely because
-// some legacy rows arrived with neither). Numbers and numeric strings are one
-// identity — both apps have written both.
-function idKeyOf(row) {
-  if (!row || typeof row !== 'object') return null;
-  const raw = row.id ?? row.num;
-  if (raw === null || raw === undefined) return null;
-  const key = String(raw).trim();
-  return key === '' ? null : key;
-}
-
-// { ids, unidentified } — `unidentified` counts rows carrying no usable id,
-// which the id rule can say nothing about in either direction.
-function idCensus(rows) {
-  const ids = new Set();
-  let unidentified = 0;
-  if (!Array.isArray(rows)) return { ids, unidentified };
-  for (const row of rows) {
-    const key = idKeyOf(row);
-    if (key === null) unidentified++;
-    else ids.add(key);
-  }
-  return { ids, unidentified };
-}
-
-// The rows the document really holds under `field` — the same alias resolution
-// prevLengthOf performs, handing back the array instead of its length.
-function prevRowsOf(raw, field) {
-  const own = Array.isArray(raw?.[field]) ? raw[field] : null;
-  const alias = FIELD_ALIASES[field];
-  const aliased = alias && Array.isArray(raw?.[alias]) ? raw[alias] : null;
-  if (own && aliased) return own.length >= aliased.length ? own : aliased;
-  return own || aliased || null;
-}
-
-/**
- * How many records the patch PROVABLY removes: ids in the prior array that the
- * patch does not carry. Conservative in both directions, on purpose — this
- * number is only ever used to REFUSE a write, so every uncertainty has to
- * resolve toward allowing it:
- *   · a prior row with no id is invisible here (the length rule still covers it)
- *   · a patch row with no id is assumed to possibly BE one of the missing ones,
- *     because a builder that rewrote a row without its id would otherwise be
- *     refused for a deletion it never made
- *   · duplicate ids collapse in the Set, so this under-counts rather than over-
- * A guard that false-positives takes Sam offline, which is worse than the bug.
- */
-function provableRemovals(prevRows, nextRows) {
-  const prev = idCensus(prevRows);
-  if (prev.ids.size === 0) return 0;          // nothing identifiable to lose
-  const next = idCensus(nextRows);
-  let dropped = 0;
-  for (const key of prev.ids) if (!next.ids.has(key)) dropped++;
-  return Math.max(0, dropped - next.unidentified);
-}
-
-// ─── SESSION LOSS BUDGET ───────────────────────────────────────────────
-// allowedDrop() is a PER-WRITE allowance with NO MEMORY, and that is its own
-// hole: a bug reachable from a Svelte $effect or a retry loop that drops three
-// rows a call is legal on every single write, and drains the 181-client book to
-// zero in about sixty of them without one refusal. So the guard remembers.
-//
-// Per array, per SESSION. The denominator is the HIGH-WATER length — the
-// largest that array has been seen at since load — so a drain cannot ratchet
-// its own budget down as it eats.
-//
-// The floor is deliberately generous, and that is a decision, not a rounding.
-// Ten one-at-a-time deletions is more than a real day's pruning of any
-// collection in this app, while a runaway loop burns through it in three or
-// four writes. And the escape hatch costs nothing: the budget is per SESSION,
-// so a reload clears it — the refusal copy says so. A human can reload. A loop
-// cannot.
-const LOSS_BUDGET_FRACTION = 0.05;
-const LOSS_BUDGET_FLOOR = 10;
-const lossHiWater = new Map();   // budget key → largest length seen this session
-const lossSpent = new Map();     // budget key → rows removed by COMMITTED writes
-
-// `leads` and `formspreeLeads` are one array under two names and must share one
-// budget, or the same drain gets two of them.
-function budgetKeyOf(field) {
-  const alias = FIELD_ALIASES[field];
-  return alias && alias < field ? alias : field;
-}
-
-function lossBudgetFor(key) {
-  const hi = lossHiWater.get(key) || 0;
-  return Math.max(LOSS_BUDGET_FLOOR, Math.ceil(hi * LOSS_BUDGET_FRACTION));
-}
-
-/**
- * Rows removed from each array since this session began, next to the budget
- * that will refuse the removal after them. Observable on purpose — a counter
- * nobody can read is a counter nobody trusts, and this one can take Sam
- * offline, so it has to be answerable from the console.
- */
-export function getLossBudgets() {
-  const out = {};
-  for (const [key, spent] of lossSpent) {
-    out[key] = {
-      removed: spent,
-      budget: lossBudgetFor(key),
-      highWater: lossHiWater.get(key) || 0
-    };
-  }
-  return out;
-}
-
-/** Start the budgets over — sign-out / user swap. See store.stopSubscription. */
-export function resetLossBudgets() {
-  lossHiWater.clear();
-  lossSpent.clear();
-}
-
-// Only a write that actually COMMITTED may spend budget. assertNotWiping runs
-// inside a transaction Firestore re-runs on contention (TX_MAX_ATTEMPTS is 8),
-// so charging at check time would bill one honest deletion up to eight times
-// and then refuse the next real one.
-function commitLossTally(losses) {
-  if (!losses) return;
-  for (const key of Object.keys(losses)) {
-    const n = losses[key];
-    if (!(n > 0)) continue;
-    const spent = (lossSpent.get(key) || 0) + n;
-    lossSpent.set(key, spent);
-    const budget = lossBudgetFor(key);
-    if (spent * 2 > budget) {
-      console.warn(`[wipe-guard] ${key}: ${spent} of ${budget} removals used this session`);
-      // …and once per array, somewhere it survives the tab. A counter only a
-      // console.warn can show is a counter nobody sees: the warn scrolls away on
-      // a phone with no devtools attached, and the crew never had one open. The
-      // trip log is where the refusals already land, so budget PRESSURE lands
-      // beside them — the half-drained state is the one worth catching, because
-      // by the time the guard refuses, half the budget is already spent rows.
-      //
-      // The de-duplication latch is read back out of the log rather than held in
-      // a module-level Set on purpose. guard-idset.test.mjs evaluates these
-      // declarations by name in a sandbox, so a new top-level binding would be a
-      // ReferenceError in the suite that grades this code — and the log is the
-      // more honest latch anyway, since it is the thing being de-duplicated.
-      if (!getGuardTrips().some((t) => t && t.kind === 'pressure' && t.field === key)) {
-        recordGuardTrip({
-          at: new Date().toISOString(), doc: 'session', field: key, kind: 'pressure',
-          had: lossHiWater.get(key) || 0, left: null, removed: n, total: false,
-          sessionRemoved: spent, sessionBudget: budget
-        });
-      }
-    }
-  }
-}
-
-// ─── Guard breadcrumbs ────────────────────────────────────────────────
-// A toast is seen once, on one phone, possibly by a cleaner who taps it away.
-// The trip itself is the single most important diagnostic this app can
-// produce — it means a builder is actively trying to delete records — so it
-// also lands somewhere Sam can read tomorrow.
-const GUARD_LOG_KEY = 'cwc-v2:guardTrips';
-const GUARD_LOG_MAX = 25;
-
-function recordGuardTrip(entry) {
-  try {
-    const log = JSON.parse(localStorage.getItem(GUARD_LOG_KEY) || '[]');
-    log.unshift(entry);
-    localStorage.setItem(GUARD_LOG_KEY, JSON.stringify(log.slice(0, GUARD_LOG_MAX)));
-  } catch { /* private mode / quota — the console and the toast still carry it */ }
-}
-
-/** Guard trips recorded on this device, newest first. For an Admin readout. */
-export function getGuardTrips() {
-  try {
-    const log = JSON.parse(localStorage.getItem(GUARD_LOG_KEY) || '[]');
-    return Array.isArray(log) ? log : [];
-  } catch { return []; }
-}
-
-export function clearGuardTrips() {
-  try { localStorage.removeItem(GUARD_LOG_KEY); } catch { /* ignore */ }
-}
-
-// ─── The only surface these counters have ─────────────────────────────────
-// A repo-wide grep for `getLossBudgets` and `getGuardTrips` outside this file
-// returns ZERO call sites. Both are exported, neither is rendered anywhere: no
-// route, no panel, no Admin row. That is the honest reason a slow drain was
-// invisible even after the budget existed — the number was being kept and shown
-// to nobody. Until a surface mounts it, this handle is the answer to "what has
-// this session deleted", readable on the actual device with no deploy:
-//
-//     cwcGuard.budgets()   → { clients: { removed, budget, highWater }, … }
-//     cwcGuard.trips()     → every refusal and pressure mark, newest first
-//
-// HANDOFF — the real surface, for a pass that owns Admin.svelte (this one does
-// not): import { getLossBudgets, getGuardTrips } from '../lib/firestore.js' and
-// render them as two hairline fact rows in the existing diagnostics block —
-// "rows removed this session: N of M" per array, and the trip list underneath.
-// Read-only; nothing here should ever offer a button that clears the log for a
-// crew member, because the log outliving the person who tripped it is the point.
-if (typeof window !== 'undefined') {
-  window.cwcGuard = {
-    budgets: getLossBudgets,
-    trips: getGuardTrips,
-    clearTrips: clearGuardTrips,
-    reset: resetLossBudgets
-  };
-}
-
-function prevLengthOf(raw, field) {
-  const own = Array.isArray(raw?.[field]) ? raw[field].length : 0;
-  const alias = FIELD_ALIASES[field];
-  const aliased = alias && Array.isArray(raw?.[alias]) ? raw[alias].length : 0;
-  return Math.max(own, aliased);
-}
-
-// `extra.kind` names WHICH rule tripped, because the four are four different
-// bugs and a refusal that does not say which one sends Sam looking in the wrong
-// place: 'wipe' (array → []), 'truncation' (net length loss), 'replacement'
-// (ids gone with the count intact — the same-length swap), 'drain' (this
-// session has removed more of that array than the budget allows).
-function refuse(docLabel, field, prevLen, nextLen, total, extra = {}) {
-  const label = FIELD_LABEL[field] || field;
-  const kind = extra.kind || (total ? 'wipe' : 'truncation');
-  const gone = extra.removed != null ? extra.removed : prevLen - nextLen;
-  const err = new Error(
-    `[wipe-guard] REFUSED ${kind} of "${field}" on ${docLabel}: ` +
-    `${prevLen} → ${nextLen}, ${gone} record(s) removed. Likely a builder bug.`
-  );
-  err.code = 'wipe-guard';
-  err.field = field;
-  err.prevLen = prevLen;
-  err.nextLen = nextLen;
-  err.removed = gone;
-  err.guardKind = kind;
-  // The sentence stops at the damage. Who to tell about it is appended by
-  // classifyError (guardSentence) at toast time: this function is evaluated
-  // by the guard suites in a sandbox with no business.js, so it must not
-  // reach for the owner's name itself.
-  if (kind === 'wipe') {
-    err.guardMessage = `Save blocked — that change would have erased all ${prevLen} ${label}. Nothing was saved.`;
-  } else if (kind === 'replacement') {
-    // The count survived; the records did not. Say that, or "deleted 0 of 40"
-    // reads as a guard malfunction.
-    err.guardMessage = `Save blocked — that change would have removed ${gone} of ${prevLen} ${label} and put different records in their place. Nothing was saved.`;
-  } else if (kind === 'drain') {
-    // The one refusal a human can clear without a code change — and the one
-    // most likely to be a false positive — so the copy leads with the fix.
-    err.guardMessage = `Save blocked — ${extra.spent} ${label} have already been removed since the app opened and this would remove ${gone} more. Nothing was saved. Reload the app if that was you.`;
-  } else {
-    err.guardMessage = `Save blocked — that change would have deleted ${gone} of ${prevLen} ${label}. Nothing was saved.`;
-  }
-  // Loud, structured, and impossible to scroll past.
-  console.error('%c[wipe-guard] WRITE REFUSED', 'background:#b91c1c;color:#fff;padding:2px 6px', {
-    doc: docLabel, field, kind, had: prevLen, patchWouldLeave: nextLen, removed: gone,
-    sessionRemoved: extra.spent ?? null, sessionBudget: extra.budget ?? null
-  });
-  recordGuardTrip({
-    at: new Date().toISOString(), doc: docLabel, field, kind,
-    had: prevLen, left: nextLen, removed: gone, total,
-    sessionRemoved: extra.spent ?? null, sessionBudget: extra.budget ?? null
-  });
-  return err;
-}
-
-/**
- * Throws (code 'wipe-guard') if `patch` would destroy records in `raw`.
- * Runs INSIDE the transaction, so on Firestore's own contention retry it is
- * re-evaluated against whatever state actually won the race — a patch that was
- * safe against the state we first read is re-checked against the state we
- * are about to overwrite.
- *
- * @param opts.allowShrink  array of field names whose shrink check is waived,
- *                          for a deliberate bulk prune. Emptying a field is
- *                          still refused — that always needs a code change.
- * @returns {object} rows this patch removes, keyed by budget key. NOT charged
- *                   here: only a write that survives the commit may spend
- *                   session budget (see commitLossTally).
- */
-function assertNotWiping(raw, patch, docLabel = 'cwc/data', opts = {}) {
-  const waived = new Set(Array.isArray(opts.allowShrink) ? opts.allowShrink : []);
-  const losses = {};
-
-  for (const f of GUARDED_ARRAY_FIELDS) {
-    if (!Array.isArray(patch?.[f])) continue;
-    const nextLen = patch[f].length;
-    const prevLen = prevLengthOf(raw, f);
-    if (prevLen === 0) continue;                 // nothing to lose
-    // Watermark first, and unconditionally: the session budget has to be
-    // anchored to the biggest this array has ever been, not to whatever a
-    // drain has already whittled it down to.
-    const key = budgetKeyOf(f);
-    if (prevLen > (lossHiWater.get(key) || 0)) lossHiWater.set(key, prevLen);
-    // Emptying an array of ONE is just deleting the last record — the crew
-    // legitimately removes their only recurring plan, their last crew-roster
-    // entry, the single cleaner extra logged in error. Only a collection is
-    // worth refusing, and a collection is two or more.
-    if (nextLen === 0) {
-      if (prevLen > 1 && !EMPTIABLE_FIELDS.has(f)) throw refuse(docLabel, f, prevLen, 0, true);
-      continue;   // an allowed empty — the shrink test has nothing left to say
-    }
-    if (waived.has(f)) continue;
-    if (prevLen - nextLen > allowedDrop(prevLen)) {
-      throw refuse(docLabel, f, prevLen, nextLen, false);
-    }
-    // THE SAME-LENGTH SWAP. Net length says nothing happened; the ids say forty
-    // records left. Measured against the identical per-write allowance, so a
-    // one-record deletion (one id gone) is as legitimate as it has always been.
-    const removed = provableRemovals(prevRowsOf(raw, f), patch[f]);
-    if (removed > allowedDrop(prevLen)) {
-      throw refuse(docLabel, f, prevLen, nextLen, false, { removed, kind: 'replacement' });
-    }
-    // `templates` is an override list whose empty state is a chosen state, not
-    // a loss — it is not business record and does not draw on the budget.
-    if (EMPTIABLE_FIELDS.has(f)) continue;
-    const loss = Math.max(removed, prevLen - nextLen);
-    if (loss <= 0) continue;
-    const budget = lossBudgetFor(key);
-    const spent = lossSpent.get(key) || 0;
-    if (spent + loss > budget) {
-      throw refuse(docLabel, f, prevLen, nextLen, false, { removed: loss, kind: 'drain', budget, spent });
-    }
-    // MAX, NOT SUM. `leads` and `formspreeLeads` are two names for ONE array
-    // and both are in the roster, so a patch carrying both spellings walks this
-    // loop twice for a single physical removal — summing would bill three
-    // deleted rows as six and burn a 10-row session budget in two honest
-    // writes. Every other field writes this key exactly once, where max and sum
-    // are identical. The larger of the two measurements is the conservative
-    // one, so the drain rule loses nothing.
-    losses[key] = Math.max(losses[key] || 0, loss);
-  }
-
-  for (const f of GUARDED_MAP_FIELDS) {
-    const next = patch?.[f];
-    if (!next || typeof next !== 'object' || Array.isArray(next)) continue;
-    const prev = raw?.[f];
-    const prevKeys = prev && typeof prev === 'object' && !Array.isArray(prev) ? Object.keys(prev).length : 0;
-    if (prevKeys > 1 && Object.keys(next).length === 0) {
-      throw refuse(docLabel, f, prevKeys, 0, true);
-    }
-  }
-
-  return losses;
-}
-
-// Firestore's default is 5 attempts. On a doc this hot — one shared document,
-// a ~1/sec write ceiling, Sam and the crew both editing — five is thin, and
-// running out reaches the user as "Couldn't save, try again" for a conflict
-// the SDK could have won on its own. The attempts are backed off internally,
-// so a higher ceiling costs nothing on the uncontended path.
-const TX_MAX_ATTEMPTS = 8;
-
-// `tally` is an out-param, not decoration: Firestore re-runs this whole closure
-// on contention, so the loss it measures belongs to the attempt that WINS. It
-// is cleared on entry so a retry whose builder decides there is nothing to do
-// cannot leave the previous attempt's number behind to be charged.
-function buildPatch(builder, raw, docLabel, opts, tally) {
-  if (tally) tally.losses = null;
-  const built = builder(raw);
-  // A builder that returns undefined (an early `return;` on a lookup miss) or
-  // an array would previously reach `tx.set` and fail deep inside the SDK with
-  // an invalid-argument the user sees as "this record is malformed".
-  if (built == null) return null;
-  if (typeof built !== 'object' || Array.isArray(built)) {
-    throw new Error(`[${docLabel}] builder returned a ${Array.isArray(built) ? 'array' : typeof built}, expected a patch object`);
-  }
-  // THE SAME DOOR writeDataPatch closes, closed on the transactional path too.
-  // Until now this path relied on store.svelte.js:1372 wrapping every builder in
-  // aliasLeadsOut — which it does, correctly, and which is CONVENTION: the next
-  // caller of writeDataPatchTx that skips the wrapper mints a top-level `leads`
-  // array beside `formspreeLeads`, aliasLeadsIn stops aliasing the instant it
-  // exists, and every builder in the app reads the fossil from then on with no
-  // undo. Structure beats a rule someone has to remember.
-  //
-  // REWRITE, NOT REFUSE — deliberately the opposite of what the server module
-  // does with the same key. The server's callers are webhooks with retry
-  // semantics and no human in front of them, so it refuses. Here the caller is
-  // a cleaner on a roof who just tapped Save: a refusal takes them offline for
-  // a bug that has a safe, complete, automatic fix, and nothing is dropped —
-  // the rows move onto the canonical name and the write commits.
-  const patch = canonicalizeLeadsKey(built);
-  const losses = assertNotWiping(raw, patch, docLabel, opts);
-  // A no-op patch still cost a full commit against a document with a ~1/sec
-  // ceiling — and builders legitimately return {} to mean "nothing to do"
-  // (a series that vanished, a job already in the requested state).
-  if (Object.keys(patch).length === 0) return null;
-  if (tally) tally.losses = losses;
-  return patch;
-}
-
-/**
- * Transactional patch — re-runs the builder against fresh server state on
- * conflict, so concurrent writes from two tabs / Sam + a cleaner cannot eat
- * each other's array mutations. The store's optimistic update (in patchData)
- * stays — that gives the local UI snappiness. This guarantees the SERVER state
- * is consistent: if a different writer slipped a job in between our read and
- * write, the transaction re-reads and the builder runs again against the
- * merged state.
- *
- * RETRY SAFETY: `builder` is already required to be a pure function of fresh
- * server state — Firestore itself re-runs it on contention. So re-invoking the
- * whole write from a Retry button is safe by construction: it re-reads,
- * rebuilds against whatever is on the server now, and commits. It is NOT a
- * replay of a stale patch.
- *
- * REFUSING FROM INSIDE THE BUILDER: `builder` may throw refuseWrite(sentence)
- * to abort its own write on purpose — the campaign send lease does exactly
- * that when the write would authorise a second text to a real customer. The
- * rejection reaches the caller with its sentence intact and raises no toast.
- * Because the builder is the ONLY place the fresh server document is visible,
- * this is also how a caller performs an atomic read-decide-write — but do NOT
- * hand-roll that here. Use decideDataPatchTx below, which is this transaction
- * with a return channel: it resets the capture on every attempt (Firestore
- * re-runs the builder on contention), it reports "the builder never ran" as a
- * state of its own instead of an empty answer, and it hangs no Retry button
- * under a decision that could not be reached.
- *
- * ⚠ IN DEMO THE BUILDER NEVER RUNS AT ALL. This returns on the line below and
- * nothing is read or written, so a caller relying on the builder's captured
- * read gets an untouched object and MUST treat "the builder did not run" as a
- * distinct state rather than as an empty document.
- *
- * @param opts.allowShrink  field names permitted to lose more than the guard's
- *                          normal share of their rows in this one write — for
- *                          a deliberate bulk prune, never as a way past a
- *                          builder that is misbehaving.
- */
-export async function writeDataPatchTx(builder, opts = {}) {
-  if (DEMO) return;            // sandbox: never write to production
-  const tally = { losses: null };
-  return runGuardedWrite(
-    async () => {
-      const out = await enqueueWrite(DATA_REF, () => runTransaction(db, async (tx) => {
-        const snap = await tx.get(DATA_REF);
-        const raw = snap.exists() ? snap.data() : {};
-        const patch = buildPatch(builder, raw, 'cwc/data', opts, tally);
-        if (patch === null) return;          // nothing to write — skip the commit
-        tx.set(DATA_REF, patch, { merge: true });
-      }, { maxAttempts: TX_MAX_ATTEMPTS }));
-      commitLossTally(tally.losses);         // it landed — now it may be charged
-      return out;
-    },
-    {
-      channel: 'write',
-      ref: DATA_REF,
-      isRetry: !!opts.isRetry,
-      // opts.noRetry — the ONE caller that must fail closed rather than offer a
-      // second press. See decideDataPatchTx.
-      retry: opts.noRetry ? null : () => writeDataPatchTx(builder, { ...opts, isRetry: true })
-    }
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// A CLAIM — read, decide, write, and TELL THE CALLER WHAT WAS DECIDED
-// ═══════════════════════════════════════════════════════════════════════════
-// writeDataPatchTx can already refuse from inside its builder, but it cannot
-// hand anything back: it resolves with the SDK's return value and the builder's
-// findings are stranded inside a closure. Its own doc-comment therefore tells
-// callers to close over a mutable object and remember that Firestore may re-run
-// the builder — which is a footgun, and the ONE caller that must not misfire is
-// the campaign send lease, where getting it wrong texts a real customer twice.
-//
-// So the pattern is a function instead of a convention. `decide(raw)` returns
-// `{ patch, value }` — the write and the decision that produced it — or throws
-// refuseWrite(sentence) to abort deliberately.
-//
-// THREE THINGS THIS GUARANTEES THAT THE CONVENTION DID NOT:
-//
-//   1. `value` IS ASSIGNED, NEVER ACCUMULATED. Firestore re-runs the whole
-//      closure on contention. The capture is reset at the top of every attempt,
-//      so what comes back always belongs to the attempt that COMMITTED — never
-//      a losing attempt's read of state that has since moved.
-//
-//   2. `ran` IS A DISTINCT STATE. In DEMO nothing is read and nothing is
-//      written, so a caller that reads `value` alone cannot tell "the document
-//      says the lock is free" from "no document was consulted at all". `ran:
-//      false` says the second one out loud, and a lock layer MUST branch on it
-//      rather than treating an empty answer as permission.
-//
-//   3. NO RETRY BUTTON. Deliberate, and the opposite of every other write here.
-//      A failed claim must fail CLOSED: a Retry under a lock that could not be
-//      established is an invitation to press until it appears to work, which is
-//      exactly the second device pressing send. The rejection reaches the
-//      caller, and the caller says what it means.
-//
-// The wipe guard, the leads canonicalisation and the loss tally all still run —
-// this is LITERALLY writeDataPatchTx's transaction with a return channel bolted
-// on (both go through runDataTx above), not a second write path around the
-// guards. It was briefly a copy of that transaction, which is a different and
-// much worse thing; see runDataTx.
-export async function decideDataPatchTx(decide, opts = {}) {
-  // Sandbox: no read, no write, no decision. `ran:false` is the whole point.
-  if (DEMO) return { ran: false, value: null };
-  const capture = { value: null };
-  // IT IS writeDataPatchTx, CALLED — not a copy of it. This function briefly
-  // carried its own duplicate of that transaction body, which is a maintenance
-  // trap with no alarm on it: a later fix to the wipe guard, the loss tally or
-  // the attempt count applied to one copy and missed on the other would leave
-  // the campaign send lease — the single caller that must never be wrong —
-  // running the older rules, and nothing would fail. Delegating also keeps the
-  // loss budget charged from exactly the three write paths guard-idset.test.mjs
-  // pins, instead of quietly minting a fourth.
-  //
-  // `noRetry` is the ONLY thing that differs, and it is the whole safety
-  // difference: a plain write may offer a Retry button, a claim may not.
-  await writeDataPatchTx(
-    (fresh) => {
-      // Reset per ATTEMPT, not per call — see guarantee 1. buildPatch runs the
-      // builder exactly once per transaction attempt and Firestore re-runs the
-      // whole attempt on contention, so clearing here and assigning below is
-      // what makes the value that comes back belong to the attempt that WON.
-      capture.value = null;
-      const d = decide(fresh);
-      if (d == null) return null;
-      capture.value = d.value ?? null;
-      return d.patch ?? null;
-    },
-    { ...opts, noRetry: true }
-  );
-  return { ran: true, value: capture.value };
-}
-
-// Transactional patch for cwc/quotes — same shape as writeDataPatchTx but
-// for the separate quotes doc. Same wipe-guard applies to the `quotes` array.
-export async function writeQuotesPatchTx(builder, opts = {}) {
-  if (DEMO) return;            // sandbox: never write to production
-  const tally = { losses: null };
-  return runGuardedWrite(
-    async () => {
-      const out = await enqueueWrite(QUOTES_REF, () => runTransaction(db, async (tx) => {
-        const snap = await tx.get(QUOTES_REF);
-        const raw = snap.exists() ? snap.data() : {};
-        // Same guard, same rules — `quotes` is in GUARDED_ARRAY_FIELDS.
-        const patch = buildPatch(builder, raw, 'cwc/quotes', opts, tally);
-        if (patch === null) return;
-        tx.set(QUOTES_REF, patch, { merge: true });
-      }, { maxAttempts: TX_MAX_ATTEMPTS }));
-      commitLossTally(tally.losses);
-      return out;
-    },
-    {
-      channel: 'write',
-      ref: QUOTES_REF,
-      isRetry: !!opts.isRetry,
-      retry: () => writeQuotesPatchTx(builder, { ...opts, isRetry: true })
-    }
-  );
-}
+// How many writes this tab has in flight. The data layer (store.svelte.js)
+// installs the probe; drills read it to avoid judging an optimistic view.
+let pendingProbe = () => 0;
+export function setPendingProbe(fn) { pendingProbe = typeof fn === 'function' ? fn : () => 0; }
+export function pendingWriteCount() { return pendingProbe(); }
 
 // Mint or refresh a publicShares/quote_NNNN doc so the customer-facing
 // share link (handled via the /?share= shim → legacy portal) renders.
@@ -1492,7 +557,7 @@ export async function writeQuotesPatchTx(builder, opts = {}) {
 export async function writePublicShare(shareId, data, opts = {}) {
   if (DEMO) return;            // sandbox: never write to production
   const ref = doc(db, 'publicShares', shareId);
-  return runGuardedWrite(
+  return guardedWrite(
     () => setDoc(ref, data, { merge: true }),
     {
       channel: 'share',
@@ -1514,57 +579,69 @@ setPersistence(auth, browserLocalPersistence).catch((e) => {
   console.warn('[auth] setPersistence failed (continuing with session-only)', e);
 });
 
-// Last-known role per uid. getIdTokenResult() can reject on a transient
-// network failure (spotty cell signal in the field) — without this cache
-// that path demoted the signed-in admin to 'cleaner', which tears down the
-// entire admin UI mid-work and reads as "the app kicked me out". Roles only
-// change via the bootstrapUsers admin script, so a cached value is safe.
-const ROLE_CACHE_KEY = 'cwc-v2:roleCache';
-function readRoleCache(uid) {
+// Last-known membership per uid. getIdTokenResult() can reject on a transient
+// network failure (spotty cell signal in the field); without this cache that
+// path would drop an owner to a crew view mid-work. The rules enforce the real
+// permissions server-side either way.
+const MEMBER_CACHE_KEY = 'cd:memberCache';
+function readMemberCache(uid) {
   try {
-    const m = JSON.parse(localStorage.getItem(ROLE_CACHE_KEY) || '{}');
+    const m = JSON.parse(localStorage.getItem(MEMBER_CACHE_KEY) || '{}');
     return m[uid] || null;
   } catch { return null; }
 }
-function writeRoleCache(uid, role) {
+function writeMemberCache(uid, member) {
   try {
-    const m = JSON.parse(localStorage.getItem(ROLE_CACHE_KEY) || '{}');
-    if (m[uid] === role) return;
-    m[uid] = role;
-    localStorage.setItem(ROLE_CACHE_KEY, JSON.stringify(m));
+    const m = JSON.parse(localStorage.getItem(MEMBER_CACHE_KEY) || '{}');
+    m[uid] = member;
+    localStorage.setItem(MEMBER_CACHE_KEY, JSON.stringify(m));
   } catch { /* ignore */ }
 }
 
+// A signed-in person's membership comes from their token's custom claims,
+// which only the server can set (functions: createOrg / acceptInvite):
+//   org  — the business they belong to
+//   role — owner | admin | sales | cleaner
+//   key  — their crew key, the lowercase name the pay math and job
+//          assignment use (see pay.js normCleaner)
+// A signed-in account with no `org` claim has not finished signing up.
+function userFrom(user, claims) {
+  const displayName = user.displayName || (user.email ? user.email.split('@')[0] : '');
+  return {
+    uid: user.uid,
+    email: user.email || '',
+    displayName,
+    org: claims.org || null,
+    role: claims.role || 'cleaner',
+    key: claims.key || displayName.toLowerCase().trim(),
+    claims
+  };
+}
+
 export function watchAuth(onChange) {
-  // Fires whenever sign-in state OR custom claims change. We expose the
-  // ID token result so callers see role claims without an extra call.
   return onIdTokenChanged(auth, async (user) => {
     if (!user) { onChange(null); return; }
     try {
       const token = await user.getIdTokenResult();
-      const role = token.claims.role || 'cleaner';
-      writeRoleCache(user.uid, role);
-      onChange({
-        uid: user.uid,
-        email: user.email || '',
-        displayName: user.displayName || (user.email ? user.email.split('@')[0] : ''),
-        role,
-        claims: token.claims
-      });
+      const c = token.claims || {};
+      writeMemberCache(user.uid, { org: c.org || null, role: c.role || null, key: c.key || null });
+      onChange(userFrom(user, c));
     } catch (e) {
-      // Transient failure (offline / token endpoint unreachable). Keep the
-      // user at their last-known role instead of demoting — Firestore rules
-      // still enforce real permissions server-side.
-      console.warn('[auth] getIdTokenResult failed — using cached role', e);
-      onChange({
-        uid: user.uid,
-        email: user.email || '',
-        displayName: user.displayName || (user.email ? user.email.split('@')[0] : ''),
-        role: readRoleCache(user.uid) || 'cleaner',
-        claims: {}
-      });
+      console.warn('[auth] getIdTokenResult failed — using cached membership', e);
+      onChange(userFrom(user, readMemberCache(user.uid) || {}));
     }
   });
+}
+
+// After the server changes this person's claims (signup, accepting an
+// invite), pull a fresh token so the new membership takes effect now rather
+// than within the hour.
+export async function refreshMembership() {
+  const user = auth.currentUser;
+  if (!user) return null;
+  await user.getIdToken(true);
+  const token = await user.getIdTokenResult();
+  return userFrom(user, token.claims || {});
 }
 
 export async function signIn(email, password) {
