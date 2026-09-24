@@ -1,0 +1,82 @@
+{
+  "_tenantConfig": "WHITE-LABEL SWAP LIST — name, short_name and description below carry operator identity. A manifest is static by spec (the browser reads it outside the app's JS), so these cannot resolve through business.js like in-app surfaces do; a second operator swaps them at deploy time in their own Firebase project. See the matching block in v2/index.html and docs/multi-tenant.md. Unknown keys are ignored by every browser, so this note is inert.",
+  "id": "/",
+  "name": "CWC Pro",
+  "short_name": "CWC",
+  "description": "Collingwood Window Cleaning — job management, scheduling, and crew comms",
+  "lang": "en-CA",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["business", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Today's jobs",
+      "short_name": "Jobs",
+      "description": "Open the job board",
+      "url": "/#/jobs"
+    },
+    {
+      "name": "Calendar",
+      "short_name": "Calendar",
+      "description": "Open the schedule",
+      "url": "/#/calendar"
+    },
+    {
+      "name": "Messages",
+      "short_name": "Comms",
+      "description": "Open the comms command post",
+      "url": "/#/comms"
+    }
+  ],
+  "_icons": "PNG FIRST, and the maskable pair is not optional. Android's adaptive mask crops any 'any' icon to a circle or squircle of its own choosing, so a mark drawn to the full frame loses its edges; the maskable pair keeps the whole mark inside the safe zone (the circle of 80% diameter, with two points of headroom) on a full-bleed ground. The SVGs are listed last as a progressive extra for desktop installs. All six PNGs are rendered and re-rendered by v2/scripts/tools/render-icons.mjs.",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/badge-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "monochrome"
+    },
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

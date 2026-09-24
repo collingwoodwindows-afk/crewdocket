@@ -1,0 +1,249 @@
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CWC Pro / CrewDocket — CLOUD STORAGE RULES
+//
+// WHAT IS IN THIS BUCKET, AND WHY IT MATTERS MORE THAN IT LOOKS.
+// Every object here is a photograph of a customer's private property — the
+// outside of their house, and for interior window work the inside of their
+// living room. Job photos exist as damage-dispute evidence, which means the
+// integrity of an object matters as much as its confidentiality: a photo that
+// can be silently overwritten is not evidence.
+//
+// PATH CONVENTION (fixed by v2/src/lib/photos.js:113 photoPrefix()):
+//
+//     photos/{scope}/{ownerId}/{photoId}.{ext}
+//
+//   scope    client-written: jobs | clients | batches | commercial | leads | quotes
+//            server-written: inbound-mms   (functions/media-rehost.js)
+//   ownerId  the record id (job id, client id, contractorBatch id, thread digits)
+//   photoId  base36 ms stamp + 4 random chars — unique per device, sortable
+//
+// The four-segment shape is load-bearing. photos.js validates both middle
+// segments against VALID_SCOPE / VALID_ID before a ref is minted, so a
+// malformed id cannot land outside the block these rules cover.
+//
+// ─── EVERY CALL SITE THESE RULES MUST NOT BREAK ──────────────────────────
+// Enumerated from the code, not from memory. A rule that cannot be traced to
+// one of these is not here.
+//
+//   1. uploadPhotos()  photos.js:754  → uploadBytesResumable() to a NEW path
+//      (newPhotoId() is unique forever, so a client upload is always a CREATE).
+//      Callers: PhotoStrip.svelte:46 (jobs/clients/batches/commercial/leads/
+//      quotes) and DaySheet.svelte:41 (jobs, camera capture in the field).
+//      Content is ALWAYS canvas-re-encoded output: image/webp or image/jpeg,
+//      targeted at 200 KB and hard-bounded well under 1 MB by the quality +
+//      edge ladder (photos.js:367-368).
+//   2. flushQueue()    photos.js:648  → the same putBlob() for a parked photo
+//      after signal returns. Same path, same create.
+//   3. listPhotos()    photos.js:903  → listAll(ref(prefix)) on the THREE-
+//      segment prefix `photos/{scope}/{ownerId}`. See the LIST note below —
+//      this is the one call site the previous ruleset did not cover.
+//   4. getDownloadURL / getMetadata  photos.js:910 → a GET on the object.
+//   5. deletePhoto()   photos.js:940  → deleteObject() on the object.
+//      PhotoStrip:650 offers this to any non-readonly strip, i.e. to crew.
+//   6. media-rehost.js → Admin SDK. BYPASSES THESE RULES ENTIRELY. Nothing
+//      below constrains it, and nothing below may be relied on to constrain it.
+//
+// ─── THE LIST FIX (behaviour change, and the reason for the second block) ──
+// Storage evaluates `list` against the PREFIX being listed, not against the
+// object pattern. `listAll(ref('photos/jobs/j_123'))` is therefore evaluated
+// at a THREE-segment path, which `photos/{scope}/{ownerId}/{file}` does not
+// match — it fell through to the catch-all `if false`. The photo strip's
+// entire read path depends on this call. The prefix block below grants it,
+// scoped to exactly one record at a time: `photos/{scope}` and `photos` stay
+// unlistable, so no signed-in session can enumerate the whole customer book
+// by walking the bucket.
+// (The object block keeps `read` rather than `get` so this is correct under
+// either evaluation model — belt and braces, no extra exposure either way.)
+//
+// ─── WHO CAN READ ─────────────────────────────────────────────────────────
+// Any signed-in account, for every scope. Deliberate, and it is the honest
+// ceiling of what this app's data model can express: photos are keyed by
+// RECORD (job/client/quote), never by user, so there is no "your photos" to
+// scope to. Sam spot-checking a crew member's work across three towns is the
+// feature; a per-uid read rule would delete it. Cross-COMPANY isolation is
+// answered by the tenancy decision, not by this file: tenants 1-10 each get
+// their own Firebase project (docs/crewdocket-rollout.md §2), so a different
+// company's crew is in a different bucket. When path-prefix tenancy arrives,
+// the read clause becomes an org-claim check — see the DEFERRED note at the
+// bottom for why that check cannot be written today.
+//
+// ─── WHAT A TOKENED DOWNLOAD URL MEANS (the real privacy exposure) ────────
+// getDownloadURL() mints `?alt=media&token=<uuid>`. That URL BYPASSES these
+// rules completely, never expires, and is revocable only by rotating the
+// object's metadata. Anywhere the app puts such a URL into a world-readable
+// document, the photo behind it is effectively public forever. Verified
+// 2026-08-02: no publicShares payload carries a photo URL (store.svelte.js
+// share docs at :1629, :1771, :1968 contain no photo field), so no customer
+// photo is exposed through a share link today. That is an invariant to keep,
+// and it is enforced nowhere but here in prose — see DEFERRED.
+// ═══════════════════════════════════════════════════════════════════════════
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ⚠ THIS IS STILL "ANY SIGNED-IN ACCOUNT", AND firestore.rules IS NOT.
+    // As of 2026-08-03 firestore.rules `isStaff()` requires a `role` custom
+    // claim (gate 3.4). THIS FILE DELIBERATELY DOES NOT YET MATCH IT, and the
+    // gap is stated here rather than closed quietly — see DEFERRED 6 at the
+    // bottom for the exact replacement, the reason it is not live, and the one
+    // experiment that unblocks it. The consequence while the gap is open: an
+    // account with no role claim is denied the whole database but can still
+    // read every customer property photo in the bucket.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // The scopes a CLIENT may write. Straight from PHOTO_SCOPES
+    // (photos.js:104), whose own comment already states the contract:
+    // "Extending this list means extending the rule in the same breath."
+    // Note what is NOT here: 'inbound-mms'. Those objects are the media a
+    // CUSTOMER texted in — the strongest evidence in the system — and they
+    // are written exclusively by the Admin SDK (functions/media-rehost.js),
+    // which bypasses rules. Zero client call sites reference that scope
+    // (verified: no match for 'inbound-mms' anywhere in v2/src). So denying
+    // client writes there breaks nothing and closes a real hole: without it,
+    // any one of the six shared-password accounts could plant a fabricated
+    // "the customer sent us this" photo, or delete the one that proves they
+    // broke a window.
+    function clientScope(scope) {
+      return scope in ['jobs', 'clients', 'batches', 'commercial', 'leads', 'quotes'];
+    }
+
+    // Anchored, explicit allowlist. `matches('image/.*')` was unanchored and
+    // therefore satisfiable by a content type that merely CONTAINS an image
+    // token; an anchored list cannot be. jpeg/webp are the only two the
+    // compressor ever emits (photos.js:397); the rest are here only so a
+    // future encoder swap does not 403 a crew member in a driveway.
+    function isImage() {
+      return request.resource != null
+          && request.resource.contentType != null
+          && request.resource.contentType
+               .matches('^image/(jpeg|jpg|png|webp|gif|bmp|heic|heif|avif)$');
+    }
+
+    // 2 MB. The client targets ~200 KB and its quality/edge ladder bottoms
+    // out around 60 KB, so this is ~10x headroom for the worst legitimate
+    // case and still a hard stop on anyone using the bucket as a dumping
+    // ground through a stolen session. NOTE the ceiling this CANNOT express:
+    // rules see one object at a time, so nothing here caps the NUMBER of
+    // objects. MAX_PER_PREFIX (60) is client-side only. Volume abuse is an
+    // owner-action item, not a rules item — see DEFERRED.
+    function underSizeCap() {
+      return request.resource.size < 2 * 1024 * 1024;
+    }
+
+    // ─── The record prefix — LIST ONLY ──────────────────────────────────
+    // Exactly one record's photos per call. There is no rule for `photos` or
+    // `photos/{scope}`, so the bucket cannot be walked.
+    match /photos/{scope}/{ownerId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // ─── The objects themselves ─────────────────────────────────────────
+    match /photos/{scope}/{ownerId}/{file} {
+      // Staff read every scope, including inbound-mms (Comms renders customer
+      // MMS media). Customer-facing sharing uses the tokened download URL,
+      // which carries its own auth and never consults these rules.
+      allow read: if isSignedIn();
+
+      // Client uploads: allowlisted scope, image content type, size capped.
+      // create and update are granted together ON PURPOSE. Every client call
+      // site writes a path that has never existed (newPhotoId), so `update`
+      // has no legitimate caller and making it `if false` would make photo
+      // objects immutable — a genuine improvement for evidence integrity.
+      // It is NOT shipped here because a resumable upload interrupted on
+      // rural cell and resumed is the one mechanism that might present as an
+      // update, and photos.js:194 classifies storage/unauthorized as a HARD
+      // FAIL that never re-queues: the crew member loses the photo and is
+      // told their account is not allowed to add photos. That is precisely
+      // the driveway failure this work is forbidden to cause, and it cannot
+      // be ruled out without an emulator run. See DEFERRED.
+      allow create, update: if isSignedIn()
+                            && clientScope(scope)
+                            && isImage()
+                            && underSizeCap();
+
+      // Crew delete their own mis-shot photos from the strip (PhotoStrip:650),
+      // so this stays open to staff for the app's own scopes. It is closed for
+      // inbound-mms, where the deleter is never the person who took the photo.
+      allow delete: if isSignedIn() && clientScope(scope);
+    }
+
+    // Everything else in the bucket stays locked.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DEFERRED — named here so it is a decision, not an oversight.
+//
+//  1. IMMUTABLE OBJECTS (`update: if false`). The evidence-integrity win.
+//     Blocked on one emulator experiment: does an interrupted-and-resumed
+//     resumable upload evaluate as create or update? Run it before shipping.
+//
+//  2. PER-TENANT READ ISOLATION. The correct end state is
+//     `request.auth.token.orgId == resource.metadata.orgId` (or a tenant path
+//     prefix). It is not written today because NO token carries an org claim:
+//     provisioning stamps `role` only. A rule referencing a claim nobody
+//     has denies every read in the app, instantly, for everyone. This lands
+//     with path-prefix tenancy, not before. Until then, isolation is the
+//     separate-Firebase-project decision in docs/crewdocket-rollout.md §2.
+//
+//  6. THE ROLE CLAIM — GATE 3.4's SECOND DOOR, AND WHY IT IS STILL OPEN.
+//     firestore.rules now requires a `role` claim; this file does not. The
+//     replacement is mechanical and mirrors that file exactly:
+//
+//         function role() {
+//           return request.auth != null ? request.auth.token.get('role', '') : '';
+//         }
+//         function isSignedIn() {
+//           return role() in ['admin', 'owner', 'sales', 'cleaner'];
+//         }
+//
+//     IT IS NOT SHIPPED, and the reason is a failure mode, not laziness.
+//     photos.js:194 classifies `storage/unauthorized` as a HARD FAIL that is
+//     never re-queued: the crew member's photo is DISCARDED and they are told
+//     their account may not add photos. So where a wrong rule in
+//     firestore.rules means "denied, retry later", a wrong rule HERE means a
+//     piece of damage-dispute evidence no longer exists. That is not a
+//     recoverable outage.
+//
+//     THE UNCERTAINTY, stated exactly. `request.auth.token.get(k, default)` is
+//     already live and proven in firestore.rules. What this pass could NOT
+//     establish is whether Cloud Storage rules support the Map `.get()` method
+//     — the two products share a language but not an identical surface, and
+//     if `.get()` is unsupported the expression errors, the write is denied,
+//     and the photo is destroyed. There is no local way to settle it: this
+//     repo configures no emulator (firebase.json has no `emulators` block) and
+//     rules validation is server-side.
+//
+//     THE ONE EXPERIMENT THAT UNBLOCKS IT, in order:
+//       a. Deploy the block above to the STAGING project (crewdocket) only.
+//       b. From a signed-in staging account WITH a role claim, upload a photo
+//          through the app — not through the console — and confirm it lands.
+//       c. From an account with NO claim, confirm the upload is refused and
+//          the read is refused.
+//       d. Only then to production, and only AFTER the firestore.rules
+//          migration order has been run and `{"action":"list"}` reports
+//          claimMissing:false for every human.
+//     If (b) fails, `.get()` is unsupported here — use dotted access guarded
+//     by a presence test rather than reverting to "any signed-in account".
+//
+//  3. VOLUME / COST ABUSE. Rules cannot count objects or bytes. The lever is
+//     a Cloud Storage lifecycle rule plus a GCP budget alert. OWNER ACTION.
+//
+//  4. THE PERMANENT TOKENED URL. Rules cannot reach it. If a photo URL is
+//     ever put on a publicShares doc, that photo is public forever. Today
+//     none is. The durable guard is a test over the share-doc builders, not
+//     a storage rule.
+//
+//  5. EXIF. Stripped by the canvas round-trip in compressImage(), which is
+//     CLIENT code. Rules cannot inspect image bytes, so a hand-rolled upload
+//     through a stolen session could carry GPS. Server-side scrubbing is the
+//     only real fix and is out of scope here.
+// ═══════════════════════════════════════════════════════════════════════════

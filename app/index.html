@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // ─── Customer share-link routing shim (sync — runs before the bundle) ───
+      // Every customer link ever sent lands on this origin:
+      //   /?share=inv_0042              legacy invoice token
+      //   /?share=quote_0042            legacy quote token
+      //   /?share=inv_0042_k3n8vq2p9xrt suffixed (unguessable) tokens
+      //   /?share=bundle_7[_suffix]     multi-quote bundle
+      //   /?inv=<base64-payload>        2018-era self-contained invoice links
+      // bundle_ / quote_ / inv_ tokens all stay HERE and boot the lean v2
+      // public root (main.js → PublicApp.svelte), which renders the SAME
+      // document components the admin drill preview uses — the customer sees
+      // the exact pixels Sam approved.
+      // Anything else carrying `share=` — a truncated token, an unknown
+      // prefix, a malformed escape — goes to /legacy/: it knows every
+      // historical doc shape and must never fall through to the CRM login.
+      // PublicApp ALSO bounces back to /legacy/ as a last resort when a share
+      // doc's shape predates what the v2 components can render. KEEP THAT
+      // CATCH — a customer holding a 2024 link must see their invoice,
+      // whichever renderer ends up serving it.
+      try {
+        var m = location.search.match(/[?&]share=([^&]+)/);
+        if (m) {
+          // A malformed escape sequence makes decodeURIComponent throw. That
+          // must NOT fall through to the admin app — legacy is the safe
+          // default for anything that isn't provably a known token (token ids
+          // are plain ASCII, so a raw compare is enough when decode fails).
+          var id = m[1];
+          try { id = decodeURIComponent(id); } catch (e) { /* keep raw */ }
+          if (!/^(bundle|quote|inv)_/i.test(id)) location.replace('/legacy/' + location.search);
+        } else if (/[?&]inv=/.test(location.search)) {
+          // Oldest generation: ?inv= carries the whole invoice as a base64
+          // payload only the legacy app can decode. The v2 admin app routes
+          // exclusively on the hash fragment, so a real ?inv= search param
+          // here is always a customer holding a pre-2025 link — send them to
+          // the renderer that still understands it instead of the CRM login.
+          location.replace('/legacy/' + location.search);
+        }
+      } catch (e) { /* ignore — fall through to v2 */ }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="color-scheme" content="dark" />
+    <!-- `apple-` prefix for iOS, unprefixed for Android/Chrome (the prefixed
+         form is deprecated there and logs a console warning). Both needed. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="%VITE_PRODUCT_NAME%" />
+    <!-- Vite substitutes %VITE_*% in index.html at build time. Unset in a
+         house build, where it resolves to the literal below via the define
+         in vite.config.js — so Sam's home-screen icon and tab keep saying
+         "CWC Pro" and a CrewDocket build says CrewDocket. The iOS title is
+         baked into the installed app: a phone that installed it as "CWC Pro"
+         keeps that name until the app is removed and re-added. -->
+    <title>%VITE_PRODUCT_NAME%</title>
+    <!-- ─── Typeface — owned, not rented ───────────────────────────────────
+         Geist ships from THIS origin, out of v2/public/fonts/. It used to be
+         ten static instances fetched from fonts.googleapis.com, which had
+         three consequences, in rising order of seriousness:
+
+         1. First paint used the system fallback and then reflowed every line
+            once Google answered. The first second is the strongest quality
+            impression the product ever makes and we were spending it on a
+            visible relayout.
+         2. Every tracking value in app.css is tuned to Geist's advance widths
+            (h1 -0.03em, .hero-num -0.035em, .cb-money -0.045em). Those are
+            actively WRONG on Segoe UI or SF — a -0.045em display number in
+            Segoe collides its own glyphs — so the pre-swap paint wasn't just
+            "a different font", it was a broken one.
+         3. Worst: sw.js can only precache same-origin paths, so an INSTALLED
+            PWA on a no-signal driveway — this product's primary field
+            condition — rendered the entire app in the system fallback
+            PERMANENTLY. Not for 300ms. Forever.
+
+         Now: two variable WOFF2 files per family (latin + latin-ext), 84 KB
+         total for all four, versus ten static instances before. One file
+         covers wght 100..900, so the CARBON 450 rung is finally loadable —
+         it never was, because only 400/500/600/700 were requested.
+
+         Preload covers the SANS `latin` file only — one link, 29,400 B.
+         latin-ext is declared and cached but never preloaded: it exists for
+         the occasional accented surname outside latin-1 and is not worth
+         31 KB on every cold start.
+
+         THE MONO PRELOAD IS GONE, DELIBERATELY. It was 23,128 B fetched at
+         the browser's HIGHEST priority, on the same connection as the
+         render-blocking stylesheet and the entry chunk, for a face that lays
+         out ZERO glyphs before sign-in — the first screen is the login card
+         and nothing on it is mono (its one `tabular-nums` is a feature of
+         the sans). The @font-face below is untouched: the browser fetches
+         the file the moment the first mono glyph is laid out, which is
+         inside the authed app. If that one-time swap ever reads badly on a
+         money figure, the fix is a metric-matched mono fallback in the
+         `src` — this file already does exactly that, below — and NOT
+         restoring the preload.
+
+         `crossorigin` is REQUIRED even though these are same-origin — font
+         fetches are always CORS-mode, and without it the preload is discarded
+         and the file downloads twice.
+
+         LICENCE: Geist and Geist Mono are "The Geist Project Authors"
+         (github.com/vercel/geist-font), SIL Open Font License 1.1 —
+         redistribution alongside this app is exactly what the OFL permits,
+         provided the licence travels with the binaries. It does:
+         v2/public/fonts/OFL.txt, which ships to /fonts/OFL.txt. Both families
+         carry byte-identical licence text, so one copy covers both. These
+         binaries are the Google Fonts builds (Geist v5, Geist Mono v6) — the
+         same files this app was already fetching at runtime, so nothing about
+         the rendering changed, only where it comes from. Filenames carry the
+         upstream version, so a future update lands on a NEW path and can
+         never be served stale out of a cache. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/geist-v5-latin.woff2" />
+    <style>
+      /* Declared HERE and not in app.css on purpose: app.css ships inside the
+         JS bundle, so a @font-face living there isn't discovered until the
+         module graph has parsed — which is the exact delay this whole change
+         exists to remove. In the document head it is discovered on the first
+         pass of the parser. */
+      @font-face {
+        font-family: 'Geist';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url(/fonts/geist-v5-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Geist';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url(/fonts/geist-v5-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url(/fonts/geist-mono-v6-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url(/fonts/geist-mono-v6-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      /* ─── The invisible swap ───
+         `font-display: swap` means the very first visit paints in a system
+         font for a beat. These three faces make that beat cost ZERO layout:
+         each one is a local system font re-scaled so its line box and its
+         average advance width match Geist exactly, so when the real file
+         lands nothing moves.
+
+         The numbers are derived, not eyeballed. Geist: unitsPerEm 1000,
+         hhea ascent 1005, descent -295, lineGap 0, letter-frequency-weighted
+         average advance 467/1000 (Geist Mono 600/1000). Then, per face:
+           size-adjust      = (467/1000) / (fallbackAvg / fallbackUpm)
+           ascent-override  = 1005 / (1000 × size-adjust)
+           descent-override =  295 / (1000 × size-adjust)
+         Fallback metrics are the published @capsizecss/metrics values.
+
+         Two sans faces rather than one because SF is the outlier: its average
+         advance is 853/2048 (0.4165) while Segoe UI (908), Roboto (911) and
+         Arial (913) all sit within 0.6% of each other at ~0.444. One
+         size-adjust cannot serve both — 6.6% of line width is a visible jump.
+
+         Every `src` is `local()` only: nothing here is ever downloaded. If a
+         name doesn't resolve on a given platform the whole face is skipped
+         and the stack simply falls through to the plain system font — i.e.
+         exactly the behaviour before this change. There is no failure mode
+         worse than the status quo. (Confirmed: on Windows the Apple face
+         reports status "error" and costs nothing.)
+
+         MEASURED, Chrome/Windows, 14px, "Sample text 1,234.50":
+           Geist               135.23px, line box 18
+           'Geist Fallback'    134.22px, line box 18   −0.75%
+           bare Segoe UI       127.83px, line box 19   −5.47%
+         So the swap goes from "every line moves 5.5% sideways and 1px down"
+         to "nothing moves vertically, 1px of width over twenty characters".
+         The Apple face's numbers are UNVERIFIED ON DEVICE — no iPhone or Mac
+         was available to this pass, and the local() PostScript names it asks
+         for are the part most likely not to resolve. Worst case it is inert. */
+      @font-face {
+        /* macOS / iOS — San Francisco. size-adjust 112.12% */
+        font-family: 'Geist Fallback Apple';
+        font-style: normal;
+        font-weight: 100 900;
+        src: local('SFProText-Regular'), local('.SFNS-Regular'), local('.SFNSText-Regular');
+        size-adjust: 112.12%;
+        ascent-override: 89.63%;
+        descent-override: 26.31%;
+        line-gap-override: 0%;
+      }
+      @font-face {
+        /* Windows / Android / everything else. size-adjust 105.02% is the mean
+           of Segoe UI, Roboto and Arial — each within 0.3% of it. */
+        font-family: 'Geist Fallback';
+        font-style: normal;
+        font-weight: 100 900;
+        src: local('Segoe UI'), local('Roboto'), local('Arial'), local('Helvetica');
+        size-adjust: 105.02%;
+        ascent-override: 95.69%;
+        descent-override: 28.09%;
+        line-gap-override: 0%;
+      }
+      @font-face {
+        /* Money + technical readouts. Geist Mono is a 0.6 em advance, as are
+           SF Mono, Menlo and Roboto Mono — so on both phone platforms, which
+           is where this actually gets read, the width adjustment is a
+           rounding error and only the line box needs correcting.
+
+           MEASURED, Chrome/Windows, 14px, "Sample text 1,234.50":
+             Geist Mono            168.00px, line box 18
+             this face (Cascadia)  163.95px, line box 18   −2.41%
+             bare `monospace`      153.95px, line box 17   −8.36%
+           Cascadia Mono is 0.586, not the 0.6 the others share, so Windows
+           desktop keeps a 2.4% width error during the swap — three and a half
+           times better than the −8.4% and the 1px line-box jump you get with
+           no face at all, which is what Windows falls to otherwise.
+
+           Consolas is deliberately absent (it IS that −8.4% case). Courier New
+           is absent despite being width-EXACT (measured 168.03px): it is a
+           slab, and a slab flashing through the money column reads as a
+           different product, which is a worse trade than 4px of width. */
+        font-family: 'Geist Mono Fallback';
+        font-style: normal;
+        font-weight: 100 900;
+        src: local('SFMono-Regular'), local('Menlo'), local('Cascadia Mono'), local('Roboto Mono');
+        size-adjust: 99.98%;
+        ascent-override: 100.52%;
+        descent-override: 29.5%;
+        line-gap-override: 0%;
+      }
+    </style>
+    <style>
+      /* ─── Boot paint ───
+         CORRECTED, 2026-09-09, by measurement: the note that used to sit here
+         said "app.css ships INSIDE the JS bundle, so between first paint and
+         module execution there is no stylesheet at all". That is true of the
+         DEV server only. The production build emits app.css as its own
+         render-blocking <link rel="stylesheet"> in the head (see the emitted
+         public/index.html), so a shipped page does have a stylesheet at first
+         paint — it just has no MARKUP to paint with it, which is the far
+         bigger problem and the one the placeholder below exists for.
+
+         These rules still earn their place: they are what the dev server and
+         any run where the stylesheet is slower than the document fall back
+         to, and they own the `?share=` branch, which paints no markup at all.
+         Values are CARBON literals on purpose: the tokens live in app.css and
+         a literal here can never depend on it having arrived. */
+      html {
+        background-color: #09090B;
+        color-scheme: dark;
+        -webkit-text-size-adjust: 100%;
+      }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background-color: #09090B;
+        color: rgba(245, 245, 248, 0.84);
+        overscroll-behavior-y: none;
+      }
+      /* Quiet boot mark — one cobalt dot, breathing. Stops applying the
+         instant Svelte mounts into #app. */
+      #app:empty::after {
+        content: "";
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 7px;
+        height: 7px;
+        margin: -3.5px 0 0 -3.5px;
+        border-radius: 50%;
+        background: #3b82f6;
+        animation: cwc-boot 1.6s ease-in-out infinite;
+      }
+      @keyframes cwc-boot { 0%, 100% { opacity: 1 } 50% { opacity: 0.28 } }
+      @media (prefers-reduced-motion: reduce) {
+        #app:empty::after { animation: none; opacity: 0.6; }
+      }
+
+      /* ─── The first-paint placeholder ───────────────────────────────────
+         Dresses the static markup the inline script at the top of <body>
+         writes into #app. Every value is read off `LoginScreen.svelte` — same
+         ladder, same ink roles. The `cwcp-` prefix exists nowhere else in the
+         repo, so neither stylesheet can reach into the other.
+
+         Ramp-dependent values are `var(--token, literal)`, never a bare
+         literal: the build emits app.css as a render-blocking <link> in this
+         head, so :root is computed before these rules paint — and app.css
+         re-scales the --s ladder and type ramp at 1800px and 2300px, where a
+         hand-resolved 23px heading is 3px short and the hand-off jumps. The
+         literal is the fallback (dev server, slow stylesheet) and is the
+         value measured off the real card at 375px.
+
+         STILL A HAND-MAINTAINED PICTURE. Tokens track a ramp change; they do
+         not track a STRUCTURAL one. An element added, a wrapper removed or a
+         bare px edited in LoginScreen must regenerate this in the SAME
+         commit. Check: a 375px geometry diff of placeholder vs mounted card —
+         zero on all 13 boxes the day this landed. */
+      .cwcp-shell, .cwcp-page {
+        font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        background: #09090B;
+        /* body's own line-height, so every inherited line box in the picture
+           is the one the real card gets. MEASURED: the card inherits 1.45. */
+        line-height: 1.45;
+        min-height: 100vh;
+        min-height: 100dvh;
+        box-sizing: border-box;
+      }
+      .cwcp-shell *, .cwcp-page * { box-sizing: border-box; }
+      .cwcp-shell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(var(--s-5, 20px) + env(safe-area-inset-top, 0px))
+                 calc(var(--s-5, 20px) + env(safe-area-inset-right, 0px))
+                 calc(var(--s-5, 20px) + env(safe-area-inset-bottom, 0px))
+                 calc(var(--s-5, 20px) + env(safe-area-inset-left, 0px));
+      }
+      .cwcp-stack { width: 100%; max-width: 400px; margin: auto; min-width: 0; }
+      .cwcp-card {
+        position: relative;
+        background: #17171B;
+        border: 1px solid rgba(255,255,255,0.11);
+        border-radius: var(--r-xl, 14px);
+        padding: var(--s-6, 28px) var(--s-5, 20px) var(--s-5, 20px);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.30), 0 32px 80px rgba(0,0,0,0.55);
+        overflow: hidden;
+      }
+      /* The one flat cobalt rail, same 56x2 as the card it stands in for. */
+      .cwcp-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 56px; height: 2px;
+        background: #3b82f6;
+      }
+      /* Pure geometry — no business string is spelled out anywhere in this
+         picture, so a white-labelled build paints nothing that isn't its own.
+         The wordmark resolves through business.js and cannot exist until the
+         bundle does; its line box is shorter than the 34px mark, so it
+         arrives beside it without moving anything. */
+      .cwcp-mark {
+        position: relative;
+        display: block;
+        width: 34px; height: 34px;
+        margin: 0 0 var(--s-5, 20px);
+        background: #3b82f6;
+        border-radius: 8px;
+        box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+      }
+      .cwcp-mark::before, .cwcp-mark::after {
+        content: '';
+        position: absolute;
+        background: rgba(255,255,255,0.45);
+      }
+      .cwcp-mark::before { left: 50%; top: 5px; bottom: 5px; width: 1px; transform: translateX(-0.5px); }
+      .cwcp-mark::after  { top: 50%; left: 5px; right: 5px; height: 1px; transform: translateY(-0.5px); }
+      /* MEASURED: the card inherits body's 1.45 everywhere; the heading is
+         the one element that does not. Guessing costs 7px here, which is a
+         visible jump at the hand-off. */
+      .cwcp-h1 {
+        margin: 0 0 6px;
+        font-size: var(--t-xl, 23px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: #f5f5f8;
+      }
+      /* Reserved, never written: the real sub-line names the workspace, which
+         only business.js knows. One line of air so the form does not climb
+         a line when the real sentence lands. */
+      .cwcp-sub { margin: 0 0 var(--s-5, 20px); font-size: var(--t-sm, 12.5px); line-height: 1.5; }
+      .cwcp-form { display: flex; flex-direction: column; gap: var(--s-3, 12px); }
+      .cwcp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+      .cwcp-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--s-3, 12px);
+        min-width: 0;
+      }
+      .cwcp-lab {
+        font-size: var(--t-sm, 12.5px);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: rgba(245,245,248,0.50);
+      }
+      /* "Forgot password?" is a <button> in the real card, and app.css puts a
+         44px floor under buttons on narrow or touch-primary devices. That
+         floor sets the whole label row's height: without it here the submit
+         sits 29px high and the card is the wrong length. */
+      .cwcp-sw {
+        display: inline-flex;
+        align-items: center;
+        font-size: var(--t-xs, 11px);
+        font-weight: 600;
+        color: #3b82f6;
+        white-space: nowrap;
+        max-width: 55%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      @media (max-width: 720px), (hover: none), (any-pointer: coarse) {
+        .cwcp-sw { min-height: 44px; }
+      }
+      /* Drawn only when navigator.onLine is already false at parse time: the
+         SW serves a cached shell on a no-signal driveway, and the real card
+         puts this rail above the form. Tone lives in the dot. */
+      .cwcp-off {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0 0 var(--s-4, 16px);
+        padding-bottom: var(--s-3, 12px);
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+        font-size: var(--t-sm, 12.5px);
+        line-height: 1.5;
+        color: rgba(245,245,248,0.64);
+      }
+      .cwcp-off i {
+        width: 6px; height: 6px;
+        margin-top: 6px;
+        border-radius: 50%;
+        background: #d4a04c;
+        flex: none;
+      }
+      /* 16px, so iOS does not zoom the viewport on focus; 44px, so a gloved
+         thumb can hit it. The real field carries the same two numbers. */
+      .cwcp-in {
+        width: 100%;
+        min-height: 44px;
+        padding: 12px 14px;
+        background: #1D1D21;
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: var(--r-md, 10px);
+        color: #f5f5f8;
+        font-family: inherit;
+        font-size: 16px;
+        line-height: 1.45;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .cwcp-in::placeholder { color: rgba(245,245,248,0.50); }
+      .cwcp-btn {
+        width: 100%;
+        margin-top: var(--s-2, 8px);
+        min-height: 48px;
+        padding: 13px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #2563eb;
+        color: #fff;
+        border: 1px solid transparent;
+        border-radius: var(--r-md, 10px);
+        font-family: inherit;
+        font-size: var(--t-base, 14px);
+        font-weight: 600;
+        line-height: 1.45;
+        letter-spacing: -0.005em;
+      }
+      .cwcp-help { margin-top: var(--s-4, 16px); padding-top: var(--s-3, 12px); border-top: 1px solid rgba(255,255,255,0.07); }
+      .cwcp-htog {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        min-height: 40px;
+        font-size: var(--t-xs, 11px);
+        font-weight: 600;
+        color: rgba(245,245,248,0.50);
+      }
+      @media (max-width: 720px), (hover: none), (any-pointer: coarse) {
+        .cwcp-htog { min-height: 44px; }
+      }
+      /* The footprint is the operator's own website — another business.js
+         string — so this is a void, at the MEASURED line-box heights of the
+         real `.login-foot`: one --t-xs line at line-height 1.4 while the
+         link is inline, 44px once the touch rule makes it a padded
+         inline-block. The stack is optically centred, so leaving it
+         unreserved lifts the whole card ~18px when the real one mounts. */
+      .cwcp-foot { margin: var(--s-5, 20px) 0 0; height: calc(var(--t-xs, 11px) * 1.4); }
+      @media (hover: none), (any-pointer: coarse) {
+        .cwcp-foot { height: 44px; }
+      }
+      @media (min-width: 481px) { .cwcp-card { padding: var(--s-7, 36px) var(--s-6, 28px) var(--s-6, 28px); } }
+
+      /* ─── The signed-in branch ───
+         Stands in for `<div class="boot-splash"><DashboardSkeleton /></div>`,
+         which at <=720px is 16/16/48 of padding over a one-column grid on a
+         28px gap with the command band closing on a hairline. No number, no
+         label, no "Sign in" — an operator already signed in must never be
+         shown a sign-in card while the bundle lands. */
+      .cwcp-page {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-6, 28px);
+        padding: var(--s-4, 16px) var(--s-4, 16px) var(--s-8, 48px);
+      }
+      .cwcp-band { height: 176px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+      .cwcp-blk { background: #121215; border-radius: var(--r-xl, 14px); }
+    </style>
+    <meta
+      name="description"
+      content="Professional residential & commercial window care in Collingwood, Ontario — view your proposal or invoice from Collingwood Window Cleaning."
+    />
+    <!-- Open Graph / link unfurl — the same index.html serves customer
+         proposal/invoice share links, so a texted or emailed link unfurls
+         as a branded card (title + description; thumbnail falls back to the
+         apple-touch-icon brand mark) instead of a naked URL.
+
+         ══ TENANT DEPLOY CONFIG — the white-label swap list ══
+         Every operator-identity string in THIS file is deploy config, not a
+         runtime setting, and that is not an oversight: a crawler or a
+         messaging app reads these tags before a single line of JavaScript
+         runs, so they cannot resolve through business.js the way every
+         in-app surface does. A second operator gets their own Firebase
+         project (see docs/multi-tenant.md) and swaps these at deploy time.
+         THE COMPLETE LIST for this file — nothing else here names the
+         business:
+           • line ~52  apple-mobile-web-app-title   (installed PWA label)
+           • line ~53  <title>                      (initial tab title only —
+                       PublicApp overwrites it per document at runtime, e.g.
+                       "Invoice #118 — <business>", via business.js)
+           • the description meta above
+           • og:site_name / og:title / og:description / og:url
+           • twitter:title / twitter:description
+         Siblings that need the same pass: v2/public/manifest.json (name,
+         short_name, description) and the icon set — the two SVGs plus the
+         PNGs beside them, which a second operator re-renders by editing the
+         geometry and colours at the top of
+         v2/scripts/tools/render-icons.mjs and running it. -->
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Collingwood Window Cleaning" />
+    <meta property="og:title" content="Collingwood Window Cleaning" />
+    <meta
+      property="og:description"
+      content="Professional residential & commercial window care in Collingwood, Ontario."
+    />
+    <meta property="og:url" content="https://cwc-pro-app.web.app/" />
+    <meta property="og:locale" content="en_CA" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Collingwood Window Cleaning" />
+    <meta
+      name="twitter:description"
+      content="Professional residential & commercial window care in Collingwood, Ontario."
+    />
+    <!-- The tab mark stays SVG (crisp at every favicon size), with a PNG
+         listed after it for the browsers that ignore SVG favicons. The
+         home-screen face MUST be a PNG: iOS ignores an SVG apple-touch-icon
+         outright, and every crew phone that installed the app was getting a
+         screenshot of the page as its icon. 180 is the size iOS asks for and
+         the only one it needs; the file is rendered by
+         v2/scripts/tools/render-icons.mjs and committed beside the manifest
+         entries that use the same set. -->
+    <link rel="icon" type="image/svg+xml" href="/icon-192.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <script>
+      // ─── Service worker ───
+      // Register at root scope. Replaces any prior /v2/-scoped SW: browsers
+      // that installed that one keep it alive until it's unregistered, so we
+      // sweep it on the first visit after this deploy.
+      //
+      // Also: an installed PWA is RESUMED, not reloaded. A crew phone can sit
+      // on a week-old build for days without ever re-running this file. So we
+      // ask the browser to re-check /sw.js whenever the app comes back to the
+      // foreground; if a new build is out, the SW activates and posts
+      // CWC_SW_UPDATED, which main.js turns into a calm "update ready" pill.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', async () => {
+          try {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const r of regs) {
+              if (r.scope && /\/v2\/?$/.test(new URL(r.scope).pathname)) {
+                await r.unregister();
+              }
+            }
+            const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+            window.__cwcSW = reg;
+
+            let lastCheck = Date.now();
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState !== 'visible') return;
+              // Throttle: tab-switching on a phone fires this constantly and
+              // every update() is a network request on metered rural data.
+              if (Date.now() - lastCheck < 60000) return;
+              lastCheck = Date.now();
+              reg.update().catch(() => {});
+            });
+          } catch (e) {
+            console.warn('[sw] registration failed', e);
+          }
+        });
+      }
+    </script>
+    <!-- The app's own data path. Warming the TLS handshake here saves a full
+         round trip on the first Firestore read, which is on the critical
+         path to anything the crew actually came to look at. -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com" />
+    <!-- The font stack used to be declared here, as three cross-origin links
+         to fonts.googleapis.com plus a <noscript> copy. All of it is gone:
+         the faces are declared same-origin at the top of this file and the
+         binaries live in v2/public/fonts/. Inter went with it — it was only
+         ever "the fallback for characters Geist doesn't cover", and the two
+         self-hosted subsets cover latin + latin-ext, which is every character
+         this business has ever typed. Nothing in this document now touches
+         Google Fonts, which is what lets sw.js precache the typeface. -->
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      // ─── FIRST PAINT ─────────────────────────────────────────────────────
+      // MEASURED on the deployed build at 375x812: TTFB 764ms, first paint
+      // and FCP both 2484ms. The document was in hand at 764ms; the wait was
+      // an EMPTY #app, so the first pixel of UI sat behind 1,614,427 bytes of
+      // JS+CSS (436,581 gz). This paints static markup instead. Nothing about
+      // data, auth or routing changes. (Comments here are terse on purpose —
+      // this document is `no-store` and re-downloaded on every cold launch.
+      // The full rationale lives beside markSession() in LoginScreen.svelte,
+      // where the build strips it.)
+      //
+      //   (a) ?share= / ?inv= — paint NOTHING, keep the dot. A customer
+      //       holding an invoice link must never see a staff login card, not
+      //       for a frame, and the head shim may still be redirecting them.
+      //   (b) DEFAULT — a neutral skeleton. No number, no label, no "Sign in".
+      //   (c) `cwc:lastSession === '0'` ONLY — the static login card.
+      //
+      // The card requires POSITIVE evidence of being signed out, because
+      // "absent" includes every crew phone already holding a live session on
+      // the first launch after this ships. It is a paint hint: it chooses a
+      // picture and nothing else. This chooser is its only reader; real auth
+      // state stays with the single watchAuth callback in App.svelte.
+      (function () {
+        try {
+          var app = document.getElementById('app');
+          if (!app) return;
+
+          // (a) Deliberately a SUPERSET of main.js's share test: it also
+          // catches the malformed tokens the head shim is redirecting, and
+          // painting nothing is always the safe answer.
+          if (/[?&](share|inv)=/.test(location.search)) return;
+
+          // '1', absent, or storage that threw: all neutral.
+          var hint = null;
+          try { hint = localStorage.getItem('cwc:lastSession'); } catch (e) { /* storage off */ }
+
+          if (hint !== '0') {
+            // (b) Neutral. Blocks and a hairline; no number, no label, no verb.
+            app.innerHTML =
+              '<div class="cwcp-page" aria-hidden="true">'
+              + '<div class="cwcp-band"></div>'
+              + '<div class="cwcp-blk" style="height:150px"></div>'
+              + '<div class="cwcp-blk" style="height:220px"></div>'
+              + '</div>';
+            return;
+          }
+
+          // (c) A picture only. The button has no form owner, so it is inert
+          // by construction; a keystroke is not lost either — main.js reads
+          // these two fields back out before it clears this markup.
+          app.innerHTML =
+            '<div class="cwcp-shell" aria-busy="true"><div class="cwcp-stack"><div class="cwcp-card">'
+            + '<span class="cwcp-mark"></span>'
+            + '<div class="cwcp-h1">Sign in</div>'
+            + '<p class="cwcp-sub">&nbsp;</p>'
+            + (navigator.onLine === false
+                ? '<p class="cwcp-off"><i></i>You look offline — sign-in needs a connection.</p>'
+                : '')
+            + '<div class="cwcp-form">'
+            + '<div class="cwcp-field"><div class="cwcp-row" id="cwcp-urow">'
+            + '<label class="cwcp-lab" for="cwcp-user">Username</label></div>'
+            + '<input id="cwcp-user" class="cwcp-in" type="email" name="username"'
+            + ' autocomplete="username" inputmode="email" autocapitalize="none"'
+            + ' autocorrect="off" spellcheck="false" enterkeyhint="next"'
+            + ' placeholder="Your username" /></div>'
+            + '<div class="cwcp-field"><div class="cwcp-row">'
+            + '<label class="cwcp-lab" for="cwcp-pw">Password</label>'
+            + '<span class="cwcp-sw">Forgot password?</span></div>'
+            + '<input id="cwcp-pw" class="cwcp-in" type="password" name="password"'
+            + ' autocomplete="current-password" autocapitalize="none"'
+            + ' autocorrect="off" spellcheck="false" enterkeyhint="go"'
+            + ' placeholder="Your password" /></div>'
+            + '<button type="submit" class="cwcp-btn">Sign in</button>'
+            + '</div>'
+            + '<div class="cwcp-help"><div class="cwcp-htog">Trouble signing in?</div></div>'
+            + '</div><p class="cwcp-foot"></p></div></div>';
+
+          // The real card fades in from 8px below (`cardIn`); over pixels
+          // already on screen that reads as a flicker. LoginScreen consumes
+          // this attribute at init and skips the entrance.
+          document.documentElement.setAttribute('data-cwc-ph', 'login');
+
+          // A remembered username also puts a "Not <name>?" BUTTON in the
+          // label row, and app.css's 44px touch floor applies to it — without
+          // it that row is 29px short and the card is the wrong length. Set
+          // as properties, never interpolated: storage is not trusted HTML.
+          try {
+            var u = localStorage.getItem('cwc.lastUser');
+            if (u) {
+              document.getElementById('cwcp-user').value = u;
+              var sw = document.createElement('span');
+              sw.className = 'cwcp-sw';
+              sw.textContent = 'Not ' + u + '?';
+              document.getElementById('cwcp-urow').appendChild(sw);
+            }
+          } catch (e) { /* the prefill is a convenience, never a blocker */ }
+        } catch (e) {
+          // Any failure here leaves #app empty, which is exactly the boot dot
+          // this file painted before the placeholder existed. Never fatal.
+        }
+      })();
+    </script>
+    <noscript>
+      <div style="max-width:380px;margin:22vh auto;padding:22px 20px;background:#121215;border:1px solid rgba(255,255,255,0.08);border-radius:14px;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgba(245,245,248,0.64)">
+        <div style="font-size:19px;font-weight:600;color:rgba(245,245,248,0.84);margin-bottom:8px">JavaScript is off</div>
+        CWC Pro needs JavaScript to run. Turn it on in your browser settings, then reload.
+      </div>
+    </noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

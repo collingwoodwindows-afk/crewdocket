@@ -1,0 +1,438 @@
+<script>
+  // ─── The public root — ONE renderer for every customer link ───────────
+  // Mounted ONLY for `?share=` URLs (see main.js entry branch). Three token
+  // families arrive here, and all three land on the SAME document components
+  // the admin drill previews render — so the live link a customer opens and
+  // the preview Sam approved are the same pixels by construction:
+  //
+  //   bundle_<id>[_suffix]  → BundlePublic (multi-quote proposal page)
+  //   quote_<num>[_suffix]  → QuotePublic  (single quote document)
+  //   inv_<num>[_suffix]    → InvoicePublic (single invoice document)
+  //
+  // Each single-doc page reads one publicShares/* doc via a one-shot
+  // unauthenticated getDoc — no auth, no live subscription. Firebase
+  // initializes on first import of firestore.js.
+  //
+  // THE SAFETY RAIL (single-doc paths). Share docs span three generations of
+  // writers — the 2018 legacy app, a 2026 backfill script, and v2's
+  // mintInvoiceShare/mintQuoteShare — and a customer can be holding a link to
+  // any of them. The order of answers:
+  //   1. Render what exists. The doc adapters below map every known field
+  //      generation (billTo* vs client*, items vs lines, desc/price vs
+  //      description/rate) onto the v2 components, whose own fallbacks
+  //      handle missing pieces.
+  //   2. Doc missing / fetch failed → a branded state with a working way to
+  //      reach a human (tap-to-call, email) — never a blank page, and never a
+  //      bounce to /legacy/, which reads the same collection and would only
+  //      fail with less grace.
+  //   3. LAST RESORT — a doc so alien the v2 components can't honestly show
+  //      its money, or a render-time throw → hand the token to /legacy/,
+  //      whose renderer generations predate ours. That catch is what keeps a
+  //      2024 link showing a 2024 invoice. Never delete it.
+  import BundlePublic from './lib/BundlePublic.svelte';
+  import InvoicePublic from './lib/InvoicePublic.svelte';
+  import QuotePublic, { computeQuoteTotals } from './lib/QuotePublic.svelte';
+  import Toaster from './lib/Toaster.svelte';
+  import Icon from './lib/Icon.svelte';
+  import { doc, getDoc } from 'firebase/firestore';
+  import { db } from './lib/firestore.js';
+  import { normalizeInvoiceItems } from './lib/format.js';
+  import { letterhead, ownerFirstName } from './lib/business.js';
+
+  // The share param is present at boot (main.js only mounts this root when it
+  // matched), so read it once. Customers always arrive via a fresh full page
+  // load from an emailed/texted link, so there's no in-app re-nav to track.
+  // Decode-or-keep-raw mirrors the index.html shim and main.js exactly.
+  function readShareToken() {
+    try {
+      const m = location.search.match(/[?&]share=([^&]+)/);
+      if (!m) return '';
+      let id = m[1];
+      try { id = decodeURIComponent(id); } catch (e) { /* keep raw */ }
+      return id;
+    } catch (e) { return ''; }
+  }
+  const token = readShareToken();
+
+  // Token family → renderer. Anything unclassifiable (shim guards mean this
+  // shouldn't happen) falls to BundlePublic, whose empty-token branch renders
+  // the branded "this link isn't available" state with a tap-to-call.
+  const kind =
+    /^quote_/i.test(token) ? 'quote' :
+    /^inv_/i.test(token)   ? 'invoice' :
+    'bundle';
+  // The document number baked into the token — the fallback identity when a
+  // doc predates the `num` field. `inv_0042_k3n8vq2p9xrt` → 42.
+  const tokenNum = (() => {
+    const m = token.match(/^(?:quote|inv)_0*(\d+)/i);
+    return m ? Number(m[1]) : null;
+  })();
+
+  // Business identity — through business.js, the ONE seam that answers "who is
+  // this business". On the public chunk no settings reader is installed, so
+  // every resolver returns the compiled literal this file used to hold; the
+  // rendered bytes are unchanged and a second operator's link carries THEIR
+  // name the day they type it. (business.js is a leaf — it drags no admin data
+  // layer into the page an unauthenticated customer downloads.)
+  const BIZ = $derived(letterhead());
+  // Falls back to the trading name — see the note in InvoicePublic. This one
+  // is interpolated into the dead-link help message the CUSTOMER sends, so
+  // empty it wrote "Hi  — the link for my invoice isn't opening" into a
+  // stranger's outbox. Unchanged on the house build.
+  const firstName = $derived(ownerFirstName() || BIZ.name || 'us');
+
+  // ─── Single-doc fetch ──────────────────────────────────────────────────
+  let shareDoc = $state(null);
+  let loading  = $state(kind !== 'bundle');
+  let loadFailed = $state(null);  // null | 'missing' | 'error'
+
+  // One-way door. Once we decide the legacy renderer owns this token, stop
+  // rendering anything reactive — the page is navigating away.
+  let handedToLegacy = $state(false);
+  function sendToLegacy(why, err) {
+    if (handedToLegacy) return;
+    handedToLegacy = true;
+    console.warn('[share] handing ' + token + ' to /legacy/ — ' + why, err || '');
+    // Forward the ORIGINAL search string, not a rebuilt one — the legacy app
+    // resolves the same publicShares id from the same param.
+    location.replace('/legacy/' + location.search);
+  }
+
+  // Can the v2 components honestly render this doc's money? Any line rows or
+  // any stamped figure will do — the components' fallbacks take it from
+  // there. A doc with neither is a shape from before every generation we
+  // know, and /legacy/ is the renderer that might still recognise it.
+  function recognisableShape(d) {
+    if (!d || typeof d !== 'object') return false;
+    if (Array.isArray(d.items) && d.items.length > 0) return true;
+    if (Array.isArray(d.lines) && d.lines.length > 0) return true;
+    return [d.grand, d.total, d.subtotal].some((v) => Number(v) > 0);
+  }
+
+  async function load() {
+    loading = true;
+    loadFailed = null;
+    try {
+      const snap = await getDoc(doc(db, 'publicShares', token));
+      if (!snap.exists()) {
+        // Nothing to render ANYWHERE — legacy reads this same collection and
+        // would show its own dead-link screen. Ours carries a phone number.
+        loadFailed = 'missing';
+        loading = false;
+        return;
+      }
+      const d = snap.data();
+      if (!recognisableShape(d)) {
+        sendToLegacy('doc shape predates the v2 renderer');
+        return;
+      }
+      shareDoc = d;
+      loading = false;
+    } catch (e) {
+      // Network / rules failure — legacy would hit the same wall. Offer a
+      // retry and a human instead.
+      console.warn('[share] load failed', e);
+      loadFailed = 'error';
+      loading = false;
+    }
+  }
+  if (kind !== 'bundle') load();
+
+  // ─── Field adapters — three writer generations onto one renderer ───────
+  // Every money figure below either passes through UNTOUCHED (the components
+  // run it through format.js's subtotalBreakdown/invoiceTotals/invoiceDue
+  // chain) or is compared, never recomputed here.
+
+  // Invoice docs. Writers observed in production:
+  //   • legacy copyInvoiceLink: client* fields, items in desc/price shape,
+  //     no subtotal/billTo*/stripeUrl, payStatus only
+  //   • 2026 backfill (scripts/mint-invoice-shares.js): + billTo* (often ''),
+  //     items may be v2- or legacy-shaped, no lines/subtotal
+  //   • v2 mintInvoiceShare: full shape — items carry BOTH spellings, lines
+  //     mirror, subtotal/paid/stripeUrl stamped
+  // InvoicePublic's own normalizeInvoiceItems handles all three item shapes
+  // and falls back to a service+total line, so the adapter only supplies the
+  // identity and the billTo-over-client precedence the legacy renderer used.
+  const invoiceDoc = $derived.by(() => {
+    if (kind !== 'invoice' || !shareDoc) return null;
+    return { ...shareDoc, id: shareDoc.num ?? tokenNum };
+  });
+  const invoiceClient = $derived.by(() => {
+    if (kind !== 'invoice' || !shareDoc) return null;
+    const d = shareDoc;
+    // billTo* wins over client* — same precedence the legacy renderer used
+    // (`payload.billToX || payload.clientX`), so no already-sent invoice can
+    // change whose name is on it by switching renderers.
+    return {
+      name:    d.billToName    || d.clientName    || '',
+      phone:   d.billToPhone   || d.clientPhone   || '',
+      email:   d.billToEmail   || d.clientEmail   || '',
+      address: d.billToAddress || d.clientAddress || ''
+    };
+  });
+
+  // Quote docs. Writers observed in production:
+  //   • v2 mintQuoteShare + one-off scripts: lines in {qty, desc, price}
+  //     shape, stamped subtotal/hst/grand/deposit ladder, NO items array
+  //   • bundle-style docs (and any future richer mint): full v2 items —
+  //     passed through untouched so tier/add-on metadata keeps working
+  // When only lines exist they normalize through format.normalizeInvoiceItems
+  // (desc→description, price→rate, amount computed by THE shared rule).
+  const quoteDoc = $derived.by(() => {
+    if (kind !== 'quote' || !shareDoc) return null;
+    const d = shareDoc;
+    const items = Array.isArray(d.items) && d.items.length > 0
+      ? d.items
+      : (normalizeInvoiceItems({ lines: d.lines }) || []);
+    const q = { ...d, id: d.num ?? tokenNum, items };
+    // THE STAMPED TOTAL IS THE PRICE SAM QUOTED. When the rows we can
+    // reconstruct don't add up to it (a doc minted with empty lines, or
+    // pre-discount lines against a net grand), showing the recomputed number
+    // would change the customer's price in front of them. totalOverride is
+    // QuotePublic's own contract for exactly this: one authoritative figure,
+    // parts ladder suppressed rather than shown not adding up. Both sides of
+    // the comparison come from format.js helpers — nothing is invented here.
+    const stamped = Number(d.grand) || 0;
+    if (q.totalOverride == null && stamped > 0) {
+      const computed = computeQuoteTotals(q, items, {}).grand;
+      if (Math.abs(computed - stamped) >= 0.02) q.totalOverride = stamped;
+    }
+    return q;
+  });
+  const quoteClient = $derived.by(() => {
+    if (kind !== 'quote' || !shareDoc) return null;
+    const d = shareDoc;
+    return {
+      name:    d.clientName    || '',
+      phone:   d.clientPhone   || '',   // scrubbed by newer mints — fine
+      email:   d.clientEmail   || '',
+      address: d.clientAddress || ''
+    };
+  });
+
+  // Brand the browser tab for the customer — same rule as BundlePublic (which
+  // titles itself): the tab should read the document + company, never the
+  // internal "CWC Pro" app name.
+  $effect(() => {
+    if (typeof document === 'undefined' || kind === 'bundle') return;
+    const prev = document.title;
+    const num = shareDoc?.num ?? tokenNum;
+    const label = kind === 'invoice' ? 'Invoice' : 'Quote';
+    document.title = label + (num != null ? ' #' + num : '') + ' — ' + BIZ.name;
+    return () => { document.title = prev; };
+  });
+
+  const docWord = $derived(kind === 'invoice' ? 'invoice' : 'quote');
+
+  // ─── The reference a customer can quote to a human ─────────────────────
+  // A dead link is the ONE moment a customer has nothing on screen to act on,
+  // and "my link doesn't work" is unanswerable on the other end of the phone.
+  // The number is baked into the token itself, so it survives the doc being
+  // missing entirely — which is exactly the case that needs it most.
+  const docRef = $derived.by(() => {
+    const num = shareDoc?.num ?? tokenNum;
+    const label = kind === 'invoice' ? 'Invoice' : 'Quote';
+    return num != null ? label + ' #' + num : '';
+  });
+  // Both routes open the CUSTOMER's own app, pre-written. Nothing sends from
+  // this page — the human presses send.
+  const helpBody = $derived(
+    'Hi ' + firstName + " — the link for my " + docWord +
+    (docRef ? ' (' + docRef + ')' : '') + " isn't opening. Could you send me a fresh one?"
+  );
+  const helpSms = $derived(BIZ.sms ? BIZ.sms + '?&body=' + encodeURIComponent(helpBody) : '');
+  const helpMail = $derived(
+    'mailto:' + BIZ.email +
+    '?subject=' + encodeURIComponent((docRef || 'Document') + ' — link not opening') +
+    '&body=' + encodeURIComponent(helpBody)
+  );
+</script>
+
+{#if kind === 'bundle'}
+  <!-- Always render BundlePublic, token or not. A mangled link — one that a
+       messaging app truncated, or that a customer re-typed by hand — renders
+       its branded "this link isn't available" state with a tap-to-call,
+       which is the state that case deserves. -->
+  <BundlePublic token={token || ''} />
+{:else if handedToLegacy}
+  <!-- location.replace is in flight — hold a quiet branded frame so the
+       hand-off never flashes an error at the customer. -->
+  <div class="share-state" aria-busy="true">
+    <span class="state-mark" aria-hidden="true"></span>
+    <p class="state-name">{BIZ.name}</p>
+    <p class="state-msg">Opening your {docWord}…</p>
+  </div>
+{:else if loading}
+  <!-- Branded skeleton. A customer who taps a texted link on a slow
+       connection should see the company, not a bare sentence on black. -->
+  <div class="share-state" aria-busy="true">
+    <span class="state-mark" aria-hidden="true"></span>
+    <p class="state-name">{BIZ.name}</p>
+    <p class="state-msg">Loading your {docWord}…</p>
+  </div>
+{:else if loadFailed}
+  <div class="share-state" role="alert">
+    <span class="state-mark" aria-hidden="true"></span>
+    <p class="state-name">{BIZ.name}</p>
+    {#if loadFailed === 'missing'}
+      <h2 class="state-title">This {docWord} isn’t available</h2>
+      <p class="state-msg">This link is no longer active. Get in touch and we’ll send you a fresh one right away — usually within the hour.</p>
+    {:else}
+      <h2 class="state-title">We couldn’t load your {docWord}</h2>
+      <p class="state-msg">Please try again in a moment — or get in touch and we’ll sort it out on the spot.</p>
+    {/if}
+    {#if docRef}
+      <!-- The one fact that makes the phone call short. -->
+      <p class="state-ref num">{docRef}</p>
+    {/if}
+    <div class="state-actions">
+      {#if loadFailed === 'error'}
+        <button class="state-retry" type="button" onclick={load}>Try again</button>
+      {/if}
+      {#if BIZ.tel}<a class="state-cta" href={BIZ.tel}><Icon name="phone" size={14} /> Call {firstName} — {BIZ.phone}</a>{/if}
+      {#if helpSms}
+        <a class="state-alt" href={helpSms}><Icon name="messages" size={13} /> Text instead — a message is already written</a>
+      {/if}
+      <a class="state-alt" href={helpMail}><Icon name="mail" size={13} /> {BIZ.email}</a>
+    </div>
+  </div>
+{:else if invoiceDoc || quoteDoc}
+  <!-- The document. A render-time throw inside the components (a field
+       combination no generation ever wrote) is the true last resort: the
+       boundary hands the token to /legacy/ rather than leaving a customer
+       with an invoice in hand staring at a blank page. -->
+  <svelte:boundary onerror={(e) => sendToLegacy('render failed', e)}>
+    <main class="share-wrap">
+      {#if invoiceDoc}
+        <InvoicePublic invoice={invoiceDoc} client={invoiceClient} />
+      {:else}
+        <QuotePublic quote={quoteDoc} client={quoteClient} />
+      {/if}
+    </main>
+    {#snippet failed()}
+      <div class="share-state" aria-busy="true">
+        <span class="state-mark" aria-hidden="true"></span>
+        <p class="state-name">{BIZ.name}</p>
+        <p class="state-msg">Opening your {docWord}…</p>
+      </div>
+    {/snippet}
+  </svelte:boundary>
+{/if}
+<Toaster />
+
+<style>
+  /* ─── Page frame for the single-doc views ───
+     Same outer rhythm as BundlePublic so a customer moving between a bundle
+     link and a single-quote link sees one paper identity. The document
+     components own everything inside `.doc`, including their print sheets. */
+  .share-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 3vw, 32px) 80px;
+  }
+  @media print {
+    .share-wrap { max-width: none; padding: 0; }
+  }
+
+  /* ─── Loading / missing / failed ───
+     Copies BundlePublic's state vocabulary verbatim: the brand mark and a
+     working way to reach a human. A dead link is the moment a customer is
+     most likely to give up on paying or accepting. */
+  .share-state {
+    padding: var(--s-9) var(--s-4);
+    text-align: center;
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: var(--font-sans);
+  }
+  .state-mark {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    background: var(--cwc-cobalt);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+  }
+  .state-mark::before, .state-mark::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,255,255,0.55);
+  }
+  .state-mark::before { left: 50%; top: 6px; bottom: 6px; width: 1.5px; transform: translateX(-0.75px); }
+  .state-mark::after  { top: 50%; left: 6px; right: 6px; height: 1.5px; transform: translateY(-0.75px); }
+  .state-name {
+    margin: var(--s-3) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--t-md);
+    font-weight: 600;
+    color: var(--ink-0);
+    letter-spacing: -0.015em;
+  }
+  .state-title {
+    margin: var(--s-4) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-0);
+  }
+  .state-msg { margin: 8px 0 0; font-size: var(--t-sm); color: var(--ink-2); max-width: 42ch; line-height: 1.6; }
+  /* The reference, in the document's own mono/tabular voice — this is the
+     string the customer reads aloud on the phone. */
+  .state-ref {
+    margin: var(--s-4) 0 0;
+    padding: 6px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-md);
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .state-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: var(--s-5); }
+  .state-retry {
+    appearance: none;
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink-1);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-md);
+    min-height: 44px;
+    padding: 10px 20px;
+    cursor: pointer;
+  }
+  .state-retry:hover { border-color: var(--line-3); color: var(--ink-0); }
+  .state-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 20px;
+    border-radius: var(--r-md);
+    background: var(--accent-solid);
+    color: #fff;
+    text-decoration: none;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+  }
+  .state-cta:hover { background: var(--accent-solid-hover); }
+  .state-alt {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 10px 4px;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: var(--t-sm);
+    overflow-wrap: anywhere;
+  }
+  .state-alt:hover { color: var(--cwc-cobalt-2); }
+</style>

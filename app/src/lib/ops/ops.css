@@ -1,0 +1,442 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   THE CONTROL PLANE — shared style vocabulary.
+   docs/control-plane.md §3 ("THE SURFACES") is the law this file implements.
+
+   WHY THIS FILE EXISTS AT ALL, given that Svelte scopes styles per component:
+   the console is nine screens that must look like ONE instrument, and nine
+   copies of "what a hairline panel is" is how they stop looking like one.
+   Everything here is prefixed `.ops-` so it can never collide with the
+   product's classes, and it is imported exactly once (OpsRoot.svelte), so a
+   tenant build that never mounts the console never parses a byte of it.
+
+   ── SELF-CONTAINMENT, DELIBERATE ──────────────────────────────────────────
+   docs/control-plane.md §1.3: "Zero shared code with v2/src except pure
+   formatters." These files live under v2/src/ TODAY because that is where
+   this build lands; the design of record puts them in a separate `control/`
+   Vite app on a separate Firebase project. So nothing under lib/ops/ or
+   routes/ops/ imports from the product — not the store, not Panel.svelte,
+   not format.js. The formatters are duplicated on purpose (see format.js).
+
+   That includes the DESIGN TOKENS. Every rule below reads an `--ops-*` token
+   declared on `.ops-app`, and each of those is `var(--product-token, <carbon
+   literal>)`. Inside v2 the console inherits app.css and re-themes with it;
+   lifted into `control/` as a directory move it still renders CARBON with no
+   edits. One namespace, two homes, zero drift.
+
+   ── THE LAW, RESTATED SO IT IS NOT RE-DERIVED ─────────────────────────────
+   CARBON dark · ONE cobalt accent · hairlines, no gradients · no uppercase
+   anywhere · weight <= 650 · tabular figures on every number · breakpoints
+   960 / 720 and no third · safe-area insets on anything touching an edge.
+   ZERO CHARTS: magnitude is a number, a hairline rail, or a tone dot. The
+   chart replacement is `.ops-quad` (level · share · rate · projection) and
+   `.ops-cmp` (two numbers and a direction). There is no series here, ever.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.ops-app {
+  /* Surfaces */
+  --ops-bg-0: var(--bg-0, #09090B);
+  --ops-bg-1: var(--bg-1, #121215);
+  --ops-bg-2: var(--bg-2, #17171B);
+  --ops-bg-3: var(--bg-3, #1D1D21);
+  /* Hairlines — the only structure CARBON has */
+  --ops-line: var(--line, rgba(255, 255, 255, 0.07));
+  --ops-line-2: var(--line-2, rgba(255, 255, 255, 0.11));
+  --ops-line-3: var(--line-3, rgba(255, 255, 255, 0.16));
+  /* Ink ladder */
+  --ops-ink-0: var(--ink-0, #f5f5f8);
+  --ops-ink-1: var(--ink-1, rgba(245, 245, 248, 0.84));
+  --ops-ink-2: var(--ink-2, rgba(245, 245, 248, 0.64));
+  --ops-ink-3: var(--ink-3, rgba(245, 245, 248, 0.50));
+  --ops-ink-4: var(--ink-4, rgba(245, 245, 248, 0.48));
+  /* The one accent. Cobalt for rails, dots, seams, focus. */
+  --ops-accent: var(--cwc-cobalt, #3b82f6);
+  --ops-accent-solid: var(--accent-solid, #2563eb);
+  --ops-accent-fill: color-mix(in srgb, var(--ops-accent) 12%, transparent);
+  --ops-accent-edge: color-mix(in srgb, var(--ops-accent) 38%, transparent);
+  --ops-focus: var(--cwc-cobalt-2, #60a5fa);
+  /* Semantic — dots and text only, never a fill of any size */
+  --ops-positive: var(--green, #4cb782);
+  --ops-warning: var(--amber, #d4a04c);
+  --ops-negative: var(--red, #dd7a6e);
+  --ops-gold: var(--cwc-gold, #d0aa5e);
+  /* Type */
+  --ops-font: var(--font-sans, 'Geist', 'Inter', -apple-system, system-ui, sans-serif);
+  --ops-mono: var(--font-mono, 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
+  --ops-t-xs: var(--t-xs, 11px);
+  --ops-t-label: var(--t-label, 11.5px);
+  --ops-t-sm: var(--t-sm, 12.5px);
+  --ops-t-base: var(--t-base, 14px);
+  --ops-t-md: var(--t-md, 16px);
+  --ops-t-lg: var(--t-lg, 19px);
+  --ops-t-xl: var(--t-xl, 23px);
+  --ops-t-2xl: var(--t-2xl, 28px);
+  /* Space + shape */
+  --ops-s-1: var(--s-1, 4px);
+  --ops-s-2: var(--s-2, 8px);
+  --ops-s-3: var(--s-3, 12px);
+  --ops-s-4: var(--s-4, 16px);
+  --ops-s-5: var(--s-5, 20px);
+  --ops-s-6: var(--s-6, 28px);
+  --ops-s-7: var(--s-7, 36px);
+  --ops-r-sm: var(--r-sm, 6px);
+  --ops-r-md: var(--r-md, 10px);
+  --ops-r-lg: var(--r-lg, 12px);
+  --ops-r-xl: var(--r-xl, 14px);
+  --ops-r-pill: var(--r-pill, 999px);
+  /* Safe area. THE INSET LAW (app.css): the page renders under the notch and
+     the home indicator by design, so anything touching an edge pays. These
+     resolve to 0px on every desktop browser — which is exactly why a
+     violation is invisible in a preview and only shows up on a phone. */
+  --ops-safe-t: env(safe-area-inset-top, 0px);
+  --ops-safe-b: env(safe-area-inset-bottom, 0px);
+  --ops-safe-l: env(safe-area-inset-left, 0px);
+  --ops-safe-r: env(safe-area-inset-right, 0px);
+  --ops-ease: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --ops-fast: var(--d-fast, 120ms);
+
+  min-height: 100dvh;
+  background: var(--ops-bg-0);
+  color: var(--ops-ink-0);
+  font-family: var(--ops-font);
+  font-size: var(--ops-t-base);
+  line-height: 1.45;
+}
+
+/* ─── Figures ─────────────────────────────────────────────────────────────
+   Tabular everywhere and no exceptions: this console is a column of numbers
+   that change under a live feed, and proportional digits make a changing
+   figure shimmer sideways. */
+.ops-app .ops-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+.ops-app .ops-mono {
+  font-family: var(--ops-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.01em;
+}
+
+/* ─── Truncation rail ─────────────────────────────────────────────────────
+   A business name is a stranger's name and it can be any length. It
+   truncates on a rail; it never wraps a row into two heights, because a list
+   whose rows are different heights cannot be scanned. Every call site pairs
+   this with a `title` so the full string is still reachable. */
+.ops-app .ops-trunc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Page chrome ─────────────────────────────────────────────────────── */
+.ops-app .ops-main {
+  max-width: 1400px;
+  margin: 0 auto;
+  /* Rule 1 — this column is the left- and right-most content on the page,
+     so it pays the side insets. In landscape on a notched phone those are
+     ~47px and without this the first character of every row is under the
+     cutout. */
+  padding: var(--ops-s-5) calc(var(--ops-s-5) + var(--ops-safe-r))
+           calc(var(--ops-s-7) + var(--ops-safe-b)) calc(var(--ops-s-5) + var(--ops-safe-l));
+}
+@media (max-width: 720px) {
+  .ops-app .ops-main {
+    padding: var(--ops-s-3) calc(var(--ops-s-3) + var(--ops-safe-r))
+             calc(var(--ops-s-6) + var(--ops-safe-b)) calc(var(--ops-s-3) + var(--ops-safe-l));
+  }
+}
+
+.ops-app .ops-h1 {
+  margin: 0;
+  font-size: var(--ops-t-2xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--ops-ink-0);
+}
+.ops-app .ops-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 var(--ops-s-2);
+  font-size: var(--ops-t-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ops-ink-3);
+}
+.ops-app .ops-eyebrow::before {
+  content: '';
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ops-accent);
+  flex: none;
+}
+.ops-app .ops-sub {
+  margin: var(--ops-s-2) 0 0;
+  font-size: var(--ops-t-sm);
+  font-weight: 500;
+  color: var(--ops-ink-2);
+}
+/* The question each screen answers, printed on the screen. docs/control-plane
+   §3 gives every surface exactly one; a surface that cannot state its
+   question is a surface that has started collecting widgets. */
+.ops-app .ops-question {
+  margin: var(--ops-s-1) 0 0;
+  font-size: var(--ops-t-sm);
+  font-weight: 500;
+  color: var(--ops-ink-3);
+  font-style: italic;
+}
+
+/* ─── Panel — a hairline-ruled section, not a card ────────────────────── */
+.ops-app .ops-panel {
+  background: var(--ops-bg-1);
+  border: 1px solid var(--ops-line);
+  border-radius: var(--ops-r-xl);
+  overflow: hidden;
+}
+.ops-app .ops-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ops-s-3);
+  padding: var(--ops-s-3) var(--ops-s-4);
+  border-bottom: 1px solid var(--ops-line);
+}
+.ops-app .ops-panel-title {
+  margin: 0;
+  font-size: var(--ops-t-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ops-ink-0);
+}
+.ops-app .ops-panel-meta {
+  font-size: var(--ops-t-label);
+  font-weight: 500;
+  color: var(--ops-ink-3);
+}
+.ops-app .ops-panel-body { padding: var(--ops-s-4); }
+.ops-app .ops-panel-body.flush { padding: 0; }
+
+/* ─── Tone dot — 6px, solid, no ring, no halo ─────────────────────────────
+   Copied to match Metric.svelte's `.metric-dot` exactly, which is the
+   canonical shape for "colour as meaning" in the product. Colour appears in
+   this console as dots and as figure ink. Never as a fill. */
+.ops-app .ops-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--ops-ink-4);
+}
+.ops-app .ops-dot[data-tone='cobalt'] { background: var(--ops-accent); }
+.ops-app .ops-dot[data-tone='positive'] { background: var(--ops-positive); }
+.ops-app .ops-dot[data-tone='warning'] { background: var(--ops-warning); }
+.ops-app .ops-dot[data-tone='negative'] { background: var(--ops-negative); }
+.ops-app .ops-dot[data-tone='gold'] { background: var(--ops-gold); }
+.ops-app .ops-dot[data-tone='muted'] { background: var(--ops-ink-4); }
+
+/* ─── Pill — a state word. Hairline + ink, never a saturated fill. ─────── */
+.ops-app .ops-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--ops-r-pill);
+  border: 1px solid var(--ops-line);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: var(--ops-t-xs);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--ops-ink-2);
+}
+.ops-app .ops-pill[data-tone='positive'] {
+  color: var(--ops-positive);
+  border-color: color-mix(in srgb, var(--ops-positive) 26%, transparent);
+  background: color-mix(in srgb, var(--ops-positive) 10%, transparent);
+}
+.ops-app .ops-pill[data-tone='warning'] {
+  color: var(--ops-warning);
+  border-color: color-mix(in srgb, var(--ops-warning) 26%, transparent);
+  background: color-mix(in srgb, var(--ops-warning) 10%, transparent);
+}
+.ops-app .ops-pill[data-tone='negative'] {
+  color: var(--ops-negative);
+  border-color: color-mix(in srgb, var(--ops-negative) 26%, transparent);
+  background: color-mix(in srgb, var(--ops-negative) 10%, transparent);
+}
+.ops-app .ops-pill[data-tone='cobalt'] {
+  color: var(--ops-accent);
+  border-color: var(--ops-accent-edge);
+  background: var(--ops-accent-fill);
+}
+
+/* ─── Magnitude rail ──────────────────────────────────────────────────────
+   The ONLY graphical expression of a quantity permitted by the design law
+   (app.css: "a hairline bar rail, a tone dot, or a number"). 2px, one
+   dimension, no axis, no series, no second value. It never appears without
+   the number it illustrates. */
+.ops-app .ops-rail {
+  position: relative;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ops-line-2);
+  overflow: hidden;
+}
+.ops-app .ops-rail > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ops-accent);
+}
+.ops-app .ops-rail[data-tone='warning'] > i { background: var(--ops-warning); }
+.ops-app .ops-rail[data-tone='negative'] > i { background: var(--ops-negative); }
+.ops-app .ops-rail[data-tone='muted'] > i { background: var(--ops-ink-4); }
+
+/* ─── Key / value line ────────────────────────────────────────────────── */
+.ops-app .ops-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ops-s-3);
+  padding: var(--ops-s-2) 0;
+  border-bottom: 1px solid var(--ops-line);
+  min-width: 0;
+}
+.ops-app .ops-kv:last-child { border-bottom: 0; }
+.ops-app .ops-kv-k {
+  font-size: var(--ops-t-label);
+  font-weight: 500;
+  color: var(--ops-ink-3);
+  min-width: 0;
+}
+.ops-app .ops-kv-v {
+  font-size: var(--ops-t-sm);
+  font-weight: 500;
+  color: var(--ops-ink-1);
+  text-align: right;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ops-app .ops-kv-v[data-tone='negative'] { color: var(--ops-negative); }
+.ops-app .ops-kv-v[data-tone='warning'] { color: var(--ops-warning); }
+.ops-app .ops-kv-v[data-tone='muted'] { color: var(--ops-ink-4); }
+
+/* ─── Controls ────────────────────────────────────────────────────────────
+   44px minimum on touch. The floor is keyed to `hover: none` as well as to
+   width, because a tablet at 1024px is touch-primary and falls straight
+   through a width-only rule (the product learned this the expensive way). */
+.ops-app .ops-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--ops-r-md);
+  border: 1px solid var(--ops-line-2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ops-ink-1);
+  font-family: inherit;
+  font-size: var(--ops-t-sm);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background var(--ops-fast) var(--ops-ease),
+              border-color var(--ops-fast) var(--ops-ease);
+}
+@media (hover: hover) {
+  .ops-app .ops-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--ops-line-3);
+  }
+}
+.ops-app .ops-btn[data-kind='primary'] {
+  background: var(--ops-accent-solid);
+  border-color: var(--ops-accent-solid);
+  color: #fff;
+}
+.ops-app .ops-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ops-app .ops-btn:focus-visible {
+  outline: 2px solid var(--ops-focus);
+  outline-offset: 2px;
+}
+@media (hover: none), (any-pointer: coarse) {
+  .ops-app .ops-btn { min-height: 44px; }
+}
+@media (max-width: 720px) {
+  .ops-app .ops-btn { min-height: 44px; }
+}
+
+/* ─── Empty + stale states ────────────────────────────────────────────────
+   An empty state in this console is never decorative. It says which of the
+   three empties it is: nothing exists yet, nothing is connected yet, or
+   nothing matched. Those are three different actions. */
+.ops-app .ops-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ops-s-2);
+  padding: var(--ops-s-6) var(--ops-s-4);
+  border: 1px dashed var(--ops-line-2);
+  border-radius: var(--ops-r-xl);
+  background: rgba(255, 255, 255, 0.012);
+}
+.ops-app .ops-empty-title {
+  font-size: var(--ops-t-base);
+  font-weight: 600;
+  color: var(--ops-ink-1);
+}
+.ops-app .ops-empty-body {
+  font-size: var(--ops-t-sm);
+  font-weight: 500;
+  color: var(--ops-ink-3);
+  max-width: 62ch;
+}
+
+/* ─── Banner — a standing statement of fact, not a toast ─────────────────
+   Used for: preview mode, an open support session, and the never-hostage
+   guarantee on the billing screen. A banner sits in the flow; it does not
+   float, dismiss or animate. */
+.ops-app .ops-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ops-s-2);
+  padding: var(--ops-s-3) var(--ops-s-4);
+  border: 1px solid var(--ops-line-2);
+  border-left: 2px solid var(--ops-ink-4);
+  border-radius: var(--ops-r-md);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: var(--ops-t-sm);
+  font-weight: 500;
+  color: var(--ops-ink-2);
+}
+.ops-app .ops-banner[data-tone='cobalt'] { border-left-color: var(--ops-accent); }
+.ops-app .ops-banner[data-tone='warning'] { border-left-color: var(--ops-warning); }
+.ops-app .ops-banner[data-tone='negative'] { border-left-color: var(--ops-negative); }
+.ops-app .ops-banner strong { font-weight: 600; color: var(--ops-ink-1); }
+
+/* ─── Stacks + grids ──────────────────────────────────────────────────── */
+.ops-app .ops-stack { display: flex; flex-direction: column; gap: var(--ops-s-4); }
+.ops-app .ops-stack-tight { display: flex; flex-direction: column; gap: var(--ops-s-2); }
+.ops-app .ops-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ops-s-4);
+}
+@media (max-width: 960px) {
+  .ops-app .ops-grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Motion is spent on nothing here. A console that animates is a console that
+   is slower to read the second time. The one exception is the row press
+   feedback below, which is feedback, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+  .ops-app *, .ops-app *::before, .ops-app *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

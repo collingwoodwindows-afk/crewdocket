@@ -1,0 +1,563 @@
+/* CWC Pro v2 — PRINT.
+ * ─────────────────────────────────────────────────────────────────────────
+ * The app is CARBON: a true-neutral near-black canvas. On paper that canvas
+ * is wrong — it burns a customer's ink cartridge to render a dark slab, and
+ * every white-alpha hairline the design language depends on (--line at
+ * rgba(255,255,255,0.07)) is literally invisible on white stock. So print is
+ * the one context where the skin inverts.
+ *
+ * HOW THIS SHEET WORKS — three layers, in cascade order:
+ *
+ *   1. TOKEN FLIP. Every surface in the app paints from the same ~40 custom
+ *      properties. Re-declaring those at :root inside @media print turns the
+ *      WHOLE app to paper — day sheet, pay statement, drills, ledgers — with
+ *      no per-component selector and no fight with Svelte's scoping hashes.
+ *      This is the load-bearing idea in the file; everything else is cleanup.
+ *   2. INK HYGIENE + CHROME. Shadows, gradients, glows, animation and every
+ *      interactive affordance (nav, tabs, FAB, toasts, buttons, links styled
+ *      as buttons) come off the page.
+ *   3. DOCUMENTS. The invoice / quote / bundle line-item table becomes a real
+ *      <table> so its header REPEATS on every sheet, and the money blocks get
+ *      break rules so a total never splits across a page boundary.
+ *
+ * InvoicePublic.svelte, QuotePublic.svelte and BundlePublic.svelte each carry
+ * their own scoped @media print block. Those are not owned here and are not
+ * fought: their selectors are Svelte-scoped (.doc-row.svelte-hash → 0,2,0)
+ * and win any tie. This sheet complements them — it supplies what a scoped
+ * block cannot (the token flip, the app shell, the repeating table header)
+ * and reinforces what it can.
+ *
+ * Selectors were read off the real markup: InvoicePublic/QuotePublic (.doc,
+ * .doc-head, .doc-row, .doc-totals, .doc-pay, .doc-foot…), BundlePublic
+ * (.bundle-wrap, .brand-bar, .hero, .proposal), Shell (.shell, .sidebar,
+ * .topbar, .main, .bottom-nav), Modal (.overlay, .scrim, .modal, .modal-head,
+ * .modal-body, .modal-foot), DrillShell (.dshell, .dhero, .tab-row), DaySheet
+ * (.ds, .ds-sec, .stop) and MyPay/CleanerDrill (.ledger, .block, .stmt-*).
+ *
+ * NO MOTION is introduced anywhere in this file — print is a still medium, and
+ * layer 2 removes the app's animations outright, so there is nothing for a
+ * prefers-reduced-motion fallback to undo.
+ */
+
+/* ── The only screen-side rules in this file. `.print-only` (or
+   [data-print="only"]) marks content that exists for paper alone — a URL
+   spelled out under a button, a signature rule — and `[data-print="hide"]`
+   marks a control that should never reach the page. Components opt in with
+   markup instead of this file growing a selector per surface. ── */
+.print-only,
+[data-print="only"] { display: none !important; }
+
+
+@media print {
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     1 · PAGE + TOKENS — the skin inverts
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* 14mm matches the margin the three public documents already declare, so a
+     document printed from the drill and the same document printed from a
+     share link land identically on the sheet. */
+  @page { size: auto; margin: 14mm; }
+
+  /* Paper palette. Same NAMES, paper VALUES — nothing downstream changes.
+     `!important` because a handful of components re-declare tokens on their
+     own scope for a dark treatment; on paper the sheet-level value must win.
+     Ink steps keep the design language's four-tier hierarchy (ink-0 headings
+     → ink-3 subtle labels), just measured against white instead of #09090B:
+     #000 21:1 · #1a1a1f 18:1 · #45454c 9.1:1 · #5c5c64 6.6:1 — all AA. */
+  :root {
+    /* canvas + surfaces — every step flattens to paper white */
+    --bg-0: #ffffff !important;
+    --bg-1: #ffffff !important;
+    --bg-2: #ffffff !important;
+    --bg-3: #ffffff !important;
+    --panel:        #ffffff !important;
+    --panel-2:      #ffffff !important;
+    --panel-top:    #ffffff !important;
+    --panel-bot:    #ffffff !important;
+    --panel-fill:   #ffffff !important;
+    --panel-2-top:  #ffffff !important;
+    --panel-2-bot:  #ffffff !important;
+    --panel-2-fill: #ffffff !important;
+    --glass-1: #ffffff !important;
+    --glass-2: #ffffff !important;
+    --glass-3: #ffffff !important;
+    /* tinted washes + the brand thread are decoration; paper gets neither */
+    --glass-cobalt: none !important;
+    --glass-amber:  none !important;
+    --glass-green:  none !important;
+    --glass-violet: none !important;
+
+    /* hairlines — the whole reason a naive print looks empty. White-alpha
+       lines vanish on white stock; these are the grey steps the public
+       documents already print with, so rules match across surfaces. */
+    --panel-line: #d4d4d8 !important;
+    --line:   #e2e2e6 !important;
+    --line-2: #c8c8cd !important;
+    --line-3: #9a9aa2 !important;
+    --edge:   transparent !important;
+
+    /* ink */
+    --ink-0: #000000 !important;
+    --ink-1: #1a1a1f !important;
+    --ink-2: #45454c !important;
+    --ink-3: #5c5c64 !important;
+    --ink-4: #5c5c64 !important;
+
+    /* One accent, deepened for paper: #3b82f6 on white is 3.0:1 — under AA
+       for the amounts and eyebrows that carry it. #0a4ea0 measures 8.2:1. */
+    --cwc-cobalt:   #0a4ea0 !important;
+    --cwc-cobalt-2: #0a4ea0 !important;
+    --cwc-cobalt-3: #0a4ea0 !important;
+    --accent:   #0a4ea0 !important;
+    --accent-2: #0a4ea0 !important;
+    --accent-fill: transparent !important;
+    --accent-edge: #0a4ea0 !important;
+    --accent-glow: transparent !important;
+    --focus-ring:  transparent !important;
+    /* Solid fills stay DARK on purpose: they sit under white labels, so a
+       white token here would print white-on-white. Section 3 additionally
+       converts every button-shaped surface to an outline, which is what
+       actually survives "background graphics off". */
+    --accent-solid:       #0a4ea0 !important;
+    --accent-solid-hover: #0a4ea0 !important;
+    --accent-solid-press: #0a4ea0 !important;
+    --danger-solid:       #8c1b32 !important;
+    --danger-solid-hover: #8c1b32 !important;
+
+    /* Semantic tone — dots and pills only, per the design law. Darkened so a
+       5px dot still reads as green/amber/red rather than a pale smudge. */
+    --green:    #1a6b45 !important;
+    --amber:    #6b4a12 !important;
+    --red:      #9a2f24 !important;
+    --positive: #1a6b45 !important;
+    --warning:  #6b4a12 !important;
+    --negative: #9a2f24 !important;
+    --danger:   #9a2f24 !important;
+    --danger-2: #9a2f24 !important;
+    --teal:     #14596b !important;
+    --indigo:   #3730a3 !important;
+    --indigo-2: #3730a3 !important;
+    --violet:   #5b21b6 !important;
+    --pink:     #8f2c58 !important;
+    --cwc-gold:      #6b4a12 !important;
+    --cwc-gold-2:    #6b4a12 !important;
+    --cwc-champagne: #6b4a12 !important;
+
+    /* shadows + halos: no such thing on paper */
+    --panel-edge:   none !important;
+    --panel-shadow: none !important;
+    --panel-shadow-hover: none !important;
+    --shadow-1: none !important;
+    --shadow-2: none !important;
+    --shadow-3: none !important;
+    --shadow-accent: none !important;
+    --shadow-glow:   none !important;
+    --shadow-glass-1: none !important;
+    --shadow-glass-2: none !important;
+    --shadow-glass-3: none !important;
+    --halo-cobalt: none !important;
+    --halo-gold:   none !important;
+
+    /* layout: the chrome is gone, so its reserved space goes with it */
+    --topbar-h:  0px !important;
+    --sidebar-w: 0px !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    /* The app pins body to the viewport and hides overflow. Left alone, an
+       eight-page invoice prints as one clipped sheet. */
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+  }
+  body::before, body::after { display: none !important; }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     2 · INK HYGIENE — treatment off, structure kept
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  *, *::before, *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    /* Gradients, chip-row fade masks and scrollbar treatments are all
+       background-images. Solid background-COLORs survive this line, which is
+       how the letterhead's cobalt pane bars still print. */
+    background-image: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    /* Anything still mid-animation (a skeleton pulse, a sheet settling) is
+       frozen at its resting frame so a print fired mid-cascade never puts a
+       half-faded row on the page. */
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Native controls: the app paints checked boxes with the accent and a white
+     glyph. With background graphics off that is a white tick on white paper,
+     so the mark is restated in ink. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    background: #ffffff !important;
+    border-color: #55555c !important;
+  }
+  input[type="checkbox"]:checked::after {
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'><path d='M2 6.5 L5 9 L10 3' stroke='%23111111' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>") !important;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  input[type="radio"]:checked::after {
+    background: #111111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     3 · CHROME — anything you could click has no business on paper
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* App shell + global overlays. */
+  .sidebar,
+  .topbar,
+  .bottom-nav,
+  .toaster, .toast-sr,
+  .skip-link,
+  .fab-wrap, .fab, .fab-menu,
+  .ai-fab, .ai-panel, .ai-backdrop,
+  .cp-overlay, .cp,
+  .kh-overlay, .kh,
+  .am-menu,
+  .scrim,
+  button.overlay,
+  [data-print="hide"] { display: none !important; }
+
+  .shell { display: block !important; }
+  .content, .main {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  /* Modal unwrap. The drills — and the Preview tab that renders the customer
+     invoice — live inside a fixed, height-capped, overflow-hidden panel. On
+     paper that panel must stop being a window and become the flow of the
+     document, or everything past the first sheet is silently cut. */
+  .overlay:not(button) {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+  }
+  .modal {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  .modal-body {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+  /* The bare head is a close button and nothing else; a titled head is the
+     printed sheet's heading, so it stays (minus its control). */
+  .modal-head-bare,
+  .modal-close,
+  .modal-foot { display: none !important; }
+  .modal-head { border-bottom-color: var(--line) !important; padding-left: 0 !important; padding-right: 0 !important; }
+
+  /* A modal on screen IS the thing being printed. Without this the page
+     behind it prints first and the customer's invoice arrives on sheet four.
+     (`:has()` is already load-bearing in the documents' own print blocks; a
+     browser without it simply prints both, which is today's behaviour.) */
+  body:has(.overlay:not(button)) .main { display: none !important; }
+
+  /* Drill chrome: the hero identity is content and stays; the action row and
+     tab strip are navigation for a surface that prints one panel anyway. */
+  .dshell { background: #ffffff !important; }
+  .dhero-row2, .am { display: none !important; }
+  .dshell > .content, .dshell .content { padding: 0 !important; overflow: visible !important; }
+  .tab-row, .seg, .fb, .filters, .filter-row, .cleaner-filter,
+  .preview-eyebrow, .stmt-tabs, .block-head-actions, .state-actions,
+  .jump-nav { display: none !important; }
+
+  /* Sticky headers repeat or float unpredictably across page boxes. */
+  .fb, .sec-head, .topbar, [class*="sticky"] { position: static !important; }
+
+  /* Every button-shaped surface — <button>, [role=button], the shared .btn,
+     and links dressed as CTAs — flattens to an outline. This is what keeps a
+     white label legible when the browser drops background graphics, which it
+     does by default. Buttons that WRAP CONTENT (list rows are buttons in this
+     app) therefore keep their text instead of disappearing with the control. */
+  button, [role="button"], .btn,
+  a.btn, .doc-pay-cta, .doc-accept-cta, .state-cta, .state-alt, .daa-btn {
+    background: none !important;
+    background-color: transparent !important;
+    color: inherit !important;
+    border-color: var(--line-2) !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+    text-decoration: none !important;
+    transform: none !important;
+  }
+  /* Controls that are purely an action — no information in the label — go
+     entirely. Print / copy / send / settle have no meaning on a sheet. */
+  .doc-print, .print-btn, .dpc-copy,
+  .act, .eta-chip, .stmt-tab, .am-trigger, .fb-clear,
+  .sms-confirm, .eta-row { display: none !important; }
+
+  /* Icon-only glyphs left over from hidden controls. */
+  .btn-ic:empty, .spinner { display: none !important; }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     4 · LINKS — paper cannot follow an href
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* Nothing on paper should look tappable. */
+  a { text-decoration: none !important; }
+
+  /* Where a link's TEXT is already the destination — the phone number, the
+     e-transfer address in the footer and pay block — the text is the answer
+     and nothing is appended. Where it is a label over an http(s) URL, the URL
+     is spelled out after it, because a customer filing this PDF has to be
+     able to type it. `.doc-pay-cta` and `.doc-accept-cta` are excluded: those
+     two already print a dedicated restatement line (`.doc-pay-url`,
+     `.doc-accept-print`) that reads better than a parenthetical. */
+  .doc a[href^="http"]:not(.doc-pay-cta):not(.doc-accept-cta):not([data-print-url="off"])::after,
+  .bundle-wrap a[href^="http"]:not(.print-btn):not([data-print-url="off"])::after,
+  .ds a[href^="http"]:not([data-print-url="off"])::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    font-weight: 400;
+    color: var(--ink-2);
+    word-break: break-all;
+  }
+  /* The print-only restatements the documents already carry. Declared here as
+     well so the behaviour survives independently of the component blocks. */
+  .doc-pay-url, .doc-accept-print, .doc-foot-url { display: block !important; }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     5 · CUSTOMER DOCUMENTS — invoice · quote · bundle
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  .doc {
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 11pt;
+  }
+  .bundle-wrap { max-width: none !important; padding: 0 !important; color: #111111 !important; }
+
+  /* Letterhead stays whole and never orphans itself at the foot of a sheet. */
+  .doc-head, .brand-bar {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  /* The 560px phone collapse stacks the letterhead and drops the Qty/Rate
+     columns. A printed page is ~180mm — wide enough that a browser sizing the
+     print box in CSS pixels can trip that breakpoint and quietly ship the
+     customer a two-column invoice. Pin the full desktop composition. */
+  .doc-head  { flex-direction: row !important; }
+  .doc-meta  { text-align: right !important; }
+  .doc-billed { grid-template-columns: minmax(0, 1fr) auto !important; }
+  .doc-due    { text-align: right !important; }
+  .doc-sub    { display: none !important; }
+
+  /* ── The line-item table ───────────────────────────────────────────────
+     The document builds its table out of a <section role="table"> of grid
+     rows. A grid cannot repeat a header across page boxes — only real table
+     internals can — so on paper the same markup is re-laid-out as a table
+     and the header becomes a table-header-group. The browser then reprints
+     "Description / Qty / Rate / Amount" at the top of every sheet a long
+     commercial invoice spills onto.
+
+     Scoped to [role="table"] so the DESCRIPTIVE variant (.doc-items-scope,
+     a <ul> of $0 scope lines) is untouched. */
+  .doc-items[role="table"] {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  .doc-items[role="table"] > .doc-row {
+    display: table-row !important;
+    border: none !important;
+  }
+  .doc-items[role="table"] > .doc-row > span {
+    display: table-cell !important;
+    vertical-align: baseline !important;
+    padding: 6pt 0 6pt 4mm !important;
+    border-bottom: 0.5pt solid #e8e8ec !important;
+    /* Long descriptions wrap inside the column instead of being ellipsised
+       away — a clipped line item is a customer asking what they paid for. */
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .doc-items[role="table"] > .doc-row > span:first-child { padding-left: 0 !important; }
+  .doc-items[role="table"] > .doc-row:last-child > span { border-bottom: none !important; }
+
+  /* THE repeat. Must follow the .doc-row rule above — same specificity, and
+     the header row carries both classes. */
+  .doc-items[role="table"] > .doc-row-head {
+    display: table-header-group !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .doc-items[role="table"] > .doc-row-head > span {
+    display: table-cell !important;
+    padding: 0 0 4pt 4mm !important;
+    border-bottom: 0.75pt solid #9a9aa2 !important;
+    font-size: 9pt !important;
+    font-weight: 600;
+    color: #45454c !important;
+  }
+  .doc-items[role="table"] > .doc-row-head > span:first-child { padding-left: 0 !important; }
+  /* Column rail. table-layout: fixed reads widths off the header, so the
+     money columns are declared once and every page's repeat inherits them.
+     14 + 26 + 30 + 12mm of gutter = 82mm, leaving ~100mm for Description on
+     a 182mm content width — no column is squeezed and none is clipped. */
+  .doc-items[role="table"] > .doc-row-head > span:nth-child(2) { width: 14mm !important; }
+  .doc-items[role="table"] > .doc-row-head > span:nth-child(3) { width: 26mm !important; }
+  .doc-items[role="table"] > .doc-row-head > span:nth-child(4) { width: 30mm !important; }
+  /* The phone collapse hides Qty/Rate outright; force them back on paper. */
+  .doc-items[role="table"] .cell-qr { display: table-cell !important; }
+
+  /* ── Money blocks ─────────────────────────────────────────────────────
+     A total that lands alone on page 3, or a deposit ladder split across the
+     fold, is how an invoice starts an argument. */
+  .doc-totals, .doc-deposit, .doc-grand, .doc-trow,
+  .doc-pay, .doc-accept, .doc-notice, .doc-billed,
+  .hero, .hero-deposit, .hd-row,
+  .doc-items[role="table"] > .doc-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  /* Keep the ladder attached to the total it belongs to. */
+  .doc-grand { break-before: avoid; page-break-before: avoid; }
+  .doc-foot, .bundle-foot { break-inside: avoid; page-break-inside: avoid; }
+  /* Bundles: one proposal per sheet, its heading never separated from it. */
+  .proposal { break-before: page; page-break-before: always; }
+  .proposal:first-of-type { break-before: auto; page-break-before: avoid; }
+  .proposal-head { break-after: avoid; page-break-after: avoid; }
+
+  /* Totals ladder keeps its right-hand money rail; the ≤720px rule flips it
+     to a full-width left/right ledger, which reads wrong beside a table. */
+  .doc-totals  { align-items: flex-end !important; }
+  .doc-deposit { align-items: flex-end !important; }
+  .doc-trow    { grid-template-columns: auto 130px !important; }
+  .doc-trow span:first-child { text-align: right !important; }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     6 · IN-APP SURFACES — day sheet, pay statement, any page
+     ═══════════════════════════════════════════════════════════════════════
+     These print for internal use (a crew member's morning brief on the dash,
+     a contractor's period statement for their records), so they get structure
+     and break rules rather than document typography. */
+
+  /* Bento pages stack: a 12-column grid at 182mm makes 15mm columns. */
+  .bento { display: block !important; }
+  .bento > * { margin-bottom: var(--s-5) !important; }
+  .col-3, .col-4, .col-6, .col-8, .col-12, [data-span] {
+    grid-column: 1 / -1 !important;
+    width: auto !important;
+  }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr) !important; }
+
+  /* Objects that must not straddle the fold. */
+  .panel, [data-panel], .kpi-cell, .block, .ledger, .led,
+  .ds-sec, .stop, .flag, .money-cell, .split,
+  .stmt-range, li, tr, .row, .invoice-row, .lrow {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  /* Section headings stay with the content they introduce. */
+  h1, h2, h3, h4, .sec-head, .phead, .block-head-row, .ds-head, .eyebrow {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .ds-head { break-inside: avoid; page-break-inside: avoid; }
+
+  /* Decorative rails — the brand thread under a command band, the eyebrow
+     tick — are gradients that would print as a grey smear or nothing at all. */
+  .eyebrow::before,
+  .command-band::after,
+  .pane-sep { display: none !important; }
+  .command-band { padding-left: 0 !important; padding-right: 0 !important; }
+
+  /* Truncation rails exist because screens are finite. Paper is not: a name
+     cut to "Collingwood Ski Club — Alpi…" on a statement is a defect. Applied
+     to label-shaped elements only, so pre-wrap note bodies keep their
+     linebreaks and money columns keep their alignment. */
+  :where(.ds, .dshell, .main, .modal-body, .doc, .bundle-wrap)
+  :where(.nw, [class*="-name"], [class*="-text"], [class*="-label"],
+         [class*="-title"], [class*="-addr"], [class*="-value"]) {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
+  }
+  /* Any scroll box flattens — its clipped remainder is content. */
+  [class*="scroll"], .h-scroll, .rows, .stops, .flags {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     7 · TYPOGRAPHY ON PAPER
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* Real tables anywhere in the app (DataTable and friends) get the same
+     repeating-header treatment the document table is hand-built to reach. */
+  thead { display: table-header-group; }
+  tfoot { display: table-footer-group; }
+  tr, img, svg { break-inside: avoid; page-break-inside: avoid; }
+
+  /* No single line stranded at the top or bottom of a sheet. */
+  p, li, dd, dt, blockquote { orphans: 3; widows: 3; }
+
+  /* The app's px sizing already lands well on stock — a browser prints 1px as
+     1/96in, so the 14px body token IS 10.5pt. Only the display ramp needs to
+     come down: --t-3xl is 36px, which is 27pt, a billboard on a letter sheet.
+     `!important` throughout because this file is @imported at the TOP of
+     app.css, so its unflagged declarations lose every tie to the base sheet. */
+  body { font-size: 10.5pt !important; line-height: 1.45 !important; }
+  h1 { font-size: 18pt !important; }
+  h2 { font-size: 15pt !important; }
+  h3 { font-size: 13pt !important; }
+  h4 { font-size: 11.5pt !important; }
+  /* Browsers render <strong>/<b> at 700; the design law caps weight at 650,
+     and heavy weight on toner reads as a smudge rather than as emphasis.
+     Headings and figures keep the 600 they already carry — `.num` stays the
+     app's tabular-figure helper untouched, so money columns line up on paper
+     for exactly the same reason they do on screen. */
+  strong, b { font-weight: 600 !important; }
+}

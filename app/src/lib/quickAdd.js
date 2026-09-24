@@ -1,0 +1,127 @@
+// quickAdd.js — the one list of "create / open" actions, shared by the phone
+// quick-add disc (QuickAddFab) and the desktop toolbar's New menu (Shell).
+//
+// It lived inside QuickAddFab.svelte, which was fine while the disc was the
+// only door. Desktop now opens the same list from the toolbar instead of from
+// two floating cobalt discs stacked over the page's right column (they sat on
+// the Needs-attention counts on every Dashboard), so the list moved here and
+// both doors render it. One list means a new create action lands in both.
+//
+// Every row DISPATCHES; nothing here writes except the three create* calls,
+// which are the same local drafts the disc always made. Nothing contacts a
+// customer.
+import { navigate, route } from './router.svelte.js';
+import { createQuote, createInvoice, createLead } from './store.svelte.js';
+import { openQuote, openInvoice, openLead } from './drills.svelte.js';
+import { toast } from './toast.svelte.js';
+import { actionFailed } from './firestore.js';
+
+function fire(evName, detail) {
+  window.dispatchEvent(new CustomEvent(evName, detail ? { detail } : undefined));
+}
+
+// Day sheet + Chase queue are Calendar's sheets: open them there, navigating
+// first when the operator is somewhere else.
+function brainSheet(evName) {
+  if (route.pathname === '/calendar') {
+    window.dispatchEvent(new CustomEvent(evName));
+  } else {
+    navigate('/calendar');
+    setTimeout(() => window.dispatchEvent(new CustomEvent(evName)), 350);
+  }
+}
+
+// HANDSHAKE, not duplication: each contextual create dispatches a CANCELABLE
+// event first. A page that wants to own its own create (its own busy guard,
+// its own copy) listens, calls preventDefault(), and does the work;
+// dispatchEvent returns false and we stop.
+//
+// WHO LISTENS:
+//   quickadd:job / quickadd:client → QuickAdds.svelte, always mounted.
+//   quickadd:quote / :invoice / :lead → routes/{Quotes,Invoices,Leads}, but
+//     ONLY while that route is mounted. Each page has its own busy flag, and
+//     the fallback below has a different one — two flags that cannot see each
+//     other is a double-create waiting for a slow network, which on the ledger
+//     page means two invoice numbers burned from one intent. Standing on the
+//     page, the page wins.
+// Everywhere else the fallback runs, so neither door ever dead-taps. The busy
+// flag is module-level, so the disc and the toolbar menu share it.
+let busy = false;
+async function createVia(evName, run) {
+  if (busy) return;
+  if (!window.dispatchEvent(new CustomEvent(evName, { cancelable: true }))) return;
+  busy = true;
+  try { await run(); }
+  catch (e) { toast.error(actionFailed('create that', e)); }
+  finally { busy = false; }
+}
+
+async function newQuote() {
+  const num = await createQuote();
+  toast.success('Quote #' + num + ' created — opening editor');
+  openQuote(num);
+}
+async function newInvoice() {
+  const id = await createInvoice();
+  toast.success('Invoice #' + id + ' drafted — pick the client and add lines');
+  openInvoice(id);
+}
+async function newLead() {
+  const id = await createLead();
+  toast.success('Lead created');
+  openLead(id);
+}
+
+export const QUICK_ITEMS = {
+  job:      { key: 'job',      label: 'New job',      hint: 'Schedule work',           icon: 'jobs',     onclick: () => fire('quickadd:job') },
+  client:   { key: 'client',   label: 'New client',   hint: 'Add to the book',         icon: 'client',   onclick: () => fire('quickadd:client') },
+  quote:    { key: 'quote',    label: 'New quote',    hint: 'Opens the builder',       icon: 'quote',    onclick: () => createVia('quickadd:quote', newQuote) },
+  invoice:  { key: 'invoice',  label: 'New invoice',  hint: 'Bill without a job',      icon: 'invoices', onclick: () => createVia('quickadd:invoice', newInvoice) },
+  lead:     { key: 'lead',     label: 'New lead',     hint: 'Capture an enquiry',      icon: 'leads',    onclick: () => createVia('quickadd:lead', newLead) },
+  campaign: { key: 'campaign', label: 'New campaign', hint: 'Templated mass text',     icon: 'send',     onclick: () => fire('bulksms:open') },
+  daysheet: { key: 'daysheet', label: 'Day sheet',    hint: 'Route · weather · flags', icon: 'sun',      onclick: () => brainSheet('open:daysheet') },
+  chase:    { key: 'chase',    label: 'Chase queue',  hint: 'Money · quotes · leads',  icon: 'bell',     onclick: () => brainSheet('open:chasequeue') },
+  assistant:{ key: 'assistant', label: 'Ask the assistant', hint: 'Numbers, lookups, drafts', icon: 'sparkle', onclick: () => fire('assistant:open') }
+};
+
+// The route's own noun rises to the top of the list: on /quotes the first row
+// is New quote.
+const CONTEXT = {
+  '/quotes':   'quote',
+  '/invoices': 'invoice',
+  '/leads':    'lead',
+  '/clients':  'client'
+};
+
+/**
+ * The phone disc's rows: the capture flows Sam reaches for from a driveway,
+ * the two sheets, and (for a manager) the assistant, which has no other door
+ * on a phone.
+ */
+export function discItems(pathname, withAssistant) {
+  const base = [QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase];
+  if (withAssistant) base.push(QUICK_ITEMS.assistant);
+  return promote(base, pathname);
+}
+
+/**
+ * The desktop toolbar's New menu: every create flow, then the two sheets.
+ * (New job also has its own toolbar button beside the menu; it stays first
+ * here so the menu is complete on its own.)
+ */
+export function toolbarItems(pathname) {
+  const creates = [QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.quote, QUICK_ITEMS.invoice, QUICK_ITEMS.lead, QUICK_ITEMS.campaign];
+  return [
+    ...promote(creates, pathname),
+    { key: 'sep-sheets', sep: true },
+    QUICK_ITEMS.daysheet,
+    QUICK_ITEMS.chase
+  ];
+}
+
+function promote(list, pathname) {
+  const k = CONTEXT[pathname];
+  if (!k) return list;
+  const first = QUICK_ITEMS[k];
+  return [first, ...list.filter(it => it.key !== first.key)];
+}

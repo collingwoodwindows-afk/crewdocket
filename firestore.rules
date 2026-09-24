@@ -1,0 +1,700 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // ⚠⚠ BLAST RADIUS — READ THIS BEFORE `firebase deploy --only firestore:rules`
+    //
+    // This deploy CAN take the crew offline. It is the one change in this
+    // repository that can do that instantly, to all six people, with no error
+    // message they can act on. DONE.md gate 0.5 exists for this deploy.
+    //
+    // WHAT CHANGES: `isStaff()` stops meaning "signed in" and starts meaning
+    // "carries a role claim of admin | owner | sales | cleaner".
+    //
+    // WHO LOSES ACCESS THE INSTANT IT LANDS:
+    //   • every account with NO role claim — intended: the ~14 test accounts.
+    //   • ALSO any of the six humans whose claim was never set or has been
+    //     dropped. NOT intended. This is the whole risk.
+    // The symptom is not an error. It is an app that signs in, loads, and is
+    // empty — every read denied, every write denied, on a phone, in a
+    // driveway. Assume nobody reports it as anything but "the app is broken".
+    //
+    // ─── THE ORDER. Do not reorder these. ─────────────────────────────────
+    //  1. Confirm the provisioning function is deployed and answers:
+    //       POST /provisionUser   x-cwc-provision-key: <CWC_PROVISION_SECRET>
+    //       {"action":"repair"}
+    //     (CWC_PROVISION_SECRET must exist in Secret Manager BEFORE the
+    //      functions deploy — `defineSecret` binds at deploy time and a
+    //      missing secret fails the whole functions deploy.)
+    //  2. {"action":"adopt"}  — records every claim that ALREADY exists into
+    //     the staffAccounts directory. Cannot invent a claim; an account with
+    //     none is reported in `skipped` and left alone.
+    //  3. {"action":"repair"} — re-stamps claims from that directory. This is
+    //     the one that heals a silently-dropped claim.
+    //  4. {"action":"list"}   — THE GO/NO-GO. Read `claimMissing` on every
+    //     row. For each of the six humans it must be false. Any human still
+    //     showing claimMissing:true → fix them with
+    //     {"action":"setRole","username":"<name>","role":"cleaner"} and list
+    //     again. DO NOT DEPLOY WITH A HUMAN IN THAT STATE.
+    //     If NO account anywhere carries an admin claim, step 4 has no admin
+    //     token to authenticate with — that is the bootstrap dead end, and
+    //     `{"action":"seedAdmin","username":"sam"}` on the break-glass header
+    //     is the one-shot way out (functions/index.js). It refuses the moment
+    //     any active admin exists.
+    //  5. Deploy THIS FILE.
+    //  6. Have one crew phone sign out and back in, and mark a test job done.
+    //     A claim reaches these rules only when the ID TOKEN REFRESHES — up to
+    //     one hour, or immediately on a fresh sign-in. A phone that was
+    //     already signed in keeps working on its old token in the meantime, so
+    //     a green result from a stale session proves nothing.
+    //
+    // ─── ROLLBACK, in one line ────────────────────────────────────────────
+    // Firebase console → Firestore → Rules → Rollback to the previous
+    // version. It is instant and it does not need this repository. Do that
+    // FIRST and diagnose after; a crew that cannot mark jobs done is losing
+    // money every minute. The only change to undo is `isStaff()`.
+    //
+    // ─── WHAT THIS DEPLOY DOES NOT FIX ────────────────────────────────────
+    // Gate 3.3. The six humans still share `cwc-2026` until each one is moved
+    // with {"action":"resetLink","username":"<name>"}. Roles and passwords are
+    // independent: this file makes the ROLE real, it does not make the
+    // CREDENTIAL individual. See the migration note in functions/index.js.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // THE POSITION, 2026-08-02
+    //
+    // Before this pass: `match /cwc/{doc} { allow create, update: if isStaff() }`
+    // where isStaff() == "signed in". Six people share one password
+    // (`cwc-2026`, functions/index.js passwordFor()). So anyone who has ever
+    // learned that string could open a browser console and rewrite the invoice
+    // book, the payment ledger, the payout records and the crew pay-rate map.
+    // Every money protection in the app was a rendering decision in
+    // v2/src/lib/store.svelte.js (isAdminView / canManage). Firestore never
+    // consulted it.
+    //
+    // WHAT THIS FILE CAN AND CANNOT DO — read before editing.
+    // The whole business is ONE document (`cwc/data`). Rules see top-level
+    // document keys; they cannot see inside an array element. So a rule can
+    // protect a whole ledger array or nothing. It can NEVER express "a cleaner
+    // may mark this job done but may not change its total", because
+    // `jobs[].total` and `jobs[].cleanerPctApplied` live inside an array whose
+    // whole point is that the crew writes it from a driveway. That ceiling
+    // lifts only when money moves to its own document (and then to
+    // server-side callables). This file is the most that is honestly
+    // enforceable against the CURRENT data shape.
+    //
+    // THE RULE THAT DID NOT SHIP, AND WHY.
+    // docs/security-review.md §6 drafted `touchesMoney()` over
+    // ['invoices','payments','payoutRecords','cleanerExtras','settings'] via
+    // `diff().affectedKeys()`. Deploying that as written would have STOPPED
+    // THE CREW WORKING. markJobDone() (store.svelte.js:2876) and markJobPaid()
+    // (:2926) BOTH return `{ jobs, invoices }` in one atomic patch —
+    // ensureInvoiceForJob() auto-creates or updates the linked invoice every
+    // time anyone completes or cash-collects a job, and a cleaner reaches both
+    // (JobDrill's "Cash collected?" row renders for a non-manager once the job
+    // is done or arrived: JobDrill.svelte:860-864). Under that draft every one
+    // of those writes returns PERMISSION_DENIED and a cleaner on a driveway
+    // cannot mark a job done. `invoices` therefore STAYS staff-writable here,
+    // and that limit is stated out loud rather than papered over.
+    //
+    // WHAT REPLACED IT: per-key equality on the money keys the client proves it
+    // never writes from a crew surface, chosen so the DEEP COMPARES ONLY EVER
+    // TOUCH SMALL FIELDS. `diff().affectedKeys()` would deep-compare every
+    // top-level key on a ~150 KB document — including `jobs` and `clients`,
+    // the two biggest arrays — on every single crew write. The four keys
+    // guarded below (payments, payoutRecords, cleanerExtras, settings) are all
+    // small, so the cost is bounded and predictable. Same protection, an order
+    // of magnitude less work per write.
+    //
+    // Every helper uses Map.get(key, default) rather than dotted access. That
+    // is deliberate and load-bearing: dotted access to a MISSING key raises,
+    // and a raise inside a compound `A || B` denies the whole write even when
+    // B alone would have allowed it. An account whose `role` claim was ever
+    // dropped would have been locked out of writes it is entitled to make.
+    // get() makes every expression total, so the only denials are real ones.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // THE WRITE-PATH ENUMERATION — GATE 3.4, 2026-08-03
+    //
+    // READ THIS BEFORE CHANGING ANY `allow` LINE BELOW. It is the reason the
+    // rules are shaped the way they are, and it is the only thing standing
+    // between a tightening edit and a crew that cannot work.
+    //
+    // This app writes almost everything into ONE document, `cwc/data`. Rules
+    // see TOP-LEVEL DOCUMENT KEYS. Per-collection thinking — "invoices are
+    // money, lock invoices to admin" — does not survive contact with a fat
+    // doc, because a single crew tap writes several top-level keys at once
+    // and the rule sees the whole resulting document, not the intent.
+    //
+    // Enumerated mechanically from every `patchData()` / `writeDataPatch()`
+    // / `writeDataPatchTx()` call site in v2/src (88 sites, 78 of which name
+    // at least one canonical key), then read back by hand at the sites that
+    // decide this file. Grouped by THE KEY SET WRITTEN IN ONE PATCH:
+    //
+    //   { jobs, invoices }  ← THE ONE THAT MATTERS, five call sites
+    //       markJobDone      store.svelte.js:3050   CLEANER reaches this
+    //       markJobPaid      store.svelte.js:3123   CLEANER reaches this
+    //       markInvoicePaid  store.svelte.js        manager
+    //       deleteJob        store.svelte.js        manager
+    //       deleteJobWithUndo routes/Calendar.svelte manager
+    //   { jobs }            17 sites — arriveAtJob / startJob / omwJob /
+    //       updateJob / createJob / quickScheduleJob / DaySheet saveOrder +
+    //       resetOrder / unmarkJobPaid / ContextRail.saveQuickAdd /
+    //       ConversationPane.confirmUpcoming / bulkUpdateJobs. CLEANER.
+    //   { clients }          8 sites   { invoices } 8   { leads } 6
+    //   { templates }        5 sites — TemplatesEditor, hosted by
+    //                        SendComposer.svelte (zero role gating)
+    //   { settings }         3 real sites — settings.svelte.js commit,
+    //                        AutomationSettings.saveAutomation,
+    //                        routes/Settings.svelte commitSettings. OWNER.
+    //       (trades.js:1368 and catalog.js:641 are DOC-COMMENT EXAMPLES, not
+    //        call sites. Verified by reading both. A grep alone says 5.)
+    //   { commercialJobs } 4   { recurringSeries } 4   { campaigns } 2
+    //   { contractorBatches } 2   { jobs, contractorBatches } 2
+    //   { jobs, recurringSeries } 2   { clients, leads } 1
+    //   { payoutRecords }    2 — createPayoutRecord, markPayoutAsCutoff. OWNER.
+    //   { cleanerExtras }    2 — createCleanerExtra, deleteCleanerExtra. OWNER.
+    //   { crewRoster }       1 — upsertCrewMember. SEE THE SECOND TRAP.
+    //   { formspreeLeads }   1 — createLead      { emailSignature } 1
+    //   { quotes }           1 — a stray restore path, QuoteDrill doDelete
+    //   { photoTombstones }  1 — photos.js recordRemoval. CREW: a cleaner
+    //                        deleting a mis-shot photo writes this key.
+    //   { invoices, jobs, clients, leads }  maybeBackfillIds — the BOOT
+    //                        backfill, through writeDataPatch (a plain merge,
+    //                        not a transaction). It runs for EVERY account on
+    //                        every load, including a cleaner's, before the
+    //                        first tap. If a rule denies it, the denial is on
+    //                        the login path.
+    //   { payments }         ZERO client sites. Server-only, see below.
+    //
+    // ─── TRAP ONE: `invoices` CANNOT BE LOCKED TO ADMIN ───────────────────
+    // An earlier drafted ruleset (docs/security-review.md §6) put `invoices`
+    // behind an admin check. markJobDone() and markJobPaid() BOTH return
+    // `{ jobs, invoices }` in ONE atomic patch — ensureInvoiceForJob() creates
+    // or updates the linked invoice every single time anyone completes or
+    // cash-collects a job — and a cleaner reaches both (JobDrill's "Cash
+    // collected?" row renders for a non-manager once the job is done or
+    // arrived). Under that draft, every one of those writes returns
+    // PERMISSION_DENIED and A CLEANER ON A DRIVEWAY CANNOT MARK A JOB DONE.
+    // `invoices` therefore stays staff-writable. That limit is stated out
+    // loud rather than papered over, and auth-roles.test.mjs locks it.
+    //
+    // ─── TRAP TWO: `crewRoster` IS NOT AN OWNER KEY EITHER ─────────────────
+    // Found by this pass, and it would have been the next casualty. It reads
+    // like owner data — the crew phone book — but `routes/Crew.svelte:116`
+    // calls upsertCrewMember() with ZERO role gating (no canManage(), no
+    // isAdminView() anywhere in that file). A cleaner who opens /crew and
+    // fills in a phone number writes `crewRoster`. Locking it to the owner
+    // breaks that surface silently — the field just stops saving.
+    // SAID PLAINLY, as the brief requires: I would rather `crewRoster`,
+    // `templates`, `emailSignature` and `campaigns` were owner-only. They are
+    // not, because the surfaces that write them render for a cleaner today.
+    // The fix is a client-side gate FIRST (add canManage() to Crew.svelte and
+    // to SendComposer's TemplatesEditor host), and only THEN a rule here.
+    // Tightening this file first is how the crew goes offline.
+    //
+    // ─── WHY A DENY-LIST AND NOT AN ALLOW-LIST ────────────────────────────
+    // The tempting shape is "a cleaner may write exactly these keys". It is
+    // wrong for this document, and `photoTombstones` is the proof: it is a
+    // top-level key that did not exist when this file was first written, is
+    // written by crew, and would have been denied by any allow-list frozen
+    // before it landed. On a fat doc that four waves are still adding keys
+    // to, an allow-list fails CLOSED on the crew's hot path every time
+    // someone ships a feature. The deny-list fails OPEN on a new key, which
+    // is the survivable direction. Every key added to the deny-list must be
+    // traced to its call sites first — that is what this block is for.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    // ─── Identity ─────────────────────────────────────────────────────────
+    // Rules can see the ID token and NOTHING else. They cannot see the store's
+    // idea of its own role, and they cannot see `viewAsOverride` — an owner
+    // "viewing as Duk" still holds an admin token and is still an owner here.
+    // That divergence is intentional and documented in the report: view-as is
+    // a UI lens, not a privilege drop, and rules must not pretend otherwise.
+
+    // The role custom claim, or '' when the account has none.
+    //
+    // Written by exactly one thing: `setCustomUserClaims` inside
+    // functions/auth.js `makeProvisioner` (create / setRole / repair), reached
+    // only through `POST /provisionUser` with a verified admin ID token — or,
+    // for the two non-destructive migration actions, the break-glass header
+    // secret. Firestore has NO `/users/{uid}` match block and no
+    // `/staffAccounts/{uid}` match block, so a client cannot grant itself a
+    // role by writing a document; both fall through to the default deny at the
+    // bottom of this file. KEEP IT THAT WAY — `staffAccounts` is the record
+    // that `repair` re-stamps claims FROM, so a client write there is a
+    // delayed-action privilege escalation.
+    function role() {
+      return request.auth != null ? request.auth.token.get('role', '') : '';
+    }
+
+    // ─── GATE 3.4 — STAFF IS A ROLE CLAIM, NOT "ANY SIGNED-IN ACCOUNT" ────
+    // WAS: `return request.auth != null;` — i.e. every account that could
+    // authenticate was staff. Combined with the shared password (`cwc-2026`,
+    // six humans) and Firebase self-signup, which was found ENABLED on this
+    // project on 2026-08-02 and turned off, that meant: anyone who created an
+    // account, by any route, was staff. The door is shut; this is the room.
+    //
+    // THE VOCABULARY IS THE CODE'S, NOT AN INVENTION. Four roles exist:
+    //   admin / owner  Sam. isAdminView() store.svelte.js:254 — owner money:
+    //                  payouts, profit, pay rates, settings.
+    //   sales          Ian. canManage() store.svelte.js:267 — full operator:
+    //                  quotes, invoices, clients, scheduling. NOT payouts.
+    //   cleaner        crew. The DEFAULT: firestore.js:1198 reads
+    //                  `token.claims.role || 'cleaner'`, so an account with no
+    //                  claim renders as a cleaner client-side.
+    // `contractor` and `readonly` were considered and DO NOT EXIST as user
+    // roles. Verified across all of v2/src: `contractor` is a business entity
+    // (contractorBatches, contractorId 'dazzle'/'northern' — subcontracting
+    // dispatches, not logins), and `readonly` is a PhotoStrip component prop.
+    // Neither appears in any role comparison or claim. Adding a rule for a
+    // role nobody holds is how you write a clause nobody can ever satisfy.
+    // The list here is exactly `ROLES` in functions/auth.js:94, and
+    // auth-roles.test.mjs asserts the two lists stay identical.
+    //
+    // ⚠ THE DEPLOY HAZARD, AND IT IS THE WHOLE RISK OF THIS CHANGE.
+    // The moment this ships, an account whose `role` claim is MISSING can
+    // still sign in and is denied every read and every write. The client shows
+    // an app that loads and is empty — the worst possible failure on a
+    // driveway, with no error a crew member can act on. ~14 test accounts on
+    // this project have no claim (they are meant to lose access; that is the
+    // point). The six humans must NOT be among them.
+    // DO NOT DEPLOY THIS FILE UNTIL THE MIGRATION ORDER IN THE BLAST-RADIUS
+    // BLOCK AT THE TOP OF THIS FILE IS DONE AND `provisionUser
+    // {action:"list"}` REPORTS claimMissing:false FOR EVERY HUMAN ACCOUNT.
+    // That call is the go/no-go, and it is one HTTP request.
+    function isStaff() {
+      return role() in ['admin', 'owner', 'sales', 'cleaner'];
+    }
+
+    // Owner money. The server-side mirror of isAdminView()
+    // (store.svelte.js:254) — MINUS the view-as clause, see above.
+    function isOwner() {
+      return role() in ['admin', 'owner'];
+    }
+
+    // Full operator: owner + sales (Ian). The server-side mirror of
+    // canManage() (store.svelte.js:267). Ian is a full operator by product
+    // decision — he quotes, invoices and schedules — so the rules grant him
+    // exactly what the UI already renders for him. This is what resolves
+    // security-review.md §6's "the Ian question" without a behaviour change:
+    // sales keeps the invoice book, sales does NOT get payouts or pay rates.
+    function isManager() {
+      return role() in ['admin', 'owner', 'sales'];
+    }
+
+    // NOTE: the previous file's isAdmin() is gone rather than aliased. It
+    // meant exactly what isOwner() means, and two names for one predicate is
+    // how a future edit tightens one and forgets the other.
+
+    // ─── Field-level helpers for the fat doc ──────────────────────────────
+    // On an update, request.resource.data is the FULL resulting document, not
+    // the patch — so a key the client never mentioned compares equal to itself
+    // and passes. Only a key the write would actually CHANGE can fail.
+
+    // True iff `k` is byte-identical before and after. Absent on both sides
+    // counts as unchanged; adding a key that did not exist counts as changed.
+    function keyUnchanged(k) {
+      return request.resource.data.get(k, null) == resource.data.get(k, null);
+    }
+
+    // The four keys no crew or sales surface in v2 writes, verified call site
+    // by call site (see the report's inventory).
+    function ownerLedgersUnchanged() {
+      return keyUnchanged('payoutRecords')
+          && keyUnchanged('cleanerExtras')
+          && keyUnchanged('settings');
+    }
+
+    // `payments` is written by exactly one thing on earth: stripeWebhook
+    // (functions/index.js, Admin SDK, bypasses these rules). Zero client
+    // writers — `payments:` appears in v2/src only as a store field and a
+    // demo seed. So it is server-only for EVERYBODY, owner included. A
+    // hand-repair is still possible: scripts/*.js authenticate with a Google
+    // OAuth access token, which bypasses rules entirely.
+    function paymentsAreServerOnly() {
+      return keyUnchanged('payments');
+    }
+
+    // Non-managers may append to and edit the invoice book but never shorten
+    // it. .size() is O(1) — no deep compare — so this is nearly free on the
+    // hot path. Every legitimate shrink is behind a manager-only surface:
+    // InvoiceDrill's delete (:299) and JobDrill's delete (:449) both live in
+    // panels gated on canManage() (JobDrill.svelte:607/621 drops the whole
+    // actions tab for a cleaner).
+    function invoiceBookNotShrunk() {
+      return request.resource.data.get('invoices', []).size()
+          >= resource.data.get('invoices', []).size();
+    }
+
+    // ═══ /cwc/data — the fat doc: the entire business ══════════════════════
+    // Enumerated client write paths this block must keep working (all through
+    // patchData → writeDataPatchTx, plus the boot backfill through
+    // writeDataPatch). Keys written: clients, jobs, invoices, formspreeLeads/
+    // leads, commercialJobs, contractorBatches, recurringSeries, crewRoster,
+    // campaigns, templates, emailSignature, quotes (a stray restore path in
+    // QuoteDrill.svelte:477), cleanerExtras, payoutRecords, settings.
+    //
+    //   CREW (role 'cleaner') — must not break, ever:
+    //     markJobDone / markJobPaid / unmarkJobPaid → { jobs, invoices }
+    //     arriveAtJob / startJob / omwJob           → { jobs }
+    //     updateJob, DaySheet run order             → { jobs }
+    //     boot backfill (maybeBackfillIds)          → { invoices, jobs, clients, leads }
+    //     photo delete (photos.js recordRemoval)    → { photoTombstones }
+    //     /crew phone edit (upsertCrewMember)       → { crewRoster }   ← TRAP TWO
+    //   SALES (Ian) — everything above, plus createInvoice / updateInvoice /
+    //     markInvoicePaid / delete, clients, leads, commercial, contractors.
+    //   OWNER ONLY (already gated client-side by isAdminView()):
+    //     createPayoutRecord / markPayoutAsCutoff   → { payoutRecords }
+    //     createCleanerExtra / deleteCleanerExtra   → { cleanerExtras }
+    //     saveSetting / resetSetting / Settings.svelte / AutomationSettings
+    //                                               → { settings }
+    //
+    // ATTACK STOPPED: a cleaner (or anyone holding the shared password) opening
+    // a console and writing payoutRecords — deleting the record of a payout
+    // already made so it gets paid twice — or editing settings.pay.cleanerPct
+    // to raise their own cut on every future job, or writing `payments` to
+    // fabricate a Stripe reconciliation. All three are now PERMISSION_DENIED.
+    //
+    // ATTACK NOT STOPPED, STATED PLAINLY: `jobs` and `invoices` stay
+    // staff-writable because the crew's core action writes both. A cleaner can
+    // still raise `jobs[].total` on their own job and be paid more, or edit an
+    // invoice's amount. Rules cannot reach inside an array element. That closes
+    // only when money leaves this document (Phase 2) and then moves behind
+    // callables (Phase 3) — see the report.
+    match /cwc/data {
+      allow read: if isStaff();
+
+      // The document exists and has since the legacy app. Nothing in v2 or the
+      // functions creates it — stripeWebhook explicitly REFUSES to create it if
+      // missing. A create reaching here means something is wrong; only the
+      // owner gets to make that call.
+      allow create: if isOwner();
+
+      allow update: if isStaff()
+                    && paymentsAreServerOnly()
+                    && (isOwner()   || ownerLedgersUnchanged())
+                    && (isManager() || invoiceBookNotShrunk());
+
+      // 2026-07-31: DELETE was split off from write because
+      // public/legacy/index.html:8455 (`resetData()`) calls cwc/data.delete()
+      // behind a single confirm(). Legacy is now unauthenticated and cannot
+      // reach any of this (see the /publicShares note), and nothing in v2 ever
+      // deletes a document — no deleteDoc import exists in v2/src.
+      allow delete: if isOwner();
+    }
+
+    // ═══ /cwc/quotes — the quote book ══════════════════════════════════════
+    // A SALES surface, and deliberately left at isStaff() write rather than
+    // isManager(). Justification for the looser rule: createQuote() is reachable
+    // from QuickAddFab.svelte:115, the global floating action button, and this
+    // pass could not prove from the code that the FAB never renders that item
+    // for a cleaner. Tightening a rule I cannot prove against a real call site
+    // is exactly how the crew gets locked out, so it is in the report's
+    // deferred list with the precise check required instead.
+    // Delete stays owner-only: deleteQuote() is a manager surface, but a quote
+    // is a document a customer may be holding a link to, and there is no undo.
+    match /cwc/quotes {
+      allow read:           if isStaff();
+      allow create, update: if isStaff();
+      allow delete:         if isOwner();
+    }
+
+    // ═══ /cwc/crewMembers — PLAINTEXT PASSWORDS ════════════════════════════
+    // The legacy crew-roster editor wrote `{username, password: '2026', role}`
+    // straight into Firestore (public/legacy/index.html:27019, :27031).
+    // Under the previous `match /cwc/{doc} { allow read: if isStaff() }` every
+    // signed-in account could read the credentials of all six accounts,
+    // including Sam's, in one request. Nothing in v2 reads this document
+    // (verified: v2 subscribes to cwc/data, cwc/quotes and cwc/crewPcts and
+    // nothing else — firestore.js:507-530) and legacy is unauthenticated, so
+    // denying it outright breaks no caller.
+    // ATTACK STOPPED: privilege escalation by reading the admin password out of
+    // the database you were given read access to.
+    // OWNER ACTION: delete this document. A rule hides it; it should not exist.
+    match /cwc/crewMembers {
+      allow read, write: if isOwner();
+    }
+
+    // ═══ /cwc/crewPcts — the legacy pay-rate document ══════════════════════
+    // v2 READS it only, to detect divergence from its own rates
+    // (subscribeToCrewPcts, firestore.js:528 → crewPctDivergence). The only
+    // writer is the legacy app's "Save Crew Settings" screen
+    // (public/legacy/index.html:22928, :26106), which is owner work and is in
+    // any case dead — legacy loads no firebase-auth bundle, so every request it
+    // makes is unauthenticated and already fails isStaff().
+    // ATTACK STOPPED: a cleaner rewriting the pay-rate document that v2 shows
+    // Sam as authoritative, so a rate change looks like a legacy divergence
+    // rather than tampering.
+    match /cwc/crewPcts {
+      allow read:  if isStaff();
+      allow write: if isOwner();
+    }
+
+    // ═══ /cwc/{doc} — anything else under /cwc ═════════════════════════════
+    // Today this is `crewExpenses` (legacy-only, no reader anywhere in v2 or
+    // functions) and whatever gets added next.
+    //
+    // ⚠ READ THIS BEFORE EDITING — THE EXCLUSION LIST IS NOT DECORATION.
+    // docs/security-review.md §6 states that "`match /cwc/data` is evaluated
+    // ahead of `match /cwc/{doc}` because specific paths win over wildcards."
+    // THAT IS FALSE. Firestore evaluates EVERY match block whose path matches
+    // the document and grants access if ANY of them allows it — the results are
+    // OR'd, and there is no specificity precedence. A wildcard `allow write` on
+    // /cwc/{doc} therefore also grants write on /cwc/data and silently reopens
+    // everything the block above just closed. Shipping §6's draft verbatim would
+    // have handed the owner an unrestricted path around the payments lock, and
+    // if that line had read `isStaff()` instead of `isOwner()` it would have
+    // un-done the ENTIRE ruleset for every account while looking correct.
+    // So the named documents are excluded explicitly. Add any new named /cwc
+    // document to this list in the same commit that gives it its own block.
+    //
+    // `crewMembers` is excluded from READ as well — the wildcard's staff read
+    // would otherwise defeat the plaintext-password block above by exactly the
+    // same OR.
+    //
+    // ATTACK STOPPED: a new document added under /cwc inheriting write-open
+    // permissions by default. New surfaces should have to ask for access.
+    match /cwc/{doc} {
+      allow read:  if isStaff() && doc != 'crewMembers';
+      allow write: if isOwner() && !(doc in ['data', 'quotes', 'crewMembers', 'crewPcts']);
+    }
+
+    // ═══ /leadQuarantine — leads the server-side wipe-guard refused ════════
+    // Written ONLY by formspreeLead (Admin SDK, bypasses these rules) when its
+    // wipe-guard trips: rather than merge-replace a damaged formspreeLeads
+    // array, it parks the submission here so the lead is never lost. Should
+    // stay empty forever. Staff read it to recover a lead by hand.
+    // ATTACK STOPPED: a client forging quarantine entries, or destroying the
+    // one copy of a lead that the guard saved.
+    match /leadQuarantine/{leadId} {
+      allow read:           if isStaff();
+      allow create, update: if false;
+      allow delete:         if isOwner();
+    }
+
+    // ═══ /publicShares/{token} — customer-facing invoice/quote/bundle docs ══
+    // Customers are NOT signed in; they open a link and the page fetches ONE
+    // document by its exact id. This is also the only door still open to the
+    // legacy portal, which loads no firebase-auth bundle at all — every request
+    // legacy makes is unauthenticated, so `get` here is the single reason every
+    // invoice and quote link Sam has ever sent still renders.
+    //
+    // GET vs LIST (2026-07-30, verified again this pass): `allow read: if true`
+    // also grants LIST, so anyone could run collection('publicShares').get()
+    // and pull every document in one request — name, address, phone and email
+    // for the entire customer book, with no token guessing required. Every
+    // reader in this repo fetches `.doc(id).get()` and nothing anywhere calls
+    // .get() on the collection (checked across v2/src, public/legacy/index.html,
+    // public/dist/cwc-app.js, public/cwc-pro-2026-skin-v4.js and functions/).
+    // The single caller that lists is scripts/mint-invoice-shares.js, an owner
+    // maintenance script authenticated with a Google OAuth token, which bypasses
+    // rules. So `list` stays staff-only and breaks nothing.
+    // ATTACK STOPPED: bulk dump of the customer book by an anonymous visitor.
+    //
+    // ENUMERATION — NOT fully closed, and the rules cannot close it. New tokens
+    // carry 60 bits of crypto-random suffix (randomShareSuffix, 12 chars over a
+    // 32-symbol alphabet, store.svelte.js:1482) and are unguessable. But every
+    // share minted BEFORE that change kept its derivable id — inv_0042,
+    // quote_1013, bundle_7 — and resolveShareId() deliberately adopts those so
+    // no link already in a customer's texts is orphaned. `get` is public by
+    // necessity, so those old ids can still be walked one at a time. Blocking
+    // them means re-minting every historical share under a new id and breaking
+    // every link ever sent. That is an owner decision, not a rules edit.
+    //
+    // UPDATE, 2026-08-02 — THIS WAS A LIVE BUG, and fixing it is why `update`
+    // moved from isAdmin() to isStaff(). writePublicShare() (firestore.js:899)
+    // is `setDoc(ref, data, {merge:true})`, which Firestore evaluates as UPDATE
+    // whenever the document already exists. mintInvoiceShare() runs at the end
+    // of markJobDone() and markJobPaid() — crew actions. So every re-mint by a
+    // cleaner or by Ian was returning PERMISSION_DENIED, silently: the caller
+    // catches it and console.warns (store.svelte.js:2885, :2935). The customer's
+    // link kept showing the OLD state — unpaid after a cleaner collected cash —
+    // and nobody saw an error. Staff who can create a share and can already
+    // write the underlying invoice gain no new capability by refreshing it.
+    // Delete stays owner-only: deleting a share doc dead-links a URL a customer
+    // is holding, and legacy's invoice-delete path (public/dist/cwc-app.js:3305,
+    // :7028, :7045) does exactly that.
+    match /publicShares/{shareId} {
+      allow get:    if true;
+      allow list:   if isStaff();
+      allow create: if isStaff();
+      allow update: if isStaff();
+      allow delete: if isOwner();
+    }
+
+    // ═══ /threads/{phoneE164} — Twilio conversations ═══════════════════════
+    // Customer SMS contains private information, so reads are staff-only.
+    // Inbound messages and outbound sends are written server-side by
+    // twilioInbound / twilioSend / twilioStatus via the Admin SDK.
+    // Client writes are UX state only: pin, snooze, archive, resolve, unread
+    // (comms.svelte.js:299, :535-557), plus ensureThreadForPhone (:621) which
+    // creates the parent thread for a first outbound to a new number.
+    match /threads/{threadId} {
+      allow read:   if isStaff();
+      allow update: if isStaff();
+      allow create: if isStaff();
+      allow delete: if isOwner();
+
+      match /messages/{messageId} {
+        allow read:   if isStaff();
+        // The client creates exactly two shapes: a reminder a human fires
+        // later (status 'scheduled': staged text a person sends from Comms;
+        // nothing on the server ever fires it) and an internal note
+        // (direction 'note'). Everything else — real outbound sends and
+        // every status transition — is server-side.
+        // ATTACK STOPPED: forging a 'delivered' inbound/outbound message to
+        // fabricate a conversation with a customer.
+        allow create: if isStaff()
+                      && request.resource.data.get('direction', '') in ['note', 'out']
+                      && (request.resource.data.get('status', '') == 'scheduled'
+                          || request.resource.data.get('direction', '') == 'note');
+        // Twilio status callbacks are server-side. No client may rewrite a
+        // message's delivery status after the fact.
+        allow update: if false;
+        // A staged reminder is the person's own draft: whoever staged it may
+        // withdraw it. A sent message is the record and only the owner may
+        // remove one.
+        allow delete: if isOwner() || (isStaff() && resource.data.get('status', '') == 'scheduled');
+      }
+    }
+
+    // Collection-group read over every thread's messages, so the reminders
+    // surface (one query for status == 'scheduled' across all threads; the
+    // index is in firestore.indexes.json) can list what is staged without
+    // walking every thread. Read only; every write stays on the path above.
+    match /{path=**}/messages/{messageId} {
+      allow read: if isStaff();
+    }
+
+    // ═══ /usage — the meter (functions/metering.js) ═══════════════════════
+    // Written by the server only. The owner reads the tenant's own usage
+    // ledger from Settings; nobody else sees the bill.
+    match /usage/{tenant}/{sub=**} {
+      allow read: if isOwner();
+    }
+
+    // ═══ /pendingLeads — public website form ingress ═══════════════════════
+    // UNCHANGED ON PURPOSE. `create: if true` lets an unauthenticated form post
+    // a lead, which is unbounded document creation by an anonymous caller — a
+    // real spam and cost vector. But the writer is NOT in this repo (v2 never
+    // touches pendingLeads; the marketing site is a separate project), so any
+    // size or shape constraint here would be a guess, and a wrong guess silently
+    // drops real leads. Deferred with the exact check required.
+    match /pendingLeads/{leadId} {
+      allow read:   if isStaff();
+      allow create: if true;
+      allow update, delete: if isOwner();
+    }
+
+    // ═══ /emails — the email hub (Gmail bridge → emailInbound) ═════════════
+    // Ingest is server-side only. The client patches UX state — read/archived/
+    // replied stamps and match links (comms.svelte.js:249).
+    // ATTACK STOPPED: injecting a forged email into the hub that appears to
+    // come from a customer.
+    match /emails/{emailId} {
+      allow read:   if isStaff();
+      allow update: if isStaff();
+      allow create: if false;
+      allow delete: if isOwner();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // TENANT-READY — what makes /tenants/{t}/… a one-line addition
+    //
+    // docs/crewdocket-rollout.md chose PATH-PREFIX tenancy (project-per-tenant
+    // for tenants 1-10, path-prefix after). Every helper above is written
+    // against request.auth and against request.resource/resource only — none of
+    // them hardcodes a collection path — so the same predicates apply verbatim
+    // under a tenant prefix. Adding tenancy is: define isTenantMember(), then
+    // wrap the blocks above in `match /tenants/{tenantId} { … }` with
+    // `&& isTenantMember(tenantId)` appended to each allow.
+    //
+    // THE CLAIM THAT MUST EXIST, and nothing sets it today:
+    //   request.auth.token.tenant  — a string, the tenant/org id, stamped as a
+    //   custom claim at provisioning time next to `role`, by the same call that
+    //   already does setCustomUserClaims(uid, {role}) (functions/index.js:1216).
+    //   CrewDocket's existing schema calls this `orgId` on crewLookup records
+    //   (docs/crewdocket-project-facts.md §3); the claim should carry the same
+    //   value so the lookup documents and the token agree.
+    //
+    // Until that claim is minted, this helper returns false for every account,
+    // which is why the tenant block below stays commented out rather than
+    // deployed inert — a live match that denies everything is a trap waiting
+    // for the first person who creates a document under /tenants.
+    //
+    // function isTenantMember(tenantId) {
+    //   return isStaff() && request.auth.token.get('tenant', '') == tenantId;
+    // }
+    //
+    // match /tenants/{tenantId}/cwc/data {
+    //   allow read:   if isTenantMember(tenantId);
+    //   allow create: if isTenantMember(tenantId) && isOwner();
+    //   allow update: if isTenantMember(tenantId)
+    //                 && paymentsAreServerOnly()
+    //                 && (isOwner()   || ownerLedgersUnchanged())
+    //                 && (isManager() || invoiceBookNotShrunk());
+    //   allow delete: if isTenantMember(tenantId) && isOwner();
+    // }
+    //
+    // NOTE the one thing that does NOT port: publicShares must stay a ROOT
+    // collection with a globally unique token, because the customer reading it
+    // is unauthenticated and has no tenant claim to match against. Tokens are
+    // already 60-bit random, so a flat namespace is safe; a tenant-scoped path
+    // would require the customer's URL to name the tenant, which leaks the
+    // tenant list. Decide that before, not during, the migration.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    // ═══ THE TWO COLLECTIONS THAT MUST NEVER GET A MATCH BLOCK ═════════════
+    // Both are load-bearing by their ABSENCE. They are written only through
+    // the Admin SDK or an owner Google credential, both of which bypass this
+    // file entirely, so the correct posture is no block at all — the default
+    // deny below then makes them invisible to every client. Adding a
+    // `match` here to "make them work" would not make anything work; it would
+    // only open them.
+    //
+    //  1. /staffAccounts/{uid} — functions/auth.js DIRECTORY_COLLECTION. The
+    //     durable record of who holds which role, and the source `repair`
+    //     re-stamps CLAIMS from. A client write here is privilege escalation
+    //     on a delay: write yourself `role:'admin'`, wait for the next repair.
+    //
+    //  2. /shareMigrations/{id} — the journal for
+    //     v2/scripts/backfill-share-tokens.mjs. It holds the old→new share-id
+    //     MAPPING. Publishing that mapping hands back exactly the
+    //     unguessability the backfill exists to buy: an attacker who can read
+    //     it does not need to guess `inv_0042`, they are handed the 60-bit
+    //     replacement. Default-deny is the whole protection.
+    //
+    // ─── AND THIS FILE CANNOT BLOCK THE BACKFILL. Verified, not assumed. ───
+    // GATE: "make sure firestore.rules cannot be the thing that blocks it."
+    // It cannot. backfill-share-tokens.mjs:412-413 talks to the Firestore REST
+    // API directly with `Authorization: Bearer <access_token>` taken from
+    // firebase-tools.json (:713 — a `firebase login` OWNER Google credential),
+    // not with a Firebase ID token. Security rules are not evaluated for that
+    // identity at all. So every stage — minting new /publicShares docs,
+    // tombstoning the old derivable ones, sweeping them, journaling to
+    // /shareMigrations, and the one guarded `cwc/data` commit that stamps
+    // `invoices[].shareId` / `quotes[].shareId` / `clients[].bundleShareId` —
+    // runs regardless of what this file says, including the `payments`,
+    // `payoutRecords` and `settings` guards above. Nothing here needs
+    // loosening for it, and loosening anything here for it would be a
+    // mistake. The script's own safety model (dry-run default, journal-first
+    // idempotency, updateTime preconditions, element-for-element
+    // assertStampOnly, one-id rollback) is what makes it safe, not the rules.
+    // Reviewed 2026-08-03: sound. The one operational caveat is not a rules
+    // matter — the OAuth token in firebase-tools.json is an owner credential
+    // on Sam's machine, so run the stages from his machine and nowhere else.
+
+    // Default deny — anything not named above. This is what protects
+    // /staffAccounts, /shareMigrations and /sendClaims (twilioSend's
+    // per-request dedup claims: server-only, created with the Admin SDK
+    // before a text leaves, never readable or writable from a client).
+    // Do not weaken it.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
