@@ -66,7 +66,7 @@ function validateSignup(body) {
   if (password.length > MAX_PW) return { error: 'password', field: 'password' };
   if (trade && !/^[a-z][a-z0-9-]{1,30}$/.test(trade)) return { error: 'invalid-trade', field: 'trade' };
   const key = keyFor(ownerName);
-  if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-name', field: 'owner-name' };
+  if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-owner-name', field: 'owner-name' };
 
   return { value: { businessName, email, password, trade: trade || 'window-cleaning', ownerName, key, phone } };
 }

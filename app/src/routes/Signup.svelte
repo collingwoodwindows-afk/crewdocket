@@ -90,7 +90,7 @@
   // controls and one workspace per call — precisely so that the admin path
   // never has to be widened to serve the public one.
   // ───────────────────────────────────────────────────────────────────────
-  export const PROVISION_ENDPOINT = 'createTenant';
+  export const PROVISION_ENDPOINT = 'createOrg';
 
   // Firebase's own floor is 6 (`LoginScreen.MIN_PW_LEN`). This is 8 because
   // the owner credential is the one that can see every customer's address.
@@ -297,6 +297,7 @@
     const c = normalizeProvisionCode(code);
     if (c === 'weak-password') return 'password';
     if (c === 'invalid-email' || c === 'email-taken') return 'email';
+    if (c === 'invalid-owner-name') return 'owner-name';
     return null;
   }
 
@@ -441,6 +442,13 @@
         certainty,
         text: 'That business name wasn’t accepted.',
         hint: 'Tap Back and try a shorter one — write it the way you’d write it on an invoice. Nothing was created.'
+      };
+    }
+    if (code === 'invalid-owner-name') {
+      return {
+        certainty,
+        text: 'That name is reserved in the app.',
+        hint: 'Use your own first name — it signs your texts and heads the crew list. Nothing was created.'
       };
     }
     if (code === 'invalid-trade') {
@@ -655,6 +663,7 @@
   let step   = $state(1);          // 1 trade · 2 name · 3 account · 4 building
   let trade  = $state('');
   let bizName = $state('');
+  let ownerName = $state('');
   let email   = $state('');
   let password = $state('');
   let showPw  = $state(false);
@@ -903,6 +912,10 @@
     // the form had a second, invisible route to a request that can only come
     // back 409. The guard belongs on the action, not only on the control.
     if (createdEmail) return;
+    if (!ownerName.trim()) {
+      errorMsg = { text: 'Add your name — it signs your texts and heads the crew list.', field: 'owner-name' };
+      return;
+    }
     const em = normalizeSignupEmail(email);
     if (!isValidSignupEmail(em)) {
       errorMsg = { text: 'That email doesn’t look right.', field: 'email' };
@@ -960,6 +973,7 @@
         body: JSON.stringify({
           trade,
           businessName: bizName.trim(),
+          ownerName: ownerName.trim(),
           // Always empty from this screen — the mobile field was cut from S2,
           // see `submitName`. The key stays so the server contract keeps one
           // shape whether or not a later screen fills it.
@@ -1167,6 +1181,25 @@
       <p class="su-sub">This is how you sign in from now on.</p>
 
       <form onsubmit={submitAccount} class="su-form" novalidate>
+        <div class="su-field">
+          <label class="su-label" for="su-owner">Your name</label>
+          <input
+            id="su-owner"
+            name="name"
+            class="su-input"
+            type="text"
+            bind:value={ownerName}
+            oninput={clearError}
+            autocomplete="given-name"
+            enterkeyhint="next"
+            placeholder="How your crew and customers know you"
+            aria-invalid={errorMsg?.field === 'owner-name' ? 'true' : undefined}
+            aria-describedby={errorMsg ? 'su-error' : undefined}
+            disabled={busy}
+            readonly={!!createdEmail}
+          />
+        </div>
+
         <div class="su-field">
           <label class="su-label" for="su-email">Email</label>
           <input

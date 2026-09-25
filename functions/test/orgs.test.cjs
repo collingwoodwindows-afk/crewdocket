@@ -32,7 +32,7 @@ eq(O.validateSignup({ ...good, password: 'x'.repeat(201) }).error, 'password', '
 eq(O.validateSignup({ ...good, trade: 'Window Cleaning!' }).error, 'invalid-trade', 'malformed trade refused');
 eq(O.validateSignup({ ...good, trade: '' }).value.trade, 'window-cleaning', 'no trade means the default');
 eq(O.validateSignup({ ...good, ownerName: '' }).value.ownerName, 'Priya', 'no name falls back to the email');
-eq(O.validateSignup({ ...good, ownerName: 'Owner' }).error, 'invalid-name', "a reserved name ('owner') is refused");
+eq(O.validateSignup({ ...good, ownerName: 'Owner' }).error, 'invalid-owner-name', "a reserved name ('owner') is refused");
 eq(O.validateSignup(null).error, 'invalid-name', 'an empty body is refused, not thrown on');
 eq(O.cleanText('  a\u0000b \n c  '), 'a b c', 'control characters and runs of space collapse');
 
