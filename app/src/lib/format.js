@@ -228,7 +228,7 @@ export function normalizeInvoiceItems(inv) {
 export function invoiceFallbackLine(inv) {
   const total = Number(inv?.total) || 0;
   return [{
-    description: inv?.service || inv?.notes || 'Window cleaning service',
+    description: inv?.service || inv?.notes || 'Service',
     qty: 1, rate: total, amount: total, kind: 'item'
   }];
 }

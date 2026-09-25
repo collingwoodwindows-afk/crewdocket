@@ -41,6 +41,7 @@
   import Icon from './Icon.svelte';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
+  import { serviceTitleLabel } from './trades.js';
 
   let { open = $bindable(false) } = $props();
 
@@ -95,7 +96,7 @@
       name: 'Jane Robertson',
       date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`,
       time: '9:00 am',
-      service: 'Window Cleaning',
+      service: serviceTitleLabel(),
       total: '$240'
     };
   })();

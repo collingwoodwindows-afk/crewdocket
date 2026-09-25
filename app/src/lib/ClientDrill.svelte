@@ -65,6 +65,7 @@
   // a link reaches a device: share sheet on touch, clipboard on desktop, an
   // on-screen Copy action when the clipboard refuses.
   import { copyBundleLink } from './share.js';
+  import { serviceTitleLabel, serviceLineLabel } from './trades.js';
 
   let quickScheduleOpen = $state(false);
   let confirmDelete    = $state(false);
@@ -853,7 +854,7 @@
         d: String(j.date || ''),
         row: [
           j.date || '', 'Job', j.id != null ? '#' + j.id : '',
-          j.service || 'Window cleaning',
+          j.service || serviceTitleLabel(),
           j.cleaner ? displayCleaner(j.cleaner) : '',
           (done ? 'Completed' : (j.status === 'confirmed' ? 'Confirmed' : 'Scheduled')) + (paid ? ' · paid' : ''),
           (Number(j.total) || 0).toFixed(2)
@@ -867,7 +868,7 @@
         d: String(i.date || ''),
         row: [
           i.date || '', 'Invoice', i.id != null ? '#' + i.id : '',
-          i.service || i.notes || 'Window cleaning service',
+          i.service || i.notes || serviceLineLabel(),
           '',
           paid ? ('Paid' + (paidOn ? ' ' + paidOn : '') + (i.payMethod ? ' · ' + payLabel(i.payMethod) : '')) : 'Outstanding',
           invoiceDue(i).toFixed(2)

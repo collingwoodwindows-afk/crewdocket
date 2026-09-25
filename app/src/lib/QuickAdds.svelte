@@ -21,7 +21,7 @@
   // trade seam's own answer — the price book's length for the service when it
   // knows one, the trade profile's otherwise, and exactly 2 with nothing
   // installed, so this install's numbers are unchanged.
-  import { defaultJobHours } from './trades.js';
+  import { defaultJobHours, serviceTitleLabel } from './trades.js';
   import { nextId } from './data/core.js';
   import { actionFailed } from './firestore.js';
   import Modal from './Modal.svelte';
@@ -518,7 +518,7 @@
         <TextField label="Duration (h)" kind="number" bind:value={nj.dur} />
         <TextField label="Total ($)"    kind="money"  bind:value={nj.total} error={njErr.total} placeholder="0" />
       </div>
-      <TextField label="Service" bind:value={nj.service} placeholder="Window cleaning, gutters, etc." />
+      <TextField label="Service" bind:value={nj.service} placeholder={serviceTitleLabel()} />
 
       <div>
         <p class="micro">Crew</p>
@@ -568,7 +568,7 @@
       {/if}
       <TextField label="Address" kind="address" autocomplete="off" bind:value={nc.address} placeholder="Street, City" />
       <div class="row-2">
-        <TextField label="Default service" bind:value={nc.service} placeholder="Window Cleaning" enterkeyhint="next" />
+        <TextField label="Default service" bind:value={nc.service} placeholder={serviceTitleLabel()} enterkeyhint="next" />
         <TextField label="Default total ($)" kind="money" bind:value={nc.total} error={ncErr.total} placeholder="0" />
       </div>
       <TextArea label="Notes" bind:value={nc.notes} rows={2} placeholder="Anything to remember…" />

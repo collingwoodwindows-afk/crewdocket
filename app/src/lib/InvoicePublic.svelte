@@ -117,7 +117,7 @@
   // it is the generic default that says nothing a letterhead does not.
   const headline = $derived.by(() => {
     const s = String(inv?.service || inv?.title || '').trim();
-    if (!s || /^window cleaning( service)?$/i.test(s)) return '';
+    if (!s || /^(window cleaning )?service$/i.test(s) || /^window cleaning$/i.test(s)) return '';
     const only = items.length === 1 ? String(items[0]?.description || '').trim() : '';
     if (only && only.toLowerCase() === s.toLowerCase()) return '';
     return s;

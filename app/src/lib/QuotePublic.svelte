@@ -770,7 +770,7 @@
     <div class="doc-billed-who">
       <p class="doc-label">Prepared for</p>
       <p class="doc-name">{contactName || 'Valued client'}</p>
-      {#if q.title && q.title !== 'Window Cleaning Quote'}<p class="doc-subtitle">{q.title}</p>{/if}
+      {#if q.title && !/^(window cleaning )?quote$/i.test(q.title)}<p class="doc-subtitle">{q.title}</p>{/if}
       {#if contactAddress}<p class="doc-contact"><Icon name="map-pin" size={11} /> <span>{contactAddress}</span></p>{/if}
       {#if contactPhone}<p class="doc-contact"><Icon name="phone" size={11} /> <span>{formatPhone(contactPhone)}</span></p>{/if}
       {#if contactEmail}<p class="doc-contact"><Icon name="mail" size={11} /> <span>{contactEmail}</span></p>{/if}

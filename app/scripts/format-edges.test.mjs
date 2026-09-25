@@ -193,7 +193,7 @@ section('legacy invoice rows');
   eq('service beats notes',
      invoiceFallbackLine({ service: 'Windows', notes: 'Gutters', total: 300 })[0].description, 'Windows');
   eq('a bare invoice still gets a name',
-     invoiceFallbackLine({ total: 300 })[0].description, 'Window cleaning service');
+     invoiceFallbackLine({ total: 300 })[0].description, 'Service');
   near('a $0 invoice falls back to a $0 line', subtotalOf(invoiceFallbackLine({ total: 0 })), 0);
   near('a missing total is $0', subtotalOf(invoiceFallbackLine({})), 0);
 

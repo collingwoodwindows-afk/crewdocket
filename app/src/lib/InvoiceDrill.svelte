@@ -49,6 +49,7 @@
   import CashCollectorPicker from './CashCollectorPicker.svelte';
   import { toast } from './toast.svelte.js';
   import { openQuote } from './drills.svelte.js';
+  import { serviceTitleLabel } from './trades.js';
 
   let { invoiceId = $bindable(null), onClient = null, onJob = null } = $props();
 
@@ -1155,7 +1156,7 @@
             <section class="block">
               <h4>Service headline</h4>
               <p class="dim">What the customer sees as the job title on their bill.</p>
-              <InlineEdit value={inv.service || ''} onsave={saveService} placeholder="e.g. Exterior window clean" />
+              <InlineEdit value={inv.service || ''} onsave={saveService} placeholder={`e.g. ${serviceTitleLabel()}`} />
             </section>
           {/if}
 

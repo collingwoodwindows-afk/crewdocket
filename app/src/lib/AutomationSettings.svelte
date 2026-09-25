@@ -715,6 +715,7 @@
   import { money } from './format.js';
   import { toast } from './toast.svelte.js';
   import Icon from './Icon.svelte';
+  import { serviceNoun } from './trades.js';
 
   // headless: the host already titles this section (Settings' panel header
   // says "Automation / Automatic messages"), so the component's own eyebrow and
@@ -750,7 +751,7 @@
     name: sampleName,
     date: 'Thursday, August 6',
     time: '9:00am',
-    service: 'window cleaning',
+    service: serviceNoun(),
     total: money(180)
   });
 

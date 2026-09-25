@@ -57,6 +57,7 @@
 
   // Service catalog — shared with the invoice builder (lib/catalog.js).
   import { livePriceBook } from './catalog.js';
+  import { serviceTitleLabel } from './trades.js';
 
   // Quotes may reference a client or a lead, depending on legacy data
   const c = $derived(q ? store.clients.find(x => x.id === q.clientId) : null);
@@ -1056,7 +1057,7 @@
         avatarText={initials(contactName || 'Quote')}
         avatarColor={colorFor(contactName || 'Quote')}
         eyebrow={'Quote #' + (q.id || '—')}
-        title={q.title || (contactName + (q.scope ? ' — ' + q.scope : ' — Window Cleaning Quote'))}
+        title={q.title || (contactName + (q.scope ? ' — ' + q.scope : ` — ${serviceTitleLabel()} quote`))}
         amount={money(total)}
         amountSub={depositAmt > 0 ? 'incl. ' + money(depositAmt) + ' deposit' : 'total'}
         bind:active={tab}

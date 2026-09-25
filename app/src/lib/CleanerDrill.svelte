@@ -4,7 +4,7 @@
   import { actionFailed } from './firestore.js';
   import { openJob } from './drills.svelte.js';
   import { money, fmtTime, todayISO, relativeDay, colorFor, initials, displayCleaner } from './format.js';
-  import { workerNoun } from './trades.js';
+  import { workerNoun, serviceTitleLabel } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
   // "Cleaner" is this trade's word, not every trade's. workerNoun() resolves
@@ -364,7 +364,7 @@
         sortDate: j.completedAt || j.paidAt || j.date || '',
         kind: 'job',
         label: 'Job · ' + (client?.name || 'Unknown'),
-        sub: j.service || 'Window cleaning',
+        sub: j.service || serviceTitleLabel(),
         gross: Number(j.total) || 0,
         amount: +cut,
         clickable: true,

@@ -288,6 +288,7 @@
   // `settings.svelte.js` is not, which is why the offer check below reads the
   // house-build flag rather than asking the manifest directly.
   import * as tradesModule from './trades.js';
+  import { livePriceBook } from './catalog.js';
 
   let { autoOpen = 'empty-db' } = $props();
 
@@ -385,6 +386,12 @@
   // `check` reads the raw store and returns { done, note } — `note` is the
   // honest one-line readout of what the app can actually see. A step with no
   // `check` is ticked by hand.
+  function pricesLine() {
+    const trade = typeof tradesModule.tradeName === 'function' ? String(tradesModule.tradeName() || '') : '';
+    const what = trade ? `Your ${trade.toLowerCase()} services are` : 'Your services are';
+    return `${what} already in the price book, with no prices yet. Put in what you charge and remove what you don't sell — the price fills in on every quote and invoice.`;
+  }
+
   const OWNER_STEPS = [
     {
       // Step 0. Everything below this line produces a document with a name on
@@ -399,31 +406,26 @@
       id: 'yours',
       label: 'Make it yours',
       line: 'Your business name, your number, your e-transfer address. These three print on every quote and invoice a customer opens, so they are worth the two minutes before you send the first one.',
-      action: { label: 'Open settings', href: '#/settings' },
+      action: { label: 'Open business details', href: '#/settings?s=set-business' },
       check: () => identityStep(),
       readout: () => identityStep().readout
     },
     {
-      // Step 1. What this business DOES — the words every screen uses for the
-      // crew and the work, and the service list a new price book starts from.
-      // It sits above "add your first client" because everything below it is
-      // named in the vocabulary this answer picks.
-      id: 'trade',
-      label: 'Pick your trade',
-      line: 'Tells the app what to call your crew and your work, and offers the services your trade normally sells so you are not typing a price book from nothing. It never sets a rate — those are yours.',
-      action: { label: 'Open your trade settings', href: '#/settings?s=trade' },
-      // ─── WHERE THIS STEP EXISTS AT ALL ───
-      // The trade rows are WITHHELD on the house build — settings.svelte.js
-      // owns that rule, and routes/Settings.svelte renders no trade panel
-      // where it applies. A step whose only action opens a panel that is not
-      // there is a dead end, so this mirrors the rule and FAILS CLOSED: it
-      // shows only when the build is definitely not the house's. Unsure — an
-      // older business.js without the flag, a harness stub — hides it.
-      offered: () => defaultsReach() === false,
+      // Step 1. Signup already picked the trade and put its services in the
+      // price book — unpriced. Nothing can go on a quote until they carry the
+      // owner's numbers, so this is the first real job, one tap from here.
+      // Done when every service still in the book has a price: the ones this
+      // business doesn't sell are removed, not left at $0.
+      id: 'prices',
+      label: 'Set your prices',
+      get line() { return pricesLine(); },
+      action: { label: 'Set prices', href: '#/settings?s=set-pricebook' },
       check: () => {
-        const isSet = typeof tradesModule.tradeIsSet === 'function' ? !!tradesModule.tradeIsSet() : false;
-        const name = typeof tradesModule.tradeName === 'function' ? String(tradesModule.tradeName() || '') : '';
-        return { done: isSet, note: isSet && name ? `Set to ${name}` : '' };
+        const book = livePriceBook();
+        const priced = book.filter((r) => r.priced).length;
+        if (book.length === 0) return { done: false, note: '' };
+        if (priced === book.length) return { done: true, note: book.length === 1 ? '1 service priced' : `${book.length} services priced` };
+        return { done: false, note: priced > 0 ? `${priced} of ${book.length} priced` : '' };
       }
     },
     {
@@ -732,6 +734,10 @@
       window.dispatchEvent(new CustomEvent(step.action.event));
     } else if (step.action?.href) {
       location.hash = step.action.href.replace(/^#/, '');
+      // The guide just sent them somewhere to do something. Fold to the
+      // one-row pill so it isn't sitting on top of the thing it pointed at;
+      // one tap brings it back, and it ticks itself when the work is done.
+      minimize();
     }
   }
   // Escape collapses, never destroys — a guide that vanishes on a stray

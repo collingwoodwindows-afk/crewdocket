@@ -44,7 +44,7 @@
   // The price book knows how long a service takes. `dur: 2` was a literal in
   // the one-tap booking below, so a gutter clean and a single storm window
   // both blocked two hours on the calendar.
-  import { defaultJobHours, defaultService } from '../trades.js';
+  import { defaultJobHours, defaultService, serviceTitleLabel } from '../trades.js';
   import { nextId } from '../data/core.js';
   // `comms` for the email lane below — read-only, and no new subscription:
   // /comms starts the email feed and this rail only renders inside /comms.
@@ -544,7 +544,7 @@
   let onboardKind = $state('client'); // 'client' | 'lead'
   let onboardName = $state('');
   let onboardAddress = $state('');
-  let onboardService = $state('Window Cleaning');
+  let onboardService = $state(serviceTitleLabel());
   let onboardSendWelcome = $state(true);
   let onboardBusy = $state(false);
 
@@ -552,7 +552,7 @@
     onboardKind = kind;
     onboardName = '';
     onboardAddress = '';
-    onboardService = 'Window Cleaning';
+    onboardService = serviceTitleLabel();
     onboardSendWelcome = (kind === 'client');
     onboardOpen = true;
   }
@@ -577,7 +577,7 @@
         const known = new Set((store.clients || []).map(x => Number(x.id)));
         const id = await createClient({
           name, phone, email: '', address,
-          service: service || 'Window Cleaning',
+          service: service || serviceTitleLabel(),
           total: 0,
           _createdBy: 'comms-onboard'
         });
@@ -598,7 +598,7 @@
           // alphabet: one of them flips the whole message to UCS-2 and the
           // per-segment capacity drops 160 -> 70, so this ~140-character
           // hello was billing as three segments instead of one. ASCII hyphen.
-          const welcome = `Hi${name ? ' ' + name.split(' ')[0] : ''}, thanks for reaching out. This is ${ownerFirstName()} at ${businessName()} - happy to help with ${(service || 'Window Cleaning').toLowerCase()}. What's the address?`;
+          const welcome = `Hi${name ? ' ' + name.split(' ')[0] : ''}, thanks for reaching out. This is ${ownerFirstName()} at ${businessName()} - happy to help with ${(service || serviceTitleLabel()).toLowerCase()}. What's the address?`;
           onPrefillCompose?.(welcome);
         }
       } else {
@@ -630,7 +630,7 @@
   function openQuickAdd() {
     const c = ctxClient;
     if (!c) return;
-    qaService = c.service || 'Window Cleaning';
+    qaService = c.service || serviceTitleLabel();
     qaTotal = c.total ? String(c.total) : '';
     qaDate = new Date().toISOString().slice(0, 10);
     qaTime = '09:00';
@@ -1362,7 +1362,7 @@
             <div class="qa-grid">
               <label class="qa-field"><span>Date</span><input type="date" bind:value={qaDate} /></label>
               <label class="qa-field"><span>Time</span><input type="time" bind:value={qaTime} /></label>
-              <label class="qa-field qa-full"><span>Service</span><input type="text" bind:value={qaService} placeholder="Window Cleaning" /></label>
+              <label class="qa-field qa-full"><span>Service</span><input type="text" bind:value={qaService} placeholder={serviceTitleLabel()} /></label>
               <label class="qa-field qa-full"><span>Total</span><input type="number" inputmode="decimal" bind:value={qaTotal} placeholder="0" /></label>
             </div>
             <div class="qa-cta">
@@ -1581,7 +1581,7 @@
           </label>
           <label class="qa-field qa-full">
             <span>Service interested in</span>
-            <input type="text" bind:value={onboardService} placeholder="Window Cleaning" />
+            <input type="text" bind:value={onboardService} placeholder={serviceTitleLabel()} />
           </label>
           {#if onboardKind === 'client'}
             <label class="onb-welcome">
