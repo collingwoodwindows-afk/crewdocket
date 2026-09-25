@@ -4,8 +4,14 @@
     {
       "name": "crewdocket",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "app", "run", "dev", "--", "--port", "5320", "--strictPort"],
+      "runtimeArgs": ["--prefix", "C:/Users/culle/Documents/crewdocket/app", "run", "dev", "--", "--port", "5320", "--strictPort"],
       "port": 5320
+    },
+    {
+      "name": "crewdocket-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:/Users/culle/Documents/crewdocket/app", "run", "dev:local", "--", "--port", "5321", "--strictPort"],
+      "port": 5321
     }
   ]
 }

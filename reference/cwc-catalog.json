@@ -1,0 +1,101 @@
+{
+  "_note": "CWC Pro's compiled price list as it stood when CrewDocket forked (2026-09). CrewDocket ships no compiled prices; when CWC moves in, the importer writes these as CWC's own settings.pricing services (custom, with these rates) unless CWC's stored settings.pricing already overrides them.",
+  "services": [
+    {
+      "key": "wc-int",
+      "label": "Window Cleaning · Interior",
+      "rate": 5,
+      "unit": "per window",
+      "icon": "eye",
+      "defaultDurMin": 120
+    },
+    {
+      "key": "wc-ext",
+      "label": "Window Cleaning · Exterior",
+      "rate": 6,
+      "unit": "per window",
+      "icon": "eye",
+      "defaultDurMin": 120
+    },
+    {
+      "key": "wc-both",
+      "label": "Window Cleaning · Both sides",
+      "rate": 10,
+      "unit": "per window",
+      "icon": "eye",
+      "defaultDurMin": 180
+    },
+    {
+      "key": "gutters",
+      "label": "Gutter Cleaning",
+      "rate": 200,
+      "unit": "flat",
+      "icon": "home",
+      "defaultDurMin": 120
+    },
+    {
+      "key": "eaves",
+      "label": "Eavestrough Cleaning",
+      "rate": 150,
+      "unit": "flat",
+      "icon": "home",
+      "defaultDurMin": 120
+    },
+    {
+      "key": "pressure",
+      "label": "Pressure Washing",
+      "rate": 200,
+      "unit": "per hour",
+      "icon": "sparkle",
+      "defaultDurMin": 180
+    },
+    {
+      "key": "softwash",
+      "label": "Soft Wash",
+      "rate": 250,
+      "unit": "flat",
+      "icon": "sparkle",
+      "defaultDurMin": 180
+    },
+    {
+      "key": "screens",
+      "label": "Screen Cleaning",
+      "rate": 2,
+      "unit": "per screen",
+      "icon": "menu",
+      "defaultDurMin": 60
+    },
+    {
+      "key": "tracks",
+      "label": "Track Cleaning",
+      "rate": 3,
+      "unit": "per window",
+      "icon": "menu",
+      "defaultDurMin": 60
+    },
+    {
+      "key": "skylights",
+      "label": "Skylight Cleaning",
+      "rate": 40,
+      "unit": "each",
+      "icon": "star",
+      "defaultDurMin": 60
+    },
+    {
+      "key": "postcon",
+      "label": "Post-construction Clean",
+      "rate": 150,
+      "unit": "per hour",
+      "icon": "building",
+      "defaultDurMin": 240
+    },
+    {
+      "key": "commercial",
+      "label": "Commercial Window Clean",
+      "rate": 120,
+      "unit": "per hour",
+      "icon": "building",
+      "defaultDurMin": 240
+    }
+  ]
+}

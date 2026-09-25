@@ -8,26 +8,49 @@
 
 export const PRODUCT_NAME = 'CrewDocket';
 
-export const FB_CONFIG = Object.freeze({
+function envStr(key) {
+  let raw;
+  try { raw = import.meta.env?.[key]; } catch { raw = undefined; }
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
+}
+function isDevServer() {
+  try { return import.meta.env?.DEV === true; } catch { return false; }
+}
+
+// `npm run dev:local` runs the app against the Firebase emulators on this
+// machine, under a throwaway `demo-` project id the emulators never send
+// anywhere. Only the dev server honours the switch: a production build
+// ignores it, so a shipped app can never be pointed at a laptop.
+export const USE_EMULATORS = isDevServer() && envStr('VITE_EMULATORS') === '1';
+export const EMULATOR_HOST = '127.0.0.1';
+export const EMULATOR_PORTS = Object.freeze({ auth: 9099, firestore: 8080, functions: 5001, storage: 9199 });
+
+const LIVE_CONFIG = {
   apiKey:            'AIzaSyAP5MOko5gJ6PDtPa0vkj8JBJqvJlHSpvk',
   authDomain:        'crewdocket.firebaseapp.com',
   projectId:         'crewdocket',
   storageBucket:     'crewdocket.firebasestorage.app',
   messagingSenderId: '200178989458',
   appId:             '1:200178989458:web:4639276f3542753b8be94b'
-});
+};
+const EMULATOR_CONFIG = {
+  apiKey:            'demo-key',
+  authDomain:        'demo-crewdocket.firebaseapp.com',
+  projectId:         'demo-crewdocket',
+  storageBucket:     'demo-crewdocket.appspot.com',
+  messagingSenderId: '0',
+  appId:             '1:0:web:0'
+};
+
+export const FB_CONFIG = Object.freeze(USE_EMULATORS ? EMULATOR_CONFIG : LIVE_CONFIG);
 
 export const FN_REGION = 'us-central1';
 
-// VITE_FN_BASE exists only to point a dev build at the functions emulator.
-function envStr(key) {
-  let raw;
-  try { raw = import.meta.env?.[key]; } catch { raw = undefined; }
-  return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
-}
-
+// VITE_FN_BASE points a dev build at some other functions host by hand.
 export const FN_BASE = (envStr('VITE_FN_BASE') ||
-  `https://${FN_REGION}-${FB_CONFIG.projectId}.cloudfunctions.net`).replace(/\/+$/, '');
+  (USE_EMULATORS
+    ? `http://${EMULATOR_HOST}:${EMULATOR_PORTS.functions}/${FB_CONFIG.projectId}/${FN_REGION}`
+    : `https://${FN_REGION}-${FB_CONFIG.projectId}.cloudfunctions.net`)).replace(/\/+$/, '');
 
 export function fnUrl(name) {
   return `${FN_BASE}/${String(name || '').replace(/^\/+/, '')}`;

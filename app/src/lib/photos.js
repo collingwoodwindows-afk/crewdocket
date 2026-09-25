@@ -78,6 +78,7 @@
 // and every operator-facing listener hang off that.
 import {
   getStorage,
+  connectStorageEmulator,
   ref as storageRef,
   uploadBytesResumable,
   getDownloadURL,
@@ -86,6 +87,7 @@ import {
   listAll
 } from 'firebase/storage';
 import { auth, isOnline } from './firestore.js';
+import { USE_EMULATORS, EMULATOR_HOST, EMULATOR_PORTS } from './env.js';
 // The evidence ledger (see "Evidence record" below) rides on cwc/data through
 // the app's ONE write path. patchData re-runs its builder inside a Firestore
 // transaction, so a tombstone cannot be eaten by a concurrent writer, and it
@@ -219,6 +221,7 @@ function logicalPath(fullPath) {
 function storage() {
   if (!_storage) {
     _storage = getStorage(auth.app);
+    if (USE_EMULATORS) connectStorageEmulator(_storage, EMULATOR_HOST, EMULATOR_PORTS.storage);
     // Writable properties on the Storage instance; set once, here, so every
     // call in this file inherits them and no caller has to remember.
     try {

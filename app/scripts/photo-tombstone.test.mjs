@@ -126,6 +126,10 @@ function resetPT(over = {}) {
 
 const STUBS = {
   'demo.js': `export const DEMO = false;\n`,
+  'env.js':
+    `export const USE_EMULATORS = false;\n` +
+    `export const EMULATOR_HOST = '127.0.0.1';\n` +
+    `export const EMULATOR_PORTS = {};\n`,
   'business.js':
     `export function askOwner() { return 'Ask Jordan.'; }\n` +
     `export function tellOwner() { return 'tell Jordan.'; }\n`,
@@ -164,6 +168,7 @@ const STUBS = {
 
   'firebase-storage.js':
     `export function getStorage(app) { return { app }; }\n` +
+    `export function connectStorageEmulator() {}\n` +
     `export function ref(_s, path) { return { fullPath: path, name: String(path).split('/').pop() }; }\n` +
     `export async function deleteObject(r) {\n` +
     `  const T = globalThis.__PT;\n` +

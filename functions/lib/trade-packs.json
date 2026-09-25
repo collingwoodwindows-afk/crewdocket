@@ -1,0 +1,852 @@
+{
+  "_generated": "By app/scripts/tools/export-trade-packs.mjs from app/src/lib/tradePacks.js (the starter kits). Do not edit by hand.",
+  "defaultTrade": "window-cleaning",
+  "trades": {
+    "window-cleaning": {
+      "name": "Window cleaning",
+      "pricing": {
+        "catalog": {
+          "wc-int": {
+            "label": "Window Cleaning · Interior",
+            "unit": "per window",
+            "icon": "eye",
+            "custom": true
+          },
+          "wc-ext": {
+            "label": "Window Cleaning · Exterior",
+            "unit": "per window",
+            "icon": "eye",
+            "custom": true
+          },
+          "wc-both": {
+            "label": "Window Cleaning · Both sides",
+            "unit": "per window",
+            "icon": "eye",
+            "custom": true
+          },
+          "gutters": {
+            "label": "Gutter Cleaning",
+            "unit": "flat",
+            "icon": "home",
+            "custom": true
+          },
+          "eaves": {
+            "label": "Eavestrough Cleaning",
+            "unit": "flat",
+            "icon": "home",
+            "custom": true
+          },
+          "pressure": {
+            "label": "Pressure Washing",
+            "unit": "per hour",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "softwash": {
+            "label": "Soft Wash",
+            "unit": "flat",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "screens": {
+            "label": "Screen Cleaning",
+            "unit": "per screen",
+            "icon": "menu",
+            "custom": true
+          },
+          "tracks": {
+            "label": "Track Cleaning",
+            "unit": "per window",
+            "icon": "menu",
+            "custom": true
+          },
+          "skylights": {
+            "label": "Skylight Cleaning",
+            "unit": "each",
+            "icon": "star",
+            "custom": true
+          },
+          "postcon": {
+            "label": "Post-construction Clean",
+            "unit": "per hour",
+            "icon": "building",
+            "custom": true
+          },
+          "commercial": {
+            "label": "Commercial Window Clean",
+            "unit": "per hour",
+            "icon": "building",
+            "custom": true
+          },
+          "minimum-visit": {
+            "label": "Minimum visit charge",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          }
+        },
+        "order": [
+          "wc-int",
+          "wc-ext",
+          "wc-both",
+          "gutters",
+          "eaves",
+          "pressure",
+          "softwash",
+          "screens",
+          "tracks",
+          "skylights",
+          "postcon",
+          "commercial",
+          "minimum-visit"
+        ]
+      }
+    },
+    "pressure-washing": {
+      "name": "Pressure washing",
+      "pricing": {
+        "catalog": {
+          "house-soft-wash": {
+            "label": "House wash · soft wash",
+            "unit": "per sq ft",
+            "icon": "home",
+            "custom": true
+          },
+          "driveway-wash": {
+            "label": "Driveway and flatwork",
+            "unit": "per sq ft",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "patio-walkway": {
+            "label": "Patio and walkways",
+            "unit": "per sq ft",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "deck-wash": {
+            "label": "Deck cleaning",
+            "unit": "per sq ft",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "deck-seal": {
+            "label": "Deck sealing or staining",
+            "unit": "per sq ft",
+            "icon": "star",
+            "custom": true
+          },
+          "fence-wash": {
+            "label": "Fence washing",
+            "unit": "per linear foot",
+            "icon": "menu",
+            "custom": true
+          },
+          "roof-soft-wash": {
+            "label": "Roof soft wash",
+            "unit": "per sq ft",
+            "icon": "home",
+            "custom": true
+          },
+          "gutter-brighten": {
+            "label": "Gutter face brightening",
+            "unit": "per linear foot",
+            "icon": "home",
+            "custom": true
+          },
+          "concrete-seal": {
+            "label": "Concrete sealing",
+            "unit": "per sq ft",
+            "icon": "star",
+            "custom": true
+          },
+          "stain-treatment": {
+            "label": "Rust and oil stain treatment",
+            "unit": "flat",
+            "icon": "star",
+            "custom": true
+          },
+          "commercial-flatwork": {
+            "label": "Commercial flatwork",
+            "unit": "per hour",
+            "icon": "building",
+            "custom": true
+          },
+          "minimum-visit": {
+            "label": "Minimum visit charge",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          }
+        },
+        "order": [
+          "house-soft-wash",
+          "driveway-wash",
+          "patio-walkway",
+          "deck-wash",
+          "deck-seal",
+          "fence-wash",
+          "roof-soft-wash",
+          "gutter-brighten",
+          "concrete-seal",
+          "stain-treatment",
+          "commercial-flatwork",
+          "minimum-visit"
+        ]
+      }
+    },
+    "gutters": {
+      "name": "Gutters & eavestrough",
+      "pricing": {
+        "catalog": {
+          "gutter-clean-lf": {
+            "label": "Gutter cleaning · per foot",
+            "unit": "per linear foot",
+            "icon": "home",
+            "custom": true
+          },
+          "gutter-clean-flat": {
+            "label": "Gutter cleaning · standard home",
+            "unit": "flat",
+            "icon": "home",
+            "custom": true
+          },
+          "downspout-clear": {
+            "label": "Downspout clearing",
+            "unit": "each",
+            "icon": "menu",
+            "custom": true
+          },
+          "gutter-guard": {
+            "label": "Gutter guard supply and install",
+            "unit": "per linear foot",
+            "icon": "star",
+            "custom": true
+          },
+          "gutter-whiten": {
+            "label": "Gutter face whitening",
+            "unit": "per linear foot",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "gutter-reseal": {
+            "label": "Seam and corner resealing",
+            "unit": "each",
+            "icon": "menu",
+            "custom": true
+          },
+          "gutter-rehang": {
+            "label": "Rehang and re-pitch",
+            "unit": "per linear foot",
+            "icon": "menu",
+            "custom": true
+          },
+          "gutter-repair": {
+            "label": "Repairs and small parts",
+            "unit": "per hour",
+            "icon": "menu",
+            "custom": true
+          },
+          "roof-debris": {
+            "label": "Roof debris removal",
+            "unit": "flat",
+            "icon": "home",
+            "custom": true
+          },
+          "gutter-inspection": {
+            "label": "Inspection and photo report",
+            "unit": "flat",
+            "icon": "star",
+            "custom": true
+          },
+          "minimum-visit": {
+            "label": "Minimum visit charge",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          }
+        },
+        "order": [
+          "gutter-clean-lf",
+          "gutter-clean-flat",
+          "downspout-clear",
+          "gutter-guard",
+          "gutter-whiten",
+          "gutter-reseal",
+          "gutter-rehang",
+          "gutter-repair",
+          "roof-debris",
+          "gutter-inspection",
+          "minimum-visit"
+        ]
+      }
+    },
+    "landscaping": {
+      "name": "Lawn care & landscaping",
+      "pricing": {
+        "catalog": {
+          "mow-standard": {
+            "label": "Mow · standard lot",
+            "unit": "per visit",
+            "icon": "sun",
+            "custom": true
+          },
+          "mow-large": {
+            "label": "Mow · large or acreage",
+            "unit": "per visit",
+            "icon": "sun",
+            "custom": true
+          },
+          "season-contract": {
+            "label": "Seasonal maintenance contract",
+            "unit": "per season",
+            "icon": "star",
+            "custom": true
+          },
+          "spring-cleanup": {
+            "label": "Spring cleanup",
+            "unit": "per hour",
+            "icon": "sun",
+            "custom": true
+          },
+          "fall-cleanup": {
+            "label": "Fall cleanup",
+            "unit": "per hour",
+            "icon": "cloud",
+            "custom": true
+          },
+          "bed-maintenance": {
+            "label": "Garden bed maintenance",
+            "unit": "per hour",
+            "icon": "sun",
+            "custom": true
+          },
+          "mulch-install": {
+            "label": "Mulch supply and spread",
+            "unit": "per yard",
+            "icon": "menu",
+            "custom": true
+          },
+          "hedge-trim": {
+            "label": "Hedge and shrub trimming",
+            "unit": "per hour",
+            "icon": "sun",
+            "custom": true
+          },
+          "aeration": {
+            "label": "Core aeration",
+            "unit": "per visit",
+            "icon": "sun",
+            "custom": true
+          },
+          "overseed": {
+            "label": "Overseeding",
+            "unit": "per sq ft",
+            "icon": "sun",
+            "custom": true
+          },
+          "fertilizer": {
+            "label": "Fertiliser application",
+            "unit": "per visit",
+            "icon": "sun",
+            "custom": true
+          },
+          "sod-install": {
+            "label": "Sod supply and install",
+            "unit": "per sq ft",
+            "icon": "menu",
+            "custom": true
+          },
+          "haul-away": {
+            "label": "Debris haul-away and dump fees",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          }
+        },
+        "order": [
+          "mow-standard",
+          "mow-large",
+          "season-contract",
+          "spring-cleanup",
+          "fall-cleanup",
+          "bed-maintenance",
+          "mulch-install",
+          "hedge-trim",
+          "aeration",
+          "overseed",
+          "fertilizer",
+          "sod-install",
+          "haul-away"
+        ]
+      }
+    },
+    "snow-removal": {
+      "name": "Snow removal",
+      "pricing": {
+        "catalog": {
+          "season-residential": {
+            "label": "Residential season contract",
+            "unit": "per season",
+            "icon": "cloud",
+            "custom": true
+          },
+          "push-residential": {
+            "label": "Driveway clear · per visit",
+            "unit": "per visit",
+            "icon": "cloud",
+            "custom": true
+          },
+          "walkway-steps": {
+            "label": "Walkways and steps",
+            "unit": "per visit",
+            "icon": "home",
+            "custom": true
+          },
+          "salting": {
+            "label": "Salting and de-icing",
+            "unit": "per visit",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "lot-plowing": {
+            "label": "Commercial lot plowing",
+            "unit": "per hour",
+            "icon": "building",
+            "custom": true
+          },
+          "season-commercial": {
+            "label": "Commercial season contract",
+            "unit": "per season",
+            "icon": "building",
+            "custom": true
+          },
+          "snow-haul": {
+            "label": "Snow relocation and hauling",
+            "unit": "per hour",
+            "icon": "menu",
+            "custom": true
+          },
+          "roof-snow": {
+            "label": "Roof snow removal",
+            "unit": "per hour",
+            "icon": "home",
+            "custom": true
+          },
+          "ice-dam": {
+            "label": "Ice dam removal",
+            "unit": "per hour",
+            "icon": "home",
+            "custom": true
+          },
+          "minimum-visit": {
+            "label": "Minimum visit charge",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          }
+        },
+        "order": [
+          "season-residential",
+          "push-residential",
+          "walkway-steps",
+          "salting",
+          "lot-plowing",
+          "season-commercial",
+          "snow-haul",
+          "roof-snow",
+          "ice-dam",
+          "minimum-visit"
+        ]
+      }
+    },
+    "holiday-lighting": {
+      "name": "Holiday lighting",
+      "pricing": {
+        "catalog": {
+          "roofline-install": {
+            "label": "Roofline lights · install",
+            "unit": "per linear foot",
+            "icon": "star",
+            "custom": true
+          },
+          "lights-supplied": {
+            "label": "Lights supplied for the season",
+            "unit": "per linear foot",
+            "icon": "star",
+            "custom": true
+          },
+          "tree-wrap": {
+            "label": "Tree and trunk wraps",
+            "unit": "each",
+            "icon": "star",
+            "custom": true
+          },
+          "shrub-lights": {
+            "label": "Shrubs and hedges",
+            "unit": "each",
+            "icon": "star",
+            "custom": true
+          },
+          "pathway-lights": {
+            "label": "Pathway and driveway lights",
+            "unit": "per linear foot",
+            "icon": "star",
+            "custom": true
+          },
+          "wreath-garland": {
+            "label": "Wreaths and garland",
+            "unit": "each",
+            "icon": "star",
+            "custom": true
+          },
+          "timers-power": {
+            "label": "Timers and power setup",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "takedown": {
+            "label": "Takedown",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "storage": {
+            "label": "Off-season storage",
+            "unit": "per season",
+            "icon": "menu",
+            "custom": true
+          },
+          "service-call": {
+            "label": "Mid-season service call",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "minimum-visit": {
+            "label": "Minimum install charge",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          }
+        },
+        "order": [
+          "roofline-install",
+          "lights-supplied",
+          "tree-wrap",
+          "shrub-lights",
+          "pathway-lights",
+          "wreath-garland",
+          "timers-power",
+          "takedown",
+          "storage",
+          "service-call",
+          "minimum-visit"
+        ]
+      }
+    },
+    "painting": {
+      "name": "Painting",
+      "pricing": {
+        "catalog": {
+          "interior-room": {
+            "label": "Interior repaint · per room",
+            "unit": "per room",
+            "icon": "home",
+            "custom": true
+          },
+          "interior-walls": {
+            "label": "Interior walls · per sq ft",
+            "unit": "per sq ft",
+            "icon": "home",
+            "custom": true
+          },
+          "ceilings": {
+            "label": "Ceilings",
+            "unit": "per sq ft",
+            "icon": "home",
+            "custom": true
+          },
+          "trim-doors": {
+            "label": "Trim, doors and casing",
+            "unit": "each",
+            "icon": "menu",
+            "custom": true
+          },
+          "exterior-siding": {
+            "label": "Exterior · siding and body",
+            "unit": "per sq ft",
+            "icon": "building",
+            "custom": true
+          },
+          "exterior-trim": {
+            "label": "Exterior · trim, soffit and fascia",
+            "unit": "per linear foot",
+            "icon": "building",
+            "custom": true
+          },
+          "deck-fence-stain": {
+            "label": "Deck and fence staining",
+            "unit": "per sq ft",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "cabinet-refinish": {
+            "label": "Cabinet refinishing",
+            "unit": "each",
+            "icon": "star",
+            "custom": true
+          },
+          "prep-repair": {
+            "label": "Prep, patching and repairs",
+            "unit": "per hour",
+            "icon": "menu",
+            "custom": true
+          },
+          "materials": {
+            "label": "Paint and materials",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "colour-consult": {
+            "label": "Colour consultation",
+            "unit": "flat",
+            "icon": "star",
+            "custom": true
+          }
+        },
+        "order": [
+          "interior-room",
+          "interior-walls",
+          "ceilings",
+          "trim-doors",
+          "exterior-siding",
+          "exterior-trim",
+          "deck-fence-stain",
+          "cabinet-refinish",
+          "prep-repair",
+          "materials",
+          "colour-consult"
+        ]
+      }
+    },
+    "pools": {
+      "name": "Pools & spas",
+      "pricing": {
+        "catalog": {
+          "weekly-service": {
+            "label": "Weekly service visit",
+            "unit": "per visit",
+            "icon": "cloud",
+            "custom": true
+          },
+          "monthly-service": {
+            "label": "Monthly service plan",
+            "unit": "per month",
+            "icon": "star",
+            "custom": true
+          },
+          "chemicals": {
+            "label": "Chemicals",
+            "unit": "per visit",
+            "icon": "menu",
+            "custom": true
+          },
+          "pool-opening": {
+            "label": "Pool opening",
+            "unit": "flat",
+            "icon": "sun",
+            "custom": true
+          },
+          "pool-closing": {
+            "label": "Pool closing",
+            "unit": "flat",
+            "icon": "cloud",
+            "custom": true
+          },
+          "green-recovery": {
+            "label": "Green pool recovery",
+            "unit": "flat",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "filter-clean": {
+            "label": "Filter clean or cartridge service",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "equipment-repair": {
+            "label": "Equipment repair",
+            "unit": "per hour",
+            "icon": "menu",
+            "custom": true
+          },
+          "salt-cell-service": {
+            "label": "Salt cell service",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "hot-tub-service": {
+            "label": "Hot tub service",
+            "unit": "per visit",
+            "icon": "cloud",
+            "custom": true
+          },
+          "leak-detection": {
+            "label": "Leak detection",
+            "unit": "flat",
+            "icon": "star",
+            "custom": true
+          }
+        },
+        "order": [
+          "weekly-service",
+          "monthly-service",
+          "chemicals",
+          "pool-opening",
+          "pool-closing",
+          "green-recovery",
+          "filter-clean",
+          "equipment-repair",
+          "salt-cell-service",
+          "hot-tub-service",
+          "leak-detection"
+        ]
+      }
+    },
+    "property-maintenance": {
+      "name": "Property maintenance",
+      "pricing": {
+        "catalog": {
+          "monthly-contract": {
+            "label": "Monthly site contract",
+            "unit": "per month",
+            "icon": "building",
+            "custom": true
+          },
+          "site-visit": {
+            "label": "Scheduled site visit",
+            "unit": "per visit",
+            "icon": "building",
+            "custom": true
+          },
+          "handyman-labour": {
+            "label": "Handyman labour",
+            "unit": "per hour",
+            "icon": "menu",
+            "custom": true
+          },
+          "common-area-clean": {
+            "label": "Common area cleaning",
+            "unit": "per visit",
+            "icon": "sparkle",
+            "custom": true
+          },
+          "snow-clearing": {
+            "label": "Snow clearing",
+            "unit": "per visit",
+            "icon": "cloud",
+            "custom": true
+          },
+          "salting": {
+            "label": "Salting and ice control",
+            "unit": "per visit",
+            "icon": "cloud",
+            "custom": true
+          },
+          "season-contract": {
+            "label": "Seasonal contract",
+            "unit": "per season",
+            "icon": "star",
+            "custom": true
+          },
+          "grounds-upkeep": {
+            "label": "Grounds upkeep",
+            "unit": "per visit",
+            "icon": "sun",
+            "custom": true
+          },
+          "filter-bulb-swap": {
+            "label": "Filters, bulbs and consumables",
+            "unit": "each",
+            "icon": "menu",
+            "custom": true
+          },
+          "waste-removal": {
+            "label": "Bulk waste removal",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "emergency-callout": {
+            "label": "Emergency callout",
+            "unit": "flat",
+            "icon": "star",
+            "custom": true
+          },
+          "inspection-report": {
+            "label": "Inspection and photo report",
+            "unit": "flat",
+            "icon": "star",
+            "custom": true
+          }
+        },
+        "order": [
+          "monthly-contract",
+          "site-visit",
+          "handyman-labour",
+          "common-area-clean",
+          "snow-clearing",
+          "salting",
+          "season-contract",
+          "grounds-upkeep",
+          "filter-bulb-swap",
+          "waste-removal",
+          "emergency-callout",
+          "inspection-report"
+        ]
+      }
+    },
+    "general": {
+      "name": "General service",
+      "pricing": {
+        "catalog": {
+          "service-call": {
+            "label": "Service call",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "labour": {
+            "label": "Labour",
+            "unit": "per hour",
+            "icon": "menu",
+            "custom": true
+          },
+          "materials": {
+            "label": "Materials",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          },
+          "minimum-visit": {
+            "label": "Minimum visit charge",
+            "unit": "flat",
+            "icon": "menu",
+            "custom": true
+          }
+        },
+        "order": [
+          "service-call",
+          "labour",
+          "materials",
+          "minimum-visit"
+        ]
+      }
+    }
+  }
+}

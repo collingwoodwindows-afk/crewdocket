@@ -59,6 +59,7 @@ function section(t) { console.log('\n  ' + t); }
 // ───────────────────────────────────────────────────────────────────────────
 // Harness: compile a .svelte to SSR and load it with stubbed dependencies.
 // ───────────────────────────────────────────────────────────────────────────
+const { TRADES: REAL_TRADES } = await import('../src/lib/trades.js');
 const STUBS = {
   'Icon.svelte': 'export default function Icon() {}\n',
   'toast.svelte.js': 'export const toast = { success(){}, error(){}, info(){} };\n',
@@ -78,19 +79,10 @@ const STUBS = {
     'export const websiteUrl = () => "https://example.test";',
     'export const website = () => "example.test";'
   ].join('\n') + '\n',
-  'trades.js': [
-    'export const TRADES = {',
-    '  "window-cleaning":  { name: "Window cleaning" },',
-    '  "pressure-washing": { name: "Pressure washing" },',
-    '  "gutters":          { name: "Gutters" },',
-    '  "landscaping":      { name: "Landscaping" },',
-    '  "painting":         { name: "Painting" },',
-    '  "hvac":             { name: "HVAC" },',
-    '  "roofing":          { name: "Roofing" },',
-    '  "pools":            { name: "Pools" },',
-    '  "general":          { name: "Something else" }',
-    '};'
-  ].join('\n') + '\n',
+  // The real registry's names, so the tiles are read as a customer sees them.
+  'trades.js': 'export const TRADES = ' + JSON.stringify(
+    Object.fromEntries(Object.entries(REAL_TRADES).map(([k, t]) => [k, { name: t.name }]))
+  ) + ';\n',
   'firebase/auth':
     'export async function sendPasswordResetEmail(){}\n' +
     'export async function signInWithCustomToken(){}\n'
@@ -254,6 +246,14 @@ ok('signup asks no attribution question', !/how did you hear/i.test(signupMarkup
 ok('signup ships no upsell interstitial',
   !/limited.time|upgrade now|trial ends|save \d+%/i.test(signupMarkup));
 ok('signup posts to one named server contract', /PROVISION_ENDPOINT/.test(signupSrc));
+{
+  // Every trade the registry offers is a tile, except the "Something else" skip.
+  const { TRADE_KEYS } = await import('../src/lib/trades.js');
+  const m = signupSrc.match(/export const TILE_KEYS = \[([\s\S]*?)\];/);
+  const tiles = m ? [...m[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]) : [];
+  eq('the signup tiles are the registry trades minus "general"',
+     JSON.stringify(tiles), JSON.stringify(TRADE_KEYS.filter((k) => k !== 'general')));
+}
 
 ok('join uses a custom token, never a password', /signInWithCustomToken\s*\(/.test(joinSrc));
 ok('join has no password input', !/type=["']password["']/.test(joinMarkup));
@@ -294,10 +294,10 @@ ok('...and the sign-in form is unchanged beside it', /id="login-user"/.test(logi
 
 // S1 — the trade picker.
 const signup = bodyOf(await loadComponent(join('routes', 'Signup.svelte')));
-const TILE_LABELS = ['Window cleaning', 'Pressure washing', 'Gutters', 'Landscaping',
-                     'Painting', 'HVAC', 'Roofing', 'Pools'];
+const TILE_LABELS = ['Window cleaning', 'Pressure washing', 'Gutters', 'Lawn care', 'Snow removal',
+                     'Holiday lighting', 'Painting', 'Pools', 'Property maintenance'];
 for (const label of TILE_LABELS) ok('S1 offers ' + label, signup.indexOf(label) !== -1);
-ok('S1 offers the quiet ninth option', /Something else/.test(signup));
+ok('S1 offers the quiet "Something else" option', /Something else/.test(signup));
 ok('S1 asks the one question', /What do you do/.test(signup));
 ok('S1 shows a literal step count, not a progress ring', /Step 1 of 3/.test(signup));
 ok('S1 has no input fields at all', !/<input/.test(signup));

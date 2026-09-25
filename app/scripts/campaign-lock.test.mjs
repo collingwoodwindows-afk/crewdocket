@@ -227,6 +227,10 @@ export const persistentLocalCache = () => ({});
 export const persistentSingleTabManager = () => ({});
 export const persistentMultipleTabManager = () => ({});
 export const memoryLocalCache = () => ({});
+export const connectFirestoreEmulator = noop;
+export const connectAuthEmulator = noop;
+export const connectStorageEmulator = noop;
+export const connectFunctionsEmulator = noop;
 export const doc = (db, ...parts) => ({ path: parts.join('/'), id: parts[parts.length - 1] });
 export const collection = (db, ...parts) => ({ path: parts.join('/') });
 export const collectionGroup = () => ({});
@@ -251,7 +255,7 @@ export const limit = () => ({});
 // A signed-in operator: sendSMS refuses without an id token, and a suite where
 // every send fails 'Not signed in' would grade nothing.
 export const getAuth = () => ({
-  currentUser: { uid: 'u-test', email: 'sam@cwc.ca', getIdToken: async () => 'test-token' }
+  currentUser: { uid: 'u-test', email: 'owner@example.com', getIdToken: async () => 'test-token' }
 });
 export const setPersistence = async () => {};
 export const browserLocalPersistence = {};

@@ -69,7 +69,29 @@
 
 import { SEED_MODE } from './demo.js';
 import { allowedDrop, sessionBudget } from './data/core.js';
-import { TRADES, DEFAULT_TRADE_KEY, tradeServices } from './trades.js';
+import { TRADES, DEFAULT_TRADE_KEY } from './trades.js';
+import { tradeServices, tradePricing } from './tradePacks.js';
+import { pricingFromServices } from './catalog.js';
+
+// Riverside's own prices — invented for the demo business, like everything
+// else about it. The product ships no rates; a real business sets its own.
+const DEMO_RATES = Object.freeze({
+  'wc-int': 6, 'wc-ext': 7, 'wc-both': 12, gutters: 175, eaves: 175,
+  pressure: 110, softwash: 275, screens: 3, tracks: 3, skylights: 35,
+  postcon: 85, commercial: 95, 'minimum-visit': 120
+});
+function demoPricing() {
+  return pricingFromServices(
+    tradeServices('window-cleaning').map((s) => ({ ...s, rate: DEMO_RATES[s.key] }))
+  ).pricing;
+}
+
+/** What a business's settings hold the moment signup creates it: its trade
+ *  and that trade's services, unpriced (functions/lib/orgs.js planOrg). */
+function freshSettings(tradeKey = DEFAULT_TRADE_KEY) {
+  const key = Object.prototype.hasOwnProperty.call(TRADES, tradeKey) ? tradeKey : DEFAULT_TRADE_KEY;
+  return { trade: { key }, pricing: JSON.parse(JSON.stringify(tradePricing(key))) };
+}
 
 /** The field every seeded row carries. The contract, in one place. */
 export const DEMO_FLAG = 'demo';
@@ -529,6 +551,8 @@ export function fullBookSeed() {
     // The same invented business as the demo, with this crew's rates.
     settings: {
       business: { ...DEMO_BUSINESS },
+      trade: { key: 'window-cleaning' },
+      pricing: demoPricing(),
       pay: {
         cleanerPct: { marcus: 0.30, ana: 0.30, jordan: 0.35, priya: 0.30, tomas: 0.25 },
         salesPct: { dana: { online: 0.30, direct: 0.40 } }
@@ -576,7 +600,7 @@ export function blankSeed() {
       cleanerRateBands: {},
       blockedDays: [],
       activityLog: [],
-      settings: {},
+      settings: freshSettings(),
       nextClientId: 1,
       nextJobId: 1,
       nextInvoiceNum: 1001,
@@ -706,6 +730,7 @@ export function starterRows(tradeKey = DEFAULT_TRADE_KEY) {
  */
 export function starterSeed(tradeKey = DEFAULT_TRADE_KEY) {
   const seed = blankSeed();
+  seed.data.settings = freshSettings(tradeKey);
   const rows = starterRows(tradeKey);
   seed.data.clients = rows.clients;
   seed.data.jobs = rows.jobs;
@@ -1284,6 +1309,8 @@ export function demoWorkspaceSeed() {
   // carries its own DEMO_FLAG and comes out through stripDemoSettings().
   seed.data.settings = {
     business: { ...DEMO_BUSINESS },
+    trade: { key: 'window-cleaning' },
+    pricing: demoPricing(),
     pay: {
       cleanerPct: DEMO_PCT,
       salesPct: { dana: { online: 0.10, direct: 0.15 } }

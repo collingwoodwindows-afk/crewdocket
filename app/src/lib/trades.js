@@ -1,139 +1,92 @@
-// CrewDocket — the trade vocabulary layer.
+// CrewDocket — the trade layer: what a business DOES, and so what the product
+// calls things.
 //
 // ═══════════════════════════════════════════════════════════════════════════
 // WHY THIS EXISTS
 // ═══════════════════════════════════════════════════════════════════════════
 // business.js answers "WHO is this business" — the name, the phone, the
-// e-transfer address. This module answers the other half: "WHAT DOES THIS
-// BUSINESS DO", and therefore what the product is allowed to call things.
+// e-transfer address. This module answers "WHAT DOES THIS BUSINESS DO": the
+// trade picked at signup, the words the app uses for it (a "cleaner" here, an
+// "operator" there; "a clean" here, "a visit" there), its default booking
+// length, and — through its starter kit — the services it sells.
 //
-// A landscaper cannot read a screen that says "By cleaner". A roofer cannot
-// send a customer a line item that says "Window cleaning service". A pool
-// company's client page cannot say "no cleans yet". Today the product says all
-// three, in roughly a hundred places, because it grew inside one window-cleaning
-// business and its vocabulary is that business's vocabulary.
+// A lawn crew cannot read a screen that says "By cleaner", and a snow company
+// cannot send a line item that says "Window cleaning service". Every resolver
+// below reads the business's trade and answers in its words.
 //
-// This module is the SEAM for that vocabulary. It is the one place that knows
-// a worker is called a "cleaner" here and a "technician" there, that a unit of
-// work is "a clean" here and "a visit" there, and what a plausible service list
-// looks like for each trade.
-//
-// ═══════════════════════════════════════════════════════════════════════════
-// IT DOES NOT EDIT A SINGLE CONSUMER. THAT IS DELIBERATE.
-// ═══════════════════════════════════════════════════════════════════════════
-// Every hard-coded "Cleaner", "clean" and "Window Cleaning" listed in the
-// DAMAGE INVENTORY at the bottom of this file is still there and still winning.
-// Sweeping fifty components in one pass, while other work is in flight in those
-// same files, is how a codebase gets corrupted. The sweep is a later, deliberate
-// wave that takes one surface at a time and reads the rendered result.
-//
-// UNTIL THEN THIS MODULE COSTS NOTHING AND CHANGES NOTHING. With no settings
-// installed — which is the state of the live business today — every resolver
-// below returns the exact word the app already renders.
+// Some components still render window-cleaning words directly; the DAMAGE
+// INVENTORY at the bottom of this file lists them. Each is swept one surface at
+// a time, with the rendered result read, never in one mass pass.
 //
 // ═══════════════════════════════════════════════════════════════════════════
-// THE NON-NEGOTIABLE INVARIANT: AN UNSET TRADE IS TODAY'S APP
+// AN UNSET TRADE
 // ═══════════════════════════════════════════════════════════════════════════
-// `DEFAULT_TRADE_KEY` is 'window-cleaning', not 'general'. An operator who has
-// never opened the trade setting — Sam — resolves to the window-cleaning
-// profile, whose every noun is the literal already compiled into the component
-// it replaces. 'general' exists as an explicit choice for a trade this registry
-// does not name, and as the per-FIELD fallback when a named trade omits a noun.
-// It is never what an unset setting lands on. Changing that one constant would
-// silently re-word the live business's whole UI.
+// Signup always records a trade (`settings.trade.key`). DEFAULT_TRADE_KEY
+// only answers for a missing or corrupt setting. 'general' is an explicit
+// choice ("Something else" at signup) and the per-FIELD fallback when a named
+// trade omits a noun.
 //
 // ═══════════════════════════════════════════════════════════════════════════
 // IMPORT DIRECTION — READ BEFORE ADDING AN IMPORT
 // ═══════════════════════════════════════════════════════════════════════════
-// This module is a LEAF, exactly like pay.js, catalog.js and business.js. It
-// imports format.js (dependency-free) and catalog.js (which imports nothing).
-// It must NEVER import settings.svelte.js or store.svelte.js:
+// This module is a LEAF-side module: it imports format.js and catalog.js, and
+// it is on the boot path, so it stays small — the per-trade service lists and
+// price packs live in tradePacks.js, loaded only by the screens that price
+// things. It must NEVER import settings.svelte.js or store.svelte.js:
 //
 //   • settings.svelte.js statically imports catalog.js, so catalog → trades →
-//     settings would close an ESM cycle through a module settings already
-//     depends on. That cycle is a temporal-dead-zone ReferenceError at boot the
-//     first time a settings spec computes a `default:` at module-eval time —
-//     the same trap documented at the top of catalog.js and settings.svelte.js.
+//     settings would close an ESM cycle — a temporal-dead-zone ReferenceError at
+//     boot the first time a settings spec computes a `default:` at module-eval
+//     time.
 //   • The customer-facing public chunk (PublicApp → InvoicePublic/QuotePublic)
-//     will read `serviceLineLabel()` for its line-item fallback. A settings
-//     import here would drag the entire admin data layer into the page an
-//     unauthenticated customer downloads.
+//     reads `serviceLineLabel()` for its line-item fallback. A settings import
+//     here would drag the admin data layer into the page a customer downloads.
 //
 // The owner's settings arrive through installTradeResolvers() below, pushed in
-// by main.js at admin boot — the same composition-root pattern pay, catalog and
-// business use, for the same reason. Keep it that way:
+// by main.js at boot — the same composition-root pattern pay, catalog and
+// business use:
 //
 //   • COMPONENTS call these resolvers directly. They read `store.settings`,
 //     which is `$state`, so a `$derived` that calls `workerNoun()` re-runs the
 //     instant the operator picks a different trade.
-//   • PURE HELPERS take the word as an argument. crewStatement.js should grow a
-//     `{ workerNoun }` parameter, not an import of this file.
+//   • PURE HELPERS take the word as an argument.
 //   • NEVER push a plain word into a module-level variable and read it in a
-//     `$derived`. A `$derived` has no dependency on a plain module binding and
-//     the label would stay stale until something unrelated invalidated it.
+//     `$derived` — it has no dependency on a plain binding and goes stale.
 //
 // ═══════════════════════════════════════════════════════════════════════════
 // WHAT THIS IS NOT
 // ═══════════════════════════════════════════════════════════════════════════
-// NOT THE PRICE BOOK. catalog.js owns the live price book, composed from the
-// compiled CATALOG plus the owner's `settings.pricing` overrides, and it stays
-// the only module that answers "what does this service cost". What lives here
-// is a SEED — the list of services a new operator in a given trade would
-// otherwise type in by hand on their first evening. Every seed rate outside
-// window cleaning is `null`, on purpose. See "RATES ARE NOT INVENTED" below.
+// NOT THE PRICE BOOK. catalog.js owns the live price book — the business's own
+// `settings.pricing` — and is the only module that answers "what does this
+// service cost". Each trade's SEED — the service list a new business starts
+// with, unpriced — is tradePacks.js.
 //
 // NOT THE DATA MODEL. A job's assignee is stored at `job.cleaner`, the payout
-// snapshot at `job.cleanerPayout`, the applied rate at `job.cleanerPctApplied`,
-// and the crew-rate settings live under `pay.cleanerPct.*`. Those are FIELD
-// NAMES in a live Firestore document with years of history in it. Renaming any
-// of them is a data migration with a dual-read window, not a vocabulary change,
-// and this module deliberately does not pretend otherwise. Nothing here reads
-// or writes a Firestore field.
+// snapshot at `job.cleanerPayout`, the crew rates under `pay.cleanerPct.*`.
+// Those are FIELD NAMES; renaming one is a data migration, not a vocabulary
+// change. Nothing here reads or writes a Firestore field.
 //
 // NOT THE ROLE SYSTEM. `role: 'cleaner'` is an auth claim minted by
-// functions/index.js and read by firestore.js, store.svelte.js and every
-// permission gate in the app. It is an identifier, not a word on a screen. The
-// LABEL rendered for that role is what this module replaces; the claim string
-// stays 'cleaner' forever, or until a coordinated auth migration says otherwise.
+// functions/index.js. The LABEL rendered for that role is what this module
+// replaces; the claim string stays 'cleaner'.
 //
 // ═══════════════════════════════════════════════════════════════════════════
 // RATES ARE NOT INVENTED
 // ═══════════════════════════════════════════════════════════════════════════
-// Every seed service outside window cleaning carries `rate: null`.
+// No service in any trade carries a rate. A gutter job in a small town and a
+// gutter job in a city of three-storey houses are different prices, and a
+// number typed into this file by someone who has never quoted that work would
+// be WORSE than an empty field: an empty field asks the operator a question, a
+// wrong number answers it for them.
 //
-// This is not laziness — it is the only defensible answer. A gutter job in
-// a small town, a gutter job in Phoenix and a gutter job in a coastal town with
-// three storeys of cedar are three different prices, and a number typed into
-// this file by someone who has never quoted that work would be WORSE than an
-// empty field: an empty field asks the operator a question, and a wrong number
-// answers it for them. Operators price against their market, their drive time,
-// their insurance and their crew cost. None of those are knowable here.
+// What IS knowable, and what the kits encode, is the SHAPE — the line items a
+// trade bills, the UNIT each is sold in (per window, per linear foot, per
+// season), how the number is arrived at, and what moves it.
 //
-// What IS knowable, and what this file therefore encodes, is the SHAPE:
-//
-//   • the LINE ITEMS a trade actually bills — the vocabulary of the invoice
-//   • the UNIT each one is normally sold in — per window, per linear foot, per
-//     square, per visit, per hour. The unit is the load-bearing part: getting
-//     "gutter cleaning is sold per linear foot, not flat" right is most of what
-//     a new operator needs, and it is a fact about the trade, not the market.
-//   • whether the item is normally a MINIMUM-bearing job (a truck roll costs
-//     the same whether the job is $80 or $800)
-//
-// WHERE THE REAL RATES COME FROM, in the order the product should ask:
-//   1. The operator, at onboarding — they already know their prices; the seed's
-//      job is to save them typing the LIST, not to guess the NUMBERS.
-//   2. `settings.pricing.catalog.<key>.rate`, written by saveSetting() through
-//      the settings manifest, range-checked and rounded to cents in the
-//      settings layer. This is the live source of truth from then on.
-//   3. The compiled CATALOG in catalog.js — the fallback, and the only place in
-//      this codebase that holds real money, because those twelve numbers are
-//      the live business's actual price list.
-//
-// A consumer that seeds a price book from `tradeServices()` MUST treat a null
-// rate as "ask the operator", never as zero. `priceBook()` in catalog.js
-// already reads a custom service with no rate as 0; a seeder that writes nulls
-// straight into `settings.pricing` would silently create a book full of free
-// services. Filter or prompt — do not write.
+// WHERE THE RATES COME FROM: the owner, once, at setup; then
+// `settings.pricing.catalog.<key>.rate`, written through the settings manifest,
+// range-checked and rounded to cents. `priceBook()` reads a service with no
+// rate as $0, so every surface that offers an unpriced service must say so.
 //
 // ═══════════════════════════════════════════════════════════════════════════
 // STORAGE SHAPE
@@ -168,9 +121,7 @@
 
 import { coerceText } from './format.js';
 import {
-  CATALOG,
   CATALOG_UNITS,
-  pricingFromServices,
   serviceMinutes,
   DEFAULT_JOB_MINUTES,
   SERVICE_MINUTES_MAX
@@ -306,8 +257,9 @@ export const ALL_UNITS = Object.freeze(
 //                  storey count cannot quote from the office, and a pool company
 //                  without a volume cannot dose a chemical. See the FIELDS note
 //                  below the registry for the storage question they raise.
-//   services       the seed line items. `rate: null` everywhere except window
-//                  cleaning — see "RATES ARE NOT INVENTED" at the top.
+//   (services)     NOT a field here. A trade's services are its starter kit's,
+//                  read through tradePacks.js tradeServices(). One list per
+//                  trade, with the pricing guidance beside it, and no rates.
 //
 // ICONS are restricted to CATALOG_ICONS names ('sparkle', 'eye', 'home',
 // 'building', 'star', 'menu', 'sun', 'cloud'). Icon.svelte renders an unknown
@@ -315,27 +267,8 @@ export const ALL_UNITS = Object.freeze(
 // an icon outside that list. Do not add a name here without adding the glyph.
 // ═══════════════════════════════════════════════════════════════════════════
 
-/** Seed row helper. Keeps every service literal to the fields that vary and
- *  makes the null rate impossible to forget. */
-function svc(key, label, unit, icon, opts = {}) {
-  return Object.freeze({
-    key,
-    label,
-    /** Placeholder. The operator sets the real number — see the header note. */
-    rate: null,
-    unit,
-    icon,
-    /** True when the trade normally carries a call-out minimum on this item:
-     *  the truck roll costs the same whether the job is small or large. Purely
-     *  advisory — nothing computes with it. */
-    minimumBearing: opts.minimumBearing === true
-  });
-}
-
 const TRADE_PROFILES = Object.freeze({
 
-  // ── The house trade. Every word below is the literal the app renders today.
-  //    Changing one of these changes the live business's UI. ────────────────
   'window-cleaning': Object.freeze({
     key: 'window-cleaning',
     name: 'Window cleaning',
@@ -352,14 +285,7 @@ const TRADE_PROFILES = Object.freeze({
     conditions: 'Cleaning conditions',
     weatherCritical: true,
     jobMinutes: 120,
-    fields: Object.freeze(['storeys', 'window count', 'screens', 'ladder access', 'pets on site']),
-    // THE ONE TRADE WITH REAL RATES, and they are not written here — they are
-    // catalog.js's compiled CATALOG, which is the live business's actual price
-    // list. Duplicating those twelve numbers into this file would create a
-    // second source of truth for money, which is exactly what catalog.js's
-    // header forbids. `tradeServices('window-cleaning')` returns CATALOG rows
-    // reshaped to the seed shape, rates intact.
-    services: null
+    fields: Object.freeze(['storeys', 'window count', 'screens', 'ladder access', 'pets on site'])
   }),
 
   'pressure-washing': Object.freeze({
@@ -378,52 +304,7 @@ const TRADE_PROFILES = Object.freeze({
     conditions: 'Washing conditions',
     weatherCritical: true,
     jobMinutes: 180,
-    fields: Object.freeze(['surface type', 'square footage', 'water source', 'surface age', 'sealing after']),
-    services: Object.freeze([
-      svc('house-wash',   'House wash',              'per sq ft',   'home',     { minimumBearing: true }),
-      svc('soft-wash',    'Soft wash — siding',      'per sq ft',   'sparkle',  { minimumBearing: true }),
-      svc('driveway',     'Driveway',                'per sq ft',   'home'),
-      svc('deck-patio',   'Deck / patio',            'per sq ft',   'home'),
-      svc('roof-wash',    'Roof soft wash',          'per square',  'home',     { minimumBearing: true }),
-      svc('fence',        'Fence',                   'per linear foot', 'menu'),
-      svc('concrete-seal','Concrete sealing',        'per sq ft',   'sparkle'),
-      svc('rust-removal', 'Rust / stain removal',    'per hour',    'sparkle'),
-      svc('graffiti',     'Graffiti removal',        'per hour',    'sparkle',  { minimumBearing: true }),
-      svc('callout',      'Call-out minimum',        'flat',        'star',     { minimumBearing: true })
-    ])
-  }),
-
-  landscaping: Object.freeze({
-    key: 'landscaping',
-    name: 'Landscaping',
-    worker: 'crew member',
-    workerPlural: 'crew members',
-    crew: 'crew',
-    crewPlural: 'crews',
-    job: 'visit',
-    jobPlural: 'visits',
-    jobVerb: 'service',
-    service: 'landscaping',
-    serviceTitle: 'Landscaping',
-    serviceLine: 'Landscaping service',
-    conditions: 'Working conditions',
-    weatherCritical: true,
-    jobMinutes: 90,
-    fields: Object.freeze(['lot size', 'property type', 'gate code', 'irrigation zones', 'dogs on property']),
-    services: Object.freeze([
-      svc('mowing',       'Mowing',                  'per visit',   'sparkle'),
-      svc('trim-edge',    'Trimming + edging',       'per visit',   'menu'),
-      svc('spring-clean', 'Spring cleanup',          'flat',        'sun',      { minimumBearing: true }),
-      svc('fall-clean',   'Fall cleanup',            'flat',        'cloud',    { minimumBearing: true }),
-      svc('mulch',        'Mulch install',           'per yard',    'home'),
-      svc('hedge',        'Hedge / shrub trimming',  'per hour',    'menu'),
-      svc('aerate',       'Aeration',                'per sq ft',   'sparkle'),
-      svc('fertilize',    'Fertilizing',             'per visit',   'sparkle'),
-      svc('sod',          'Sod install',             'per sq ft',   'home'),
-      svc('tree-prune',   'Tree pruning',            'per tree',    'star'),
-      svc('snow',         'Snow clearing',           'per visit',   'cloud'),
-      svc('maintenance',  'Seasonal maintenance plan', 'per season', 'star')
-    ])
+    fields: Object.freeze(['surface type', 'square footage', 'water source', 'surface age', 'sealing after'])
   }),
 
   gutters: Object.freeze({
@@ -442,18 +323,67 @@ const TRADE_PROFILES = Object.freeze({
     conditions: 'Working conditions',
     weatherCritical: true,
     jobMinutes: 120,
-    fields: Object.freeze(['storeys', 'linear feet', 'roof pitch', 'guard type', 'ladder access']),
-    services: Object.freeze([
-      svc('gutter-clean',  'Gutter cleaning',        'per linear foot', 'home',  { minimumBearing: true }),
-      svc('downspouts',    'Downspout flush',        'each',        'menu'),
-      svc('guard-install', 'Gutter guard install',   'per linear foot', 'home'),
-      svc('gutter-repair', 'Gutter repair',          'per hour',    'menu'),
-      svc('resecure',      'Re-secure / re-pitch',   'per linear foot', 'menu'),
-      svc('gutter-wash',   'Gutter face wash',       'per linear foot', 'sparkle'),
-      svc('roof-debris',   'Roof debris removal',    'flat',        'home',     { minimumBearing: true }),
-      svc('inspection',    'Inspection + photo report', 'flat',     'eye'),
-      svc('storey-surcharge', 'Third-storey surcharge', 'per storey', 'star')
-    ])
+    fields: Object.freeze(['storeys', 'linear feet', 'roof pitch', 'guard type', 'ladder access'])
+  }),
+
+  landscaping: Object.freeze({
+    key: 'landscaping',
+    name: 'Lawn care & landscaping',
+    worker: 'crew member',
+    workerPlural: 'crew members',
+    crew: 'crew',
+    crewPlural: 'crews',
+    job: 'visit',
+    jobPlural: 'visits',
+    jobVerb: 'service',
+    service: 'lawn care',
+    serviceTitle: 'Lawn Care',
+    serviceLine: 'Lawn care service',
+    conditions: 'Working conditions',
+    weatherCritical: true,
+    jobMinutes: 90,
+    fields: Object.freeze(['lot size', 'property type', 'gate code', 'irrigation zones', 'dogs on property'])
+  }),
+
+  // Storm-driven, not calendar-driven: a visit is triggered by snowfall past
+  // the customer's trigger depth, and the night's route is every contract that
+  // tripped. The booking is short; the storm is the day.
+  'snow-removal': Object.freeze({
+    key: 'snow-removal',
+    name: 'Snow removal',
+    worker: 'operator',
+    workerPlural: 'operators',
+    crew: 'crew',
+    crewPlural: 'crews',
+    job: 'visit',
+    jobPlural: 'visits',
+    jobVerb: 'clear',
+    service: 'snow removal',
+    serviceTitle: 'Snow Removal',
+    serviceLine: 'Snow removal service',
+    conditions: 'Storm conditions',
+    weatherCritical: true,
+    jobMinutes: 30,
+    fields: Object.freeze(['driveway size', 'trigger depth', 'walkways included', 'pile location', 'obstacles'])
+  }),
+
+  'holiday-lighting': Object.freeze({
+    key: 'holiday-lighting',
+    name: 'Holiday lighting',
+    worker: 'installer',
+    workerPlural: 'installers',
+    crew: 'crew',
+    crewPlural: 'crews',
+    job: 'install',
+    jobPlural: 'installs',
+    jobVerb: 'install',
+    service: 'holiday lighting',
+    serviceTitle: 'Holiday Lighting',
+    serviceLine: 'Holiday lighting service',
+    conditions: 'Install conditions',
+    weatherCritical: true,
+    jobMinutes: 180,
+    fields: Object.freeze(['roofline length', 'storeys', 'trees to wrap', 'outlet locations', 'light style'])
   }),
 
   painting: Object.freeze({
@@ -472,88 +402,7 @@ const TRADE_PROFILES = Object.freeze({
     conditions: 'Painting conditions',
     weatherCritical: true,
     jobMinutes: 480,
-    fields: Object.freeze(['rooms', 'square footage', 'coats', 'colour codes', 'paint supplied by', 'surface prep']),
-    services: Object.freeze([
-      svc('interior-wall', 'Interior — walls',       'per sq ft',   'home'),
-      svc('interior-trim', 'Interior — trim + doors', 'per opening', 'menu'),
-      svc('ceilings',      'Ceilings',               'per sq ft',   'home'),
-      svc('exterior-body', 'Exterior — body',        'per sq ft',   'home',     { minimumBearing: true }),
-      svc('exterior-trim', 'Exterior — trim',        'per linear foot', 'menu'),
-      svc('deck-stain',    'Deck staining',          'per sq ft',   'sparkle'),
-      svc('cabinets',      'Cabinet refinishing',    'per opening', 'star'),
-      svc('prep-repair',   'Prep + drywall repair',  'per hour',    'menu'),
-      svc('pressure-prep', 'Pressure wash prep',     'flat',        'sparkle'),
-      svc('materials',     'Materials',              'flat',        'star'),
-      svc('colour-consult','Colour consultation',    'flat',        'eye')
-    ])
-  }),
-
-  hvac: Object.freeze({
-    key: 'hvac',
-    name: 'HVAC',
-    worker: 'technician',
-    workerPlural: 'technicians',
-    crew: 'crew',
-    crewPlural: 'crews',
-    job: 'service call',
-    jobPlural: 'service calls',
-    jobVerb: 'service',
-    service: 'HVAC service',
-    serviceTitle: 'HVAC Service',
-    serviceLine: 'HVAC service',
-    conditions: 'Working conditions',
-    weatherCritical: false,
-    jobMinutes: 90,
-    fields: Object.freeze(['equipment make', 'model', 'serial', 'install date', 'filter size', 'refrigerant type', 'warranty expiry']),
-    services: Object.freeze([
-      svc('diagnostic',    'Diagnostic call',        'flat',        'eye',      { minimumBearing: true }),
-      svc('furnace-tune',  'Furnace tune-up',        'per unit',    'home'),
-      svc('ac-tune',       'A/C tune-up',            'per unit',    'sun'),
-      svc('filter',        'Filter replacement',     'each',        'menu'),
-      svc('duct-clean',    'Duct cleaning',          'per unit',    'sparkle'),
-      svc('coil-clean',    'Coil cleaning',          'per unit',    'sparkle'),
-      svc('refrigerant',   'Refrigerant top-up',     'per hour',    'cloud'),
-      svc('thermostat',    'Thermostat install',     'each',        'star'),
-      svc('install',       'Equipment install',      'per unit',    'building', { minimumBearing: true }),
-      svc('labour',        'Labour',                 'per hour',    'menu'),
-      svc('maintenance',   'Maintenance plan',       'per season',  'star'),
-      svc('emergency',     'After-hours call-out',   'flat',        'star',     { minimumBearing: true })
-    ])
-  }),
-
-  roofing: Object.freeze({
-    key: 'roofing',
-    name: 'Roofing',
-    worker: 'roofer',
-    workerPlural: 'roofers',
-    crew: 'crew',
-    crewPlural: 'crews',
-    job: 'job',
-    jobPlural: 'jobs',
-    jobVerb: 'roof',
-    service: 'roofing',
-    serviceTitle: 'Roofing',
-    serviceLine: 'Roofing service',
-    conditions: 'Roofing conditions',
-    weatherCritical: true,
-    jobMinutes: 480,
-    // 'squares' is the trade's own unit (100 sq ft) and the number every roofing
-    // quote turns on; pitch and layers set the labour multiplier. A roofing CRM
-    // that cannot record those three is a notes field with extra steps.
-    fields: Object.freeze(['squares', 'roof pitch', 'existing layers', 'material', 'storeys', 'permit required', 'warranty term']),
-    services: Object.freeze([
-      svc('tear-off',      'Tear-off + disposal',    'per square',  'home',     { minimumBearing: true }),
-      svc('asphalt',       'Asphalt shingle install', 'per square', 'home'),
-      svc('metal',         'Metal roof install',     'per square',  'home'),
-      svc('flat-roof',     'Flat / membrane roof',   'per square',  'building'),
-      svc('underlayment',  'Underlayment + ice shield', 'per square', 'menu'),
-      svc('flashing',      'Flashing + valleys',     'per linear foot', 'menu'),
-      svc('vents',         'Vent install',           'each',        'menu'),
-      svc('repair',        'Leak repair',            'per hour',    'sparkle',  { minimumBearing: true }),
-      svc('inspection',    'Roof inspection + report', 'flat',      'eye'),
-      svc('disposal',      'Disposal bin',           'flat',        'star'),
-      svc('storey-surcharge', 'Steep / high surcharge', 'per square', 'star')
-    ])
+    fields: Object.freeze(['rooms', 'square footage', 'coats', 'colour codes', 'paint supplied by', 'surface prep'])
   }),
 
   pools: Object.freeze({
@@ -571,24 +420,9 @@ const TRADE_PROFILES = Object.freeze({
     serviceLine: 'Pool service',
     conditions: 'Working conditions',
     weatherCritical: false,
-    // Weekly route work: the visit is short, the ROUTE is the day. A pool
-    // company's calendar is dozens of 30-minute stops, which is a real
-    // difference in how the day sheet should read — noted, not built.
+    // Weekly route work: the visit is short, the ROUTE is the day.
     jobMinutes: 30,
-    fields: Object.freeze(['pool volume', 'pool type', 'sanitizer type', 'equipment make', 'gate code', 'filter type', 'heater']),
-    services: Object.freeze([
-      svc('weekly',        'Weekly service visit',   'per visit',   'sparkle'),
-      svc('chemicals',     'Chemicals',              'flat',        'menu'),
-      svc('open',          'Season opening',         'flat',        'sun',      { minimumBearing: true }),
-      svc('close',         'Season closing',         'flat',        'cloud',    { minimumBearing: true }),
-      svc('filter-clean',  'Filter clean',           'each',        'sparkle'),
-      svc('vacuum',        'Vacuum + brush',         'per visit',   'sparkle'),
-      svc('equipment',     'Equipment repair',       'per hour',    'menu'),
-      svc('heater',        'Heater service',         'per unit',    'sun'),
-      svc('liner',         'Liner replacement',      'flat',        'home',     { minimumBearing: true }),
-      svc('drain-fill',    'Drain + refill',         'per gallon',  'cloud'),
-      svc('inspection',    'Water test + report',    'flat',        'eye')
-    ])
+    fields: Object.freeze(['pool volume', 'pool type', 'sanitizer type', 'equipment make', 'gate code', 'filter type', 'heater'])
   }),
 
   'property-maintenance': Object.freeze({
@@ -607,28 +441,14 @@ const TRADE_PROFILES = Object.freeze({
     conditions: 'Working conditions',
     weatherCritical: false,
     jobMinutes: 120,
-    fields: Object.freeze(['property type', 'units', 'access instructions', 'key / lockbox', 'site contact', 'contract term']),
-    services: Object.freeze([
-      svc('inspection',    'Property inspection',    'per visit',   'eye'),
-      svc('handyman',      'General repairs',        'per hour',    'menu',     { minimumBearing: true }),
-      svc('common-area',   'Common area cleaning',   'per visit',   'sparkle'),
-      svc('grounds',       'Grounds keeping',        'per visit',   'sparkle'),
-      svc('snow',          'Snow + ice management',  'per visit',   'cloud'),
-      svc('turnover',      'Unit turnover',          'per unit',    'building', { minimumBearing: true }),
-      svc('seasonal',      'Seasonal maintenance',   'per season',  'star'),
-      svc('emergency',     'Emergency call-out',     'flat',        'star',     { minimumBearing: true }),
-      svc('contract',      'Maintenance contract',   'per month',   'star'),
-      svc('materials',     'Materials',              'flat',        'menu')
-    ])
+    fields: Object.freeze(['property type', 'units', 'access instructions', 'key / lockbox', 'site contact', 'contract term'])
   }),
 
   // ── The neutral fallback ─────────────────────────────────────────────────
-  // For an operator whose trade this registry does not name, and the per-FIELD
-  // fallback when a named trade omits a noun. Every word here is deliberately
-  // colourless: 'job', 'crew member', 'service'. It reads as slightly generic,
-  // which is the correct trade-off — generic is invisible, wrong is loud.
-  //
-  // NOT what an unset setting resolves to. See DEFAULT_TRADE_KEY.
+  // For an operator whose trade this registry does not name ("Something else"
+  // at signup), and the per-FIELD fallback when a named trade omits a noun.
+  // Every word here is deliberately colourless — generic is invisible, wrong
+  // is loud.
   general: Object.freeze({
     key: 'general',
     name: 'General service',
@@ -645,285 +465,37 @@ const TRADE_PROFILES = Object.freeze({
     conditions: 'Working conditions',
     weatherCritical: false,
     jobMinutes: 120,
-    fields: Object.freeze(['property type', 'access instructions', 'site contact']),
-    services: Object.freeze([
-      svc('labour',      'Labour',              'per hour',  'menu'),
-      svc('service-call','Service call',        'flat',      'star', { minimumBearing: true }),
-      svc('materials',   'Materials',           'flat',      'menu'),
-      svc('visit',       'Standard visit',      'per visit', 'sparkle'),
-      svc('travel',      'Travel / trip charge','flat',      'star')
-    ])
+    fields: Object.freeze(['property type', 'access instructions', 'site contact'])
   })
 });
-
-// ═══════════════════════════════════════════════════════════════════════════
-// THE STARTING NUMBERS — ANCHORS, NOT RATES, AND NEVER WRITTEN BY DEFAULT
-// ═══════════════════════════════════════════════════════════════════════════
-//
-// READ THIS BEFORE USING A SINGLE NUMBER BELOW.
-//
-// These are not prices. They are not market rates. Nobody in this codebase has
-// quoted a roof or a pool, and `docs/onboarding-design.md` §3 says so in its own
-// words: *"Every rate below is a plausible Ontario starting number the operator
-// overwrites in seconds… Do not put them on the marketing site."*
-//
-// So they are structurally marked, in four ways that a future consumer cannot
-// accidentally undo:
-//
-//   1. THEY LIVE IN THEIR OWN MAP, named `anchors`, never on a service row and
-//      never in a field called `rate`. A row in `services` still carries
-//      `rate: null` and always will.
-//   2. `TRADES[key].pricing` — the ready-to-WRITE settings node, the thing
-//      onboarding hands to the batch writer — CONTAINS NO RATES AT ALL. Writing
-//      the pack is a structural act: names, units, icons, order. A price book
-//      arrives complete and unpriced, which asks the operator a question
-//      instead of answering it for them.
-//   3. Filling them in is a separate, explicitly-named call —
-//      `pricingWithAnchors()` — whose whole contract is "the operator has SEEN
-//      these numbers and pressed a button". It is not the default and it is not
-//      reachable by omitting an option.
-//   4. `ANCHOR_DISCLAIMER` is the sentence any UI that renders one of these
-//      numbers must render beside it. It is exported so it cannot be
-//      paraphrased into a claim.
-//
-// WHERE A NUMBER IS MISSING, THAT IS THE ANSWER, NOT AN OVERSIGHT. An anchor
-// exists only where the spec's figure and this registry's UNIT describe the
-// same measure at the same scale. Three examples of why that rule earns its
-// keep, all real, all in the table below:
-//
-//   • gutter cleaning. The spec anchors it at $200 FLAT. This registry sells it
-//     PER LINEAR FOOT, because that is the fact about the trade that a new
-//     operator most needs (it is the first line of the gutters pack's own
-//     note). $200 per linear foot on a 160-foot bungalow is a $32,000 quote.
-//     No anchor.
-//   • roof soft-wash. The spec says $0.45 per sq ft; this registry sells it per
-//     SQUARE, which is 100 sq ft. Same measure, 100× scale. No anchor.
-//   • pool liner. The spec anchors "liner-repair" at $195. This registry's row
-//     is liner REPLACEMENT, which is a four-figure job. No anchor — and this is
-//     the single best argument in the file for why a seeded number is more
-//     dangerous than an empty field.
-//
-// `anchorGaps(key)` returns those omissions with their reasons, so an
-// onboarding screen can say "we did not guess this one" rather than showing a
-// silent blank.
-// ═══════════════════════════════════════════════════════════════════════════
-
-/** The sentence that must appear beside any anchor this module hands out.
- *  Exported so it is quoted, not paraphrased. */
-export const ANCHOR_DISCLAIMER =
-  'A starting point, not a market rate. Set your own price before you send anything.';
 
 /**
- * Starting dollar figures, by trade key then service key.
- *
- * ABSENT KEY = WE DO NOT KNOW. See the block above and `anchorGaps()`.
- * Window cleaning is absent entirely and always will be: its numbers are the
- * live business's ACTUAL price list, compiled in catalog.js CATALOG, and they
- * are real money rather than a guess. `tradeServices('window-cleaning')`
- * already returns them.
+ * THE REGISTRY: every trade's name, words, booking length and advisory fields.
+ * A trade fact goes in exactly one place — here. Its SERVICES and starting
+ * price book live in tradePacks.js (from the starter kits), which only the
+ * screens that price things load.
  */
-export const TRADE_ANCHORS = Object.freeze({
-  'pressure-washing': Object.freeze({
-    'house-wash': 0.35, driveway: 0.25, 'concrete-seal': 1.25, fence: 4, graffiti: 200
-  }),
-  gutters: Object.freeze({
-    downspouts: 25, 'guard-install': 12, 'gutter-repair': 125, 'gutter-wash': 4,
-    'roof-debris': 175, inspection: 95
-  }),
-  landscaping: Object.freeze({
-    mowing: 65, 'spring-clean': 350, 'fall-clean': 400, mulch: 95, hedge: 85,
-    aerate: 0.05, sod: 2.5, snow: 75
-  }),
-  painting: Object.freeze({
-    'interior-wall': 3.5, ceilings: 2.75, 'interior-trim': 85, 'exterior-body': 4.25,
-    'deck-stain': 3, cabinets: 175, 'prep-repair': 95, 'pressure-prep': 200,
-    'colour-consult': 120
-  }),
-  hvac: Object.freeze({
-    diagnostic: 129, 'furnace-tune': 179, 'ac-tune': 179, 'duct-clean': 450,
-    filter: 45, thermostat: 250, labour: 145
-  }),
-  roofing: Object.freeze({
-    inspection: 250, asphalt: 450, repair: 175
-  }),
-  pools: Object.freeze({
-    weekly: 85, open: 425, close: 375, 'filter-clean': 145, vacuum: 95, equipment: 165
-  }),
-  general: Object.freeze({
-    labour: 95, 'service-call': 125, travel: 45
-  })
-});
+export const TRADES = TRADE_PROFILES;
 
-/** Why a service that COULD have carried a starting number does not. Keyed the
- *  same way as TRADE_ANCHORS. One short sentence per entry, written to be shown
- *  to an operator, not to a developer. */
-export const ANCHOR_GAPS = Object.freeze({
-  'pressure-washing': Object.freeze({
-    'soft-wash': 'Priced like a house wash on most homes — but it is chemistry on a wall, and the wall is the variable.',
-    'deck-patio': 'A deck and a patio are the same square foot and nowhere near the same price.',
-    'roof-wash': 'Sold here by the square (100 sq ft). Anything quoted per sq ft is a hundred times off.',
-    'rust-removal': 'Hourly here, because nobody can see the stain from an office.',
-    callout: 'Your floor for showing up. It is your drive time, not ours.'
-  }),
-  gutters: Object.freeze({
-    'gutter-clean': 'Sold here by the linear foot, which is the honest way. A flat number would be a different job.',
-    resecure: 'Re-securing and re-pitching a run is not the same work as resealing a seam.',
-    'storey-surcharge': 'What the third storey is worth to you.'
-  }),
-  landscaping: Object.freeze({
-    'trim-edge': 'Sold here per visit; bed edging is sold by the foot. Two different lines.',
-    'tree-prune': 'Per tree here. An hourly number would price a hedge and a maple the same.',
-    fertilize: 'Depends entirely on product and program.',
-    maintenance: 'A season is whatever you sell as a season.'
-  }),
-  painting: Object.freeze({
-    'exterior-trim': 'By the foot, and it is all access.',
-    materials: 'Yours at cost, or yours with a markup. Your call, not ours.'
-  }),
-  hvac: Object.freeze({
-    'coil-clean': 'Varies with equipment and access.',
-    refrigerant: 'Refrigerant is a commodity with a licence attached to it.',
-    install: 'Equipment cost dominates; there is no useful average.',
-    maintenance: 'A plan is a business model, not a price.',
-    emergency: 'Hourly here, not flat. After-hours is your number.'
-  }),
-  roofing: Object.freeze({
-    'tear-off': 'Layers and disposal decide this one.',
-    metal: 'Material cost swings this too far to guess.',
-    'flat-roof': 'Membrane systems price nothing like shingles.',
-    underlayment: 'Rides with the deck condition.',
-    flashing: 'Sold here by the foot; a flat repair number is a different job.',
-    vents: 'Each here, and it depends what goes in.',
-    disposal: 'A bin costs what your hauler charges.',
-    'storey-surcharge': 'What steep and high are worth to you.'
-  }),
-  pools: Object.freeze({
-    liner: 'This row is a liner REPLACEMENT — a four-figure job. Any small number here would be a repair, not a replacement.',
-    chemicals: 'Cost plus whatever you carry.',
-    heater: 'Depends on the unit.',
-    'drain-fill': 'Water is billed by your municipality, not by us.',
-    inspection: 'Often free, often folded into the visit.'
-  }),
-  general: Object.freeze({
-    materials: 'Left blank on purpose. A seeded $0 is a service the picker quietly gives away.',
-    visit: 'Whatever a standard call is worth to you.'
-  })
-});
-
-// ───────────────────────────────────────────────────────────────────────────
-// THE READY-TO-WRITE PRICING NODE
-//
-// `TRADES[key].pricing` is a complete `settings.pricing` node in the exact
-// shape `priceBook()` has always read and the batch writer in
-// routes/Settings.svelte (:116) already knows how to commit:
-//
-//     settings.pricing.catalog.<key>.{ label, unit, icon, custom, hidden }
-//     settings.pricing.order[]
-//
-// It is built by catalog.js `pricingFromServices()`, which is the ONE compiler
-// for this shape — writing a second one here is how two surfaces start
-// disagreeing about a price book. Nothing new is stored, no reader learns a
-// word, and no migration is involved: applying a pack is a settings write.
-//
-// NO `rate` KEY APPEARS ANYWHERE IN IT. See the anchors block above.
-//
-// WINDOW CLEANING IS THE PROOF. Its rows are the twelve compiled CATALOG
-// services re-stated with their exact compiled label, unit and icon, so
-// `pricingFromServices` writes no override for any of them and hides none of
-// them. `TRADES['window-cleaning'].pricing` is therefore `{ catalog: {},
-// order: [the twelve compiled keys in compiled order] }` — a node that resolves
-// byte-for-byte identically to Sam's untouched workspace. Applying the house
-// pack to the house business is a no-op, which is exactly the invariant this
-// whole module is built on.
-// ───────────────────────────────────────────────────────────────────────────
-
-/** The seed rows for a profile, as plain `{key,label,unit,icon}` — never with a
- *  rate. Window cleaning (services: null) seeds from the compiled CATALOG. */
-function seedRows(profile) {
-  const rows = profile.services
-    ? profile.services
-    : CATALOG.map(c => ({ key: c.key, label: c.label, unit: c.unit, icon: c.icon }));
-  // Strip everything the price-book compiler does not store, `rate` above all.
-  return rows.map(r => ({ key: r.key, label: r.label, unit: r.unit, icon: r.icon }));
-}
-
-/** Deep-freeze the two levels of a pricing node so a consumer cannot mutate
- *  shared trade content on its way to a Firestore write. */
-function freezePricing(pricing) {
-  if (pricing && pricing.catalog) {
-    for (const k of Object.keys(pricing.catalog)) Object.freeze(pricing.catalog[k]);
-    Object.freeze(pricing.catalog);
-  }
-  if (Array.isArray(pricing?.order)) Object.freeze(pricing.order);
-  return Object.freeze(pricing);
-}
-
-/**
- * THE REGISTRY — AND, AS OF 2026-08-03, THE ONLY ONE.
- *
- * Every record is its profile plus one compiled field, `pricing` — the
- * ready-to-write `settings.pricing` node for that trade. See the block above.
- *
- * ═══════════════════════════════════════════════════════════════════════════
- * THIS OBJECT IS CANONICAL FOR EVERY TRADE FACT. THE OTHERS READ FROM IT.
- * ═══════════════════════════════════════════════════════════════════════════
- * Three files once held a trade table and they disagreed:
- *
- *   • THIS ONE — keys, display names, the vocabulary, the seed services with
- *     their units and icons, the ready-to-write price pack, the anchors, the
- *     default booking length, weatherCritical.
- *   • `workspace.svelte.js` — a second `TRADES` array with its own ids, its own
- *     labels ("Landscaping & lawn care" vs "Landscaping"), its own suggested
- *     service list ('Window Cleaning · Interior' first) and an id this file
- *     does not have ('other' where this file says 'general').
- *   • `business.js` — identity, which is a different question and stays there.
- *
- * THE CONFLICT THAT DECIDED IT: whichever list the onboarding wizard reads
- * becomes what a new tenant's persisted job, quote and invoice rows say
- * FOREVER. This file wins because it is already the one being persisted from —
- * `routes/Signup.svelte:52` reads `TRADES` from here ("that module owns the
- * trade registry"), `lib/seed.js:58` reads `TRADES`, `DEFAULT_TRADE_KEY` and
- * `tradeServices()` from here, and `TRADES[key].pricing` is the only node in
- * the codebase shaped for `patchData({ settings: { pricing } })`. The
- * workspace array had zero importers.
- *
- * WHAT MOVED: `workspace.svelte.js` no longer holds a trade table. Its ids,
- * labels, suggested services and team noun are COMPILED from this object at
- * module load. It keeps only the four chrome words this file has no slot for
- * (quote, quotes, asset, verbPast). Adding a trade here adds it there.
- *
- * SO: A TRADE FACT GOES IN EXACTLY ONE PLACE — HERE. If you find yourself
- * typing a trade's name, service list or vocabulary into another file, that is
- * the bug this ruling exists to prevent.
- */
-export const TRADES = Object.freeze(Object.fromEntries(
-  Object.entries(TRADE_PROFILES).map(([key, profile]) => {
-    const { pricing } = pricingFromServices(seedRows(profile));
-    return [key, Object.freeze({ ...profile, pricing: freezePricing(pricing) })];
-  })
-));
-
-/** Every trade key, in picker order — house trade first, neutral last. */
+/** Every trade key, in picker order — the outdoor route trades first, the
+ *  neutral one last. Signup offers exactly these. */
 export const TRADE_KEYS = Object.freeze([
   'window-cleaning',
   'pressure-washing',
   'gutters',
   'landscaping',
+  'snow-removal',
+  'holiday-lighting',
   'painting',
-  'roofing',
-  'hvac',
   'pools',
   'property-maintenance',
   'general'
 ]);
 
 /**
- * The trade an operator who has never touched the setting resolves to.
- *
- * DO NOT CHANGE THIS TO 'general'. It is 'window-cleaning' so that the live
- * business — which has no `settings.trade` node and never will unless Sam sets
- * one — keeps rendering the exact words it renders today. This constant is the
- * whole byte-identical guarantee.
+ * The trade a workspace with no `settings.trade` resolves to. Every business
+ * created through signup has one, so this only answers for a corrupt or
+ * missing setting — and the words it falls back to must still read sensibly.
  */
 export const DEFAULT_TRADE_KEY = 'window-cleaning';
 
@@ -1455,167 +1027,6 @@ export { SERVICE_MINUTES_MAX };
 export function tradeFields(key) {
   const t = key ? (TRADES[key] || TRADES[DEFAULT_TRADE_KEY]) : trade();
   return t.fields || TRADES.general.fields;
-}
-
-/**
- * The seed service list for a trade.
- *
- * Window cleaning returns catalog.js's compiled CATALOG reshaped to the seed
- * row shape, WITH its real rates — those twelve numbers are the live business's
- * actual price list and catalog.js is their only home. Every other trade
- * returns rows with `rate: null`.
- *
- * @param {string} [key] a TRADE_KEYS member; defaults to the trade in force
- * @returns {ReadonlyArray<{key,label,rate,unit,icon,minimumBearing}>}
- */
-export function tradeServices(key) {
-  const k = key && Object.prototype.hasOwnProperty.call(TRADES, key) ? key : tradeKey();
-  const t = TRADES[k];
-  if (t.services) return t.services;
-  // window-cleaning: the compiled price book IS the seed.
-  return Object.freeze(CATALOG.map(c => Object.freeze({
-    key: c.key,
-    label: c.label,
-    rate: c.rate,
-    unit: c.unit,
-    icon: c.icon,
-    minimumBearing: false
-  })));
-}
-
-/**
- * True when a trade's seed carries no real prices — i.e. everything except
- * window cleaning. A seeding UI must branch on this: it may show the LIST, but
- * it must ask the operator for every number before anything reaches
- * `settings.pricing`. Writing a null rate through would price the service at
- * zero (priceBook() reads a rateless custom service as 0).
- */
-export function servicesNeedPricing(key) {
-  return tradeServices(key).some(s => s.rate == null);
-}
-
-// ───────────────────────────────────────────────────────────────────────────
-// THE PACK, AND THE NUMBERS THAT ARE NOT IN IT
-// ───────────────────────────────────────────────────────────────────────────
-
-/**
- * The ready-to-write `settings.pricing` node for a trade.
- *
- * This is the whole contract onboarding consumes. `TRADES[key].pricing` is the
- * same object; this is the tolerant accessor for a caller holding a string.
- *
- *     const pricing = tradePricing('roofing');
- *     await patchData({ settings: { pricing } });      // ONE merge write
- *
- * — or, preferably, hand it to the batch writer in routes/Settings.svelte,
- * which already carries the owner gate and the audit entry.
- *
- * CONTAINS NO RATES. Every service arrives named, unitted and ordered, and
- * unpriced. That is the design, not a gap: see the ANCHORS block.
- *
- * @param {string} [key] a TRADE_KEYS member; defaults to the trade in force
- * @returns {{catalog: object, order?: string[]}} frozen
- */
-export function tradePricing(key) {
-  const k = key && Object.prototype.hasOwnProperty.call(TRADES, key) ? key : tradeKey();
-  return TRADES[k].pricing;
-}
-
-/**
- * The starting dollar figures for a trade — `{ serviceKey: dollars }`.
- *
- * ALWAYS RENDER `ANCHOR_DISCLAIMER` BESIDE THESE. They are a plausible Ontario
- * starting point and nothing more; a number here that reaches a customer's
- * quote unedited is a real loss for a real crew.
- *
- * Empty for window cleaning, whose numbers are the live business's actual price
- * list and live in catalog.js CATALOG.
- *
- * @param {string} [key]
- * @returns {Readonly<Record<string, number>>}
- */
-export function tradeAnchors(key) {
-  const k = key && Object.prototype.hasOwnProperty.call(TRADES, key) ? key : tradeKey();
-  return TRADE_ANCHORS[k] || Object.freeze({});
-}
-
-/**
- * The services in a trade's pack that carry no starting number, each with the
- * one-sentence reason, in pack order.
- *
- * An onboarding screen should show these — "we did not guess this one, here is
- * why" reads as competence; a silent blank reads as a bug.
- *
- * @param {string} [key]
- * @returns {Array<{key: string, label: string, unit: string, why: string}>}
- */
-export function anchorGaps(key) {
-  const k = key && Object.prototype.hasOwnProperty.call(TRADES, key) ? key : tradeKey();
-  const anchors = TRADE_ANCHORS[k] || {};
-  const why = ANCHOR_GAPS[k] || {};
-  return tradeServices(k)
-    .filter(s => s.rate == null && !(s.key in anchors))
-    .map(s => Object.freeze({
-      key: s.key,
-      label: s.label,
-      unit: s.unit,
-      why: why[s.key] || 'Your market, your drive time, your crew cost. Only you know this one.'
-    }));
-}
-
-/**
- * The pack WITH its starting numbers filled in — the opt-in form.
- *
- * ═══ ONLY CALL THIS AFTER THE OPERATOR HAS SEEN THE NUMBERS ═══
- *
- * `tradePricing()` is the default and it writes no money. This function exists
- * for the one flow that has already shown every anchor beside
- * `ANCHOR_DISCLAIMER` and had a human press a button. It is deliberately not an
- * option on `tradePricing()`, because an option is something a caller can reach
- * by accident and this is not.
- *
- * Services with no anchor stay unpriced — they are never filled with 0. A $0
- * service is a service the picker quietly gives away, which is the exact
- * failure catalog.js `pricingFromServices()` warns about.
- *
- * The rates it does write still pass catalog.js's `seedableRate()` (finite,
- * ≥ 0, ≤ KIT_RATE_MAX, rounded to cents) and still land inside the range the
- * settings manifest validates, so the operator's next save cannot be rejected
- * by a value this function put there.
- *
- * @param {string} [key]
- * @returns {{catalog: object, order?: string[]}} a fresh, unfrozen node
- */
-export function pricingWithAnchors(key) {
-  const k = key && Object.prototype.hasOwnProperty.call(TRADES, key) ? key : tradeKey();
-  const anchors = TRADE_ANCHORS[k] || {};
-  const rows = tradeServices(k).map(s => ({
-    key: s.key,
-    label: s.label,
-    unit: s.unit,
-    icon: s.icon,
-    // ONLY an anchor is ever written. A window-cleaning row's `rate` is the
-    // COMPILED CATALOG rate, and re-stating it as an override would freeze
-    // twelve live prices against any future re-price in code — a value the
-    // operator would then have to un-set by hand to get the shipped one back.
-    // Left alone, it resolves from CATALOG exactly as it does today.
-    ...(typeof anchors[s.key] === 'number' ? { rate: anchors[s.key] } : {})
-  }));
-  const { pricing } = pricingFromServices(rows);
-  return pricing;
-}
-
-/**
- * The unit vocabulary a price-book picker should offer for a trade:
- * CATALOG_UNITS first (so the existing editor is unchanged), then the extra
- * units this trade's seed actually uses, in seed order.
- */
-export function unitsForTrade(key) {
-  const out = [...CATALOG_UNITS];
-  for (const s of tradeServices(key)) {
-    if (s.unit && !out.includes(s.unit)) out.push(s.unit);
-  }
-  return Object.freeze(out);
 }
 
 /**

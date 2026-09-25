@@ -176,21 +176,8 @@ function freezeKit(kit) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ─── Window cleaning ───────────────────────────────────────────────────────
-// The house trade, and the proof that applying a kit changes nothing
-// structural: every row below is a compiled CATALOG service, re-stated with its
-// EXACT compiled label, unit and icon, in compiled order. `pricingFromServices`
-// therefore writes no override for any of them and hides none of them, so a
-// workspace that applies this kit resolves byte-for-byte as an untouched
-// workspace does today. The only thing it adds is a minimum-visit line, which
-// arrives unpriced.
-//
-// The knowledge this kit carries is in `basis`, `drives`, `measure` and the
-// scope — the parts a new operator needs and the compiled array has never had.
-//
-// KEEP THE LABELS IN SYNC WITH CATALOG. If a compiled label is ever reworded,
-// reword it here too, or this kit starts writing a redundant override that the
-// operator then has to un-set by hand. `kitIssues()` cannot catch that; only
-// this comment can.
+// Residential glass first, with the gutter, wash and screen add-ons a window
+// route sells alongside it.
 const WINDOW_CLEANING = freezeKit({
   id: 'window-cleaning',
   trade: 'Window cleaning',
@@ -283,7 +270,7 @@ const PRESSURE_WASHING = freezeKit({
   blurb: 'Exterior surface cleaning — house wash, flatwork, decks, fences, roofs.',
   aliases: ['power washing', 'soft wash', 'exterior cleaning'],
   pricingBasis: 'By SURFACE and by AREA. Different surfaces price differently per square foot — flatwork is not siding is not a roof.',
-  units: ['per sq ft', 'per linear ft', 'flat', 'per hour', 'each'],
+  units: ['per sq ft', 'per linear foot', 'flat', 'per hour', 'each'],
   services: [
     { key: 'house-soft-wash', label: 'House wash · soft wash', unit: 'per sq ft', icon: 'home',
       basis: 'Measured on wall area, not floor area. Low pressure and chemistry, not a lance — pressure destroys siding.',
@@ -300,13 +287,13 @@ const PRESSURE_WASHING = freezeKit({
     { key: 'deck-seal', label: 'Deck sealing or staining', unit: 'per sq ft', icon: 'star', addOn: true,
       basis: 'Sold with the wash, never instead of it. Priced per sq ft plus material.',
       drives: 'Number of coats, spindle count, product chosen, drying weather.' },
-    { key: 'fence-wash', label: 'Fence washing', unit: 'per linear ft', icon: 'menu',
+    { key: 'fence-wash', label: 'Fence washing', unit: 'per linear foot', icon: 'menu',
       basis: 'Per linear foot — state clearly whether that is one side or both.',
       drives: 'Height, one side or two, wood vs vinyl, growth at the base.' },
     { key: 'roof-soft-wash', label: 'Roof soft wash', unit: 'per sq ft', icon: 'home',
       basis: 'Chemical treatment of moss and algae. Never high pressure on shingles.',
       drives: 'Pitch, height, access, how far the growth has gone, runoff protection for plants.' },
-    { key: 'gutter-brighten', label: 'Gutter face brightening', unit: 'per linear ft', icon: 'home', addOn: true,
+    { key: 'gutter-brighten', label: 'Gutter face brightening', unit: 'per linear foot', icon: 'home', addOn: true,
       basis: 'Removing the black tiger stripes from the gutter face. Hand work, per foot.',
       drives: 'Storeys, length, how baked-on the staining is.' },
     { key: 'concrete-seal', label: 'Concrete sealing', unit: 'per sq ft', icon: 'star', addOn: true,
@@ -372,9 +359,9 @@ const GUTTERS = freezeKit({
   blurb: 'Gutter cleaning, guards, downspouts and repairs.',
   aliases: ['eavestrough', 'gutter cleaning', 'leafguard'],
   pricingBasis: 'By LINEAR FOOT of gutter, or a flat per-storey price for a standard home. Storey count is the biggest single multiplier.',
-  units: ['per linear ft', 'flat', 'each', 'per hour'],
+  units: ['per linear foot', 'flat', 'each', 'per hour'],
   services: [
-    { key: 'gutter-clean-lf', label: 'Gutter cleaning · per foot', unit: 'per linear ft', icon: 'home',
+    { key: 'gutter-clean-lf', label: 'Gutter cleaning · per foot', unit: 'per linear foot', icon: 'home',
       basis: 'Measured along the eave. The honest basis for anything that is not a standard bungalow.',
       drives: 'Storeys (a second storey typically prices up, not the same), roof pitch, tree cover, gutter width.' },
     { key: 'gutter-clean-flat', label: 'Gutter cleaning · standard home', unit: 'flat', icon: 'home',
@@ -383,16 +370,16 @@ const GUTTERS = freezeKit({
     { key: 'downspout-clear', label: 'Downspout clearing', unit: 'each', icon: 'menu', addOn: true,
       basis: 'Per downspout flushed and proven to run.',
       drives: 'Underground drains, elbows, whether it needs to come apart.' },
-    { key: 'gutter-guard', label: 'Gutter guard supply and install', unit: 'per linear ft', icon: 'star',
+    { key: 'gutter-guard', label: 'Gutter guard supply and install', unit: 'per linear foot', icon: 'star',
       basis: 'Per foot installed, material plus labour. Quote the material separately if the customer is choosing.',
       drives: 'Guard type (mesh vs foam vs reverse-curve), storeys, whether the gutter needs cleaning first.' },
-    { key: 'gutter-whiten', label: 'Gutter face whitening', unit: 'per linear ft', icon: 'sparkle', addOn: true,
+    { key: 'gutter-whiten', label: 'Gutter face whitening', unit: 'per linear foot', icon: 'sparkle', addOn: true,
       basis: 'Hand-cleaning the oxidised stripes off the outside face. Sold with a cleaning.',
       drives: 'Length, storeys, how long it has been left.' },
     { key: 'gutter-reseal', label: 'Seam and corner resealing', unit: 'each', icon: 'menu',
       basis: 'Per joint or corner sealed.',
       drives: 'How many are leaking, whether the section needs to come down.' },
-    { key: 'gutter-rehang', label: 'Rehang and re-pitch', unit: 'per linear ft', icon: 'menu',
+    { key: 'gutter-rehang', label: 'Rehang and re-pitch', unit: 'per linear foot', icon: 'menu',
       basis: 'Per foot re-secured and re-pitched so it actually drains.',
       drives: 'Rotten fascia (a different trade — flag it), spike vs hidden hanger, section length.' },
     { key: 'gutter-repair', label: 'Repairs and small parts', unit: 'per hour', icon: 'menu',
@@ -547,6 +534,177 @@ const LANDSCAPING = freezeKit({
   mustConfirm: ['every rate', 'lot-size bands behind each per-visit price', 'the visit count in a seasonal contract', 'claimBullets', 'local licensing for any product applied']
 });
 
+// ─── Snow removal ──────────────────────────────────────────────────────────
+// The winter half of most outdoor crews in Canada, and a whole business for
+// many. Priced two ways that must not be confused: a SEASON (one number for the
+// winter, every storm past the trigger depth) and a PUSH (per visit, on call).
+const SNOW_REMOVAL = freezeKit({
+  id: 'snow-removal',
+  trade: 'Snow removal',
+  blurb: 'Driveways, walkways and lots — seasonal contracts, per-push visits and salting.',
+  aliases: ['snow', 'snow plowing', 'snow plow', 'plowing', 'snow clearing', 'snow ploughing'],
+  pricingBasis: 'A season for homes, per push or per hour for lots. The trigger depth decides when a visit happens.',
+  units: ['per season', 'per visit', 'per hour', 'flat', 'each'],
+  services: [
+    { key: 'season-residential', label: 'Residential season contract', unit: 'per season', icon: 'cloud',
+      basis: 'One price for the winter, cleared every time a snowfall passes the trigger depth.',
+      drives: 'Driveway length and width, trigger depth, walkway included or not, cars parked out front.' },
+    { key: 'push-residential', label: 'Driveway clear · per visit', unit: 'per visit', icon: 'cloud',
+      basis: 'On call, for customers who will not sign a season. Priced above a season visit, because it is.',
+      drives: 'Driveway size, snow depth on the day, whether the plow windrow at the end is included.' },
+    { key: 'walkway-steps', label: 'Walkways and steps', unit: 'per visit', icon: 'home', addOn: true,
+      basis: 'Shovelled or blown by hand, on top of the driveway.',
+      drives: 'Length, number of steps, whether it is salted after.' },
+    { key: 'salting', label: 'Salting and de-icing', unit: 'per visit', icon: 'sparkle', addOn: true,
+      basis: 'Per application, material included. Say which product — pet-safe costs more.',
+      drives: 'Area, product, how often freezing rain comes through.' },
+    { key: 'lot-plowing', label: 'Commercial lot plowing', unit: 'per hour', icon: 'building',
+      basis: 'Hourly per machine, or per push once you know the lot.',
+      drives: 'Lot size, the hour it must be open by, piling room, curbs and islands.' },
+    { key: 'season-commercial', label: 'Commercial season contract', unit: 'per season', icon: 'building',
+      basis: 'A fixed winter price. Say what happens in a record season — a cap, or an overage rate.',
+      drives: 'Lot size, response time promised, salting included or not.' },
+    { key: 'snow-haul', label: 'Snow relocation and hauling', unit: 'per hour', icon: 'menu',
+      basis: 'When there is nowhere left to pile it. Machine and truck hours.',
+      drives: 'Volume, distance to where it can go, equipment needed.' },
+    { key: 'roof-snow', label: 'Roof snow removal', unit: 'per hour', icon: 'home',
+      basis: 'Hand work from the roof or a ladder. Always hourly.',
+      drives: 'Pitch, height, ice under the snow, fall protection.' },
+    { key: 'ice-dam', label: 'Ice dam removal', unit: 'per hour', icon: 'home',
+      basis: 'Steam, never chipping — chipping damages shingles. Hourly.',
+      drives: 'Length of eave, ice thickness, access.' },
+    { key: 'minimum-visit', label: 'Minimum visit charge', unit: 'flat', icon: 'menu',
+      basis: 'The floor for rolling a truck out in a storm for a small job.',
+      drives: 'Drive distance and how full the route is that night.' }
+  ],
+  defaults: {
+    jobHours: 0.5,
+    crewSize: 1,
+    depositPct: null,
+    recurringDays: null,     // storms, not a calendar
+    minimumCharge: true
+  },
+  measure: [
+    'Driveway length and width, or how many cars it holds',
+    'Walkways and steps, and whether they are included',
+    'The trigger depth the customer wants',
+    'Where the snow can be piled',
+    'What is in the way — curbs, gardens, a basketball net, cars parked out front'
+  ],
+  scope: {
+    title: "What's included",
+    bullets: [
+      'Driveway cleared after every snowfall past the trigger depth',
+      'The windrow the city plow leaves at the end of the driveway',
+      'Front walkway and steps cleared',
+      'Edges staked before the first snow so nothing gets hit'
+    ]
+  },
+  claimBullets: [
+    'Fully insured',
+    'Cleared before 7 am on weekdays'
+  ],
+  terms: [
+    'A visit happens when snowfall passes the trigger depth on this quote.',
+    'The season price covers the dates on this quote. Visits outside them are billed per visit.',
+    'Please keep the driveway clear of cars and anything that could be buried when snow is forecast.'
+  ],
+  templates: [
+    { key: 'tmw', label: 'Storm coming',
+      body: "Hi {name}, snow is on the way. We'll clear you once it passes the trigger depth — please keep the driveway clear of cars if you can. No need to be home." },
+    { key: 'done', label: 'Done',
+      body: "Hi {name}, you're cleared — driveway, end of the driveway and front walk. Text me if the city plow comes back through and leaves a bank." }
+  ],
+  mustConfirm: ['every rate', 'trigger depth', 'the season dates', 'what a record season costs on a commercial contract', 'claimBullets']
+});
+
+// ─── Holiday lighting ──────────────────────────────────────────────────────
+// Christmas and holiday light installs: a trade of its own for some crews and
+// the autumn add-on for many window and gutter crews. Sold by the linear foot of
+// roofline, with the lights either the customer's or supplied for the season.
+const HOLIDAY_LIGHTING = freezeKit({
+  id: 'holiday-lighting',
+  trade: 'Holiday lighting',
+  blurb: 'Christmas and holiday lights — install, takedown and storage.',
+  aliases: ['christmas lights', 'christmas light installation', 'holiday lights', 'lights', 'light installation', 'christmas lighting'],
+  pricingBasis: 'By the linear foot of roofline, with trees, shrubs and storage priced on top.',
+  units: ['per linear foot', 'each', 'flat', 'per season', 'per hour'],
+  services: [
+    { key: 'roofline-install', label: 'Roofline lights · install', unit: 'per linear foot', icon: 'star',
+      basis: 'Measured along the eaves and peaks. Clips included.',
+      drives: 'Storeys, roof pitch, peaks and gables, whose lights they are.' },
+    { key: 'lights-supplied', label: 'Lights supplied for the season', unit: 'per linear foot', icon: 'star',
+      basis: 'Your commercial-grade lights on their house for the season, back to you at takedown.',
+      drives: 'Bulb style (C9, mini, strip), colour, how many seasons a set lasts you.' },
+    { key: 'tree-wrap', label: 'Tree and trunk wraps', unit: 'each', icon: 'star',
+      basis: 'Per tree, priced on height and how tight the wrap is.',
+      drives: 'Height, trunk only or branches too, whether it needs a lift.' },
+    { key: 'shrub-lights', label: 'Shrubs and hedges', unit: 'each', icon: 'star', addOn: true,
+      basis: 'Net lights or wraps, per shrub.',
+      drives: 'Size and count.' },
+    { key: 'pathway-lights', label: 'Pathway and driveway lights', unit: 'per linear foot', icon: 'star', addOn: true,
+      basis: 'Stakes along a walk or driveway edge. Install before the ground freezes.',
+      drives: 'Length, frozen ground, how far the power has to run.' },
+    { key: 'wreath-garland', label: 'Wreaths and garland', unit: 'each', icon: 'star', addOn: true,
+      basis: 'Hung and lit, per piece.',
+      drives: 'Size, height, power run.' },
+    { key: 'timers-power', label: 'Timers and power setup', unit: 'flat', icon: 'menu',
+      basis: 'Outdoor timer, cord runs, and a check that the outlet is GFCI protected.',
+      drives: 'Distance to the outlet, number of circuits.' },
+    { key: 'takedown', label: 'Takedown', unit: 'flat', icon: 'menu',
+      basis: 'Most crews include it in the install price. List it only if you charge it separately.',
+      drives: 'Snow and ice on the roof when it comes down.' },
+    { key: 'storage', label: 'Off-season storage', unit: 'per season', icon: 'menu', addOn: true,
+      basis: 'Their lights boxed, labelled and stored until next year.',
+      drives: 'Volume, and whether you test every strand before it goes back up.' },
+    { key: 'service-call', label: 'Mid-season service call', unit: 'flat', icon: 'menu',
+      basis: 'A strand out in December. If you include one free, say so on the quote.',
+      drives: 'Drive distance, how much needs fixing.' },
+    { key: 'minimum-visit', label: 'Minimum install charge', unit: 'flat', icon: 'menu',
+      basis: 'The floor for a ladder, a truck and two people on a small house.',
+      drives: 'Drive distance and how tight the install calendar is.' }
+  ],
+  defaults: {
+    jobHours: 3,
+    crewSize: 2,
+    depositPct: null,
+    recurringDays: 365,
+    minimumCharge: true
+  },
+  measure: [
+    'Roofline length — eaves and peaks, by storey',
+    'Trees and shrubs to light, with rough heights',
+    'Where the outdoor outlets are',
+    "The customer's own lights, or yours",
+    'Colour and bulb style they want'
+  ],
+  scope: {
+    title: "What's included",
+    bullets: [
+      'Lights installed to the layout agreed on this quote',
+      'Clips, timers and cord runs',
+      'Every strand tested before it goes up',
+      'Takedown after the season'
+    ]
+  },
+  claimBullets: [
+    'Fully insured',
+    'Free service call if a strand goes out during the season'
+  ],
+  terms: [
+    'The price covers the layout on this quote. Anything added on the day is quoted before we put it up.',
+    'Takedown is booked after the season on a dry day.',
+    'Supplied lights stay ours and come down at takedown.'
+  ],
+  templates: [
+    { key: 'tmw', label: "Tomorrow's install",
+      body: "Hi {name}, we're putting your lights up tomorrow at {time}. We'll need the outdoor outlets working and room for a ladder along the house. No need to be home." },
+    { key: 'done', label: 'Done',
+      body: "Hi {name}, your lights are up and on the timer. If a strand goes out, text me and we'll sort it." }
+  ],
+  mustConfirm: ['every rate', 'whether takedown is included', 'claimBullets']
+});
+
 // ─── Painting ──────────────────────────────────────────────────────────────
 const PAINTING = freezeKit({
   id: 'painting',
@@ -571,7 +729,7 @@ const PAINTING = freezeKit({
     { key: 'exterior-siding', label: 'Exterior · siding and body', unit: 'per sq ft', icon: 'building',
       basis: 'Wall area. Weather and access decide the schedule more than the size does.',
       drives: 'Storeys and staging, substrate (wood vs stucco vs metal), washing and scraping needed, season.' },
-    { key: 'exterior-trim', label: 'Exterior · trim, soffit and fascia', unit: 'per linear ft', icon: 'building',
+    { key: 'exterior-trim', label: 'Exterior · trim, soffit and fascia', unit: 'per linear foot', icon: 'building',
       basis: 'Per linear foot. Slow, high, detailed work — never fold it into the body price.',
       drives: 'Height, condition, colour contrast needing extra coats.' },
     { key: 'deck-fence-stain', label: 'Deck and fence staining', unit: 'per sq ft', icon: 'sparkle',
@@ -635,193 +793,6 @@ const PAINTING = freezeKit({
       body: "Hi {name}, we're finished and cleaned up. Give the paint a few days to fully cure before you wash or lean anything against it. Take a walk around and text me if you spot anything you'd like touched up." }
   ],
   mustConfirm: ['every rate', 'the 25% deposit default', 'whether materials are included or passed through', 'claimBullets', 'lead-safe certification before claiming it']
-});
-
-// ─── HVAC ──────────────────────────────────────────────────────────────────
-const HVAC = freezeKit({
-  id: 'hvac',
-  trade: 'HVAC',
-  blurb: 'Service calls, tune-ups, maintenance plans, installs.',
-  aliases: ['heating', 'cooling', 'air conditioning', 'furnace'],
-  pricingBasis: 'A flat DIAGNOSTIC fee to get there, then labour plus parts — or flat-rate per task. Recurring revenue comes from maintenance plans, not from calls.',
-  units: ['flat', 'per hour', 'each', 'per year', 'per visit'],
-  services: [
-    { key: 'diagnostic-call', label: 'Diagnostic service call', unit: 'flat', icon: 'menu',
-      basis: 'The flat fee to attend and diagnose. Often waived or credited if the repair is booked.',
-      drives: 'Travel zone, after-hours, emergency.' },
-    { key: 'labour', label: 'Labour', unit: 'per hour', icon: 'menu',
-      basis: 'Hourly after the diagnostic, or roll into a flat-rate task price.',
-      drives: 'Licence level required, whether a helper is needed.' },
-    { key: 'furnace-tuneup', label: 'Furnace tune-up', unit: 'flat', icon: 'cloud',
-      basis: 'Flat per unit, annually. The fall bread-and-butter.',
-      drives: 'Unit type, age, whether filters are included.' },
-    { key: 'ac-tuneup', label: 'AC tune-up', unit: 'flat', icon: 'cloud',
-      basis: 'Flat per unit, annually. The spring counterpart.',
-      drives: 'Unit type, refrigerant check, coil cleaning included or not.' },
-    { key: 'maintenance-plan', label: 'Maintenance plan', unit: 'per year', icon: 'star',
-      basis: 'Annual per household — spring and fall visits, priority booking, a discount on repairs. State exactly what is included.',
-      drives: 'Number of visits, number of systems, discount level, priority promise.' },
-    { key: 'filter-change', label: 'Filter supply and change', unit: 'each', icon: 'menu', addOn: true,
-      basis: 'Per filter, material plus the minute it takes.',
-      drives: 'Filter size and MERV rating.' },
-    { key: 'duct-cleaning', label: 'Duct cleaning', unit: 'flat', icon: 'cloud',
-      basis: 'Flat per home, sometimes banded by vent count. Say how many vents the price covers.',
-      drives: 'Vent count, home size, sanitising, dryer vent included.' },
-    { key: 'thermostat-install', label: 'Thermostat supply and install', unit: 'each', icon: 'menu',
-      basis: 'Per unit installed. Smart thermostats add configuration time.',
-      drives: 'Wiring (a C-wire may be missing), model, app setup and walkthrough.' },
-    { key: 'system-install', label: 'System replacement or install', unit: 'flat', icon: 'building',
-      basis: 'Quoted per project after a site visit and a load calculation. Never priced off a phone call.',
-      drives: 'Equipment, ducting changes, electrical, permits, rebates, removal and disposal.' },
-    { key: 'after-hours', label: 'After-hours and emergency', unit: 'per hour', icon: 'star',
-      basis: 'Its own rate, stated up front before the truck rolls.',
-      drives: 'Time of day, weekend or holiday, callout minimum.' },
-    { key: 'humidifier-service', label: 'Humidifier or HRV service', unit: 'flat', icon: 'cloud', addOn: true,
-      basis: 'Flat per unit, usually sold alongside a furnace tune-up.',
-      drives: 'Unit type, pad or core replacement.' }
-  ],
-  defaults: {
-    jobHours: 2,
-    crewSize: 1,
-    depositPct: null,
-    recurringDays: 182,      // spring AC, fall furnace
-    minimumCharge: true
-  },
-  measure: [
-    'Equipment make, model and age',
-    'Fuel type and system layout',
-    'Symptom, and when it started',
-    'Number of systems and zones',
-    'Filter sizes on site',
-    'Access to the mechanical room, attic or crawlspace',
-    'Anyone home aged 16+ for the appointment'
-  ],
-  scope: {
-    title: "What's included",
-    bullets: [
-      'Full system inspection and safety check',
-      'Findings explained in plain language before any work is done',
-      'Repairs quoted for approval before we start',
-      'Workspace left clean and the system left running'
-    ]
-  },
-  claimBullets: [
-    'Licensed and certified technicians',
-    'Fully insured',
-    'Parts and labour warranty',
-    'Manufacturer-authorised service'
-  ],
-  terms: [
-    'The diagnostic fee covers attending and identifying the fault. Repairs are quoted for your approval before any work starts.',
-    'Parts availability can affect timing on older equipment.',
-    'Someone aged 16 or over needs to be home for the appointment.',
-    'Gas, electrical and refrigerant work is performed only by appropriately certified technicians.'
-  ],
-  templates: [
-    { key: 'confirm', label: 'Confirm',
-      body: "Hi {name}, confirming your {service} — {date} at {time}. We'll need access to the furnace or air handler, and someone 16 or over at home. Reply yes and I'll lock it in." },
-    { key: 'omw', label: 'On the way',
-      body: "Hi {name}, it's {owner} — the tech is on the way to you now, about 20 minutes out." },
-    { key: 'done', label: 'Done',
-      body: "Hi {name}, we're done — the system's running and I've gone over what we found. Anything we recommended is on the invoice as a separate line so there are no surprises. Text me any time if it acts up." }
-  ],
-  mustConfirm: ['every rate', 'the diagnostic fee and whether it is credited against a repair', 'after-hours rate', 'exactly what a maintenance plan includes', 'claimBullets — licensing and certification claims are regulated']
-});
-
-// ─── Roofing ───────────────────────────────────────────────────────────────
-const ROOFING = freezeKit({
-  id: 'roofing',
-  trade: 'Roofing',
-  blurb: 'Inspections, repairs, replacements, flashing and emergency work.',
-  aliases: ['roofer', 'shingles', 'roof repair'],
-  pricingBasis: 'Replacement sells by the SQUARE (100 sq ft of roof surface, not floor area), adjusted for pitch and layers. Repairs are flat or hourly.',
-  units: ['per square', 'per sq ft', 'flat', 'each', 'per hour'],
-  services: [
-    { key: 'roof-inspection', label: 'Roof inspection and report', unit: 'flat', icon: 'home',
-      basis: 'Flat, with photos. Often credited against work booked.',
-      drives: 'Roof size, pitch, whether a written report or drone imagery is wanted.' },
-    { key: 'shingle-repair', label: 'Shingle repair', unit: 'flat', icon: 'home',
-      basis: 'Flat per repair area, quoted after a look. Small repairs still cost a full setup.',
-      drives: 'Access, pitch, matching old shingles, how many spots.' },
-    { key: 'roof-replace', label: 'Roof replacement', unit: 'per square', icon: 'building',
-      basis: 'Per square (100 sq ft) of roof surface, tear-off included or stated separately.',
-      drives: 'Pitch, storeys, existing layers to tear off, deck condition, shingle grade, waste and disposal.' },
-    { key: 'tear-off', label: 'Tear-off and disposal', unit: 'per square', icon: 'menu',
-      basis: 'Per square removed. Price by LAYER — a second layer is a second tear-off.',
-      drives: 'Number of layers, disposal fees, driveway access for a bin.' },
-    { key: 'deck-repair', label: 'Deck and sheathing repair', unit: 'per sq ft', icon: 'menu', addOn: true,
-      basis: 'Per sheet or per square foot, quoted as a contingency — nobody knows until the roof is open.',
-      drives: 'Rot found, sheet size, structural work needed.' },
-    { key: 'underlayment', label: 'Underlayment and ice-and-water', unit: 'per square', icon: 'menu', addOn: true,
-      basis: 'Per square. Code minimums vary by region — know yours.',
-      drives: 'Product grade, eave and valley coverage required locally.' },
-    { key: 'flashing', label: 'Flashing and valley work', unit: 'each', icon: 'menu',
-      basis: 'Per penetration or per valley. The most common source of a real leak.',
-      drives: 'Chimney vs vent vs skylight vs wall step-flashing, masonry work needed.' },
-    { key: 'vent-install', label: 'Vent and exhaust installation', unit: 'each', icon: 'menu',
-      basis: 'Per vent supplied and installed.',
-      drives: 'Vent type, ridge vs box, attic ventilation calculation.' },
-    { key: 'ice-dam', label: 'Ice dam removal', unit: 'per hour', icon: 'cloud',
-      basis: 'Hourly, steam only. Emergency winter work with its own rate.',
-      drives: 'Volume of ice, access, temperature, how urgent.' },
-    { key: 'emergency-tarp', label: 'Emergency tarp-over', unit: 'flat', icon: 'star',
-      basis: 'Flat callout to make it watertight tonight. The permanent repair is quoted separately.',
-      drives: 'Time of day, area to cover, weather at the time.' },
-    { key: 'moss-treatment', label: 'Moss and algae treatment', unit: 'per sq ft', icon: 'sparkle', addOn: true,
-      basis: 'Per square foot of treated surface. Chemical only — never pressure.',
-      drives: 'Coverage, pitch, runoff protection for landscaping.' },
-    { key: 'gutter-with-roof', label: 'Gutter replacement with roof', unit: 'per linear ft', icon: 'home', addOn: true,
-      basis: 'Per foot, sold alongside a replacement while the crew is already there.',
-      drives: 'Gutter size, fascia condition, storeys.' }
-  ],
-  defaults: {
-    jobHours: 8,
-    crewSize: 4,
-    depositPct: 30,          // MUST BE CONFIRMED — see mustConfirm
-    recurringDays: null,
-    minimumCharge: true
-  },
-  measure: [
-    'Roof area in squares, and the pitch',
-    'Number of existing layers',
-    'Storeys and access for a bin and a ladder or lift',
-    'Penetrations: chimneys, skylights, vents, valleys',
-    'Deck condition where visible, and any known leaks',
-    'Attic ventilation as it stands',
-    'Permits required locally, and who pulls them',
-    'Whether this is an insurance claim'
-  ],
-  scope: {
-    title: "What's included",
-    bullets: [
-      'Existing roof removed to the deck and hauled away',
-      'Deck inspected and re-nailed before anything goes back on',
-      'Ice-and-water membrane at eaves and valleys, underlayment over the field',
-      'New flashing at every penetration',
-      'Property protected during the work and magnet-swept for nails at the end'
-    ]
-  },
-  claimBullets: [
-    'Licensed and fully insured',
-    'WSIB coverage in good standing',
-    'Manufacturer-certified installer',
-    'Workmanship warranty in addition to the manufacturer warranty'
-  ],
-  terms: [
-    'Quote is based on the layers and deck condition visible from outside. Rotten sheathing found during tear-off is charged at the rate listed and shown to you before it is replaced.',
-    'Work is weather-dependent. We do not open a roof we cannot close the same day.',
-    'Permits, where required, are arranged before work begins.',
-    'The driveway needs to be available for the bin and the crew for the duration.'
-  ],
-  templates: [
-    { key: 'tmw', label: "Tomorrow's job",
-      body: "Hi {name}, we start on your roof tomorrow at {time}. Please keep the driveway clear for the bin and the crew, move vehicles off the street side of the house, and expect a loud day. Pets are happiest indoors." },
-    { key: 'done', label: 'Done',
-      body: "Hi {name}, the roof is finished. We've swept the property with magnets for nails and cleared the bin. Photos of the deck and flashing work are on file — text me if you'd like them sent over." },
-    { key: 'weather-hold', label: 'Weather hold',
-      body: "Hi {name}, the forecast has turned and it isn't safe to open the roof today. We're holding until the next clear window and I'll text you as soon as it's confirmed. Nothing is exposed in the meantime." }
-  ],
-  mustConfirm: ['every rate', 'the 30% deposit default', 'whether tear-off is included in the replacement rate', 'the deck-repair contingency rate', 'claimBullets — licensing, WSIB and manufacturer certification are all verifiable claims']
 });
 
 // ─── Pools and spas ────────────────────────────────────────────────────────
@@ -1071,9 +1042,9 @@ export const STARTER_KITS = Object.freeze([
   PRESSURE_WASHING,
   GUTTERS,
   LANDSCAPING,
+  SNOW_REMOVAL,
+  HOLIDAY_LIGHTING,
   PAINTING,
-  HVAC,
-  ROOFING,
   POOLS,
   PROPERTY_MAINTENANCE,
   GENERAL

@@ -141,7 +141,6 @@ import {
   TRADES as TRADE_PROFILES,
   TRADE_KEYS,
   DEFAULT_TRADE_KEY,
-  tradeServices,
   tradeKey as activeTradeKey
 } from './trades.js';
 
@@ -236,9 +235,9 @@ const CHROME_VOCAB = Object.freeze({
   'pressure-washing':     Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'surfaces', verbPast: 'washed'    }),
   landscaping:            Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'property', verbPast: 'serviced'  }),
   gutters:                Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'gutters',  verbPast: 'cleared'   }),
+  'snow-removal':         Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'driveway', verbPast: 'cleared'   }),
+  'holiday-lighting':     Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'home',     verbPast: 'installed' }),
   painting:               Object.freeze({ quote: 'estimate', quotes: 'estimates', asset: 'surfaces', verbPast: 'painted'   }),
-  hvac:                   Object.freeze({ quote: 'estimate', quotes: 'estimates', asset: 'systems',  verbPast: 'serviced'  }),
-  roofing:                Object.freeze({ quote: 'estimate', quotes: 'estimates', asset: 'roof',     verbPast: 'repaired'  }),
   pools:                  Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'pool',     verbPast: 'serviced'  }),
   'property-maintenance': Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'property', verbPast: 'completed' }),
   general:                Object.freeze({ quote: 'quote',    quotes: 'quotes',    asset: 'property', verbPast: 'completed' })
@@ -253,7 +252,7 @@ const CHROME_FALLBACK = Object.freeze({
 /**
  * The trade list, compiled from trades.js.
  *
- * Same shape this module has always exported — `{ id, label, vocab, services }`
+ * The trade list as `{ id, label, vocab }`
  * — so any consumer written against the old array still works. Only the SOURCE
  * changed.
  */
@@ -274,9 +273,7 @@ export const TRADES = Object.freeze(TRADE_KEYS.map((key) => {
       // PERSON is `workerNoun()` and it is deliberately not in this table.
       crew: profile.crew,
       verbPast: chrome.verbPast
-    }),
-    // The wizard's starting rows ARE the trade pack's rows. One list.
-    services: Object.freeze(tradeServices(key).map((s) => s.label))
+    })
   });
 }));
 

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "vite --mode emulators",
     "build": "vite build",
     "preview": "vite preview",
     "try:fresh": "node scripts/try-fresh.mjs empty",

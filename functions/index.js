@@ -32,16 +32,19 @@ const ALLOWED_ORIGINS = new Set([
   'https://crewdocket.web.app',
   'https://crewdocket.firebaseapp.com',
   'https://crewdocket.com',
-  'https://app.crewdocket.com',
-  'http://localhost:5320'
+  'https://app.crewdocket.com'
 ]);
+// Under the emulators (npm run dev:local, the e2e suite) any local dev server
+// may call in. Never true in production.
+const EMULATED = process.env.FUNCTIONS_EMULATOR === 'true';
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
 
 const rand = (n) => crypto.randomInt(n);
 
 // ─── HTTP helpers ─────────────────────────────────────────────────────────
 function cors(req, res) {
   const origin = req.get('origin') || '';
-  if (ALLOWED_ORIGINS.has(origin)) {
+  if (ALLOWED_ORIGINS.has(origin) || (EMULATED && LOCAL_ORIGIN.test(origin))) {
     res.set('Access-Control-Allow-Origin', origin);
     res.set('Vary', 'Origin');
     res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');

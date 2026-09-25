@@ -1,9 +1,11 @@
-// CWC Pro v2 — Firestore connector.
-// Reads the SAME single `/cwc/data` doc the legacy app uses. Zero migration.
+// The Firebase connection: app, Firestore, Auth, and the calls that sit
+// directly on them. Records are read and written by lib/data/ (the data
+// layer); this file owns the connection and the signed-in person.
 
 import { initializeApp } from 'firebase/app';
 import {
   initializeFirestore,
+  connectFirestoreEmulator,
   persistentLocalCache,
   persistentSingleTabManager,
   doc,
@@ -15,6 +17,7 @@ import {
 } from 'firebase/firestore';
 import {
   getAuth,
+  connectAuthEmulator,
   setPersistence,
   browserLocalPersistence,
   signInWithEmailAndPassword,
@@ -23,7 +26,7 @@ import {
   onIdTokenChanged
 } from 'firebase/auth';
 import { DEMO } from './demo.js';
-import { FB_CONFIG, FN_REGION } from './env.js';
+import { FB_CONFIG, FN_REGION, USE_EMULATORS, EMULATOR_HOST, EMULATOR_PORTS } from './env.js';
 import { toast } from './toast.svelte.js';
 // Who to go and find when the app cannot fix something itself. business.js
 // imports only format.js and env.js (both leaves), so this edge cannot close
@@ -32,12 +35,7 @@ import { toast } from './toast.svelte.js';
 // module has already been evaluated.
 import { askOwner, tellOwner } from './business.js';
 
-// The Firebase project this build talks to. It used to be an object literal
-// right here; it now lives in env.js with these exact values as the compiled
-// fallback, so an unconfigured build initialises against the identical config
-// and pointing a tenant at their own project is env vars rather than an edit
-// to this file. See env.js for the var names and for why the config is safe
-// to publish (it is — but nothing else in that file is).
+// The one Firebase project every business lives in (env.js).
 const app = initializeApp(FB_CONFIG);
 // IndexedDB persistence: returning visits paint instantly from cache,
 // Firestore reconciles in background. Single-tab mgr avoids the multi-tab
@@ -49,6 +47,7 @@ const db = initializeFirestore(app, {
   // Records are written whole; a field left undefined is simply absent.
   ignoreUndefinedProperties: true
 });
+if (USE_EMULATORS) connectFirestoreEmulator(db, EMULATOR_HOST, EMULATOR_PORTS.firestore);
 
 
 // ─── Connectivity signal ──────────────────────────────────────────────
@@ -575,6 +574,9 @@ export async function writePublicShare(shareId, data, opts = {}) {
 // Persist login across reloads (browserLocalPersistence is default but
 // being explicit avoids surprises when Firebase changes defaults).
 const auth = getAuth(app);
+if (USE_EMULATORS) {
+  connectAuthEmulator(auth, `http://${EMULATOR_HOST}:${EMULATOR_PORTS.auth}`, { disableWarnings: true });
+}
 setPersistence(auth, browserLocalPersistence).catch((e) => {
   console.warn('[auth] setPersistence failed (continuing with session-only)', e);
 });
@@ -675,8 +677,11 @@ export async function getIdToken() {
 // person's token for us. Rejects with the function's own message.
 let _fns = null;
 export async function callFunction(name, data = {}) {
-  const { getFunctions, httpsCallable } = await import('firebase/functions');
-  if (!_fns) _fns = getFunctions(app, FN_REGION);
+  const { getFunctions, httpsCallable, connectFunctionsEmulator } = await import('firebase/functions');
+  if (!_fns) {
+    _fns = getFunctions(app, FN_REGION);
+    if (USE_EMULATORS) connectFunctionsEmulator(_fns, EMULATOR_HOST, EMULATOR_PORTS.functions);
+  }
   const res = await httpsCallable(_fns, name)(data);
   return res.data;
 }

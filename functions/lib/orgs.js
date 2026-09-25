@@ -17,6 +17,10 @@
 
 'use strict';
 
+// Each trade's starting price book (services, units, order — no rates),
+// generated from the app's starter kits by app/scripts/tools/export-trade-packs.mjs.
+const TRADE_PACKS = require('./trade-packs.json');
+
 const ROLES = Object.freeze(['owner', 'admin', 'sales', 'cleaner']);
 const INVITABLE_ROLES = Object.freeze(['admin', 'sales', 'cleaner']);
 const MIN_PW = 8;
@@ -64,11 +68,11 @@ function validateSignup(body) {
   if (!isValidEmail(email)) return { error: 'invalid-email', field: 'email' };
   if (password.length < MIN_PW) return { error: 'weak-password', field: 'password' };
   if (password.length > MAX_PW) return { error: 'password', field: 'password' };
-  if (trade && !/^[a-z][a-z0-9-]{1,30}$/.test(trade)) return { error: 'invalid-trade', field: 'trade' };
+  if (trade && !Object.prototype.hasOwnProperty.call(TRADE_PACKS.trades, trade)) return { error: 'invalid-trade', field: 'trade' };
   const key = keyFor(ownerName);
   if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-owner-name', field: 'owner-name' };
 
-  return { value: { businessName, email, password, trade: trade || 'window-cleaning', ownerName, key, phone } };
+  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone } };
 }
 
 function nameFromEmail(email) {
@@ -97,7 +101,8 @@ function planOrg({ orgId, uid, value, now = Date.now() }) {
       [`orgs/${orgId}/meta/shared`, {
         settings: {
           business: { name: businessName, ownerName, email, ...(phone ? { phone } : {}) },
-          trade: { key: trade }
+          trade: { key: trade },
+          pricing: startingPriceBook(trade)
         },
         crewRoster: [owner],
         templates: []
@@ -108,6 +113,12 @@ function planOrg({ orgId, uid, value, now = Date.now() }) {
     ],
     claims: { org: orgId, role: 'owner', key }
   };
+}
+
+/** A fresh copy of a trade's starting price book: its services, unpriced. */
+function startingPriceBook(trade) {
+  const pack = TRADE_PACKS.trades[trade] || TRADE_PACKS.trades[TRADE_PACKS.defaultTrade];
+  return JSON.parse(JSON.stringify(pack.pricing));
 }
 
 /** A random numeric join code. `rand(n)` returns an integer in [0, n). */

@@ -185,10 +185,13 @@ function installMinimalGlobals() {
   ok(/actionFailed\('reset the price book', e\)/.test(src),
     'and so does the reset', S);
 
-  // The starter kit, and the guard that makes it safe on a live book.
-  ok(/kitBlockers\(/.test(src), 'the trade panel asks kitBlockers() before offering a kit', S);
-  ok(/unpricedServices\(/.test(src), '...lists the services that need a price', S);
-  ok(/kitApplyPlan\(/.test(src), '...and writes exactly the plan the kit module builds', S);
+  // Another trade's services join as unsaved rows the owner prices and saves
+  // with the rest of the book — never written behind their back.
+  ok(/tradeServices\(addTrade\)/.test(src), 'the price book offers any trade\'s list to add from', S);
+  ok(/function addFromTrade\([\s\S]*?isNew: true[\s\S]*?\}\];/.test(src), '...as new, unsaved rows', S);
+  ok(/rate: '',\s*\n\s*priced: false/.test(src), '...that arrive with no price, never $0', S);
+  ok(/Needs a price/.test(src), 'an unpriced service says so', S);
+  ok(/tradePricing\(tradeKey\(\)\)/.test(src), 'starting over restores the trade\'s own list, not an empty book', S);
   ok(/inputmode="decimal"/.test(src), 'the per-service price box is a decimal keypad on a phone', S);
 
 }

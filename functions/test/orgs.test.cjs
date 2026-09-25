@@ -30,6 +30,8 @@ eq(O.validateSignup({ ...good, email: 'nope' }).error, 'invalid-email', 'bad ema
 eq(O.validateSignup({ ...good, password: 'short' }).error, 'weak-password', 'short password refused');
 eq(O.validateSignup({ ...good, password: 'x'.repeat(201) }).error, 'password', 'overlong password refused');
 eq(O.validateSignup({ ...good, trade: 'Window Cleaning!' }).error, 'invalid-trade', 'malformed trade refused');
+eq(O.validateSignup({ ...good, trade: 'hvac' }).error, 'invalid-trade', 'a trade we do not offer is refused');
+eq(O.validateSignup({ ...good, trade: 'snow-removal' }).value.trade, 'snow-removal', 'snow removal is a trade');
 eq(O.validateSignup({ ...good, trade: '' }).value.trade, 'window-cleaning', 'no trade means the default');
 eq(O.validateSignup({ ...good, ownerName: '' }).value.ownerName, 'Priya', 'no name falls back to the email');
 eq(O.validateSignup({ ...good, ownerName: 'Owner' }).error, 'invalid-owner-name', "a reserved name ('owner') is refused");
@@ -50,6 +52,13 @@ eq(O.cleanText('  a\u0000b \n c  '), 'a b c', 'control characters and runs of sp
   eq(shared.settings.business.name, 'Northside Exteriors', 'business name seeded into settings');
   eq(shared.settings.business.ownerName, 'Priya', 'owner name seeded');
   eq(shared.settings.trade.key, 'pressure-washing', 'trade seeded where trades.js reads it');
+  const book = shared.settings.pricing;
+  ok(book && book.order && book.order.length > 5, "the price book starts with the trade's services", JSON.stringify(book?.order));
+  ok(book.order.includes('driveway-wash') && !book.order.includes('wc-int'), '…the pressure-washing ones, not window cleaning');
+  ok(!JSON.stringify(book).includes('"rate"'), '…and no prices');
+  const again = O.planOrg({ orgId: 'org2', uid: 'u2', value, now: 0 }).writes[2][1].settings.pricing;
+  again.catalog['driveway-wash'].label = 'changed';
+  ok(book.catalog['driveway-wash'].label !== 'changed', 'each business gets its own copy of the pack');
   eq(shared.crewRoster[0].role, 'owner', 'the roster starts with the owner');
   ok(shared.crewRoster[0].notCrew, 'the owner is not a crew pay line');
   eq(plan.writes[3][1], { pay: {} }, 'pay rates start empty, owner-only');

@@ -163,27 +163,21 @@
   // resolve from the registry with a compiled fallback so a rename over there
   // cannot render a blank tile here.
   //
-  // NINE, NOT EIGHT. `trades.js` defines ten trades: these nine plus `general`,
-  // which is the "Something else" link below rather than a tenth tile. The list
-  // used to stop at eight and silently omit `property-maintenance` — a trade
-  // with its OWN priced pack over there (Property inspection · General repairs).
-  // A property-maintenance operator therefore had no tile to tap, fell through
-  // to "Something else", and was provisioned the generic `general` pack (Labour
-  // · Service call) instead of the one written for them. A price book that
-  // exists and cannot be chosen is the same as a price book that does not
-  // exist. If `trades.js` gains an eleventh, it belongs here the same day.
+  // Every trade `trades.js` offers except `general`, which is the "Something
+  // else" link below rather than a tile. signup-client.test.mjs asserts this
+  // list against the registry, so a trade added there cannot go missing here.
   export const TILE_KEYS = [
     'window-cleaning', 'pressure-washing', 'gutters', 'landscaping',
-    'painting', 'hvac', 'roofing', 'pools', 'property-maintenance'
+    'snow-removal', 'holiday-lighting', 'painting', 'pools', 'property-maintenance'
   ];
   export const FALLBACK_NAMES = {
     'window-cleaning': 'Window cleaning',
     'pressure-washing': 'Pressure washing',
     'gutters': 'Gutters',
-    'landscaping': 'Landscaping',
+    'landscaping': 'Lawn care & landscaping',
+    'snow-removal': 'Snow removal',
+    'holiday-lighting': 'Holiday lighting',
     'painting': 'Painting',
-    'hvac': 'HVAC',
-    'roofing': 'Roofing',
     'pools': 'Pools',
     'property-maintenance': 'Property maintenance'
   };
@@ -783,12 +777,9 @@
   /**
    * A trade label placed MID-SENTENCE — "Your ___ price list is going in."
    *
-   * The registry labels are title-case ("Window cleaning", "Pools & spas") and
-   * one is an acronym ("HVAC"). A blanket `.toLowerCase()` is only safe over
-   * words, and it printed "Your hvac price list" on the last screen before a
-   * stranger's workspace exists. Lowercase the FIRST WORD ONLY, and only when
-   * it is not already all-caps, so every label in the registry reads correctly
-   * without a per-trade exception list that the next trade would fall out of.
+   * The registry labels are sentence-case ("Window cleaning", "Pools & spas").
+   * Lowercase the FIRST WORD ONLY, and only when it is not already all-caps, so
+   * an acronym in a future label ("HVAC") never reads "hvac".
    */
   function tradeInSentence(label) {
     const s = String(label || '').trim();

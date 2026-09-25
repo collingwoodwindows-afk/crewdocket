@@ -1,86 +1,40 @@
-// CWC service catalog — one-click line items with default pricing.
-// Shared by the quote builder AND the invoice builder so the two documents
-// always offer the same services at the same default rates.
+// The price book: the services a business offers, their units and their rates.
+// Shared by the quote builder, the invoice builder and quick scheduling, so
+// every document offers the same services at the same rates.
 //
 // ═══════════════════════════════════════════════════════════════════════════
-// CATALOG IS THE COMPILED DEFAULT, NOT THE LIVE PRICE BOOK
+// THERE IS NO COMPILED PRICE LIST
 // ═══════════════════════════════════════════════════════════════════════════
-// Until the settings layer shipped, this array WAS the price book: editing a
-// rate here and redeploying was the only way Sam could re-price. That still
-// works, and this array is still the answer when the owner has never touched
-// a setting — but it is now the FALLBACK, not the source of truth.
+// Every business's services live in its own `settings.pricing` node. A new
+// business is born with its trade's services already in it — names, units and
+// icons from its starter kit (starterKits.js), no rates — written by the
+// server when the business is created (functions/lib/orgs.js planOrg, from
+// functions/lib/trade-packs.json, which app/scripts/tools/export-trade-packs.mjs
+// generates from the kits). The owner sets every number.
 //
-// The live price book is CATALOG composed with the owner's overrides:
+// `CATALOG` survives as an EMPTY list so the machinery below keeps one shape:
+// priceBook() composes "compiled" rows with stored ones, and there are simply
+// no compiled rows. Do not put a service back in it — a compiled rate is a
+// price this app would quote on behalf of every business that never changed
+// it, in markets it knows nothing about.
 //
-//     import { priceBook } from './catalog.js';
-//     import { catalogRate } from './settings.svelte.js';
-//     const book = $derived(priceBook(rawOverride('pricing'), catalogRate));
+// The live price book, reactive to the owner's edits:
 //
-// priceBook() is a PURE function — it takes the owner's `settings.pricing`
-// node and a rate resolver, and returns the same row shape CATALOG has. It
-// deliberately does NOT import settings.svelte.js:
+//     const book = $derived(livePriceBook());
 //
-//   settings.svelte.js imports THIS module (for the price-book manifest), so
-//   catalog → settings would close an ESM cycle. That cycle happens to be
-//   survivable today only because settings.svelte.js reads CATALOG lazily
-//   (inside specFor / catalogMembers) — one `default:` computed from CATALOG
-//   at module-eval time in a future settings spec would turn it into a
-//   temporal-dead-zone ReferenceError at boot. Taking the resolver as an
-//   argument is the pattern settings.svelte.js's own PHASE 2 notes prescribe
-//   ("PURE HELPERS take the rate as an argument"), and it costs one line at
-//   each call site.
-//
-// SINCE PHASE 2 there is a second, shorter way in: `livePriceBook()` at the
-// bottom of this file. main.js installs the settings resolvers into this module
-// at boot (installPriceBookResolvers), so a caller needs no settings import at
-// all — `const book = $derived(livePriceBook())` is the whole wiring, and it
-// stays reactive because the installed resolvers read `store.settings` at CALL
-// time. See the injection block below for why it is injection and not an import.
-//
-// CONSUMER WIRING (complete as of 2026-08-01): InvoiceDrill, QuoteDrill and
-// QuickScheduleModal all iterate `livePriceBook()` through a `$derived`, so
-// an owner's rate override reaches every service picker in the app without
-// a redeploy. If a NEW picker is ever added, use the same one-line derive —
-// never a plain `let CATALOG` reassignment here, because an imported
-// non-rune binding is invisible to Svelte's reactivity and the picker would
-// silently render stale prices.
+// priceBook() is the pure form: `priceBook(settings.pricing, catalogRate)`.
+// It deliberately does NOT import settings.svelte.js — settings imports this
+// module, and main.js installs the resolvers instead (see the injection block
+// below). InvoiceDrill, QuoteDrill and QuickScheduleModal all read
+// `livePriceBook()` through a `$derived`; a new picker must do the same, never
+// hold a plain copy, or it renders stale prices.
 // ═══════════════════════════════════════════════════════════════════════════
 
-// ───────────────────────────────────────────────────────────────────────────
-// `defaultDurMin` — HOW LONG A JOB OF THIS SERVICE IS BOOKED FOR
-//
-// Added 2026-08-02. Purely a SCHEDULING hint: it pre-fills the length of a new
-// booking, which the operator sees on the calendar and drags. It is not money,
-// it is not written to a Firestore row by this module, and no rollup reads it.
-//
-// WHY IT IS HERE AND NOT IN THE JOB MODEL. `dur: 2` — two hours — is hardcoded
-// at six call sites (QuickAdds, store.createJob/createSeries/quickScheduleJob,
-// Calendar, comms/ContextRail). Two hours is a fine window clean and a terrible
-// 45-minute lawn cut. The literal cannot become trade-aware until the number
-// has a home; this field is that home, and `defaultJobMinutes()` in trades.js
-// is the one resolver those six sites should call.
-//
-// EVERY VALUE BELOW IS 120 OR A MULTIPLE-OF-30 NEIGHBOUR OF IT, and the
-// resolver defaults to 120 for any service that omits it — so with nothing
-// wired, today's behaviour is unchanged to the byte.
-//
-// CEILING: SERVICE_MINUTES_MAX (below). Read its comment before raising one.
-// ───────────────────────────────────────────────────────────────────────────
-
-export const CATALOG = [
-  { key: 'wc-int',    label: 'Window Cleaning · Interior',  rate: 5,    unit: 'per window', icon: 'eye',      defaultDurMin: 120 },
-  { key: 'wc-ext',    label: 'Window Cleaning · Exterior',  rate: 6,    unit: 'per window', icon: 'eye',      defaultDurMin: 120 },
-  { key: 'wc-both',   label: 'Window Cleaning · Both sides', rate: 10,  unit: 'per window', icon: 'eye',      defaultDurMin: 180 },
-  { key: 'gutters',   label: 'Gutter Cleaning',             rate: 200,  unit: 'flat',       icon: 'home',     defaultDurMin: 120 },
-  { key: 'eaves',     label: 'Eavestrough Cleaning',        rate: 150,  unit: 'flat',       icon: 'home',     defaultDurMin: 120 },
-  { key: 'pressure',  label: 'Pressure Washing',            rate: 200,  unit: 'per hour',   icon: 'sparkle',  defaultDurMin: 180 },
-  { key: 'softwash',  label: 'Soft Wash',                   rate: 250,  unit: 'flat',       icon: 'sparkle',  defaultDurMin: 180 },
-  { key: 'screens',   label: 'Screen Cleaning',             rate: 2,    unit: 'per screen', icon: 'menu',     defaultDurMin: 60 },
-  { key: 'tracks',    label: 'Track Cleaning',              rate: 3,    unit: 'per window', icon: 'menu',     defaultDurMin: 60 },
-  { key: 'skylights', label: 'Skylight Cleaning',           rate: 40,   unit: 'each',       icon: 'star',     defaultDurMin: 60 },
-  { key: 'postcon',   label: 'Post-construction Clean',     rate: 150,  unit: 'per hour',   icon: 'building', defaultDurMin: 240 },
-  { key: 'commercial', label: 'Commercial Window Clean',    rate: 120,  unit: 'per hour',   icon: 'building', defaultDurMin: 240 }
-];
+/**
+ * Compiled services. Always empty — see above.
+ * @type {ReadonlyArray<{key:string,label:string,rate:number,unit:string,icon:string,defaultDurMin?:number}>}
+ */
+export const CATALOG = Object.freeze([]);
 
 /**
  * The unit vocabulary offered when adding or re-pricing a service.
@@ -307,7 +261,7 @@ function strAt(node, key, max) {
  * @param {{ includeHidden?: boolean }} [opts]
  *   includeHidden — keep services the owner removed, flagged `hidden` (the
  *   editor needs them to offer "restore"; a picker does not).
- * @returns {Array<{key,label,rate,unit,icon,defaultDurMin,custom,hidden,known,
+ * @returns {Array<{key,label,rate,unit,icon,defaultDurMin,custom,hidden,known,priced,
  *   defaultRate,defaultLabel,defaultUnit,defaultIcon,
  *   rateOverridden,labelOverridden,unitOverridden}>}
  */
@@ -342,6 +296,10 @@ export function priceBook(pricing, rateFor, opts = {}) {
       // second lookup.
       defaultDurMin: serviceMinutes(key),
       known:  !!compiled,
+      // Whether the business has set a price. An unpriced service still reads
+      // `rate: 0` so arithmetic never sees NaN — every surface that offers
+      // one must show "no price yet", never "$0".
+      priced: !!compiled || (typeof ov?.rate === 'number' && Number.isFinite(ov.rate)),
       custom: !compiled,
       hidden: ov?.hidden === true,
       defaultRate:  compiled ? compiledRate : null,
