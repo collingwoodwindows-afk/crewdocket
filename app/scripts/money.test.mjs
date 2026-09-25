@@ -40,6 +40,8 @@ import {
 } from '../src/lib/jobcost.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const REPO = fileURLToPath(new URL('../../', import.meta.url));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -229,7 +231,7 @@ ok('balance never exceeds due',
 // there is no component harness here.
 section('InvoicePublic ladder exclusivity');
 {
-  const src = readFileSync(resolve('app/src/lib/InvoicePublic.svelte'), 'utf8');
+  const src = readFileSync(resolve(REPO, 'app/src/lib/InvoicePublic.svelte'), 'utf8');
   const ladder  = /const hasLadder\s*=\s*\$derived\(([^;]*)\);/.exec(src)?.[1] || '';
   const settled = /const hasSettled\s*=\s*\$derived\(([^;]*)\);/.exec(src)?.[1] || '';
   ok('the still-owing ladder is read', !!ladder);
@@ -257,14 +259,14 @@ section('the card link retires when it is spent');
   ok('a paid invoice never offers one', !isCardLinkLive({ id: 1, stripeUrl: url, paid: true }));
   ok('no invoice at all is not live', !isCardLinkLive(null) && !isCardLinkLive(undefined));
 
-  const src = readFileSync(resolve('app/src/lib/InvoicePublic.svelte'), 'utf8');
+  const src = readFileSync(resolve(REPO, 'app/src/lib/InvoicePublic.svelte'), 'utf8');
   const live = /const cardLinkLive\s*=\s*\$derived\(([^;]*)\);/.exec(src)?.[1] || '';
   ok('the customer page asks the shared rule, not its own', /isCardLinkLive\(/.test(live), live);
   ok('...and also refuses once money has landed', /!hasSettled/.test(live), live);
   ok('the CTA renders off that decision, not off the raw url',
      /\{#if cardLinkLive\}/.test(src) && !/\{#if inv\.stripeUrl\}/.test(src));
 
-  const storeSrcPin = readFileSync(resolve('app/src/lib/store.svelte.js'), 'utf8');
+  const storeSrcPin = readFileSync(resolve(REPO, 'app/src/lib/store.svelte.js'), 'utf8');
   ok('the share doc carries the retired flag to the customer',
      /stripeLinkActive:\s*inv\.stripeLinkActive !== false/.test(storeSrcPin),
      'mintInvoiceShare publishes stripeUrl but not whether it is still live');

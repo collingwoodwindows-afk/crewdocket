@@ -50,10 +50,24 @@ service cloud.firestore {
 
       // Settings, templates, the team roster. Crew may only record a deleted
       // photo (the tombstone ledger); everything else is the office's.
+      //
+      // The ledger is the only record that a photo was removed, so crew can
+      // add to it but never rewrite it: every row already there must survive,
+      // except the single oldest when the ledger is at its 250-row ceiling
+      // (photos.js appendTombstone keeps the newest 250).
+      function tombstonesOnlyGrow() {
+        let before = resource.data.get('photoTombstones', []);
+        let after = request.resource.data.get('photoTombstones', []);
+        return after is list && after.size() <= 250
+          && (after.hasAll(before)
+              || (before.size() >= 250 && after.hasAll(before[1:before.size()])));
+      }
       match /meta/shared {
         allow read: if inOrg(o);
         allow update: if manager(o)
-          || (inOrg(o) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoTombstones']));
+          || (inOrg(o)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoTombstones'])
+              && tombstonesOnlyGrow());
         allow create, delete: if false;
       }
       // Pay rates.

@@ -97,7 +97,7 @@ const PT = {
   online: true,
   isManager: true,
   viewerName: 'Duk',
-  currentUser: { uid: 'uid_duk' },
+  currentUser: { uid: 'uid_duk', org: 'org_t' },
   meta: null,
   metaError: null,
   deleteError: null,
@@ -115,7 +115,7 @@ function resetPT(over = {}) {
   PT.online = true;
   PT.isManager = true;
   PT.viewerName = 'Duk';
-  PT.currentUser = { uid: 'uid_duk' };
+  PT.currentUser = { uid: 'uid_duk', org: 'org_t' };
   PT.meta = null;
   PT.metaError = null;
   PT.deleteError = null;
@@ -126,6 +126,9 @@ function resetPT(over = {}) {
 
 const STUBS = {
   'demo.js': `export const DEMO = false;\n`,
+  'business.js':
+    `export function askOwner() { return 'Ask Jordan.'; }\n` +
+    `export function tellOwner() { return 'tell Jordan.'; }\n`,
 
   'toast.svelte.js':
     `export const toast = { success(){}, warn(){}, error(){}, info(){} };\n`,
@@ -144,7 +147,7 @@ const STUBS = {
   // tests below would catch it. That is not incidental; it is the bug class
   // store.svelte.js warns about in patchData's own doc comment.
   'store.svelte.js':
-    `export const store = { get raw() { return globalThis.__PT.raw; } };\n` +
+    `export const store = { get raw() { return globalThis.__PT.raw; }, get currentUser() { return globalThis.__PT.currentUser; } };\n` +
     `export function viewerName() { return globalThis.__PT.viewerName; }\n` +
     `export function canManage() { return globalThis.__PT.isManager; }\n` +
     `export async function patchData(makePatch) {\n` +
@@ -337,7 +340,7 @@ section('evidence first');
   eq('a normal delete reports success', out, true);
   eq('the tombstone was written once', PT.patchCalls, 1);
   eq('the object was deleted once', PT.deleted.length, 1);
-  eq('…at the right path', PT.deleted[0], JOB_PATH);
+  eq('…at the right path, inside the business', PT.deleted[0], 'orgs/org_t/' + JOB_PATH);
 
   // THE INVERSION. This single assertion is the finding.
   ok('the tombstone is written BEFORE the object is deleted',
@@ -413,7 +416,7 @@ section('an already-deleted path does not double-tombstone');
 
   // A third tap from a different person, in case the fast path is uid-shaped.
   PT.viewerName = 'Sam';
-  PT.currentUser = { uid: 'uid_sam' };
+  PT.currentUser = { uid: 'uid_sam', org: 'org_t' };
   await deletePhoto({ path: JOB_PATH, bytes: 500 });
   eq('a different person tapping the same gone photo adds no row', ledger().length, 1);
   eq('…and the row still names whoever actually removed it', ledger()[0].by, 'Duk');
@@ -448,7 +451,7 @@ section('who may remove what');
   ok('a cleaner may NOT remove a photo that has settled into the record', !settled.ok);
   eq('…with a reason a caller can branch on', settled.reason, 'settled');
   ok('…and a sentence that points at the record, not at them',
-     /job's record/i.test(settled.message) && /ask sam/i.test(settled.message),
+     /job's record/i.test(settled.message) && /ask the office/i.test(settled.message),
      settled.message);
   ok('…which does not shout',
      !/[A-Z]{3,}/.test(settled.message) && !settled.message.includes('!'),
@@ -494,7 +497,7 @@ section('the rule is enforced on the way to the bucket, not just in the UI');
   eq('…and writes NO tombstone, because nothing happened', PT.patchCalls, 0);
   eq('…classified for the caller', err?.cwcKind, 'settled');
   ok('…carrying the same sentence the strip shows',
-     /ask sam/i.test(String(err?.message)), String(err?.message));
+     /ask the office/i.test(String(err?.message)), String(err?.message));
 
   // And the photo they just took still goes, from the same code path.
   resetPT({ isManager: false });
@@ -552,35 +555,20 @@ section('a bucket refusal after the record leaves the record standing');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 7 · WIRING THE INTEGRATOR STILL OWES
+// 7 · THE LEDGER IS PROTECTED
 // ═══════════════════════════════════════════════════════════════════════════
 section('handoff');
 {
   eq('the ledger field is named for humans reading a JSON dump', TOMBSTONE_FIELD, 'photoTombstones');
 
-  // firestore.js and functions/wipe-guard.js are not photos.js's to edit, so
-  // this array ships UNGUARDED: a builder bug could empty it in one write and
-  // the guard would not notice. This assertion is a tripwire for whoever wires
-  // it — when both lists carry the field, delete this block.
-  let clientGuarded = false, serverGuarded = false;
-  try {
-    const fs = readFileSync(join(here, '..', 'src', 'lib', 'firestore.js'), 'utf8');
-    clientGuarded = new RegExp(`'${TOMBSTONE_FIELD}'`).test(fs);
-  } catch (_) {}
-  try {
-    const wg = readFileSync(join(here, '..', '..', 'reference', 'cwc-functions', 'wipe-guard.js'), 'utf8');
-    serverGuarded = new RegExp(`'${TOMBSTONE_FIELD}'`).test(wg);
-  } catch (_) {}
-  ok('the guard wiring is recorded, whichever way round it currently is',
-     typeof clientGuarded === 'boolean' && typeof serverGuarded === 'boolean');
-  if (!clientGuarded || !serverGuarded) {
-    sections.push(
-      `NOTE: '${TOMBSTONE_FIELD}' is NOT yet in ` +
-      [!clientGuarded && 'firestore.js GUARDED_ARRAY_FIELDS',
-       !serverGuarded && 'reference/cwc-functions/wipe-guard.js'].filter(Boolean).join(' or ') +
-      ' — the ledger is unguarded until it is.'
-    );
-  }
+  // The ledger is the only record a photo was removed. Crew can write it, so
+  // the rules must let them add rows and never take any away.
+  const rules = readFileSync(join(here, '..', '..', 'firestore.rules'), 'utf8');
+  ok('the rules make the ledger append-only for crew',
+     /function tombstonesOnlyGrow\(\)/.test(rules) && /&& tombstonesOnlyGrow\(\)/.test(rules));
+  ok('…with the same ceiling photos.js trims to',
+     new RegExp(`after\\.size\\(\\) <= ${TOMBSTONE_MAX}\\s`).test(rules)
+       && rules.includes(`before.size() >= ${TOMBSTONE_MAX} &&`));
 }
 
 // ─── report ────────────────────────────────────────────────────────────────

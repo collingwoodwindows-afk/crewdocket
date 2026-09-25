@@ -181,14 +181,9 @@
   // table (a ~30-line change to a file three other work streams are near), the
   // front door dispatches to the other two doors. App.svelte is untouched.
   //
-  // BOTH DOORS ARE BEHIND FLAGS THAT ARE OFF — see `onboardingFlags.js`. When a
-  // flag is false the path is not a route at all: it is not recognised here,
-  // no link to it is rendered, and its chunk is never fetched. Someone typing
-  // `#/signup` today lands on this sign-in card, which is the correct answer.
-  //
-  // The doors are loaded as their own chunks so the boot bundle six people
-  // download on a driveway every morning does not carry a screen none of them
-  // will ever open.
+  // The doors are loaded as their own chunks so the boot bundle a crew phone
+  // downloads every morning does not carry screens a signed-in person never
+  // opens.
   const doorTarget = $derived(preAuthDoor(route.pathname));
 
   // STICKY, on purpose. Once a door has opened it stays open until this whole

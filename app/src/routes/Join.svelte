@@ -35,19 +35,6 @@
   // not survive contact with a second paying customer, and it cannot be
   // replaced by a second shared string.
   //
-  // ── IT IS BEHIND A FLAG AND THE FLAG IS OFF ───────────────────────────────
-  // `CREW_INVITE_JOIN` in `lib/onboardingFlags.js` is false in every build,
-  // because the endpoint this screen redeems against has not been written.
-  // Read that file for the three conditions before it flips.
-  //
-  // It is off even on the CrewDocket build, where SIGNUP is now on, and the
-  // asymmetry is deliberate rather than an oversight. Signup's missing endpoint
-  // costs a stranger an honest apology on a screen they chose to open. This
-  // one's would cost a crew member their morning: they are standing beside a
-  // truck because their boss told them this would work, and the failure lands
-  // on the person with the least power to fix it. This door opens in the same
-  // change that deploys `redeemInvite`, not one commit earlier.
-  //
   // ── HOW THIS DOOR AND THE OWNER'S DOOR DIVIDE ─────────────────────────────
   // `Signup.svelte` mints a WORKSPACE; this screen mints a MEMBER of one. They
   // are not two routes to the same place and they must never be presented as

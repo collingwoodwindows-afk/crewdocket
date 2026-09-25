@@ -23,7 +23,7 @@ import {
   onIdTokenChanged
 } from 'firebase/auth';
 import { DEMO } from './demo.js';
-import { FB_CONFIG } from './env.js';
+import { FB_CONFIG, FN_REGION } from './env.js';
 import { toast } from './toast.svelte.js';
 // Who to go and find when the app cannot fix something itself. business.js
 // imports only format.js and env.js (both leaves), so this edge cannot close
@@ -668,6 +668,17 @@ export async function getIdToken() {
   const token = await user.getIdToken(stale);
   if (stale) lastForcedRefresh = { uid: user.uid, at: now };
   return token;
+}
+
+// Call one of our callable functions (functions/index.js onCall). The SDK is
+// loaded on first use so it stays off the boot path; it attaches the signed-in
+// person's token for us. Rejects with the function's own message.
+let _fns = null;
+export async function callFunction(name, data = {}) {
+  const { getFunctions, httpsCallable } = await import('firebase/functions');
+  if (!_fns) _fns = getFunctions(app, FN_REGION);
+  const res = await httpsCallable(_fns, name)(data);
+  return res.data;
 }
 
 export { db, auth };

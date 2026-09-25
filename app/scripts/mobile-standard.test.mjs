@@ -19,7 +19,7 @@
 // the statically-checkable floor so device time is spent on behavior, not on
 // re-finding 9px text.
 //
-// Baseline: v2/scripts/mobile-standard.baseline.json (committed). To tighten:
+// Baseline: app/scripts/mobile-standard.baseline.json (committed). To tighten:
 // fix instances, run this suite, copy the printed counts into the baseline.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -369,7 +369,7 @@ const BOOT_BUDGET_GZ = 289494;
 const BOOT_BUDGET_DATE = '2026-09-15, toaster above sheets and the keyboard, +64 B hash-noise allowance';
 const BOOT_BUDGET_SLACK = 0.95;
 const CUSTOMER_BRANCH = ['PublicApp', 'QuotePublic', 'InvoicePublic'];
-const BUILT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'public');
+const BUILT = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');
 const BOOT_TAG_RE = /(?:<script[^>]+src="([^"]+)"|<link[^>]+href="([^"]+)"[^>]*rel="(?:modulepreload|stylesheet)"|<link[^>]+rel="(?:modulepreload|stylesheet)"[^>]*href="([^"]+)")/gi;
 
 // The same table parser public/sw.js:depTableFrom() runs at install time, kept
@@ -396,7 +396,7 @@ function isCustomerBranch(file) {
 let budgetFailed = false;
 const indexPath = join(BUILT, 'index.html');
 if (!existsSync(indexPath)) {
-  console.log('\nboot-budget: skipped — no built public/index.html in this tree.');
+  console.log('\nboot-budget: skipped — no built app/dist/index.html in this tree (run the build first).');
 } else {
   const html = readFileSync(indexPath, 'utf8');
   const tagged = new Set();
@@ -457,7 +457,7 @@ if (!existsSync(indexPath)) {
 
   if (missing.length) {
     budgetFailed = true;
-    console.error(`\n✗ boot-budget: ${missing.length} reference(s) in public/index.html resolve to nothing in public/:`);
+    console.error(`\n✗ boot-budget: ${missing.length} reference(s) in app/dist/index.html resolve to nothing in app/dist/:`);
     for (const href of missing.slice(0, 12)) console.error(`    ${href}`);
     console.error('    A preload tag whose hash is not on disk is a 404 on every launch.');
   }

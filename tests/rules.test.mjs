@@ -13,7 +13,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
-  collectionGroup
+  collectionGroup, deleteField
 } from 'firebase/firestore';
 import { ref, uploadString, deleteObject, getBytes } from 'firebase/storage';
 
@@ -103,6 +103,20 @@ await must('crew adds a gate code to a client', updateDoc(doc(crewA, 'orgs/A/cli
 await must('crew reads settings', getDoc(doc(crewA, 'orgs/A/meta/shared')));
 await must('crew bumps an id counter', updateDoc(doc(crewA, 'orgs/A/meta/counters'), { jobs: 2 }));
 await must('crew logs a deleted photo', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: [{ path: 'p' }] }));
+await must('crew logs a second one', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: [{ path: 'p' }, { path: 'q' }] }));
+await mustNot('crew wipes the removal log', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: [] }));
+await mustNot('crew rewrites a row in the removal log', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: [{ path: 'x' }, { path: 'q' }] }));
+await mustNot('crew deletes the removal log field', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: deleteField() }));
+{
+  // At the ceiling the oldest row may fall off as a new one lands — nothing else.
+  const full = Array.from({ length: 250 }, (_, i) => ({ path: 'f' + i }));
+  await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), 'orgs/A/meta/shared'), { photoTombstones: full }));
+  await must('crew logs a photo on a full ledger (oldest drops)', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: [...full.slice(1), { path: 'new' }] }));
+  const now = [...full.slice(1), { path: 'new' }];
+  await mustNot('…but cannot drop two to make room', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: [...now.slice(2), { path: 'n2' }] }));
+  await mustNot('…or grow past the ceiling', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { photoTombstones: [...now, { path: 'n3' }] }));
+  await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), 'orgs/A/meta/shared'), { photoTombstones: [] }));
+}
 await mustNot('crew changes settings', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { settings: { business: { name: 'x' } } }));
 await mustNot('crew promotes themselves on the roster', updateDoc(doc(crewA, 'orgs/A/meta/shared'), { crewRoster: [{ key: 'marcus', role: 'owner' }] }));
 await mustNot('crew reads pay rates', getDoc(doc(crewA, 'orgs/A/meta/private')));

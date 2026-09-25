@@ -1,13 +1,13 @@
 {
-  "_comment": "The mobile ratchet's committed floor — see mobile-standard.test.mjs. Counts may only go DOWN. raw-error-to-toast is the grandfathered class: 65 at the start of the mobile program, 47 after the campaign wave, 42 after the Comms/Campaigns feel pass — then WIDENED on 2026-09-08 (elevate program, S01): the old regex counted only a 'Failed'/'Error' prefix glued to e, so sites with other prefixes, bare toast.error(e.message) / toast.error(e?.message || '…'), `${e.message}` template literals and sentences that also call a function were uncounted and regrowing. The check now reads the toast's whole first argument; it reported 131 on 2026-09-08 and the elevate + mobile waves brought it to 25 on 2026-09-11, and every one is a real site to translate through actionFailed() in firestore.js (the wave-2 sweeps ratchet it down). owner-name-hardcoded (the house owner's first name in shipped copy) is destined for zero: firestore.js is clean, the 5 left are photos.js's, which cannot import business.js until the photo-tombstone harness stubs it. deploy-hint-in-copy ('run firebase deploy' in a sentence a cleaner reads) is at zero and stays there. search-input-missing-keyboard-attrs counts search boxes without autocomplete/autocorrect/autocapitalize/spellcheck/enterkeyhint; seeded at 16, S16 and the sweeps bring it down. Every other class is at zero and stays there. RATCHETED 2026-09-11: raw-error-to-toast 131 -> 25 and search-input-missing-keyboard-attrs 16 -> 4, both measured after the mobile/perf program shipped. The remaining 25 toasts and 4 search boxes are named by running the suite; they are a cleanup scope, not a mystery.",
+  "_comment": "The mobile ratchet floor (see mobile-standard.test.mjs). Counts may only go DOWN: fix instances, run the suite, paste the printed counts here. Forked from CWC Pro at raw-error-to-toast 25 / owner-name-hardcoded 5 / search-input-missing-keyboard-attrs 4; RATCHETED 2026-09-24 in CrewDocket to 21 / 0 / 2 (photos.js now names the owner through business.js askOwner()/tellOwner()). raw-error-to-toast counts toasts whose text is a raw error message — translate each through actionFailed() in firestore.js. owner-name-hardcoded and deploy-hint-in-copy stay at zero: no person or developer instruction is ever baked into copy a customer's crew reads.",
   "micro-type-below-10px": 0,
   "vh-without-dvh-pair": 0,
   "fixed-bottom-no-safe-area": 0,
   "input-without-type": 0,
   "phone-field-not-tel": 0,
-  "raw-error-to-toast": 25,
-  "owner-name-hardcoded": 5,
+  "raw-error-to-toast": 21,
+  "owner-name-hardcoded": 0,
   "deploy-hint-in-copy": 0,
-  "search-input-missing-keyboard-attrs": 4,
+  "search-input-missing-keyboard-attrs": 2,
   "hover-reveal-no-touch-fallback": 0
 }

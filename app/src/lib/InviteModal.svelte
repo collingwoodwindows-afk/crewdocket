@@ -1,0 +1,174 @@
+<script>
+  // Add a person to the team, or give an existing one a code for a new phone.
+  //
+  // The owner types a name and picks a role; the server (functions
+  // createInvite) puts them on the roster and hands back a six-digit code and
+  // a link. The person opens the link — or types the code at #/join — and is
+  // signed in with no password. Codes last a week and work once.
+  import Modal from './Modal.svelte';
+  import TextField from './TextField.svelte';
+  import Button from './Button.svelte';
+  import SegmentedTabs from './SegmentedTabs.svelte';
+  import Icon from './Icon.svelte';
+  import { store } from './store.svelte.js';
+  import { callFunction, actionFailed } from './firestore.js';
+  import { appOrigin } from './env.js';
+  import { businessName } from './business.js';
+  import { toast } from './toast.svelte.js';
+  import { DEMO } from './demo.js';
+
+  let {
+    open = $bindable(false),
+    name: presetName = '',      // prefill, e.g. a roster row without a login
+    phone: presetPhone = '',
+    reissueFor = '',            // a member's uid: a new code for a new phone
+    onclose = null
+  } = $props();
+
+  let name = $state('');
+  let phone = $state('');
+  let role = $state('cleaner');
+  let busy = $state(false);
+  let error = $state('');
+  let result = $state(null);   // { code, link, expiresAt, name }
+
+  const isOwner = $derived(store.currentUser?.role === 'owner');
+  const roleTabs = $derived([
+    { key: 'cleaner', label: 'Crew' },
+    { key: 'sales', label: 'Sales' },
+    ...(isOwner ? [{ key: 'admin', label: 'Admin' }] : [])
+  ]);
+  const roleHelp = {
+    cleaner: 'Sees their own jobs and their own pay. No prices for other crew, no leads.',
+    sales: 'Runs leads, quotes and clients. Sees crew pay totals, never pay rates.',
+    admin: 'Everything the owner can do, including pay.'
+  };
+
+  $effect(() => {
+    if (open) {
+      name = presetName || '';
+      phone = presetPhone || '';
+      role = 'cleaner';
+      error = '';
+      result = null;
+      busy = false;
+    }
+  });
+
+  const joinUrl = $derived(result ? `${appOrigin()}/#/join?invite=${result.link}` : '');
+  const message = $derived(result
+    ? `You're on the ${businessName() || 'team'} app. Open this on your phone to join: ${joinUrl}\n(Or enter code ${result.code} at ${appOrigin()}/#/join — it works once, for a week.)`
+    : '');
+  const smsHref = $derived(result && phone
+    ? `sms:${phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(message)}`
+    : '');
+
+  async function submit(e) {
+    e?.preventDefault?.();
+    if (busy) return;
+    if (!reissueFor && !name.trim()) { error = 'Add their name — it is how jobs and pay find them.'; return; }
+    error = '';
+    busy = true;
+    try {
+      if (DEMO) {
+        await new Promise((r) => setTimeout(r, 300));
+        result = { code: String(100000 + Math.floor(Math.random() * 899999)), link: 'demo-link-not-real-0000', name: name.trim() };
+      } else {
+        result = await callFunction('createInvite', reissueFor
+          ? { reissueFor }
+          : { name: name.trim(), role, phone: phone.trim() });
+      }
+    } catch (err) {
+      error = String(err?.message || '') || actionFailed('add them', err);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function copy(text, what) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${what} copied`);
+    } catch {
+      toast.warn('Copy did not work — select it and copy by hand.');
+    }
+  }
+
+  function close() {
+    open = false;
+    onclose?.();
+  }
+</script>
+
+<Modal bind:open title={reissueFor ? 'A code for a new phone' : 'Add a person'} size="sm" onclose={close}>
+  {#snippet children()}
+    <div class="inv">
+      {#if !result}
+        <form class="inv-form" onsubmit={submit} novalidate>
+          {#if reissueFor}
+            <p class="inv-lede">
+              {presetName || 'They'} will get a one-time code that signs them in on the new phone —
+              same jobs, same pay history.
+            </p>
+          {:else}
+            <TextField label="Name" bind:value={name} kind="name" placeholder="First name is fine"
+              hint="Jobs and pay are matched on this name, so use the one the team uses." />
+            <div class="inv-row">
+              <span class="inv-label">Role</span>
+              <SegmentedTabs bind:value={role} tabs={roleTabs} label="Role" />
+              <p class="inv-help">{roleHelp[role]}</p>
+            </div>
+            <TextField label="Mobile (optional)" bind:value={phone} kind="phone"
+              hint="Lets you text them the link in one tap." />
+          {/if}
+          {#if error}<p class="inv-error" role="alert">{error}</p>{/if}
+        </form>
+      {:else}
+        <div class="inv-done">
+          <p class="inv-lede">Send this to {result.name || 'them'}. It works once, for a week.</p>
+          <div class="inv-code num" aria-label="Join code">{result.code.slice(0, 3)} {result.code.slice(3)}</div>
+          <div class="inv-link">{joinUrl}</div>
+          <div class="inv-acts">
+            {#if smsHref}
+              <Button href={smsHref}><Icon name="messages" size={14} /> Text it to them</Button>
+            {/if}
+            <Button variant={smsHref ? 'secondary' : 'primary'} onclick={() => copy(message, 'Invite')}><Icon name="copy" size={14} /> Copy the message</Button>
+            <Button variant="ghost" onclick={() => copy(result.code, 'Code')}>Copy the code</Button>
+          </div>
+          <p class="inv-help"><Icon name="smartphone" size={12} /> They open the link, tap Join, and they are in — no password to remember.</p>
+        </div>
+      {/if}
+    </div>
+  {/snippet}
+  {#snippet footer()}
+    <div class="inv-foot">
+      {#if result}
+        <Button onclick={close}>Done</Button>
+      {:else}
+        <Button variant="ghost" onclick={close} disabled={busy}>Cancel</Button>
+        <Button onclick={submit} loading={busy}>{reissueFor ? 'Make the code' : 'Add and get a code'}</Button>
+      {/if}
+    </div>
+  {/snippet}
+</Modal>
+
+<style>
+  .inv { display: flex; flex-direction: column; gap: var(--s-4); }
+  .inv-form { display: flex; flex-direction: column; gap: var(--s-4); }
+  .inv-row { display: flex; flex-direction: column; gap: var(--s-2); }
+  .inv-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); }
+  .inv-lede { margin: 0; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
+  .inv-help { margin: 0; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; display: flex; gap: 6px; align-items: flex-start; }
+  .inv-error { margin: 0; font-size: var(--t-sm); color: var(--red); }
+  .inv-done { display: flex; flex-direction: column; gap: var(--s-3); }
+  .inv-code {
+    font-size: 40px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-0);
+    font-variant-numeric: tabular-nums; text-align: center; padding: var(--s-3) 0;
+  }
+  .inv-link {
+    font-size: var(--t-xs); color: var(--ink-3); word-break: break-all;
+    padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
+  }
+  .inv-acts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .inv-foot { display: flex; justify-content: flex-end; gap: var(--s-2); width: 100%; }
+</style>

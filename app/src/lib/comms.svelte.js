@@ -128,7 +128,7 @@ function buildDemoComms() {
 
   threads.push(th(c1, 'client', 4, 'thursday at 9? side gate open, dog is friendly', 'in', 1));
   messages.set(threads[0].id, [
-    msg('out', `Hi ${(c1.name || '').split(' ')[0]}, it's Sam from CWC. We're overdue for your exterior windows - want me to get you on the calendar?`, 95),
+    msg('out', `Hi ${(c1.name || '').split(' ')[0]}, it's Jordan from Riverside. We're overdue for your exterior windows - want me to get you on the calendar?`, 95),
     msg('in', 'Can you do thursday at 9? side gate will be open, dog is friendly', 4)
   ]);
 
@@ -203,7 +203,7 @@ function buildDemoComms() {
   if (c9 && c9 !== c1 && c9 !== c2 && c9 !== c3 && c9 !== c4 && c9 !== c5 && c9 !== c6 && c9 !== c7 && c9 !== c8) {
     threads.push(th(c9, 'client', 26, 'thursday could work but only after 2pm — gate code is 4482', 'in'));
     messages.set(threads[threads.length - 1].id, [
-      msg('out', `Hi ${(c9.name || '').split(' ')[0]}, it's Sam from CWC — we're due for your exterior windows. Does this week work?`, 110),
+      msg('out', `Hi ${(c9.name || '').split(' ')[0]}, it's Jordan from Riverside — we're due for your exterior windows. Does this week work?`, 110),
       msg('in', 'thursday could work but only after 2pm — gate code is 4482', 26)
     ]);
   }
@@ -434,8 +434,8 @@ export function startEmailSubscription() {
       em(18, {
         fromEmail: (c.email || 'client@example.com').toLowerCase(), fromName: c.name || 'A Client',
         subject: 'Windows before the party?',
-        snippet: 'Hi Sam, we have family coming — any chance you could do the windows next friday morning?',
-        bodyText: 'Hi Sam,\n\nWe have family coming into town. Any chance you could do the windows next friday morning?\n\nThanks!\n' + (c.name || ''),
+        snippet: 'Hi Jordan, we have family coming — any chance you could do the windows next friday morning?',
+        bodyText: 'Hi Jordan,\n\nWe have family coming into town. Any chance you could do the windows next friday morning?\n\nThanks!\n' + (c.name || ''),
         matchedKind: 'client', matchedId: c.id ?? null, matchedName: c.name || ''
       }),
       em(240, {

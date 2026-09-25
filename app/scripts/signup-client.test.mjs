@@ -176,10 +176,11 @@ section('flags — both doors are OFF, and the mapping is total');
 // ═══════════════════════════════════════════════════════════════════════════
 const flagsMod = await import(pathToFileURL(join(SRC, 'lib', 'onboardingFlags.js')).href);
 
-eq('SELF_SERVE_SIGNUP defaults OFF', flagsMod.SELF_SERVE_SIGNUP, false);
-eq('CREW_INVITE_JOIN defaults OFF', flagsMod.CREW_INVITE_JOIN, false);
-eq('compiled flags: /signup is not a route', flagsMod.preAuthDoor('/signup'), null);
-eq('compiled flags: /join is not a route', flagsMod.preAuthDoor('/join'), null);
+eq('SELF_SERVE_SIGNUP is on', flagsMod.SELF_SERVE_SIGNUP, true);
+eq('CREW_INVITE_JOIN is on', flagsMod.CREW_INVITE_JOIN, true);
+eq('compiled flags: /signup routes', flagsMod.preAuthDoor('/signup'), '/signup');
+eq('compiled flags: /join routes', flagsMod.preAuthDoor('/join'), '/join');
+eq('compiled flags: anything else is the sign-in screen', flagsMod.preAuthDoor('/dashboard'), null);
 
 const preAuthDoorFor = flagsMod.preAuthDoorFor;
 eq('signup off -> /signup null', preAuthDoorFor('/signup', {}), null);

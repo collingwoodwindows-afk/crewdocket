@@ -50,6 +50,7 @@
     statementText
   } from '../lib/crewStatement.js';
   import PayoutModal from '../lib/PayoutModal.svelte';
+  import InviteModal from '../lib/InviteModal.svelte';
 
   // Crew-page payout state — admin can settle up without opening the drill.
   // `cash` rides along so the modal can say out loud that the suggested
@@ -90,6 +91,19 @@
     }
     return m;
   });
+  // Who is on the app. The owner (or an admin) adds people and hands out
+  // join codes; see InviteModal.
+  const canInvite = $derived(['owner', 'admin'].includes(store.currentUser?.role));
+  let inviteOpen = $state(false);
+  let invitePreset = $state({ name: '', phone: '', reissueFor: '' });
+  function openInvite(preset = {}) {
+    invitePreset = { name: '', phone: '', reissueFor: '', ...preset };
+    inviteOpen = true;
+  }
+  function loginOf(p) {
+    return rosterByName.get(normCleaner(p.key || p.label))?.uid || '';
+  }
+
   function rosterPhone(p) {
     const k = String(p.key || p.label || '').toLowerCase().trim();
     return rosterByName.get(k)?.phone || '';
@@ -915,6 +929,11 @@
            period chips) already gets this right as `role="group"` +
            `aria-pressed`, which is also the grammar Clients and Calendar use.
            One page, one grammar, and the valid one. -->
+      {#if canInvite}
+        <button class="hero-pill add-person" type="button" onclick={() => openInvite()}>
+          <Icon name="plus" size={12} /> Add a person
+        </button>
+      {/if}
       <div class="roster-tabs" role="group" aria-label="Filter team by role">
         <button class="tab-pill" type="button" aria-pressed={teamFilter === 'all'}     class:active={teamFilter === 'all'}      onclick={() => teamFilter = 'all'}>All <span class="pill-count">{teamRows.length}</span></button>
         <button class="tab-pill" type="button" aria-pressed={teamFilter === 'cleaner'} class:active={teamFilter === 'cleaner'}  onclick={() => teamFilter = 'cleaner'}>{Workers} <span class="pill-count">{cleaners.length}</span></button>
@@ -1062,6 +1081,19 @@
                 {/if}
               {/if}
             </div>
+
+            {#if canInvite}
+              {@const uid = loginOf(p)}
+              <div class="app-access">
+                {#if uid}
+                  <span class="access-state"><Icon name="smartphone" size={12} /> On the app</span>
+                  <button class="access-btn" type="button" onclick={() => openInvite({ name: p.label, reissueFor: uid })}>New phone?</button>
+                {:else}
+                  <span class="access-state dim">Not on the app yet</span>
+                  <button class="access-btn" type="button" onclick={() => openInvite({ name: p.label, phone: rosterPhone(p) })}>Send join code</button>
+                {/if}
+              </div>
+            {/if}
 
             <!-- Net-owed footer + settle action. Who is owed most is carried by
                  the roster's order (most-owed first), not by a fill-bar. -->
@@ -1285,6 +1317,8 @@
     {/if}
   </Panel>
   {/if}
+
+  <InviteModal bind:open={inviteOpen} name={invitePreset.name} phone={invitePreset.phone} reissueFor={invitePreset.reissueFor} />
 
   <PayoutModal
     bind:open={() => payoutTarget !== null, (v) => { if (!v) payoutTarget = null; }}
@@ -1765,6 +1799,17 @@
     border-top: 1px solid var(--panel-line);
   }
   .phone-chip,
+  .add-person { margin-left: auto; margin-right: var(--s-2); }
+  .app-access {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+    padding: 6px 0; font-size: var(--t-xs); color: var(--ink-2);
+  }
+  .access-state { display: inline-flex; align-items: center; gap: 6px; }
+  .access-state.dim { color: var(--ink-3); }
+  .access-btn {
+    appearance: none; background: none; border: 1px solid var(--line); color: var(--ink-1);
+    font: inherit; font-weight: 600; border-radius: var(--r-md); padding: 4px 10px; cursor: pointer;
+  }
   .phone-add {
     appearance: none;
     background: transparent;

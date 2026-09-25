@@ -4,7 +4,7 @@
   const { store, startSubscription, stopSubscription, setCurrentUser } = storeMod;
   import { startThreadsSubscription, stopThreadsSubscription, startEmailSubscription } from './lib/comms.svelte.js';
   import { startInboundNotifier, stopInboundNotifier } from './lib/inboundNotifier.svelte.js';
-  import { watchAuth, isOnline } from './lib/firestore.js';
+  import { watchAuth, isOnline, refreshMembership, signOut as fbSignOut } from './lib/firestore.js';
   import { DEMO, DEMO_USER } from './lib/demo.js';
   import { route } from './lib/router.svelte.js';
   import DashboardSkeleton from './lib/DashboardSkeleton.svelte';
@@ -170,7 +170,10 @@
     const unwatch = watchAuth((user) => {
       setCurrentUser(user);
       const newUid = user ? user.uid : null;
-      if (newUid !== subscribedUid) {
+      // Re-subscribe when the person OR their business changes — a fresh
+      // signup's token gains its business a beat after the first sign-in.
+      const newKey = user ? `${user.uid}|${user.org || ''}` : null;
+      if (newKey !== subscribedUid) {
         // Tear down whatever's running.
         if (subscribedUid) {
           stopSubscription();
@@ -184,9 +187,11 @@
           stopInboundNotifier();
           notifierStarted = false;
         }
-        subscribedUid = newUid;
-        if (newUid) {
-          startSubscription();
+        subscribedUid = newKey;
+        if (newUid) startSubscription();
+        // Conversations, email and the notifier all live under the business;
+        // a login with no business yet has none to open.
+        if (newUid && user.org) {
           startThreadsSubscription();
           // Email is a live source of its own, not a Comms-route detail. It
           // was started only when Comms mounted, so the chrome's email badge
@@ -203,6 +208,16 @@
     });
     return unwatch;
   });
+
+  // A brand-new signup can land a beat before its token carries the business.
+  // Pull a fresh token; the auth watcher above takes it from there.
+  async function recheckMembership() {
+    try {
+      await refreshMembership();
+    } catch (e) {
+      console.warn('[app] membership recheck failed', e);
+    }
+  }
 
   // The last successfully-rendered page — shown (frozen) while the next
   // route's chunk streams in, so navigation never flashes a skeleton.
@@ -319,6 +334,15 @@
 {#snippet page()}
   {#if store.loadState === 'loading'}
     <DashboardSkeleton />
+  {:else if store.loadState === 'no-org'}
+    <!-- Signed in, but the login belongs to no business: removed from a team,
+         or a brand-new signup whose token hasn't caught up yet. -->
+    <div class="error-state">
+      <h3>This sign-in isn't connected to a business</h3>
+      <p>If you just signed up, check again in a moment. If you were removed from a team, ask the owner for a new code.</p>
+      <button onclick={recheckMembership}>Check again</button>
+      <button onclick={() => fbSignOut()}>Sign out</button>
+    </div>
   {:else if store.loadState === 'error'}
     <div class="error-state">
       <h3>Couldn't load data</h3>

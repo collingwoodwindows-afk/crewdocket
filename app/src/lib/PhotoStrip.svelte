@@ -71,7 +71,7 @@
     prefix = '',
     title = 'Photos',
     /** Copy for the first-run empty. Override for a non-job surface. */
-    emptyHint = 'Before-and-after shots settle damage disputes, let Sam check the work without driving out, and give a commercial invoice its proof of completion.',
+    emptyHint = 'Before-and-after shots settle damage disputes, let the office check the work without driving out, and give an invoice its proof of completion.',
     /** Read-only surface (a customer-facing view, an archived record). */
     readonly = false,
     canDelete = true,

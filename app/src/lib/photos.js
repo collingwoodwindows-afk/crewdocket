@@ -93,6 +93,7 @@ import { auth, isOnline } from './firestore.js';
 // signal deletePhoto needs to know the removal was NOT recorded.
 import { store, patchData, viewerName, canManage } from './store.svelte.js';
 import { DEMO } from './demo.js';
+import { askOwner, tellOwner } from './business.js';
 import { toast } from './toast.svelte.js';
 
 // ─── Tunables ─────────────────────────────────────────────────────────────
@@ -242,9 +243,9 @@ const NET_RE = /network|offline|unreachable|timed? ?out|failed to fetch|econn|re
 
 const UPLOAD_COPY = {
   offline:     "No signal — the photo is saved on this phone and will upload by itself once you're back in range.",
-  unauthorized: "Couldn't upload — your account isn't allowed to add photos. Ask Sam.",
+  get unauthorized() { return `Couldn't upload — your account isn't allowed to add photos. ${askOwner()}`; },
   unauthenticated: "Couldn't upload — you've been signed out. Sign in again and try once more.",
-  quota:       'Photo storage is full. Tell Sam — nothing was uploaded.',
+  get quota() { return `Photo storage is full, so nothing was uploaded — ${tellOwner()}`; },
   toolarge:    'That file is too big to process on a phone. Take the photo with the camera instead of picking a video or a RAW file.',
   heic:        "This browser can't read iPhone HEIC photos. On the iPhone: Settings → Camera → Formats → Most Compatible, then take the photo again.",
   decode:      "That file isn't a photo this app can read.",
@@ -1105,7 +1106,7 @@ export function appendTombstone(raw, row) {
   if (next.length > TOMBSTONE_MAX) {
     console.warn(
       `[photos] the photo-removal ledger is at its ${TOMBSTONE_MAX}-row ceiling — ` +
-      'the oldest rows are being dropped. Tell Sam; this is a loss of record.'
+      'the oldest rows are being dropped; this is a loss of record.'
     );
     return next.slice(-TOMBSTONE_MAX);
   }
@@ -1200,7 +1201,7 @@ export function canRemovePhoto(photoOrPath, opts = {}) {
   return {
     ok: false,
     reason: 'settled',
-    message: "This one is part of the job's record now — ask Sam if it needs to come off."
+    message: "This one is part of the job's record now — ask the office if it needs to come off."
   };
 }
 
@@ -1307,7 +1308,7 @@ export async function deletePhoto(photoOrPath) {
     const info = classifyUpload(err);
     console.error('[photos] delete failed', path, err);
     const e = new Error(info.kind === 'unauthorized'
-      ? "Couldn't delete — your account isn't allowed to remove photos. Ask Sam."
+      ? `Couldn't delete — your account isn't allowed to remove photos. ${askOwner()}`
       : (info.outcome === 'queue'
         ? "Couldn't delete — no signal. Try again when you're back in range."
         : "Couldn't delete that photo. Try again."));
