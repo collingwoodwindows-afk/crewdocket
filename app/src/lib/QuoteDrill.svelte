@@ -62,7 +62,7 @@
   // Quotes may reference a client or a lead, depending on legacy data
   const c = $derived(q ? store.clients.find(x => x.id === q.clientId) : null);
   const l = $derived(q && !c ? store.leads.find(x => x.id === q.leadId) : null);
-  const contactName  = $derived(c?.name || l?.name || q?.contactName || 'Quote');
+  const contactName  = $derived(c?.name || l?.name || q?.contactName || '');
   const contactPhone = $derived(c?.phone || l?.phone || q?.contactPhone || '');
   const contactEmail = $derived(c?.email || l?.email || q?.contactEmail || '');
   // The one consent verdict this drill reads, the same rule the composer and
@@ -153,6 +153,17 @@
     ? Math.round(((Number(total) || 0) - depositAmt) * 100) / 100
     : Number(q?.balance) || 0);
 
+  // An undated quote is good for 30 days from issue on the customer's copy
+  // (QuotePublic expiryDate); the owner sees the same date.
+  const impliedExpiry = $derived.by(() => {
+    const issue = String(q?.date || '').slice(0, 10);
+    const d = new Date(issue + 'T12:00:00');
+    if (!issue || isNaN(d.getTime())) return '';
+    d.setDate(d.getDate() + 30);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  });
+
   let tab = $state('preview');
   let busy = $state(null);
   let confirmDelete = $state(false);
@@ -164,6 +175,20 @@
   // breaking ClientDrill rollups and bundle-share generation.
   let clientPickerOpen = $state(false);
   let clientPickerQuery = $state('');
+
+  // A quote that has nothing on it yet opens where the work is: the Build tab,
+  // with the client picker already open when nobody is attached. Decided once
+  // per quote, so it never yanks someone off the tab they chose.
+  let openedFor = null;
+  $effect(() => {
+    const id = q?.id;
+    if (id == null || id === openedFor) return;
+    openedFor = id;
+    if (items.length === 0) {
+      tab = 'items';
+      if (!c && !l) clientPickerOpen = true;
+    }
+  });
   const clientPickerMatches = $derived.by(() => {
     const term = clientPickerQuery.trim().toLowerCase();
     const list = (store.clients || []).filter(x => x && x.type !== 'lead');
@@ -1057,7 +1082,7 @@
         avatarText={initials(contactName || 'Quote')}
         avatarColor={colorFor(contactName || 'Quote')}
         eyebrow={'Quote #' + (q.id || '—')}
-        title={q.title || (contactName + (q.scope ? ' — ' + q.scope : ` — ${serviceTitleLabel()} quote`))}
+        title={q.title || ((c?.name || l?.name || q?.contactName) ? contactName + (q.scope ? ' — ' + q.scope : ` — ${serviceTitleLabel()} quote`) : `New ${serviceTitleLabel().toLowerCase()} quote`)}
         amount={money(total)}
         amountSub={depositAmt > 0 ? 'incl. ' + money(depositAmt) + ' deposit' : 'total'}
         bind:active={tab}
@@ -1069,9 +1094,9 @@
           { key: 'activity', label: 'Activity' }
         ]}
         facts={[
-          { label: 'For',         value: contactName || 'Unlinked' },
+          { label: 'For',         value: contactName || 'No client yet' },
           { label: 'Issued',      value: q.date ? dayWithYear(q.date) : '—' },
-          { label: 'Valid until', value: q.expires ? dayWithYear(q.expires) : 'No expiry' },
+          { label: 'Valid until', value: q.expires ? dayWithYear(q.expires) : (impliedExpiry ? dayWithYear(impliedExpiry) : '—') },
           { label: 'Deposit',     value: depositAmt > 0 ? money(depositAmt) : '—' }
         ]}
         menuItems={[
@@ -1449,9 +1474,9 @@
               </div>
 
               <h4 class="mt">Valid until</h4>
-              <p class="dim">Expiry date on the customer share — drives the "expires soon" nudge in the header.</p>
+              <p class="dim">The customer can accept until this date. Left blank, a quote is good for 30 days from the day it was issued.</p>
               <div class="dep-row">
-                <InlineEdit type="date" value={q.expires || ''} onsave={saveExpires} placeholder="No expiry" />
+                <InlineEdit type="date" value={q.expires || ''} onsave={saveExpires} placeholder="30 days from issue" />
                 {#if q.expires}<span class="dim nowrap">{relativeDay(q.expires)}</span>{/if}
               </div>
 

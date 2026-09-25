@@ -1711,6 +1711,15 @@ export async function mintBundleShare(clientId) {
  * max(existing num, nextQuoteNum), so two writers (or v2 and the legacy CRM)
  * can't collide on one quote number. Returns the new num.
  */
+/** `iso` (YYYY-MM-DD) plus `days`, as YYYY-MM-DD in local time. */
+function isoDaysFrom(iso, days) {
+  const d = new Date(String(iso) + 'T12:00:00');
+  if (isNaN(d.getTime())) return '';
+  d.setDate(d.getDate() + days);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 export async function createQuote(fields = {}) {
   const nowIso = new Date().toISOString();
   const tsNow = Date.now();
@@ -1727,10 +1736,13 @@ export async function createQuote(fields = {}) {
       lines: [],
       items: [],
       subtotal: 0, hst: 0, grand: 0,
-      deposit: 0, depositPct: 25, balance: 0,
+      deposit: 0, depositPct: 0, balance: 0,   // no deposit unless the owner asks for one on the quote
       includeHst: true,
       date: todayISO(),
-      expires: '',
+      // The customer's copy has always treated an undated quote as good for
+      // 30 days; saying so on the quote itself means the owner and the
+      // customer read the same date, and the owner can change it.
+      expires: isoDaysFrom(todayISO(), 30),
       notes: '',
       status: 'draft',
       createdAt: tsNow,

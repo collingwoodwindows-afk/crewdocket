@@ -448,6 +448,9 @@
   // Does the pipeline section split 7/5? Only when there's something stalled
   // to chase — otherwise the funnel takes the full row instead of a hole.
   const hasStalled = $derived(canManage() && stalledQuotes.length > 0);
+  // The funnel earns its space once there is some history to read — or when
+  // a quote is about to lapse, which its foot line is how you find out.
+  const showFunnel = $derived(kpis.total >= 5 || expiryWatch.soon > 0);
 </script>
 
 <div class="bento">
@@ -546,8 +549,10 @@
        stage is a click-to-filter row; the bar width is relative to the biggest
        stage; step-conversion % rides between stages. Same funnel/funnelSteps
        data the old horizontal rail used — recomposed calm + vertical. The
-       expiry-urgency line folds in at the foot. -->
-  {#if kpis.total > 0}
+       expiry-urgency line folds in at the foot.
+       Held back until there are a handful of quotes: a funnel of 1 / 0 / 0 / 0
+       says nothing a new business needs, and the list below already does. -->
+  {#if showFunnel}
     <Panel span={hasStalled ? 7 : 12}>
       {#snippet header()}
         <div class="phead">
@@ -606,6 +611,8 @@
         </button>
       {/if}
     </Panel>
+  {/if}
+  {#if kpis.total > 0}
 
     <!-- ───────── Follow-up radar (manager) ─────────
          Undecided quotes 7+ days out, ranked by what's likeliest to close:
@@ -614,7 +621,7 @@
          its own next step. Renders only for managers when there's something
          to work. -->
     {#if hasStalled}
-      <Panel span={5} tone="cobalt">
+      <Panel span={showFunnel ? 5 : 12} tone="cobalt">
         {#snippet header()}
           <div class="phead">
             <span class="eyebrow">Follow up</span>
@@ -748,7 +755,9 @@
           {@const s      = t.status}
           {@const meta   = statusMeta(s)}
           {@const name   = quote.clientName || quote.contactName || 'Unnamed'}
-          {@const svc    = quote.service || quote.title || 'Quote'}
+          {@const lines  = (Array.isArray(quote.items) ? quote.items : []).filter(it => it && it.description && it.kind !== 'discount')}
+          {@const svc    = quote.service || quote.title
+                           || (lines.length ? lines[0].description + (lines.length > 1 ? ` + ${lines.length - 1} more` : '') : 'Nothing on it yet')}
           {@const expDays = t.exp}
           {@const expSoon = expDays != null && expDays > -3 && expDays <= 0 && s !== 'accepted' && s !== 'declined'}
           {@const attr   = quote.soldBy ? salesAttribution(quote.soldBy) : null}
