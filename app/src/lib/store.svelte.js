@@ -2123,7 +2123,13 @@ export async function skipSeriesOccurrence(id) {
 // match invoices to jobs by (clientId, date) keep working.
 
 function nextInvoiceId(raw) {
-  return Math.max(nextId(raw, 'invoices'), nextId(raw, 'invoices', { field: 'num' }));
+  // Invoice numbers start at 1001, like quotes: "#1" on a customer's first
+  // invoice reads as a business that opened yesterday.
+  const FIRST_INVOICE_NUM = 1001;
+  return Math.max(
+    nextId(raw, 'invoices', { floor: FIRST_INVOICE_NUM }),
+    nextId(raw, 'invoices', { field: 'num', floor: FIRST_INVOICE_NUM })
+  );
 }
 
 // THE SECOND RUNG IS WHY A CUSTOMER USED TO GET TWO BILLS FOR ONE JOB.

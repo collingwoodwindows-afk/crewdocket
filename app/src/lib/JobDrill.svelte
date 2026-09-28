@@ -120,6 +120,14 @@
   // second one for work that was already invoiced. findInvoiceForJob is the
   // same walk the store itself writes against.
   const linkedInvoice = $derived(job ? (findInvoiceForJob(store.invoices, job) || null) : null);
+  const METHOD_WORD = { etransfer: 'e-transfer', cash: 'cash', cheque: 'cheque', card: 'card' };
+  const methodWord = (m) => METHOD_WORD[String(m || '').toLowerCase()] || String(m || '');
+  // What the customer actually owes: the invoice (tax included) once there is
+  // one, the job's own total before that.
+  const headlineAmount = $derived(
+    linkedInvoice ? (Number(linkedInvoice.grand) || Number(linkedInvoice.total) || Number(job?.total) || 0)
+                  : (Number(job?.total) || 0)
+  );
   // Takes the INVOICE (not its number): the customer token is no longer
   // derivable — new shares carry a random suffix — so it must come from
   // shareIdForInvoice, or the crew texts a dead link right after marking done.
@@ -473,7 +481,7 @@
       ccpOpen = true;
       return;
     }
-    await runStep('paid', 'Mark paid', () => markJobPaid(jobId, method), `Paid · ${method}`);
+    await runStep('paid', 'Mark paid', () => markJobPaid(jobId, method), `Paid · ${methodWord(method)}`);
   }
   async function onCashCollected(collector) {
     const method = pendingPayMethod || 'cash';
@@ -734,7 +742,7 @@
       { key: 'invoiced',  label: inv ? 'Invoiced #' + (inv.num ?? inv.id) : 'Invoiced',
         at: inv?._createdAt || inv?.createdAt || null, by: '', hit: !!inv },
       { key: 'paid',      label: 'Paid',      at: job.paidAt || null,      by: paidActor.actor || '', hit: isPaid,
-        sub: [job.payMethod || '', job.cashCollector ? job.cashCollector + ' kept the cash' : ''].filter(Boolean).join(' · ') }
+        sub: [methodWord(job.payMethod), job.cashCollector ? job.cashCollector + ' kept the cash' : ''].filter(Boolean).join(' · ') }
     ];
     let last = -1;
     steps.forEach((s, i) => { if (s.hit) last = i; });
@@ -898,8 +906,8 @@
         accent={isDone ? 'green' : isConf ? 'indigo' : 'amber'}
         eyebrow={(c ? c.name + ' · ' : '') + (job.service || 'Job')}
         title={dayWithYear(job.date) + (job.time ? ' · ' + fmtTime(job.time) : '')}
-        amount={money(job.total)}
-        amountSub={(Number(job.total) || 0) === 0 ? 'no charge' : (isPaid ? 'paid' : 'unpaid')}
+        amount={money(headlineAmount)}
+        amountSub={headlineAmount === 0 ? 'no charge' : (isPaid ? 'paid' : (linkedInvoice ? 'owing · invoice #' + (linkedInvoice.num ?? linkedInvoice.id) : 'unpaid'))}
         bind:active={tab}
         tabs={tabsDef}
         facts={[
@@ -960,7 +968,7 @@
           {#if isPaid && isJobCash(job)}
             <CashBadge job={job} variant="chip" showAmount={true} showCollector={true} />
           {:else if isPaid}
-            <span class="pill" data-tone="green"><i class="pd"></i>Paid{job.payMethod ? ' · ' + job.payMethod : ''}</span>
+            <span class="pill" data-tone="green"><i class="pd"></i>Paid{job.payMethod ? ' · ' + methodWord(job.payMethod) : ''}</span>
           {/if}
           <!-- Crew and duration are NOT repeated here — the facts rail 40px
                below carries both. The hero states only what the rail can't:
@@ -1508,7 +1516,7 @@
               <h4 class="mt">Payment</h4>
               {#if isPaid}
                 <p class="dim">
-                  Paid{job.paidAt ? ' · ' + relativeDay(job.paidAt) : ''}{job.payMethod ? ' via ' + job.payMethod : ''}.
+                  Paid{job.paidAt ? ' · ' + relativeDay(job.paidAt) : ''}{job.payMethod ? ' via ' + methodWord(job.payMethod) : ''}.
                 </p>
                 {#if String(job.payMethod || '').toLowerCase() === 'cash'}
                   <!-- Cash collected banner — the most important piece of audit

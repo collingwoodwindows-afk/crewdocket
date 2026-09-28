@@ -22,6 +22,8 @@
   // knows one, the trade profile's otherwise, and exactly 2 with nothing
   // installed, so this install's numbers are unchanged.
   import { defaultJobHours, serviceTitleLabel } from './trades.js';
+  import { livePriceBook } from './catalog.js';
+  import { crewNames } from './people.js';
   import { nextId } from './data/core.js';
   import { actionFailed } from './firestore.js';
   import Modal from './Modal.svelte';
@@ -439,12 +441,32 @@
   // Cleaner options for new-job assignment. Includes the remembered default
   // (nj.cleaner) so a recalled name always renders as a selectable pill even
   // if it has no job in the current store snapshot.
+  // The crew to put on the job: everyone on the roster (so someone added
+  // today is offered before they have ever had a job), plus any name older
+  // jobs carry.
   const cleaners = $derived.by(() => {
-    const set = new Set();
-    for (const j of store.jobs) if (j.cleaner) set.add(j.cleaner);
-    if (nj.cleaner) set.add(nj.cleaner);
-    return Array.from(set).sort();
+    const seen = new Map();
+    const add = (name) => {
+      const n = String(name || '').trim();
+      if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
+    };
+    for (const n of crewNames()) add(n);
+    for (const j of store.jobs) add(j.cleaner);
+    add(nj.cleaner);
+    return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
   });
+
+  // The price book, one tap from the Service box. A service sold per visit,
+  // per season or flat fills the total too; one sold per window or per foot
+  // only names the service, because its total depends on a count.
+  const WHOLE_JOB_UNITS = new Set(['flat', 'each', 'per visit', 'per season', 'per month']);
+  const serviceChoices = $derived(
+    livePriceBook().filter((r) => !r.hidden).sort((a, b) => Number(!!b.priced) - Number(!!a.priced)).slice(0, 10)
+  );
+  function pickService(r) {
+    nj.service = r.label;
+    if (r.priced && WHOLE_JOB_UNITS.has(r.unit)) nj.total = r.rate;
+  }
 </script>
 
 <!-- ─────── New Job modal ─────── -->
@@ -519,6 +541,15 @@
         <TextField label="Total ($)"    kind="money"  bind:value={nj.total} error={njErr.total} placeholder="0" />
       </div>
       <TextField label="Service" bind:value={nj.service} placeholder={serviceTitleLabel()} />
+      {#if serviceChoices.length > 0}
+        <div class="svc-chips" role="group" aria-label="Services from your price book">
+          {#each serviceChoices as r (r.key)}
+            <button type="button" class="cn-pill" class:active={nj.service === r.label} onclick={() => pickService(r)}>
+              {r.label}{#if r.priced}<span class="svc-rate"> · {money(r.rate)}</span>{/if}
+            </button>
+          {/each}
+        </div>
+      {/if}
 
       <div>
         <p class="micro">Crew</p>
@@ -588,6 +619,8 @@
 {/if}
 
 <style>
+  .svc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+  .svc-rate { color: var(--ink-3); font-weight: 500; }
   .qa { display: flex; flex-direction: column; gap: var(--s-3); }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 
