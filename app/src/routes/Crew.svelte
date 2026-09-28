@@ -585,6 +585,10 @@
   // job / extra / payout exists the band names the state instead of
   // asserting money. Every instrument returns the moment one record lands.
   const crewLoading = $derived(store.loadState === 'loading');
+  // A business with nobody on the crew and no pay history yet. The payday
+  // figures, the ledger and the statements would all read $0 and "nothing
+  // yet", so the page is just the one thing to do: add the crew.
+  const crewEmpty = $derived(!crewLoading && rosterCards.length === 0 && !crewHasHistory);
   const crewHasHistory = $derived(
     (store.jobs || []).length > 0 ||
     (store.cleanerExtras || []).length > 0 ||
@@ -777,6 +781,7 @@
        the page's ONE chart (12-week crew earnings, cobalt) + completion ring
        + the reports drill. CARBON: no brass in chrome — accents are cobalt,
        semantic green/amber live only in small chips below. -->
+  {#if !crewEmpty}
   <header class="command-band" data-span="12">
     <div class="cb-main">
       <div class="cb-eyebrow-row">
@@ -857,6 +862,7 @@
        under the header rule, divided by vertical hairlines — an editorial
        figures row, not a box of tiles. Metric renders tone as a label dot
        only; the numbers stay ink. -->
+  {#if crewHasHistory}
   <section class="money-row" data-span="12" aria-label="Crew money overview">
     {#each metricPanels as m (m.label)}
       <div class="money-cell">
@@ -864,6 +870,8 @@
       </div>
     {/each}
   </section>
+  {/if}
+  {/if}
 
   <!-- ───────── Radar callouts (admin) ─────────
        The only card chrome before the roster — true floating alert objects
@@ -950,17 +958,27 @@
            button is the dead end the component's dev audit exists to name —
            on day one there is a real destination, and every other day the
            honest answer is that a job assignment fills this, not a button. -->
-      {#if dayOneBook}
+      {#if canInvite}
+        <EmptyState
+          kind="day-one"
+          icon="crew"
+          title="Add your crew"
+          hint="Each person gets a text with a link and a code. They tap it and they're in — no password to remember."
+          steps={[
+            'Add them by name and mobile number.',
+            'Text them the link from here.',
+            'Put them on jobs; their pay tracks itself.'
+          ]}
+          actionLabel="Add a person"
+          onaction={() => openInvite()}
+          footnote="Crew only ever see their own jobs and their own pay."
+        />
+      {:else if dayOneBook}
         <EmptyState
           kind="day-one"
           icon="crew"
           title="No one on the crew yet"
           hint="People land on this page by being put on a job — then their hours, pay and jobs all track themselves."
-          steps={[
-            'Book a job on the calendar.',
-            'Put somebody’s name on it.',
-            'Their card, their cut and their statement build themselves here.'
-          ]}
           actionLabel="Open the calendar"
           actionHref="#/calendar"
           footnote="Crew only ever see their own jobs and their own pay."
@@ -1134,6 +1152,7 @@
        Closes the payday loop: owed up top, who actually got paid down here.
        Same store.payoutRecords the pay math already offsets against — pure
        presentation, newest first. Rows drill into the person. -->
+  {#if crewHasHistory || recentSettlements.length > 0}
   <Panel span={12}>
     {#snippet header()}
       <div class="phead">
@@ -1179,6 +1198,7 @@
       {/if}
     {/if}
   </Panel>
+  {/if}
 
   <!-- ───────── Statements — pay by period, exportable ─────────
        The T4A / "what did I pay Duk this year" surface. Pick a window, read
@@ -1192,7 +1212,7 @@
        (the payday-summary copy and the radar callouts). Sales reaches /crew
        for the roster + scheduling view; a downloadable file of everybody's
        earnings is the owner's. -->
-  {#if isAdmin}
+  {#if isAdmin && crewHasHistory}
   <Panel span={12}>
     {#snippet header()}
       <div class="phead">
@@ -1308,7 +1328,7 @@
       </div>
 
       <p class="stmt-foot">
-        Cleaners earn a percentage of every job they work; sales earns commission on jobs sold. Both
+        {Workers} earn a percentage of every job they work; sales earns commission on jobs sold. Both
         run through the same settle-up ledger, so one file covers the whole crew.
         {#if stmtTotals.undated > 0}
           <span class="stmt-warn">{stmtTotals.undated} record{stmtTotals.undated === 1 ? '' : 's'} carry no date and can't be placed in a window — pick All time to include {stmtTotals.undated === 1 ? 'it' : 'them'}.</span>

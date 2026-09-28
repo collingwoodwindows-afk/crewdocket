@@ -100,7 +100,7 @@
   }
 </script>
 
-<Modal bind:open title={reissueFor ? 'A code for a new phone' : 'Add a person'} size="sm" onclose={close}>
+<Modal bind:open title={reissueFor ? 'A code for a new phone' : (presetName ? `A join code for ${presetName}` : 'Add a person')} size="sm" onclose={close}>
   {#snippet children()}
     <div class="inv">
       {#if !result}
@@ -126,14 +126,25 @@
       {:else}
         <div class="inv-done">
           <p class="inv-lede">Send this to {result.name || 'them'}. It works once, for a week.</p>
-          <div class="inv-code num" aria-label="Join code">{result.code.slice(0, 3)} {result.code.slice(3)}</div>
+          <!-- The code is its own copy button: the thing you'd reach for is the
+               thing you tap. -->
+          <button type="button" class="inv-code num" aria-label="Join code {result.code} — tap to copy"
+            onclick={() => copy(result.code, 'Code')}>
+            {result.code.slice(0, 3)} {result.code.slice(3)}
+            <span class="inv-code-hint">tap to copy</span>
+          </button>
           <div class="inv-link">{joinUrl}</div>
           <div class="inv-acts">
             {#if smsHref}
-              <Button href={smsHref}><Icon name="messages" size={14} /> Text it to them</Button>
+              <Button href={smsHref}>
+                {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+                {#snippet children()}Text it to them{/snippet}
+              </Button>
             {/if}
-            <Button variant={smsHref ? 'secondary' : 'primary'} onclick={() => copy(message, 'Invite')}><Icon name="copy" size={14} /> Copy the message</Button>
-            <Button variant="ghost" onclick={() => copy(result.code, 'Code')}>Copy the code</Button>
+            <Button variant={smsHref ? 'secondary' : 'primary'} onclick={() => copy(message, 'Invite')}>
+              {#snippet icon()}<Icon name="copy" size={14} />{/snippet}
+              {#snippet children()}Copy the message{/snippet}
+            </Button>
           </div>
           <p class="inv-help"><Icon name="smartphone" size={12} /> They open the link, tap Join, and they are in — no password to remember.</p>
         </div>
@@ -146,7 +157,7 @@
         <Button onclick={close}>Done</Button>
       {:else}
         <Button variant="ghost" onclick={close} disabled={busy}>Cancel</Button>
-        <Button onclick={submit} loading={busy}>{reissueFor ? 'Make the code' : 'Add and get a code'}</Button>
+        <Button onclick={submit} loading={busy}>{reissueFor || presetName ? 'Make the code' : 'Add and get a code'}</Button>
       {/if}
     </div>
   {/snippet}
@@ -162,9 +173,14 @@
   .inv-error { margin: 0; font-size: var(--t-sm); color: var(--red); }
   .inv-done { display: flex; flex-direction: column; gap: var(--s-3); }
   .inv-code {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    width: 100%; border: 0; background: transparent; cursor: pointer; font: inherit;
     font-size: 40px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-0);
     font-variant-numeric: tabular-nums; text-align: center; padding: var(--s-3) 0;
+    border-radius: var(--r-md);
   }
+  .inv-code:hover { background: var(--bg-2, rgba(255,255,255,0.03)); }
+  .inv-code-hint { font-size: var(--t-xs); font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
   .inv-link {
     font-size: var(--t-xs); color: var(--ink-3); word-break: break-all;
     padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);

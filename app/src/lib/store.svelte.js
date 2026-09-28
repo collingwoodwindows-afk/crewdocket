@@ -417,9 +417,13 @@ export function scopedInvoices() {
 let _cleanerOptsMemo = null;
 export function cleanerOptions() {
   const jobs = store.jobs;
-  if (_cleanerOptsMemo && _cleanerOptsMemo.jobs === jobs) return _cleanerOptsMemo.out;
+  // Keyed on the roster as well as the jobs: a person added from the Crew
+  // page has no jobs yet, and a jobs-only key served the list from before
+  // they existed.
+  const roster = store.crewRoster;
+  if (_cleanerOptsMemo && _cleanerOptsMemo.jobs === jobs && _cleanerOptsMemo.roster === roster) return _cleanerOptsMemo.out;
   const out = buildCleanerOptions(jobs);
-  _cleanerOptsMemo = { jobs, out };
+  _cleanerOptsMemo = { jobs, roster, out };
   return out;
 }
 

@@ -12,7 +12,6 @@
    * exists so Firebase Auth, which requires an email-shaped identifier, will
    * accept a first name — the domain has no mail server and never will.
    */
-  export const LOCAL_DOMAIN = '@cwc-pro.local';
 
   /**
    * Firebase Auth's own password floor. Stated, never worked around.
@@ -21,23 +20,14 @@
    * credential on the client. That is gone; this constant is what replaced it.
    */
   export const MIN_PW_LEN = 6;
-  // The house form a short crew entry is submitted in (see submit()).
-  export const HOUSE_PW_PREFIX = 'cwc-';
 
   /**
-   * Can Firebase's own reset email actually reach this person?
-   *
-   * True only for a real, external mailbox. A bare first name (`ian`) is a crew
-   * username; anything on LOCAL_DOMAIN is a placeholder with no mail server
-   * behind it. Both get the owner-notification path instead, because a reset
-   * button that silently does nothing is worse than no button.
-   *
-   * The server draws the same line in `functions/auth.js`'s
-   * `isDeliverableEmail()`. Two readers can drift, so if that one ever moves,
-   * this one moves in the same change.
+   * Can Firebase's own reset email reach this person? True for anything shaped
+   * like a real address. Owners and office staff sign in with the email they
+   * were set up with; crew have no password at all (they join with a code).
    */
   /**
-   * Where the last successful username is kept, so tomorrow morning is one
+   * Where the last successful email is kept, so tomorrow morning is one
    * field of typing instead of two. Never a password, never a token.
    *
    * HOISTED OUT OF THE COMPONENT because it is no longer only this file's. The
@@ -52,8 +42,6 @@
 
   export function isDeliverableIdentifier(raw) {
     const s = String(raw || '').trim().toLowerCase();
-    if (!s.includes('@')) return false;              // a crew username
-    if (s.endsWith(LOCAL_DOMAIN)) return false;      // a placeholder address
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
   }
 </script>
@@ -73,16 +61,14 @@
   import { toast } from './toast.svelte.js';
   import { tick, untrack } from 'svelte';
   import { route, navigate } from './router.svelte.js';
-  import { fnUrl } from './env.js';
-  import { SELF_SERVE_SIGNUP, CREW_INVITE_JOIN, preAuthDoor } from './onboardingFlags.js';
+    import { SELF_SERVE_SIGNUP, CREW_INVITE_JOIN, preAuthDoor } from './onboardingFlags.js';
   // WHITE-LABEL: the first screen of the product cannot name one business in
   // its source. Everything identity-shaped here resolves through business.js,
   // which falls through to today's compiled literals — so this screen renders
   // byte-for-byte what it rendered before for the current operator, and
   // renders the NEXT operator's name the moment they save one.
   import {
-    businessName, ownerFirstName, shortName, appName,
-    phone, telHref, smsHref, websiteUrl, website
+    shortName, appName, websiteUrl, website
   } from './business.js';
 
   // ─── THE FIRST-PAINT HAND-OFF ────────────────────────────────────────────
@@ -245,8 +231,6 @@
   // ─── Identity ────────────────────────────────────────────────────────────
   // Read through the resolvers inside $derived so a saved settings change
   // repaints the brand without a reload.
-  const bizName  = $derived(businessName());
-  const owner    = $derived(ownerFirstName());
   const wordmark = $derived(shortName());
   // The small badge beside the wordmark is the PRODUCT name minus the part the
   // wordmark already says — "CWC Pro" → "PRO". Derived rather than typed, so a
@@ -256,75 +240,12 @@
     const parts = String(appName() || '').trim().split(/\s+/).filter(Boolean);
     return parts.length > 1 ? parts.slice(1).join(' ').toUpperCase() : '';
   });
-  const ownerPhone = $derived(phone());
-  const ownerTel   = $derived(telHref());
-  const ownerSms   = $derived(smsHref());
   const siteUrl    = $derived(websiteUrl());
   const siteHost   = $derived(website());
 
-  // ─── WHO CAN ACTUALLY UNLOCK YOU, WHEN NOBODY IS NAMED ───────────────────
-  //
-  // MEASURED, not guessed: server-rendered against `--mode crewdocket`, which
-  // is the build live on crewdocket.web.app today.
-  //
-  // `ownerFirstName()`, `businessName()` and `phone()` are CUSTOMER-FACING
-  // resolvers. business.js `customerFacingField()` returns '' for every one of
-  // them on any build that is not the house's own install — deliberately, so a
-  // second operator can never print one town's identity. Sign-in happens
-  // before any workspace is known, so on that build they are ALWAYS empty, and
-  // every sentence on this screen interpolated them raw. What the live card
-  // actually renders:
-  //
-  //     " crew login."                       ← the first line a stranger reads
-  //     "Tell  I’m locked out"               ← a button with a hole in it
-  //     "No account yet? Ask  to set you up."
-  //
-  // The NAME is what is missing, not the sentence. So every string below has a
-  // named form — byte-identical to what Sam's crew has always read — and an
-  // unnamed form that is still a sentence. Nothing is invented to fill the gap:
-  // "whoever set up your account" is the literal truth of how accounts are
-  // minted here (functions/index.js `provisionUser`, admin-only).
-  const hasOwnerName = $derived(!!owner);
-  const helperCap    = $derived(owner || 'Whoever set up your account');
-  const helperLower  = $derived(owner || 'whoever set up your account');
-
-  // The one line under the title. A workspace that has saved its trading name
-  // keeps the sentence it has always had; one that has not gets a sentence
-  // rather than a leading space and a lowercase fragment.
-  const signInSub = $derived(bizName ? `${bizName} crew login.` : 'Sign in to your workspace.');
-
-  // The last line on the screen, and the only thing here addressed to somebody
-  // who has NO account.
-  //
-  // ── IT CONTRADICTED THE CARD IT SITS ON ────────────────────────────────
-  // This sentence was written when there was no self-serve door and both
-  // spellings of it end "…ask them" — the honest answer while the only way to
-  // get an account was for an existing operator to mint one.
-  //
-  // `SELF_SERVE_SIGNUP` is now ON in the CrewDocket build. That build renders
-  // BOTH of these, on one screen, four lines apart:
-  //
-  //     No account yet? Start a workspace            ← under the card
-  //     No account yet? Accounts are created by      ← inside the help panel
-  //     whoever runs this workspace — ask them.
-  //
-  // Same question, two answers, and the second one tells a prospective
-  // customer that the product they are looking at cannot be signed up for. It
-  // is the last thing read by exactly the person the door was built for.
-  //
-  // So the line asks itself which world it is in. With the door open there are
-  // two readers and they need different sentences, and neither may be guessed
-  // at: a crew member is told to ask their boss, an owner is pointed at the
-  // control that is already on screen, by its own label.
-  const noAccountLine = $derived(
-    SELF_SERVE_SIGNUP
-      ? (hasOwnerName
-          ? `Work for ${owner}? Ask them to set you up. Starting your own business on ${appName()}? Use “Start a workspace” below.`
-          : `Working for somebody who already uses ${appName()}? Ask them to set you up. Starting your own? Use “Start a workspace” below.`)
-      : (hasOwnerName
-          ? `No account yet? Ask ${owner} to set you up.`
-          : 'No account yet? Accounts are created by whoever runs this workspace — ask them for a username.')
-  );
+  // Sign-in happens before any business is known, so nothing here can name
+  // one: the line under the title is the product's own.
+  const signInSub = 'Sign in to your workspace.';
 
   // ─── Remembered username ─────────────────────────────────────────────────
   // A crew member signs in on the same phone every morning with the same six
@@ -355,58 +276,16 @@
     userInputEl?.focus?.();
   }
 
-  // Accept either a bare username (`ian`) or a full email (`ian@cwc-pro.local`).
-  // Crew don't have real email addresses — usernames are easier to type and
-  // remember. We map `<name>` → `<name>@cwc-pro.local` server-side equivalent.
-  // LOCAL_DOMAIN is defined in the module block above.
+  // Sign-in is by email. Nothing is appended or rewritten: what was typed is
+  // what Firebase is asked about, lowercased.
   function normalizeEmail(raw) {
-    const s = String(raw || '').trim().toLowerCase();
-    if (!s) return '';
-    if (s.includes('@')) return s;
-    return s + LOCAL_DOMAIN;
+    return String(raw || '').trim().toLowerCase();
   }
 
-  // ─── REMOVED: the silent short-password expansion ────────────────────────
-  // This screen used to take a four-character entry and quietly expand it into
-  // the real stored credential, which the whole crew shares. That is a login
-  // screen helping you type a shared password, which means it is a login screen
-  // DOCUMENTING that password — in source, in the shipped bundle, and to anyone
-  // who opens devtools. It is gone, and the literal is not written here either.
-  //
-  // What replaces it is not a second hint. Firebase's own minimum is six
-  // characters, so a four-character entry can only ever fail; checking it here
-  // turns a round-trip and a generic "doesn't match" into an immediate, true
-  // statement that reveals nothing about anybody's password. Someone who cannot
-  // get in from there lands in the help panel below, whose answer — text the
-  // owner — is the one that actually works.
-  //
-  // THIS IS A COORDINATED CHANGE, NOT A SILENT DEPLOY. Whoever ships it owes
-  // the crew a phone call first; see the owner action filed with this work.
-  // MIN_PW_LEN is defined in the module block above.
-
-  // ─── Password reset — TWO paths, because there are two kinds of account ──
-  //
-  // `sendPasswordResetEmail` appeared in zero files in this repository before
-  // this one. It is here now, and it is offered ONLY where it can actually
-  // work: an account whose identifier is a real, deliverable email address.
-  //
-  // All six accounts that exist today are `<firstname>@cwc-pro.local` — a
-  // domain with no mail server anywhere. A reset button there would be a
-  // control that silently does nothing, which is worse than no control. So the
-  // crew gets the OTHER path: `POST /passwordResetRequest`, the unauthenticated
-  // endpoint `functions/index.js` exposes, which sends nothing and instead
-  // files the shout where the owner can see it. The owner answers with
-  // `provisionUser {action:"resetLink"}`, which mints a one-time Firebase link
-  // the crew member opens to set their OWN password — so the owner never learns
-  // it. Both paths are offered alongside the text/call buttons, which remain
-  // the fastest answer on a workday and are untouched.
-  //
-  // NEITHER PATH IS AN ACCOUNT ORACLE. The email path shows the same message
-  // whether or not that address has an account; the server endpoint is built
-  // the same way and says so in its own header. This screen must not undo that
-  // by rendering a different string on a different outcome.
-  const RESET_REQUEST_ENDPOINT = 'passwordResetRequest';
-
+  // ─── Password reset ──────────────────────────────────────────────────────
+  // Only people with an email sign in with a password, so there is one path:
+  // Firebase's own reset email. It answers the same way whether or not the
+  // address has an account, so this form is never an account oracle.
   let resetBusy = $state(false);
   let resetNote = $state(null);   // { kind: 'ok' | 'err', text }
 
@@ -439,52 +318,6 @@
       } else {
         resetNote = { kind: 'err', text: 'Couldn’t send that just now. Try again in a moment.' };
       }
-    } finally {
-      resetBusy = false;
-    }
-  }
-
-  // THE CREW'S PATH. Files the request with the owner; sends nothing itself.
-  //
-  // The server answers identically for a real username and an invented one —
-  // that is deliberate on its side and this side must not undo it, so there is
-  // exactly one success string here and no branch on the response body beyond
-  // reading the message the server chose to send.
-  async function requestOwnerReset() {
-    if (resetBusy) return;
-    const who = String(identifier || '').trim();
-    if (!who) {
-      resetNote = { kind: 'err', text: 'Type your username first, then tap this.' };
-      userInputEl?.focus?.();
-      return;
-    }
-    resetBusy = true;
-    resetNote = null;
-    try {
-      const res = await fetch(fnUrl(RESET_REQUEST_ENDPOINT), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: who })
-      });
-      let body = null;
-      try { body = await res.json(); } catch { /* non-JSON error page */ }
-      if (!res.ok) throw new Error('http ' + res.status);
-      resetNote = {
-        kind: 'ok',
-        text: body?.message ||
-          `If that account exists, ${helperLower} has been told. They’ll send you a reset link.`
-      };
-    } catch (err) {
-      // The endpoint being unreachable is not the same as the request being
-      // refused, and the crew member needs to know the text button still works.
-      // With nobody named there is no text button either, so the fallback names
-      // the person instead of a control that isn't on screen.
-      resetNote = {
-        kind: 'err',
-        text: hasOwnerName
-          ? `Couldn’t get that through. Text ${owner} instead — it’s faster anyway.`
-          : `Couldn’t get that through. Ask ${helperLower} to send you a reset link.`
-      };
     } finally {
       resetBusy = false;
     }
@@ -579,7 +412,15 @@
     const email = normalizeEmail(identifier);
     const pw = String(password || '');
     if (!email) {
-      errorMsg = { text: 'Enter your username.' };
+      errorMsg = { text: 'Enter your email.' };
+      userInputEl?.focus?.();
+      return;
+    }
+    if (!email.includes('@')) {
+      errorMsg = {
+        text: 'Sign in with your email address.',
+        hint: 'On a crew? You don’t need a password — use the join code you were sent.'
+      };
       userInputEl?.focus?.();
       return;
     }
@@ -588,29 +429,18 @@
       pwInputEl?.focus?.();
       return;
     }
-    // THE CREW PASSWORD IS THE SHORT FORM THEY WERE GIVEN. Firebase refuses
-    // any password under MIN_PW_LEN characters, so the account itself carries
-    // the house form — the prefix in front of what the crew type. This screen
-    // used to do exactly that expansion; a hardening pass removed it and, for
-    // six weeks, a crew member typing the password they were told got "too
-    // short" on a driveway. Restored on the owner's word (Sam, September 15):
-    // a short entry is submitted in its house form, and nothing about the
-    // account has to change for it to work. A wrong short entry still fails
-    // the way a wrong password fails. The password itself is written nowhere
-    // in this file — the tests below hold that line.
-    const submitted = pw.length < MIN_PW_LEN ? HOUSE_PW_PREFIX + pw : pw;
     errorMsg = null;
     busy = true;
     try {
-      await signIn(email, submitted);
+      await signIn(email, pw);
       // Auth state listener in App.svelte will swap the view.
       // Stamp the paint hint HERE too, not only on the unmount above: this is
       // the line the next cold start's placeholder chooser is reading, and it
       // must be true before anything else can go wrong.
       markSession(true);
       attempts = 0;
-      // Remember the TYPED identifier, not the expanded email — it is what the
-      // field expects back tomorrow. Never the password, never a token.
+      // Remember the email so tomorrow is one field. Never the password,
+      // never a token.
       writeRemembered(String(identifier || '').trim());
       toast.success('Welcome back');
     } catch (err) {
@@ -621,7 +451,7 @@
       let refocus = 'password';
       if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' ||
           code === 'auth/user-not-found' || code === 'auth/invalid-email') {
-        text = 'That username and password don’t match.';
+        text = 'That email and password don’t match.';
         refocus = 'password';
       } else if (code === 'auth/too-many-requests') {
         text = 'Too many tries — this device is locked out for a few minutes.';
@@ -633,21 +463,14 @@
         refocus = null;
       } else if (code === 'auth/user-disabled') {
         text = 'This account is turned off.';
-        hint = hasOwnerName
-          ? `Text ${owner} to have it switched back on.`
-          : `${helperCap} can switch it back on.`;
+        hint = 'Whoever runs your workspace can switch it back on.';
         refocus = null;
       }
       attempts += 1;
-      // Two misses is the point where "try harder" stops being useful advice —
-      // the hint changes, and the help panel opens itself so the real way out
-      // (a text to the owner) is on screen instead of one more tap away.
+      // Two misses is the point where "try harder" stops being useful advice:
+      // the help panel opens itself so the reset link is on screen.
       if (attempts >= 2) {
-        if (!hint) {
-          hint = hasOwnerName
-            ? `Still stuck? Text ${owner} and they’ll reset it for you.`
-            : `Still stuck? ${helperCap} can reset it for you.`;
-        }
+        if (!hint) hint = 'Forgot it? A reset link is one tap below.';
         helpOpen = true;
       }
       errorMsg = { text, hint };
@@ -703,7 +526,7 @@
     <form onsubmit={submit} class="login-form" autocomplete="on" novalidate>
       <div class="lf-field">
         <div class="lf-label-row">
-          <label class="lf-label" for="login-user">Username</label>
+          <label class="lf-label" for="login-user">Email</label>
           <!-- The escape hatch for the prefill. Without it, a remembered name
                on a shared phone is a wall, not a shortcut. -->
           {#if remembered}
@@ -717,7 +540,7 @@
           id="login-user"
           name="username"
           class="lf-input"
-          type="text"
+          type="email"
           bind:value={identifier}
           oninput={clearError}
           onkeydown={onUserKey}
@@ -727,7 +550,7 @@
           spellcheck="false"
           inputmode="email"
           enterkeyhint="next"
-          placeholder="Your username"
+          placeholder="you@yourbusiness.ca"
           aria-invalid={errorMsg ? 'true' : undefined}
           aria-describedby={errorMsg ? 'login-error' : undefined}
           disabled={busy}
@@ -737,10 +560,7 @@
       <div class="lf-field">
         <div class="lf-label-row">
           <label class="lf-label" for="login-pw">Password</label>
-          <!-- Recovery, from the form itself. It opens the help panel rather
-               than acting on its own, because "forgot" has two different real
-               answers here — a reset email for a real mailbox, a text to the
-               owner for the crew — and the panel is where both live. -->
+          <!-- Recovery, from the form itself: opens the reset panel below. -->
           <button
             type="button"
             class="lf-switch"
@@ -814,39 +634,24 @@
       </button>
     </form>
 
-    <!-- ───────── Help ─────────
-         TWO recovery paths, and which one you see depends on whether it can
-         actually work for you.
-
-         An account on a REAL email address gets a real reset link, sent by
-         Firebase Auth. (`sendPasswordResetEmail` existed in zero files in this
-         repository before this change; a forgot-password path was critical-path
-         item 2 of the rollout program.)
-
-         A crew account cannot. Its identifier is `<firstname>@cwc-pro.local` —
-         a domain with no mail server anywhere — so a reset button there would
-         be a control that silently does nothing, which is worse than the honest
-         answer. For them what works is a text to the owner, with the owner's
-         real number resolved through business.js and the tap handed to the
-         phone's own dialer. Nothing here contacts anybody on its own. -->
-    <div class="login-help">
-      <button
-        type="button"
-        class="help-toggle"
-        onclick={() => helpOpen = !helpOpen}
-        aria-expanded={helpOpen}
-        aria-controls="login-help-body"
-      >
-        <span>Trouble signing in?</span>
-        <span class="help-chev" class:open={helpOpen} aria-hidden="true">
-          <Icon name="chevron-down" size={14} />
-        </span>
+    <!-- ───────── The crew's door ─────────
+         Crew never have a password: they join with the code their boss sends,
+         and stay signed in on that phone. It sits right under the form, as a
+         peer of it, so nobody has to find it inside "trouble signing in". -->
+    {#if CREW_INVITE_JOIN}
+      <button type="button" class="login-join" onclick={() => navigate('/join')}>
+        <Icon name="crew" size={15} />
+        <span>On a crew? <strong>Enter your join code</strong></span>
       </button>
+    {/if}
 
+    <!-- ───────── Reset ─────────
+         Opened by "Forgot password?" on the form (or by itself after two
+         misses). One way in, not a second disclosure saying the same thing. -->
+    <div class="login-help">
       {#if helpOpen}
         <div class="help-body" id="login-help-body">
           {#if canResetByEmail}
-            <!-- A real mailbox: a real reset link. -->
             <p class="help-line">
               We can email a reset link to <strong>{String(identifier).trim().toLowerCase()}</strong>.
             </p>
@@ -862,65 +667,14 @@
                 <span>{resetNote.text}</span>
               </p>
             {/if}
-            <p class="help-line help-quiet">
-              Still stuck? {helperCap} can reset it for you.
-            </p>
           {:else}
-            <!-- The branch you land on with the username box EMPTY, so it is
-                 also the first thing a person who has never had an account
-                 reads. It used to open by asserting "Your username is your
-                 first name" — true for the six crew accounts, and flatly wrong
-                 for an owner whose account IS an email address, told to
-                 somebody the app knows nothing about yet.
-                 So it names both kinds of account and what to do for each, and
-                 the panel flips to the email path the moment a deliverable
-                 address is typed above (`canResetByEmail` is a live derive).
-                 No mailbox is invented: crew accounts sit on a domain with no
-                 mail server, and the button files the request with the person
-                 who runs the workspace — it sends nothing itself. -->
             <p class="help-line">
-              If you sign in with an email address, type it in the box above and we can
-              email you a reset link. Crew usernames — a first name, no capitals — have
-              no mailbox behind them, so {helperLower} sends you a link to pick a new
-              password instead.
+              Type your email in the box above and we'll send you a link to set a new password.
             </p>
-            <div class="help-actions">
-              <button type="button" class="help-btn" onclick={requestOwnerReset} disabled={resetBusy}>
-                <Icon name="bell" size={14} />
-                {resetBusy ? 'Sending…' : (hasOwnerName ? `Tell ${owner} I’m locked out` : 'Ask for a reset link')}
-              </button>
-            </div>
-            {#if resetNote}
-              <p class="help-line help-note" role="status">
-                <span class="dot" class:dot-ok={resetNote.kind === 'ok'}></span>
-                <span>{resetNote.text}</span>
-              </p>
-            {/if}
           {/if}
-          {#if ownerPhone}
-            <div class="help-actions">
-              {#if ownerSms}
-                <a class="help-btn" href={ownerSms}>
-                  <!-- A workspace can save a number without saving a first
-                       name, and "Text " is a label with a hole in it. -->
-                  <Icon name="messages" size={14} /> {hasOwnerName ? `Text ${owner}` : 'Send a text'}
-                </a>
-              {/if}
-              {#if ownerTel}
-                <a class="help-btn help-btn-quiet" href={ownerTel}>
-                  <Icon name="phone" size={14} /> {ownerPhone}
-                </a>
-              {/if}
-            </div>
-          {/if}
-          {#if CREW_INVITE_JOIN}
-            <p class="help-line help-quiet">
-              {hasOwnerName ? `Got a join code from ${owner}?` : 'Got a join code?'}
-              <button type="button" class="help-inline-link" onclick={() => navigate('/join')}>Use it here</button>
-            </p>
-          {:else}
-            <p class="help-line help-quiet">{noAccountLine}</p>
-          {/if}
+          <p class="help-line help-quiet">
+            Crew members don't have a password. New phone? Ask whoever runs your crew for a new join code.
+          </p>
         </div>
       {/if}
     </div>
@@ -951,6 +705,25 @@
 {/if}
 
 <style>
+  .login-join {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--s-3, 12px);
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md, 10px);
+    background: transparent;
+    color: var(--ink-1);
+    font: inherit;
+    font-size: var(--t-sm, 14px);
+    cursor: pointer;
+  }
+  .login-join strong { font-weight: 600; }
+  .login-join:hover { border-color: var(--ink-3); }
   .login-shell {
     min-height: 100vh;
     min-height: 100dvh;

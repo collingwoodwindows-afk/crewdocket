@@ -6,3 +6,4 @@ functions/node_modules/
 node_modules/
 tests/node_modules/
 .claude/
+.emulator-data/

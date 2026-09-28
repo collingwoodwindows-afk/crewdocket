@@ -192,13 +192,13 @@ section('LoginScreen — the credential rules, as pure functions');
 // ═══════════════════════════════════════════════════════════════════════════
 const login = await loadComponent(join('lib', 'LoginScreen.svelte'));
 
-eq('LOCAL_DOMAIN is the synthetic crew domain', login.LOCAL_DOMAIN, '@cwc-pro.local');
+eq('there is no synthetic crew email domain', login.LOCAL_DOMAIN, undefined);
+eq('there is no house password prefix', login.HOUSE_PW_PREFIX, undefined);
 eq('Firebase own floor is stated, not worked around', login.MIN_PW_LEN, 6);
-eq('a bare crew username is not deliverable', login.isDeliverableIdentifier('ian'), false);
-eq('a crew placeholder address is not deliverable', login.isDeliverableIdentifier('ian@cwc-pro.local'), false);
-eq('...case-insensitively', login.isDeliverableIdentifier('IAN@CWC-PRO.LOCAL'), false);
-eq('...with surrounding space', login.isDeliverableIdentifier('  ian@cwc-pro.local  '), false);
-eq('a real address is deliverable', login.isDeliverableIdentifier('sam@collingwoodwindows.ca'), true);
+eq('a bare first name is not an email', login.isDeliverableIdentifier('ivo'), false);
+eq('a real address is deliverable', login.isDeliverableIdentifier('owner@northbay.test'), true);
+eq('...case-insensitively', login.isDeliverableIdentifier('OWNER@NORTHBAY.TEST'), true);
+eq('...with surrounding space', login.isDeliverableIdentifier('  owner@northbay.test  '), true);
 eq('empty is not deliverable', login.isDeliverableIdentifier(''), false);
 eq('null is not deliverable', login.isDeliverableIdentifier(null), false);
 eq('a hostname with no TLD is not deliverable', login.isDeliverableIdentifier('a@b'), false);
@@ -233,9 +233,8 @@ ok('no shared password anywhere in the login screen', !/cwc-2026/.test(loginSrc)
 ok('no bare 2026 string literal in the login screen', !/['"]2026['"]/.test(loginSrc));
 ok('the silent password expansion is gone', !/normalizePassword/.test(loginSrc));
 ok('a real reset path exists', /sendPasswordResetEmail/.test(loginSrc));
-ok('the crew reset path is wired to the server endpoint', /passwordResetRequest/.test(loginSrc));
-ok('the min-length rule is enforced on submit', /MIN_PW_LEN/.test(loginSrc));
-ok('the login screen still normalizes a bare username', /normalizeEmail/.test(loginSrc));
+ok('no CWC crew login scheme is left', !/cwc-pro\.local|passwordResetRequest|HOUSE_PW_PREFIX/.test(loginSrc));
+ok('a bare name is turned away, not rewritten into an address', /Sign in with your email address/.test(loginSrc));
 
 ok('signup does not import the client account-minting API',
   !/import[\s\S]{0,200}createUserWithEmailAndPassword/.test(signupSrc));
@@ -279,7 +278,8 @@ section('renders — what is actually on screen');
 const loginOff = bodyOf(await loadComponent(join('lib', 'LoginScreen.svelte')));
 ok('sign-in form still renders', /id="login-user"/.test(loginOff) && /id="login-pw"/.test(loginOff));
 ok('sign-in still says Sign in', /Sign in/.test(loginOff));
-ok('the help disclosure survives', /Trouble signing in/.test(loginOff));
+ok('one way to the reset link, on the form itself', /Forgot password/.test(loginOff) && !/Forgot your password/.test(loginOff));
+ok('the field asks for an email', /<label[^>]*for="login-user"[^>]*>Email</.test(loginOff));
 ok('no signup link when the flag is off', !/Start a workspace/.test(loginOff));
 ok('a Forgot password control exists', /Forgot password/.test(loginOff));
 
@@ -291,6 +291,8 @@ ok('hand-typed /signup falls back to the sign-in form', /id="login-user"/.test(l
 const loginOn = bodyOf(await loadComponent(join('lib', 'LoginScreen.svelte'), { flags: { signup: true } }));
 ok('signup link appears only when the flag is on', /Start a workspace/.test(loginOn));
 ok('...and the sign-in form is unchanged beside it', /id="login-user"/.test(loginOn));
+const loginJoin = bodyOf(await loadComponent(join('lib', 'LoginScreen.svelte'), { flags: { join: true } }));
+ok('crew see their own door right under the form', /Enter your join code/.test(loginJoin));
 
 // S1 — the trade picker.
 const signup = bodyOf(await loadComponent(join('routes', 'Signup.svelte')));
