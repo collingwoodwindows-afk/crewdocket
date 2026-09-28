@@ -14,7 +14,7 @@
   import {
     comms, startThreadsSubscription, startEmailSubscription, selectThread,
     formatPhone, pinThread, snoozeThread, archiveThread,
-    markResolved, sendSMS, handoffSentence, renderTemplate, getTemplates,
+    markResolved, sendSMS, handoffSentence, inAppTexting, renderTemplate, getTemplates,
     phoneMatches, normalizePhone, threadIdForPhone,
     // READ STATE. selectThread zeroes a thread's unread counters when the
     // SELECTION changes; a text that lands while the conversation is already
@@ -36,6 +36,7 @@
   // three stamps — thread doc, CRM card, and a STOP recorded on the number
   // under a different card.
   import { consentOf, consentSentence, reachOf } from '../lib/consent.js';
+  import NoNumber from '../lib/comms/NoNumber.svelte';
   // Per-device drafts. ConversationPane writes them; the inbox is the only
   // place you can see one you left behind on a thread you are not in.
   import { draftsIndex } from '../lib/comms/drafts.js';
@@ -1614,6 +1615,11 @@
 <!-- data-pane drives the phone chrome (the command band steps aside while a
      conversation is open); use:keyboardInset publishes the on-screen
      keyboard's height as --comms-kb so the composer is never buried. -->
+<!-- No texting number and nothing here yet: say what texting does today
+     instead of an inbox that can never fill. -->
+{#if !inAppTexting() && comms.threads.length === 0 && !(comms.emails?.length > 0)}
+<NoNumber onnew={() => (newMsgOpen = true)} />
+{:else}
 <div class="comms" data-pane={mobilePane} data-band={bandLifted ? 'lifted' : 'rest'} use:keyboardInset>
 
   <!-- ───────── Command band ─────────
@@ -2059,6 +2065,7 @@
   {/if}
 
 </div>
+{/if}
 
 <TemplatesEditor bind:open={templatesEditorOpen} />
 
@@ -2756,7 +2763,7 @@
   .nm-overlay {
     position: fixed;
     inset: 0;
-    z-index: 90;
+    z-index: var(--z-overlay-action);   /* a compose sheet: above the guide and any drill */
     background: rgba(0,0,0,0.55);
     backdrop-filter: blur(4px);
     display: flex;
@@ -2989,7 +2996,7 @@
   .rail-scrim {
     position: fixed;
     inset: 0;
-    z-index: 70;
+    z-index: var(--z-modal);
     background: rgba(0,0,0,0.5);
     /* It IS a target — it is how the sheet gets dismissed on tablet and
        phone — so it says so with a cursor and answers a press by deepening.
@@ -3002,7 +3009,7 @@
   .rail-sheet {
     position: fixed;
     top: 0; right: 0; bottom: 0;
-    z-index: 71;
+    z-index: calc(var(--z-modal) + 1);
     width: min(360px, 94vw);
     padding: var(--s-3);
     background: var(--panel-2-fill);
