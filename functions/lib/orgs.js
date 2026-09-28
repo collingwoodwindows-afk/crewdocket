@@ -66,6 +66,10 @@ function validateSignup(body) {
   const trade = typeof b.trade === 'string' ? b.trade.trim() : '';
   const ownerName = cleanText(b.ownerName, 60) || nameFromEmail(email);
   const phone = cleanText(b.phone, 30);
+  // The owner's browser time zone — where the business probably is, when no
+  // phone says so. Shape-checked only; startingRegion looks it up.
+  const tz = cleanText(b.timeZone, 64);
+  const timeZone = /^[A-Za-z]+(?:\/[A-Za-z0-9_+-]+){1,2}$/.test(tz) ? tz : '';
 
   if (!businessName || businessName.length < 2) return { error: 'invalid-name', field: 'business-name' };
   if (!isValidEmail(email)) return { error: 'invalid-email', field: 'email' };
@@ -75,7 +79,7 @@ function validateSignup(body) {
   const key = keyFor(ownerName);
   if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-owner-name', field: 'owner-name' };
 
-  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone } };
+  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone, timeZone } };
 }
 
 function nameFromEmail(email) {
@@ -90,9 +94,9 @@ function nameFromEmail(email) {
  */
 function planOrg({ orgId, uid, value, now = Date.now() }) {
   const at = new Date(now).toISOString();
-  const { businessName, email, trade, ownerName, key, phone } = value;
+  const { businessName, email, trade, ownerName, key, phone, timeZone } = value;
   const owner = { key, name: ownerName, role: 'owner', uid, email, phone: phone || '', notCrew: true };
-  const where = startingRegion(phone);
+  const where = startingRegion(phone, timeZone);
   return {
     writes: [
       [`orgs/${orgId}`, {
@@ -129,17 +133,23 @@ function regionForPhone(phone) {
 }
 
 /**
- * Where a new business works, read off its phone: its tax, what the tax line is
- * called, and its clock. Nothing is written without a Canadian phone — the app
- * then starts at the compiled defaults and asks. Raw settings shapes, exactly
- * as the Settings screen would save them.
+ * Where a new business works: its tax, what the tax line is called, and its
+ * clock — read off its phone's area code, else the time zone the owner's
+ * browser reported. Nothing is guessed from neither; the app then starts at
+ * the compiled defaults and the owner picks in Settings. Raw settings shapes,
+ * exactly as the Settings screen would save them.
  */
-function startingRegion(phone) {
-  const code = regionForPhone(phone);
+function startingRegion(phone, timeZone = '') {
+  const code = regionForPhone(phone) || TAX_REGIONS.timeZones[timeZone] || '';
   const r = code && TAX_REGIONS.regions[code];
   if (!r) return { business: {}, tax: null };
   return {
-    business: { regionCode: code, region: r.name, country: 'CA', taxLabel: r.label, timeZone: r.timeZone },
+    business: {
+      regionCode: code, region: r.name, country: 'CA', taxLabel: r.label,
+      // The browser's own zone when it is in this province (it is the more
+      // exact of the two), else the province's.
+      timeZone: TAX_REGIONS.timeZones[timeZone] === code ? timeZone : r.timeZone
+    },
     tax: { hstRate: r.rate }
   };
 }

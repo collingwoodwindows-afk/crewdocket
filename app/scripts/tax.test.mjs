@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TAX_REGIONS, TAX_REGION_CODES, AREA_CODE_REGION, regionForPhone, taxForRegion, taxSummary, regionMatching } from '../src/lib/tax.js';
+import { TAX_REGIONS, TAX_REGION_CODES, AREA_CODE_REGION, TIME_ZONE_REGION, regionForPhone, regionForTimeZone, taxForRegion, taxSummary, regionMatching } from '../src/lib/tax.js';
 import { TIME_ZONE_OPTIONS } from '../src/lib/business.js';
 import { newDocumentTax, installPayResolvers, resetPayResolvers } from '../src/lib/pay.js';
 import { renderTaxRegions } from './tools/export-trade-packs.mjs';
@@ -54,6 +54,13 @@ eq(regionForPhone('212 555 0100'), '', 'a US number is no province');
 eq(regionForPhone('555-0100'), '', 'too short to say');
 eq(taxForRegion('bc'), { region: 'BC', rate: 0.05, label: 'GST', timeZone: 'America/Vancouver' }, 'lower-case codes work');
 eq(taxForRegion('XX'), null, 'an unknown code is null');
+
+// Signup sends no phone, so the browser's time zone is what names the province.
+for (const [tz, code] of Object.entries(TIME_ZONE_REGION)) ok(!!TAX_REGIONS[code] && /^America\//.test(tz), `${tz} names a province`);
+eq([regionForTimeZone('America/Edmonton'), regionForTimeZone('America/Halifax'), regionForTimeZone('America/Regina')], ['AB', 'NS', 'SK'], 'Calgary, Halifax, Regina');
+eq(regionForTimeZone('America/New_York'), '', 'a US zone is no province');
+eq(regionForTimeZone(undefined), '', 'no zone, no guess');
+ok(/timeZone: browserTimeZone\(\),/.test(read('routes/Signup.svelte')), 'signup sends the browser time zone');
 
 // ─── 3. How it reads ──────────────────────────────────────────────────────
 eq(taxSummary(0.13, 'HST'), '13% HST', '13% HST');

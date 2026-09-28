@@ -562,6 +562,12 @@
     try { return typeof navigator !== 'undefined' && navigator.onLine === false; }
     catch { return false; }
   }
+
+  /** The browser's IANA time zone ('' when it won't say) — signup's only hint at the province. */
+  export function browserTimeZone() {
+    try { return String(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); }
+    catch { return ''; }
+  }
 </script>
 
 <script>
@@ -969,6 +975,9 @@
           // see `submitName`. The key stays so the server contract keeps one
           // shape whether or not a later screen fills it.
           phone: '',
+          // Where the business probably is: the server reads the province
+          // (tax, tax name, clock) off this. Shown to the owner afterwards.
+          timeZone: browserTimeZone(),
           email: em,
           password
         })

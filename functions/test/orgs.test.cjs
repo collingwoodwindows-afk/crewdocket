@@ -149,6 +149,23 @@ eq(O.checkInvite({ ...live, revokedAt: 'x' }, now).error, 'no-such-code', 'a rev
   ok(!('tax' in none) && !('taxLabel' in none.business) && !('timeZone' in none.business), 'no phone: nothing guessed, the app asks');
   const us = plan('212-555-0100');
   ok(!('tax' in us), 'a US phone: no Canadian tax is assumed');
+
+  // Signup sends no phone today — the browser's time zone is the signal.
+  const planTz = (timeZone, phone = '') => O.planOrg({ orgId: 'o1', uid: 'u1', value: { ...O.validateSignup({ ...good, phone, timeZone }).value } }).writes
+    .find(([p]) => p === 'orgs/o1/meta/shared')[1].settings;
+  const cal = planTz('America/Edmonton');
+  eq([cal.tax && cal.tax.hstRate, cal.business.taxLabel, cal.business.regionCode, cal.business.timeZone], [0.05, 'GST', 'AB', 'America/Edmonton'],
+    'a browser in Calgary: Alberta, 5% GST');
+  const hfx = planTz('America/Halifax');
+  eq([hfx.tax.hstRate, hfx.business.regionCode], [0.14, 'NS'], 'a browser in Halifax: Nova Scotia, 14% HST');
+  const tb = planTz('America/Thunder_Bay');
+  eq([tb.business.regionCode, tb.business.timeZone], ['ON', 'America/Thunder_Bay'], "the browser's own zone is kept when it is in the province");
+  const both = planTz('America/Vancouver', '403-555-0100');
+  eq([both.business.regionCode, both.business.timeZone], ['AB', 'America/Edmonton'], 'a phone outranks the browser (and the clock follows the province)');
+  ok(!('tax' in planTz('America/New_York')), 'a US browser: no Canadian tax is assumed');
+  ok(!('tax' in planTz('../../etc/passwd')), 'a junk time zone is ignored');
+  eq(O.validateSignup({ ...good, timeZone: 'America/Edmonton' }).value.timeZone, 'America/Edmonton', 'the time zone is kept through validation');
+  eq(O.validateSignup({ ...good, timeZone: '<script>' }).value.timeZone, '', '…and junk is dropped');
 }
 
 console.log(`\norgs: ${pass} passed, ${fail} failed`);

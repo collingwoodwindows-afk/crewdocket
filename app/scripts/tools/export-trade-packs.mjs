@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { TRADES, TRADE_KEYS, DEFAULT_TRADE_KEY } from '../../src/lib/trades.js';
 import { tradePricing } from '../../src/lib/tradePacks.js';
-import { TAX_REGIONS, AREA_CODE_REGION } from '../../src/lib/tax.js';
+import { TAX_REGIONS, AREA_CODE_REGION, TIME_ZONE_REGION } from '../../src/lib/tax.js';
 
 const OUT = fileURLToPath(new URL('../../../functions/lib/trade-packs.json', import.meta.url));
 const TAX_OUT = fileURLToPath(new URL('../../../functions/lib/tax-regions.json', import.meta.url));
@@ -41,7 +41,8 @@ export function renderTaxRegions() {
   return JSON.stringify({
     _generated: 'By app/scripts/tools/export-trade-packs.mjs from app/src/lib/tax.js. Do not edit by hand.',
     regions: TAX_REGIONS,
-    areaCodes: AREA_CODE_REGION
+    areaCodes: AREA_CODE_REGION,
+    timeZones: TIME_ZONE_REGION
   }, null, 2) + '\n';
 }
 

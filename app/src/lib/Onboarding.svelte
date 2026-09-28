@@ -267,8 +267,8 @@
       return {
         done: true,
         note: reach
-          ? `Signing off as ${label} · tax details still default`
-          : `Signing off as ${label} · tax details not set`,
+          ? `Signing off as ${label} · business number still default`
+          : `Signing off as ${label} · no business number yet`,
         readout: `${blocking.length} legal field${blocking.length === 1 ? '' : 's'} — the registered name and number printed on your letterhead — ${reach ? 'still carry the built-in defaults.' : 'are still blank.'}`
       };
     }
@@ -279,8 +279,8 @@
 <script>
   import Icon from './Icon.svelte';
   import { store, canManage, scopedJobs } from './store.svelte.js';
-  import { isJobDone, isInvoicePaid } from './pay.js';
-  import { businessName, tenantIdentityGaps, BUSINESS_DEFAULTS } from './business.js';
+  import { isJobDone, isInvoicePaid, newDocumentTax } from './pay.js';
+  import { businessName, tenantIdentityGaps, BUSINESS_DEFAULTS, taxLabel, region } from './business.js';
   // A namespace import for the trade layer, because of a test-harness
   // constraint: front-door.test.mjs compiles this component against a stub
   // table and rewrites any unlisted specifier to something unresolvable, so a
@@ -345,11 +345,26 @@
   function defaultsReach() {
     return false;
   }
+  // The tax the next quote adds, and where the business is — signup guessed
+  // the province from the browser, so the guess is said out loud here, on the
+  // step about what prints on every document.
+  function taxNote() {
+    try {
+      const { hstRate, includeHst } = newDocumentTax();
+      if (!includeHst) return 'no tax added';
+      const pct = Math.round(hstRate * 100000) / 1000;
+      const where = region();
+      return `${pct}% ${taxLabel()}${where ? ` (${where})` : ''}`;
+    } catch (_) { return ''; }
+  }
+
   function identityStep() {
     const reach = defaultsReach();
     try {
-      return identityStepState(tenantIdentityGaps(), businessName(), BUSINESS_DEFAULTS?.name,
+      const state = identityStepState(tenantIdentityGaps(), businessName(), BUSINESS_DEFAULTS?.name,
         { compiledDefaultsReach: reach });
+      const tax = state.done ? taxNote() : '';
+      return tax ? { ...state, note: `${state.note} · ${tax}` } : state;
     } catch (_) {
       // THE LEAK THIS BRANCH USED TO BE. It read:
       //

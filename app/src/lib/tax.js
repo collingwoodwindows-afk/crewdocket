@@ -8,11 +8,12 @@
 // service — the owner adds it in Settings if theirs is taxable. Quebec's QST
 // applies to services generally, so it starts combined.
 //
-// A new business's province is read off its phone's area code at signup
-// (functions/lib/orgs.js, via functions/lib/tax-regions.json, which
-// app/scripts/tools/export-trade-packs.mjs writes from this file). The owner
-// can change it in Settings → Tax; every document keeps the rate it was
-// issued at.
+// A new business's province is read at signup (functions/lib/orgs.js, via
+// functions/lib/tax-regions.json, which app/scripts/tools/export-trade-packs.mjs
+// writes from this file): off its phone's area code when there is one, else off
+// the time zone the owner's browser reports — Canadian browsers name a
+// Canadian zone (America/Edmonton, America/Halifax…). The owner can change it
+// in Settings → Tax; every document keeps the rate it was issued at.
 //
 // Each province also carries the time zone most of it keeps (a business's
 // quiet hours and "today" for quote expiry run on it); the owner can change it.
@@ -55,6 +56,30 @@ export const AREA_CODE_REGION = Object.freeze({
   ...Object.fromEntries(['782', '902'].map((a) => [a, 'NS'])),
   '867': 'YT'
 });
+
+// Canadian IANA zones → province. America/Toronto is also what most Quebec
+// browsers report, so it reads as Ontario; America/Winnipeg covers a strip of
+// north-western Ontario too. The guess is shown to the owner, who can change it.
+/** @type {Readonly<Record<string, string>>} */
+export const TIME_ZONE_REGION = Object.freeze({
+  'America/Toronto': 'ON', 'America/Nipigon': 'ON', 'America/Thunder_Bay': 'ON', 'America/Rainy_River': 'ON', 'America/Atikokan': 'ON',
+  'America/Montreal': 'QC', 'America/Blanc-Sablon': 'QC',
+  'America/Halifax': 'NS', 'America/Glace_Bay': 'NS',
+  'America/Moncton': 'NB',
+  'America/St_Johns': 'NL', 'America/Goose_Bay': 'NL',
+  'America/Winnipeg': 'MB',
+  'America/Regina': 'SK', 'America/Swift_Current': 'SK',
+  'America/Edmonton': 'AB',
+  'America/Vancouver': 'BC', 'America/Dawson_Creek': 'BC', 'America/Fort_Nelson': 'BC', 'America/Creston': 'BC',
+  'America/Whitehorse': 'YT', 'America/Dawson': 'YT',
+  'America/Yellowknife': 'NT', 'America/Inuvik': 'NT',
+  'America/Iqaluit': 'NU', 'America/Pangnirtung': 'NU', 'America/Rankin_Inlet': 'NU', 'America/Cambridge_Bay': 'NU', 'America/Resolute': 'NU'
+});
+
+/** The province a browser's time zone names, or '' (not a Canadian zone). */
+export function regionForTimeZone(tz) {
+  return TIME_ZONE_REGION[String(tz || '')] || '';
+}
 
 /** The province a phone number's area code belongs to, or '' (not Canadian / unknown). */
 export function regionForPhone(phone) {
