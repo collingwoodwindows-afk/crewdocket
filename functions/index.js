@@ -267,3 +267,6 @@ Object.assign(exports, require('./texting-fns.js'));
 
 // ─── Web Push ────────────────────────────────────────────────────────────
 exports.registerPush = require('./push-fns.js').registerPush;
+
+// ─── A customer's answer to a quote ──────────────────────────────────────
+exports.quoteAccept = require('./quote-fns.js').quoteAccept;

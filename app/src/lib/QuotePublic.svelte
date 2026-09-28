@@ -527,11 +527,8 @@
   // in the customer's own URL, so in the admin drill preview there is no
   // token and the flow renders identically but says so instead of firing —
   // the preview stays honest with the live page.
-  // env.js's compiled fallbacks resolve this to the identical
-  // 'https://us-central1-cwc-pro-34d0f.cloudfunctions.net/quoteAccept' that
-  // was written out here. This runs on the CUSTOMER's phone from a texted
-  // link, so it is the one conversion in this wave that a stranger notices
-  // first — the accept button is the whole point of the page.
+  // functions/quote-fns.js. This runs on the CUSTOMER's phone from a texted
+  // link: the accept button is the whole point of the page.
   const QUOTE_ACCEPT_FN = fnUrl('quoteAccept');
 
   function readShareToken() {
@@ -1011,7 +1008,7 @@
             </a>
             <p class="dacc-fine">No rush — the link keeps working, and e-transfer is fine too. {firstName} will sort the details in the confirmation text.</p>
           {:else if doneDeposit > 0}
-            <p class="dacc-fine">{firstName} will text you a secure payment link for the {money(doneDeposit)} deposit — paying it locks in your date.</p>
+            <p class="dacc-fine">{firstName} will send you how to pay the {money(doneDeposit)} deposit — paying it locks in your date.</p>
           {/if}
         {:else}
           <h3 class="dacc-done-title">Thanks for letting us know</h3>
@@ -1134,7 +1131,7 @@
         <p class="doc-accept-eyebrow">Ready to go ahead?</p>
         <p class="doc-accept-lead">
           Accept right here — it takes about ten seconds.
-          {#if hasLadder}A secure link for the {money(depositAmt)} deposit follows, and the balance is invoiced when the work is done.{:else}{firstName} will text you to confirm timing, and the invoice comes after the work is finished.{/if}
+          {#if hasLadder}A {money(depositAmt)} deposit locks in your date — {firstName} will send you the details — and the balance is invoiced when the work is done.{:else}{firstName} will text you to confirm timing, and the invoice comes after the work is finished.{/if}
         </p>
         <button class="doc-accept-cta" type="button" onclick={openAccept}>
           <span class="dac-main"><Icon name="check" size={15} /> Accept quote {quoteRef} — {money(total)}</span>
