@@ -14,7 +14,6 @@
 // client texts STOP (thread and client card both flip); the next send is
 // refused; a delivery receipt lands and a late one cannot undo it.
 
-import http from 'node:http';
 import { createRequire } from 'node:module';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword } from 'firebase/auth';
@@ -23,13 +22,13 @@ import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/
 import { createDataLayer } from '../src/lib/data/layer.js';
 import { firestoreBackend } from '../src/lib/data/backends.js';
 import { nextId } from '../src/lib/data/core.js';
+import { startFakeTwilio } from './tools/fake-twilio.mjs';
 
 const require = createRequire(import.meta.url);
 const T = require('../../functions/lib/texting.js');
 
 const PROJECT = 'demo-crewdocket';
 const FN = `http://127.0.0.1:5001/${PROJECT}/us-central1`;
-const MASTER = { sid: 'ACe2e0000000000000000000000000000', token: 'e2e-master-token-not-real-000000' };
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -45,48 +44,8 @@ async function until(fn, ms = 6000) {
 }
 
 // ─── the fake Twilio ───────────────────────────────────────────────────────
-const fake = { subs: new Map(), numbers: [], messages: [], seq: 0 };
-const hex = (n) => (fake.seq++).toString(16).padStart(n, '0');
-function json(res, status, body) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); }
-const server = http.createServer((req, res) => {
-  let raw = '';
-  req.on('data', (c) => { raw += c; });
-  req.on('end', () => {
-    const auth = req.headers.authorization || '';
-    if (auth !== 'Basic ' + Buffer.from(`${MASTER.sid}:${MASTER.token}`).toString('base64')) return json(res, 401, { code: 20003, message: 'Authenticate' });
-    const url = new URL(req.url, 'http://fake');
-    const form = new URLSearchParams(raw);
-    const p = url.pathname.replace('/2010-04-01', '');
-    let m;
-    if (req.method === 'POST' && p === '/Accounts.json') {
-      const sid = 'AC' + hex(32);
-      const token = 'subtok' + hex(26);
-      fake.subs.set(sid, { sid, token, name: form.get('FriendlyName') });
-      return json(res, 201, { sid, auth_token: token, friendly_name: form.get('FriendlyName'), status: 'active' });
-    }
-    if (req.method === 'GET' && (m = p.match(/^\/Accounts\/([^/]+)\.json$/))) {
-      const s = fake.subs.get(m[1]);
-      return s ? json(res, 200, { sid: s.sid, auth_token: s.token, status: 'active' }) : json(res, 404, { code: 20404, message: 'not found' });
-    }
-    if (req.method === 'GET' && /\/AvailablePhoneNumbers\/CA\/Local\.json$/.test(p)) {
-      const ac = url.searchParams.get('AreaCode') || '705';
-      return json(res, 200, { available_phone_numbers: [1, 2, 3].map((i) => ({ phone_number: `+1${ac}555010${i}`, locality: 'Riverbend', region: 'ON' })) });
-    }
-    if (req.method === 'POST' && (m = p.match(/^\/Accounts\/([^/]+)\/IncomingPhoneNumbers\.json$/))) {
-      if (!fake.subs.has(m[1])) return json(res, 404, { code: 20404, message: 'no such account' });
-      const n = { sid: 'PN' + hex(32), phone_number: form.get('PhoneNumber'), sms_url: form.get('SmsUrl'), account: m[1] };
-      fake.numbers.push(n);
-      return json(res, 201, n);
-    }
-    if (req.method === 'POST' && (m = p.match(/^\/Accounts\/([^/]+)\/Messages\.json$/))) {
-      const msg = { sid: 'SM' + hex(32), account: m[1], from: form.get('From'), to: form.get('To'), body: form.get('Body'), cb: form.get('StatusCallback'), status: 'queued', num_segments: '1' };
-      fake.messages.push(msg);
-      return json(res, 201, msg);
-    }
-    return json(res, 404, { code: 20404, message: `fake Twilio has no ${req.method} ${p}` });
-  });
-});
-await new Promise((r) => server.listen(8765, '127.0.0.1', r));
+const twilioFake = await startFakeTwilio();
+const fake = twilioFake.state;
 
 // ─── a device ──────────────────────────────────────────────────────────────
 let seq = 0;
@@ -220,7 +179,7 @@ try {
   console.log('✗ threw', e);
 }
 
-server.close();
+twilioFake.close();
 console.log(`\ntexting e2e: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
 process.exit(0);

@@ -28,11 +28,12 @@
   </header>
 
   <div class="nn-next">
-    <p class="nn-next-head"><Icon name="phone" size={14} /> Coming: your own business number</p>
+    <p class="nn-next-head"><Icon name="phone" size={14} /> Your own business number</p>
     <p class="nn-next-body">
       A number customers text your business at. Replies land here for the whole office,
       reminders go out on time on their own, and you can text a list of customers at once.
     </p>
+    <a class="nn-link" href="#/settings?s=set-texting">Get a business number <Icon name="arrow-right" size={13} /></a>
   </div>
 </section>
 
@@ -64,5 +65,6 @@
     margin: 0 0 6px; display: flex; align-items: center; gap: 8px;
     font-size: var(--t-sm, 14px); font-weight: 600; color: var(--ink-1);
   }
+  .nn-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: var(--t-sm, 14px); font-weight: 600; color: var(--cobalt, #2563eb); text-decoration: none; }
   .nn-next-body { margin: 0; max-width: 60ch; font-size: var(--t-sm, 14px); line-height: 1.6; color: var(--ink-3); }
 </style>

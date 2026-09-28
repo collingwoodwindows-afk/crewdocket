@@ -40,6 +40,7 @@
   import Modal from '../lib/Modal.svelte';
   import Icon from '../lib/Icon.svelte';
   import AutomationSettings from '../lib/AutomationSettings.svelte';
+  import TextingNumberSettings from '../lib/TextingNumberSettings.svelte';
   import AlertSettings from '../lib/AlertSettings.svelte';
   import PushSettings from '../lib/PushSettings.svelte';
   import PaySettings from '../lib/PaySettings.svelte';
@@ -800,6 +801,7 @@
       { id: 'set-pay',       label: 'Pay rates' }
     ] },
     { label: 'Messages', items: [
+      { id: 'set-texting',    label: 'Business number' },
       { id: 'set-automation', label: 'Automatic messages' },
       { id: 'set-texts',      label: 'Customer replies' },
       { id: 'set-alerts',     label: 'Alerts' },
@@ -1340,6 +1342,18 @@
        Default-OFF by design: nothing in this app texts a customer without a
        human pressing send, so this section defines the behaviour and the
        component says plainly that none of it is armed. ───────── -->
+  <!-- ───────── Business number — the one thing that turns texting from
+       "your phone sends it" into texting from the app. ───────── -->
+  <Panel span={12} class={sectCls('set-texting')}>
+    {#snippet header()}
+      <div class="phead" id="set-texting">
+        <span class="eyebrow">Texting</span>
+        <h2 class="phead-title">Business number</h2>
+      </div>
+    {/snippet}
+    <TextingNumberSettings />
+  </Panel>
+
   <Panel span={12} class={sectCls('set-automation')}>
     {#snippet header()}
       <div class="phead" id="set-automation">
