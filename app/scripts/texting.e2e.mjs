@@ -15,6 +15,12 @@
 // refused; a delivery receipt lands and a late one cannot undo it.
 
 import { createRequire } from 'node:module';
+import https from 'node:https';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword } from 'firebase/auth';
 import { initializeFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, collection, terminate } from 'firebase/firestore';
@@ -46,6 +52,26 @@ async function until(fn, ms = 6000) {
 // ─── the fake Twilio ───────────────────────────────────────────────────────
 const twilioFake = await startFakeTwilio();
 const fake = twilioFake.state;
+
+// ─── a fake push service ───────────────────────────────────────────────────
+// Real push services speak HTTPS only, so this one does too, on a throwaway
+// certificate (the emulator project trusts it: functions/.env.demo-crewdocket).
+const pushed = [];
+const certDir = mkdtempSync(join(tmpdir(), 'cd-push-'));
+execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', join(certDir, 'k.pem'),
+  '-out', join(certDir, 'c.pem'), '-days', '1', '-subj', '/CN=127.0.0.1'], { stdio: 'ignore' });
+const pushServer = https.createServer({ key: readFileSync(join(certDir, 'k.pem')), cert: readFileSync(join(certDir, 'c.pem')) }, (req, res) => {
+  const chunks = [];
+  req.on('data', (c) => chunks.push(c));
+  req.on('end', () => {
+    pushed.push({ url: req.url, headers: req.headers, bytes: Buffer.concat(chunks).length });
+    res.writeHead(201); res.end();
+  });
+});
+await new Promise((r) => pushServer.listen(8767, '127.0.0.1', r));
+const secretsFile = ['../../functions/.secret.local', '../../functions/.secret.local.example']
+  .map((f) => new URL(f, import.meta.url)).find((u) => existsSync(u));
+const VAPID_PUBLIC = (readFileSync(secretsFile, 'utf8').match(/^VAPID_PUBLIC_KEY=(.+)$/m) || [])[1] || '';
 
 // ─── a device ──────────────────────────────────────────────────────────────
 let seq = 0;
@@ -128,6 +154,15 @@ try {
   const s1b = await post('twilioSend', { toPhone: CLIENT_PHONE, body: 'Hi Dana, we can cut Thursday.', clientId, requestId: 'req_' + run + '_1' }, bearer);
   ok(s1b.body?.dedup === true && fake.messages.length === 1, 'a retry of the same request is not a second text', JSON.stringify(s1b));
 
+  console.log('• push');
+  const ecdh = crypto.createECDH('prime256v1'); ecdh.generateKeys();
+  const phoneSub = {
+    endpoint: 'https://127.0.0.1:8767/push/owner-phone',
+    keys: { p256dh: ecdh.getPublicKey().toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') }
+  };
+  const reg = await post('registerPush', { action: 'subscribe', sub: phoneSub, categories: null, quiet: { start: '00:00', end: '00:00' } }, bearer);
+  ok(reg.status === 200 && reg.body?.ok, "the owner's phone signs up for notifications", JSON.stringify(reg));
+
   console.log('• reply');
   const inbound = { From: CLIENT_E164, To: want, Body: 'Thursday works, gate is open', MessageSid: 'SM' + 'c'.repeat(32), AccountSid: subSid, NumMedia: '0' };
   const in1 = await webhook('twilioInbound', inbound, subToken);
@@ -136,6 +171,11 @@ try {
   ok(inMsg?.direction === 'in' && inMsg?.body === inbound.Body && inMsg?.org === org, 'it lands in the conversation', JSON.stringify(inMsg));
   const t2 = (await getDoc(doc(owner.db, 'orgs', org, 'threads', CLIENT_E164))).data();
   ok(t2?.lastMsgDirection === 'in' && t2?.unread?.any === 1, 'the conversation shows it unread');
+  ok(pushed.length === 1 && pushed[0].url === '/push/owner-phone', "the owner's phone is buzzed", JSON.stringify(pushed.map((p) => p.url)));
+  ok(pushed[0] && pushed[0].headers.ttl === '3600' && String(pushed[0].headers['content-encoding']) === 'aes128gcm' && pushed[0].bytes > 0,
+    '…with an encrypted notification that expires in an hour', JSON.stringify(pushed[0] && pushed[0].headers));
+  ok(pushed[0] && String(pushed[0].headers.authorization || '').includes('k=' + VAPID_PUBLIC),
+    "…signed with CrewDocket's own push key", String(pushed[0] && pushed[0].headers.authorization).slice(0, 60));
   const forged = await webhook('twilioInbound', { ...inbound, MessageSid: 'SM' + 'd'.repeat(32) }, subToken, { sig: 'forged' });
   ok(forged.status === 403, 'a forged webhook is refused', String(forged.status));
   const foreign = await webhook('twilioInbound', { ...inbound, MessageSid: 'SM' + 'e'.repeat(32), AccountSid: 'AC' + '9'.repeat(32) }, subToken);
@@ -143,6 +183,7 @@ try {
   await webhook('twilioInbound', inbound, subToken);
   const msgs = await getDocs(collection(owner.db, 'orgs', org, 'threads', CLIENT_E164, 'messages'));
   ok(msgs.size === 2, 'a Twilio retry is not a second message', String(msgs.size));
+  ok(pushed.length === 1, '…and does not buzz the phone again', String(pushed.length));
 
   console.log('• photo');
   const photoSid = 'SM' + '7'.repeat(32);
@@ -197,6 +238,7 @@ try {
 }
 
 twilioFake.close();
+pushServer.close();
 console.log(`\ntexting e2e: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
 process.exit(0);

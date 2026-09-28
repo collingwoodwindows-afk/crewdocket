@@ -1,6 +1,6 @@
 // Web Push core — the pure half of the closed-app channel, pinned.
 //
-// This suite grades functions/push-core.js, the module functions/index.js's
+// This suite grades functions/lib/push-core.js, the module functions/push-fns.js's
 // sendPushToOwners and registerPush actually run — the same arrangement
 // wipeguard.test.mjs has with functions/wipe-guard.js, and for the same
 // reason: the logic that decides whether a phone buzzes at 3am must be
@@ -43,7 +43,7 @@ const {
   endpointDocId, hhmmToMinutes, normalizeQuiet, localMinutes,
   inQuietHours, normalizeCategories, wantsCategory,
   cleanLine, shapePushPayload, pruneDecision,
-} = require('../../reference/cwc-functions/push-core.js');
+} = require('../../functions/lib/push-core.js');
 
 let pass = 0, fail = 0;
 const failures = [];

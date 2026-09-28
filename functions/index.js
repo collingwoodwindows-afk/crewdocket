@@ -264,3 +264,6 @@ exports.removeMember = onCall(async (request) => {
 
 // ─── Texting (each business its own number) ──────────────────────────────
 Object.assign(exports, require('./texting-fns.js'));
+
+// ─── Web Push ────────────────────────────────────────────────────────────
+exports.registerPush = require('./push-fns.js').registerPush;

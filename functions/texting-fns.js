@@ -31,6 +31,7 @@ const admin = require('firebase-admin');
 const T = require('./lib/texting.js');
 const { createTwilio } = require('./lib/twilio-rest.js');
 const { cors, requireMember } = require('./lib/http.js');
+const { sendPush, PUSH_SECRETS } = require('./push-fns.js');
 
 const TWILIO_MASTER_SID = defineSecret('TWILIO_MASTER_SID');
 const TWILIO_MASTER_TOKEN = defineSecret('TWILIO_MASTER_TOKEN');
@@ -306,7 +307,7 @@ exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (r
 // ─── twilioInbound ────────────────────────────────────────────────────────
 const EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>';
 
-exports.twilioInbound = onRequest({ secrets: SECRETS, invoker: 'public' }, async (req, res) => {
+exports.twilioInbound = onRequest({ secrets: [...SECRETS, ...PUSH_SECRETS], invoker: 'public' }, async (req, res) => {
   const twiml = () => res.status(200).type('text/xml').send(EMPTY_TWIML);
   if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
   try {
@@ -371,11 +372,16 @@ exports.twilioInbound = onRequest({ secrets: SECRETS, invoker: 'public' }, async
 
     const tRef = threadRef(org, threadId);
     const msgRef = tRef.collection('messages').doc(sid || db().collection('_').doc().id);
+    let fresh = false;
+    let optedOutNow = false;
     await db().runTransaction(async (tx) => {
+      fresh = false;
+      optedOutNow = false;
       if (sid) {
         const dup = await tx.get(msgRef);
         if (dup.exists) return;  // Twilio retried a message we already have
       }
+      fresh = true;
       const cur = await tx.get(tRef);
       const curData = cur.exists ? (cur.data() || {}) : {};
       const consent = T.honourConsent(hint, curData.smsOptOut === true);
@@ -392,6 +398,7 @@ exports.twilioInbound = onRequest({ secrets: SECRETS, invoker: 'public' }, async
       if (!cur.exists) upd.createdAt = now;
       if (consent) {
         const out = consent.action === 'opt-out';
+        optedOutNow = out;
         Object.assign(upd, { smsOptOut: out, smsConsentKeyword: consent.keyword, smsConsentAt: now, smsConsentSource: 'inbound-sms' });
         if (out) upd.smsOptOutAt = now;
         const nowIso = new Date().toISOString();
@@ -414,6 +421,16 @@ exports.twilioInbound = onRequest({ secrets: SECRETS, invoker: 'public' }, async
       });
     });
     logger.info('twilioInbound: received', { org, fromTail: T.phoneTail(from), matched: matchedKind, keyword: hint ? hint.keyword : null });
+
+    // Buzz the office — once per real message, never for a Twilio retry.
+    // Awaited before answering (a function is frozen after it responds), and
+    // bounded, so a slow push service cannot hold up Twilio.
+    if (fresh) {
+      const who = matchedName || from;
+      const what = optedOutNow ? 'Texted STOP — no more texts to this number.'
+        : (body ? T.previewSnippet(body) : (mediaCount ? 'Sent a photo' : ''));
+      await sendPush(org, 'sms', who, what, { id: 'thread:' + threadId, url: '/#/comms' }, { budgetMs: 4000 });
+    }
     return twiml();
   } catch (e) {
     // A 500 makes Twilio retry, and the dedupe above makes a retry safe.

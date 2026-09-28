@@ -118,6 +118,11 @@ service cloud.firestore {
       }
 
       // Conversations: the crew text the customers they serve.
+      // Phones that asked to be buzzed (functions/push-fns.js registerPush).
+      // A push endpoint is a credential for that phone: server-only.
+      match /pushSubs/{d} {
+        allow read, write: if false;
+      }
       // Send counts, by day and month. Written by the texting functions.
       match /usage/{period} {
         allow read: if owner(o);

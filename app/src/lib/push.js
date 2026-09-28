@@ -53,15 +53,13 @@ export function pushFailed(action, err) {
 }
 
 // ── The VAPID PUBLIC key ────────────────────────────────────────────────
-// Public by design (it ships in every subscription request the browser
-// makes); the PRIVATE half lives only in the functions secret manager. Set
-// VITE_VAPID_PUBLIC_KEY in v2/.env after running the runbook in
-// functions/index.js (`npx web-push generate-vapid-keys` + two
-// `firebase functions:secrets:set` calls) — or paste the key into this
-// fallback constant, which is equally safe and survives a fresh clone.
-// While BOTH are empty, pushConfigured() is false and the Settings block
-// says so instead of offering a toggle that cannot work.
-const FALLBACK_VAPID_PUBLIC_KEY = 'BKKwh4xIRVay2i0YNxk-hX4iZQWArSyK6Ix0g9e7am-H8BkXlqtsMKO0tsCFf7Zu_5cPIGMR13dILHbb2EpLnCk';
+// CrewDocket's own key pair. Public by design (it ships in every subscription
+// request the browser makes); the PRIVATE half is VAPID_PRIVATE_KEY in the
+// functions' Secret Manager (functions/push-fns.js). The two must be one
+// pair: change them together. VITE_VAPID_PUBLIC_KEY overrides this constant.
+// While both are empty, pushConfigured() is false and the Settings block says
+// so instead of offering a toggle that cannot work.
+const FALLBACK_VAPID_PUBLIC_KEY = 'BGXbnaAAoCqmyih329fFT35jZoicp_y6fXF09wWAH9hMJdC9uCk-GbOxGBiYWqNnTdd5If_xv4PtIfAqAVSGk-U';
 
 function envStr(key) {
   let raw;
