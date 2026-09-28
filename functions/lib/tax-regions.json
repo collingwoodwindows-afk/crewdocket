@@ -1,0 +1,143 @@
+{
+  "_generated": "By app/scripts/tools/export-trade-packs.mjs from app/src/lib/tax.js. Do not edit by hand.",
+  "regions": {
+    "ON": {
+      "name": "Ontario",
+      "rate": 0.13,
+      "label": "HST",
+      "timeZone": "America/Toronto"
+    },
+    "QC": {
+      "name": "Quebec",
+      "rate": 0.14975,
+      "label": "GST + QST",
+      "timeZone": "America/Toronto"
+    },
+    "NS": {
+      "name": "Nova Scotia",
+      "rate": 0.14,
+      "label": "HST",
+      "timeZone": "America/Halifax"
+    },
+    "NB": {
+      "name": "New Brunswick",
+      "rate": 0.15,
+      "label": "HST",
+      "timeZone": "America/Halifax"
+    },
+    "NL": {
+      "name": "Newfoundland and Labrador",
+      "rate": 0.15,
+      "label": "HST",
+      "timeZone": "America/St_Johns"
+    },
+    "PE": {
+      "name": "Prince Edward Island",
+      "rate": 0.15,
+      "label": "HST",
+      "timeZone": "America/Halifax"
+    },
+    "MB": {
+      "name": "Manitoba",
+      "rate": 0.05,
+      "label": "GST",
+      "timeZone": "America/Winnipeg",
+      "pst": "RST"
+    },
+    "SK": {
+      "name": "Saskatchewan",
+      "rate": 0.05,
+      "label": "GST",
+      "timeZone": "America/Regina",
+      "pst": "PST"
+    },
+    "AB": {
+      "name": "Alberta",
+      "rate": 0.05,
+      "label": "GST",
+      "timeZone": "America/Edmonton"
+    },
+    "BC": {
+      "name": "British Columbia",
+      "rate": 0.05,
+      "label": "GST",
+      "timeZone": "America/Vancouver",
+      "pst": "PST"
+    },
+    "YT": {
+      "name": "Yukon",
+      "rate": 0.05,
+      "label": "GST",
+      "timeZone": "America/Whitehorse"
+    },
+    "NT": {
+      "name": "Northwest Territories",
+      "rate": 0.05,
+      "label": "GST",
+      "timeZone": "America/Edmonton"
+    },
+    "NU": {
+      "name": "Nunavut",
+      "rate": 0.05,
+      "label": "GST",
+      "timeZone": "America/Toronto"
+    }
+  },
+  "areaCodes": {
+    "204": "MB",
+    "226": "ON",
+    "236": "BC",
+    "249": "ON",
+    "250": "BC",
+    "257": "BC",
+    "263": "QC",
+    "289": "ON",
+    "306": "SK",
+    "343": "ON",
+    "354": "QC",
+    "365": "ON",
+    "367": "QC",
+    "368": "AB",
+    "382": "ON",
+    "403": "AB",
+    "416": "ON",
+    "418": "QC",
+    "428": "NB",
+    "431": "MB",
+    "437": "ON",
+    "438": "QC",
+    "450": "QC",
+    "468": "QC",
+    "474": "SK",
+    "506": "NB",
+    "514": "QC",
+    "519": "ON",
+    "548": "ON",
+    "579": "QC",
+    "581": "QC",
+    "584": "MB",
+    "587": "AB",
+    "604": "BC",
+    "613": "ON",
+    "639": "SK",
+    "647": "ON",
+    "672": "BC",
+    "683": "ON",
+    "705": "ON",
+    "709": "NL",
+    "742": "ON",
+    "753": "ON",
+    "778": "BC",
+    "780": "AB",
+    "782": "NS",
+    "807": "ON",
+    "819": "QC",
+    "825": "AB",
+    "867": "YT",
+    "873": "QC",
+    "879": "NL",
+    "902": "NS",
+    "905": "ON",
+    "942": "ON"
+  }
+}

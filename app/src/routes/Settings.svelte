@@ -65,6 +65,9 @@
   // trade's service list for "Add from a trade's list" under the price book.
   import { tradeKey, tradeName, TRADE_OPTIONS } from '../lib/trades.js';
   import { tradeServices, tradePricing } from '../lib/tradePacks.js';
+  // Where the business works: its tax, the tax's name and its clock, set in
+  // one pick (the province is guessed from the phone at signup).
+  import { TAX_REGIONS, TAX_REGION_CODES, taxSummary, regionMatching } from '../lib/tax.js';
 
   // ─── Admin gate ───
   // Same shape as routes/Admin.svelte: redirect on mount for anyone who
@@ -180,6 +183,35 @@
   }
   const businessRows = $derived(rowsFor('business'));
   const taxRows      = $derived(rowsFor('tax'));
+  // The province in force: the one picked (or guessed at signup), else the
+  // one whose rate and tax name the settings happen to match exactly.
+  const taxRegion = $derived.by(() => {
+    const set = String(rawOverride('business.regionCode') || '').toUpperCase();
+    if (TAX_REGIONS[set]) return set;
+    const rate = rawOverride('tax.hstRate');
+    return regionMatching(rate == null ? 0.13 : rate, rawOverride('business.taxLabel') || 'HST');
+  });
+  const taxRegionInfo = $derived(TAX_REGIONS[taxRegion] || null);
+  let regionSaving = $state(false);
+  async function pickRegion(code) {
+    const r = TAX_REGIONS[code];
+    if (!r || code === taxRegion) return;
+    regionSaving = true;
+    try {
+      await saveSettings([
+        { path: 'tax.hstRate', value: r.rate },
+        { path: 'business.taxLabel', value: r.label },
+        { path: 'business.region', value: r.name },
+        { path: 'business.regionCode', value: code },
+        { path: 'business.timeZone', value: r.timeZone }
+      ], { reason: 'Province: ' + r.name });
+      toast.success(`${r.name} — new quotes and invoices add ${taxSummary(r.rate, r.label)}`);
+    } catch (e) {
+      toast.error(actionFailed('change your province', e));
+    } finally {
+      regionSaving = false;
+    }
+  }
   // The trade block — what the business DOES, and therefore the words every
   // screen uses for its crew and its work. main.js installs trades.js's
   // resolvers before mount, so saving one of these re-renders the app's
@@ -1125,12 +1157,34 @@
     {#snippet header()}
       <div class="phead" id="set-tax">
         <span class="eyebrow">Tax</span>
-        <h2 class="phead-title">HST on new documents</h2>
+        <h2 class="phead-title">Tax on new documents</h2>
       </div>
       <span class="phead-meta">applies to documents from now on</span>
     {/snippet}
 
     <div class="flds">
+      <div class="fld">
+        <div class="fld-text">
+          <label class="fld-label" for="tax-region">Where you work</label>
+          <p class="fld-help">
+            Sets the tax rate, what the tax is called and your time zone in one go.
+            {#if taxRegionInfo?.pst}If your work is taxable under {taxRegionInfo.name}'s {taxRegionInfo.pst}, add it to the rate below.{/if}
+            Not registered for GST/HST yet? Turn off "Add tax by default".
+          </p>
+        </div>
+        <div class="fld-ctl">
+          <div class="in-wrap has-caret">
+            <select id="tax-region" class="in" value={taxRegion} disabled={regionSaving}
+                    onchange={(e) => pickRegion(e.currentTarget.value)}>
+              {#if !taxRegion}<option value="">Choose your province</option>{/if}
+              {#each TAX_REGION_CODES as code (code)}
+                <option value={code}>{TAX_REGIONS[code].name} — {taxSummary(TAX_REGIONS[code].rate, TAX_REGIONS[code].label)}</option>
+              {/each}
+            </select>
+            <span class="in-caret" aria-hidden="true"><Icon name="chevron-down" size={13} /></span>
+          </div>
+        </div>
+      </div>
       {#each taxRows as spec (spec.path)}
         {@render field(spec)}
       {/each}

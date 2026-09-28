@@ -375,6 +375,7 @@ export const TIME_ZONE_OPTIONS = Object.freeze([
   Object.freeze({ value: 'America/Edmonton',   label: 'Mountain — Calgary, Edmonton, Denver' }),
   Object.freeze({ value: 'America/Phoenix',    label: 'Arizona — Phoenix (no daylight saving)' }),
   Object.freeze({ value: 'America/Vancouver',  label: 'Pacific — Vancouver, Seattle, Los Angeles' }),
+  Object.freeze({ value: 'America/Whitehorse', label: 'Yukon — Whitehorse (no daylight saving)' }),
   Object.freeze({ value: 'America/Anchorage',  label: 'Alaska — Anchorage' }),
   Object.freeze({ value: 'Pacific/Honolulu',   label: 'Hawaii — Honolulu' }),
   Object.freeze({ value: 'Europe/London',      label: 'United Kingdom — London' }),

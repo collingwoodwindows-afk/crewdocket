@@ -708,8 +708,8 @@ export const SETTINGS_GROUPS = [
 const CORE_SPECS = Object.freeze([
   {
     path: 'tax.hstRate',
-    label: 'HST rate',
-    help: 'Tax added to new quotes and invoices. Ontario HST is 13%.',
+    label: 'Tax rate',
+    help: 'Added to new quotes and invoices — your province sets it. Change it if you also charge PST.',
     kind: 'percent', min: 0, max: 0.5,
     default: 0.13,
     group: 'tax',

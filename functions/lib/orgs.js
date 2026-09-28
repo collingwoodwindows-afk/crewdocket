@@ -20,6 +20,9 @@
 // Each trade's starting price book (services, units, order — no rates),
 // generated from the app's starter kits by app/scripts/tools/export-trade-packs.mjs.
 const TRADE_PACKS = require('./trade-packs.json');
+// Each province's tax, tax name and time zone, and the area codes that name
+// the province — generated from app/src/lib/tax.js by the same tool.
+const TAX_REGIONS = require('./tax-regions.json');
 
 const ROLES = Object.freeze(['owner', 'admin', 'sales', 'cleaner']);
 const INVITABLE_ROLES = Object.freeze(['admin', 'sales', 'cleaner']);
@@ -89,6 +92,7 @@ function planOrg({ orgId, uid, value, now = Date.now() }) {
   const at = new Date(now).toISOString();
   const { businessName, email, trade, ownerName, key, phone } = value;
   const owner = { key, name: ownerName, role: 'owner', uid, email, phone: phone || '', notCrew: true };
+  const where = startingRegion(phone);
   return {
     writes: [
       [`orgs/${orgId}`, {
@@ -100,9 +104,10 @@ function planOrg({ orgId, uid, value, now = Date.now() }) {
       }],
       [`orgs/${orgId}/meta/shared`, {
         settings: {
-          business: { name: businessName, ownerName, email, ...(phone ? { phone } : {}) },
+          business: { name: businessName, ownerName, email, ...(phone ? { phone } : {}), ...where.business },
           trade: { key: trade },
-          pricing: startingPriceBook(trade)
+          pricing: startingPriceBook(trade),
+          ...(where.tax ? { tax: where.tax } : {})
         },
         crewRoster: [owner],
         templates: []
@@ -112,6 +117,30 @@ function planOrg({ orgId, uid, value, now = Date.now() }) {
       [`users/${uid}`, { org: orgId, createdAt: at }]
     ],
     claims: { org: orgId, role: 'owner', key }
+  };
+}
+
+/** The province a phone's area code belongs to, or '' (not Canadian / none). */
+function regionForPhone(phone) {
+  let d = String(phone == null ? '' : phone).replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') d = d.slice(1);
+  if (d.length !== 10) return '';
+  return TAX_REGIONS.areaCodes[d.slice(0, 3)] || '';
+}
+
+/**
+ * Where a new business works, read off its phone: its tax, what the tax line is
+ * called, and its clock. Nothing is written without a Canadian phone — the app
+ * then starts at the compiled defaults and asks. Raw settings shapes, exactly
+ * as the Settings screen would save them.
+ */
+function startingRegion(phone) {
+  const code = regionForPhone(phone);
+  const r = code && TAX_REGIONS.regions[code];
+  if (!r) return { business: {}, tax: null };
+  return {
+    business: { regionCode: code, region: r.name, country: 'CA', taxLabel: r.label, timeZone: r.timeZone },
+    tax: { hstRate: r.rate }
   };
 }
 
@@ -192,6 +221,6 @@ function rateStep(state, { now = Date.now(), windowMs, max }) {
 module.exports = {
   ROLES, INVITABLE_ROLES, MIN_PW, MAX_PW, CODE_LEN, INVITE_TTL_MS, TRIAL_MS, RESERVED_KEYS,
   cleanText, normalizeEmail, isValidEmail, keyFor, nameFromEmail,
-  validateSignup, planOrg, makeCode, makeLinkToken,
+  validateSignup, planOrg, makeCode, makeLinkToken, regionForPhone, startingRegion,
   planInvite, withRosterEntry, checkInvite, rateStep
 };

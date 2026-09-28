@@ -1548,6 +1548,23 @@ export function documentHstRate(doc) {
 }
 
 /**
+ * The tax a NEW quote or invoice is issued with: the owner's setting (Settings
+ * → Tax, seeded at signup from the business's province), clamped by the same
+ * guard every reader uses, else the compiled 13%. Stamped onto the document at
+ * creation — after that the document's own `hstRate` is the only rate that
+ * applies to it (documentHstRate), so changing the setting never moves a
+ * document already issued.
+ * Installed as `hstRate` / `includeHstByDefault` alongside the pay resolvers.
+ * @returns {{ hstRate: number, includeHst: boolean }}
+ */
+export function newDocumentTax() {
+  return {
+    hstRate: hstRateOf({ hstRate: callResolver('hstRate') }),
+    includeHst: callResolver('includeHstByDefault') !== false
+  };
+}
+
+/**
  * Documents whose stamped `hst` disagrees with their own stamped rate.
  *
  * The detector for the defect above: a row that acquired a rate its totals

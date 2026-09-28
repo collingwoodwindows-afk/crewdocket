@@ -242,6 +242,9 @@ async function installOwnerSettings() {
     overdueCadenceMultiplier: settings.overdueCadenceMultiplier,
     overdueMinDays:           settings.overdueMinDays,
     maxPlausibleGapDays:      settings.maxPlausibleGapDays,
+    // The tax a new quote/invoice is issued with (pay.newDocumentTax).
+    hstRate:                  settings.hstRate,
+    includeHstByDefault:      settings.includeHstByDefault,
     version
   });
 

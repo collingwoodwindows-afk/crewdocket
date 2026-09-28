@@ -58,7 +58,7 @@ import { nextId } from '../src/lib/data/core.js';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { invoiceTotals } from '../src/lib/format.js';
-import { documentHstRate } from '../src/lib/pay.js';
+import { documentHstRate, newDocumentTax } from '../src/lib/pay.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));       // v2/scripts
 const REPO = join(HERE, '..', '..');
@@ -237,6 +237,7 @@ section('ensureInvoiceForJob (two same-day same-total jobs)');
     {
       computeInvoiceTotals: invoiceTotals,       // the REAL 13% ladder
       documentHstRate,                           // the REAL clamped resolver
+      newDocumentTax,                            // the REAL new-document tax (no settings installed: 13%)
       defaultService: () => 'Window Cleaning',
       viewerName: () => 'test',
       todayISO: () => '2026-08-02'

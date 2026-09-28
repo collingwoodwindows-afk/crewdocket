@@ -83,12 +83,13 @@ import { todayISO, toDateString, normalizeInvoiceItems, invoiceFallbackLine, inv
 // that accepted ANY finite number: the drill clamped and the share link did
 // not, so the same invoice read $X in the app and $14X on the customer's page.
 // One definition now; pay.js imports only format.js, so there is no cycle.
-import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner } from './pay.js';
+import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, newDocumentTax, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner } from './pay.js';
 // The trade vocabulary registry. It imports format.js and catalog.js and is
 // documented as never importing settings.svelte.js or store.svelte.js, so
 // there is no cycle.
 import { serviceTitleLabel, serviceNoun, defaultJobHours, defaultService as tradeDefaultService } from './trades.js';
 import { publicBusinessSnapshot } from './business.js';
+import { SvelteMap } from 'svelte/reactivity';
 
 // The service name stamped on NEW rows (jobs, plans, invoice lines) when the
 // caller gives none: the business's trade default. It is data, not a label —
@@ -1068,8 +1069,10 @@ const SHARE_SUFFIX_ENABLED = true;
 // (business, legacyId) → resolved id, per session. Avoids re-probing Firestore
 // on the second/third re-mint of the same invoice in one sitting. Keyed by
 // business too: signing into another business in the same tab must never
-// reuse the first one's token for its own quote 1001.
-const shareIdMap = new Map();
+// reuse the first one's token for its own quote 1001. Reactive, so a text or
+// email body built from shareIdFor*() picks up a token the moment it is
+// minted — before the stamp on the record has synced back.
+const shareIdMap = new SvelteMap();
 const cacheKey = (legacyId) => (store.currentUser?.org || '') + ':' + legacyId;
 const shareIdCache = {
   get: (legacyId) => shareIdMap.get(cacheKey(legacyId)),
@@ -1754,7 +1757,9 @@ export async function createQuote(fields = {}) {
       items: [],
       subtotal: 0, hst: 0, grand: 0,
       deposit: 0, depositPct: 0, balance: 0,   // no deposit unless the owner asks for one on the quote
-      includeHst: true,
+      // The owner's tax, stamped: this quote keeps it whatever the setting
+      // later becomes (pay.newDocumentTax).
+      ...newDocumentTax(),
       date: todayISO(),
       // The customer's copy has always treated an undated quote as good for
       // 30 days; saying so on the quote itself means the owner and the
@@ -1816,7 +1821,8 @@ export async function updateJob(id, fields) {
       const linkedInv = findInvoiceForJob(raw.invoices, job);
       if (linkedInv) {
         const includeHst = linkedInv.includeHst !== false;
-        const totals = computeInvoiceTotals(updatedJob.total, includeHst);
+        // At the rate the invoice was issued at, never the compiled 13%.
+        const totals = computeInvoiceTotals(updatedJob.total, includeHst, documentHstRate(linkedInv));
         // Refresh the single-line auto-item to match the new total. Skip
         // for hand-built multi-line invoices (admin curated those).
         const existingItems = Array.isArray(linkedInv.items) ? linkedInv.items : [];
@@ -2340,8 +2346,9 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
     };
     return invoices.map(i => i.id === existing.id ? patched : i);
   }
-  const includeHst = true; // default for auto-invoices
-  const totals = computeInvoiceTotals(job.total, includeHst);
+  // The owner's tax, stamped on the invoice so it keeps it (pay.newDocumentTax).
+  const { hstRate, includeHst } = newDocumentTax();
+  const totals = computeInvoiceTotals(job.total, includeHst, hstRate);
   // Seed a single line-item from the job so the customer-facing share doc
   // shows an itemized bill (description + amount), not a bare grand total.
   // qty/rate/amount are all set to the pre-HST job total so the math still
@@ -2360,6 +2367,7 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
     hst:      totals.hst,
     grand:    totals.grand,
     includeHst,
+    hstRate,
     items:    [{
       description: job.service || svcDefault,
       qty: 1,
@@ -2819,7 +2827,7 @@ export async function createInvoice(fields = {}) {
       service: '',
       items: [],
       total: 0, hst: 0, grand: 0,
-      includeHst: true,
+      ...newDocumentTax(),
       paid: false,
       payStatus: 'unpaid',
       notes: '',

@@ -129,5 +129,27 @@ eq(O.checkInvite({ ...live, revokedAt: 'x' }, now).error, 'no-such-code', 'a rev
   eq(O.rateStep(state, { now: 1000 + 3600e3, windowMs: 3600e3, max: 5 }).allowed, true, 'a new window starts fresh');
 }
 
+// ─── where a new business works: tax and clock from its phone ─────────────
+{
+  eq(O.regionForPhone('(705) 555-0100'), 'ON', 'a 705 number is Ontario');
+  eq(O.regionForPhone('+1 403 555 0100'), 'AB', 'a +1 403 number is Alberta');
+  eq(O.regionForPhone('604-555-0100'), 'BC', 'a 604 number is BC');
+  eq(O.regionForPhone('212-555-0100'), '', 'a New York number is not a province');
+  eq(O.regionForPhone(''), '', 'no phone, no guess');
+  const plan = (phone) => O.planOrg({ orgId: 'o1', uid: 'u1', value: { ...O.validateSignup({ ...good, phone }).value } }).writes
+    .find(([p]) => p === 'orgs/o1/meta/shared')[1].settings;
+  const ab = plan('403-555-0100');
+  eq([ab.tax && ab.tax.hstRate, ab.business.taxLabel, ab.business.timeZone, ab.business.regionCode], [0.05, 'GST', 'America/Edmonton', 'AB'],
+    'an Alberta crew starts at 5% GST on Mountain time');
+  const on = plan('705-555-0100');
+  eq([on.tax.hstRate, on.business.taxLabel, on.business.timeZone], [0.13, 'HST', 'America/Toronto'], 'an Ontario crew starts at 13% HST');
+  const qc = plan('514-555-0100');
+  eq([qc.tax.hstRate, qc.business.taxLabel], [0.14975, 'GST + QST'], 'a Quebec crew starts at GST + QST');
+  const none = plan('');
+  ok(!('tax' in none) && !('taxLabel' in none.business) && !('timeZone' in none.business), 'no phone: nothing guessed, the app asks');
+  const us = plan('212-555-0100');
+  ok(!('tax' in us), 'a US phone: no Canadian tax is assumed');
+}
+
 console.log(`\norgs: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

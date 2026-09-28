@@ -13,7 +13,7 @@
   // owner's saved trading name, falling back to today's compiled literal, so
   // the quote SMS reads byte-identical for the current business and correctly
   // for the next operator.
-  import { businessName } from './business.js';
+  import { businessName, taxLabel } from './business.js';
   import { formatPhone, phoneMatches, threadForPhone } from './comms.svelte.js';
   // CONSENT, BEFORE THE TAP. consent.js is the one reader of the STOP state
   // (thread flag + record flag reconciled); the in-app composer already
@@ -137,7 +137,7 @@
   const total = $derived(q?.totalOverride != null ? Number(q.totalOverride) : computed.grand);
   // The tax line names the rate this DOCUMENT was issued at. (0.13 × 100 is
   // 13.000000000000002 in IEEE-754, so round before printing.)
-  const hstLabel = $derived('HST (' + (Math.round(hstRate * 10000) / 100) + '%)');
+  const hstLabel = $derived(taxLabel() + ' (' + (Math.round(hstRate * 100000) / 1000) + '%)');
 
   // Deposit ladder — surfaces the upfront amount + completion balance under
   // the grand total. When a pct is stamped the dollars derive from the LIVE
@@ -430,9 +430,11 @@
   }
   async function copyShareLink() {
     if (!q) return;
-    const url = shareUrl();
-    if (!url) { toast.error('Quote needs a number before it can be shared'); return; }
+    // Mint first: a quote's first link is created here, so there is no URL
+    // to copy until it exists.
     await ensureSharePublic();
+    const url = shareUrl();
+    if (!url) { toast.error("Couldn't make the link just now — try again in a moment"); return; }
     // Same copy route as the bundle link: clipboard, and when the clipboard
     // refuses (routine inside a standalone iOS webview) the URL goes on screen
     // behind a Copy action that runs inside a fresh tap. The old branch put the
@@ -1623,15 +1625,19 @@
               <!-- Not a dead end: no phone ≠ no way to send. Offer the email
                    path inline, or the client record to fix the missing number. -->
               <div class="empty">
-                <p>No phone on file — can't text this quote.</p>
+                <p>No phone for this customer yet. Copy the link and send it any way you like.</p>
+                <Button variant="secondary" size="md" onclick={copyShareLink}>
+                  {#snippet icon()}<Icon name="link" size={14} />{/snippet}
+                  {#snippet children()}Copy the quote link{/snippet}
+                </Button>
                 {#if contactEmail}
-                  <Button variant="secondary" size="md" onclick={emailQuote}>
+                  <Button variant="ghost" size="md" onclick={emailQuote}>
                     {#snippet icon()}<Icon name="mail" size={14} />{/snippet}
-                    {#snippet children()}Email it instead{/snippet}
+                    {#snippet children()}Email it{/snippet}
                   </Button>
                 {:else if c}
                   <Button variant="ghost" size="md" onclick={() => { close(); onClient?.(c.id); }}>
-                    {#snippet children()}Open client to add contact info{/snippet}
+                    {#snippet children()}Add their phone or email{/snippet}
                   </Button>
                 {/if}
               </div>

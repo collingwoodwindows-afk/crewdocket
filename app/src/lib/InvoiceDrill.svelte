@@ -9,7 +9,7 @@
   // where the money goes, the review link, how the owner signs — resolves
   // through business.js (owner's saved settings, today's compiled literals as
   // fallback). No operator identity may be spelled out in a body below.
-  import { businessName, ownerFirstName, paymentLine, reviewUrl } from './business.js';
+  import { businessName, ownerFirstName, paymentLine, reviewUrl, taxLabel } from './business.js';
   // THE AUDIT TRAIL. audit.js reconstructs this invoice's history from stamps
   // that already exist on the record — it writes nothing. Using it here
   // instead of a hand-rolled events array is what stops this drill telling
@@ -477,12 +477,13 @@
 
   async function copyShareLink() {
     if (!inv) return;
+    // Mint first: an invoice's first link is created here.
+    await ensureSharePublic();
     const url = shareUrl();
     if (!url) {
-      toast.error('Invoice needs a number before it can be shared');
+      toast.error("Couldn't make the link just now — try again in a moment");
       return;
     }
-    await ensureSharePublic();
     // share.js owns "get this link onto the device": clipboard first, and when
     // the clipboard refuses (a WebView, a permissions policy, an awaited mint
     // that outlived the tap) the URL goes on screen in a persistent toast with
@@ -715,7 +716,7 @@
   // "13%" — an invoice stamped at another rate used to print a label that
   // contradicted its own figure. (0.13 × 100 is 13.000000000000002 in
   // IEEE-754, so the percentage is rounded before it is printed.)
-  const hstLabel = $derived('HST (' + (Math.round(docRate * 10000) / 100) + '%)');
+  const hstLabel = $derived(taxLabel() + ' (' + (Math.round(docRate * 100000) / 1000) + '%)');
 
   // ─── THE TRAIL ─────────────────────────────────────────────────────────
   // Built by audit.js (auditForInvoice) — the same reconstruction the job
