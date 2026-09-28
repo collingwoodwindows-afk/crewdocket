@@ -1077,7 +1077,8 @@ const cacheKey = (legacyId) => (store.currentUser?.org || '') + ':' + legacyId;
 const shareIdCache = {
   get: (legacyId) => shareIdMap.get(cacheKey(legacyId)),
   has: (legacyId) => shareIdMap.has(cacheKey(legacyId)),
-  set: (legacyId, id) => shareIdMap.set(cacheKey(legacyId), id)
+  set: (legacyId, id) => shareIdMap.set(cacheKey(legacyId), id),
+  clear: () => shareIdMap.clear()   // sign-out (stopSubscription)
 };
 
 // 12 chars from a 32-symbol alphabet = 60 bits. Alphabet drops 0/o/1/l so a
