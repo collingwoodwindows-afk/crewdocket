@@ -95,6 +95,16 @@ await mustNot('you write your users doc (claiming a business)', setDoc(doc(nobod
 await mustNot('anyone reads an invite code', getDoc(doc(ownerA, 'invites/123456')));
 await mustNot('anyone mints an invite directly', setDoc(doc(ownerA, 'invites/999999'), { org: 'A' }));
 
+// ─── texting ───────────────────────────────────────────────────────────────
+await must('owner changes a setting', updateDoc(doc(ownerA, 'orgs/A/meta/shared'), { settings: { business: { name: 'A' } } }));
+await mustNot('owner gives themselves a texting number', updateDoc(doc(ownerA, 'orgs/A/meta/shared'), { settings: { business: { name: 'A' }, texting: { number: '+17055550100', status: 'active' } } }));
+await mustNot('owner reads the Twilio subaccount record', getDoc(doc(ownerA, 'textingAccounts/A')));
+await mustNot('anyone claims a number in the routing table', setDoc(doc(ownerA, 'textingNumbers/+17055550100'), { org: 'A' }));
+await mustNot('anyone writes a send claim', setDoc(doc(ownerA, 'sendClaims/A_abcdefgh'), { sid: 'x' }));
+await must('owner reads texting usage', getDoc(doc(ownerA, 'orgs/A/usage/month-2026-09')));
+await mustNot('owner writes texting usage', setDoc(doc(ownerA, 'orgs/A/usage/month-2026-09'), { textsOut: 0 }));
+await mustNot('sales reads texting usage', getDoc(doc(salesA, 'orgs/A/usage/month-2026-09')));
+
 // ─── 3 · crew: the work, not the money ─────────────────────────────────────
 await must('crew reads jobs', getDocs(collection(crewA, 'orgs/A/jobs')));
 await must('crew marks a job done', updateDoc(doc(crewA, 'orgs/A/jobs/1'), { status: 'done' }));

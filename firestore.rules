@@ -25,6 +25,11 @@ service cloud.firestore {
     }
     match /invites/{code} { allow read, write: if false; }
     match /rateLimits/{id} { allow read, write: if false; }
+    // Texting: which business a number belongs to, each business's Twilio
+    // subaccount, and send claims. Server-only (functions/texting-fns.js).
+    match /textingNumbers/{n} { allow read, write: if false; }
+    match /textingAccounts/{o} { allow read, write: if false; }
+    match /sendClaims/{c} { allow read, write: if false; }
 
     // ── Customer share links ───────────────────────────────────────────────
     // A customer opens one by its unguessable id without signing in. Only the
@@ -62,9 +67,15 @@ service cloud.firestore {
           && (after.hasAll(before)
               || (before.size() >= 250 && after.hasAll(before[1:before.size()])));
       }
+      // The business's texting number is the server's to set: it is what a
+      // bought Twilio number is, not a preference.
+      function textingUnchanged() {
+        return request.resource.data.get('settings', {}).get('texting', null)
+            == resource.data.get('settings', {}).get('texting', null);
+      }
       match /meta/shared {
         allow read: if inOrg(o);
-        allow update: if manager(o)
+        allow update: if (manager(o) && textingUnchanged())
           || (inOrg(o)
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoTombstones'])
               && tombstonesOnlyGrow());
@@ -107,10 +118,20 @@ service cloud.firestore {
       }
 
       // Conversations: the crew text the customers they serve.
+      // Send counts, by day and month. Written by the texting functions.
+      match /usage/{period} {
+        allow read: if owner(o);
+        allow write: if false;
+      }
       match /threads/{t} {
         allow read, write: if inOrg(o);
         match /messages/{m} {
           allow read, write: if inOrg(o);
+        }
+        // STOP / START as they arrived — a legal record, so the server's alone.
+        match /consentEvents/{e} {
+          allow read: if inOrg(o);
+          allow write: if false;
         }
       }
     }

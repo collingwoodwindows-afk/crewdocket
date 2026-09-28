@@ -5,6 +5,8 @@
 //   createInvite   callable       — an owner/admin adds a person and gets a code
 //   updateMember   callable       — change a member's role
 //   removeMember   callable       — take a member's access away
+//   …and texting (textingNumbersAvailable, textingClaimNumber, twilioSend,
+//   twilioInbound, twilioStatus) from ./texting-fns.js
 //
 // Membership lives in custom claims { org, role, key }, which only this code
 // sets. Firestore rules read them (firestore.rules), and the app reads them
@@ -27,54 +29,17 @@ setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 // Signup is on unless this is set to 'false' (functions/.env). The client has
 // its own flag; this one is the one that actually protects the endpoint.
 const SIGNUP_OPEN = defineString('SIGNUP_OPEN', { default: 'true' });
+// Signups and join-code tries allowed per caller IP per hour. The emulator
+// project raises these (functions/.env.demo-crewdocket) because every test
+// run signs up from 127.0.0.1.
+const SIGNUPS_PER_HOUR = defineString('SIGNUPS_PER_HOUR', { default: '5' });
+const REDEEMS_PER_HOUR = defineString('REDEEMS_PER_HOUR', { default: '20' });
+const perHour = (p, fallback) => Math.max(1, parseInt(p.value(), 10) || fallback);
 
-const ALLOWED_ORIGINS = new Set([
-  'https://crewdocket.web.app',
-  'https://crewdocket.firebaseapp.com',
-  'https://crewdocket.com',
-  'https://app.crewdocket.com'
-]);
-// Under the emulators (npm run dev:local, the e2e suite) any local dev server
-// may call in. Never true in production.
-const EMULATED = process.env.FUNCTIONS_EMULATOR === 'true';
-const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
-
+const H = require('./lib/http.js');
+const { cors, fail, callerIp, requireMember } = H;
+const rateLimited = H.makeRateLimited(db);
 const rand = (n) => crypto.randomInt(n);
-
-// ─── HTTP helpers ─────────────────────────────────────────────────────────
-function cors(req, res) {
-  const origin = req.get('origin') || '';
-  if (ALLOWED_ORIGINS.has(origin) || (EMULATED && LOCAL_ORIGIN.test(origin))) {
-    res.set('Access-Control-Allow-Origin', origin);
-    res.set('Vary', 'Origin');
-    res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.set('Access-Control-Allow-Headers', 'Content-Type');
-    res.set('Access-Control-Max-Age', '3600');
-  }
-  if (req.method === 'OPTIONS') { res.status(204).send(''); return true; }
-  return false;
-}
-
-function fail(res, status, error) {
-  res.status(status).json({ ok: false, error });
-}
-
-function callerIp(req) {
-  const fwd = String(req.get('x-forwarded-for') || '').split(',')[0].trim();
-  return fwd || req.ip || 'unknown';
-}
-
-// Fixed-window rate limit, stored per action and hashed caller.
-async function rateLimited(action, who, { windowMs, max }) {
-  const id = crypto.createHash('sha256').update(`${action}:${who}`).digest('hex').slice(0, 32);
-  const ref = db.doc(`rateLimits/${id}`);
-  return db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    const step = O.rateStep(snap.exists ? snap.data() : null, { windowMs, max });
-    tx.set(ref, { ...step.next, action, expireAt: new Date(step.next.start + windowMs) });
-    return !step.allowed;
-  });
-}
 
 // ─── createOrg ────────────────────────────────────────────────────────────
 exports.createOrg = onRequest({ invoker: 'public' }, async (req, res) => {
@@ -87,7 +52,7 @@ exports.createOrg = onRequest({ invoker: 'public' }, async (req, res) => {
   if (checked.error) return fail(res, 400, checked.error);
   const value = checked.value;
 
-  if (await rateLimited('signup', callerIp(req), { windowMs: 3600e3, max: 5 })) {
+  if (await rateLimited('signup', callerIp(req), { windowMs: 3600e3, max: perHour(SIGNUPS_PER_HOUR, 5) })) {
     return fail(res, 429, 'rate-limit');
   }
 
@@ -130,11 +95,6 @@ exports.createOrg = onRequest({ invoker: 'public' }, async (req, res) => {
 });
 
 // ─── createInvite ─────────────────────────────────────────────────────────
-function requireMember(request) {
-  const t = request.auth?.token;
-  if (!request.auth || !t?.org) throw new HttpsError('unauthenticated', 'Sign in first.');
-  return { uid: request.auth.uid, org: t.org, role: t.role || 'cleaner', key: t.key || '' };
-}
 
 // `data.reissueFor` (a member's uid) makes a code that signs an EXISTING
 // member in on a new phone, instead of adding a new person.
@@ -192,7 +152,7 @@ exports.redeemInvite = onRequest({ invoker: 'public' }, async (req, res) => {
   if (req.method !== 'POST') return fail(res, 405, 'method');
 
   // Six digits is a million codes; this is what keeps them unguessable.
-  if (await rateLimited('redeem', callerIp(req), { windowMs: 3600e3, max: 20 })) {
+  if (await rateLimited('redeem', callerIp(req), { windowMs: 3600e3, max: perHour(REDEEMS_PER_HOUR, 20) })) {
     return fail(res, 429, 'rate-limit');
   }
 
@@ -301,3 +261,6 @@ exports.removeMember = onCall(async (request) => {
   await admin.auth().updateUser(uid, { disabled: true });
   return { ok: true };
 });
+
+// ─── Texting (each business its own number) ──────────────────────────────
+Object.assign(exports, require('./texting-fns.js'));
