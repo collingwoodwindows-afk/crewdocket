@@ -22,7 +22,7 @@ import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/
 import { createDataLayer } from '../src/lib/data/layer.js';
 import { firestoreBackend } from '../src/lib/data/backends.js';
 import { nextId } from '../src/lib/data/core.js';
-import { startFakeTwilio } from './tools/fake-twilio.mjs';
+import { startFakeTwilio, FAKE_PHOTO } from './tools/fake-twilio.mjs';
 
 const require = createRequire(import.meta.url);
 const T = require('../../functions/lib/texting.js');
@@ -143,6 +143,23 @@ try {
   await webhook('twilioInbound', inbound, subToken);
   const msgs = await getDocs(collection(owner.db, 'orgs', org, 'threads', CLIENT_E164, 'messages'));
   ok(msgs.size === 2, 'a Twilio retry is not a second message', String(msgs.size));
+
+  console.log('• photo');
+  const photoSid = 'SM' + '7'.repeat(32);
+  const photo = { ...inbound, Body: 'Here is the gutter that came loose', MessageSid: photoSid, NumMedia: '1',
+    MediaUrl0: `http://127.0.0.1:8765/2010-04-01/Accounts/${subSid}/Messages/${photoSid}/Media/ME${'1'.repeat(32)}`, MediaContentType0: 'image/png' };
+  const ph = await webhook('twilioInbound', photo, subToken);
+  ok(ph.status === 200, 'a text with a photo is accepted', String(ph.status));
+  const phMsg = (await getDoc(doc(owner.db, 'orgs', org, 'threads', CLIENT_E164, 'messages', photoSid))).data();
+  const photoUrl = phMsg?.mediaUrls?.[0] || '';
+  ok(phMsg?.mediaCount === 1 && /\/v0\/b\//.test(photoUrl) && photoUrl.includes(encodeURIComponent(`orgs/${org}/photos/inbound-mms/`)),
+    "the photo is copied into the business's own storage", photoUrl);
+  let bytesOk = false;
+  try {
+    const got = await fetch(photoUrl);
+    bytesOk = got.ok && Buffer.from(await got.arrayBuffer()).equals(FAKE_PHOTO);
+  } catch { /* stays false */ }
+  ok(bytesOk, '…and the copy opens without any Twilio password');
 
   console.log('• STOP');
   const stop = { ...inbound, Body: 'STOP', MessageSid: 'SM' + 'f'.repeat(32) };

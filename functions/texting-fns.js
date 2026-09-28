@@ -341,6 +341,22 @@ exports.twilioInbound = onRequest({ secrets: SECRETS, invoker: 'public' }, async
     for (let i = 0; i < mediaCount; i++) if (p['MediaUrl' + i]) media.push(String(p['MediaUrl' + i]));
     const hint = T.detectConsentKeyword(body);
 
+    // Photos: copied into the business's own storage now, because Twilio's
+    // links need a password the app does not have and expire on their own.
+    // Fails open — a photo left on Twilio beats a dropped message.
+    let mediaUrls = media;
+    if (media.length) {
+      try {
+        const { rehostMediaUrls } = require('./lib/media-rehost.js');
+        mediaUrls = await rehostMediaUrls(media, {
+          accountSid: masterSid(), authToken: TWILIO_MASTER_TOKEN.value(),
+          bucket: admin.storage().bucket(), org, threadId, sid, logger
+        });
+      } catch (e) {
+        logger.warn('twilioInbound: photo copy unavailable', { org, err: e.message });
+      }
+    }
+
     // Who is this: every card carrying the number, clients and leads alike —
     // a STOP belongs to the number, not the card it landed on.
     const cards = [];
@@ -393,7 +409,7 @@ exports.twilioInbound = onRequest({ secrets: SECRETS, invoker: 'public' }, async
       }
       tx.set(tRef, upd, { merge: true });
       tx.set(msgRef, {
-        org, direction: 'in', body, mediaCount, twilioMediaUrls: media,
+        org, direction: 'in', body, mediaCount, mediaUrls,
         twilioSid: sid || null, from, to, ts: now, status: 'received'
       });
     });

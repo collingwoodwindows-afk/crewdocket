@@ -18,6 +18,9 @@ import { dirname } from 'node:path';
 
 const T = createRequire(import.meta.url)('../../../functions/lib/texting.js');
 
+// A 1×1 PNG: what a "customer" texts in when a photo is asked for.
+export const FAKE_PHOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
 export const FAKE_MASTER = { sid: 'ACe2e0000000000000000000000000000', token: 'e2e-master-token-not-real-000000' };
 
 /** POST a form to a webhook the way Twilio does: signed with the account's token. */
@@ -73,7 +76,12 @@ export function startFakeTwilio({ port = 8765, log = false, receipts = false, st
         const n = state.numbers.find((x) => x.phone_number === to);
         const sub = n && state.subs.get(n.account);
         if (!n || !sub) return json(res, 404, { error: `no number ${to} was bought here` });
-        const params = { From: T.normalizePhone(q.from), To: to, Body: String(q.body || ''), MessageSid: 'SM' + hex(32), AccountSid: sub.sid, NumMedia: '0' };
+        const sid = 'SM' + hex(32);
+        const params = { From: T.normalizePhone(q.from), To: to, Body: String(q.body || ''), MessageSid: sid, AccountSid: sub.sid, NumMedia: q.photo ? '1' : '0' };
+        if (q.photo) {
+          params.MediaUrl0 = `http://127.0.0.1:${port}/2010-04-01/Accounts/${sub.sid}/Messages/${sid}/Media/ME${hex(32)}`;
+          params.MediaContentType0 = 'image/png';
+        }
         signedPost(n.sms_url, params, sub.token);
         return json(res, 200, { ok: true, sid: params.MessageSid });
       }
@@ -95,6 +103,10 @@ export function startFakeTwilio({ port = 8765, log = false, receipts = false, st
       if (req.method === 'GET' && (m = p.match(/^\/Accounts\/([^/]+)\.json$/))) {
         const s = state.subs.get(m[1]);
         return s ? json(res, 200, { sid: s.sid, auth_token: s.token, status: 'active' }) : json(res, 404, { code: 20404, message: 'not found' });
+      }
+      if (req.method === 'GET' && /^\/Accounts\/[^/]+\/Messages\/[^/]+\/Media\/[^/]+$/.test(p)) {
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': FAKE_PHOTO.length });
+        return res.end(FAKE_PHOTO);
       }
       if (req.method === 'GET' && /\/AvailablePhoneNumbers\/(CA|US)\/Local\.json$/.test(p)) {
         const ac = url.searchParams.get('AreaCode') || '705';
