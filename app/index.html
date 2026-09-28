@@ -2,45 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script>
-      // ─── Customer share-link routing shim (sync — runs before the bundle) ───
-      // Every customer link ever sent lands on this origin:
-      //   /?share=inv_0042              legacy invoice token
-      //   /?share=quote_0042            legacy quote token
-      //   /?share=inv_0042_k3n8vq2p9xrt suffixed (unguessable) tokens
-      //   /?share=bundle_7[_suffix]     multi-quote bundle
-      //   /?inv=<base64-payload>        2018-era self-contained invoice links
-      // bundle_ / quote_ / inv_ tokens all stay HERE and boot the lean v2
-      // public root (main.js → PublicApp.svelte), which renders the SAME
-      // document components the admin drill preview uses — the customer sees
-      // the exact pixels Sam approved.
-      // Anything else carrying `share=` — a truncated token, an unknown
-      // prefix, a malformed escape — goes to /legacy/: it knows every
-      // historical doc shape and must never fall through to the CRM login.
-      // PublicApp ALSO bounces back to /legacy/ as a last resort when a share
-      // doc's shape predates what the v2 components can render. KEEP THAT
-      // CATCH — a customer holding a 2024 link must see their invoice,
-      // whichever renderer ends up serving it.
-      try {
-        var m = location.search.match(/[?&]share=([^&]+)/);
-        if (m) {
-          // A malformed escape sequence makes decodeURIComponent throw. That
-          // must NOT fall through to the admin app — legacy is the safe
-          // default for anything that isn't provably a known token (token ids
-          // are plain ASCII, so a raw compare is enough when decode fails).
-          var id = m[1];
-          try { id = decodeURIComponent(id); } catch (e) { /* keep raw */ }
-          if (!/^(bundle|quote|inv)_/i.test(id)) location.replace('/legacy/' + location.search);
-        } else if (/[?&]inv=/.test(location.search)) {
-          // Oldest generation: ?inv= carries the whole invoice as a base64
-          // payload only the legacy app can decode. The v2 admin app routes
-          // exclusively on the hash fragment, so a real ?inv= search param
-          // here is always a customer holding a pre-2025 link — send them to
-          // the renderer that still understands it instead of the CRM login.
-          location.replace('/legacy/' + location.search);
-        }
-      } catch (e) { /* ignore — fall through to v2 */ }
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#09090b" />
     <meta name="color-scheme" content="dark" />

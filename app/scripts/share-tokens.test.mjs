@@ -71,7 +71,14 @@ t('B0: store.svelte.js carries the hardened probe', () => {
   ok(/function probeShareDoc\(/.test(src), 'probeShareDoc must exist');
   ok(!/function shareDocExists\(/.test(src), 'the fail-open shareDocExists must be gone');
   ok(/isRetiredShareDoc/.test(src), 'the retirement predicate must exist');
-  ok(/const SHARE_ADOPT_LEGACY_IDS = true;/.test(src), 'the documented kill switch must exist');
+  // CrewDocket: every business has a quote 1001, so a derivable id is as
+  // likely another business's document as this one's. Never adopt one.
+  ok(/const SHARE_ADOPT_LEGACY_IDS = false;/.test(src), 'derivable ids are never adopted (many businesses share every number)');
+  const resolvers = src.slice(src.indexOf('export function shareIdForInvoice'), src.indexOf('export function shareIdForClientBundle') + 400);
+  ok(!/: '(inv|quote)_' \+ String\(num\)/.test(resolvers) && !/: 'bundle_' \+ Number\(client\.id\);/.test(resolvers),
+     'no resolver hands out a derivable id as a fallback');
+  ok(/const cacheKey = \(legacyId\) => \(store\.currentUser\?\.org \|\| ''\) \+ ':' \+ legacyId;/.test(src),
+     'the session cache is per business');
   ok(/probe === 'exists'/.test(src), 'only exists may adopt');
   ok(/SHARE_SUFFIX_ENABLED \|\| probe === 'retired' \|\| probe === 'unknown'/.test(src),
      'the cosmetic kill switch must not be able to point a write at a tombstone or an unreadable id');
@@ -173,6 +180,22 @@ await ta('B9: bundle + quote families take the same path', async () => {
   ok(isUnguessableShareId(await r.resolve('bundle_7', null, null)), 'bundle_<clientId> is the worst leak — one hit returns every active quote');
   const r2 = makeResolver({ probe: async () => 'unknown' });
   ok(isUnguessableShareId(await r2.resolve('quote_1013', null, null)));
+});
+
+t('B10: the rules accept exactly what the store mints, and nothing guessable', () => {
+  const rules = fs.readFileSync(path.resolve(HERE, '..', '..', 'firestore.rules'), 'utf8');
+  const m = /token\.matches\('([^']+)'\)/.exec(rules);
+  ok(!!m, 'firestore.rules checks the share id shape');
+  if (!m) return;
+  const re = new RegExp(m[1]);
+  for (const kind of ['inv_0042', 'quote_1001', 'bundle_7']) {
+    ok(re.test(kind + '_' + randomShareSuffix()), `a minted ${kind.split('_')[0]} id is allowed`);
+    ok(!re.test(kind), `the bare ${kind} is refused`);
+  }
+  ok(!re.test('quote_1001_short'), 'a short suffix is refused');
+  ok(!re.test('quote_1001_ABCDEFGHJKMN'), 'an upper-case suffix is refused');
+  ok(/allow create: if signedIn\(\) && request\.resource\.data\.org == myOrg\(\)\s*&& unguessableShareId\(token\);/.test(rules),
+     'creating a share requires the unguessable shape');
 });
 
 // ═══ Report ═══════════════════════════════════════════════════════════════

@@ -27,16 +27,17 @@
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
   import Icon from './Icon.svelte';
 
-  let { token = '' } = $props();
+  // onbusiness — the public root's hook for the letterhead the share carries
+  // (PublicApp installs it as business.js's reader). The signed-in app's
+  // preview passes nothing and keeps its own settings.
+  let { token = '', onbusiness = null } = $props();
   let bundle = $state(null);
   let loading = $state(true);
   let error = $state(null);
   let errorKind = $state('');   // '' | 'missing' | 'empty-link' | 'network'
 
-  // Business identity — through business.js, the ONE seam. No settings reader
-  // is installed on the public chunk, so every resolver returns the compiled
-  // literal this component used to hold: byte-identical output today, and a
-  // second operator's proposals carry THEIR name the day they set it.
+  // Business identity — through business.js, the ONE seam: the owner's own
+  // settings in the app's preview, the share's letterhead on a customer link.
   const BIZ        = $derived(letterhead());
   // Falls back to the trading name — see the note in InvoicePublic. Empty, it
   // left holes in the prose ("Call ", "{x} will text you") on a tenant's
@@ -77,6 +78,7 @@
         return;
       }
       bundle = snap.data();
+      if (typeof onbusiness === 'function') onbusiness(bundle.business || null);
       loading = false;
     } catch (e) {
       error = 'We couldn’t load your proposals just now. Please try again in a moment, or get in touch and we’ll read them to you.';
@@ -246,7 +248,7 @@
     if (typeof document === 'undefined') return;
     const prev = document.title;
     const who = bundle?.clientName ? ` · ${bundle.clientName}` : '';
-    document.title = `Proposal${who} — ${BIZ.name}`;
+    document.title = `Proposal${who}${BIZ.name ? ` — ${BIZ.name}` : ''}`;
     return () => { document.title = prev; };
   });
 </script>

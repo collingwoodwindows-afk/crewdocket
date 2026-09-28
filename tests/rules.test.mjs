@@ -104,6 +104,16 @@ await mustNot('anyone writes a send claim', setDoc(doc(ownerA, 'sendClaims/A_abc
 await must('owner reads texting usage', getDoc(doc(ownerA, 'orgs/A/usage/month-2026-09')));
 await mustNot('owner writes texting usage', setDoc(doc(ownerA, 'orgs/A/usage/month-2026-09'), { textsOut: 0 }));
 await mustNot('sales reads texting usage', getDoc(doc(salesA, 'orgs/A/usage/month-2026-09')));
+await must('owner reads a conversation\'s consent history', getDoc(doc(ownerA, 'orgs/A/threads/+17055550142/consentEvents/e1')));
+await mustNot('owner rewrites consent history', setDoc(doc(ownerA, 'orgs/A/threads/+17055550142/consentEvents/e1'), { kind: 'START' }));
+
+// ─── notifications ─────────────────────────────────────────────────────────
+// A phone's push subscription is a credential for buzzing it: server-only
+// (functions/push-fns.js registerPush), even to the business that owns it.
+await mustNot('owner reads push subscriptions', getDoc(doc(ownerA, 'orgs/A/pushSubs/abc')));
+await mustNot('owner lists push subscriptions', getDocs(collection(ownerA, 'orgs/A/pushSubs')));
+await mustNot('owner writes a push subscription', setDoc(doc(ownerA, 'orgs/A/pushSubs/abc'), { sub: { endpoint: 'https://x' } }));
+await mustNot("B reads A's push subscriptions", getDocs(collection(ownerB, 'orgs/A/pushSubs')));
 
 // ─── 3 · crew: the work, not the money ─────────────────────────────────────
 await must('crew reads jobs', getDocs(collection(crewA, 'orgs/A/jobs')));
@@ -171,6 +181,12 @@ await mustNot('A publishes a share claiming to be B', setDoc(doc(ownerA, 'public
 await mustNot("B overwrites A's share", setDoc(doc(ownerB, 'publicShares/inv_1_abcdefghjkmn'), { org: 'B', total: 0 }));
 await mustNot('a customer edits a share', updateDoc(doc(anon, 'publicShares/inv_1_abcdefghjkmn'), { total: 0 }));
 await mustNot('anyone deletes a share', deleteDoc(doc(ownerA, 'publicShares/inv_1_abcdefghjkmn')));
+await mustNot('a share at a guessable id (every business has a quote 1001)', setDoc(doc(ownerA, 'publicShares/quote_1001'), { org: 'A', num: 1001 }));
+await mustNot('…or a bundle at a bare client number', setDoc(doc(ownerA, 'publicShares/bundle_7'), { org: 'A' }));
+await mustNot('…or a short suffix', setDoc(doc(ownerA, 'publicShares/quote_1001_abc'), { org: 'A', num: 1001 }));
+await mustNot('…or some other kind of id', setDoc(doc(ownerA, 'publicShares/admin_1_abcdefghjkmn'), { org: 'A' }));
+await must('a quote share with its suffix', setDoc(doc(ownerA, 'publicShares/quote_1001_k3n8vq2p9xrt'), { org: 'A', num: 1001 }));
+await must('a bundle share with its suffix', setDoc(doc(ownerA, 'publicShares/bundle_7_k3n8vq2p9xrt'), { org: 'A' }));
 
 // ─── 8 · photos ────────────────────────────────────────────────────────────
 const st = (uid, claims) => env.authenticatedContext(uid, claims).storage();

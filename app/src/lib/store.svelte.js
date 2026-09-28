@@ -88,6 +88,7 @@ import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isM
 // documented as never importing settings.svelte.js or store.svelte.js, so
 // there is no cycle.
 import { serviceTitleLabel, serviceNoun, defaultJobHours, defaultService as tradeDefaultService } from './trades.js';
+import { publicBusinessSnapshot } from './business.js';
 
 // The service name stamped on NEW rows (jobs, plans, invoice lines) when the
 // caller gives none: the business's trade default. It is data, not a label —
@@ -1061,12 +1062,20 @@ export async function restoreQuote(snapshot) {
 // Those five are correct for every share that already exists (they fall back
 // to the same derivable id we adopt in step 2) but will point at nothing for a
 // share minted fresh under a suffix. They must land in the same deploy.
-// Kill switch: flip to false to fall back to plain derivable ids (docs already
-// stamped with a suffixed shareId keep theirs — nothing breaks either way).
+// Must stay true in CrewDocket: firestore.rules refuses to create a share at
+// an unsuffixed id (see SHARE_ADOPT_LEGACY_IDS below for why).
 const SHARE_SUFFIX_ENABLED = true;
-// legacyId → resolved id, per session. Avoids re-probing Firestore on the
-// second/third re-mint of the same invoice in one sitting.
-const shareIdCache = new Map();
+// (business, legacyId) → resolved id, per session. Avoids re-probing Firestore
+// on the second/third re-mint of the same invoice in one sitting. Keyed by
+// business too: signing into another business in the same tab must never
+// reuse the first one's token for its own quote 1001.
+const shareIdMap = new Map();
+const cacheKey = (legacyId) => (store.currentUser?.org || '') + ':' + legacyId;
+const shareIdCache = {
+  get: (legacyId) => shareIdMap.get(cacheKey(legacyId)),
+  has: (legacyId) => shareIdMap.has(cacheKey(legacyId)),
+  set: (legacyId, id) => shareIdMap.set(cacheKey(legacyId), id)
+};
 
 // 12 chars from a 32-symbol alphabet = 60 bits. Alphabet drops 0/o/1/l so a
 // token read aloud or retyped off a screenshot doesn't get mangled. Masking
@@ -1142,17 +1151,16 @@ async function probeShareDoc(id) {
   return 'unknown';
 }
 
-// Legacy-id ADOPTION, and the one job it has. A share minted before
-// 2026-07-30 lives at a derivable id (inv_0042 / quote_1013 / bundle_7) and a
-// customer may be holding that exact link, so a re-mint has to find it rather
-// than silently mint a second doc and leave the sent link frozen. That is the
-// ONLY reason this path still exists.
-// Once v2/scripts/backfill-share-tokens.mjs has stamped every historical
-// record with a suffixed shareId, the set of records this can fire for is
-// empty — flip this to false and the derivable id space is closed for good.
-// Safe either way: a stamped shareId always wins above, and the two refusals
-// below (retired, unknown) already make adoption unable to reopen the hole.
-const SHARE_ADOPT_LEGACY_IDS = true;
+// Legacy-id ADOPTION — OFF, and it must stay off in CrewDocket.
+// In CWC Pro this found shares minted before 2026-07-30 at a derivable id
+// (inv_0042 / quote_1013 / bundle_7). Here there are many businesses and
+// every one of them numbers its quotes from 1001 and its clients from 1, so
+// a derivable id names SOMEONE ELSE's document as often as its own: adopting
+// one would hand a customer another business's page (or a page a stranger
+// squatted at that id). CrewDocket never wrote a derivable id — every share
+// is suffixed from the first mint, and firestore.rules refuses any other
+// shape — so there is nothing to adopt.
+const SHARE_ADOPT_LEGACY_IDS = false;
 
 // legacyId: the derivable id the old code used (inv_0042 / quote_1013 / bundle_7)
 // persistedId: entity.shareId, if we've already resolved this share before
@@ -1246,30 +1254,35 @@ async function persistClientBundleShareId(clientId, bundleShareId) {
   });
 }
 
-// Read-only token resolvers for UI that builds a customer URL. They return the
-// stamped token when there is one and fall back to the derivable id (correct
-// for every share minted before this change). Use these instead of
-// hand-rolling `'inv_' + padStart(4,'0')` — a hand-rolled id points at nothing
-// once a share has been minted with a suffix.
+// Read-only token resolvers for UI that builds a customer URL: the token
+// stamped on the record, else the one minted earlier this session (the stamp
+// may still be on its way back from Firestore), else '' — and every caller
+// shows no link rather than a guessed one. There is no derivable fallback:
+// `quote_1001` is a different business's quote as often as it is this one's
+// (see SHARE_ADOPT_LEGACY_IDS).
+const mintedThisSession = (legacyId) => {
+  const id = shareIdCache.get(legacyId);
+  return id && id !== legacyId ? id : '';
+};
 /** Token for an invoice's customer link. WRITES NOTHING — read-only resolver. */
 export function shareIdForInvoice(inv) {
   if (!inv) return '';
   if (inv.shareId) return String(inv.shareId);
   const num = inv.num ?? inv.id;
-  return num == null ? '' : 'inv_' + String(num).padStart(4, '0');
+  return num == null ? '' : mintedThisSession('inv_' + String(num).padStart(4, '0'));
 }
 /** Token for a quote's customer link. WRITES NOTHING — read-only resolver. */
 export function shareIdForQuote(q) {
   if (!q) return '';
   if (q.shareId) return String(q.shareId);
   const num = q.num ?? q.id;
-  return num == null ? '' : 'quote_' + String(num).padStart(4, '0');
+  return num == null ? '' : mintedThisSession('quote_' + String(num).padStart(4, '0'));
 }
 /** Token for a client's bundle link. WRITES NOTHING — read-only resolver. */
 export function shareIdForClientBundle(client) {
   if (!client) return '';
   if (client.bundleShareId) return String(client.bundleShareId);
-  return client.id == null ? '' : 'bundle_' + Number(client.id);
+  return client.id == null ? '' : mintedThisSession('bundle_' + Number(client.id));
 }
 
 /**
@@ -1380,7 +1393,7 @@ export async function mintQuoteShare(num) {
     q.shareId,
     (id) => persistQuoteShareId(num, id)
   );
-  await writePublicShare(shareId, { ...shareDoc, org: store.currentUser?.org || null });
+  await writePublicShare(shareId, { ...shareDoc, business: publicBusinessSnapshot(), org: store.currentUser?.org || null });
   return shareId;
 }
 
@@ -1556,7 +1569,7 @@ export async function mintInvoiceShare(num) {
     inv.shareId,
     (id) => persistInvoiceShareId(num, id)
   );
-  await writePublicShare(shareId, { ...shareDoc, org: store.currentUser?.org || null });
+  await writePublicShare(shareId, { ...shareDoc, business: publicBusinessSnapshot(), org: store.currentUser?.org || null });
   return shareId;
 }
 
@@ -1703,7 +1716,7 @@ export async function mintBundleShare(clientId) {
     c.bundleShareId,
     (id) => persistClientBundleShareId(clientId, id)
   );
-  await writePublicShare(token, { ...shareDoc, org: store.currentUser?.org || null });
+  await writePublicShare(token, { ...shareDoc, business: publicBusinessSnapshot(), org: store.currentUser?.org || null });
   return token;
 }
 

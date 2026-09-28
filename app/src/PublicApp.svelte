@@ -13,22 +13,16 @@
   // unauthenticated getDoc — no auth, no live subscription. Firebase
   // initializes on first import of firestore.js.
   //
-  // THE SAFETY RAIL (single-doc paths). Share docs span three generations of
-  // writers — the 2018 legacy app, a 2026 backfill script, and v2's
-  // mintInvoiceShare/mintQuoteShare — and a customer can be holding a link to
-  // any of them. The order of answers:
-  //   1. Render what exists. The doc adapters below map every known field
-  //      generation (billTo* vs client*, items vs lines, desc/price vs
-  //      description/rate) onto the v2 components, whose own fallbacks
-  //      handle missing pieces.
-  //   2. Doc missing / fetch failed → a branded state with a working way to
-  //      reach a human (tap-to-call, email) — never a blank page, and never a
-  //      bounce to /legacy/, which reads the same collection and would only
-  //      fail with less grace.
-  //   3. LAST RESORT — a doc so alien the v2 components can't honestly show
-  //      its money, or a render-time throw → hand the token to /legacy/,
-  //      whose renderer generations predate ours. That catch is what keeps a
-  //      2024 link showing a 2024 invoice. Never delete it.
+  // WHO SENT IT. The customer is not signed in and cannot read the business's
+  // settings, so every share doc carries the business's customer-facing
+  // letterhead (`business`, stamped by the store's mint functions). This root
+  // installs it as business.js's reader — the one place that does, because
+  // the signed-in app previews these same components through its own.
+  //
+  // WHEN IT CAN'T. Doc missing, fetch failed, a doc with nothing to show, or
+  // a render-time throw → one plain state with whatever way to reach a human
+  // the doc carried. Never a blank page, never a redirect: every path on this
+  // host serves this same page, so a redirect is a reload loop.
   import BundlePublic from './lib/BundlePublic.svelte';
   import InvoicePublic from './lib/InvoicePublic.svelte';
   import QuotePublic, { computeQuoteTotals } from './lib/QuotePublic.svelte';
@@ -37,7 +31,7 @@
   import { doc, getDoc } from 'firebase/firestore';
   import { db } from './lib/firestore.js';
   import { normalizeInvoiceItems } from './lib/format.js';
-  import { letterhead, ownerFirstName } from './lib/business.js';
+  import { letterhead, ownerFirstName, installPublicBusiness } from './lib/business.js';
 
   // The share param is present at boot (main.js only mounts this root when it
   // matched), so read it once. Customers always arrive via a fresh full page
@@ -54,9 +48,9 @@
   }
   const token = readShareToken();
 
-  // Token family → renderer. Anything unclassifiable (shim guards mean this
-  // shouldn't happen) falls to BundlePublic, whose empty-token branch renders
-  // the branded "this link isn't available" state with a tap-to-call.
+  // Token family → renderer. Anything unclassifiable — a link a messaging app
+  // truncated, one retyped by hand — falls to BundlePublic, whose lookup fails
+  // into its "this link isn't available" state.
   const kind =
     /^quote_/i.test(token) ? 'quote' :
     /^inv_/i.test(token)   ? 'invoice' :
@@ -69,11 +63,11 @@
   })();
 
   // Business identity — through business.js, the ONE seam that answers "who is
-  // this business". On the public chunk no settings reader is installed, so
-  // every resolver returns the compiled literal this file used to hold; the
-  // rendered bytes are unchanged and a second operator's link carries THEIR
-  // name the day they type it. (business.js is a leaf — it drags no admin data
-  // layer into the page an unauthenticated customer downloads.)
+  // this business", reading the letterhead the share doc carries. $state, so
+  // every resolver re-runs the moment the doc arrives. (business.js is a leaf
+  // — it drags no admin data layer into the page a customer downloads.)
+  let business = $state(null);
+  installPublicBusiness(() => business);
   const BIZ = $derived(letterhead());
   // Falls back to the trading name — see the note in InvoicePublic. This one
   // is interpolated into the dead-link help message the CUSTOMER sends, so
@@ -86,22 +80,9 @@
   let loading  = $state(kind !== 'bundle');
   let loadFailed = $state(null);  // null | 'missing' | 'error'
 
-  // One-way door. Once we decide the legacy renderer owns this token, stop
-  // rendering anything reactive — the page is navigating away.
-  let handedToLegacy = $state(false);
-  function sendToLegacy(why, err) {
-    if (handedToLegacy) return;
-    handedToLegacy = true;
-    console.warn('[share] handing ' + token + ' to /legacy/ — ' + why, err || '');
-    // Forward the ORIGINAL search string, not a rebuilt one — the legacy app
-    // resolves the same publicShares id from the same param.
-    location.replace('/legacy/' + location.search);
-  }
-
-  // Can the v2 components honestly render this doc's money? Any line rows or
-  // any stamped figure will do — the components' fallbacks take it from
-  // there. A doc with neither is a shape from before every generation we
-  // know, and /legacy/ is the renderer that might still recognise it.
+  // Can the components honestly render this doc's money? Any line rows or any
+  // stamped figure will do — the components' fallbacks take it from there. A
+  // doc with neither has nothing true to show.
   function recognisableShape(d) {
     if (!d || typeof d !== 'object') return false;
     if (Array.isArray(d.items) && d.items.length > 0) return true;
@@ -115,21 +96,22 @@
     try {
       const snap = await getDoc(doc(db, 'publicShares', token));
       if (!snap.exists()) {
-        // Nothing to render ANYWHERE — legacy reads this same collection and
-        // would show its own dead-link screen. Ours carries a phone number.
         loadFailed = 'missing';
         loading = false;
         return;
       }
       const d = snap.data();
-      if (!recognisableShape(d)) {
-        sendToLegacy('doc shape predates the v2 renderer');
+      business = d.business || null;
+      if (!recognisableShape(d) || d.retired === true || d.kind === 'retired') {
+        console.warn('[share] nothing to show for ' + token.split('_')[0]);
+        loadFailed = 'missing';
+        loading = false;
         return;
       }
       shareDoc = d;
       loading = false;
     } catch (e) {
-      // Network / rules failure — legacy would hit the same wall. Offer a
+      // Network / rules failure. Offer a
       // retry and a human instead.
       console.warn('[share] load failed', e);
       loadFailed = 'error';
@@ -211,14 +193,13 @@
   });
 
   // Brand the browser tab for the customer — same rule as BundlePublic (which
-  // titles itself): the tab should read the document + company, never the
-  // internal "CWC Pro" app name.
+  // titles itself): the tab reads the document + company, never the product.
   $effect(() => {
     if (typeof document === 'undefined' || kind === 'bundle') return;
     const prev = document.title;
     const num = shareDoc?.num ?? tokenNum;
     const label = kind === 'invoice' ? 'Invoice' : 'Quote';
-    document.title = label + (num != null ? ' #' + num : '') + ' — ' + BIZ.name;
+    document.title = label + (num != null ? ' #' + num : '') + (BIZ.name ? ' — ' + BIZ.name : '');
     return () => { document.title = prev; };
   });
 
@@ -241,67 +222,63 @@
     (docRef ? ' (' + docRef + ')' : '') + " isn't opening. Could you send me a fresh one?"
   );
   const helpSms = $derived(BIZ.sms ? BIZ.sms + '?&body=' + encodeURIComponent(helpBody) : '');
-  const helpMail = $derived(
-    'mailto:' + BIZ.email +
-    '?subject=' + encodeURIComponent((docRef || 'Document') + ' — link not opening') +
-    '&body=' + encodeURIComponent(helpBody)
-  );
+  const helpMail = $derived(BIZ.email
+    ? 'mailto:' + BIZ.email +
+      '?subject=' + encodeURIComponent((docRef || 'Document') + ' — link not opening') +
+      '&body=' + encodeURIComponent(helpBody)
+    : '');
+  // A render-time throw inside the document components.
+  let renderFailed = $state(false);
 </script>
 
-{#if kind === 'bundle'}
-  <!-- Always render BundlePublic, token or not. A mangled link — one that a
-       messaging app truncated, or that a customer re-typed by hand — renders
-       its branded "this link isn't available" state with a tap-to-call,
-       which is the state that case deserves. -->
-  <BundlePublic token={token || ''} />
-{:else if handedToLegacy}
-  <!-- location.replace is in flight — hold a quiet branded frame so the
-       hand-off never flashes an error at the customer. -->
-  <div class="share-state" aria-busy="true">
-    <span class="state-mark" aria-hidden="true"></span>
-    <p class="state-name">{BIZ.name}</p>
-    <p class="state-msg">Opening your {docWord}…</p>
-  </div>
-{:else if loading}
-  <!-- Branded skeleton. A customer who taps a texted link on a slow
-       connection should see the company, not a bare sentence on black. -->
-  <div class="share-state" aria-busy="true">
-    <span class="state-mark" aria-hidden="true"></span>
-    <p class="state-name">{BIZ.name}</p>
-    <p class="state-msg">Loading your {docWord}…</p>
-  </div>
-{:else if loadFailed}
+{#snippet failure(why)}
   <div class="share-state" role="alert">
     <span class="state-mark" aria-hidden="true"></span>
-    <p class="state-name">{BIZ.name}</p>
-    {#if loadFailed === 'missing'}
+    {#if BIZ.name}<p class="state-name">{BIZ.name}</p>{/if}
+    {#if why === 'missing'}
       <h2 class="state-title">This {docWord} isn’t available</h2>
-      <p class="state-msg">This link is no longer active. Get in touch and we’ll send you a fresh one right away — usually within the hour.</p>
+      <p class="state-msg">This link is no longer active. {BIZ.name ? 'Get in touch and we’ll send you a fresh one right away.' : 'Ask whoever sent it for a fresh one.'}</p>
     {:else}
       <h2 class="state-title">We couldn’t load your {docWord}</h2>
-      <p class="state-msg">Please try again in a moment — or get in touch and we’ll sort it out on the spot.</p>
+      <p class="state-msg">Please try again in a moment{BIZ.tel || BIZ.email ? ' — or get in touch and we’ll sort it out on the spot' : ''}.</p>
     {/if}
     {#if docRef}
       <!-- The one fact that makes the phone call short. -->
       <p class="state-ref num">{docRef}</p>
     {/if}
     <div class="state-actions">
-      {#if loadFailed === 'error'}
-        <button class="state-retry" type="button" onclick={load}>Try again</button>
+      {#if why === 'error'}
+        <button class="state-retry" type="button" onclick={() => { renderFailed = false; load(); }}>Try again</button>
       {/if}
       {#if BIZ.tel}<a class="state-cta" href={BIZ.tel}><Icon name="phone" size={14} /> Call {firstName} — {BIZ.phone}</a>{/if}
       {#if helpSms}
         <a class="state-alt" href={helpSms}><Icon name="messages" size={13} /> Text instead — a message is already written</a>
       {/if}
-      <a class="state-alt" href={helpMail}><Icon name="mail" size={13} /> {BIZ.email}</a>
+      {#if helpMail}<a class="state-alt" href={helpMail}><Icon name="mail" size={13} /> {BIZ.email}</a>{/if}
     </div>
   </div>
+{/snippet}
+
+{#if kind === 'bundle'}
+  <!-- Always render BundlePublic, token or not. A mangled link — one that a
+       messaging app truncated, or that a customer re-typed by hand — renders
+       its branded "this link isn't available" state with a tap-to-call,
+       which is the state that case deserves. -->
+  <BundlePublic token={token || ''} onbusiness={(b) => { business = b || null; }} />
+{:else if loading}
+  <!-- A customer who taps a texted link on a slow connection sees a calm
+       frame, not a bare sentence on black. -->
+  <div class="share-state" aria-busy="true">
+    <span class="state-mark" aria-hidden="true"></span>
+    <p class="state-msg">Loading your {docWord}…</p>
+  </div>
+{:else if loadFailed || renderFailed}
+  {@render failure(loadFailed || 'error')}
 {:else if invoiceDoc || quoteDoc}
-  <!-- The document. A render-time throw inside the components (a field
-       combination no generation ever wrote) is the true last resort: the
-       boundary hands the token to /legacy/ rather than leaving a customer
-       with an invoice in hand staring at a blank page. -->
-  <svelte:boundary onerror={(e) => sendToLegacy('render failed', e)}>
+  <!-- A render-time throw inside the components (a field combination no
+       writer ever produced) must not leave a customer staring at a blank
+       page: the boundary shows the failure state with a way to a human. -->
+  <svelte:boundary onerror={(e) => { console.warn('[share] render failed', e); renderFailed = true; }}>
     <main class="share-wrap">
       {#if invoiceDoc}
         <InvoicePublic invoice={invoiceDoc} client={invoiceClient} />
@@ -310,11 +287,7 @@
       {/if}
     </main>
     {#snippet failed()}
-      <div class="share-state" aria-busy="true">
-        <span class="state-mark" aria-hidden="true"></span>
-        <p class="state-name">{BIZ.name}</p>
-        <p class="state-msg">Opening your {docWord}…</p>
-      </div>
+      {@render failure('error')}
     {/snippet}
   </svelte:boundary>
 {/if}

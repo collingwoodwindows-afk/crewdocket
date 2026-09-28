@@ -571,8 +571,10 @@ export function signoff() {
 
 /** Display phone, e.g. "(705) 555-0100". */
 export function phone()           { return customerFacingField('phone', coerceText); }
-/** Dial phone in E.164, e.g. "+17055550100". */
-export function phoneE164()       { return customerFacingField('phoneE164', coercePhoneE164); }
+/** Dial phone in E.164, e.g. "+17055550100" — set, or read off the display phone. */
+export function phoneE164() {
+  return customerFacingField('phoneE164', coercePhoneE164) || coercePhoneE164(rawOverride('business.phone')) || '';
+}
 /** Business inbox. */
 export function email()           { return customerFacingField('email', coerceEmail); }
 /**
@@ -659,6 +661,47 @@ export function timeZone()        { return field('timeZone', coerceTimeZone); }
  */
 export function reviewUrl() {
   return _reviewUrl ? _reviewUrl() : '';
+}
+
+// ─── The letterhead a customer's link carries ─────────────────────────────
+// A customer opening a share link is not signed in and cannot read the
+// business's settings, so each share doc carries the customer-facing part of
+// the profile (publicShares is world-readable: nothing here that the business
+// would not print on a quote). Stored RAW, so the public page runs it through
+// these same resolvers and coercions. Every key is written — null where unset
+// — because shares are merged on re-mint, and a field the owner cleared must
+// clear on the customer's link too.
+export const PUBLIC_BUSINESS_KEYS = Object.freeze([
+  'name', 'legalName', 'shortName', 'tagline', 'ownerName', 'ownerFirstName', 'signoff',
+  'phone', 'phoneE164', 'email', 'etransferEmail', 'website', 'websiteUrl',
+  'city', 'region', 'regionCode', 'country', 'serviceArea',
+  'businessNumber', 'taxLabel', 'currency', 'locale', 'timeZone'
+]);
+
+/** The customer-facing profile, for a share doc's `business` field. */
+export function publicBusinessSnapshot() {
+  const out = {};
+  for (const k of PUBLIC_BUSINESS_KEYS) {
+    const v = rawOverride(`business.${k}`);
+    out[k] = (typeof v === 'string' && v.trim()) || (typeof v === 'number' && Number.isFinite(v)) ? v : null;
+  }
+  out.reviewUrl = reviewUrl() || null;
+  return out;
+}
+
+/**
+ * The public page's reader: resolves `business.*` from a share doc's snapshot.
+ * `read` returns the snapshot — call it from a component that keeps it in
+ * $state and every resolver re-runs when the doc arrives. Installed ONLY by
+ * the public root: the signed-in app has its own settings reader, and the
+ * document components it previews must keep reading that.
+ */
+export function installPublicBusiness(read) {
+  const snap = () => { const s = read(); return s && typeof s === 'object' ? s : null; };
+  installBusinessResolvers({
+    rawOverride: (path) => (path.startsWith('business.') ? snap()?.[path.slice(9)] ?? undefined : undefined),
+    reviewUrl: () => { const u = snap()?.reviewUrl; return typeof u === 'string' ? u : ''; }
+  });
 }
 
 // ───────────────────────────────────────────────────────────────────────────

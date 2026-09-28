@@ -34,10 +34,17 @@ service cloud.firestore {
     // ── Customer share links ───────────────────────────────────────────────
     // A customer opens one by its unguessable id without signing in. Only the
     // business that wrote a share can change it; nobody can list them.
+    // The id must carry its random suffix (quote_1001_k3n8vq2p9xrt): every
+    // business has a quote 1001, so a bare quote_1001 is anybody's — a
+    // business that could create one could squat another's customer link.
+    function unguessableShareId(token) {
+      return token.matches('^(quote|inv|bundle)_[0-9]+_[a-z0-9]{12,40}$');
+    }
     match /publicShares/{token} {
       allow get: if true;
       allow list: if false;
-      allow create: if signedIn() && request.resource.data.org == myOrg();
+      allow create: if signedIn() && request.resource.data.org == myOrg()
+                    && unguessableShareId(token);
       allow update: if signedIn() && resource.data.org == myOrg()
                     && request.resource.data.org == myOrg();
       allow delete: if false;

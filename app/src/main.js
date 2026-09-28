@@ -25,11 +25,10 @@ import { productName } from './lib/business.js';
 // route/drill/AI graph, and the admin app never ships the public page. Both
 // roots share the already-split firebase + svelte chunks.
 //
-// index.html's sync shim already redirects every OTHER `?share=` pattern
-// (unknown prefixes, truncated tokens) to /legacy/ before this runs, so the
-// three known token families are all that reach here — this test mirrors that
-// contract, including the decode-or-keep-raw rule, so the two files can never
-// classify one URL differently.
+// ANY `?share=` link boots the public root — a known token family or not. A
+// link a messaging app truncated, or one retyped by hand, must land on the
+// "this link isn't available" page (PublicApp → BundlePublic), never on the
+// sign-in screen of software the customer has never heard of.
 const target = document.getElementById('app') || (() => {
   const el = document.createElement('div');
   el.id = 'app';
@@ -37,13 +36,7 @@ const target = document.getElementById('app') || (() => {
   return el;
 })();
 
-const isPublicShare = (() => {
-  const m = location.search.match(/[?&]share=([^&]+)/);
-  if (!m) return false;
-  let id = m[1];
-  try { id = decodeURIComponent(id); } catch (e) { /* keep raw — shim did too */ }
-  return /^(bundle|quote|inv)_/i.test(id);
-})();
+const isPublicShare = /[?&]share=/.test(location.search);
 
 // Has the root chunk actually mounted? Guards the boot-failure paths below
 // so they can never fire for a LATER failure — App.svelte owns route-chunk
