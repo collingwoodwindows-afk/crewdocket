@@ -122,7 +122,12 @@ export function startFakeTwilio({ port = 8765, log = false, receipts = false, st
       return json(res, 404, { code: 20404, message: `fake Twilio has no ${req.method} ${p}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve({ state, close: () => server.close() })));
+  return new Promise((resolve, reject) => {
+    server.once('error', (e) => reject(e.code === 'EADDRINUSE'
+      ? new Error(`Port ${port} is taken — a fake Twilio is probably already running (node app/scripts/tools/fake-twilio.mjs). Stop it first.`)
+      : e));
+    server.listen(port, '127.0.0.1', () => resolve({ state, close: () => server.close() }));
+  });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
