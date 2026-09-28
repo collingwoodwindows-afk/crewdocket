@@ -70,7 +70,7 @@
     smsParts, formatSegmentCost, SEGMENT_COST_CAD, SEGMENT_COST_CAD_LOW,
     TWILIO_BALANCE
   } from './sms-encoding.js';
-  import { getTemplates, formatPhone } from './comms.svelte.js';
+  import { getTemplates, formatPhone, inAppTexting } from './comms.svelte.js';
   // The multi-tenant seam (lib/business.js) — resolvers read the owner's saved
   // settings and fall back to today's literals. Used for the message
   // PLACEHOLDER (so a second operator isn't prompted to introduce themselves
@@ -589,6 +589,11 @@
   // would throw on AFTER the click, which is far too late to find out.
   const blockers = $derived.by(() => {
     const out = [];
+    // A list is texted from the business number; a phone can only hand off
+    // one text at a time. Planning and saving still work without one.
+    if (!inAppTexting()) {
+      out.push("Campaigns send from your business texting number, which isn't set up yet. You can plan this one and save it as a draft.");
+    }
     if (!body.trim()) out.push('The message is empty.');
     if (plan.unresolved.length) {
       out.push(`The message still contains ${plan.unresolved.join(', ')} — a campaign can only fill {first} and {name}, so that would go out to customers exactly as written.`);

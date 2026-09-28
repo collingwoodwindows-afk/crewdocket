@@ -27,7 +27,7 @@
   import { openCampaign } from '../lib/drills.svelte.js';
   // replyTally resolves each recipient to their thread, so the count is zero
   // until the thread feed is live. Idempotent; the sandbox seeds conversations.
-  import { startThreadsSubscription } from '../lib/comms.svelte.js';
+  import { startThreadsSubscription, inAppTexting } from '../lib/comms.svelte.js';
   import Icon from '../lib/Icon.svelte';
   import Panel from '../lib/Panel.svelte';
   import Metric from '../lib/Metric.svelte';
@@ -237,6 +237,7 @@
         hint="A campaign is a templated text to a named audience — seasonal offers, a weather warning, a win-back. Every blast lands here with its full send record: who got it, what came back, and what it booked."
         actionLabel="New campaign"
         onaction={newCampaign}
+        footnote={inAppTexting() ? '' : "Sending a campaign needs your business texting number, which isn't set up yet — you can plan and save one now."}
       />
     {:else if filtered.length === 0}
       <EmptyState
