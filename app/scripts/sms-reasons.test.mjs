@@ -175,7 +175,7 @@ has('the flush selects on netFail, whatever the status',  COMMS, 'comms.pendingS
 has('the flush re-uses the original requestId',           COMMS, 'requestId: p.requestId');
 has('and stops when the resend queues again',             COMMS, 'if (r?.queued) break;');
 has('the wire carries the claim key',                     COMMS, 'requestId: claim');
-has('sendSMS accepts a requestId',                        COMMS, 'requestId = null }) {');
+has('sendSMS accepts a requestId',                        COMMS, 'requestId = null, handoff = false }) {');
 has('a 401 gets one forced token refresh',                COMMS, 'auth.currentUser?.getIdToken(true)');
 // kindOf() reads 401 as a sign-out; 'auth' is not one of its pass-through
 // kinds, so the no-token refusal must carry the status or it reads 'unknown'.

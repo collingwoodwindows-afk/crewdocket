@@ -13,7 +13,7 @@
   import Icon from './Icon.svelte';
   import { store, scopedJobs, canManage } from './store.svelte.js';
   import { weather, weatherFor, loadWeather } from './weather.svelte.js';
-  import { sendSMS, normalizePhone, formatPhone, getTemplates, DEFAULT_TEMPLATES, renderTemplate } from './comms.svelte.js';
+  import { sendSMS, handoffSentence, normalizePhone, formatPhone, getTemplates, DEFAULT_TEMPLATES, renderTemplate } from './comms.svelte.js';
   import { money, moneyCents, fmtTime, todayISO, displayCleaner } from './format.js';
   import { isJobDone, jobCut } from './pay.js';
   import { toast } from './toast.svelte.js';
@@ -154,12 +154,14 @@
         body: confirmBody(x),
         clientId: x.j.clientId || null,
         jobId: x.j.id || null,
-        sender: 'v2-nightboard'
+        sender: 'v2-nightboard',
+        handoff: true
       });
       sentIds = new Set([...sentIds, x.j.id]);
       // Out of range the outbox took it; nothing failed, and nothing has been
       // delivered either, so it is not announced as a send that happened.
-      if (r?.queued) toast.info("No signal — it'll send by itself when you're back in range.");
+      if (r?.handedOff) toast.info(handoffSentence(r, phone));
+      else if (r?.queued) toast.info("No signal — it'll send by itself when you're back in range.");
       else toast.success(`Confirmation text sent to ${x.c?.name || x.j.clientName || 'client'}`);
     } catch (e) {
       // The reason clause is firestore.js's one voice — never a raw exception

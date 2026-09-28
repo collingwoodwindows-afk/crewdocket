@@ -346,6 +346,9 @@ function seedDoc(extra = {}) {
     clients: CLIENTS.map(c => ({ ...c })),
     formspreeLeads: LEADS.map(l => ({ ...l })),
     jobs: [], invoices: [], campaigns: [],
+    // A business with its own texting number: this suite grades the in-app
+    // send path, which a business without one never reaches.
+    settings: { texting: { number: '+17055550100' } },
     ...extra
   }, {}));
 }

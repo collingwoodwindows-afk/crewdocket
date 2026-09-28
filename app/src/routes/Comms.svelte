@@ -14,7 +14,7 @@
   import {
     comms, startThreadsSubscription, startEmailSubscription, selectThread,
     formatPhone, pinThread, snoozeThread, archiveThread,
-    markResolved, sendSMS, renderTemplate, getTemplates,
+    markResolved, sendSMS, handoffSentence, renderTemplate, getTemplates,
     phoneMatches, normalizePhone, threadIdForPhone,
     // READ STATE. selectThread zeroes a thread's unread counters when the
     // SELECTION changes; a text that lands while the conversation is already
@@ -1451,13 +1451,15 @@
           ...comms.threads
         ];
       }
-      await sendSMS({
+      const sentResult = await sendSMS({
         toPhone: newMsgTo,
         body: newMsgBody,
         clientId: newMsgClientId,
-        sender: 'v2-new-message'
+        sender: 'v2-new-message',
+        handoff: true
       });
-      toast.success('Sent');
+      if (sentResult?.handedOff) toast.info(handoffSentence(sentResult, newMsgTo));
+      else toast.success('Sent');
       newMsgOpen = false;
       // openThread — NOT selectThread: selecting only sets activeThreadId,
       // which on a phone leaves the reader staring at the list. The route's

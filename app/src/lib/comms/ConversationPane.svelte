@@ -452,7 +452,7 @@
    */
   import { untrack } from 'svelte';
   import {
-    comms, sendSMS, addInternalNote, deleteInternalNote, renderTemplate, getTemplates,
+    comms, sendSMS, handoffSentence, addInternalNote, deleteInternalNote, renderTemplate, getTemplates,
     reminderLabel, fireStagedReminder, discardStagedReminder,
     SMART_REPLIES, formatPhone
   } from '../comms.svelte.js';
@@ -1639,13 +1639,15 @@
           clientId: activeThread.matchedKind === 'client' ? activeThread.matchedId : null,
           leadId:   activeThread.matchedKind === 'lead'   ? activeThread.matchedId : null,
           sender:   'v2-app',
-          scheduledFor: scheduledMs
+          scheduledFor: scheduledMs,
+          handoff: true
         });
         // Offline is not a failure and it is not a send. The outbox holds the
         // text and fires it under the SAME requestId the moment signal comes
         // back, so it can never land twice — and the operator needs to know it
         // has not gone yet before they retype it.
-        if (result?.queued) toast.info("No signal — it'll send by itself when you're back in range.");
+        if (result?.handedOff) toast.info(handoffSentence(result, activeThread.phone));
+        else if (result?.queued) toast.info("No signal — it'll send by itself when you're back in range.");
         else toast.success(scheduledMs ? reminderLabel(scheduleAt) : 'Sent');
       }
       // Commit tick. A send is the one thing in this pane that leaves the

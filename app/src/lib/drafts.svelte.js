@@ -287,16 +287,17 @@ export async function sendDraft(id) {
   if (!body) throw new Error('Nothing to send - the draft is empty.');
   if (isOptedOut(d.toPhone)) throw new Error(`${d.toName} has texts turned off. Call them instead.`);
 
-  await sendSMS({
+  const r = await sendSMS({
     toPhone: d.toPhone,
     body,
     clientId: d.kind === 'client' ? d.recordId : null,
     leadId: d.kind === 'lead' ? d.recordId : null,
     campaignId: d.campaignId || null,
-    sender: 'v2-drafts'
+    sender: 'v2-drafts',
+    handoff: true
   });
   await deleteDraft(id);
-  return { ok: true };
+  return { ok: true, handedOff: r?.handedOff || null, toPhone: d.toPhone };
 }
 
 /**

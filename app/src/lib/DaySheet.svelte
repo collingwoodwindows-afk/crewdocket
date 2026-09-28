@@ -33,7 +33,7 @@
   } from './store.svelte.js';
   import { weather, weatherFor, weatherWindow, loadWeather } from './weather.svelte.js';
   import {
-    sendSMS, normalizePhone, formatPhone, getTemplates, renderTemplate,
+    sendSMS, handoffSentence, normalizePhone, formatPhone, getTemplates, renderTemplate,
     startThreadsSubscription, threadForClient
   } from './comms.svelte.js';
   import { parseMessage } from './comms/smartParse.js';
@@ -837,11 +837,12 @@
     omwConfirm = null;
     stopBusy = o.jobId + ':omw';
     try {
-      const r = await sendSMS({ toPhone: o.phone, body: o.body, clientId: o.clientId, jobId: o.jobId, sender: 'v2-daysheet' });
+      const r = await sendSMS({ toPhone: o.phone, body: o.body, clientId: o.clientId, jobId: o.jobId, sender: 'v2-daysheet', handoff: true });
       await omwJob(o.jobId, o.etaLabel);
       // Out of range the outbox took it and nothing failed, so it is not
       // announced as a success that already happened.
-      if (r?.queued) toast.info(OFFLINE_QUEUED);
+      if (r?.handedOff) toast.info(handoffSentence(r, o.phone));
+      else if (r?.queued) toast.info(OFFLINE_QUEUED);
       else toast.success('On-my-way text sent');
     } catch (e) {
       toast.error(actionFailed('send the on-my-way text', e));
@@ -893,8 +894,9 @@
     doneOffer = null;
     stopBusy = o.jobId + ':donesms';
     try {
-      const r = await sendSMS({ toPhone: o.phone, body: o.body, clientId: o.clientId, jobId: o.jobId, sender: 'v2-daysheet' });
-      if (r?.queued) toast.info(OFFLINE_QUEUED);
+      const r = await sendSMS({ toPhone: o.phone, body: o.body, clientId: o.clientId, jobId: o.jobId, sender: 'v2-daysheet', handoff: true });
+      if (r?.handedOff) toast.info(handoffSentence(r, o.phone));
+      else if (r?.queued) toast.info(OFFLINE_QUEUED);
       else toast.success('Wrap-up text sent');
     } catch (e) {
       toast.error(actionFailed('send the wrap-up text', e));

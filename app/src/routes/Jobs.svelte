@@ -932,7 +932,21 @@
            the honest primary is NOT this page's own verb. There are no
            clients to book yet, so "Open the calendar" would be a button that
            opens a form the operator cannot complete. -->
-      {#if isNarrowed}
+      {#if filter === 'upcoming' && !q.trim() && cleanerFilter === 'all' && store.jobs.length > 0}
+        <!-- The page's own default view, with nothing ahead. That is not a
+             filter hiding anything — it is an empty week, and the next move
+             is booking, not clearing. -->
+        <EmptyState
+          kind="waiting"
+          icon="jobs"
+          title="Nothing coming up"
+          hint="Everything on the books is done. Book the next one, or look back at what's finished."
+          actionLabel="New job"
+          onaction={() => window.dispatchEvent(new CustomEvent('quickadd:job', { detail: {} }))}
+          secondaryLabel="Show done jobs"
+          onsecondary={() => { filter = 'done'; }}
+        />
+      {:else if isNarrowed}
         <EmptyState
           kind="filtered"
           icon="jobs"

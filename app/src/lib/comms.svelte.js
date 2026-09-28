@@ -17,6 +17,7 @@ import { SERVER_BODY_LIMIT } from './sms-encoding.js';
 import { twilioKind, claimKeyFor } from './smsReasons.js';
 // The one clock for a Firestore stamp, shared with the consent leaf.
 import { stampMs } from './consent.js';
+import { formatPhone as formatPhoneForHandoff } from './format.js';
 export { claimKeyFor };
 
 // THE ONE SENTENCE FOR A SEND THAT DID NOT LEAVE. Every throw out of sendSMS
@@ -687,7 +688,51 @@ export function renderTemplate(body, ctx) {
 // CORS allowlist carries their origin, which is a separate, server-side change.
 const TWILIO_SEND_URL = fnUrl('twilioSend');
 
-export async function sendSMS({ toPhone, body, clientId = null, jobId = null, leadId = null, invoiceId = null, sender = 'v2-app', campaignId = null, scheduledFor = null, requestId = null }) {
+// ─── Texting without a business number ────────────────────────────────────
+// A business texts from the app once it has its own texting number (set up
+// by the server, recorded at settings.texting.number). Until then — and for a
+// business that never wants one — a text to ONE person is handed to the
+// phone's own Messages app, written and addressed, and the owner presses send
+// there. Nothing is sent behind their back and nothing needs setting up.
+//
+// Only single, user-initiated sends opt in (`handoff: true`). Group sends,
+// scheduled texts and the offline outbox cannot be handed to a phone one at a
+// time, so without a number they are refused with a sentence that says why.
+export function inAppTexting() {
+  if (DEMO) return true;
+  const t = store.settings?.texting;
+  return !!(t && typeof t === 'object' && typeof t.number === 'string' && t.number.trim());
+}
+
+function onPhoneDevice() {
+  try {
+    if (navigator.userAgentData?.mobile === true) return true;
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  } catch { return false; }
+}
+
+/** An sms: link that opens Messages addressed and written, on iOS and Android. */
+export function smsHandoffUri(phone, body) {
+  const to = String(phone || '').replace(/[^\d+]/g, '');
+  return `sms:${to}?&body=${encodeURIComponent(String(body || ''))}`;
+}
+
+async function handOffText(phone, body) {
+  if (onPhoneDevice()) {
+    try { location.href = smsHandoffUri(phone, body); return 'messages'; } catch { /* fall through */ }
+  }
+  try { await navigator.clipboard.writeText(body); return 'copied'; } catch { return 'none'; }
+}
+
+/** What to tell the owner after a hand-off, in place of "Sent". */
+export function handoffSentence(result, phone) {
+  const who = formatPhoneForHandoff(phone) || 'them';
+  if (result?.handedOff === 'messages') return 'Opened in Messages — press send there.';
+  if (result?.handedOff === 'copied') return `Message copied — text it to ${who} from your phone.`;
+  return `Text ${who} from your phone.`;
+}
+
+export async function sendSMS({ toPhone, body, clientId = null, jobId = null, leadId = null, invoiceId = null, sender = 'v2-app', campaignId = null, scheduledFor = null, requestId = null, handoff = false }) {
   const phone = normalizePhone(toPhone);
   if (!phone) {
     throw sendError({ code: 'badnumber', cause: 'missing phone', message: "Couldn't send that text — there's no phone number on file." });
@@ -714,6 +759,19 @@ export async function sendSMS({ toPhone, body, clientId = null, jobId = null, le
       code: 'toolong', cause: 'body over limit',
       message: `Message is ${trimmed.length} characters — ${trimmed.length - SERVER_BODY_LIMIT} over the ${SERVER_BODY_LIMIT}-character limit for one text. Shorten it and send again.`
     });
+  }
+
+  if (!inAppTexting()) {
+    if (scheduledFor) {
+      throw sendError({ code: 'no-number', cause: 'no business number: schedule',
+        message: "Scheduling a text needs your business texting number, which isn't set up yet." });
+    }
+    if (handoff) {
+      const how = await handOffText(phone, trimmed);
+      return { ok: true, handedOff: how, queued: false };
+    }
+    throw sendError({ code: 'no-number', cause: 'no business number',
+      message: "Texting from the app needs your business texting number, which isn't set up yet. Send this one from your phone." });
   }
 
   const threadId = threadIdForPhone(phone);

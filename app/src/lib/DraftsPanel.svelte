@@ -34,7 +34,7 @@
   // finished texting run left that list reading "26 still to call" — and the
   // operator then rings people he texted four minutes ago. One shared key.
   import { markWorked } from './workedMarks.js';
-  import { formatPhone, selectThread } from './comms.svelte.js';
+  import { formatPhone, selectThread, handoffSentence } from './comms.svelte.js';
   import { navigate } from './router.svelte.js';
   import { toast } from './toast.svelte.js';
   import Icon from './Icon.svelte';
@@ -180,9 +180,10 @@
     if (busy) return;
     busy = true;
     try {
-      await sendDraft(r.id);
+      const res = await sendDraft(r.id);
       markWorked(r.campaignId, r.kind, r.recordId, r.threadId);
-      toast.success('Sent to ' + r.toName);
+      if (res?.handedOff) toast.info(handoffSentence(res, res.toPhone));
+      else toast.success('Sent to ' + r.toName);
       if (failed?.id === r.id) failed = null;
       const next = new Set(picked); next.delete(r.id); picked = next;
     } catch (e) {

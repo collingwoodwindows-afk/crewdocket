@@ -13,7 +13,7 @@
    * If a real scheduler ever ships, this is the file that gets to change its
    * language — not before.
    */
-  import { sendSMS, getTemplates, renderTemplate, formatPhone, threadForPhone, reminderLabel } from './comms.svelte.js';
+  import { sendSMS, handoffSentence, getTemplates, renderTemplate, formatPhone, threadForPhone, reminderLabel } from './comms.svelte.js';
   import { smsSegments } from './campaigns.svelte.js';
   // CONSENT, BEFORE THE KEYSTROKE. consent.js is the one reader of the STOP
   // stamp — the thread doc first (a cold number that replied STOP has no CRM
@@ -168,14 +168,17 @@
         toPhone, body,
         clientId, leadId, jobId, invoiceId,
         sender: 'v2-app',
-        scheduledFor: scheduledMs
+        scheduledFor: scheduledMs,
+        handoff: true
       });
       // Say what actually happened. "Scheduled" read as "the app will send
       // this" — it won't, and a customer never getting the text is the exact
       // failure that phrasing produced. reminderLabel() is that sentence in
       // one place: the pane's pending row, the Scheduled folder and this
       // toast all say the same six words.
-      if (result?.queued) {
+      if (result?.handedOff) {
+        toast.info(handoffSentence(result, toPhone));
+      } else if (result?.queued) {
         toast.info("No signal — it'll send by itself when you're back in range.");
       } else {
         toast.success(scheduledMs ? reminderLabel(scheduledMs) : 'Sent');
