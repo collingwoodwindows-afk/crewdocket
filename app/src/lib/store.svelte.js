@@ -2787,9 +2787,10 @@ export async function createLead(fields = {}) {
   const who = viewerName();
   let newId;
   await patchData((raw) => {
+    const arr = Array.isArray(raw.leads) ? raw.leads : [];
     newId = nextId(raw, 'leads');
     return {
-      formspreeLeads: [...arr, {
+      leads: [...arr, {
         name: '', phone: '', email: '', address: '', service: '',
         notes: '', status: 'new',
         source: 'direct',
