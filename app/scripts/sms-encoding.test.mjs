@@ -275,9 +275,9 @@ eq('all 11 default templates were found', TEMPLATES.length, 11);
 // this module and campaigns.js USED to part company (see the block at the
 // bottom) — and it is a difference that only ever exists in an unsent draft.
 const RENDER_CTX = {
-  name: 'Jane', owner: 'Sam', business: 'Collingwood Window Cleaning',
+  name: 'Jane', owner: 'Ray', business: 'Silverbrook Window Cleaning',
   service: 'window cleaning', date: 'Thursday, August 6', time: '10:00 AM',
-  total: '$420.00', etransfer: 'loacan25@gmail.com', phone: '705-794-0331',
+  total: '$420.00', etransfer: 'pay@riverbend.test', phone: '705-555-0331',
   website: 'collingwoodwindowcleaning.ca', review: 'https://g.page/r/CWCreview/review'
 };
 const render = (b) => b.replace(/\{([a-z]+)\}/g, (m, t) => RENDER_CTX[t] ?? m);
@@ -400,8 +400,8 @@ function fnBody(text, decl) {
 // The chase drafts and the day sheet, reconstructed with live-shaped values,
 // so the corpus carries the LONGEST bodies this product sends.
 {
-  const first = 'Jane', owner = 'Sam', biz = 'Collingwood Window Cleaning';
-  const due = '$1,130.45', links = 'https://cwc-pro-34d0f.web.app/#/i/8f3a2b1c';
+  const first = 'Jane', owner = 'Ray', biz = 'Silverbrook Window Cleaning';
+  const due = '$1,130.45', links = 'https://crewdocket.example/#/i/8f3a2b1c';
   AGREE_CORPUS.push(
     `Hi ${first}, it's ${owner} from ${biz}. Just a friendly nudge - invoice #118 for ${due} is still open on my end. E-transfer works any time, and if it's already on its way, ignore me and thanks! - ${owner}`,
     `Hi ${first}, final notice on invoice #118 for ${due} - it's 21 days past due now. Please settle this week - here it is again: ${links}. E-transfer works too. If something's off with the bill, call me and we'll sort it out. - ${owner}`
@@ -409,7 +409,7 @@ function fnBody(text, decl) {
   const sheet = (n) => {
     const L = ['Day sheet - Thursday, August 6', 'Weather: Clear 18C - good window weather all day', ''];
     for (let i = 0; i < n; i++) {
-      L.push(`${8 + (i % 10)}:00 AM - Client ${i + 1} - ${120 + i * 7} Hurontario St, Collingwood - exterior windows - $${240 + i * 15}.00 - Duk`);
+      L.push(`${8 + (i % 10)}:00 AM - Client ${i + 1} - ${120 + i * 7} Riverstone St, Silverbrook - exterior windows - $${240 + i * 15}.00 - Ben`);
       L.push('   - side gate open - friendly dog');
     }
     L.push('', 'Your cut today - $768.00', '', 'Flags', '- 2 stops not confirmed');

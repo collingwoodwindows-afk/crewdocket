@@ -44,7 +44,7 @@
   // The price book knows how long a service takes. `dur: 2` was a literal in
   // the one-tap booking below, so a gutter clean and a single storm window
   // both blocked two hours on the calendar.
-  import { defaultJobHours, defaultService, serviceTitleLabel } from '../trades.js';
+  import { defaultJobHours, defaultService, serviceTitleLabel, jobNoun } from '../trades.js';
   import { nextId } from '../data/core.js';
   // `comms` for the email lane below — read-only, and no new subscription:
   // /comms starts the email feed and this rail only renders inside /comms.
@@ -998,12 +998,12 @@
              the label changes to match it, and the total stays in the title. -->
         <div
           class="ctxs"
-          title={'Cleans completed for this client.'
+          title={`${jobNoun({ plural: true, cap: true })} completed for this client.`
             + (ledger.jobs > ledger.cleans
               ? ' On the books in total, including scheduled and cancelled: ' + ledger.jobs + '.'
               : '')}
         >
-          <span class="ctxs-l">Cleans</span>
+          <span class="ctxs-l">{jobNoun({ plural: true, cap: true })}</span>
           <span class="ctxs-v">{ledger.cleans}</span>
         </div>
       </div>

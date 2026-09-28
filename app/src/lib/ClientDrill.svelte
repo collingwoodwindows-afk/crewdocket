@@ -65,7 +65,7 @@
   // a link reaches a device: share sheet on touch, clipboard on desktop, an
   // on-screen Copy action when the clipboard refuses.
   import { copyBundleLink } from './share.js';
-  import { serviceTitleLabel, serviceLineLabel } from './trades.js';
+  import { serviceTitleLabel, serviceLineLabel, jobNoun, jobCount, jobNounWithArticle } from './trades.js';
 
   let quickScheduleOpen = $state(false);
   let confirmDelete    = $state(false);
@@ -574,8 +574,8 @@
       const left = effectiveCadence - daysSinceLastClean;
       return left <= 0 ? { tone: 'amber', text: 'due now' } : { tone: 'green', text: 'due in ' + left + 'd' };
     }
-    if (daysSinceLastClean != null) return { tone: 'gray', text: daysSinceLastClean + 'd since last clean' };
-    return { tone: 'gray', text: 'no cleans yet' };
+    if (daysSinceLastClean != null) return { tone: 'gray', text: `${daysSinceLastClean}d since last ${jobNoun()}` };
+    return { tone: 'gray', text: `no ${jobNoun({ plural: true })} yet` };
   });
 
   // What they buy — service mix across their whole history, most-bought first.
@@ -1037,7 +1037,7 @@
         eyebrow={client.address ? client.address : 'Client'}
         title={client.name || 'Unnamed'}
         amount={money(revenue)}
-        amountSub={ledger.cleans > 0 ? `collected · ${ledger.cleans} clean${ledger.cleans === 1 ? '' : 's'}` : 'collected'}
+        amountSub={ledger.cleans > 0 ? `collected · ${jobCount(ledger.cleans)}` : 'collected'}
         bind:active={tab}
         tabs={tabsDef}
         facts={[
@@ -1311,7 +1311,7 @@
                       type="number"
                       value={client.cadence ?? ''}
                       onsave={saveCadence}
-                      format={(v) => v ? v + ' days between cleans' : (avgCadenceDays ? `~${avgCadenceDays}d observed` : '—')}
+                      format={(v) => v ? `${v} days between ${jobNoun({ plural: true })}` : (avgCadenceDays ? `~${avgCadenceDays}d observed` : '—')}
                       placeholder="auto"
                     />
                   </dd>
@@ -1383,7 +1383,7 @@
                     </div>
                     <Button variant="primary" size="sm" onclick={() => quickScheduleOpen = true}>
                       {#snippet icon()}<Icon name="calendar" size={12} />{/snippet}
-                      {#snippet children()}Book the first clean{/snippet}
+                      {#snippet children()}Book the first {jobNoun()}{/snippet}
                     </Button>
                   </div>
                 {/if}
@@ -1723,8 +1723,8 @@
   clientId={clientId}
   suggestedTotal={Number(clientJobs[0]?.total) || 0}
   suggestedService={client?.service || ''}
-  title={isOverdue ? 'Re-book ' + (client?.name || 'client') : 'Schedule a clean'}
-  subtitle={effectiveCadence ? `Typical cadence: ${effectiveCadence}d between cleans` : ''}
+  title={isOverdue ? 'Re-book ' + (client?.name || 'client') : `Schedule ${jobNounWithArticle()}`}
+  subtitle={effectiveCadence ? `Typical cadence: ${effectiveCadence}d between ${jobNoun({ plural: true })}` : ''}
 />
 
 <style>

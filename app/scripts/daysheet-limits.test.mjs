@@ -8,8 +8,8 @@
 //     if (text.length > 1600) return res.status(400).json(
 //       {ok: false, error: "Body too long (max 1600 chars)"});
 //
-// A MEASURED twelve-stop day sheet — real Collingwood / Thornbury / Blue
-// Mountain / Wasaga addresses, real access notes, ASCII throughout — is 1,625
+// A MEASURED twelve-stop day sheet — full street addresses across four
+// towns, real-length access notes, ASCII throughout — is over 1,600
 // characters. So `textCrew()` failed for EVERY crew member on exactly the days
 // the crew most needs the sheet, and what reached the phone was "Send failed".
 //
@@ -30,7 +30,7 @@
 // engine — a plain-node suite cannot evaluate it. So the sheet is rebuilt here
 // line-for-line in the shape DaySheet composes (`time - name - address -
 // service - money - cleaner`, with a `   - notes` line), from records shaped
-// like Sam's real book. The number it produces (1,625) is a measurement of that
+// like a real operator's book. The number it produces (just over 1,600) is a measurement of that
 // fixture, and the fixture's fidelity to the component is held by the SOURCE
 // ASSERTIONS in section 7 — which check that DaySheet still composes blocks the
 // same way and still hands them to this planner.
@@ -61,27 +61,27 @@ function eq(name, got, want) {
 }
 
 // ═════════════════════ THE FIXTURE — A REAL SATURDAY ═════════════════════
-// Twelve stops across the actual territory: Thornbury and the Blue Mountains
-// in the morning, down through Wasaga, finishing in Collingwood. Names,
-// addresses, services and access notes are of the length Sam's book really
+// Twelve stops across four towns: the far ones in the morning, finishing
+// close to home. Invented names and addresses, at the length a real
+// operator's book
 // carries — the shortest of them ("Windows", no notes) and the longest
 // ("Interior + exterior windows" with a buzzer code) both appear, because a
 // sheet of uniformly short stops would not reproduce the bug.
 const LONG_DATE = 'Saturday, September 27';
 
 const STOPS = [
-  { time: '8:00 AM',  name: 'Marguerite Vandenberg',    addr: '112 Beaver Valley Crescent, Thornbury', svc: 'Exterior windows + screens',   money: '$420',   crew: 'Duk',   notes: ['Gate code 4417', 'Dog in the back yard'] },
-  { time: '9:00 AM',  name: 'Blair Monaco',             addr: '25 Landry Lane, Thornbury',             svc: 'Interior + exterior windows',  money: '$1,130', crew: 'Duk',   notes: ['Key under the flowerpot'] },
-  { time: '10:15 AM', name: 'Cheryl Ann Fitzgerald',    addr: '9 Snowbridge Way, Blue Mountains',      svc: 'Eavestrough cleaning',         money: '$385',   crew: 'Chris', notes: [] },
-  { time: '11:00 AM', name: 'Northwinds Property Mgmt', addr: '1 Grey Road 19, Blue Mountains',        svc: 'Commercial storefront glass',  money: '$640',   crew: 'Chris', notes: ['Park in the loading bay'] },
-  { time: '12:00 PM', name: 'Doug Pettigrew',           addr: '447 Oxbow Park Drive, Wasaga Beach',    svc: 'Exterior windows',             money: '$295',   crew: 'Duk',   notes: ['Cat gets out - keep the door shut'] },
-  { time: '1:00 PM',  name: 'Sandra Whitfield',         addr: '88 Sixth Street, Collingwood',          svc: 'Windows + track detail',       money: '$340',   crew: 'Shiro', notes: [] },
-  { time: '1:45 PM',  name: 'Ron and Jess Kavanagh',    addr: '203 Hurontario Street, Collingwood',    svc: 'Interior windows',             money: '$260',   crew: 'Shiro', notes: ['Side door only'] },
-  { time: '2:30 PM',  name: 'Georgian Bay Dental',      addr: '15 Balsam Street, Collingwood',         svc: 'Storefront + entry glass',     money: '$180',   crew: 'Chris', notes: [] },
-  { time: '3:15 PM',  name: 'Patricia Loughlin',        addr: '61 Peel Street, Collingwood',           svc: 'Exterior windows + eaves',     money: '$510',   crew: 'Duk',   notes: ['Ladder goes down the east side'] },
-  { time: '4:00 PM',  name: 'Hank Vanderzalm',          addr: '7 Silver Glen Boulevard, Collingwood',  svc: 'Windows',                      money: '$225',   crew: 'Shiro', notes: [] },
-  { time: '4:45 PM',  name: 'Melanie Cartwright',       addr: '340 Mariners Way, Collingwood',         svc: 'Interior + exterior windows',  money: '$475',   crew: 'Chris', notes: ['Buzz 340, code 1188'] },
-  { time: '5:30 PM',  name: 'Ted Brubacher',            addr: '19 Trailwood Place, Collingwood',       svc: 'Skylights + windows',          money: '$390',   crew: 'Duk',   notes: ['Two skylights over the stairwell'] }
+  { time: '8:00 AM',  name: 'Marguerite Vandersloot',   addr: '112 Hollow Valley Crescent, Northfield', svc: 'Exterior windows + screens',   money: '$420',   crew: 'Marcus', notes: ['Gate code 4417', 'Dog in the back yard'] },
+  { time: '9:00 AM',  name: 'Blaine Moretti',           addr: '25 Lantern Lane, Northfield',            svc: 'Interior + exterior windows',  money: '$1,130', crew: 'Marcus', notes: ['Key under the flowerpot'] },
+  { time: '10:15 AM', name: 'Cheryl Ann Fitzwilliam',   addr: '9 Snowberry Way, Pine Hills',            svc: 'Eavestrough cleaning',         money: '$385',   crew: 'Priya',  notes: [] },
+  { time: '11:00 AM', name: 'Northgate Property Mgmt',  addr: '1 County Road 19, Pine Hills',           svc: 'Commercial storefront glass',  money: '$640',   crew: 'Priya',  notes: ['Park in the loading bay'] },
+  { time: '12:00 PM', name: 'Doug Pettersen',           addr: '447 Oxford Park Drive, Lakeview Beach',  svc: 'Exterior windows',             money: '$295',   crew: 'Marcus', notes: ['Cat gets out - keep the door shut'] },
+  { time: '1:00 PM',  name: 'Sandra Whitcombe',         addr: '88 Seventh Street, Riverbend',           svc: 'Windows + track detail',       money: '$340',   crew: 'Tomas',  notes: [] },
+  { time: '1:45 PM',  name: 'Ron and Jen Cavanaugh',    addr: '203 Lakeshore Street, Riverbend',        svc: 'Interior windows',             money: '$260',   crew: 'Tomas',  notes: ['Side door only'] },
+  { time: '2:30 PM',  name: 'Lakeside Dental Clinic',   addr: '15 Birchwood Street, Riverbend',         svc: 'Storefront + entry glass',     money: '$180',   crew: 'Priya',  notes: [] },
+  { time: '3:15 PM',  name: 'Patricia Loughran',        addr: '61 Maple Street, Riverbend',             svc: 'Exterior windows + eaves',     money: '$510',   crew: 'Marcus', notes: ['Ladder goes down the east side'] },
+  { time: '4:00 PM',  name: 'Hank Vanderberg',          addr: '7 Silver Birch Boulevard, Riverbend',    svc: 'Windows',                      money: '$225',   crew: 'Tomas',  notes: [] },
+  { time: '4:45 PM',  name: 'Melanie Cartwright',       addr: '340 Mariners Way, Riverbend',            svc: 'Interior + exterior windows',  money: '$475',   crew: 'Priya',  notes: ['Buzz 340, code 1188'] },
+  { time: '5:30 PM',  name: 'Ted Brubaker',             addr: '19 Trailwood Place, Riverbend',          svc: 'Skylights + windows',          money: '$390',   crew: 'Marcus', notes: ['Two skylights over the stairwell'] }
 ];
 
 /** The shape DaySheet.svelte's `sheetBlocks` produces: head, one block per
@@ -100,7 +100,7 @@ function composeSheet(n, { flags = true, weather = true } = {}) {
 
   const tail = [];
   if (flags) {
-    tail.push('', 'Flags', '- 3 stops not confirmed', '- Blair Monaco owes $11,074 (2 invoices)');
+    tail.push('', 'Flags', '- 3 stops not confirmed', '- Blaine Moretti owes $1,860 (2 invoices)');
   }
   return {
     head:   head.map(toGsm7),
@@ -179,14 +179,14 @@ const planSheet = (sheet) => planMessageParts(sheet, DAYSHEET_OPTS);
   //
   // Matched inside its STOP-LINE context (` - Name - `) rather than bare,
   // because a client on today's route can legitimately be named a second time
-  // in the Flags footer ("Blair Monaco owes $11,074"). A bare name count called
+  // in the Flags footer ("Blaine Moretti owes $1,860"). A bare name count called
   // that a duplicate; it is the sheet working correctly.
   for (const s of STOPS.slice(0, 12)) {
     const hits = joined.split(` - ${s.name} - `).length - 1;
     eq(`${s.name} appears exactly once as a stop`, hits, 1);
   }
   ok('the Flags footer still names the debtor it always did',
-     joined.includes('Blair Monaco owes $11,074'));
+     joined.includes('Blaine Moretti owes $1,860'));
 
   // Access notes ride with their own stop, never orphaned onto the next part.
   for (let i = 0; i < sheet.blocks.length; i++) {
@@ -265,7 +265,7 @@ const planSheet = (sheet) => planMessageParts(sheet, DAYSHEET_OPTS);
   eq('a pathological stop mid-run refuses', badPlan.ok, false);
   eq('...and names stop 8, not stop 1',     badPlan.tooLongAt, 7);
 
-  // Days bigger than any Sam has ever run. Every invariant must still hold.
+  // Days bigger than any crew realistically runs. Every invariant must still hold.
   for (const mult of [2, 3, 5]) {
     const big = composeSheet(12);
     big.blocks = Array.from({ length: mult }, () => big.blocks).flat();

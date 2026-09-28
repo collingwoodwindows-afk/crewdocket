@@ -96,7 +96,7 @@ const PT = {
   builderRuns: 0,
   online: true,
   isManager: true,
-  viewerName: 'Duk',
+  viewerName: 'Ben',
   currentUser: { uid: 'uid_duk', org: 'org_t' },
   meta: null,
   metaError: null,
@@ -114,7 +114,7 @@ function resetPT(over = {}) {
   PT.builderRuns = 0;
   PT.online = true;
   PT.isManager = true;
-  PT.viewerName = 'Duk';
+  PT.viewerName = 'Ben';
   PT.currentUser = { uid: 'uid_duk', org: 'org_t' };
   PT.meta = null;
   PT.metaError = null;
@@ -231,13 +231,13 @@ section('row shape');
 {
   const row = tombstoneFor(
     { path: JOB_PATH, bytes: 184320, uploadedAt: '2026-07-30T14:02:11.000Z' },
-    { by: 'Duk', uid: 'uid_duk', at: '2026-08-02T09:15:00.000Z' }
+    { by: 'Ben', uid: 'uid_duk', at: '2026-08-02T09:15:00.000Z' }
   );
 
   eq('path is carried verbatim', row.path, JOB_PATH);
   eq('scope comes out of the path', row.scope, 'jobs');
   eq('jobId is the owner segment', row.jobId, 'j_1042');
-  eq('by is the display name', row.by, 'Duk');
+  eq('by is the display name', row.by, 'Ben');
   eq('uid is the account behind the name', row.uid, 'uid_duk');
   eq('at is when the removal happened', row.at, '2026-08-02T09:15:00.000Z');
   eq('sizeBytes comes off the photo', row.sizeBytes, 184320);
@@ -288,7 +288,7 @@ section('row shape');
 // ═══════════════════════════════════════════════════════════════════════════
 section('ledger');
 {
-  const row = tombstoneFor(JOB_PATH, { by: 'Duk', uid: 'u', at: 'T1' });
+  const row = tombstoneFor(JOB_PATH, { by: 'Ben', uid: 'u', at: 'T1' });
 
   const fresh = appendTombstone({}, row);
   ok('a doc with no ledger yet gets one', Array.isArray(fresh) && fresh.length === 1);
@@ -357,7 +357,7 @@ section('evidence first');
      Object.keys(PT.lastPatch || {}).join(','), TOMBSTONE_FIELD);
   eq('one photo, one row', ledger().length, 1);
   eq('…the row is for the photo that went', ledger()[0].path, JOB_PATH);
-  eq('…stamped with the person', ledger()[0].by, 'Duk');
+  eq('…stamped with the person', ledger()[0].by, 'Ben');
   eq('…and their account', ledger()[0].uid, 'uid_duk');
   eq('…carrying the size it was', ledger()[0].sizeBytes, 184320);
   eq('…and when it was taken', ledger()[0].takenAt, '2026-07-30T14:02:11.000Z');
@@ -424,7 +424,7 @@ section('an already-deleted path does not double-tombstone');
   PT.currentUser = { uid: 'uid_sam', org: 'org_t' };
   await deletePhoto({ path: JOB_PATH, bytes: 500 });
   eq('a different person tapping the same gone photo adds no row', ledger().length, 1);
-  eq('…and the row still names whoever actually removed it', ledger()[0].by, 'Duk');
+  eq('…and the row still names whoever actually removed it', ledger()[0].by, 'Ben');
 }
 
 section('two different photos are two different rows');

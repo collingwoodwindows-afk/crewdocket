@@ -329,13 +329,13 @@ export function smsSegments(text) {
 // ─────────────── Phone identity ───────────────
 // ONE canonical key for a number across this whole module: its last ten
 // digits. That is the same convention CampaignDrill already uses to match
-// failures, and it makes "(705) 794-0331", "705-794-0331", "7057940331"
-// and "+17057940331" the same person — which is what opt-out and duplicate
+// failures, and it makes "(705) 555-0331", "705-555-0331", "7055550331"
+// and "+17055550331" the same person — which is what opt-out and duplicate
 // suppression both depend on.
 function digitsOf(raw) { return String(raw || '').replace(/\D/g, ''); }
 
 // True only for something Twilio can actually deliver to. A seven-digit
-// local number or a number with an extension glued on ("705-794-0331 x12")
+// local number or a number with an extension glued on ("705-555-0331 x12")
 // is not a phone number for our purposes — it is a guaranteed failure, and
 // worse, its last ten digits belong to somebody else.
 function isSendablePhone(raw) {

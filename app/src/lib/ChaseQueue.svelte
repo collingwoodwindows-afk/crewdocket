@@ -749,8 +749,8 @@
   // would happily text somebody who had replied an hour earlier.
   //
   // Dedupe now keys on the SAME last-ten rule campaigns.svelte.js uses rather
-  // than every digit of the stored string, so "(705) 794-0331" and
-  // "+17057940331" on two rows are finally one person.
+  // than every digit of the stored string, so "(705) 555-0331" and
+  // "+17055550331" on two rows are finally one person.
   const readyCalc = $derived.by(() => {
     const seen = new Set();
     const rows = [];

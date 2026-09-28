@@ -1192,7 +1192,7 @@
                   {/if}
                   <div class="ae-row ae-note">
                     <span class="ae-label">Note</span>
-                    <input class="ae-input" type="text" bind:value={extraNote} placeholder={extraType === 'deduct' ? 'e.g. gas card, advance, tool damage' : 'e.g. Orillia, Dasal, recleans, bonus'} />
+                    <input class="ae-input" type="text" bind:value={extraNote} placeholder={extraType === 'deduct' ? 'e.g. gas card, advance, tool damage' : 'e.g. travel, callback, bonus'} />
                   </div>
                   <div class="ae-row ae-date">
                     <span class="ae-label">Date</span>

@@ -133,12 +133,12 @@ lacks('no second GSM table in the drill',        CODE, '£¥è');
 const BOOK = 181;
 
 const LOT_BODY =
-  "Hi {first}, it's Sam from Collingwood Window Cleaning. New this winter: snow clearing. " +
+  "Hi {first}, it's Ray from Silverbrook Window Cleaning. New this winter: snow clearing. " +
   "We plow and salt commercial lots, sidewalks and entrances - seasonal contract or per storm, " +
   "on call 24/7. Want a price on your lot? Reply LOT and I'll come measure it. Reply STOP to opt out.";
 
 const DRIVE_BODY =
-  "Hi {first}, it's Sam from Collingwood Window Cleaning. We're clearing driveways this winter - " +
+  "Hi {first}, it's Ray from Silverbrook Window Cleaning. We're clearing driveways this winter - " +
   "same crew that does your windows, seasonal rate, done before you leave in the morning. " +
   "Reply SNOW for a price on yours. Reply STOP to opt out.";
 

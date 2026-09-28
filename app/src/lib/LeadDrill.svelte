@@ -1,5 +1,6 @@
 ﻿<script>
   import { salesOptions, ownerName, keyOf } from './people.js';
+  import { jobNoun } from './trades.js';
   import { store, updateLead, updateClient, setLeadStatus, convertLeadToClient, createQuote, patchData } from './store.svelte.js';
   import { mapsUrl } from './maps.js';
   import { openQuote, openCampaign } from './drills.svelte.js';
@@ -346,7 +347,7 @@
       }
       toast.success(merged
         ? `Merged into existing client ${landed?.name || ''}`.trim() + ' · book them in?'
-        : 'Converted · schedule the first clean?');
+        : `Converted · schedule the first ${jobNoun()}?`);
       // Seed the quick-schedule modal with everything the lead already knows
       // about pricing/service/sales attribution. Admin can immediately submit
       // or tweak. Skipping is fine — they can always schedule later.
@@ -1016,7 +1017,7 @@
   suggestedTotal={quickScheduleSeed.total}
   suggestedService={quickScheduleSeed.service}
   suggestedSoldBy={quickScheduleSeed.soldBy}
-  title="Book the first clean"
+  title={`Book the first ${jobNoun()}`}
   subtitle={lead ? 'Lead ' + (lead.name || 'unnamed') + ' just converted — schedule now to lock the deal' : ''}
   onscheduled={afterScheduled}
   oncancel={skipSchedule}

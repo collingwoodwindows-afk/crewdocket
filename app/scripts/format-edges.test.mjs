@@ -59,7 +59,7 @@ eq('data: is refused',          coerceUrl('data:text/html,<script>x</script>'), 
 eq('file: is refused',          coerceUrl('file:///c:/windows'), null);
 eq('ftp: is refused',           coerceUrl('ftp://example.com'), null);
 eq('mailto: is refused',        coerceUrl('mailto:sam@example.com'), null);
-eq('tel: is refused',           coerceUrl('tel:+17057940331'), null);
+eq('tel: is refused',           coerceUrl('tel:+17055550331'), null);
 eq('a bare hostname is refused',      coerceUrl('example.com'), null);
 eq('a protocol-relative URL is refused', coerceUrl('//example.com'), null);
 eq('free text is refused',      coerceUrl('please leave us a review'), null);
@@ -84,7 +84,7 @@ eq('an array is refused',       coerceUrl(['https://a.com']), null);
 // ═══════════════════════════════════════════════════════════════════════════
 
 section('coerceText');
-eq('a normal string',           coerceText('Collingwood Window Cleaning'), 'Collingwood Window Cleaning');
+eq('a normal string',           coerceText('Silverbrook Window Cleaning'), 'Silverbrook Window Cleaning');
 eq('outer whitespace is trimmed', coerceText('   Sam   '), 'Sam');
 eq('newlines collapse to a space', coerceText('line one\nline two'), 'line one line two');
 eq('CRLF collapses to ONE space', coerceText('a\r\nb'), 'a b');
@@ -121,31 +121,31 @@ eq('201 chars that trim to 201 are nothing', coerceText(' ' + 'a'.repeat(201) + 
 // renders perfectly fails to send.
 
 section('formatPhone');
-eq('bare 10 digits',            formatPhone('7057940331'), '(705) 794-0331');
-eq('already formatted',         formatPhone('(705) 794-0331'), '(705) 794-0331');
-eq('dashed',                    formatPhone('705-794-0331'), '(705) 794-0331');
-eq('dotted',                    formatPhone('705.794.0331'), '(705) 794-0331');
-eq('spaced',                    formatPhone('705 794 0331'), '(705) 794-0331');
-eq('E.164 in',                  formatPhone('+17057940331'), '(705) 794-0331');
-eq('leading 1, no plus',        formatPhone('17057940331'), '(705) 794-0331');
-eq('a Number, not a string',    formatPhone(7057940331), '(705) 794-0331');
+eq('bare 10 digits',            formatPhone('7055550331'), '(705) 555-0331');
+eq('already formatted',         formatPhone('(705) 555-0331'), '(705) 555-0331');
+eq('dashed',                    formatPhone('705-555-0331'), '(705) 555-0331');
+eq('dotted',                    formatPhone('705.555.0331'), '(705) 555-0331');
+eq('spaced',                    formatPhone('705 555 0331'), '(705) 555-0331');
+eq('E.164 in',                  formatPhone('+17055550331'), '(705) 555-0331');
+eq('leading 1, no plus',        formatPhone('17055550331'), '(705) 555-0331');
+eq('a Number, not a string',    formatPhone(7055550331), '(705) 555-0331');
 eq('empty is empty',            formatPhone(''), '');
 eq('null is empty',             formatPhone(null), '');
 eq('undefined is empty',        formatPhone(undefined), '');
 eq('zero is empty (falsy)',     formatPhone(0), '');
 // Anything it cannot parse is returned VERBATIM rather than mangled — the
 // crew sees what is actually stored, which is the only useful thing to show.
-eq('an extension passes through', formatPhone('705 794 0331 ext 2'), '705 794 0331 ext 2');
-eq('11 digits not starting with 1 pass through', formatPhone('27057940331'), '27057940331');
+eq('an extension passes through', formatPhone('705 555 0331 ext 2'), '705 555 0331 ext 2');
+eq('11 digits not starting with 1 pass through', formatPhone('27055550331'), '27055550331');
 eq('too short passes through',  formatPhone('12345'), '12345');
 eq('free text passes through',  formatPhone('no phone on file'), 'no phone on file');
 
 section('toE164');
-eq('bare 10 digits get +1',     toE164('7057940331'), '+17057940331');
-eq('formatted 10 digits',       toE164('(705) 794-0331'), '+17057940331');
-eq('11 digits leading 1',       toE164('17057940331'), '+17057940331');
-eq('already E.164',             toE164('+1 705 794 0331'), '+17057940331');
-eq('a Number, not a string',    toE164(7057940331), '+17057940331');
+eq('bare 10 digits get +1',     toE164('7055550331'), '+17055550331');
+eq('formatted 10 digits',       toE164('(705) 555-0331'), '+17055550331');
+eq('11 digits leading 1',       toE164('17055550331'), '+17055550331');
+eq('already E.164',             toE164('+1 705 555 0331'), '+17055550331');
+eq('a Number, not a string',    toE164(7055550331), '+17055550331');
 eq('empty is empty',            toE164(''), '');
 eq('null is empty',             toE164(null), '');
 eq('undefined is empty',        toE164(undefined), '');
@@ -154,19 +154,19 @@ eq('letters alone are empty',   toE164('no phone on file'), '');
 // is not 10 digits or 11-with-a-1 gets a bare `+` and is handed to the sender
 // as if it were valid. An extension typed into the phone field becomes an
 // 11-digit number that is not a phone number.
-eq('an extension silently becomes 11 digits', toE164('705 794 0331 ext 2'), '+70579403312');
+eq('an extension silently becomes 11 digits', toE164('705 555 0331 ext 2'), '+70555503312');
 eq('a UK number passes through', toE164('441234567890'), '+441234567890');
 eq('three digits pass through', toE164('123'), '+123');
 // The pair must agree on every number the app can actually dial.
 {
-  const dialable = ['7057940331', '(705) 794-0331', '705-794-0331', '+17057940331', '17057940331'];
+  const dialable = ['7055550331', '(705) 555-0331', '705-555-0331', '+17055550331', '17055550331'];
   for (const p of dialable) {
     eq(`round trip: ${p}`, formatPhone(toE164(p)), formatPhone(p));
     eq(`E.164 is stable: ${p}`, toE164(toE164(p)), toE164(p));
   }
   // …and where they disagree, the display side is the honest one.
   ok('formatPhone refuses what toE164 accepts (the extension case)',
-     formatPhone('705 794 0331 ext 2') === '705 794 0331 ext 2' && toE164('705 794 0331 ext 2') === '+70579403312');
+     formatPhone('705 555 0331 ext 2') === '705 555 0331 ext 2' && toE164('705 555 0331 ext 2') === '+70555503312');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

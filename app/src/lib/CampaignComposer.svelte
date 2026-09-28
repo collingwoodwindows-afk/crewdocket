@@ -2190,11 +2190,11 @@
           <section class="g-block">
             <h4 class="g-h"><span class="g-n">📅</span>The playbook</h4>
             <ul class="g-cal">
-              <li><span class="g-when">Sep–Oct</span> Fall cleaning + gutter clean-out</li>
-              <li><span class="g-when">Nov</span> Christmas lights (book before snow)</li>
-              <li><span class="g-when">Dec</span> Lights last-call to quiet clients</li>
-              <li><span class="g-when">Mar–Apr</span> Spring windows — first cleans get priority</li>
-              <li><span class="g-when">Anytime</span> Bins ($35 once / $25 monthly) · lawns · win-back quiet 90d+ · review request after good jobs</li>
+              <li><span class="g-when">Before a season</span> Last year's customers first — they rebook fastest, and early spots go to them</li>
+              <li><span class="g-when">Fall</span> Fall work and holiday lights — book them before the first snow</li>
+              <li><span class="g-when">Winter</span> Snow contracts before the first storm, not after it</li>
+              <li><span class="g-when">Spring</span> First visits of the year — past customers get priority</li>
+              <li><span class="g-when">Anytime</span> Win back customers quiet 90 days+ · ask for a review after a good job</li>
               <li><span class="g-when">Weekly</span> "Quote follow-up" to Quoted leads — the fastest money in the app: they already asked for a price</li>
             </ul>
           </section>

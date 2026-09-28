@@ -123,7 +123,7 @@ function makeRng(seed) {
 // ─── pools (all invented) ───
 const FIRST = ['James','Mary','Robert','Linda','Michael','Patricia','David','Jennifer','Wendy','Susan','Daniel','Karen','Paul','Nancy','Mark','Lisa','Brian','Sandra','Kyle','Donna','George','Carol','Edward','Ruth','Ronald','Sharon','Anthony','Michelle','Kenneth','Laura','Gregory','Diane','Frank','Heather','Raymond','Cynthia'];
 const LAST  = ['Marsh','Caldwell','Whitfield','Brennan','Holloway','Abernathy','Lockhart','Sinclair','Pemberton','Hartley','Ashford','Donnelly','Fairbanks','Kowalski','Mercer','Ridley','Stamford','Vance','Ainsworth','Bramble','Crandall','Ellery','Frobisher','Garrick','Hawkridge','Ingleby','Jardine','Kingsley','Lambourne','Maddox','Norcross','Oakley','Prendergast','Quill','Radcliffe','Thornton'];
-const STREETS = ['Birch View Trail','Sixth Street','Maple Lane','Pine Ridge Rd','Alder Cres','Heron Dr','Willow Cres','Silver Glen Blvd','Cranberry Trail','Fox Hollow Rd','Ridge Rd','Quarry Lane','Sunset Blvd','Harbour St','Orchard Way','Mill Pond Pkwy','Wharf St','Stewart Rd','Cedar St','Escarpment Cres','Fairway Cres','High St','Balsam St','Linden Ave','Spruce Crt'];
+const STREETS = ['Birch Lane','Aspen Way','Maple Lane','Pine Ridge Rd','Alder Cres','Heron Dr','Willow Cres','Meadow Rd','Lakeshore Dr','Fox Hollow Rd','Ridge Rd','Quarry Lane','Sunset Blvd','Harbour St','Orchard Way','Brookside Dr','Wharf St','Elm St','Cedar St','Hillcrest Rd','Fairway Cres','Oak Ave','Riverbend Rd','Linden Ave','Spruce Crt'];
 const TOWNS = ['Riverbend','Fairhaven','Eastport','Millgrove','Cedar Point','Lakeview','Stonebridge'];
 const SERVICES = ['Exterior Windows','Interior + Exterior Windows','Full service — windows, tracks & screens','Eavestrough cleaning','Window + gutter package','Post-construction window clean','Storefront glass','Skylights + hard-to-reach glass','Screens + tracks','Pressure washing + windows'];
 const CLEANERS = ['Marcus','Priya','Tomas','Ana'];
@@ -370,57 +370,6 @@ export function fullBookSeed() {
     });
   }
 
-  // ─── COMMERCIAL PROJECTS (4, across the stage spectrum) ───
-  const commercialJobs = [
-    {
-      id: 7001, clientId: clients.find(c => c.type === 'commercial')?.id || 433,
-      projectName: 'Cranberry Resort — atrium glass', contactCompany: 'Cranberry Resort',
-      contactName: 'Operations Mgr', contactEmail: 'ops@cranberryresort.example.com', contactPhone: '705-445-0100',
-      siteAddress: '19 Keel Ave, Riverbend, ON', stage: 'active',
-      scheduleStart: iso(-2), scheduleEnd: iso(3), daysCount: 6, crewSize: 3,
-      assignedCleaners: ['Marcus', 'Priya', 'Tomas'],
-      preTaxTotal: 12500, taxTotal: 1625, contractAmount: 12500, amount: 12500, priceTotal: 12500,
-      invoiceTotal: 0, holdbackAmount: 0, deposit: 3000, payStatus: 'deposit',
-      invoiceNum: null, notes: 'Lift required for atrium. Booked through Aug.', docs: [],
-      createdAt: ts(-30), updatedAt: ts(-2), completedAt: null
-    },
-    {
-      id: 7002, clientId: 434,
-      projectName: 'Blue Mountain Lodge — exterior', contactCompany: 'Blue Mountain Lodge',
-      contactName: 'Facilities', contactEmail: 'facilities@bmlodge.example.com', contactPhone: '705-445-0200',
-      siteAddress: '108 Jozo Weider Blvd, Blue Mountains, ON', stage: 'scheduled',
-      scheduleStart: iso(9), scheduleEnd: iso(12), daysCount: 4, crewSize: 2,
-      assignedCleaners: ['Marcus', 'Ana'],
-      preTaxTotal: 8200, taxTotal: 1066, contractAmount: 8200, amount: 8200, priceTotal: 8200,
-      invoiceTotal: 0, holdbackAmount: 0, deposit: 0, payStatus: 'unpaid',
-      invoiceNum: null, notes: 'Quote accepted, scheduling crew.', docs: [],
-      createdAt: ts(-12), updatedAt: ts(-4), completedAt: null
-    },
-    {
-      id: 7003, clientId: 435,
-      projectName: 'Georgian storefront row — quarterly', contactCompany: 'Georgian Retail Group',
-      contactName: 'Property Mgr', contactEmail: 'pm@georgianretail.example.com', contactPhone: '705-445-0300',
-      siteAddress: '50 Harbour St, Riverbend, ON', stage: 'invoiced',
-      scheduleStart: iso(-16), scheduleEnd: iso(-14), daysCount: 3, crewSize: 2,
-      assignedCleaners: ['Priya', 'Tomas'],
-      preTaxTotal: 4251, taxTotal: 552.63, contractAmount: 4251, amount: 4251, priceTotal: 4251,
-      invoiceTotal: 4803.63, holdbackAmount: 0, deposit: 1000, payStatus: 'unpaid',
-      invoiceNum: 1048, notes: 'Invoiced — net 30. Deposit received.', docs: [],
-      createdAt: ts(-40), updatedAt: ts(-14), completedAt: ts(-14)
-    },
-    {
-      id: 7004, clientId: 436,
-      projectName: 'Westin condo tower — annual', contactCompany: 'Westin Residences',
-      contactName: 'Board Chair', contactEmail: 'board@westinres.example.com', contactPhone: '705-445-0400',
-      siteAddress: '220 Beach Dr, Lakeview, ON', stage: 'done',
-      scheduleStart: iso(-50), scheduleEnd: iso(-46), daysCount: 5, crewSize: 3,
-      assignedCleaners: ['Marcus', 'Priya', 'Ana'],
-      preTaxTotal: 9800, taxTotal: 1274, contractAmount: 9800, amount: 9800, priceTotal: 9800,
-      invoiceTotal: 11074, holdbackAmount: 0, deposit: 9800, payStatus: 'paid',
-      invoiceNum: 1041, notes: 'Paid in full. Rebook next spring.', docs: [],
-      createdAt: ts(-70), updatedAt: ts(-44), completedAt: ts(-46)
-    }
-  ];
 
   // ─── QUOTES (cwc/quotes doc) ───
   const QSTATUS = ['draft', 'sent', 'sent', 'accepted', 'sent', 'draft', 'accepted', 'sent', 'sent', 'accepted', 'draft', 'sent'];
@@ -494,21 +443,6 @@ export function fullBookSeed() {
   //     Calendar / Jobs / Dashboard (filtered by !j.contractorId) and only
   //     surface on the Contractors page. ───
   const batchId = 'batch_dazzle_1';
-  const contractorBatches = [{
-    id: batchId,
-    contractorId: 'dazzle',
-    label: 'Dazzle — May residential block',
-    status: 'invoiced',
-    date: iso(-8),
-    notes: '16-home block, Tomas crew.',
-    photoUrl: null,
-    invoiceId: null,
-    invoicedAt: ts(-7),
-    paidAt: null,
-    createdAt: ts(-9),
-    updatedAt: ts(-7),
-    createdBy: 'Jordan'
-  }];
   for (let k = 0; k < 6; k++) {
     const j = newJob(-randint(8, 14), 'done');
     j.contractorId = 'dazzle';
@@ -539,15 +473,11 @@ export function fullBookSeed() {
     jobs,
     invoices,
     formspreeLeads,
-    commercialJobs,
     payments: [],
     templates: [],
     cleanerExtras,
     payoutRecords,
     crewRoster,
-    contractorBatches,
-    contractorJobs: [],
-    cleanerRateBands: {},
     // The same invented business as the demo, with this crew's rates.
     settings: {
       business: { ...DEMO_BUSINESS },
@@ -587,17 +517,13 @@ export function blankSeed() {
       jobs: [],
       invoices: [],
       formspreeLeads: [],
-      commercialJobs: [],
       payments: [],
       templates: [],
       cleanerExtras: [],
       payoutRecords: [],
       crewRoster: [],
-      contractorBatches: [],
-      contractorJobs: [],
       recurringSeries: [],
       campaigns: [],
-      cleanerRateBands: {},
       blockedDays: [],
       activityLog: [],
       settings: freshSettings(),
@@ -793,11 +719,6 @@ export function starterSeed(tradeKey = DEFAULT_TRADE_KEY) {
 // to store.svelte.js and is NOT in this scope. Until then: ten.
 //
 // ── WHAT IS DELIBERATELY ABSENT ────────────────────────────────────────────
-//   contractorBatches / contractorJobs — the contractor registry
-//     (`lib/contractors.js`) is a compiled list of Sam's REAL subcontract
-//     partners. Seeding a batch would render one of their names onto a
-//     prospect's screen. Left empty on purpose; the Contractors page shows its
-//     empty state, which is the honest thing for a business that has none.
 //   campaigns — a mass-SMS blast, even a fake one, is the one row shape whose
 //     presence suggests the app might send something. THE COVENANT: nothing
 //     contacts a customer without a human pressing send. Left empty.
@@ -1119,35 +1040,6 @@ export function demoWorkspaceSeed() {
              matchedClientId: 5008, createdAt: at(-18, 8) })
   ];
 
-  // ─── COMMERCIAL (2) ──────────────────────────────────────────────────────
-  const commercialJobs = [
-    {
-      id: 5301, clientId: 5009,
-      projectName: 'Harbour Point Dental — storefront glass',
-      contactCompany: 'Harbour Point Dental', contactName: 'Office Manager',
-      contactEmail: 'office@example.com', contactPhone: '705-555-0128',
-      siteAddress: '3 Dockside Blvd, Eastport, ON', stage: 'active',
-      scheduleStart: day(-6), scheduleEnd: day(4), daysCount: 4, crewSize: 2,
-      assignedCleaners: ['Marcus', 'Priya'],
-      preTaxTotal: 2400, taxTotal: 312, contractAmount: 2400, amount: 2400, priceTotal: 2400,
-      invoiceTotal: 2712, holdbackAmount: 0, deposit: 1356, payStatus: 'deposit',
-      invoiceNum: 1005, notes: 'Quarterly contract. Deposit in, balance on the second visit.', docs: [],
-      createdAt: at(-20), updatedAt: at(-5), completedAt: null
-    },
-    {
-      id: 5302, clientId: 5009,
-      projectName: 'Riverbend Curling Club — annual exterior',
-      contactCompany: 'Riverbend Curling Club', contactName: 'Facilities',
-      contactEmail: 'facilities@example.com', contactPhone: '705-555-0129',
-      siteAddress: '2 Bell Hill Road, Riverbend, ON', stage: 'scheduled',
-      scheduleStart: day(16), scheduleEnd: day(18), daysCount: 3, crewSize: 3,
-      assignedCleaners: ['Marcus', 'Priya', 'Tomas'],
-      preTaxTotal: 3800, taxTotal: 494, contractAmount: 3800, amount: 3800, priceTotal: 3800,
-      invoiceTotal: 0, holdbackAmount: 0, deposit: 0, payStatus: 'unpaid',
-      invoiceNum: null, notes: 'Quote accepted, crew booked. Lift needed for the north face.', docs: [],
-      createdAt: at(-11), updatedAt: at(-4), completedAt: null
-    }
-  ];
 
   // ─── QUOTES (3) — cwc/quotes ─────────────────────────────────────────────
   // 1006 is the one worth opening: a THREE-TIER proposal with two optional
@@ -1289,14 +1181,11 @@ export function demoWorkspaceSeed() {
     jobs,
     invoices,
     formspreeLeads,
-    commercialJobs,
     cleanerExtras,
     payoutRecords,
     crewRoster,
     recurringSeries,
     // Deliberately empty — see WHAT IS DELIBERATELY ABSENT above.
-    contractorBatches: [],
-    contractorJobs: [],
     campaigns: [],
     templates: [],
     payments: [],
@@ -1418,8 +1307,8 @@ export function demoThreads() {
 /** Top-level cwc/data arrays a demo row can live in. */
 const DEMO_ARRAY_FIELDS = [
   'clients', 'jobs', 'invoices', 'formspreeLeads', 'leads', 'payments',
-  'commercialJobs', 'templates', 'cleanerExtras', 'payoutRecords',
-  'crewRoster', 'contractorBatches', 'contractorJobs', 'recurringSeries',
+  'templates', 'cleanerExtras', 'payoutRecords',
+  'crewRoster', 'recurringSeries',
   'campaigns'
 ];
 

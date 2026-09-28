@@ -165,28 +165,28 @@ const SHARED_PHONE = '705-555-0110';     // Bob AND Dave
 const OPTED_PHONE  = '705-555-0150';     // Olive (client) AND Lead Otto
 
 const CLIENTS = [
-  { id: 10, name: 'Acme Plaza',     type: 'commercial', service: '',                              phone: '705-555-0100', address: '12 Hurontario St, Collingwood, ON' },
-  { id: 11, name: 'Bob Hill',       type: 'recurring',  service: 'Exterior windows',              phone: SHARED_PHONE,   address: '44 Oak St, Collingwood, ON' },
-  { id: 12, name: 'Cara Lane',      type: 'one-time',   service: 'Window Cleaning — Residential', phone: '705-555-0120', address: '9 Beach Dr, Wasaga Beach, ON' },
-  { id: 13, name: 'Dave Twin',      type: 'recurring',  service: 'Exterior windows',              phone: SHARED_PHONE,   address: '44 Oak St, Collingwood, ON' },
-  { id: 14, name: 'Olive Out',      type: 'recurring',  service: '',                              phone: OPTED_PHONE,    address: '3 Pine Rd, Collingwood, ON', smsOptOut: true },
-  { id: 15, name: 'Ned NoPhone',    type: 'recurring',  service: '',                              phone: '',             address: '7 Elm St, Collingwood, ON' },
-  { id: 16, name: 'Bill BadNumber', type: 'recurring',  service: '',                              phone: '555-1234',     address: '8 Elm St, Collingwood, ON' },
+  { id: 10, name: 'Acme Plaza',     type: 'commercial', service: '',                              phone: '705-555-0100', address: '12 Riverstone St, Silverbrook, ON' },
+  { id: 11, name: 'Bob Hill',       type: 'recurring',  service: 'Exterior windows',              phone: SHARED_PHONE,   address: '44 Oak St, Silverbrook, ON' },
+  { id: 12, name: 'Cara Lane',      type: 'one-time',   service: 'Window Cleaning — Residential', phone: '705-555-0120', address: '9 Beach Dr, Harlow Beach, ON' },
+  { id: 13, name: 'Dave Twin',      type: 'recurring',  service: 'Exterior windows',              phone: SHARED_PHONE,   address: '44 Oak St, Silverbrook, ON' },
+  { id: 14, name: 'Olive Out',      type: 'recurring',  service: '',                              phone: OPTED_PHONE,    address: '3 Pine Rd, Silverbrook, ON', smsOptOut: true },
+  { id: 15, name: 'Ned NoPhone',    type: 'recurring',  service: '',                              phone: '',             address: '7 Elm St, Silverbrook, ON' },
+  { id: 16, name: 'Bill BadNumber', type: 'recurring',  service: '',                              phone: '555-1234',     address: '8 Elm St, Silverbrook, ON' },
   { id: 17, name: 'Lucy Enquiry',   type: 'lead',       service: '',                              phone: '705-555-0170', address: '5 Maple Ln, Stayner, ON' },
-  { id: 18, name: 'Sam Storefront', type: 'recurring',  service: 'Window Cleaning — Commercial',  phone: '705-555-0180', address: '20 Hurontario St, Collingwood, ON' },
-  { id: 19, name: 'Uma Unknown',    type: '',           service: '',                              phone: '705-555-0190', address: '1 Ridge Rd, Thornbury, ON' },
-  { id: 20, name: 'Bev Business',   type: 'recurring',  service: '',                              phone: '705-555-0200', address: '2 Ridge Rd, Thornbury, ON', businessName: 'Bev Co' },
-  { id: 60, name: 'Pete Project',   type: 'recurring',  service: '', businessName: 'Pete Projects Ltd', phone: '705-555-0600', address: '99 Mountain Rd, Collingwood, ON' }
+  { id: 18, name: 'Sam Storefront', type: 'recurring',  service: 'Window Cleaning — Commercial',  phone: '705-555-0180', address: '20 Riverstone St, Silverbrook, ON' },
+  { id: 19, name: 'Uma Unknown',    type: '',           service: '',                              phone: '705-555-0190', address: '1 Ridge Rd, Northgate, ON' },
+  { id: 20, name: 'Bev Business',   type: 'recurring',  service: '',                              phone: '705-555-0200', address: '2 Ridge Rd, Northgate, ON', businessName: 'Bev Co' },
+  { id: 60, name: 'Pete Project',   type: 'recurring',  service: '', businessName: 'Pete Projects Ltd', phone: '705-555-0600', address: '99 Mountain Rd, Silverbrook, ON' }
 ];
 
 const LEADS = [
-  { id: 50, name: 'Larry Lot',   service: 'Window Cleaning — Commercial',  phone: '705-555-0500', address: '31 Hurontario St, Collingwood, ON', status: 'new' },
-  { id: 51, name: 'Lisa House',  service: 'Window Cleaning — Residential', phone: '705-555-0510', address: '61 Oak St, Collingwood, ON',        status: 'quoted' },
-  { id: 52, name: 'Otto Out',    service: 'Window Cleaning — Residential', phone: OPTED_PHONE,    address: '3 Pine Rd, Collingwood, ON',        status: 'new' },
+  { id: 50, name: 'Larry Lot',   service: 'Window Cleaning — Commercial',  phone: '705-555-0500', address: '31 Riverstone St, Silverbrook, ON', status: 'new' },
+  { id: 51, name: 'Lisa House',  service: 'Window Cleaning — Residential', phone: '705-555-0510', address: '61 Oak St, Silverbrook, ON',        status: 'quoted' },
+  { id: 52, name: 'Otto Out',    service: 'Window Cleaning — Residential', phone: OPTED_PHONE,    address: '3 Pine Rd, Silverbrook, ON',        status: 'new' },
   // Same numeric id as client 60 (Pete, who HAS a commercial project). A
   // classifier that ignores which book a record came from marks this lead
   // commercial. It is a residential lead and must read as one.
-  { id: 60, name: 'Nora Namesake', service: 'Window Cleaning — Residential', phone: '705-555-0610', address: '4 Birch Way, Wasaga Beach, ON',   status: 'new' }
+  { id: 60, name: 'Nora Namesake', service: 'Window Cleaning — Residential', phone: '705-555-0610', address: '4 Birch Way, Harlow Beach, ON',   status: 'new' }
 ];
 
 const JOBS = [
@@ -264,8 +264,8 @@ try {
     'seg:prop=residential;seen=never',
     'seg:money=unpaid',
     'seg:money=clear',
-    'seg:area=collingwood',
-    'seg:book=all;prop=commercial;area=collingwood',
+    'seg:area=silverbrook',
+    'seg:book=all;prop=commercial;area=silverbrook',
     'seg:book=all;cool=30',
     'seg:tag=snow'
   ];
@@ -412,8 +412,8 @@ try {
        seg('seg:book=all;prop=commercial'),
        ['Acme Plaza', 'Sam Storefront', 'Bev Business', 'Pete Project', 'Larry Lot']);
 
-  same('commercial AND in Collingwood — Bev (Thornbury) drops out',
-       seg('seg:book=all;prop=commercial;area=collingwood'),
+  same('commercial AND in Silverbrook — Bev (Northgate) drops out',
+       seg('seg:book=all;prop=commercial;area=silverbrook'),
        ['Acme Plaza', 'Sam Storefront', 'Pete Project', 'Larry Lot']);
 
   same('residential clients only (no leads)',
@@ -454,16 +454,16 @@ try {
 
   // Adding a condition can only ever shrink the list.
   const wide = C.audienceCount('seg:book=all;prop=commercial');
-  const narrow = C.audienceCount('seg:book=all;prop=commercial;area=collingwood');
+  const narrow = C.audienceCount('seg:book=all;prop=commercial;area=silverbrook');
   ok('a condition added never grows the audience', narrow <= wide, `${narrow} > ${wide}`);
 
   // ══════════════════════════════════════════════════════════════════════════
   section('§7 · SEGMENT KEYS round-trip — they are persisted on the record');
   // ══════════════════════════════════════════════════════════════════════════
   const roundTrips = [
-    { book: 'all', prop: 'commercial', rhythm: 'any', seen: 'w365', money: 'any', area: 'collingwood', tag: '', cool: 30 },
+    { book: 'all', prop: 'commercial', rhythm: 'any', seen: 'w365', money: 'any', area: 'silverbrook', tag: '', cool: 30 },
     { book: 'clients', prop: 'residential', rhythm: 'onetime', seen: 'never', money: 'unpaid', area: '', tag: 'snow', cool: 0 },
-    { book: 'leads', prop: 'any', rhythm: 'any', seen: 'any', money: 'clear', area: 'wasaga', tag: '', cool: 7 }
+    { book: 'leads', prop: 'any', rhythm: 'any', seen: 'any', money: 'clear', area: 'harlow', tag: '', cool: 7 }
   ];
   for (const f of roundTrips) {
     const key = C.segmentKey(f);
@@ -575,7 +575,7 @@ try {
   store.leads = LEADS.map(l => ({ ...l }));
   const areas = C.addressAreas(2);
   ok('area suggestions come from the addresses the book actually has',
-     areas.some(a => a.token === 'collingwood'), JSON.stringify(areas.slice(0, 6)));
+     areas.some(a => a.token === 'silverbrook'), JSON.stringify(areas.slice(0, 6)));
   ok('street SUFFIXES are not offered as areas', !areas.some(a => /^(street|road|drive)$/.test(a.token)));
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -607,17 +607,17 @@ try {
   store.invoices = INVOICES.map(i => ({ ...i }));
   store.campaigns = CAMPAIGNS.map(x => ({ ...x }));
 
-  const collingwood = C.addressAreas(2).find(a => a.token === 'collingwood');
+  const silverbrook = C.addressAreas(2).find(a => a.token === 'silverbrook');
   // Eight client records and three lead records carry the word.
-  eq('addressAreas counts RECORDS that mention the word', collingwood?.n, 11);
+  eq('addressAreas counts RECORDS that mention the word', silverbrook?.n, 11);
   // Of those eleven: Olive opted out, Otto is a lead on Olive's number, Ned has
   // no number, Bill's is seven digits, and Dave shares Bob's phone.
   eq('pressing it reaches the people, not the records',
-     C.audienceCount('seg:book=all;area=collingwood'), 6);
+     C.audienceCount('seg:book=all;area=silverbrook'), 6);
   eq('and pressing it with Commercial already set reaches fewer still',
-     C.audienceCount('seg:book=all;prop=commercial;area=collingwood'), 4);
+     C.audienceCount('seg:book=all;prop=commercial;area=silverbrook'), 4);
   ok('so the frequency is never the head count — it overstated by 5 here',
-     collingwood.n !== C.audienceCount('seg:book=all;area=collingwood'));
+     silverbrook.n !== C.audienceCount('seg:book=all;area=silverbrook'));
 
   // The same shape for tags. Bob and Dave share a phone; Olive opted out.
   store.clients = CLIENTS.map(c => (
@@ -641,7 +641,7 @@ try {
     money:  ['any', 'unpaid', 'clear'],
     seen:   ['any', 'w365', 'o365', 'never'],
     cool:   [0, 7, 14, 30, 60],
-    area:   ['collingwood', 'wasaga', 'thornbury'],
+    area:   ['silverbrook', 'harlow', 'northgate'],
     tag:    ['snow']
   };
   const BASES = [

@@ -241,14 +241,14 @@ ok('the drill’s year buckets reuse the named rule instead of restating it',
 // an ambiguous word is how this started; the words are half the fix.
 section('each screen names its figure');
 ok('the rail labels the money Collected', RAIL.includes('<span class="ctxs-l">Collected</span>'));
-ok('the rail labels the count Cleans',    RAIL.includes('<span class="ctxs-l">Cleans</span>'));
+ok("the rail labels the count in the trade's own word", RAIL.includes('<span class="ctxs-l">{jobNoun({ plural: true, cap: true })}</span>'));
 ok('...and the count it prints is the ledger’s', RAIL.includes('{ledger.cleans}'));
 ok('the word that meant two things is gone from the rail’s labels',
   !/<span class="ctxs-l">(Lifetime|Jobs)<\/span>/.test(RAIL));
 ok('the rail keeps the other reading in the cell title, where they can be compared',
   RAIL.includes('Booked across every job') && RAIL.includes('On the books in total'));
 ok('the drill’s hero sub-line says collected, not "lifetime"',
-  drillCode.includes('`collected · ${ledger.cleans} clean'));
+  drillCode.includes('`collected · ${jobCount(ledger.cleans)}`'));
 ok('...and its clean count is the same figure the rail prints',
   drillCode.includes('ledger.cleans > 0'));
 

@@ -219,7 +219,7 @@ const outcomeMetaFn = sliceFn(CAMPAIGNS, 'export function outcomeMeta(ch)', 'out
 // case the whole "opt-out belongs to the number" rule exists for.
 const BOOK = {
   clients: [
-    { id: 1, name: 'Blair Monaco', phone: '(705) 794-0331' },
+    { id: 1, name: 'Blaine Moretti', phone: '(705) 555-0331' },
     { id: 2, name: 'Dana Reid',    phone: '705-555-0102',
       smsOptOut: true, smsOptOutAt: '2026-08-01T12:00:00.000Z', smsOptOutVia: 'sms-stop' },
     { id: 3, name: 'Kim Novak',    phone: '7055550103',
@@ -268,15 +268,15 @@ const reachRule = reachCopies.length
     };
 // And whichever one the surfaces read, the leaf must answer the same on the
 // key — that is the whole reason a copy was ever tolerated.
-for (const raw of ['(705) 794-0331', '+1 705 555 0104', '705.555.0104', '555-1234', '']) {
+for (const raw of ['(705) 555-0331', '+1 705 555 0104', '705.555.0104', '555-1234', '']) {
   eq(`the leaf's reachKey agrees with the surfaces' for ${JSON.stringify(raw)}`,
     consent.reachKey(raw), reachRule.reachKey(raw));
 }
 
 const KEY_CASES = [
-  '(705) 794-0331', '705-794-0331', '7057940331', '+17057940331', '17057940331',
+  '(705) 555-0331', '705-555-0331', '7055550331', '+17055550331', '17055550331',
   '+1 705 555 0104', '705.555.0104', '555-1234', '', null, undefined,
-  '705-794-0331 x12', '+442071838750', '+4420718387501234567'
+  '705-555-0331 x12', '+442071838750', '+4420718387501234567'
 ];
 let keyAgree = 0;
 for (const raw of KEY_CASES) {
@@ -327,7 +327,7 @@ const T = (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms) });
 {
   const c = BOOK.clients[0];
   const thread = {
-    id: '+17057940331', smsOptOut: true, smsConsentKeyword: 'STOP',
+    id: '+17055550331', smsOptOut: true, smsConsentKeyword: 'STOP',
     smsConsentSource: 'inbound-sms', smsOptOutAt: T(Date.parse('2026-08-18T20:00:00.000Z'))
   };
   const r = reachRule.reachOf({ record: c, kind: 'client', phone: c.phone, thread });
@@ -509,7 +509,7 @@ try {
   const reached = (row) => !!outcomeRule(row.outcome).reached;
 
   {
-    const list = forPhone({ id: 1, kind: 'client', phone: '(705) 794-0331' });
+    const list = forPhone({ id: 1, kind: 'client', phone: '(705) 555-0331' });
     eq('a client sees every blast they were in', list.length, 2);
     eq('newest first',            list[0].name, 'Fall blast');
     eq('and then the older one',  list[1].name, 'Snow launch');
@@ -697,7 +697,7 @@ if (failures.length) {
 // the one payment channel with no digital trail was the one the chase ladder
 // could not see.
 //
-// Cindy on Beckwith Lane, 2026-06-09: Chris took $170 cash and marked the job
+// Cindy on Beckwith Lane, 2026-06-09: Colin took $170 cash and marked the job
 // paid three seconds after marking it done. Invoice #95 never moved. She sat
 // in this queue for 83 days, batchable, with a phone on file, for money she
 // had already handed over. That is the owner's reported symptom, and this is

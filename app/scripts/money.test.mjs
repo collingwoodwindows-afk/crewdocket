@@ -67,8 +67,8 @@ function section(label) { lines.push(label); }
 // resolve to undefined, exactly like the settings resolver, and fall back to
 // the default crew share.
 const HOUSE = {
-  cleanerPct: { duk: 0.30, kevin: 0.30, sam: 0.35, chris: 0.30, shiro: 0.25, ian: 0 },
-  salesPct: { ian: { commercial: 0.25, online: 0.30, direct: 0.40 } }
+  cleanerPct: { ben: 0.30, kevin: 0.30, sam: 0.35, chris: 0.30, soren: 0.25, ivo: 0 },
+  salesPct: { ivo: { commercial: 0.25, online: 0.30, direct: 0.40 } }
 };
 const hasOwnKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function houseCleanerPct(name) {
@@ -356,12 +356,12 @@ section('recentPaymentFor');
 // ═══════════════════════════════════════════════════════════════════════════
 // 4 · SCENARIO A — a normal residential job, job → invoice → customer document
 // ═══════════════════════════════════════════════════════════════════════════
-// Duk cleans a $400 house. Sam marks it done; the store auto-invoices it.
+// Ben cleans a $400 house. Sam marks it done; the store auto-invoices it.
 // Every surface below must print the same three numbers.
 
 section('scenario A · normal job');
 {
-  const job = { id: 5001, total: 400, cleaner: 'Duk', status: 'done', date: '2026-07-14' };
+  const job = { id: 5001, total: 400, cleaner: 'Ben', status: 'done', date: '2026-07-14' };
   const items = [{ description: 'Window Cleaning', qty: 1, rate: 400, amount: 400 }];
   const sub = subtotalOf(items);
   const t   = invoiceTotals(sub, true);
@@ -385,14 +385,14 @@ section('scenario A · normal job');
 section('scenario B · flat payout');
 {
   // A flat payout the owner typed in beats every percentage.
-  const flat = { id: 100422, total: 1800, cleaner: 'Shiro', cleanerPayoutOverride: 400, status: 'done' };
+  const flat = { id: 100422, total: 1800, cleaner: 'Soren', cleanerPayoutOverride: 400, status: 'done' };
   eqN('B · revenue is the full total',  ownerRevenue(flat), 1800);
   eqN('B · flat override is the pay',   jobCut(flat), 400);
   ok('B · flat override reads as frozen', cleanerPayBasis(flat).reason === 'flat-override' &&
      cleanerPayBasis(flat).live === false);
   // No business ships a subcontract split, so a stray contractorId on an old
   // row must not zero or shrink the revenue.
-  eqN('B · a stray contractorId keeps full total', ownerRevenue({ total: 500, contractorId: 'someone', cleaner: 'Duk' }), 500);
+  eqN('B · a stray contractorId keeps full total', ownerRevenue({ total: 500, contractorId: 'someone', cleaner: 'Ben' }), 500);
   ok('B · no contractor split exists', contractorOwnerPctFor('someone') === null);
   eqN('B · $0 job is $0 revenue',       ownerRevenue({ total: 0 }), 0);
   eqN('B · missing job is $0',          ownerRevenue(null), 0);
@@ -475,73 +475,73 @@ section('jobCut precedence');
   const basisOf = (j) => cleanerPayBasis(j).reason;
 
   // 1 — flat override beats a snapshot AND a bad snapshot.
-  const flat = { total: 1800, cleaner: 'Duk', cleanerPayoutOverride: 200,
+  const flat = { total: 1800, cleaner: 'Ben', cleanerPayoutOverride: 200,
                  cleanerPayout: 540, cleanerPctApplied: 1 };
   eqN('1 · flat override wins',        jobCut(flat), 200);
   ok('1 · basis says flat-override',   basisOf(flat) === 'flat-override');
-  eqN('1 · a flat $0 is honoured',     jobCut({ total: 500, cleaner: 'Duk', cleanerPayoutOverride: 0 }), 0);
-  ok('1 · flat $0 is still frozen',    basisOf({ total: 500, cleaner: 'Duk', cleanerPayoutOverride: 0 }) === 'flat-override');
+  eqN('1 · a flat $0 is honoured',     jobCut({ total: 500, cleaner: 'Ben', cleanerPayoutOverride: 0 }), 0);
+  ok('1 · flat $0 is still frozen',    basisOf({ total: 500, cleaner: 'Ben', cleanerPayoutOverride: 0 }) === 'flat-override');
   // A non-numeric override must fall THROUGH, not become NaN pay.
-  eqN('1 · junk override falls through', jobCut({ total: 500, cleaner: 'Duk', cleanerPayoutOverride: 'x' }), 150);
+  eqN('1 · junk override falls through', jobCut({ total: 500, cleaner: 'Ben', cleanerPayoutOverride: 'x' }), 150);
 
   // 2 — the Windfall `_comm_*` rows the old admin stamped at 100%.
-  const bad = { total: 836, cleaner: 'Duk', cleanerPctApplied: 1, cleanerPayout: 836 };
+  const bad = { total: 836, cleaner: 'Ben', cleanerPctApplied: 1, cleanerPayout: 836 };
   eqN('2 · 100% snapshot is discarded', jobCut(bad), 250.8);
   ok('2 · basis says bad-snapshot',     basisOf(bad) === 'bad-snapshot');
   ok('2 · bad snapshot reads LIVE',     cleanerPayBasis(bad).live === true);
-  eqN('2 · 0.99 is the boundary',       jobCut({ total: 100, cleaner: 'Duk', cleanerPctApplied: 0.99, cleanerPayout: 99 }), 30);
-  eqN('2 · 0.98 is a real snapshot',    jobCut({ total: 100, cleaner: 'Duk', cleanerPctApplied: 0.98, cleanerPayout: 98 }), 98);
+  eqN('2 · 0.99 is the boundary',       jobCut({ total: 100, cleaner: 'Ben', cleanerPctApplied: 0.99, cleanerPayout: 99 }), 30);
+  eqN('2 · 0.98 is a real snapshot',    jobCut({ total: 100, cleaner: 'Ben', cleanerPctApplied: 0.98, cleanerPayout: 98 }), 98);
 
   // 3 — the frozen done-time snapshot. A later rate change must not move it.
-  const snap = { total: 400, cleaner: 'Duk', cleanerPctApplied: 0.3, cleanerPayout: 120 };
+  const snap = { total: 400, cleaner: 'Ben', cleanerPctApplied: 0.3, cleanerPayout: 120 };
   eqN('3 · snapshot is the pay',        jobCut(snap), 120);
   ok('3 · basis says snapshot',         basisOf(snap) === 'snapshot');
   ok('3 · snapshot is frozen',          cleanerPayBasis(snap).live === false);
   // A snapshot that DISAGREES with the live rate still wins — that is the point.
-  eqN('3 · stale snapshot still wins',  jobCut({ total: 400, cleaner: 'Duk', cleanerPayout: 95 }), 95);
-  eqN('3 · a snapshotted $0 is honoured', jobCut({ total: 400, cleaner: 'Duk', cleanerPayout: 0 }), 0);
+  eqN('3 · stale snapshot still wins',  jobCut({ total: 400, cleaner: 'Ben', cleanerPayout: 95 }), 95);
+  eqN('3 · a snapshotted $0 is honoured', jobCut({ total: 400, cleaner: 'Ben', cleanerPayout: 0 }), 0);
 
   // 4 — no snapshot at all: legacy rows and anything marked done outside
   // markJobDone. These read the live rate forever.
-  const live = { total: 400, cleaner: 'Duk' };
+  const live = { total: 400, cleaner: 'Ben' };
   eqN('4 · live 30% of 400',            jobCut(live), 120);
   ok('4 · basis says no-snapshot',      basisOf(live) === 'no-snapshot');
-  eqN('4 · Shiro is 25%',               jobCut({ total: 400, cleaner: 'Shiro' }), 100);
+  eqN('4 · Soren is 25%',               jobCut({ total: 400, cleaner: 'Soren' }), 100);
   eqN('4 · Sam is 35%',                 jobCut({ total: 400, cleaner: 'Me (Owner)' }), 140);
   eqN('4 · "Me" folds to Sam',          jobCut({ total: 400, cleaner: 'Me' }), 140);
   eqN('4 · "Owner" folds to Sam',       jobCut({ total: 400, cleaner: 'Owner' }), 140);
-  eqN('4 · Ian does not clean',         jobCut({ total: 400, cleaner: 'Ian' }), 0);
-  eqN('4 · unknown crew defaults to 30%', jobCut({ total: 400, cleaner: 'Jess' }), 120);
-  eqN('4 · rounds to cents',            jobCut({ total: 333.33, cleaner: 'Duk' }), 100);
+  eqN('4 · Ivo does not clean',         jobCut({ total: 400, cleaner: 'Ivo' }), 0);
+  eqN('4 · unknown crew defaults to 30%', jobCut({ total: 400, cleaner: 'Jana' }), 120);
+  eqN('4 · rounds to cents',            jobCut({ total: 333.33, cleaner: 'Ben' }), 100);
   eqN('4 · no cleaner still defaults',  jobCut({ total: 400 }), 120);
-  eqN('4 · $0 job pays $0',             jobCut({ total: 0, cleaner: 'Duk' }), 0);
+  eqN('4 · $0 job pays $0',             jobCut({ total: 0, cleaner: 'Ben' }), 0);
   eqN('4 · missing job pays $0',        jobCut(null), 0);
   // Prototype-chain safety: `CLEANER_PCT['constructor']` used to hand back a
   // FUNCTION as a pay rate (total x fn === NaN).
   eqN('4 · "constructor" is not a rate', jobCut({ total: 400, cleaner: 'constructor' }), 120);
   eqN('4 · "toString" is not a rate',    jobCut({ total: 400, cleaner: 'toString' }), 120);
-  eqN('pctForCleaner("duk")',            pctForCleaner('duk'), 0.3);
+  eqN('pctForCleaner("ben")',            pctForCleaner('ben'), 0.3);
   eqN('pctForCleaner(unknown)',          pctForCleaner('nobody'), 0.3);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 8 · salesCut — commission, and the strictness that stops silent overpay
 // ═══════════════════════════════════════════════════════════════════════════
-// Only a fully-qualified `<person>-<channel>` earns. A bare 'ian' used to be
+// Only a fully-qualified `<person>-<channel>` earns. A bare 'ivo' used to be
 // read as 'direct' and paid 40%.
 
 section('salesCut');
-eqN('online is 30%',                 salesCut({ total: 1000, soldBy: 'ian-online' }), 300);
-eqN('direct is 40%',                 salesCut({ total: 1000, soldBy: 'ian-direct' }), 400);
-eqN('bare "ian" earns nothing',      salesCut({ total: 1000, soldBy: 'ian' }), 0);
+eqN('online is 30%',                 salesCut({ total: 1000, soldBy: 'ivo-online' }), 300);
+eqN('direct is 40%',                 salesCut({ total: 1000, soldBy: 'ivo-direct' }), 400);
+eqN('bare "ivo" earns nothing',      salesCut({ total: 1000, soldBy: 'ivo' }), 0);
 eqN('sam sold it → no commission',   salesCut({ total: 1000, soldBy: 'sam' }), 0);
 eqN('no soldBy → no commission',     salesCut({ total: 1000 }), 0);
-eqN('unknown channel → nothing',     salesCut({ total: 1000, soldBy: 'ian-referral' }), 0);
+eqN('unknown channel → nothing',     salesCut({ total: 1000, soldBy: 'ivo-referral' }), 0);
 eqN('unknown person → nothing',      salesCut({ total: 1000, soldBy: 'bob-online' }), 0);
 eqN('prototype key → nothing',       salesCut({ total: 1000, soldBy: 'constructor-online' }), 0);
-eqN('snapshot beats the live rate',  salesCut({ total: 1000, soldBy: 'ian-direct', salesCommissionApplied: 275 }), 275);
-eqN('a snapshotted $0 is honoured',  salesCut({ total: 1000, soldBy: 'ian-direct', salesCommissionApplied: 0 }), 0);
-eqN('pctForSale ian-online',         pctForSale('ian-online'), 0.3);
+eqN('snapshot beats the live rate',  salesCut({ total: 1000, soldBy: 'ivo-direct', salesCommissionApplied: 275 }), 275);
+eqN('a snapshotted $0 is honoured',  salesCut({ total: 1000, soldBy: 'ivo-direct', salesCommissionApplied: 0 }), 0);
+eqN('pctForSale ivo-online',         pctForSale('ivo-online'), 0.3);
 eqN('pctForSale garbage',            pctForSale('???'), 0);
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -562,25 +562,25 @@ section('pay resolvers');
 {
   resetPayResolvers();
   ok('nothing installed after a reset', payResolverStatus().installed === false);
-  eqN('no saved rate → the default share', pctForCleaner('duk'), 0.3);
-  eqN('no saved rate → no commission',    salesCut({ total: 1000, soldBy: 'ian-online' }), 0);
+  eqN('no saved rate → the default share', pctForCleaner('ben'), 0.3);
+  eqN('no saved rate → no commission',    salesCut({ total: 1000, soldBy: 'ivo-online' }), 0);
 
-  // A full, healthy install: the owner raised Duk to 35% and Dazzle to 65%.
+  // A full, healthy install: the owner raised Ben to 35% and Glitzy to 65%.
   installPayResolvers({
-    cleanerPct: (name) => (String(name).toLowerCase().trim() === 'duk' ? 0.35 : undefined),
-    salesTable: () => ({ ian: { online: 0.25, direct: 0.4 } }),
-    contractorOwnerPct: (id) => (id === 'dazzle' ? 0.65 : undefined),
+    cleanerPct: (name) => (String(name).toLowerCase().trim() === 'ben' ? 0.35 : undefined),
+    salesTable: () => ({ ivo: { online: 0.25, direct: 0.4 } }),
+    contractorOwnerPct: (id) => (id === 'glitzy' ? 0.65 : undefined),
     staleLeadDays: () => 10,
     overdueCadenceMultiplier: () => 1.5,
     overdueMinDays: () => 21,
     maxPlausibleGapDays: () => 400
   });
   ok('status reports fully installed', payResolverStatus().installed === true);
-  eqN('override moves the crew rate',  pctForCleaner('duk'), 0.35);
-  eqN('override moves the live jobCut', jobCut({ total: 400, cleaner: 'Duk' }), 140);
-  eqN('a SNAPSHOT still does not move', jobCut({ total: 400, cleaner: 'Duk', cleanerPayout: 120 }), 120);
-  eqN('override moves commission',      salesCut({ total: 1000, soldBy: 'ian-online' }), 250);
-  eqN('unmapped crew gets the default', pctForCleaner('shiro'), 0.3);
+  eqN('override moves the crew rate',  pctForCleaner('ben'), 0.35);
+  eqN('override moves the live jobCut', jobCut({ total: 400, cleaner: 'Ben' }), 140);
+  eqN('a SNAPSHOT still does not move', jobCut({ total: 400, cleaner: 'Ben', cleanerPayout: 120 }), 120);
+  eqN('override moves commission',      salesCut({ total: 1000, soldBy: 'ivo-online' }), 250);
+  eqN('unmapped crew gets the default', pctForCleaner('soren'), 0.3);
 
   // Hostile resolvers: every one of these must degrade to compiled behaviour.
   installPayResolvers({
@@ -592,9 +592,9 @@ section('pay resolvers');
     overdueMinDays: () => null,
     maxPlausibleGapDays: () => 'soon'
   });
-  eqN('a throwing resolver falls back',  pctForCleaner('duk'), 0.3);
-  eqN('a junk sales table pays nothing rather than a wrong rate', salesCut({ total: 1000, soldBy: 'ian-online' }), 0);
-  eqN('junk resolvers keep jobCut sane', jobCut({ total: 400, cleaner: 'Duk' }), 120);
+  eqN('a throwing resolver falls back',  pctForCleaner('ben'), 0.3);
+  eqN('a junk sales table pays nothing rather than a wrong rate', salesCut({ total: 1000, soldBy: 'ivo-online' }), 0);
+  eqN('junk resolvers keep jobCut sane', jobCut({ total: 400, cleaner: 'Ben' }), 120);
 
   // A partial install must report itself as NOT installed — a settings UI has
   // to refuse the save rather than show a rate the app is not reading.
@@ -604,7 +604,7 @@ section('pay resolvers');
 
   resetPayResolvers();
   ok('reset restores compiled status', payResolverStatus().installed === false);
-  eqN('reset restores the default rate', pctForCleaner('duk'), 0.3);
+  eqN('reset restores the default rate', pctForCleaner('ben'), 0.3);
   installHouse();
 }
 
@@ -615,9 +615,9 @@ section('pay resolvers');
 section('rollup parity');
 {
   const day = [
-    { id: 1, total: 200, cleaner: 'Duk',   status: 'done', payMethod: 'cash' },
-    { id: 2, total: 240, cleaner: 'Shiro', status: 'done' },
-    { id: 3, total: 180, cleaner: 'Duk',   status: 'scheduled' }
+    { id: 1, total: 200, cleaner: 'Ben',   status: 'done', payMethod: 'cash' },
+    { id: 2, total: 240, cleaner: 'Soren', status: 'done' },
+    { id: 3, total: 180, cleaner: 'Ben',   status: 'scheduled' }
   ];
   const take    = day.reduce((s, j) => s + ownerRevenue(j), 0);
   const crewPay = day.reduce((s, j) => s + jobCut(j), 0);
@@ -643,14 +643,14 @@ section('jobcost · per-job economics');
 {
   // The competitor-report case: same crew rate → same margin, so the DOLLARS
   // are the decision. A $190 screens job keeps $133; a $580 house keeps $406.
-  const screens = { id: 1, total: 190, cleaner: 'Duk', status: 'done' };
-  const house   = { id: 2, total: 580, cleaner: 'Duk', status: 'done' };
+  const screens = { id: 1, total: 190, cleaner: 'Ben', status: 'done' };
+  const house   = { id: 2, total: 580, cleaner: 'Ben', status: 'done' };
   eqN('screens job keeps $133',        jobEconomics(screens).grossProfit, 133);
   eqN('screens margin is 70%',         jobEconomics(screens).margin, 0.7);
   eqN('house keeps $406 at the same margin', jobEconomics(house).grossProfit, 406);
 
-  // A sold job bleeds commission off the top: 580 − 174 crew − 232 ian-direct.
-  const sold = { id: 3, total: 580, cleaner: 'Duk', soldBy: 'ian-direct', status: 'done' };
+  // A sold job bleeds commission off the top: 580 − 174 crew − 232 ivo-direct.
+  const sold = { id: 3, total: 580, cleaner: 'Ben', soldBy: 'ivo-direct', status: 'done' };
   eqN('commission comes off gross profit', jobEconomics(sold).grossProfit, 174);
   eqN('sold margin drops to 30%',          jobEconomics(sold).margin, 0.3);
 
@@ -669,8 +669,8 @@ section('jobcost · per-job economics');
     ok(`traces salesCut on job ${j.id}`,     near(e.salesCost, salesCut(j)));
   }
 
-  eqN('$0 job keeps $0',               jobEconomics({ total: 0, cleaner: 'Duk' }).grossProfit, 0);
-  ok('$0 job has no margin',           jobEconomics({ total: 0, cleaner: 'Duk' }).margin === null);
+  eqN('$0 job keeps $0',               jobEconomics({ total: 0, cleaner: 'Ben' }).grossProfit, 0);
+  ok('$0 job has no margin',           jobEconomics({ total: 0, cleaner: 'Ben' }).margin === null);
   eqN('missing job is all zeros',      jobEconomics(null).grossProfit, 0);
 }
 
@@ -705,27 +705,27 @@ section('jobcost · time on site');
 section('jobcost · rollups reconcile');
 {
   const jobs = [
-    // Duk: one timed house (2h), one untimed screens job. Same client.
-    { id: 1, total: 400, cleaner: 'Duk', service: 'Window Cleaning', clientId: 'c1',
+    // Ben: one timed house (2h), one untimed screens job. Same client.
+    { id: 1, total: 400, cleaner: 'Ben', service: 'Window Cleaning', clientId: 'c1',
       status: 'done', payStatus: 'paid',
       arrivedAt: '2026-07-10T13:00:00.000Z', completedAt: '2026-07-10T15:00:00.000Z' },
-    { id: 2, total: 190, cleaner: 'Duk', service: 'Screens', clientId: 'c1',
+    { id: 2, total: 190, cleaner: 'Ben', service: 'Screens', clientId: 'c1',
       status: 'done', payStatus: 'paid' },
-    // Sam: owner-run, timed 1h, sold by ian-online. Different client.
+    // Sam: owner-run, timed 1h, sold by ivo-online. Different client.
     { id: 3, total: 300, cleaner: 'Me (Owner)', service: 'Window Cleaning', clientId: 'c2',
-      status: 'done', payStatus: 'paid', soldBy: 'ian-online',
+      status: 'done', payStatus: 'paid', soldBy: 'ivo-online',
       arrivedAt: '2026-07-11T13:00:00.000Z', completedAt: '2026-07-11T14:00:00.000Z' },
     // Unassigned cleaner: still a real cost at the default 30%.
     { id: 4, total: 100, cleaner: '', service: 'Screens', clientId: 'c2',
       status: 'done', payStatus: 'paid' },
     // Done but UNPAID — in the done rollup, out of the paid reconciliation.
-    { id: 5, total: 250, cleaner: 'Shiro', service: 'Window Cleaning', clientId: 'c1',
+    { id: 5, total: 250, cleaner: 'Soren', service: 'Window Cleaning', clientId: 'c1',
       status: 'done' },
     // Scheduled — a forecast, excluded from every rollup.
-    { id: 6, total: 900, cleaner: 'Duk', service: 'Window Cleaning', clientId: 'c1',
+    { id: 6, total: 900, cleaner: 'Ben', service: 'Window Cleaning', clientId: 'c1',
       status: 'scheduled' },
     // No client — in service/crew rollups, skipped by the client rollup.
-    { id: 7, total: 80, cleaner: 'Duk', service: 'Other', status: 'done', payStatus: 'paid' }
+    { id: 7, total: 80, cleaner: 'Ben', service: 'Other', status: 'done', payStatus: 'paid' }
   ];
 
   const done = jobs.filter(isJobDone);
@@ -769,32 +769,32 @@ section('jobcost · rollups reconcile');
 
   // By crew: aliases fold, unassigned bucketed, per-hour only where timed.
   const byCrew = rollupByCrew(jobs);
-  const duk = byCrew.find(r => r.key === 'duk');
+  const ben = byCrew.find(r => r.key === 'ben');
   const sam = byCrew.find(r => r.key === 'sam');
   const un  = byCrew.find(r => r.key === '_unassigned');
-  const shiro = byCrew.find(r => r.key === 'shiro');
+  const soren = byCrew.find(r => r.key === 'soren');
   ok('unassigned bucket exists', !!un);
   eqN('unassigned still charged at the default', un.crewCost, 30);
-  eqN('duk timed on 1 of 3 jobs', duk.timedCount, 1);
-  eqN('duk $/hr from the timed job only', duk.profitPerHour, 140);
-  ok('duk untimed jobs still count in profit', near(duk.grossProfit, 280 + 133 + 56));
+  eqN('ben timed on 1 of 3 jobs', ben.timedCount, 1);
+  eqN('ben $/hr from the timed job only', ben.profitPerHour, 140);
+  ok('ben untimed jobs still count in profit', near(ben.grossProfit, 280 + 133 + 56));
   ok('sam row is flagged owner-run', sam.ownerRun === true);
   eqN('sam $/hr is the business take (labour free)', sam.profitPerHour, 210);
-  ok('shiro has no stamps → no rate', shiro.profitPerHour === null && shiro.timedCount === 0);
+  ok('soren has no stamps → no rate', soren.profitPerHour === null && soren.timedCount === 0);
   ok('measured rows outrank unmeasured ones',
-     byCrew.indexOf(duk) < byCrew.indexOf(shiro) && byCrew.indexOf(sam) < byCrew.indexOf(un));
+     byCrew.indexOf(ben) < byCrew.indexOf(soren) && byCrew.indexOf(sam) < byCrew.indexOf(un));
 
   // Rollups must stay resolver-aware exactly as far as pay.js is: an override
   // moves live-rate jobs, never the snapshot-frozen ones.
   installPayResolvers({
-    cleanerPct: (name) => (String(name).toLowerCase().trim() === 'duk' ? 0.35 : undefined),
+    cleanerPct: (name) => (String(name).toLowerCase().trim() === 'ben' ? 0.35 : undefined),
     salesTable: () => null, contractorOwnerPct: () => undefined,
     staleLeadDays: () => 7, overdueCadenceMultiplier: () => 1.25,
     overdueMinDays: () => 14, maxPlausibleGapDays: () => 400
   });
-  eqN('a rate override flows through to GP', jobEconomics({ total: 400, cleaner: 'Duk', status: 'done' }).grossProfit, 260);
+  eqN('a rate override flows through to GP', jobEconomics({ total: 400, cleaner: 'Ben', status: 'done' }).grossProfit, 260);
   resetPayResolvers();
-  eqN('reset restores the compiled GP', jobEconomics({ total: 400, cleaner: 'Duk', status: 'done' }).grossProfit, 280);
+  eqN('reset restores the compiled GP', jobEconomics({ total: 400, cleaner: 'Ben', status: 'done' }).grossProfit, 280);
 }
 
 // ─── report ────────────────────────────────────────────────────────────────

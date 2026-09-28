@@ -273,7 +273,7 @@ section('ensureInvoiceForJob (two same-day same-total jobs)');
 
   // Idempotence: re-marking job A done must not mint a third invoice — the
   // exact link (rung 1) still resolves.
-  raw.invoices = ensureInvoiceForJob(raw, jobA, { paid: true, payMethod: 'cash', cashCollector: 'Duk' });
+  raw.invoices = ensureInvoiceForJob(raw, jobA, { paid: true, payMethod: 'cash', cashCollector: 'Ben' });
   eq('re-running job A does not mint a third invoice', raw.invoices.length, 2);
   eq('…it marks job A\'s own invoice paid', raw.invoices.find(i => i.jobId === 21).paid, true);
   eq('…and job B\'s invoice is untouched',  raw.invoices.find(i => i.jobId === 22).paid, false,
@@ -324,7 +324,7 @@ section('deleteQuote + restoreQuote');
     quotesDoc = {
       quotes: [
         { num: 1013, id: 1013, clientName: 'Blair', grand: 960.5, status: 'sent', shareId: 'quote_1013_k3n8', lines: [{ qty: 1, desc: 'Rooms', price: 850 }] },
-        { num: 1014, id: 1014, clientName: 'Monaco', grand: 11074, status: 'draft' }
+        { num: 1014, id: 1014, clientName: 'Moretti', grand: 11470, status: 'draft' }
       ],
       nextQuoteNum: 1015
     };

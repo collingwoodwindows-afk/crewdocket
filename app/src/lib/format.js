@@ -770,7 +770,7 @@ export function toE164(raw) {
   return d ? '+' + d : '';
 }
 
-// Display formatting for phone numbers — "(705) 794-0331". Lives HERE, not
+// Display formatting for phone numbers — "(705) 555-0331". Lives HERE, not
 // in comms.svelte.js, because the customer-facing public chunk
 // (QuotePublic/InvoicePublic) renders phones and must not pull comms — whose
 // store import drags the whole admin data layer into the public graph.

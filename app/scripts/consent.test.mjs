@@ -58,7 +58,7 @@ for (const fn of ['reachAt', 'reachKey', 'reachStopOnNumber', 'reachOf', 'stampM
 // case the whole "opt-out belongs to the number" rule exists for.
 const BOOK = {
   clients: [
-    { id: 1, name: 'Blair Monaco', phone: '(705) 794-0331' },
+    { id: 1, name: 'Blaine Moretti', phone: '(705) 555-0331' },
     { id: 2, name: 'Dana Reid',    phone: '705-555-0102',
       smsOptOut: true, smsOptOutAt: '2026-08-01T12:00:00.000Z', smsOptOutVia: 'sms-stop' },
     { id: 3, name: 'Kim Novak',    phone: '7055550103',
@@ -105,9 +105,9 @@ const campRule = new Function(
   'return { phoneKey };'
 )();
 const KEY_CASES = [
-  '(705) 794-0331', '705-794-0331', '7057940331', '+17057940331', '17057940331',
+  '(705) 555-0331', '705-555-0331', '7055550331', '+17055550331', '17055550331',
   '+1 705 555 0104', '705.555.0104', '555-1234', '', null, undefined,
-  '705-794-0331 x12', '+442071838750', '+4420718387501234567',
+  '705-555-0331 x12', '+442071838750', '+4420718387501234567',
   ...BOOK.clients.map(c => c.phone), ...BOOK.leads.map(l => l.phone)
 ];
 let keyAgree = 0;
@@ -161,7 +161,7 @@ eq('a seven-digit fragment is not a key', consent.reachKey('555-1234'), '');
 {
   const c = BOOK.clients[0];
   const thread = {
-    id: '+17057940331', smsOptOut: true, smsConsentKeyword: 'STOP',
+    id: '+17055550331', smsOptOut: true, smsConsentKeyword: 'STOP',
     smsConsentSource: 'inbound-sms', smsOptOutAt: T(Date.parse('2026-08-18T20:00:00.000Z'))
   };
   const r = reachOf({ record: c, kind: 'client', phone: c.phone, thread });

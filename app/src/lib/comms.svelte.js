@@ -563,8 +563,8 @@ export function threadIdForPhone(e164) {
 }
 
 // Format-agnostic phone search. Strips non-digits from BOTH the stored value
-// and the query before comparing — so "(705) 794-0331" matches "705-794-0331",
-// "7057940331", "+17057940331", and any other formatting. Sam's book has
+// and the query before comparing — so "(705) 555-0331" matches "705-555-0331",
+// "7055550331", "+17055550331", and any other formatting. Sam's book has
 // phones stored in parens format from legacy imports; v2 search was doing
 // raw substring matches and missing legitimate hits.
 //

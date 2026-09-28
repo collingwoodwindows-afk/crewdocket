@@ -57,7 +57,7 @@
 
   // Service catalog — shared with the invoice builder (lib/catalog.js).
   import { livePriceBook } from './catalog.js';
-  import { serviceTitleLabel } from './trades.js';
+  import { serviceTitleLabel, jobNoun } from './trades.js';
 
   // Quotes may reference a client or a lead, depending on legacy data
   const c = $derived(q ? store.clients.find(x => x.id === q.clientId) : null);
@@ -195,7 +195,7 @@
     if (!term) return list.slice(0, 25);
     return list.filter(x => {
       const hay = [x.name, x.email, x.address].filter(Boolean).join(' ').toLowerCase();
-      // Format-agnostic phone match — "(705) 794-0331" hits "7057940331".
+      // Format-agnostic phone match — "(705) 555-0331" hits "7055550331".
       return hay.includes(term) || phoneMatches(x.phone, term);
     }).slice(0, 25);
   });
@@ -1173,7 +1173,7 @@
                       ? 'Job #' + q.convertedJobId + ' is already booked on this quote — this schedules another visit'
                       : 'Schedule the first job for this client'}>
               {#snippet icon()}<Icon name="calendar" size={14} />{/snippet}
-              {#snippet children()}{q.convertedJobId != null ? 'Book another clean' : 'Book first clean'}{/snippet}
+              {#snippet children()}{q.convertedJobId != null ? `Book another ${jobNoun()}` : `Book first ${jobNoun()}`}{/snippet}
             </Button>
           {/if}
           <!-- Under 720px the send routes move into the body — see quoteComms. -->

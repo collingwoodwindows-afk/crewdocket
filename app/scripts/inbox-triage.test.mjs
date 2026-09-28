@@ -813,9 +813,9 @@ has('and the name still carries the weight', TLC, '.thread.unread .th-name { fon
   eq('and case never makes it somebody else',
     senderLabel({ sentBy: { email: 'Sam@CWC-Pro.local' } }, mine), '');
   eq('a crew send is named from the account itself',
-    senderLabel({ sentBy: { email: 'duk@cwc-pro.local', role: 'cleaner' } }, mine), 'Duk');
+    senderLabel({ sentBy: { email: 'ben@cwc-pro.local', role: 'cleaner' } }, mine), 'Ben');
   eq('a dotted local-part becomes a name, not an id',
-    senderLabel({ sentBy: { email: 'chris.b@cwc-pro.local' } }, mine), 'Chris b');
+    senderLabel({ sentBy: { email: 'colin.b@cwc-pro.local' } }, mine), 'Colin b');
   // A client-written scheduled doc stamps the STRING 'v2-app'. A string is
   // not a person and must never be rendered as one.
   eq('a string sentBy is not a person',
@@ -830,7 +830,7 @@ has('and the name still carries the weight', TLC, '.thread.unread .th-name { fon
   eq('a campaign send adds nothing here',
     senderLabel({ sender: 'v2-campaign' }, mine), '');
   eq('no viewer email still names the sender',
-    senderLabel({ sentBy: { email: 'jess@cwc-pro.local' } }), 'Jess');
+    senderLabel({ sentBy: { email: 'jana@cwc-pro.local' } }), 'Jana');
   eq('garbage in is an empty string out', senderLabel(null, mine), '');
 }
 
