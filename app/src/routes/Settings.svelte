@@ -527,6 +527,16 @@
   // ── Row edits (local only) ──
   function editRow(row, patch) { Object.assign(row, patch); }
 
+  // A price list fills as type → Enter → type: Enter moves to the next
+  // service's price (contents selected, so a number overtypes it).
+  function nextRateOnEnter(e) {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    const all = [...document.querySelectorAll('input[data-pb-rate]:not(:disabled)')];
+    const next = all[all.indexOf(e.currentTarget) + 1];
+    if (next) { next.focus(); next.select(); } else e.currentTarget.blur();
+  }
+
   function moveRow(i, delta) {
     const j = i + delta;
     if (j < 0 || j >= pbRows.length) return;
@@ -734,9 +744,13 @@
   // Snapshot the count before the commit resets the draft, so the success
   // toast reports what was actually saved.
   let pbChangedServicesAtSave = $state(0);
+  // Only filling in prices that were blank — nothing re-priced, removed,
+  // renamed or moved — has nothing to warn about: it saves straight away.
+  const pbOnlyFirstPrices = $derived(pbChanges.length > 0 && pbChanges.every(c => c.kind === 'rate' && /^priced at /.test(c.detail)));
   function openConfirm() {
     if (pbHasIssue) { toast.error('Fix the highlighted services first.'); return; }
     pbChangedServicesAtSave = pbChangedServices;
+    if (pbOnlyFirstPrices) { commitPriceBook(); return; }
     pbConfirmOpen = true;
   }
 
@@ -764,7 +778,9 @@
   }
 
   const bookOverridden = $derived(liveBook.length > 0);
-  const unpricedCount = $derived(liveBook.filter(r => !r.hidden && !r.priced).length);
+  // Counts the rows on screen, so it goes down as prices are typed in (it read
+  // the saved book and sat at 13 while you filled the list).
+  const unpricedCount = $derived(pbRows.filter(r => !r.hidden && !r.priced && rateBlank(r)).length);
 
   // ── Add from a trade's list ──
   // Most crews sell more than one trade — windows and lights, lawns and snow.
@@ -1278,8 +1294,11 @@
                 disabled={row.hidden}
                 aria-label="{row.label || 'Service'} rate"
                 placeholder="—"
+                enterkeyhint="next"
+                data-pb-rate
                 value={row.rate}
                 oninput={(e) => editRow(row, { rate: e.currentTarget.value })}
+                onkeydown={nextRateOnEnter}
               />
             </div>
           </div>
@@ -1385,7 +1404,7 @@
         <span class="pb-bar-acts">
           <button class="btn btn-quiet" type="button" disabled={pbSaving} onclick={discardBook}>Discard</button>
           <button class="btn btn-primary" type="button" disabled={pbSaving || pbHasIssue} onclick={openConfirm}>
-            Review &amp; save
+            {pbSaving ? 'Saving…' : pbOnlyFirstPrices ? 'Save prices' : 'Review & save'}
           </button>
         </span>
       </div>
