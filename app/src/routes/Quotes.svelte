@@ -723,7 +723,7 @@
            `busy` no longer disables the CTA — `newQuote()` opens with
            `if (busy) return`, so the re-entrancy guard is in the function
            where it belongs rather than in two places that can disagree. -->
-      {#if isNarrowed}
+      {#if isNarrowed && (store.quotes || []).length > 0}
         <EmptyState
           kind="filtered"
           icon="quote"

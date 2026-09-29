@@ -946,7 +946,8 @@
           secondaryLabel="Show done jobs"
           onsecondary={() => { filter = 'done'; }}
         />
-      {:else if isNarrowed}
+      {:else if isNarrowed && store.jobs.length > 0}
+        <!-- A filter can only hide jobs that exist. -->
         <EmptyState
           kind="filtered"
           icon="jobs"

@@ -1091,7 +1091,7 @@
              second always carries a live reset so nothing looks lost. The
              archive branch used to dead-end — it now carries the switch back
              to the live pipeline that its own sentence was describing. -->
-        {#if isNarrowed}
+        {#if isNarrowed && (store.leads || []).length > 0}
           <EmptyState
             kind="filtered"
             icon="leads"

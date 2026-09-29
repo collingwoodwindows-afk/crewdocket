@@ -1139,7 +1139,18 @@
              state in the app with no action, on the page that holds the
              money. It now carries the button it was describing. -->
         <div class="es-slot">
-          {#if isNarrowed}
+          <!-- A filter can only hide invoices that exist: with none at all
+               the page opens on "Unpaid" and used to blame the filter. -->
+          {#if isNarrowed && store.invoices.length > 0 && filter === 'unpaid' && !q.trim()}
+            <EmptyState
+              kind="filtered"
+              icon="invoices"
+              title="All paid up"
+              hint="Nothing is waiting on a customer."
+              actionLabel="Show every invoice"
+              onaction={clearFilters}
+            />
+          {:else if isNarrowed && store.invoices.length > 0}
             <EmptyState
               kind="filtered"
               icon="invoices"
