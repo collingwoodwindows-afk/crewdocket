@@ -1221,6 +1221,10 @@
                 {/if}
               </div>
 
+              <!-- Four dashes on a client added a minute ago is a table of
+                   nothing; the numbers arrive with the first job, quote or
+                   invoice. -->
+              {#if clientJobs.length > 0 || openItems.length > 0 || openTotal > 0}
               <div class="read-strip">
                 <div class="rs">
                   <span class="rs-label">Last 12 months</span>
@@ -1243,6 +1247,7 @@
                   <span class="rs-sub">{openSummary}</span>
                 </div>
               </div>
+              {/if}
 
               {#if rhythmLabel || acquisitionLine || firstAsk || serviceLabel || usualCrew}
                 <dl class="read-kv">

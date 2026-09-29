@@ -28,5 +28,8 @@ ok(/\{money\(c\._booked\)\} booked/.test(src), 'the row says so');
 ok(/if \(!isJobDone\(j\) \|\| !isJobPaid\(j\)\) continue;/.test(src.slice(src.indexOf('const monthlyRevenue'))), 'the month trend counts the same money');
 ok(/enriched\.length <= 6 \? \[\] :/.test(src), 'no "Top relationships" strip for a short book');
 
+const drill = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'ClientDrill.svelte'), 'utf8');
+ok(/\{#if clientJobs\.length > 0 \|\| openItems\.length > 0 \|\| openTotal > 0\}\s*<div class="read-strip">/.test(drill), "a brand-new client's sheet has no row of four dashes");
+
 console.log(`clients page: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
