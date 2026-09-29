@@ -1102,7 +1102,7 @@
           { label: 'Deposit',     value: depositAmt > 0 ? money(depositAmt) : '—' }
         ]}
         menuItems={[
-          ...(c ? [{ key: 'open-client', label: 'Open client', icon: 'client', onclick: () => { close(); onClient?.(c.id); } }] : []),
+          ...(c ? [{ key: 'open-client', label: 'Open client', icon: 'client', onclick: () => { const to = c.id; close(); onClient?.(to); } }] : []),
           { key: 'link-client', label: c ? 'Change client…' : 'Link a client…', icon: 'client',
             onclick: () => { tab = 'items'; clientPickerOpen = true; } },
           { key: 'invoice',     label: 'Convert to invoice', icon: 'invoices', onclick: convertToInvoice },
@@ -1636,7 +1636,7 @@
                     {#snippet children()}Email it{/snippet}
                   </Button>
                 {:else if c}
-                  <Button variant="ghost" size="md" onclick={() => { close(); onClient?.(c.id); }}>
+                  <Button variant="ghost" size="md" onclick={() => { const to = c.id; close(); onClient?.(to); }}>
                     {#snippet children()}Add their phone or email{/snippet}
                   </Button>
                 {/if}

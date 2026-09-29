@@ -447,6 +447,22 @@
     ].join('\n');
   });
 
+  // A paid invoice's text is a RECEIPT, not an ask: the invoice body above
+  // would say "here's your invoice for $0.00". Same link — the customer's page
+  // shows it paid. GSM-7 only (hyphens, no dashes), one segment where it can.
+  const receiptBody = $derived.by(() => {
+    if (!inv) return '';
+    const firstName = (c?.name || '').split(/\s+/)[0] || 'there';
+    const url = shareUrl();
+    const num = inv.num ?? inv.id;
+    const sign = ownerFirstName() || businessName();
+    return [
+      `Hi ${firstName}, thanks - your payment of ${money(billed)} for invoice #${num} is received.`,
+      url ? `Your receipt: ${url}` : '',
+      sign ? `- ${sign}` : ''
+    ].filter(Boolean).join('\n');
+  });
+
   // Review request body — fired after the customer pays. Keeps wording warm
   // and never asks twice (the markReviewSent stamp on the invoice prevents
   // double-tap accidents).
@@ -828,9 +844,9 @@
           { label: 'Linked', value: inv.jobId != null ? 'Job #' + inv.jobId : (inv.quoteId != null ? 'Quote #' + inv.quoteId : '—') }
         ]}
         menuItems={[
-          { key: 'open-client', label: 'Open client',      icon: 'client', onclick: () => { if (c) { close(); onClient?.(c.id); } } },
-          ...(inv.quoteId ? [{ key: 'open-quote', label: 'Open source quote', icon: 'quote', onclick: () => { close(); openQuote(inv.quoteId); } }] : []),
-          ...(inv.jobId   ? [{ key: 'open-job',   label: 'Open linked job',   icon: 'jobs',  onclick: () => { close(); onJob?.(inv.jobId); } }] : []),
+          { key: 'open-client', label: 'Open client',      icon: 'client', onclick: () => { if (c) { const to = c.id; close(); onClient?.(to); } } },
+          ...(inv.quoteId ? [{ key: 'open-quote', label: 'Open source quote', icon: 'quote', onclick: () => { const to = inv.quoteId; close(); openQuote(to); } }] : []),
+          ...(inv.jobId   ? [{ key: 'open-job',   label: 'Open linked job',   icon: 'jobs',  onclick: () => { const to = inv.jobId; close(); onJob?.(to); } }] : []),
           { key: 'copy-link',   label: 'Copy share link',  icon: 'link',   onclick: copyShareLink },
           ...(!paid ? [{ key: 'email-reminder', label: 'Email · payment reminder', icon: 'mail', onclick: emailReminder }] : []),
           ...(paid  ? [{ key: 'email-receipt',  label: 'Email · receipt + review ask', icon: 'mail', onclick: emailReceipt }] : []),
@@ -1173,12 +1189,12 @@
                 <dl class="kv">
                   <dt>Client</dt>
                   <dd>
-                    {#if c}<button class="link" type="button" onclick={() => { close(); onClient?.(c.id); }}>{c.name} →</button>
+                    {#if c}<button class="link" type="button" onclick={() => { const to = c.id; close(); onClient?.(to); }}>{c.name} →</button>
                     {:else}<span class="dim">(unlinked)</span>{/if}
                   </dd>
                   {#if inv.quoteId}
                     <dt>Source</dt>
-                    <dd><button class="link" type="button" onclick={() => { close(); openQuote(inv.quoteId); }}>Quote #{inv.quoteId} →</button></dd>
+                    <dd><button class="link" type="button" onclick={() => { const to = inv.quoteId; close(); openQuote(to); }}>Quote #{inv.quoteId} →</button></dd>
                   {/if}
                   <dt>Date</dt>
                   <dd><InlineEdit type="date"   value={inv.date}  onsave={saveDate} /></dd>
@@ -1338,21 +1354,30 @@
                 context={{ name: c.name || '', total: money(due) }}
                 clientId={c.id}
                 invoiceId={inv.id}
-                initialBody={smsBody}
+                initialBody={paid ? receiptBody : smsBody}
               />
             {:else}
               <!-- Not a dead end: no phone ≠ no way to send. Offer the email
                    path inline, or the client record to fix the missing number. -->
               <div class="empty">
-                <p>No phone on file — can't text this invoice.</p>
-                {#if c?.email || inv.billToEmail}
-                  <Button variant="secondary" size="md" onclick={emailInvoice}>
+                <p>No phone for this customer yet. Copy the {paid ? 'receipt' : 'invoice'} link and send it any way you like.</p>
+                <Button variant="secondary" size="md" onclick={copyShareLink}>
+                  {#snippet icon()}<Icon name="link" size={14} />{/snippet}
+                  {#snippet children()}Copy the {paid ? 'receipt' : 'invoice'} link{/snippet}
+                </Button>
+                {#if !paid && (c?.email || inv.billToEmail)}
+                  <Button variant="ghost" size="md" onclick={emailInvoice}>
                     {#snippet icon()}<Icon name="mail" size={14} />{/snippet}
-                    {#snippet children()}Email it instead{/snippet}
+                    {#snippet children()}Email it{/snippet}
+                  </Button>
+                {:else if paid && (c?.email || inv.billToEmail)}
+                  <Button variant="ghost" size="md" onclick={emailReceipt}>
+                    {#snippet icon()}<Icon name="mail" size={14} />{/snippet}
+                    {#snippet children()}Email the receipt{/snippet}
                   </Button>
                 {:else if c}
-                  <Button variant="ghost" size="md" onclick={() => { close(); onClient?.(c.id); }}>
-                    {#snippet children()}Open client to add contact info{/snippet}
+                  <Button variant="ghost" size="md" onclick={() => { const to = c.id; close(); onClient?.(to); }}>
+                    {#snippet children()}Add their phone or email{/snippet}
                   </Button>
                 {/if}
               </div>

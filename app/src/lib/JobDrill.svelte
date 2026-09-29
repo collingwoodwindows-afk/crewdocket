@@ -940,8 +940,8 @@
           { label: 'Address',  value: jobAddress || '—', wrap: true }
         ]}
         menuItems={canEdit ? [
-          { key: 'open-client', label: 'Open client',    icon: 'client', onclick: () => { if (c) { close(); onClient?.(c.id); } } },
-          ...(linkedInvoice ? [{ key: 'open-invoice', label: 'Open linked invoice', icon: 'invoices', onclick: () => { close(); openInvoice(linkedInvoice.id); } }] : []),
+          { key: 'open-client', label: 'Open client',    icon: 'client', onclick: () => { if (c) { const to = c.id; close(); onClient?.(to); } } },
+          ...(linkedInvoice ? [{ key: 'open-invoice', label: 'Open linked invoice', icon: 'invoices', onclick: () => { const to = linkedInvoice.id; close(); openInvoice(to); } }] : []),
           { key: 'duplicate',   label: 'Duplicate job',  icon: 'copy',   onclick: async () => {
               try {
                 const nowIso = new Date().toISOString();
@@ -1223,7 +1223,7 @@
                   <dd>
                     {#if c}
                       {#if canEdit}
-                        <button class="link" type="button" onclick={() => { close(); onClient?.(c.id); }}>{c.name} →</button>
+                        <button class="link" type="button" onclick={() => { const to = c.id; close(); onClient?.(to); }}>{c.name} →</button>
                       {:else}
                         <span>{c.name}</span>
                       {/if}
@@ -1311,7 +1311,7 @@
                     <dt>Invoice</dt>
                     <dd>
                       {#if linkedInvoice}
-                        <button class="link" type="button" onclick={() => { close(); openInvoice(linkedInvoice.id); }}>
+                        <button class="link" type="button" onclick={() => { const to = linkedInvoice.id; close(); openInvoice(to); }}>
                           #{linkedInvoice.num ?? linkedInvoice.id} · {money(Number(linkedInvoice.grand) || Number(linkedInvoice.total) || 0)} · {isInvoicePaid(linkedInvoice) ? 'paid' : 'open'} →
                         </button>
                       {:else if isDone}
@@ -1685,7 +1685,7 @@
               <div class="empty">
                 <p>No phone on file for this client — nothing to text yet.</p>
                 {#if c && canEdit}
-                  <Button variant="secondary" size="md" onclick={() => { close(); onClient?.(c.id); }}>
+                  <Button variant="secondary" size="md" onclick={() => { const to = c.id; close(); onClient?.(to); }}>
                     {#snippet icon()}<Icon name="client" size={14} />{/snippet}
                     {#snippet children()}Open client to add a number{/snippet}
                   </Button>

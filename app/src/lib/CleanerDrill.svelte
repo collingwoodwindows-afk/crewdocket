@@ -829,7 +829,7 @@
               <div class="empty">
                 <p>Nothing on the schedule for {displayName} today.</p>
                 {#if upcomingJobs[0]}
-                  <button class="empty-link" type="button" onclick={() => { close(); openJob(upcomingJobs[0].id); }}>
+                  <button class="empty-link" type="button" onclick={() => { const to = upcomingJobs[0].id; close(); openJob(to); }}>
                     Next job {relativeDay(upcomingJobs[0].date)}{upcomingJobs[0].time ? ' · ' + fmtTime(upcomingJobs[0].time) : ''} →
                   </button>
                 {/if}
