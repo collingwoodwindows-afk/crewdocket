@@ -699,6 +699,12 @@
 
   async function linkBookedJobToQuote(jobId) {
     if (jobId == null || !q) return;
+    // Everything read off this drill is captured now: the schedule sheet
+    // opens the new job the moment it's booked, which swaps this drill out
+    // and nulls quoteId/q while the writes below are still in flight. (The
+    // quote was never stamped convertedJobId, so it read "not booked" and
+    // offered to book it again.)
+    const qid      = quoteId;
     const qNum     = q.id;
     const invId    = q.convertedInvoiceId ?? null;
     const scopeTxt = quoteScopeNote();
@@ -731,7 +737,7 @@
       }
       return patch;
     });
-    if (isFirst) await updateQuote(quoteId, { convertedJobId: jobId });
+    if (isFirst) await updateQuote(qid, { convertedJobId: jobId });
   }
 
   // Duplicate the current quote into a new draft. Sam uses this to clone
@@ -1721,6 +1727,7 @@
   subtitle="From quote #{q?.id}"
   onscheduled={async ({ jobId } = {}) => {
     scheduleModalOpen = false;
+    const invoiceLinked = q?.convertedJobId == null ? (q?.convertedInvoiceId ?? null) : null;
     // Close the ring BEFORE the drill closes — `q` is read inside.
     try { await linkBookedJobToQuote(jobId); }
     catch (e) {
@@ -1729,9 +1736,8 @@
       close();
       return;
     }
-    toast.success(q?.convertedInvoiceId
-      ? 'First ' + jobNoun() + ' booked · linked to invoice #' + q.convertedInvoiceId
-      : 'First ' + jobNoun() + ' booked');
+    // The sheet already said "Scheduled"; only the invoice link is news.
+    if (invoiceLinked != null) toast.success('Linked to invoice #' + invoiceLinked);
     close();
   }}
   oncancel={() => { scheduleModalOpen = false; }}

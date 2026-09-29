@@ -60,6 +60,13 @@ try {
   const secondLead = await S.createLead({ name: 'Ali Chen' }).catch((e) => e);
   ok(secondLead === made.createLead + 1, 'lead numbers count up', String(secondLead));
 
+  // An edit aimed at nothing (a sheet closed before its write went out) is
+  // an error, not a silent no-op.
+  for (const fn of ['updateQuote', 'updateJob', 'updateClient', 'updateInvoice', 'updateLead', 'updateSeries']) {
+    const r = await S[fn](null, { notes: 'x' }).then(() => 'saved nothing, silently', (e) => e);
+    ok(r instanceof Error && /No \w+ to update/.test(r.message), `${fn}(null) says it had nothing to update`, String(r));
+  }
+
   // A signed-in session's leftovers: records on the store, a share token
   // minted this session.
 

@@ -379,6 +379,11 @@
   // box is the way past it — the same contract Clients states.
   const QUOTE_CAP = 150;
   const shown = $derived(filtered.slice(0, QUOTE_CAP));
+  // An accepted quote's row says whether the work is on the schedule yet —
+  // by the quote's own link, or a job that points back at it.
+  const liveJobs = $derived((store.jobs || []).filter(j => j && !j.deletedAt));
+  const jobDateById = $derived(new Map(liveJobs.map(j => [String(j.id), j.date])));
+  const jobDateByQuote = $derived(new Map(liveJobs.filter(j => j.quoteId != null).map(j => [String(j.quoteId), j.date])));
 
   // ─── The chase queue, from the page that owns the pipeline ────────────
   // It mounted on Dashboard and Calendar only, while THIS page reads the same
@@ -825,6 +830,13 @@
                   {#if s === 'expired'}
                     <!-- status pill already reads EXPIRED — repeating it here
                          doubled the signal on every expired row -->
+                  {:else if s === 'accepted'}
+                    {@const booked = (quote.convertedJobId != null ? jobDateById.get(String(quote.convertedJobId)) : undefined) ?? jobDateByQuote.get(String(quote.id))}
+                    {#if booked}
+                      <span class="exp-quiet">booked {relativeDay(booked)}</span>
+                    {:else if quote.convertedJobId == null && !quote.convertedInvoiceId}
+                      <span class="exp-count">not booked</span>
+                    {/if}
                   {:else if expDays != null && expDays > -8 && expDays <= 0 && s !== 'accepted' && s !== 'declined'}
                     <span class="exp-count" class:exp-urgent={expSoon}>{expDays === 0 ? 'today' : (-expDays) + 'd left'}</span>
                   {:else if quote.expires && s !== 'accepted' && s !== 'declined'}

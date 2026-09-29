@@ -902,6 +902,7 @@ async function patchQuotes(makePatch) {
  * failed re-mint is non-fatal and logged — the quote itself still saved.
  */
 export async function updateQuote(id, fields) {
+  requireId(id, 'quote');
   const nowIso = new Date().toISOString();
   const who = viewerName();
   await patchQuotes((raw) => ({
@@ -1793,6 +1794,12 @@ function replaceById(arr, id, patcher) {
   return (arr || []).map(x => x.id === id ? patcher(x) : x);
 }
 
+// An edit with no record to land on used to save nothing and say nothing —
+// e.g. a sheet that closed (nulling its id) before its write went out. Say so.
+function requireId(id, what) {
+  if (id == null || id === '') throw new Error(`No ${what} to update — it was closed or never saved`);
+}
+
 /**
  * The general job editor.
  * WRITES: `jobs[]` (matched row + lastEditedBy/At) and, when `total` changed
@@ -1805,6 +1812,7 @@ function replaceById(arr, id, patcher) {
  * job and its invoice can never disagree about the money.
  */
 export async function updateJob(id, fields) {
+  requireId(id, 'job');
   const nowIso = new Date().toISOString();
   const who = viewerName();
   const svcDefault = defaultService();
@@ -2038,6 +2046,7 @@ export async function createSeries(fields = {}) {
  * means. Callers wanting an immediate re-anchor pass nextDate explicitly.
  */
 export async function updateSeries(id, fields) {
+  requireId(id, 'plan');
   const nowIso = new Date().toISOString();
   await patchData((raw) => ({
     recurringSeries: (raw.recurringSeries || []).map(s =>
@@ -2676,6 +2685,7 @@ export async function rescheduleJob(id, { date, time }) {
  * it must stay the ONLY way a client record is edited.
  */
 export async function updateClient(id, fields) {
+  requireId(id, 'client');
   const nowIso = new Date().toISOString();
   const who = viewerName();
   await patchData((raw) => ({
@@ -2867,6 +2877,7 @@ export async function createInvoice(fields = {}) {
  * non-fatal and logged.
  */
 export async function updateInvoice(id, fields) {
+  requireId(id, 'invoice');
   const nowIso = new Date().toISOString();
   const who = viewerName();
   await patchData((raw) => ({
@@ -3131,6 +3142,7 @@ export async function upsertCrewMember(name, fields = {}) {
  * GUARANTEES: an unknown id is a no-op; the array never changes length.
  */
 export async function updateLead(id, fields) {
+  requireId(id, 'lead');
   const nowIso = new Date().toISOString();
   const who = viewerName();
   await patchData((raw) => ({

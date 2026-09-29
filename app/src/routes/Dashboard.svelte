@@ -220,8 +220,10 @@
   // phone) and no job exists for it. The most bookable thing on the board.
   const acceptedToBook = $derived.by(() => {
     if (!isAdmin) return [];
+    const quotesWithJobs = new Set((store.jobs || []).filter(j => j && j.quoteId != null && !j.deletedAt).map(j => String(j.quoteId)));
     return (store.quotes || [])
-      .filter(q => String(q.status || '').toLowerCase() === 'accepted' && q.convertedJobId == null && !q.deletedAt)
+      .filter(q => String(q.status || '').toLowerCase() === 'accepted' && q.convertedJobId == null && !q.deletedAt
+        && !quotesWithJobs.has(String(q.id)))
       .sort((a, b) => String(a.acceptedAt || a.date || '').localeCompare(String(b.acceptedAt || b.date || '')));
   });
 

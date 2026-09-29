@@ -39,6 +39,14 @@ ok(/new Set\(activeQuoteItems\(q\?\.items, currentTier\)/.test(drill), '…each 
 
 ok(/\{#if salesOptions\(\)\.length > 0\}\s*<div class="field">\s*<span class="field-label">Sold by/.test(sched), 'the schedule sheet only asks "sold by" when someone sells on commission');
 
+// The ring closes even though the schedule sheet swaps the quote out for
+// the new job mid-write: the quote id is captured before any await.
+const link = drill.slice(drill.indexOf('async function linkBookedJobToQuote'), drill.indexOf('// Duplicate the current quote'));
+ok(/const qid\s+= quoteId;/.test(link) && /updateQuote\(qid, \{ convertedJobId: jobId \}\)/.test(link), 'the booked job is stamped on the quote it came from');
+const list = fs.readFileSync(path.join(LIB, '..', 'routes', 'Quotes.svelte'), 'utf8');
+ok(/booked \{relativeDay\(booked\)\}/.test(list) && /not booked/.test(list), 'accepted quotes say "booked Fri" or "not booked" on the list');
+ok(/jobDateByQuote\.get\(String\(quote\.id\)\)/.test(list), '…counting a job that points back at the quote');
+
 // The booked job's "Sold by": the business's own commission rate, not the
 // 30%/40% the app was forked with; and no row at all when nobody sells.
 ok(!/'online' \? 30 : 40/.test(job) && /salesPctFor\(saleAttr\.person, saleAttr\.channel\)/.test(job), "the job's commission line uses the business's own rate");
