@@ -4,7 +4,7 @@
   import { comms } from './comms.svelte.js';
   import { isInvoicePaid } from './pay.js';
   import { signOut, onNetChange } from './firestore.js';
-  import { MOD_KEY } from './format.js';
+  import { MOD_KEY, initials } from './format.js';
   // Identity seam (lib/business.js — a LEAF; it imports only format.js, so this
   // edge cannot start a cycle). The chrome used to spell the operator's company
   // name into a `title` attribute on every screen of every session; it now asks
@@ -114,11 +114,14 @@
     { path: '/my-pay',    label: 'Commissions', icon: 'dollar',   group: 'Money' }
   ];
 
-  const nav = $derived(
-    store.viewAs === 'admin'              ? adminNav
-    : isSalesView() ? salesNav
-    : cleanerNav
-  );
+  const nav = $derived.by(() => {
+    const base = store.viewAs === 'admin' ? adminNav : isSalesView() ? salesNav : cleanerNav;
+    // Drafts only has anything in it once a campaign's replies have been
+    // drafted; until then it is a nav item for an empty page. It shows the
+    // moment there is a draft (and while you're on it).
+    if ((store.smsDrafts || []).length === 0 && !isActive('/drafts')) return base.filter(n => n.path !== '/drafts');
+    return base;
+  });
 
   // Admin mobile nav — added /jobs (Sam's morning dispatch view: date-grouped
   // job list with cleaner filters + needs-review chips) since he runs that
@@ -572,10 +575,11 @@
   const OFF_NAV_TITLES = { '/settings': 'Settings', '/my-pay': 'My Pay' };
   const offNavTitle = $derived(currentNavItem ? '' : (OFF_NAV_TITLES[route.pathname] || ''));
 
+  // The person's own initials ("RT" for Robin Test). The owner's read "SC"
+  // — the forked app's owner, hard-coded — on every business.
   function viewerInitials(v) {
-    if (v === 'admin') return 'SC';
     if (!v) return '?';
-    return v.slice(0, 2).toUpperCase();
+    return initials(viewerName()) || v.slice(0, 2).toUpperCase();
   }
   // Skip-to-content. Moves focus INTO the page rather than only scrolling to
   // it: the whole point of the control is that the next Tab press continues
