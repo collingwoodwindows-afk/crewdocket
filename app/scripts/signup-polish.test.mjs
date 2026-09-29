@@ -1,0 +1,28 @@
+// Signup reads like it was made for this person.
+//
+//   node app/scripts/signup-polish.test.mjs
+//
+// · The business-name example is a believable sign ("e.g. Northside
+//   Pressure Washing"), not "e.g. Pressure washing Co.".
+// · Step 1 says what to do if you do more than one trade.
+// · Step 3 focuses the first empty field (Your name sits above Email), and
+//   the name field asks autofill for a full name, not a first name — it is
+//   printed as the contact on quotes and invoices.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const src = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'routes', 'Signup.svelte'), 'utf8');
+
+let pass = 0;
+const failures = [];
+function ok(cond, name) { if (cond) pass++; else failures.push(name); }
+
+ok(/`e\.g\. Northside \$\{titleCase\(chosenTrade\)\}`/.test(src), 'the example name is title-cased like a real business');
+ok(/Do more than one\? Pick the main one/.test(src), 'more than one trade is answered');
+ok(/\(String\(ownerName \|\| ''\)\.trim\(\) \? emailInputEl : ownerInputEl\)\?\.focus\?\.\(\)/.test(src), 'step 3 starts at Your name');
+ok(/bind:this=\{ownerInputEl\}[\s\S]{0,120}autocomplete="name"/.test(src), 'full-name autofill');
+
+console.log(`signup polish: ${pass} passed, ${failures.length} failed`);
+if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

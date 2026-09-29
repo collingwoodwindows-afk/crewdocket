@@ -715,6 +715,7 @@
 
   let bizInputEl   = $state(null);
   let emailInputEl = $state(null);
+  let ownerInputEl = $state(null);
 
   // ── WHERE FOCUS GOES WHEN THE SCREEN CHANGES ────────────────────────────
   // Nothing moved it on a touch device. `pickTrade` focused the business-name
@@ -803,8 +804,11 @@
   // "e.g. General service Co.", an example of nothing. Someone who tapped
   // "Something else" is precisely the person the example cannot be guessed for,
   // so they get a shape rather than a wrong guess.
+  // Title-cased like a real sign on a truck: "e.g. Northside Pressure
+  // Washing", not "e.g. Pressure washing Co.".
+  const titleCase = (s) => String(s).split(' ').map(w => w === '&' ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   const namePlaceholder = $derived(
-    !trade || trade === SOMETHING_ELSE ? 'Your business name' : `e.g. ${chosenTrade} Co.`
+    !trade || trade === SOMETHING_ELSE ? 'Your business name' : `e.g. Northside ${titleCase(chosenTrade)}`
   );
 
   // Desktop autofocus only. Autofocusing on a phone throws the soft keyboard
@@ -889,7 +893,8 @@
     errorMsg = null;
     step = 3;
     await tick();
-    if (isDesktop()) emailInputEl?.focus?.();
+    // The first empty field — Your name sits above Email.
+    if (isDesktop()) (String(ownerName || '').trim() ? emailInputEl : ownerInputEl)?.focus?.();
     else focusStepTitle(3);
   }
 
@@ -1074,7 +1079,7 @@
       <!-- tabindex="-1" is not a tab stop; it makes the heading a place focus
            can be PUT when the screen changes under a thumb. See focusStepTitle. -->
       <h1 class="su-title" bind:this={s1TitleEl} tabindex="-1">What do you do?</h1>
-      <p class="su-sub">This sets up your price list. You can change every price later.</p>
+      <p class="su-sub">This sets up your price list. Do more than one? Pick the main one — the others' lists are one tap away later.</p>
 
       <div class="su-tiles">
         {#each tiles as t (t.key)}
@@ -1188,9 +1193,10 @@
             name="name"
             class="su-input"
             type="text"
+            bind:this={ownerInputEl}
             bind:value={ownerName}
             oninput={clearError}
-            autocomplete="given-name"
+            autocomplete="name"
             enterkeyhint="next"
             placeholder="How your crew and customers know you"
             aria-invalid={errorMsg?.field === 'owner-name' ? 'true' : undefined}
