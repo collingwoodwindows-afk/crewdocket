@@ -71,7 +71,9 @@
     }
   });
 
-  const joinUrl = $derived(result ? `${appOrigin()}/#/join?invite=${result.link}` : '');
+  // `w` names the business on the join screen ("Join Ridgeline Gutters"). It is
+  // only a heading: the invite token alone decides which business they join.
+  const joinUrl = $derived(result ? `${appOrigin()}/#/join?invite=${result.link}${businessName() ? '&w=' + encodeURIComponent(businessName()) : ''}` : '');
   const message = $derived(result
     ? `You're on the ${businessName() || 'team'} app. Open this on your phone to join: ${joinUrl}\n(Or enter code ${result.code} at ${appOrigin()}/#/join — it works once, for a week.)`
     : '');

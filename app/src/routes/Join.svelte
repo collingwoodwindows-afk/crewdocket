@@ -306,7 +306,7 @@
     </h1>
     <p class="jn-sub">
       {#if fromLink}
-        Your boss sent you this link. One tap and this phone is yours.
+        {workspace ? `${workspace} sent you this link.` : 'Your boss sent you this link.'} One tap and this phone is yours.
       {:else}
         Type the {CODE_LEN}-digit code your boss gave you. No email, no password.
       {/if}

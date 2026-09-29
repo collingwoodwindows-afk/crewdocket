@@ -29,5 +29,10 @@ ok(/class="sid-wrap"><div class="sid">/.test(door), 'the content sits inside a w
 const login = read('lib/LoginScreen.svelte');
 ok(/preAuthDoor\(route\.pathname\)/.test(login), 'the signed-out screen opens the join door from the same path');
 
+// The join link names the business ("Join Ridgeline Gutters").
+const invite = read('lib/InviteModal.svelte');
+ok(/&w=' \+ encodeURIComponent\(businessName\(\)\)/.test(invite), 'the invite link carries the business name');
+ok(/\$\{workspace\} sent you this link\./.test(read('routes/Join.svelte')), 'the join screen says who sent it');
+
 console.log(`signed-in door: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
