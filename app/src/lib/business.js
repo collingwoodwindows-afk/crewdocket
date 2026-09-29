@@ -137,10 +137,11 @@ export const TENANT_REQUIRED = Object.freeze({
     'Province or state code; nothing customer-facing reads it.'),
   serviceArea: req('', 'internal',
     'Map links pass the address as written.', ['city', 'region']),
+  // Worked out from the town (weather.svelte.js) — naming the town answers it.
   latitude: req(null, 'internal',
-    'The crew\'s weather strip has no location and stays hidden.'),
+    'The crew\'s weather strip has no location and stays hidden.', ['city']),
   longitude: req(null, 'internal',
-    'The other half of the weather location — set as a pair.'),
+    'The other half of the weather location — set as a pair.', ['city']),
   businessNumber: req('', 'legal',
     'Invoice and quote footers print no tax registration number.')
 });
@@ -989,10 +990,10 @@ export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   spec('email', 'Business email', 'Where customers reply — printed on your quotes and invoices.', 'text', { needsKind: 'email' }),
   spec('etransferEmail', 'E-transfer address', 'Where customers send money. Usually the same as your business email.', 'text', { needsKind: 'email' }),
   spec('website', 'Website', 'Printed in the footer of every customer document.', 'text'),
-  spec('city', 'Town', 'Used to make map links land in the right place.', 'text'),
+  spec('city', 'Town', "Map links land in the right place, and the crew's weather forecast is for here.", 'text'),
   spec('region', 'Province', 'Spelled out, e.g. Ontario.', 'text'),
-  spec('latitude', 'Weather latitude', "The forecast the crew sees. Look up your town's coordinates once.", 'text', { needsKind: 'geo' }),
-  spec('longitude', 'Weather longitude', 'The other half of the forecast location.', 'text', { needsKind: 'geo' }),
+  spec('latitude', 'Forecast latitude', 'Only to pin the weather somewhere other than your town — it is worked out from the town otherwise.', 'text', { needsKind: 'geo' }),
+  spec('longitude', 'Forecast longitude', 'The other half of that pin; set both or neither.', 'text', { needsKind: 'geo' }),
   spec('businessNumber', 'Business number', 'Your tax registration number, printed on invoices and quotes.', 'text'),
   spec('taxLabel', 'Tax name', 'What the tax line is called — HST, GST, Sales tax.', 'text'),
   spec('emailApp', 'Email opens in', 'Where the Email buttons write your message. Automatic uses Gmail on a computer when your business email is a Gmail address, and your own mail app everywhere else.', 'choice', {

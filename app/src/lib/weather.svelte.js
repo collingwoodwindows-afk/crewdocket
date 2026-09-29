@@ -31,7 +31,8 @@ import { todayISO } from './format.js';
 // and returns the compiled a small town pair when nothing is set or the
 // override is malformed, so on an empty settings map the request URL below is
 // byte-identical to the old hardcoded one.
-import { coordinates, timeZone } from './business.js';
+import { coordinates, timeZone, city, region } from './business.js';
+import { pickTownMatch } from './geo.js';
 
 // ─── THE REMAINING HARDCODED FACTS ──────────────────────────────────────
 // LAT/LON moved onto business.js coordinates() — read at CALL time on every
@@ -170,6 +171,41 @@ function parseDays(daily, today) {
   return out;
 }
 
+// ─── Where the business is, from its town ──────────────────────────────
+// Owners were asked to look up their town's latitude and longitude. Nobody
+// should: the Town field (Settings → Business → Place) is enough. The
+// coordinates come from open-meteo's free geocoder — same keyless service as
+// the forecast — preferring a Canadian match in the business's province, and
+// are remembered on this device per town so it asks once. A saved latitude/
+// longitude pair still wins (to pin the forecast somewhere specific).
+const GEO_KEY = 'cd.geo.v1:';
+const GEO_MISS_RETRY_MS = 24 * 3600 * 1000;
+
+async function townCoordinates(town, regionName) {
+  const t = String(town || '').trim();
+  if (!t) return null;
+  const key = GEO_KEY + t.toLowerCase() + '|' + String(regionName || '').trim().toLowerCase();
+  try {
+    const hit = JSON.parse(localStorage.getItem(key) || 'null');
+    if (hit && Number.isFinite(hit.lat) && Number.isFinite(hit.lon)) return { lat: hit.lat, lon: hit.lon };
+    if (hit && hit.miss && Date.now() - hit.at < GEO_MISS_RETRY_MS) return null;
+  } catch (_) { /* no storage: just ask */ }
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const killer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : null;
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(t)}&count=10&language=en&format=json`,
+      ctl ? { signal: ctl.signal } : undefined);
+    if (!r.ok) return null;
+    const found = pickTownMatch((await r.json())?.results, regionName);
+    try { localStorage.setItem(key, JSON.stringify(found || { miss: true, at: Date.now() })); } catch (_) {}
+    return found;
+  } catch (_) {
+    return null;
+  } finally {
+    if (killer) clearTimeout(killer);
+  }
+}
+
 // One in-flight request at a time. DaySheet, NightBoard and the dashboard
 // strip all poke loadWeather() on the same tick after a login; without this
 // they raced three identical requests and the last one home won.
@@ -182,7 +218,11 @@ export async function loadWeather(force = false) {
   const today = todayISO();
   // Read the business location at CALL time, not module-eval time, so a
   // settings save is picked up by the very next poke — no reload needed.
-  const { lat, lon } = coordinates();
+  let { lat, lon } = coordinates();
+  if (lat == null || lon == null) {
+    const town = await townCoordinates(city(), region());
+    if (town) ({ lat, lon } = town);
+  }
   // No location set yet: no forecast, and the strips stay hidden ('idle'),
   // rather than asking the API for somewhere that isn't the business.
   if (lat == null || lon == null) {

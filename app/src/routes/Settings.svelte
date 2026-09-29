@@ -146,7 +146,8 @@
       key: 'place',
       label: 'Place',
       help: 'Keeps map links landing in the right town and the weather strip on your sky.',
-      paths: ['business.city', 'business.region', 'business.latitude', 'business.longitude']
+      // Latitude/longitude fall to "More": the town answers them.
+      paths: ['business.city', 'business.region']
     },
     {
       key: 'documents',
@@ -293,7 +294,11 @@
 
   function fieldState(spec) {
     const path = spec.path;
-    const touched = Object.prototype.hasOwnProperty.call(drafts, path);
+    // `in`, not hasOwnProperty: on a Svelte 5 $state proxy, hasOwnProperty of
+    // a key that doesn't exist yet goes through getOwnPropertyDescriptor,
+    // which doesn't track — so the first keystroke in a setting never re-ran
+    // this, and the Save button never appeared. `in` (the `has` trap) tracks.
+    const touched = path in drafts;
     const current = spec.value;
     const shown = touched ? drafts[path] : toInputValue(spec, current);
     const canon = touched ? fromInputValue(spec, drafts[path]) : current;
@@ -1001,7 +1006,15 @@
             value={st.shown}
             aria-invalid={!st.ok}
             aria-describedby={`${fieldId(spec)}-foot`}
+            enterkeyhint="done"
             oninput={(e) => setDraft(spec.path, e.currentTarget.value)}
+            onkeydown={(e) => {
+              // Enter saves the field, Escape puts it back — no reaching for
+              // the Save button after typing a town.
+              if (e.isComposing) return;
+              if (e.key === 'Enter') { e.preventDefault(); saveField(spec); }
+              else if (e.key === 'Escape' && st.touched) { e.preventDefault(); clearDraft(spec.path); }
+            }}
           />
           {#if spec.kind === 'percent'}<span class="in-affix in-affix-end">%</span>{/if}
           {#if spec.kind === 'days'}<span class="in-affix in-affix-end">days</span>{/if}
