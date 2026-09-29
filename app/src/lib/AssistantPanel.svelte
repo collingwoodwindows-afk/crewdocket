@@ -36,6 +36,7 @@
   // own bar in the thumb corner).
 
   import { ai } from './ai.svelte.js';
+  import { jobNoun } from './trades.js';
   import { store, canManage } from './store.svelte.js';
   import {
     money, daysSince, invoiceDue, todayISO, isoOffsetDays,
@@ -261,7 +262,7 @@
       rows.push({
         key: 'client:' + c.id,
         title: c.name || 'Client #' + c.id,
-        meta: `${sinceLast}d since last clean · usually every ~${avgGap}d`,
+        meta: `${sinceLast}d since last ${jobNoun()} · usually every ~${avgGap}d`,
         right: `${over}d over`,
         tone: over > avgGap ? 'red' : 'amber',
         _amt: sinceLast,

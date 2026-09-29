@@ -25,9 +25,10 @@
   // IS what will happen.
 
   import { store } from './store.svelte.js';
+  import { tradeKey } from './trades.js';
   import { MOD_KEY } from './format.js';
   import {
-    CAMPAIGN_TEMPLATES, AUDIENCES, audienceLabel, buildAudience,
+    campaignTemplatesFor, AUDIENCES, audienceLabel, buildAudience,
     // ONE row about one campaign. The History tab below and the /campaigns
     // route render the same six facts — the status ladder (draft /
     // interrupted / partly failed / sent), the audience label with its own
@@ -574,6 +575,10 @@
   // null = follow the message: open while it is empty, folded once it is not.
   let tplOpen = $state(null);
   const tplShown = $derived(tplOpen ?? !body.trim());
+  // The business's own trade first, then texts for any business; every
+  // other trade's seasonal texts one tap away.
+  let tplAll = $state(false);
+  const templates = $derived(campaignTemplatesFor(tradeKey(), { all: tplAll }));
 
   // When everything still unresolved is an identity token, the fix is one
   // tap, not a trip back to the keyboard.
@@ -1711,7 +1716,7 @@
           <div class="cc-col">
             <div class="cc-field">
               <span class="micro">Campaign name</span>
-              <input class="cc-input" type="text" bind:value={name} placeholder="e.g. Fall cleaning push" />
+              <input class="cc-input" type="text" bind:value={name} placeholder="e.g. Fall booking push" />
             </div>
 
             <!-- The library is the way IN to a blank message, so it stands open
@@ -1720,13 +1725,13 @@
                  the campaign name and the message it fills. -->
             <div class="cc-field">
               <button class="tpl-toggle" type="button" onclick={() => tplOpen = !tplShown} aria-expanded={tplShown}>
-                <span class="micro">Seasonal templates</span>
-                <span class="tpl-toggle-n num">{CAMPAIGN_TEMPLATES.length}</span>
+                <span class="micro">Ready-made messages</span>
+                <span class="tpl-toggle-n num">{templates.length}</span>
                 <Icon name={tplShown ? 'chevron-up' : 'chevron-down'} size={11} />
               </button>
               {#if tplShown}
                 <div class="tpl-grid">
-                  {#each CAMPAIGN_TEMPLATES as t (t.key)}
+                  {#each templates as t (t.key)}
                     <button class="tpl-card" type="button" onclick={() => { applyCampaignTemplate(t); tplOpen = null; }} title={t.body}>
                       <span class="tpl-top">
                         <span class="tpl-label">{t.label}</span>
@@ -1736,6 +1741,9 @@
                     </button>
                   {/each}
                 </div>
+                <button class="tpl-more" type="button" onclick={() => tplAll = !tplAll}>
+                  {tplAll ? 'Just my trade' : 'Show every trade'}
+                </button>
               {/if}
             </div>
 
@@ -2483,6 +2491,8 @@
   }
   .tpl-toggle-n { font-size: var(--t-xs); color: var(--ink-3); }
   @media (hover: hover) { .tpl-toggle:hover, .tpl-toggle:hover .micro { color: var(--ink-1); } }
+  .tpl-more { appearance: none; background: none; border: 0; padding: 6px 2px; margin-top: 6px; min-height: 32px; font: inherit; font-size: var(--t-xs, 12px); color: var(--ink-3); text-decoration: underline; cursor: pointer; }
+  .tpl-more:hover { color: var(--ink-1); }
   .tpl-grid {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--s-5);

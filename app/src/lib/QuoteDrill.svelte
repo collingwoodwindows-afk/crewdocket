@@ -1676,7 +1676,7 @@
   suggestedTotal={scheduleSeed.total}
   suggestedService={scheduleSeed.service}
   suggestedSoldBy={scheduleSeed.soldBy}
-  title={q?.convertedJobId != null ? 'Book another clean' : 'Book first clean'}
+  title={q?.convertedJobId != null ? 'Book another ' + jobNoun() : 'Book the first ' + jobNoun()}
   subtitle="From quote #{q?.id}"
   onscheduled={async ({ jobId } = {}) => {
     scheduleModalOpen = false;
@@ -1689,8 +1689,8 @@
       return;
     }
     toast.success(q?.convertedInvoiceId
-      ? 'First clean booked · linked to invoice #' + q.convertedInvoiceId
-      : 'First clean booked');
+      ? 'First ' + jobNoun() + ' booked · linked to invoice #' + q.convertedInvoiceId
+      : 'First ' + jobNoun() + ' booked');
     close();
   }}
   oncancel={() => { scheduleModalOpen = false; }}

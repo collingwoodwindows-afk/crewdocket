@@ -306,7 +306,7 @@
       label: 'Review request',
       icon: 'star',
       base: 'automation.review',
-      what: 'Asks for a Google review while the clean windows are still the best thing they saw today.',
+      what: 'Asks for a Google review while the finished work is still the best thing they saw today.',
       trigger: 'Fires when a job is marked done.',
       dial: {
         field: 'delayHours', kind: 'hours', min: 1, max: 336, default: 4,
@@ -342,7 +342,7 @@
       when: (n, ctx) => {
         const gap = ctx?.exampleGapDays || 60;
         const day = Math.round(gap * n);
-        return `once a regular is ${fmtRatio(n)}× their usual gap past their last clean `
+        return `once a regular is ${fmtRatio(n)}× their usual gap past their last ${jobNoun()} `
              + `(a client who books every ${gap} days → day ${day})`;
       },
       audience: 'that client'
@@ -715,7 +715,7 @@
   import { money } from './format.js';
   import { toast } from './toast.svelte.js';
   import Icon from './Icon.svelte';
-  import { serviceNoun } from './trades.js';
+  import { serviceNoun, jobNoun } from './trades.js';
 
   // headless: the host already titles this section (Settings' panel header
   // says "Automation / Automatic messages"), so the component's own eyebrow and

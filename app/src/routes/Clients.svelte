@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { jobNoun, jobNounWithArticle } from '../lib/trades.js';
   import { store, canManage } from '../lib/store.svelte.js';
   import { mapsUrl, directionsUrl } from '../lib/maps.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
@@ -48,7 +49,7 @@
     const e164 = normalizePhone(c.phone || '');
     const addr = String(c.address || '').trim();
     const out = [{ key: 'open', label: 'Open client', icon: 'external', onclick: () => openClient(c.id) }];
-    if (canManage()) out.push({ key: 'book', label: 'Book a clean', icon: 'calendar', onclick: () => bookFor(c) });
+    if (canManage()) out.push({ key: 'book', label: 'Book ' + jobNounWithArticle(), icon: 'calendar', onclick: () => bookFor(c) });
     if (e164) {
       out.push({ key: 'call', label: 'Call ' + who, icon: 'phone', onclick: () => { location.href = 'tel:' + e164; } });
       out.push({ key: 'text', label: 'Text ' + who, icon: 'messages', onclick: () => { location.href = 'sms:' + e164; } });
@@ -679,7 +680,7 @@
                   <span class="dot-recency" data-tone={recencyTone(relDays, c._cadence)} aria-hidden="true"></span>
                   {recencyLabel(relDays)}
                 </span>
-                <span class="rf-k">last clean</span>
+                <span class="rf-k">last {jobNoun()}</span>
               </span>
               <span class="rel-fact">
                 <span class="rf-v">{c._cadence ? '~ every ' + overdueLabel(c._cadence) : '—'}</span>
@@ -869,7 +870,7 @@
                 <span class="cli-stat-val cli-last">
                   {#if c._last}<span class="dot-recency" data-tone={rTone}></span>{recencyLabel(lastDays)}{:else}<span class="cli-muted">never</span>{/if}
                 </span>
-                <span class="cli-stat-label">last clean</span>
+                <span class="cli-stat-label">last {jobNoun()}</span>
               </span>
             </button>
 

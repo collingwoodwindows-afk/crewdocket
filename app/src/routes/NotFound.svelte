@@ -29,7 +29,7 @@
       aliases: ['schedule', 'scheduling', 'bookings', 'agenda', 'diary', 'week', 'day'] },
     { path: '/jobs', label: 'Jobs', icon: 'jobs',
       hint: 'Every job on the board, by status and crew',
-      aliases: ['job', 'work', 'dispatch', 'board', 'visits', 'cleans', 'appointments'] },
+      aliases: ['job', 'work', 'dispatch', 'board', 'visits', 'cleans', 'washes', 'installs', 'appointments'] },
     // `need: 'manage'` on the six customer-book routes. Every one of them
     // now bounces a non-manager on mount, and offering a row into a page
     // that immediately throws you out is the "second dead end wearing a

@@ -117,7 +117,6 @@ import { DEMO } from './demo.js';
 import { sendSMS, threadForPhone } from './comms.svelte.js';
 import { isInvoicePaid, isJobDone } from './pay.js';
 import { invoiceDue, money } from './format.js';
-import { ownerFirstName, businessName, shortName, reviewUrl } from './business.js';
 // ONE segment counter in this app, and it is not this file's. sms-encoding.js
 // knows the GSM 03.38 basic AND extension tables (an extension character costs
 // TWO septets, which every naive regex counter gets wrong) and it carries the
@@ -138,137 +137,9 @@ export const MAX_CAMPAIGNS = 40;
 export const MAX_RECIPIENTS_PER_RUN = 500;
 
 // ─────────────── Campaign template library ───────────────
-// Marketing blasts, distinct from the operational SMS templates (comms
-// getTemplates()). {first} = first name, {name} = full name. Custom
-// libraries can be saved to data.campaignTemplates later; for now these
-// ship with the app and the body is always editable before send.
-//
-// WHITE-LABEL: every body is a GETTER that fills operator identity through
-// the business.js seam (ownerFirstName / businessName / shortName /
-// reviewUrl) at READ time, not module-eval time. Three reasons it is a
-// getter and not an identity token:
-//   1. The campaign send path (renderCampaignBody → runCampaign) fills only
-//      {first}/{name} — an {owner} or {business} token in a campaign body is
-//      a BLOCKER at send time, by design (unresolvedPlaceholders).
-//   2. `t.body` stays a plain string property, so every consumer — the
-//      composer's template cards, its title tooltip, applyCampaignTemplate —
-//      reads it unchanged, and the card previews show the real name, not a
-//      raw token.
-//   3. Resolvers read the owner's saved settings live, so a rename lands in
-//      the library the moment it is saved. With no settings the fallbacks
-//      reproduce today's compiled strings byte for byte.
-export const CAMPAIGN_TEMPLATES = [
-  {
-    key: 'fall-clean', label: 'Fall cleaning', season: 'Sep–Nov', icon: 'sparkle',
-    get body() { return `Hi {first}, it's ${ownerFirstName()} from ${businessName()}. Fall booking is open - windows, gutters and eaves cleared before the snow flies. Reply BOOK with a day that works and we'll lock you in. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'gutters', label: 'Gutter clean-out', season: 'Oct–Nov', icon: 'sparkle',
-    get body() { return `Hi {first}, ${ownerFirstName()} from ${shortName()} here. Leaves are down - time to clear the gutters before freeze-up. We're routing your neighbourhood soon. Reply YES and we'll add you to the run. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'bins', label: 'Garbage bin cleaning', season: 'All year', icon: 'trash',
-    // Sells the benefit, not the gross-out. The shipped library is what a
-    // white-label buyer inherits verbatim; "no more maggots" is a direct-
-    // response line an owner can add themselves, not a default we hand them.
-    get body() { return `Hi {first}, it's ${ownerFirstName()} from ${shortName()}. New service: garbage bin cleaning - $35/bin one-time or $25/bin on a monthly plan, recycle bins $10. Fresh bins, no smell. Reply BINS and we'll clean them on your next pickup day. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'xmas-lights', label: 'Christmas lights', season: 'Nov–Dec', icon: 'sparkle',
-    get body() { return `Hi {first}, ${ownerFirstName()} from ${shortName()}. We hang Christmas lights - supply, install, takedown in January included. Spots fill fast once the snow starts. Reply LIGHTS for a quick quote. Reply STOP to opt out.`; }
-  },
-  // ─── SNOW ─────────────────────────────────────────────────────────────
-  // A different sale from every other template above it. Window cleaning is
-  // planned and seasonal; snow is CONTRACTED then REACTIVE, so it needs four
-  // messages at four different moments rather than one blast:
-  //
-  //   season-open  Sep-Oct   before anyone is thinking about it, when the
-  //                          rate can still be locked and the route planned
-  //   commercial   Sep-Nov   the property manager, who buys on liability and
-  //                          reliability, not on price
-  //   residential  Oct-Dec   the homeowner, who buys on not shovelling
-  //   storm        Dec-Mar   REASSURANCE on the morning, not a sale
-  //
-  // Every body is GSM-7 SAFE: ASCII hyphens, straight quotes, no em dash. One
-  // em dash flips the whole message to UCS-2 and drops the segment from 160
-  // characters to 70, so a two-segment blast silently becomes four. On 181
-  // heads at the real Ontario all-in rate that is the difference between about
-  // $6 and about $12 for the same words.
-  {
-    // ── THE MAKE-GOOD, 2026-08-23 ────────────────────────────────────────
-    // Written after a full-book blast went out by accident (no arm gate then;
-    // there is one now). It leads with the apology because that is the honest
-    // order — the offer is the second sentence, not the first — and it is the
-    // one template in this library that references a previous send.
-    //
-    // Send this ONLY to the people who received the accidental blast. It makes
-    // no sense to anyone else, and apologising to somebody for a text they
-    // never got is its own small mess.
-    //
-    // IT IS AN INTEREST CHECK, NOT AN ANNOUNCEMENT. Neither service is
-    // committed to yet — the go/no-go depends on how many people reply. So the
-    // copy must never say "we're booking" or "we provide". It says we are
-    // weighing it up, asks for a no-obligation yes, and states the ONE thing
-    // that is unconditionally true: the Toolcat is in the area all winter.
-    // Promising a service you may not run is the fastest way to burn a book
-    // twice in one month.
-    key: 'winter-makegood', label: 'Apology + winter interest check', season: 'Aug-Nov', icon: 'check-circle',
-    get body() { return `Hi {first}, it's ${ownerFirstName()} from ${businessName()}. You got a text from us at 9pm on a Friday last week that was never meant to go out - we're setting up a new system here and it fired before I had it dialled in. Wrong message, worst possible time, and that's on me. It's sorted now, and sorry for barging in on your evening. What I'd actually been meaning to ask you about: we're looking at running snow clearing and Christmas lights this winter, and I'd rather ask than guess. Our Toolcat stays in town all season, so clearing and salting would be steady, not whenever someone gets around to driving over. Reply SNOW, LIGHTS or BOTH and I'll price your place, no obligation. If enough people are interested I'll come back with numbers in about a week. Reply STOP to opt out.`; }
-  },
-  {
-    // Same winter offer WITHOUT the apology — for the rest of the book, and
-    // for next year when the mistake is ancient history.
-    key: 'winter-both', label: 'Snow + lights interest check', season: 'Sep-Nov', icon: 'sparkle',
-    get body() { return `Hi {first}, it's ${ownerFirstName()} from ${businessName()}. Something I've been meaning to ask you about: we're looking at running snow clearing and Christmas lights this winter, and I'd rather ask than guess. Our Toolcat stays in town all season, so clearing and salting would be steady through every storm, not whenever someone gets around to driving over. Reply SNOW, LIGHTS or BOTH and I'll price your place, no obligation. If enough people are interested I'll follow up with numbers in about a week. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'snow-season-open', label: 'Snow signup open', season: 'Sep–Oct', icon: 'clock',
-    get body() { return `Hi {first}, it's ${ownerFirstName()} from ${businessName()}. Snow signup is open for this winter. Book before the first storm and your rate is locked for the season - driveways, lots and salting. Reply SNOW for a price on your place. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'snow-commercial', label: 'Snow - commercial', season: 'Sep–Nov', icon: 'sparkle',
-    get body() { return `Hi {first}, ${ownerFirstName()} from ${businessName()}. We're taking on snow contracts this winter - lots, sidewalks and salting, cleared before your doors open. Seasonal or per-storm, and we carry the liability. Reply SNOW and I'll price your property. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'snow-residential', label: 'Snow - driveways', season: 'Oct–Dec', icon: 'sparkle',
-    get body() { return `Hi {first}, ${ownerFirstName()} from ${shortName()} here. Driveway clearing this winter - we're through before you leave in the morning. One seasonal rate, no per-visit surprises. Reply SNOW to get on the route. Reply STOP to opt out.`; }
-  },
-  {
-    // NOT A SALE. This one goes out at 5am to people who have already paid,
-    // and its whole job is to stop them phoning to ask whether you are coming.
-    // Keep it short: it is read one-handed, in the dark, before coffee.
-    key: 'snow-storm', label: 'Storm morning', season: 'Dec–Mar', icon: 'clock',
-    get body() { return `Hi {first}, ${ownerFirstName()} here. We're out on the route this morning and you're on the list - no need to call. Reply if anything needs a second pass. Reply STOP to opt out.`; }
-  },
-  {
-    // The only template in the library that ASKS FOR NOTHING, and it is here
-    // on purpose. A December note with no offer in it is what makes the March
-    // message land; a year of only invoices and sales texts is how a warm book
-    // goes cold.
-    key: 'xmas-greeting', label: 'Christmas thank-you', season: 'Dec', icon: 'check-circle',
-    get body() { return `Hi {first}, ${ownerFirstName()} from ${businessName()}. No sales pitch - just a thank you for your business this year. It's been a good one because of customers like you. Merry Christmas, and we'll see you in the new year. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'spring-windows', label: 'Spring windows', season: 'Mar–May', icon: 'sparkle',
-    get body() { return `Hi {first}, it's ${ownerFirstName()} from ${businessName()}. Spring booking is open - first cleans of the season get priority slots. Reply BOOK with a day that works. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'lawns', label: 'Lawn care', season: 'Apr–Oct', icon: 'sparkle',
-    get body() { return `Hi {first}, ${ownerFirstName()} from ${shortName()}. We're adding lawn cutting to our routes this season - same crew you already trust. Reply LAWN and we'll price your property. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'reengage', label: 'Win-back (quiet 90d+)', season: 'Any', icon: 'clock',
-    get body() { return `Hi {first}, it's been a while! Ready for another cleaning? Reply with a day that works and I'll get you on the calendar. - ${ownerFirstName()}, ${shortName()}. Reply STOP to opt out.`; }
-  },
-  {
-    key: 'quote-chase', label: 'Quote follow-up', season: 'Any', icon: 'check-circle',
-    get body() { return `Hi {first}, ${ownerFirstName()} from ${shortName()} - just making sure you got the quote we sent over. Any questions, I'm right here. Want me to lock in a date? Reply STOP to opt out.`; }
-  },
-  {
-    key: 'review-push', label: 'Review request', season: 'Any', icon: 'check-circle',
-    get body() { return `Hi {first}, thanks again for choosing ${businessName()}! If you were happy with the work, a quick Google review goes a long way: ${reviewUrl()} - ${ownerFirstName()}. Reply STOP to opt out.`; }
-  }
-];
+// Lives in campaignLibrary.js: a library for any business plus seasonal
+// texts per trade (the composer shows the business's own trade first).
+export { CAMPAIGN_TEMPLATES, campaignTemplatesFor } from './campaignLibrary.js';
 
 // ─────────────── Rendering ───────────────
 export function renderCampaignBody(body, client) {

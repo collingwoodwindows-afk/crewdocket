@@ -18,7 +18,7 @@
   // Settings sees the new rate here without a redeploy.
   import { livePriceBook } from './catalog.js';
   import { todayISO, money, fmtTime } from './format.js';
-  import { workerNoun } from './trades.js';
+  import { workerNoun, jobNoun } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
   // "Cleaner" is this trade's word, not every trade's. workerNoun() resolves
@@ -358,7 +358,7 @@
 
         <label class="field">
           <span class="field-label">Note <span class="optional">optional</span></span>
-          <input class="text-input" type="text" bind:value={note} placeholder="e.g. First clean after lead conversion" />
+          <input class="text-input" type="text" bind:value={note} placeholder={`e.g. First ${jobNoun()} after lead conversion`} />
         </label>
       </div>
 

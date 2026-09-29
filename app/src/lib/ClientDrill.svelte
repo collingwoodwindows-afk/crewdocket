@@ -538,7 +538,7 @@
         val: money(cur),
         sub: prev > 0
           ? money(prev) + ' the year before'
-          : curN + ' clean' + (curN === 1 ? '' : 's') + ' this year'
+          : jobCount(curN) + ' this year'
       };
     }
     if (paidCleans.length) return { val: '—', sub: 'nothing in the last year' };
@@ -760,7 +760,7 @@
     }
     for (const j of upcoming) {
       out.push({ k: 'job', id: j.id, date: j.date || '', label: relativeDay(j.date) || 'Booked',
-                 sub: j.service || 'Clean', amt: Number(j.total) || 0, age: null });
+                 sub: j.service || jobNoun({ cap: true }), amt: Number(j.total) || 0, age: null });
     }
     // Money first (collectible today), then proposals going cold, then the
     // next visit. Within a class: oldest first — that's the one to chase.
@@ -884,7 +884,7 @@
     const doneJobs = statementJobs.filter(isJobDone);
     rows.push([]);
     rows.push(['Summary', period]);
-    rows.push(['Cleans completed', String(doneJobs.length)]);
+    rows.push([jobNoun({ plural: true, cap: true }) + ' completed', String(doneJobs.length)]);
     rows.push(['Work performed (pre-tax)', doneJobs.reduce((s, j) => s + (Number(j.total) || 0), 0).toFixed(2)]);
     rows.push(['Invoiced (HST included)', statementInvoiced.toFixed(2)]);
     rows.push(['Paid', (statementInvoiced - statementOutstanding).toFixed(2)]);
@@ -1041,7 +1041,7 @@
         bind:active={tab}
         tabs={tabsDef}
         facts={[
-          { label: 'Last clean', value: daysSinceLastClean != null ? daysSinceLastClean + 'd ago' : '—' },
+          { label: 'Last ' + jobNoun(), value: daysSinceLastClean != null ? daysSinceLastClean + 'd ago' : '—' },
           { label: 'Next',       value: nextVisit ? relativeDay(nextVisit.date) : '—' },
           { label: 'Balance',    value: money(unpaid) },
           { label: 'Phone',      value: client.phone ? formatPhone(client.phone) : '—' }
@@ -1060,7 +1060,7 @@
                ONE pill vocabulary: flat, hairline-edged, sentence case — tone
                lives in the 6px dot, never in a filled capsule. -->
           {#if unpaid > 0}<span class="pill"><i class="pd" data-tone="gold"></i>{money(unpaid)} owed</span>{/if}
-          {#if isOverdue}<span class="pill"><i class="pd" data-tone="red"></i>Overdue · {daysSinceLastClean}d since clean</span>
+          {#if isOverdue}<span class="pill"><i class="pd" data-tone="red"></i>Overdue · {daysSinceLastClean}d since last {jobNoun()}</span>
           {:else if nextVisit}<span class="pill"><i class="pd" data-tone="green"></i>Next · {relativeDay(nextVisit.date)}{upcoming.length > 1 ? ' · +' + (upcoming.length - 1) + ' booked' : ''}</span>
           {:else if neverBooked}<span class="pill"><i class="pd" data-tone="red"></i>Never booked</span>
           {:else if effectiveCadence}<span class="pill">~{effectiveCadence}d cadence</span>{/if}
@@ -1088,7 +1088,7 @@
         {#snippet primary()}
           <Button variant="primary" size="md" onclick={() => quickScheduleOpen = true}>
             {#snippet icon()}<Icon name="calendar" size={14} />{/snippet}
-            {#snippet children()}{isOverdue ? 'Re-book now' : 'Schedule clean'}{/snippet}
+            {#snippet children()}{isOverdue ? 'Re-book now' : 'Schedule ' + jobNounWithArticle()}{/snippet}
           </Button>
           {#if client.phone}
             <Button variant="secondary" size="md" onclick={() => tab = 'message'}>
@@ -1316,7 +1316,7 @@
                     />
                   </dd>
                   {#if daysSinceLastClean != null}
-                    <dt>Last clean</dt>
+                    <dt>Last {jobNoun()}</dt>
                     <!-- "0d till due" read as a bug when they were already past
                          cadence — flip the phrasing once the gap goes negative. -->
                     <dd>{daysSinceLastClean}d ago{effectiveCadence ? (daysSinceLastClean > effectiveCadence ? ` · ${daysSinceLastClean - effectiveCadence}d past cadence` : ` · ${effectiveCadence - daysSinceLastClean}d till due`) : ''}</dd>
@@ -1357,7 +1357,7 @@
                     <div>
                       <span class="overdue-tag"><i class="pd" data-tone="red"></i>Overdue for re-book</span>
                       <p class="overdue-msg">
-                        Last cleaned <strong>{daysSinceLastClean}d</strong> ago.
+                        Last {jobNoun()} <strong>{daysSinceLastClean}d</strong> ago.
                         {#if effectiveCadence}Typical cadence is <strong>{effectiveCadence}d</strong> — overdue by <strong>{overdueBy}d</strong>.{/if}
                       </p>
                     </div>
@@ -1536,12 +1536,12 @@
               <h4 class="qh-title">{clientJobs.length === 0 ? 'No jobs yet' : clientJobs.length + ' job' + (clientJobs.length === 1 ? '' : 's')}</h4>
               <Button variant="primary" size="sm" onclick={() => quickScheduleOpen = true}>
                 {#snippet icon()}<Icon name="calendar" size={12} />{/snippet}
-                {#snippet children()}Schedule clean{/snippet}
+                {#snippet children()}Schedule {jobNounWithArticle()}{/snippet}
               </Button>
             </div>
             {#if clientJobs.length === 0}
               <div class="empty">
-                <p>Nothing booked or completed for {client.name || 'this client'} yet — their whole clean history will list here.</p>
+                <p>Nothing booked or completed for {client.name || 'this client'} yet — every {jobNoun()} they have will list here.</p>
               </div>
             {:else}
               <!-- One ledger, ruled by year. The header carries the only two

@@ -31,6 +31,7 @@
   // dashboard flags quotes going cold at 21d; a work queue chases at 7d.
 
   import Modal from './Modal.svelte';
+  import { jobNoun } from './trades.js';
   import Icon from './Icon.svelte';
   import ActionMenu from './ActionMenu.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
@@ -274,9 +275,10 @@
     const owner = ownerFirstName();
     const biz = businessName();
     const span = cadenceSpan(avgGap);
-    if (rung === 0) return `Hi ${first}, it's ${owner} from ${biz}. It's been about ${sinceLast} days since your last clean${span ? ` - it's usually about every ${span} for you, so you're about due` : " and you're about due"}. Want me to set up your next visit? - ${owner}`;
-    if (rung === 1) return `Hi ${first}, ${owner} from ${biz} again - you're a bit past your usual ${span || 'schedule'} and this week's filling up. Want me to lock in your next clean? - ${owner}`;
-    return `Hi ${first}, last nudge from me - if now's not the time for your regular clean, no problem at all, just say the word and I'll check back later in the season. Otherwise I can fit you in this week. - ${owner}`;
+    const jn = jobNoun();
+    if (rung === 0) return `Hi ${first}, it's ${owner} from ${biz}. It's been about ${sinceLast} days since your last ${jn}${span ? ` - it's usually about every ${span} for you, so you're about due` : " and you're about due"}. Want me to set up your next visit? - ${owner}`;
+    if (rung === 1) return `Hi ${first}, ${owner} from ${biz} again - you're a bit past your usual ${span || 'schedule'} and this week's filling up. Want me to lock in your next ${jn}? - ${owner}`;
+    return `Hi ${first}, last nudge from me - if now's not the time for your regular ${jn}, no problem at all, just say the word and I'll check back later in the season. Otherwise I can fit you in this week. - ${owner}`;
   }
   function leadSMS(name, rung) {
     const first = firstName(name);
@@ -461,7 +463,7 @@
           id: c.id,
           clientId: c.id,
           name: c.name || 'Client #' + c.id,
-          fact: `${sinceLast}d since last clean · ~${avgGap}d cadence`,
+          fact: `${sinceLast}d since last ${jobNoun()} · ~${avgGap}d cadence`,
           phone: c.phone || '',
           sms: regularSMS(c.name, sinceLast, avgGap, rung),
           rung,

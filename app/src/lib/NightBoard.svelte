@@ -8,6 +8,7 @@
   // Read-only over the store — this component writes nothing. The only side
   // effects are clipboard + sendSMS, both user-initiated and confirm-gated.
   import Modal from './Modal.svelte';
+  import { conditionsLabel } from './trades.js';
   import ConfirmInline from './ConfirmInline.svelte';
   import StatusPill from './StatusPill.svelte';
   import Icon from './Icon.svelte';
@@ -226,7 +227,7 @@
         <p class="nb-date">{longDate}</p>
       </div>
       {#if wx}
-        <span class="wx-chip" data-rating={wx.rating} title="Cleaning conditions: {wx.rating}">
+        <span class="wx-chip" data-rating={wx.rating} title="{conditionsLabel({ cap: true })}: {wx.rating}">
           <span class="wx-dot" aria-hidden="true"></span>
           <span class="wx-main">{wx.label}{wx.tmax != null ? ` ${wx.tmax}°` : ''}</span>
           <span class="wx-line">{wxLine}</span>
