@@ -47,13 +47,14 @@
     '/crew':        () => import('./routes/Crew.svelte'),
     '/my-pay':      () => import('./routes/MyPay.svelte'),
     '/admin':       () => import('./routes/Admin.svelte'),
+    '/profit':      () => import('./routes/Admin.svelte'),   // what the nav calls it
     // Owner-only. The route component redirects a non-admin on mount, same as
     // /admin; this map is only about which chunk to fetch.
     '/settings':    () => import('./routes/Settings.svelte')
   };
   // Two paths, one component — resolving either fills both so a jump between
   // them is synchronous. Same contract /comms and /messages have had.
-  const ALIASES = { '/': '/dashboard', '/dashboard': '/', '/comms': '/messages', '/messages': '/comms' };
+  const ALIASES = { '/': '/dashboard', '/dashboard': '/', '/comms': '/messages', '/messages': '/comms', '/admin': '/profit', '/profit': '/admin' };
   // Loaded route components, keyed by path. Once resolved, navigation back
   // to a route is fully synchronous again (no flash, no skeleton).
   const loadedRoutes = new Map();

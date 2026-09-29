@@ -1006,8 +1006,11 @@
     {/if}
 
     <!-- ───────── Integrity ─────────
-         Three watchdogs in the footnote voice. A dot
-         appears only on the row that has something to say. -->
+         Three watchdogs in the footnote voice, each shown ONLY when it has
+         something to say. "Refused writes 0 · the wipe guard has stopped
+         nothing" on every owner's profit page was the app talking to its
+         developers. -->
+    {#if hstOff.count > 0}
     <p class="db-line" class:warn={hstOff.count > 0}>
       {#if hstOff.count > 0}<span class="db-dot" aria-hidden="true"></span>{/if}
       {tax} stamps
@@ -1020,7 +1023,9 @@
         {/if}
       </span>
     </p>
+    {/if}
 
+    {#if guardTrips.count > 0}
     <p class="db-line" class:warn={guardTrips.count > 0}>
       {#if guardTrips.count > 0}<span class="db-dot" aria-hidden="true"></span>{/if}
       Refused writes
@@ -1033,7 +1038,9 @@
         {/if}
       </span>
     </p>
+    {/if}
 
+    {#if retention.reclaimable.total}
     <p class="db-line">
       Campaign history
       <strong class="num mono">{Math.round(retention.totalBytes / 102.4) / 10} KB</strong>
@@ -1043,6 +1050,7 @@
           : ' · nothing is prunable'}
       </span>
     </p>
+    {/if}
   </Panel>
 
   <!-- ───────── Cleaner payouts ─────────

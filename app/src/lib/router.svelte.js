@@ -242,7 +242,8 @@ export function navigate(to) {
 // the chrome has to agree too. Without this the Comms rail item, the Comms
 // bottom tab and the topbar crumb all read "nothing selected" on a page that
 // plainly IS Comms.
-const ALIASES = { '/messages': '/comms' };
+// `/profit` is what the nav calls the /admin page.
+const ALIASES = { '/messages': '/comms', '/profit': '/admin' };
 const canonical = (p) => ALIASES[p] || p;
 
 export function isActive(path) {
