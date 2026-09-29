@@ -27,5 +27,11 @@ ok(/\{:else if isNarrowed && store\.jobs\.length > 0\}/.test(read('Jobs.svelte')
 ok(/\{#if isNarrowed && \(store\.quotes \|\| \[\]\)\.length > 0\}/.test(read('Quotes.svelte')), 'Quotes: same');
 ok(/\{#if isNarrowed && \(store\.leads \|\| \[\]\)\.length > 0\}/.test(read('Leads.svelte')), 'Leads: same');
 
+// Leads on day one: one "No leads yet" (with the form link), not five kanban
+// columns each saying "No … leads", and not the form banner on top of it.
+const leads = read('Leads.svelte');
+ok(/\{:else if layout === 'kanban' && allLeads\.length > 0\}/.test(leads), 'Leads: no empty board of columns');
+ok(/!webDoorConnected && allLeads\.length > 0\}/.test(leads), 'Leads: the form banner waits for a lead');
+
 console.log(`empty lists: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

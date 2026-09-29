@@ -692,7 +692,8 @@
       </div>
     </div>
 
-    {#if store.loadState === 'ready' && !webDoorConnected}
+    {#if store.loadState === 'ready' && !webDoorConnected && allLeads.length > 0}
+      <!-- (An empty pipeline's own message already offers the form.) -->
       <!-- One line, a dot and a sentence: a fact about a door, not an alarm.
            Hidden until the book has loaded, so it can never claim "not
            connected" about data it has not read yet. -->
@@ -881,7 +882,9 @@
       </ul>
       <p class="loading-note" role="status">Loading the pipeline…</p>
     </Panel>
-  {:else if layout === 'kanban'}
+  {:else if layout === 'kanban' && allLeads.length > 0}
+    <!-- (With no leads at all, the list branch below speaks instead: one
+         "No leads yet" with the form link, not five columns of "No … leads".) -->
     <!-- ───────── Kanban board ─────────
          Each stage is its own calm Panel column (span 4 → packs 3-up then
          wraps). Lead cards are clean solid tiles. Drag-to-restage preserved
