@@ -289,6 +289,7 @@
   // house-build flag rather than asking the manifest directly.
   import * as tradesModule from './trades.js';
   import { livePriceBook } from './catalog.js';
+  import { route } from './router.svelte.js';
 
   let { autoOpen = 'empty-db' } = $props();
 
@@ -716,7 +717,13 @@
   // The pill stands in for the panel while the keyboard is up. `phase` is NOT
   // changed, so nothing is persisted and the panel comes straight back on
   // blur — the yield is a render decision, not a state change.
-  const collapsed = $derived(phase === 'min' || kbUp);
+  // Full-size on the dashboard only. Everywhere else it is the pill — open, it
+  // sat over the bottom-left of every list and ate the taps meant for the rows
+  // under it. Tapping the pill opens it on that page (openedOn) until the next
+  // navigation; nothing is persisted, so the dashboard still shows it whole.
+  let openedOn = $state(null);
+  const awayFromHome = $derived(route.pathname !== '/dashboard' && route.pathname !== '/');
+  const collapsed = $derived(phase === 'min' || kbUp || (awayFromHome && openedOn !== route.pathname));
 
   // ─── Controls ─────────────────────────────────────────────────────────
   function minimize() { phase = 'min'; persist('min'); }
@@ -729,6 +736,7 @@
       try { document.activeElement?.blur?.(); } catch (_) {}
     }
     phase = 'open';
+    openedOn = route.pathname;
     persist('open');
   }
   function dismiss()  { phase = 'hidden'; persist('dismissed'); }
