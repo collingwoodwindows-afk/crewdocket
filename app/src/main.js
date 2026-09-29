@@ -237,6 +237,7 @@ async function installOwnerSettings() {
   // only its step 4 (jobs that never got a done-time snapshot) reads live.
   pay.installPayResolvers({
     cleanerPct:               settings.cleanerPct,
+    hourlyRate:               settings.hourlyRate,
     salesTable:               settings.salesTable,
     contractorOwnerPct:       settings.contractorOwnerPct,
     staleLeadDays:            settings.staleLeadDays,

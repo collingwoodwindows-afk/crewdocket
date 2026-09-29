@@ -11,7 +11,8 @@
   // it from settings.trade; with nothing set it returns the literal that was
   // here before, so this business reads exactly as it did.
   const Worker = $derived(workerNoun({ cap: true }));
-  import { pctForCleaner, computePayStats, jobCut, isJobDone, isJobPaid, isJobCash, diffDaysFromToday, normCleaner, extraCleanerOf, payoutCleanerOf, extraSignedAmount, isDataLossExtra } from './pay.js';
+  import { pctForCleaner, hourlyRateFor, jobHours, computePayStats, jobCut, isJobDone, isJobPaid, isJobCash, diffDaysFromToday, normCleaner, extraCleanerOf, payoutCleanerOf, extraSignedAmount, isDataLossExtra } from './pay.js';
+  import PayBasisEditor from './PayBasisEditor.svelte';
   import { rollupByCrew, rollupByService } from './jobcost.js';
   import {
     STATEMENT_PERIODS, resolvePeriod, buildStatement,
@@ -107,6 +108,9 @@
 
   const displayName = $derived(key ? key.charAt(0).toUpperCase() + key.slice(1) : '');
   const ratePct = $derived(pctForCleaner(key));
+  // Paid by the hour instead of a share (0 = a share of each job).
+  const rateHourly = $derived(key ? hourlyRateFor(key) : 0);
+  const canSetPay = $derived(['owner', 'admin'].includes(store.currentUser?.role));
 
   // Their jobs — normCleaner handles the 'Me (Owner)' / 'Me' / 'Owner' aliases.
   const theirJobs = $derived.by(() => {
@@ -544,7 +548,7 @@
           // Reference, not alarms — same rule as the other drills' rails.
           // The hero already carries the balance; these are the four numbers
           // Sam reaches for before phoning a crew member.
-          { label: 'Rate',       value: Math.round(ratePct * 100) + '%' },
+          { label: 'Rate',       value: rateHourly > 0 ? money(rateHourly) + '/h' : Math.round(ratePct * 100) + '%' },
           { label: 'This week',  value: weekDone.length + (weekDone.length === 1 ? ' job · ' : ' jobs · ') + money(weekEarned) },
           { label: 'This month', value: monthDone.length + (monthDone.length === 1 ? ' job · ' : ' jobs · ') + money(monthEarned) },
           { label: 'Last job',   value: doneJobs[0]?.date ? relativeDay(doneJobs[0].date) : 'Never' }
@@ -628,7 +632,7 @@
               <section class="block">
                 <div class="block-head-row">
                   <h4 class="lead">No jobs assigned to {displayName} yet</h4>
-                  <span class="dim">paid at {Math.round(ratePct * 100)}% of the job</span>
+                  <span class="dim">{rateHourly > 0 ? `paid ${money(rateHourly)} an hour` : `paid at ${Math.round(ratePct * 100)}% of the job`}</span>
                 </div>
                 <p class="dim">
                   Their workload, weekly earnings and pay ledger all build from jobs where
@@ -926,7 +930,8 @@
                   {@const snapshotPct = Number(j.cleanerPctApplied) || null}
                   {@const computedCut = (Number(j.total) || 0) * currentPct}
                   {@const actualCut = jobCut(j)}
-                  {@const mismatch = snapshotPct != null && Math.abs(snapshotPct - currentPct) > 0.001}
+                  {@const hourlyJob = j.cleanerPayBasis === 'hourly' || (!isDone && hourlyRateFor(j.cleaner) > 0)}
+                  {@const mismatch = !hourlyJob && snapshotPct != null && Math.abs(snapshotPct - currentPct) > 0.001}
                   {@const isCash = String(j.payMethod || '').toLowerCase() === 'cash'}
                   <li class="audit-row" class:mismatch>
                     <button class="ar-btn" type="button" onclick={() => { close(); openJob(j.id); }}>
@@ -942,7 +947,7 @@
                       </span>
                       <span class="ar-right mono num">{money(Number(j.total) || 0)}</span>
                       <span class="ar-right ar-rate mono num" class:mismatch>
-                        {Math.round(currentPct * 100)}%
+                        {#if hourlyJob}{Number(j.cleanerHoursApplied) || jobHours(j)} h{:else}{Math.round(currentPct * 100)}%{/if}
                         {#if mismatch}<span class="ar-rate-snap" title="Snapshot rate at done-time">→{Math.round(snapshotPct * 100)}%</span>{/if}
                       </span>
                       <span class="ar-right ar-cut mono num" class:dim-cut={!isDone}>
@@ -969,6 +974,12 @@
           {/if}
 
           {#if tab === 'pay'}
+            {#if canSetPay}
+              <!-- How they are paid, set where the owner is looking at them. -->
+              <section class="pay-basis" aria-label="How {displayName} is paid">
+                <PayBasisEditor personKey={key} name={displayName} />
+              </section>
+            {/if}
             <!-- ── REDESIGNED PAY TAB ── ──────────────────────────────
                  1. Hero recap — same component as Overview, restates the
                     net-owed math so Sam always knows where the number
@@ -1715,6 +1726,7 @@
      to disappear and the four figures no longer read as a sum at all. The
      markup is unchanged: the Overview lines are buttons that jump to the Pay
      ledger, the Pay tab's copy is static and drives the receipt highlight. */
+  .pay-basis { margin: 0 0 var(--s-4); }
   .recap {
     display: flex;
     flex-direction: column;

@@ -6,7 +6,7 @@
     findInvoiceForJob, cleanerOptions
   } from './store.svelte.js';
   import { openInvoice, openJob } from './drills.svelte.js';
-  import { jobCut, pctForCleaner, salesAttribution, salesCut, isJobDone, isJobPaid, isJobCash, isInvoicePaid, isOwner } from './pay.js';
+  import { jobCut, pctForCleaner, hourlyRateFor, jobHours, salesAttribution, salesCut, isJobDone, isJobPaid, isJobCash, isInvoicePaid, isOwner } from './pay.js';
   import { salesOptions, ownerName, displayName } from './people.js';
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
@@ -491,6 +491,22 @@
       () => markJobPaid(jobId, method, { cashCollector: collector || null }),
       collector ? `Paid · cash · ${collector} collected` : 'Paid · cash'
     );
+  }
+  // Hours on a job someone is paid by the hour for — corrected by the office
+  // when the taps were wrong (forgot to press Done until the drive home).
+  // updateJob re-prices a finished job at the rate it was frozen with.
+  let hoursDraft = $state('');
+  let hoursEditing = $state(false);
+  function editHours() {
+    hoursDraft = String(Number(job?.cleanerHoursApplied) || jobHours(job) || '');
+    hoursEditing = true;
+  }
+  async function saveHours() {
+    const n = Number(String(hoursDraft).replace(/[^\d.]/g, ''));
+    if (!(n > 0 && n <= 24)) { toast.error('Enter the hours worked, between 0.25 and 24.'); return; }
+    const h = Math.round(n * 4) / 4;
+    await runStep('hours', 'Save hours', () => updateJob(jobId, { hoursWorked: h }), `${h} h saved`);
+    hoursEditing = false;
   }
   async function doUnmarkPaid() {
     await runStep('unpaid', 'Unmark paid', () => unmarkJobPaid(jobId), 'Marked unpaid — invoice updated too');
@@ -1425,19 +1441,38 @@
                       {@const currentPct = pctForCleaner(job.cleaner)}
                       {@const snapshotPct = Number(job.cleanerPctApplied) || null}
                       {@const computedCut = (Number(job.total) || 0) * currentPct}
-                      {@const mismatch = snapshotPct != null && Math.abs(snapshotPct - currentPct) > 0.001}
+                      {@const hourly = job.cleanerPayBasis === 'hourly' ? (Number(job.cleanerRateApplied) || 0) : (!isDone ? hourlyRateFor(job.cleaner) : 0)}
+                      {@const mismatch = !hourly && snapshotPct != null && Math.abs(snapshotPct - currentPct) > 0.001}
                       <dt>Crew payout</dt>
                       <dd class="kv-wide">
                         <div class="payout-row">
                           <span class="mono num">
-                            {money(job.cleanerPayout || (Number(job.total) * (Number(job.cleanerPctApplied) || currentPct)))}
-                            {#if job.cleanerPctApplied}
-                              <span class="dim">{' · '}{Math.round(Number(job.cleanerPctApplied) * 100)}% snapshot</span>
+                            {#if hourly > 0}
+                              {money(jobCut(job))}
+                              <span class="dim">{' · '}{Number(job.cleanerHoursApplied) || jobHours(job)} h × {money(hourly)}/h{isDone ? '' : ' as booked'}</span>
+                              {#if isDone && canEdit && !hoursEditing}
+                                <button class="hours-link" type="button" onclick={editHours}>Change hours</button>
+                              {/if}
                             {:else}
-                              <span class="dim">{' · '}{Math.round(currentPct * 100)}% live</span>
+                              {money(job.cleanerPayout || (Number(job.total) * (Number(job.cleanerPctApplied) || currentPct)))}
+                              {#if job.cleanerPctApplied}
+                                <span class="dim">{' · '}{Math.round(Number(job.cleanerPctApplied) * 100)}% snapshot</span>
+                              {:else}
+                                <span class="dim">{' · '}{Math.round(currentPct * 100)}% live</span>
+                              {/if}
                             {/if}
                           </span>
                         </div>
+                        {#if hoursEditing}
+                          <div class="hours-edit">
+                            <label for="jd-hours" class="dim">Hours worked</label>
+                            <input id="jd-hours" class="hours-in" type="text" inputmode="decimal" bind:value={hoursDraft} />
+                            <Button variant="secondary" size="sm" loading={busy === 'hours'} onclick={saveHours}>
+                              {#snippet children()}Save{/snippet}
+                            </Button>
+                            <button class="hours-link" type="button" onclick={() => { hoursEditing = false; }}>Cancel</button>
+                          </div>
+                        {/if}
                         {#if mismatch && canEdit}
                           <!-- Snapshot/current pct mismatch — common when the
                                legacy admin app stamped the wrong rate at
@@ -2301,6 +2336,10 @@
      and the snapshot updates to the current cleaner rate. Sam uses this
      to repair legacy Windfall jobs that paid Duk the wrong percentage. */
   .payout-row { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+  .hours-link { appearance: none; background: none; border: 0; padding: 2px 4px; margin-left: 6px; font: inherit; font-family: var(--font-sans); font-size: var(--t-xs, 12px); color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+  .hours-link:hover { color: var(--ink-0); }
+  .hours-edit { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-2); }
+  .hours-in { font: inherit; font-size: 16px; width: 6ch; min-height: 36px; padding: 4px 8px; color: var(--ink-0); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2); border-radius: var(--r-md); }
   /* Repair card — flat fill + hairline; the amber lives in the dot, not in
      a tinted wash and a 3px bar. */
   .payout-fix {

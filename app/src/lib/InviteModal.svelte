@@ -5,6 +5,7 @@
   // createInvite) puts them on the roster and hands back a six-digit code and
   // a link. The person opens the link — or types the code at #/join — and is
   // signed in with no password. Codes last a week and work once.
+  import { untrack } from 'svelte';
   import Modal from './Modal.svelte';
   import TextField from './TextField.svelte';
   import Button from './Button.svelte';
@@ -16,6 +17,7 @@
   import { businessName } from './business.js';
   import { toast } from './toast.svelte.js';
   import { DEMO } from './demo.js';
+  import { saveSettings, defaultCleanerPct } from './settings.svelte.js';
 
   let {
     open = $bindable(false),
@@ -30,9 +32,19 @@
   let role = $state('cleaner');
   let busy = $state(false);
   let error = $state('');
-  let result = $state(null);   // { code, link, expiresAt, name }
+  let result = $state(null);   // { code, link, expiresAt, name, key }
+  // How a new crew member is paid — asked here so there is no second trip to
+  // settings: a share of each job (the default) or by the hour.
+  let payBasis = $state('share');
+  let payValue = $state('');
 
   const isOwner = $derived(store.currentUser?.role === 'owner');
+  const canSetPay = $derived(['owner', 'admin'].includes(store.currentUser?.role));
+  const defaultSharePct = () => String(Math.round(defaultCleanerPct() * 1000) / 10);
+  function pickPay(b) {
+    payBasis = b;
+    payValue = b === 'hourly' ? '' : defaultSharePct();
+  }
   const roleTabs = $derived([
     { key: 'cleaner', label: 'Crew' },
     { key: 'sales', label: 'Sales' },
@@ -52,6 +64,10 @@
       error = '';
       result = null;
       busy = false;
+      payBasis = 'share';
+      // untrack: saving this person's pay changes the settings this reads, and
+      // must not re-run the reset and wipe the code they were just given.
+      payValue = untrack(defaultSharePct);
     }
   });
 
@@ -67,6 +83,10 @@
     e?.preventDefault?.();
     if (busy) return;
     if (!reissueFor && !name.trim()) { error = 'Add their name — it is how jobs and pay find them.'; return; }
+    const setsPay = !reissueFor && role === 'cleaner' && canSetPay;
+    const payNum = Number(String(payValue).replace(/[$%,\s]/g, ''));
+    if (setsPay && payBasis === 'hourly' && !(payNum > 0 && payNum <= 500)) { error = 'Enter what you pay an hour, e.g. 25.'; return; }
+    if (setsPay && payBasis === 'share' && !(payNum >= 0 && payNum <= 100)) { error = 'Enter their share of each job, 0 to 100%.'; return; }
     error = '';
     busy = true;
     try {
@@ -77,6 +97,18 @@
         result = await callFunction('createInvite', reissueFor
           ? { reissueFor }
           : { name: name.trim(), role, phone: phone.trim() });
+        // Their pay, filed under the key the server gave them. A failure here
+        // does not undo the invite — it says so, and the crew page can set it.
+        if (setsPay && result?.key) {
+          const k = String(result.key).toLowerCase();
+          const writes = payBasis === 'hourly'
+            ? [{ path: `pay.hourlyRate.${k}`, value: Math.round(payNum * 100) / 100 }]
+            : (Math.abs(payNum / 100 - defaultCleanerPct()) > 1e-9 ? [{ path: `pay.cleanerPct.${k}`, value: Math.round(payNum * 10) / 1000 }] : []);
+          if (writes.length) {
+            try { await saveSettings(writes, { reason: `How ${name.trim()} is paid` }); }
+            catch (e) { toast.warn(`Invite made — but their pay didn't save. Set it on their crew page.`); }
+          }
+        }
       }
     } catch (err) {
       error = String(err?.message || '') || actionFailed('add them', err);
@@ -118,6 +150,17 @@
               <SegmentedTabs bind:value={role} tabs={roleTabs} label="Role" />
               <p class="inv-help">{roleHelp[role]}</p>
             </div>
+            {#if role === 'cleaner' && canSetPay}
+              <div class="inv-row">
+                <span class="inv-label">Pay</span>
+                <SegmentedTabs value={payBasis} onchange={pickPay} tabs={[{ key: 'share', label: 'Share of each job' }, { key: 'hourly', label: 'By the hour' }]} label="How they are paid" />
+                <label class="inv-pay" for="inv-pay">
+                  {#if payBasis === 'hourly'}<span class="inv-affix">$</span>{/if}
+                  <input id="inv-pay" class="inv-pay-in" type="text" inputmode="decimal" bind:value={payValue} placeholder={payBasis === 'hourly' ? '25' : ''} />
+                  <span class="inv-affix">{payBasis === 'hourly' ? 'an hour' : '% of each job'}</span>
+                </label>
+              </div>
+            {/if}
             <TextField label="Mobile (optional)" bind:value={phone} kind="phone"
               hint="Lets you text them the link in one tap." />
           {/if}
@@ -167,6 +210,10 @@
   .inv { display: flex; flex-direction: column; gap: var(--s-4); }
   .inv-form { display: flex; flex-direction: column; gap: var(--s-4); }
   .inv-row { display: flex; flex-direction: column; gap: var(--s-2); }
+  .inv-pay { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-md); }
+  .inv-pay:focus-within { border-color: var(--accent-solid); }
+  .inv-pay-in { font: inherit; font-size: 16px; width: 6ch; background: none; border: 0; outline: none; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+  .inv-affix { color: var(--ink-3); font-size: var(--t-sm); }
   .inv-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); }
   .inv-lede { margin: 0; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
   .inv-help { margin: 0; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; display: flex; gap: 6px; align-items: flex-start; }

@@ -1137,6 +1137,32 @@ export const SETTINGS_COLLECTIONS = Object.freeze([
     })
   },
   {
+    // Paid by the hour instead of a share: dollars per hour, 0 = not hourly.
+    key: 'hourlyRate',
+    pattern: 'pay.hourlyRate.*',
+    group: 'crewPay',
+    label: 'Hourly rates',
+    help: 'For crew paid by the hour instead of a share of the job.',
+    members: cleanerMembers,
+    specFor: ([itemKey]) => ({
+      path: `pay.hourlyRate.${itemKey}`,
+      label: `${titleCase(itemKey)} · hourly`,
+      help: `Dollars an hour paid to ${titleCase(itemKey)}. Leave at $0 to pay a share of each job instead.`,
+      kind: 'money', min: 0, max: 500,
+      default: 0,
+      group: 'crewPay',
+      sensitivity: 'money',
+      affects: 'What this person earns on jobs finished from now on: hours worked × this rate.',
+      frozenBy: 'job.cleanerPayout + job.cleanerRateApplied + job.cleanerHoursApplied (stamped when the job is marked done)',
+      retroRisk: 'partial',
+      retroNote: 'Completed jobs keep their stamped payout. Jobs not yet done are projected at this rate.',
+      conflictsWith: null,
+      collection: 'hourlyRate',
+      itemKey,
+      known: false
+    })
+  },
+  {
     key: 'salesPct',
     pattern: 'pay.salesPct.*.*',
     group: 'salesPay',
@@ -1625,6 +1651,17 @@ export function cleanerPct(cleanerName) {
   // `!= null` and not `||` — Ian's compiled rate is 0 and must survive.
   if (CLEANER_PCT[k] != null) return CLEANER_PCT[k];
   return defaultCleanerPct();
+}
+
+/**
+ * Dollars an hour for a crew member paid by the hour; 0 for everyone paid a
+ * share of the job (the default). pay.js hourlyRateFor() reads this.
+ * @param {string} cleanerName Raw `job.cleaner`, any casing.
+ */
+export function hourlyRate(cleanerName) {
+  const k = normCleaner(cleanerName);
+  const ov = k ? override(`pay.hourlyRate.${k}`) : null;
+  return typeof ov === 'number' && Number.isFinite(ov) && ov > 0 ? ov : 0;
 }
 
 /**

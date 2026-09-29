@@ -41,7 +41,7 @@
   const worker  = $derived(workerNoun());
   // (`salesCut` went with the dead commission sparkline — every remaining
   // sales dollar on this page comes out of computeSalesStats.)
-  import { computeOwnerStats, computePayStats, jobCut, isJobDone, isJobPaid, pctForCleaner, salesPctFor, isSalesPerson, isOwner, orphanJobsStats, computeSalesStats, normCleaner, payoutCleanerOf } from '../lib/pay.js';
+  import { computeOwnerStats, computePayStats, jobCut, isJobDone, isJobPaid, pctForCleaner, hourlyRateFor, salesPctFor, isSalesPerson, isOwner, orphanJobsStats, computeSalesStats, normCleaner, payoutCleanerOf } from '../lib/pay.js';
   import { displayName, salesPeople } from '../lib/people.js';
   import {
     STATEMENT_PERIODS, resolvePeriod, buildStatement, buildSalesStatement,
@@ -495,7 +495,7 @@
       rows.push({
         ...c,
         _role: 'cleaner',
-        _rateLabel: Math.round(pctForCleaner(c.key) * 100) + '%',
+        _rateLabel: hourlyRateFor(c.key) > 0 ? '$' + hourlyRateFor(c.key) + '/h' : Math.round(pctForCleaner(c.key) * 100) + '%',
         _todayCount: c.todayCount,
         _doneCount: c.doneCount,
         _cashHeld: c.stats?.cashCollected || 0,

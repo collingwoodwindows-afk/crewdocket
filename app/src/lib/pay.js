@@ -765,6 +765,39 @@ export function isMyJob(j, viewerKey, role) {
  * @param {object} j Job record.
  * @returns {number} Dollars owed to the crew member for this job.
  */
+// ─── Hourly pay ────────────────────────────────────────────────────────────
+// A crew member with an hourly rate (settings pay.hourlyRate.<key>) is paid
+// hours × rate instead of a share of the job. The hours are what they worked:
+// an owner-entered `hoursWorked`, else their own Start → Done taps (rounded
+// to the quarter hour), else the length the job was booked for (`dur`). Taps
+// that make no sense — a job left "started" overnight — fall back to the
+// booked length rather than paying sixteen hours for a gutter clean.
+const MAX_HOURLY_RATE = 500;
+const MAX_TAPPED_HOURS = 16;
+
+/** Dollars per hour for this person, or 0 when they are paid a share of the job. */
+export function hourlyRateFor(cleanerName) {
+  const v = callResolver('hourlyRate', cleanerName);
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= MAX_HOURLY_RATE ? v : 0;
+}
+
+/**
+ * Hours worked on a job. `endIso` stands in for completedAt when the job is
+ * being completed right now. 0 when nothing says.
+ */
+export function jobHours(j, endIso = null) {
+  const set = Number(j?.hoursWorked);
+  if (Number.isFinite(set) && set > 0) return Math.min(set, 24);
+  const start = Date.parse(j?.startedAt || j?.arrivedAt || '');
+  const end = Date.parse(endIso || j?.completedAt || '');
+  if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+    const h = (end - start) / 3600000;
+    if (h <= MAX_TAPPED_HOURS) return Math.max(0.25, Math.round(h * 4) / 4);
+  }
+  const dur = Number(j?.dur);
+  return Number.isFinite(dur) && dur > 0 ? dur : 0;
+}
+
 export function jobCut(j) {
   // Northern Touch (and any future flat-payout contractor): the explicit
   // `cleanerPayoutOverride` stored on the sub-job is the source of truth —
@@ -787,6 +820,9 @@ export function jobCut(j) {
   if (j?.cleanerPayout != null && Number.isFinite(Number(j.cleanerPayout))) {
     return Number(j.cleanerPayout);
   }
+  // Paid by the hour: what the job is worth to them so far (or as booked).
+  const hourly = hourlyRateFor(cleaner);
+  if (hourly > 0) return Math.round(jobHours(j) * hourly * 100) / 100;
   const pct = pctForCleaner(cleaner);
   return Math.round(total * pct * 100) / 100;
 }

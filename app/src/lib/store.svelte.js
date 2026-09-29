@@ -83,7 +83,7 @@ import { todayISO, toDateString, normalizeInvoiceItems, invoiceFallbackLine, inv
 // that accepted ANY finite number: the drill clamped and the share link did
 // not, so the same invoice read $X in the app and $14X on the customer's page.
 // One definition now; pay.js imports only format.js, so there is no cycle.
-import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, newDocumentTax, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner } from './pay.js';
+import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, newDocumentTax, hourlyRateFor, jobHours, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner } from './pay.js';
 // The trade vocabulary registry. It imports format.js and catalog.js and is
 // documented as never importing settings.svelte.js or store.svelte.js, so
 // there is no cycle.
@@ -1812,6 +1812,14 @@ export async function updateJob(id, fields) {
     const job = (raw.jobs || []).find(j => j.id === id);
     if (!job) return {};
     const updatedJob = { ...job, ...fields, lastEditedBy: who, lastEditedAt: nowIso };
+    // Hours corrected on a finished job someone was paid by the hour for:
+    // the frozen payout follows, at the rate it was frozen with.
+    if ('hoursWorked' in fields && job.cleanerPayBasis === 'hourly' && isJobDone(job)) {
+      const rate = Number(job.cleanerRateApplied) || 0;
+      const hours = jobHours(updatedJob);
+      updatedJob.cleanerHoursApplied = hours;
+      updatedJob.cleanerPayout = Math.round(hours * rate * 100) / 100;
+    }
     const patch = { jobs: replaceById(raw.jobs, id, () => updatedJob) };
     // If the job total changed AND there's a linked invoice, recompute its
     // subtotal / HST / grand so the customer-facing invoice + AR list
@@ -2426,8 +2434,12 @@ export async function markJobDone(id, { payMethod = null, cashCollector = null, 
     // Snapshot the cleaner's pct + computed payout AT completion time, so
     // if CLEANER_PCT changes later, historical payouts don't retro-shift.
     // Bookkeeping needs a frozen number, not a live-derived one.
-    const pctApplied = pctForCleaner(job.cleaner);
-    const payout    = jobCut(job);
+    // Paid by the hour (and no flat payout typed in): hours worked × their
+    // rate, frozen with the hours and rate it was worked out from.
+    const hourlyRate = job.cleanerPayoutOverride == null ? hourlyRateFor(job.cleaner) : 0;
+    const hoursApplied = hourlyRate > 0 ? jobHours(job, nowIso) : null;
+    const pctApplied = hourlyRate > 0 ? null : pctForCleaner(job.cleaner);
+    const payout    = hourlyRate > 0 ? Math.round(hoursApplied * hourlyRate * 100) / 100 : jobCut(job);
     // Same freeze for the salesperson's commission: snapshot it at done-time
     // so a later SALES_PCT change doesn't retro-shift Ian's historical pay.
     // salesCut() reads this field back (like jobCut reads cleanerPayout). Only
@@ -2452,6 +2464,7 @@ export async function markJobDone(id, { payMethod = null, cashCollector = null, 
       lastEditedAt: nowIso,
       cleanerPctApplied: pctApplied,
       cleanerPayout: payout,
+      ...(hourlyRate > 0 ? { cleanerPayBasis: 'hourly', cleanerHoursApplied: hoursApplied, cleanerRateApplied: hourlyRate } : {}),
       ...(salesComm > 0 ? { salesCommissionApplied: salesComm } : {}),
       ...(payMethod ? { payMethod, payStatus: 'paid', paid: true, paidAt: nowIso } : {}),
       ...(resolvedCollector ? { cashCollector: resolvedCollector } : {}),

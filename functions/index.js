@@ -142,7 +142,7 @@ exports.createInvite = onCall(async (request) => {
     if (planned.value.entry) {
       tx.set(sharedRef, { crewRoster: O.withRosterEntry(shared.crewRoster, planned.value.entry) }, { merge: true });
     }
-    return { code, link, expiresAt: new Date(now + O.INVITE_TTL_MS).toISOString(), name: planned.value.name };
+    return { code, link, expiresAt: new Date(now + O.INVITE_TTL_MS).toISOString(), name: planned.value.name, key: planned.value.key };
   });
 });
 

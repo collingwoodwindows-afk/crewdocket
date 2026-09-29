@@ -24,6 +24,7 @@
 // never in this file.
 
 import {
+  hourlyRateFor,
   computePayStats,
   computeSalesStats,
   jobCut,
@@ -377,6 +378,8 @@ export function buildStatement({
   const grossDone = jobRows.reduce((t, r) => t + r.gross, 0);
 
   const ratePct = pctForCleaner(key);
+  // Paid by the hour: the statement says so, not a percentage they never get.
+  const hourly = hourlyRateFor(key);
   return {
     kind: 'cleaner',
     key,
@@ -384,7 +387,7 @@ export function buildStatement({
     period: per,
     todayIso: String(todayIso || '').slice(0, 10),
     ratePct,
-    rateLabel: Math.round(ratePct * 100) + '% of job total',
+    rateLabel: hourly > 0 ? `$${hourly.toFixed(2)} an hour` : Math.round(ratePct * 100) + '% of job total',
     stats,
     grossDone,
     jobRows,
