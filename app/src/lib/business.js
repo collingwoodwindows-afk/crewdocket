@@ -985,8 +985,8 @@ export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   // Worked examples are fictional: +1 613 555 01xx is the NANP fiction block.
   spec('ownerFirstName', 'How you sign texts', 'The name at the end of every message — "— Alex".', 'text'),
   spec('phone', 'Phone (as written)', 'How your number should read on a document.', 'text'),
-  spec('phoneE164', 'Phone (to dial)', 'The same number in international form, e.g. +16135550123. Used for tap-to-call links.', 'text', { needsKind: 'phone' }),
-  spec('email', 'Business email', 'Where customers reply, and the Gmail account the app composes from.', 'text', { needsKind: 'email' }),
+  spec('phoneE164', 'Phone (to dial)', "Only if tap-to-call should ring a different number than the one above. Left blank, it's worked out from your phone.", 'text', { needsKind: 'phone' }),
+  spec('email', 'Business email', 'Where customers reply — printed on your quotes and invoices.', 'text', { needsKind: 'email' }),
   spec('etransferEmail', 'E-transfer address', 'Where customers send money. Usually the same as your business email.', 'text', { needsKind: 'email' }),
   spec('website', 'Website', 'Printed in the footer of every customer document.', 'text'),
   spec('city', 'Town', 'Used to make map links land in the right place.', 'text'),

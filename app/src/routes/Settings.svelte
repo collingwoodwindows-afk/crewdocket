@@ -140,7 +140,7 @@
       key: 'contact',
       label: 'Contact',
       help: 'How customers reach you, and where they send money.',
-      paths: ['business.phone', 'business.phoneE164', 'business.email', 'business.etransferEmail', 'business.website', 'business.reviewUrl']
+      paths: ['business.phone', 'business.email', 'business.etransferEmail', 'business.website', 'business.reviewUrl']
     },
     {
       key: 'place',
