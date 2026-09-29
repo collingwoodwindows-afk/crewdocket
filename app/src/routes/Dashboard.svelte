@@ -19,7 +19,7 @@
   import { store, scopedJobs, scopedInvoices, scopedClients, viewerName, canManage } from '../lib/store.svelte.js';
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import { openJob, openLead, openClient, openOwner, openInvoice, openQuote } from '../lib/drills.svelte.js';
-  import { comms, startThreadsSubscription, normalizePhone } from '../lib/comms.svelte.js';
+  import { comms, startThreadsSubscription, normalizePhone, formatPhone } from '../lib/comms.svelte.js';
   import { directionsUrl } from '../lib/maps.js';
   import { toast } from '../lib/toast.svelte.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
@@ -867,6 +867,9 @@
   });
 
   // Band 2 · a calendar that needs filling — nothing here is owed yet.
+  // Who a lead is when they left no name: their number, else their email.
+  const leadWho = (l) => l?.name || (l?.phone ? formatPhone(l.phone) : '') || l?.email || 'No name yet';
+
   const bookingRail = $derived.by(() => {
     if (!isAdmin) return [];
     const rows = [];
@@ -891,7 +894,7 @@
 
     if (newRequests.length > 0) {
       const top = newRequests[0];
-      const f = [railSeg(top.name || 'Unnamed')];
+      const f = [railSeg(leadWho(top))];
       if (top.service) f.push(railSeg(top.service));
       if (top.createdAt) f.push(railSeg(relativeDay(top.createdAt), 'dim'));
       rows.push({
@@ -963,7 +966,7 @@
         tone: 'amber',
         label: 'Leads cooling',
         fact: [
-          railSeg(top.lead.name || 'Unnamed'),
+          railSeg(leadWho(top.lead)),
           railSeg(Number.isFinite(top.age) ? `${top.age}d since touch` : 'never contacted', 'dim')
         ],
         count: staleLeads.length,

@@ -219,6 +219,9 @@
       clientPickerOpen = false;
       clientPickerQuery = '';
       toast.success('Linked to ' + (cl.name || 'client'));
+      // They pressed Book on a quote with nobody on it — picking the client
+      // was the missing step, so carry straight on to the booking.
+      if (bookAfterLink) { bookAfterLink = false; bookFirstClean(); }
     } catch (e) { toast.error(actionFailed('link that client to the quote', e)); }
   }
   async function createAndLink() {
@@ -595,9 +598,29 @@
   // first. Removes 3-4 clicks from every won deal.
   let scheduleModalOpen = $state(false);
   let scheduleSeed = $state({ clientId: null, total: 0, service: '', soldBy: null });
+  let bookAfterLink = false;
   async function bookFirstClean() {
     if (!q) return;
     let clientId = q.clientId || null;
+    // No client or lead on it, but the quote names who it's for (typed on the
+    // quote, or filled in when the customer accepted): the client they
+    // already have with that phone, else a new client from those details.
+    if (!clientId && !q.leadId && (q.contactName || q.clientName)) {
+      const phone = q.contactPhone || q.clientPhone || '';
+      const known = phone ? (store.clients || []).find(x => x && x.type !== 'lead' && phoneMatches(x.phone, phone)) : null;
+      try {
+        if (known) { await linkToClient(known.id); clientId = known.id; }
+        else {
+          clientId = await createClient({
+            name:    q.contactName    || q.clientName    || '',
+            phone,
+            email:   q.contactEmail   || q.clientEmail   || '',
+            address: q.contactAddress || q.clientAddress || ''
+          });
+          await linkToClient(clientId);
+        }
+      } catch (e) { toast.error(actionFailed('add them as a client', e)); return; }
+    }
     // Quote may be attached to a lead instead of a client; convert silently.
     if (!clientId && q.leadId) {
       try {
@@ -608,7 +631,12 @@
       } catch (e) { toast.error(actionFailed('convert this lead', e)); return; }
     }
     if (!clientId) {
-      toast.error('Quote has no client. Link a client first.');
+      // Nobody on it at all: open the picker right here; choosing someone
+      // books it.
+      bookAfterLink = true;
+      tab = 'items';
+      clientPickerOpen = true;
+      toast.info('Who is it for? Pick the client and it books.');
       return;
     }
     scheduleSeed = {
@@ -1163,19 +1191,22 @@
               {#snippet children()}Accept{/snippet}
             </Button>
           {/if}
-          {#if currentStage === 'accepted' && !q.convertedInvoiceId}
-            <Button variant="primary" size="md" loading={busy === 'convert'} onclick={convertToInvoice}>
-              {#snippet icon()}<Icon name="invoices" size={14} />{/snippet}
-              {#snippet children()}Convert to invoice{/snippet}
-            </Button>
-          {/if}
+          <!-- Accepted: the next thing is booking the work. Its invoice is
+               made when the job is marked done, so converting to an invoice
+               up front (to bill a deposit first) is the side door. -->
           {#if currentStage === 'accepted'}
-            <Button variant="secondary" size="md" onclick={bookFirstClean}
+            <Button variant={q.convertedJobId != null ? 'secondary' : 'primary'} size="md" onclick={bookFirstClean}
                     title={q.convertedJobId != null
                       ? 'Job #' + q.convertedJobId + ' is already booked on this quote — this schedules another visit'
-                      : 'Schedule the first job for this client'}>
+                      : 'Put it on the schedule'}>
               {#snippet icon()}<Icon name="calendar" size={14} />{/snippet}
-              {#snippet children()}{q.convertedJobId != null ? `Book another ${jobNoun()}` : `Book first ${jobNoun()}`}{/snippet}
+              {#snippet children()}{q.convertedJobId != null ? `Book another ${jobNoun()}` : `Book the ${jobNoun()}`}{/snippet}
+            </Button>
+          {/if}
+          {#if currentStage === 'accepted' && !q.convertedInvoiceId}
+            <Button variant="secondary" size="md" loading={busy === 'convert'} onclick={convertToInvoice}>
+              {#snippet icon()}<Icon name="invoices" size={14} />{/snippet}
+              {#snippet children()}{q.convertedJobId != null ? 'Invoice now' : 'Invoice first'}{/snippet}
             </Button>
           {/if}
           <!-- Under 720px the send routes move into the body — see quoteComms. -->
@@ -1250,7 +1281,7 @@
                     class="cp-search"
                     placeholder="Search client name, phone, email…"
                     bind:value={clientPickerQuery}
-                    onkeydown={(e) => { if (e.key === 'Escape') { clientPickerOpen = false; clientPickerQuery = ''; } }}
+                    onkeydown={(e) => { if (e.key === 'Escape') { clientPickerOpen = false; clientPickerQuery = ''; bookAfterLink = false; } }}
                     use:autofocus
                   />
                   <ul class="cp-list">
@@ -1277,7 +1308,7 @@
                     {/if}
                   </ul>
                   <div class="cp-foot">
-                    <button type="button" class="cp-cancel" onclick={() => { clientPickerOpen = false; clientPickerQuery = ''; }}>Cancel</button>
+                    <button type="button" class="cp-cancel" onclick={() => { clientPickerOpen = false; clientPickerQuery = ''; bookAfterLink = false; }}>Cancel</button>
                   </div>
                 </div>
               {/if}
@@ -1676,7 +1707,7 @@
   suggestedTotal={scheduleSeed.total}
   suggestedService={scheduleSeed.service}
   suggestedSoldBy={scheduleSeed.soldBy}
-  title={q?.convertedJobId != null ? 'Book another ' + jobNoun() : 'Book the first ' + jobNoun()}
+  title={q?.convertedJobId != null ? 'Book another ' + jobNoun() : 'Book the ' + jobNoun()}
   subtitle="From quote #{q?.id}"
   onscheduled={async ({ jobId } = {}) => {
     scheduleModalOpen = false;

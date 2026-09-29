@@ -346,6 +346,9 @@
           </div>
         </div>
 
+        <!-- Only when someone besides the owner sells on commission — one
+             chip with nothing to choose is a question nobody asked. -->
+        {#if salesOptions().length > 0}
         <div class="field">
           <span class="field-label">Sold by <span class="optional">commission attribution</span></span>
           <div class="chip-row">
@@ -355,6 +358,7 @@
             {/each}
           </div>
         </div>
+        {/if}
 
         <label class="field">
           <span class="field-label">Note <span class="optional">optional</span></span>

@@ -1,0 +1,39 @@
+// An accepted quote books in one press.
+//
+//   node app/scripts/quote-book.test.mjs
+//
+// A customer said yes; the next thing is putting the work on the schedule. The
+// accepted quote's main button is "Book the <job>" (its invoice is made when
+// the job is done), and "Invoice first" is the side door for billing up front.
+// A quote with nobody on it doesn't dead-end in "Link a client first": if the
+// quote names who it's for, they become (or match) a client; if not, the
+// picker opens right there and choosing someone carries on to the booking.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib');
+const drill = fs.readFileSync(path.join(LIB, 'QuoteDrill.svelte'), 'utf8');
+const sched = fs.readFileSync(path.join(LIB, 'QuickScheduleModal.svelte'), 'utf8');
+
+let pass = 0;
+const failures = [];
+function ok(cond, name) { if (cond) pass++; else failures.push(name); }
+
+ok(/variant=\{q\.convertedJobId != null \? 'secondary' : 'primary'\} size="md" onclick=\{bookFirstClean\}/.test(drill), 'booking is the main button until a job exists');
+ok(/`Book the \$\{jobNoun\(\)\}`/.test(drill), 'it says "Book the <job>" in the trade\'s word');
+ok(/<Button variant="secondary" size="md" loading=\{busy === 'convert'\} onclick=\{convertToInvoice\}>/.test(drill), 'invoicing up front is secondary');
+ok(!/Link a client first/.test(drill), 'no dead-end "link a client first"');
+
+const book = drill.slice(drill.indexOf('async function bookFirstClean()'), drill.indexOf('// ─── The cross-stamp'));
+ok(/phoneMatches\(x\.phone, phone\)/.test(book), 'a named quote matches the client who already has that phone');
+ok(/createClient\(\{\s*name:\s+q\.contactName/.test(book), '…else makes them a client from the quote');
+ok(/bookAfterLink = true;[\s\S]*clientPickerOpen = true;/.test(book), 'nobody named: the picker opens');
+ok(/if \(bookAfterLink\) \{ bookAfterLink = false; bookFirstClean\(\); \}/.test(drill), 'picking someone carries on to the booking');
+ok((drill.match(/bookAfterLink = false; \} \}\}|bookAfterLink = false; \}\}>Cancel/g) || []).length === 2, 'Escape and Cancel drop the carry-on');
+
+ok(/\{#if salesOptions\(\)\.length > 0\}\s*<div class="field">\s*<span class="field-label">Sold by/.test(sched), 'the schedule sheet only asks "sold by" when someone sells on commission');
+
+console.log(`quote book: ${pass} passed, ${failures.length} failed`);
+if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
