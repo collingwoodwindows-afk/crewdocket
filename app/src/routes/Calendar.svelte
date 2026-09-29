@@ -2082,6 +2082,16 @@
                     </button>
                   </div>
                 {/each}
+
+                {#if isAdmin && !armed && jobs.length === 0 && ghosts.length === 0}
+                  <!-- An open hour books itself: tap it, the job sheet opens on
+                       this day at this hour. -->
+                  <button class="hour-add" type="button"
+                          aria-label="Book a job {bookHereLabel.replace(/^Book a job /, '')} at {hourLabel(h)}"
+                          onclick={() => window.dispatchEvent(new CustomEvent('quickadd:job', { detail: { date: selectedDay, time: String(h).padStart(2, '0') + ':00' } }))}>
+                    <span class="ha-label"><Icon name="plus" size={11} /> Book at {hourLabel(h)}</span>
+                  </button>
+                {/if}
               </div>
             </div>
           {/each}
@@ -3155,6 +3165,26 @@
     border-radius: var(--r-sm);
     width: fit-content;
     letter-spacing: 0;
+  }
+  .hour-add {
+    appearance: none;
+    width: 100%;
+    min-height: 30px;
+    padding: 0 12px;
+    font: inherit; font-size: var(--t-xs); font-weight: 500;
+    color: var(--ink-3);
+    background: none;
+    border: 1px dashed transparent;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    text-align: left;
+  }
+  .hour-add .ha-label { display: inline-flex; align-items: center; gap: 4px; opacity: 0; }
+  .hour-add:focus-visible { outline: none; border-color: var(--accent); background: var(--accent-fill); }
+  .hour-add:focus-visible .ha-label { opacity: 1; color: var(--cwc-cobalt-2); }
+  @media (hover: hover) {
+    .hour-add:hover { border-color: var(--line-2); }
+    .hour-add:hover .ha-label { opacity: 1; }
   }
   .hour-slots {
     padding: 0 0 0 2px;
