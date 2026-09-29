@@ -7,6 +7,7 @@
   // (functions/texting-fns.js textingClaimNumber) and writes
   // settings.texting, which is what turns in-app texting on everywhere.
   import Icon from './Icon.svelte';
+  import { areaCode as bizAreaCode } from './business.js';
   import Button from './Button.svelte';
   import { store } from './store.svelte.js';
   import { callFunction } from './firestore.js';
@@ -113,7 +114,7 @@
       <form class="tn-search" onsubmit={(e) => { e.preventDefault(); search(); }}>
         <label class="tn-label" for="tn-area">Area code</label>
         <input id="tn-area" class="tn-in num" type="text" inputmode="numeric" maxlength="3" autocomplete="off"
-          enterkeyhint="search" placeholder="705" bind:value={areaCode} />
+          enterkeyhint="search" placeholder={bizAreaCode() || 'e.g. 416'} bind:value={areaCode} />
         <Button variant="secondary" loading={busy === 'search'} onclick={search}>
           {#snippet children()}Show numbers{/snippet}
         </Button>

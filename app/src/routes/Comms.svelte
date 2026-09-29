@@ -76,7 +76,7 @@
   // placeholder examples the owner's own sign-on rather than hard-coding the
   // current operator. Both resolvers fall back to today's compiled literals,
   // so the placeholder reads byte-identical for the current business.
-  import { ownerFirstName, businessName } from '../lib/business.js';
+  import { ownerFirstName, businessName, examplePhone } from '../lib/business.js';
   import {
     isUnresponded, ts,
     stickToBottom, keyboardInset, keepActiveInView, swipeBack,
@@ -2102,7 +2102,7 @@
           <input
             type="tel"
             bind:value={newMsgTo}
-            placeholder="(705) 555-0100"
+            placeholder={examplePhone('0100') || 'Phone number'}
             use:autofocus
           />
         </label>

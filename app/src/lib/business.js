@@ -791,6 +791,24 @@ export function letterhead() {
   });
 }
 
+/**
+ * The business's own area code ('403'), or '' — for examples and prefills
+ * that should look local instead of like somebody else's town.
+ */
+export function areaCode() {
+  const e = phoneE164();
+  return /^\+1\d{10}$/.test(e) ? e.slice(2, 5) : '';
+}
+
+/**
+ * A fictional phone number in the business's own area code, for placeholders:
+ * "(403) 555-0123" (555-01xx is the NANP fiction block). '' without a phone.
+ */
+export function examplePhone(last = '0123') {
+  const ac = areaCode();
+  return ac ? `(${ac}) 555-${last}` : '';
+}
+
 /** `tel:` href, or '' when no valid number resolves. */
 export function telHref() {
   const e164 = phoneE164();

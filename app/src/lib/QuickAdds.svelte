@@ -9,6 +9,7 @@
   // Everything stays editable — a prefill is a starting point, never a lock.
 
   import { onMount } from 'svelte';
+  import { examplePhone } from './business.js';
   import { store, patchData, createJob, viewerName } from './store.svelte.js';
   import { phoneMatches } from './comms.svelte.js';
   import {
@@ -583,7 +584,7 @@
            email layout / decimal). -->
       <TextField label="Name" kind="name" autocomplete="off" bind:value={nc.name} error={ncErr.name} placeholder="Full name" />
       <div class="row-2">
-        <TextField label="Phone" kind="phone" autocomplete="off" bind:value={nc.phone} error={ncErr.phone} placeholder="705-555-1234" />
+        <TextField label="Phone" kind="phone" autocomplete="off" bind:value={nc.phone} error={ncErr.phone} placeholder={examplePhone('1234') || 'Their mobile'} />
         <TextField label="Email" kind="email" autocomplete="off" bind:value={nc.email} error={ncErr.email} placeholder="name@example.com" />
       </div>
       {#if ncEmailSuggest}

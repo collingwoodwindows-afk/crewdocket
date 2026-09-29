@@ -12,7 +12,7 @@
   import { actionFailed } from '../lib/firestore.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the payday
   // summary is headed with the operator's wordmark, not a compiled literal.
-  import { shortName } from '../lib/business.js';
+  import { shortName, examplePhone } from '../lib/business.js';
 
   // /crew shows team financials. Admin sees everything (incl. Owner cockpit
   // for owner money). Sales (Ian) can see cleaners + scheduling overview but
@@ -1077,7 +1077,7 @@
                   type="tel"
                   inputmode="tel"
                   autocomplete="off"
-                  placeholder="(705) 555-0123"
+                  placeholder={examplePhone() || 'Their mobile'}
                   bind:value={phoneDraft}
                   use:focusInput
                   onblur={() => commitPhone(p)}
