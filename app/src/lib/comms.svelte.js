@@ -643,7 +643,11 @@ export const DEFAULT_TEMPLATES = [
   { key: 'invoice',    label: 'Invoice ready',      body: "Hi {name}, your invoice is ready - {total}. E-transfer to {etransfer} is easiest (auto-deposit, no password needed). Cash or cheque work too. Any questions, just text back." },
   { key: 'reminder',   label: 'Invoice reminder',   body: "Hi {name}, just a nudge - {total} is still owing on your invoice. E-transfer to {etransfer} is easiest. If it's already on its way, ignore this and thanks." },
   { key: 'review',     label: 'Review request',     body: "Hi {name}, thanks again for having us out. If you were happy with the work, a quick Google review helps a small local crew like ours a lot: {review} - appreciate it. - {owner}" },
-  { key: 'reschedule', label: 'Reschedule',         body: "Hi {name}, sorry - we need to move your {service}. What day works best for you?" }
+  { key: 'reschedule', label: 'Reschedule',         body: "Hi {name}, sorry - we need to move your {service}. What day works best for you?" },
+  // The rebook nudge and lead follow-up used to point at Intro ("How can I
+  // help?"), which reads as a stranger texting a regular.
+  { key: 'rebook',     label: 'Time to rebook',     body: "Hi {name}, it's {owner} from {business} - you're about due again. Want me to get you on the schedule? Just text back a day that works." },
+  { key: 'followup',   label: 'Following up',       body: "Hi {name}, it's {owner} from {business} - just following up on your enquiry. Still interested? Happy to get you a price or a time, whichever is easier." }
 ];
 
 // Use store.templates when present, else defaults. Components should call

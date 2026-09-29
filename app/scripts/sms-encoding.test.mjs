@@ -265,7 +265,8 @@ function defaultTemplateBodies() {
   return out;
 }
 const TEMPLATES = defaultTemplateBodies();
-eq('all 11 default templates were found', TEMPLATES.length, 11);
+// 11 shipped with the fork; 'rebook' and 'followup' (one segment each) joined them.
+eq('all 13 default templates were found', TEMPLATES.length, 13);
 
 // A template is never sent with its tokens in it. The RAW body is what the
 // segment assertions below measure (it is what the copy audit counted), but the
@@ -295,7 +296,7 @@ for (const body of TEMPLATES) {
   ok('rendered template is GSM-7: ' + JSON.stringify(sent.slice(0, 46)), isGsm7(sent));
   AGREE_CORPUS.push(sent);
 }
-ok('the eleven templates bill 14 segments, not 23', templateSegments === 14,
+ok('the templates bill 16 segments (the original eleven 14, not 23)', templateSegments === 16,
    'got ' + templateSegments);
 
 // SMART_REPLIES are chip labels that get dropped into the composer verbatim,

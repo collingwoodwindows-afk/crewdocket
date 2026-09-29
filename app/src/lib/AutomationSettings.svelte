@@ -338,7 +338,7 @@
         label: 'Cadence multiple',
         help: "A multiple of how often this client normally books. 1.0× is right on time; 1.25× waits until they're a quarter overdue; 0.9× reaches out just before they'd have called. Starts matched to the overdue threshold on your dashboard."
       },
-      defaultTemplate: 'greet',
+      defaultTemplate: 'rebook',
       when: (n, ctx) => {
         const gap = ctx?.exampleGapDays || 60;
         const day = Math.round(gap * n);
@@ -363,7 +363,7 @@
         label: 'Quiet for',
         help: 'Days of silence before the chase. Defaults to the same window the dashboard uses to flag a lead as cooling.'
       },
-      defaultTemplate: 'greet',
+      defaultTemplate: 'followup',
       when: (n) => `${n} ${n === 1 ? 'day' : 'days'} after the last contact with a lead that never booked`,
       audience: 'that lead'
     }
@@ -930,16 +930,14 @@
        ───────────────────────────────────────────────────────────────────── -->
   <div class="armed" role="note">
     <div class="armed-body">
-      <p class="armed-title">Nothing is armed.</p>
+      <p class="armed-title">Nothing sends on its own yet.</p>
       <p class="armed-text">
-        There is no scheduler running. Every text this business sends still leaves because
-        someone pressed send — and that stays true no matter what is switched on below.
+        Automatic sending isn't switched on in CrewDocket yet, so every text still goes out
+        because someone pressed send — whatever is switched on below.
       </p>
       <p class="armed-text">
-        What this screen does is write the specification. Set each rule the way you would
-        actually want it, and if automatic sending is ever turned on, it turns on to
-        <em>this</em> — not to somebody's guess. Arming it is a deliberate deployment, and
-        it is your call.
+        Set each message up the way you'd want it now. When automatic sending arrives it
+        starts from exactly <em>this</em>, and only for the ones you've switched on.
       </p>
       <p class="armed-meter">
         <span class="num">{summary.configured}</span> of {summary.total} set ·
