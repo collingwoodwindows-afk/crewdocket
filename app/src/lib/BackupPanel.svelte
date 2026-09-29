@@ -20,11 +20,12 @@
   // writing a whole document back is exactly the shape of the write that
   // destroyed 27 leads once already. The copy says so, plainly.
   import { store } from './store.svelte.js';
+  import { shortName, businessName } from './business.js';
   import { toast } from './toast.svelte.js';
   import { timeAgo } from './format.js';
   import Icon from './Icon.svelte';
   import {
-    buildBackup, summarizeBackup, downloadBackup,
+    buildBackup, summarizeBackup, downloadBackup, backupFilename,
     readLastBackup, recordLastBackup, formatBytes
   } from './backup.js';
 
@@ -58,7 +59,9 @@
     await new Promise((r) => setTimeout(r, 0));
     try {
       const backup = buildBackup({ data: store.raw, quotes: store.quotes });
-      const res = downloadBackup(backup);
+      // Named for the business, so it is findable in Downloads next to anything else.
+      const slug = String(shortName() || businessName() || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      const res = downloadBackup(backup, { filename: backupFilename(backup, (slug || 'crewdocket') + '-backup') });
       last = recordLastBackup(backup, res.filename);
       toast.success(`${backup.totalRows.toLocaleString()} records saved to ${res.filename}`, { icon: 'archive' });
     } catch (e) {

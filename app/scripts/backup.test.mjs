@@ -560,16 +560,16 @@ section('summary');
 section('filename');
 {
   const name = backupFilename(backup);
-  ok('it is dated and .json', /^cwc-pro-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/.test(name), name);
+  ok('it is dated and .json', /^crewdocket-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/.test(name), name);
   // Local time, deliberately: the date the operator will look for in his
   // Downloads folder. Assert against the same local rendering rather than
   // pinning a UTC string that only passes in one timezone.
   const d = new Date(AT);
   const p = (n) => String(n).padStart(2, '0');
   eq('it carries the local calendar date and time',
-     name, `cwc-pro-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`);
+     name, `crewdocket-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`);
   eq('the prefix is settable', backupFilename(backup, 'cwc-books'),
-     name.replace('cwc-pro-backup', 'cwc-books'));
+     name.replace('crewdocket-backup', 'cwc-books'));
   ok('an undated object still gets a filename', /\.json$/.test(backupFilename({})));
   ok('a junk date does not produce a broken name', /\.json$/.test(backupFilename({ generatedAt: 'zzz' })));
 }

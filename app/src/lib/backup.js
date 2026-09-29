@@ -56,7 +56,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 /** Machine marker. A file without this exact string is not one of ours. */
-export const BACKUP_FORMAT = 'cwc-pro-v2-backup';
+export const BACKUP_FORMAT = 'crewdocket-backup';
 
 /** Schema version of the wrapper. Bump only when the SHAPE changes. */
 export const BACKUP_VERSION = 1;
@@ -448,7 +448,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
  * in his Downloads folder, not UTC. Carries the time as well so two copies
  * taken on the same day don't overwrite one another.
  */
-export function backupFilename(obj, prefix = 'cwc-pro-backup') {
+export function backupFilename(obj, prefix = 'crewdocket-backup') {
   const iso = typeof obj?.generatedAt === 'string' ? obj.generatedAt : '';
   const d = iso ? new Date(iso) : new Date();
   const stamp = Number.isNaN(d.getTime())
