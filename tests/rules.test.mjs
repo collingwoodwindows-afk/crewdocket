@@ -188,6 +188,18 @@ await mustNot('…or some other kind of id', setDoc(doc(ownerA, 'publicShares/ad
 await must('a quote share with its suffix', setDoc(doc(ownerA, 'publicShares/quote_1001_k3n8vq2p9xrt'), { org: 'A', num: 1001 }));
 await must('a bundle share with its suffix', setDoc(doc(ownerA, 'publicShares/bundle_7_k3n8vq2p9xrt'), { org: 'A' }));
 
+// ─── 7b · request forms ────────────────────────────────────────────────────
+await must("the office publishes its request form", setDoc(doc(ownerA, 'publicForms/formaaaaaaaaaaaa'), { org: 'A', services: ['Gutter clean'] }));
+await must('a signed-out customer opens it', getDoc(doc(anon, 'publicForms/formaaaaaaaaaaaa')));
+await mustNot('anyone lists request forms', getDocs(collection(anon, 'publicForms')));
+await mustNot('crew publish a request form', setDoc(doc(crewA, 'publicForms/formcrewcrewcrew'), { org: 'A' }));
+await mustNot('A publishes a form claiming to be B', setDoc(doc(ownerA, 'publicForms/formbbbbbbbbbbbb'), { org: 'B' }));
+await mustNot("B rewrites A's form", setDoc(doc(ownerB, 'publicForms/formaaaaaaaaaaaa'), { org: 'B' }));
+await mustNot("A hands its form to B", updateDoc(doc(ownerA, 'publicForms/formaaaaaaaaaaaa'), { org: 'B' }));
+await mustNot('a customer edits a form', updateDoc(doc(anon, 'publicForms/formaaaaaaaaaaaa'), { services: [] }));
+await mustNot('a form at a short, guessable id', setDoc(doc(ownerA, 'publicForms/form1'), { org: 'A' }));
+await must('the office updates its form', updateDoc(doc(ownerA, 'publicForms/formaaaaaaaaaaaa'), { services: ['Gutter clean', 'Guards'] }));
+
 // ─── 8 · photos ────────────────────────────────────────────────────────────
 const st = (uid, claims) => env.authenticatedContext(uid, claims).storage();
 const crewAs = st('crewA', { org: 'A', role: 'cleaner', key: 'marcus' });

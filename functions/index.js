@@ -270,3 +270,6 @@ exports.registerPush = require('./push-fns.js').registerPush;
 
 // ─── A customer's answer to a quote ──────────────────────────────────────
 exports.quoteAccept = require('./quote-fns.js').quoteAccept;
+
+// ─── A customer asking for a quote (the request form) ────────────────────
+exports.leadSubmit = require('./lead-fns.js').leadSubmit;

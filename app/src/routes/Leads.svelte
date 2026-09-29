@@ -21,6 +21,8 @@
   import Metric from '../lib/Metric.svelte';
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import LeadImport from '../lib/LeadImport.svelte';
+  import LeadFormPanel from '../lib/LeadFormPanel.svelte';
+  import { formHasDelivered } from '../lib/leadForm.js';
   import { toast } from '../lib/toast.svelte.js';
   import { recall, rememberAll } from '../lib/viewMemory.js';
 
@@ -232,23 +234,14 @@
     return null;
   }
 
-  // ─── THE WEBSITE DOOR WAS SHUT AND NOTHING SAID SO ─────────────────────
-  // functions/index.js `formspreeLead` stamps every lead it creates with
-  // `_createdBy: 'formspreeLead-fn'`. Measured on the live book 2026-09-13:
-  // 27 leads, not one carrying that stamp, and zero `leadSubmissions` claim
-  // docs ever written — the webhook had never received a single form. The
-  // function was deployed, tested and correct; it had simply never been
-  // connected to Formspree. So every enquiry from the website was being lost
-  // unless someone copied it in by hand, and no screen anywhere said so.
-  //
-  // This is that screen. The instant one real website lead lands, the stamp
-  // exists and the notice is gone for good — no dismissal to store, nothing
-  // to reset. It deliberately does not print the webhook URL: that URL
-  // carries the app secret in its query string, and a secret does not belong
-  // on a page the whole crew can open.
-  const webDoorConnected = $derived(
-    (store.leads || []).some(l => l?._createdBy === 'formspreeLead-fn')
-  );
+  // ─── THE FRONT DOOR ─────────────────────────────────────────────────────
+  // Every business has a request form (lib/leadForm.js): a link customers use
+  // to ask for a quote, which files the request here. Until one has come in,
+  // this page says where to put the link — the instant a request lands
+  // (`_createdBy: 'leadForm'`), the notice is gone for good: no dismissal to
+  // store, nothing to reset.
+  const webDoorConnected = $derived(formHasDelivered(store.leads));
+  let formOpen = $state(false);
 
   const allLeads = $derived.by(() => {
     const formspree = (store.leads || []).map(l => ({
@@ -688,9 +681,9 @@
            the control bar — a different shape, in a different place, for the
            same job on the same instrument. -->
       <div class="cmd-actions">
-        <button class="imp-btn" type="button" onclick={() => importOpen = true} title="Paste a Formspree export to bring across enquiries the website never delivered">
-          <Icon name="inbox" size={14} />
-          <span>Import</span>
+        <button class="imp-btn" type="button" onclick={() => formOpen = true} title="The link customers use to ask you for a quote">
+          <Icon name="link" size={14} />
+          <span>Request form</span>
         </button>
         <button class="new-btn" type="button" onclick={newLead} disabled={creating}>
           <Icon name="plus" size={15} />
@@ -705,7 +698,7 @@
            connected" about data it has not read yet. -->
       <p class="door-notice" role="status">
         <span class="door-dot" aria-hidden="true"></span>
-        <span class="door-text"><strong>Your website form isn't connected.</strong> Enquiries from the site aren't arriving here on their own, so any you haven't added by hand are being missed. They are all still in Formspree — <button class="door-act" type="button" onclick={() => importOpen = true}>import them</button>.</span>
+        <span class="door-text"><strong>Let customers ask for a quote online.</strong> Put your request form on your website, Google profile and Facebook, and every request lands here — <button class="door-act" type="button" onclick={() => formOpen = true}>get the link</button>.</span>
       </p>
     {/if}
 
@@ -1124,8 +1117,8 @@
             hint="Anyone who calls or fills in your website form lands here, so nobody gets forgotten."
             actionLabel="Add a lead"
             onaction={newLead}
-            secondaryLabel="Connect your web form"
-            secondaryHref="#/settings"
+            secondaryLabel="Get your request form"
+            onsecondary={() => formOpen = true}
             footnote="A new lead does not get an automatic reply. You answer them."
           />
         {:else}
@@ -1278,6 +1271,7 @@
 {/if}
 
 <LeadImport bind:open={importOpen} />
+<LeadFormPanel bind:open={formOpen} onimport={() => importOpen = true} />
 
 <style>
   .imp-btn {

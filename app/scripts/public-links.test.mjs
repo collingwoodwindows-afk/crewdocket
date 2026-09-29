@@ -90,7 +90,7 @@ function eq(got, want, name) {
   const main = read('main.js');
   ok(!/location\.replace\(['"]\/legacy/.test(html), 'index.html sends nobody to /legacy/');
   ok(!/location\.replace|location\.assign|\/legacy\//.test(app), 'the public page never redirects');
-  ok(/const isPublicShare = \/\[\?&\]share=\/\.test\(location\.search\);/.test(main), 'any ?share= link boots the public page, however mangled');
+  ok(/const isPublicShare = \/\[\?&\]\(share\|form\)=\/\.test\(location\.search\);/.test(main), 'any ?share= (or ?form=) link boots the public page, however mangled');
   ok(!fs.existsSync(path.resolve(SRC, '..', 'public', 'legacy')), 'there is no legacy renderer to hand off to');
 }
 

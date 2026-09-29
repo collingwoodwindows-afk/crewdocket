@@ -50,6 +50,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── Request forms ──────────────────────────────────────────────────────
+    // A business's public "ask for a quote" form: its letterhead and the
+    // services it offers, read by anyone who opens the link. Only the office
+    // writes its own; a submission goes through functions/lead-fns.js.
+    match /publicForms/{formId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if manager(request.resource.data.get('org', ''))
+                    && formId.matches('^[a-z0-9]{12,40}$');
+      allow update: if manager(resource.data.org)
+                    && request.resource.data.org == resource.data.org;
+      allow delete: if false;
+    }
+
     // ── A business ─────────────────────────────────────────────────────────
     match /orgs/{o} {
       allow read: if inOrg(o);

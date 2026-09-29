@@ -1,0 +1,109 @@
+<script>
+  // "Your request form" — the one place the office gets the link customers
+  // use to ask for a quote, and puts it wherever customers look: website,
+  // Google Business Profile, Facebook, the side of the truck. Opening this
+  // makes the form if the business has none and refreshes what it shows
+  // (letterhead, services) — lib/leadForm.js. Every request lands in Leads.
+
+  import Modal from './Modal.svelte';
+  import Icon from './Icon.svelte';
+  import { copyText } from './share.js';
+  import { store } from './store.svelte.js';
+  import { publishLeadForm, leadFormUrl, formServices } from './leadForm.js';
+
+  let { open = $bindable(false), onimport = null } = $props();
+
+  let busy = $state(false);
+  let url = $state('');
+  let problem = $state('');
+  const services = $derived(open ? formServices() : []);
+  const isOwnerRole = $derived(['owner', 'admin'].includes(store.currentUser?.role));
+
+  $effect(() => {
+    if (!open) return;
+    url = leadFormUrl();
+    problem = '';
+    busy = true;
+    publishLeadForm()
+      .then((id) => { url = leadFormUrl(id); })
+      .catch((e) => {
+        console.warn('[leadForm] publish failed', e);
+        problem = url ? '' : (isOwnerRole
+          ? 'The form couldn’t be set up just now — try again in a moment.'
+          : 'Your request form hasn’t been set up yet — the owner can make it from here.');
+      })
+      .finally(() => { busy = false; });
+  });
+
+  async function copy() {
+    if (url) await copyText(url, 'Form link');
+  }
+</script>
+
+<Modal bind:open title="Your request form" size="md">
+  <div class="lfp">
+    <p class="lfp-lede">
+      Customers ask for a quote at this link. Put it on your website, your Google
+      Business Profile and your Facebook page — every request lands in Leads and
+      your phone buzzes.
+    </p>
+
+    {#if url}
+      <div class="lfp-link">
+        <input class="lfp-url" type="url" readonly value={url} aria-label="Request form link" onfocus={(e) => e.currentTarget.select()} />
+        <button class="lfp-btn lfp-primary" type="button" onclick={copy}><Icon name="copy" size={14} /> Copy</button>
+        <a class="lfp-btn" href={url} target="_blank" rel="noopener"><Icon name="external" size={14} /> Open</a>
+      </div>
+    {:else if busy}
+      <p class="lfp-quiet" aria-busy="true">Setting up your form…</p>
+    {/if}
+    {#if problem}<p class="lfp-problem">{problem}</p>{/if}
+
+    <div class="lfp-offers">
+      <span class="lfp-label">It offers</span>
+      {#if services.length}
+        <p class="lfp-services">{services.join(' · ')}</p>
+      {:else}
+        <p class="lfp-services lfp-dim">No services yet — customers just describe what they need.</p>
+      {/if}
+      <a class="lfp-small" href="#/settings?s=set-pricebook" onclick={() => { open = false; }}>Change these in your price book</a>
+    </div>
+
+    {#if typeof onimport === 'function'}
+      <p class="lfp-foot">
+        Coming from another form service?
+        <button class="lfp-textbtn" type="button" onclick={() => { open = false; onimport(); }}>Import past enquiries</button>
+      </p>
+    {/if}
+  </div>
+</Modal>
+
+<style>
+  .lfp { display: flex; flex-direction: column; gap: var(--s-4); }
+  .lfp-lede { margin: 0; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
+  .lfp-link { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+  .lfp-url {
+    flex: 1 1 240px; min-width: 0; font: inherit; font-family: var(--font-mono); font-size: var(--t-xs, 12px);
+    color: var(--ink-1); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2); border-radius: var(--r-md);
+    min-height: 44px; padding: 8px 10px;
+  }
+  .lfp-btn {
+    appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600; min-height: 44px; padding: 8px 14px;
+    display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-md); cursor: pointer; text-decoration: none;
+    color: var(--ink-1); background: rgba(255,255,255,0.04); border: 1px solid var(--line-2);
+  }
+  .lfp-btn:hover { border-color: var(--line-3); color: var(--ink-0); }
+  .lfp-primary { color: #fff; background: var(--accent-solid); border-color: transparent; }
+  .lfp-primary:hover { background: var(--accent-solid-hover); color: #fff; }
+  .lfp-quiet { margin: 0; color: var(--ink-3); font-size: var(--t-sm); }
+  .lfp-problem { margin: 0; color: var(--warn, #f5a524); font-size: var(--t-sm); }
+  .lfp-offers { display: flex; flex-direction: column; gap: 4px; padding-top: var(--s-3); border-top: 1px solid var(--line-1, var(--line-2)); }
+  .lfp-label { font-size: var(--t-xs, 12px); font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .lfp-services { margin: 0; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.5; }
+  .lfp-dim { color: var(--ink-3); }
+  .lfp-small { font-size: var(--t-xs, 12px); color: var(--ink-3); }
+  .lfp-small:hover { color: var(--ink-1); }
+  .lfp-foot { margin: 0; font-size: var(--t-xs, 12px); color: var(--ink-3); }
+  .lfp-textbtn { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+  .lfp-textbtn:hover { color: var(--ink-0); }
+</style>

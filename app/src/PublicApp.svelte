@@ -24,6 +24,7 @@
   // the doc carried. Never a blank page, never a redirect: every path on this
   // host serves this same page, so a redirect is a reload loop.
   import BundlePublic from './lib/BundlePublic.svelte';
+  import LeadFormPublic from './lib/LeadFormPublic.svelte';
   import InvoicePublic from './lib/InvoicePublic.svelte';
   import QuotePublic, { computeQuoteTotals } from './lib/QuotePublic.svelte';
   import Toaster from './lib/Toaster.svelte';
@@ -47,11 +48,20 @@
     } catch (e) { return ''; }
   }
   const token = readShareToken();
+  // A business's request form (/?form=<id>) — asking for a quote, not a
+  // document. An id of the wrong shape still lands on the form's own
+  // "not taking requests" state.
+  const hasForm = /[?&]form=/.test(location.search);
+  const formId = (() => {
+    const m = location.search.match(/[?&]form=([a-z0-9]{12,40})(?:&|$)/i);
+    return m ? m[1].toLowerCase() : '';
+  })();
 
   // Token family → renderer. Anything unclassifiable — a link a messaging app
   // truncated, one retyped by hand — falls to BundlePublic, whose lookup fails
   // into its "this link isn't available" state.
   const kind =
+    hasForm ? 'form' :
     /^quote_/i.test(token) ? 'quote' :
     /^inv_/i.test(token)   ? 'invoice' :
     'bundle';
@@ -77,7 +87,7 @@
 
   // ─── Single-doc fetch ──────────────────────────────────────────────────
   let shareDoc = $state(null);
-  let loading  = $state(kind !== 'bundle');
+  let loading  = $state(kind !== 'bundle' && kind !== 'form');
   let loadFailed = $state(null);  // null | 'missing' | 'error'
 
   // Can the components honestly render this doc's money? Any line rows or any
@@ -118,7 +128,7 @@
       loading = false;
     }
   }
-  if (kind !== 'bundle') load();
+  if (kind !== 'bundle' && kind !== 'form') load();
 
   // ─── Field adapters — three writer generations onto one renderer ───────
   // Every money figure below either passes through UNTOUCHED (the components
@@ -195,7 +205,7 @@
   // Brand the browser tab for the customer — same rule as BundlePublic (which
   // titles itself): the tab reads the document + company, never the product.
   $effect(() => {
-    if (typeof document === 'undefined' || kind === 'bundle') return;
+    if (typeof document === 'undefined' || kind === 'bundle' || kind === 'form') return;
     const prev = document.title;
     const num = shareDoc?.num ?? tokenNum;
     const label = kind === 'invoice' ? 'Invoice' : 'Quote';
@@ -259,7 +269,9 @@
   </div>
 {/snippet}
 
-{#if kind === 'bundle'}
+{#if kind === 'form'}
+  <LeadFormPublic {formId} onbusiness={(b) => { business = b || null; }} />
+{:else if kind === 'bundle'}
   <!-- Always render BundlePublic, token or not. A mangled link — one that a
        messaging app truncated, or that a customer re-typed by hand — renders
        its branded "this link isn't available" state with a tap-to-call,

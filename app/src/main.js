@@ -25,7 +25,8 @@ import { productName } from './lib/business.js';
 // route/drill/AI graph, and the admin app never ships the public page. Both
 // roots share the already-split firebase + svelte chunks.
 //
-// ANY `?share=` link boots the public root — a known token family or not. A
+// ANY `?share=` link boots the public root — a known token family or not — and
+// so does a business's request form (`?form=`). A
 // link a messaging app truncated, or one retyped by hand, must land on the
 // "this link isn't available" page (PublicApp → BundlePublic), never on the
 // sign-in screen of software the customer has never heard of.
@@ -36,7 +37,7 @@ const target = document.getElementById('app') || (() => {
   return el;
 })();
 
-const isPublicShare = /[?&]share=/.test(location.search);
+const isPublicShare = /[?&](share|form)=/.test(location.search);
 
 // Has the root chunk actually mounted? Guards the boot-failure paths below
 // so they can never fire for a LATER failure — App.svelte owns route-chunk

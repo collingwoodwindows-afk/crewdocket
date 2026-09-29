@@ -1,0 +1,238 @@
+<script>
+  // A business's request form — what a customer sees at /?form=<id>, from a
+  // link on the business's website, Google profile or Facebook. One screen:
+  // what they need, who they are, how to reach them, send. It reads one
+  // public document (publicForms/<id>, written by the business's app —
+  // lib/leadForm.js) and posts to functions/lead-fns.js, which files a lead
+  // and buzzes the office. Nothing here is signed in.
+
+  import { onMount } from 'svelte';
+  import { doc, getDoc } from 'firebase/firestore';
+  import { db } from './firestore.js';
+  import { fnUrl } from './env.js';
+  import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
+  import Icon from './Icon.svelte';
+
+  // onbusiness — PublicApp's hook: it installs the form's letterhead as
+  // business.js's reader, so the resolvers below name THIS business.
+  let { formId = '', onbusiness = null } = $props();
+
+  const BIZ = $derived(letterhead());
+  const firstName = $derived(ownerFirstName() || BIZ.name || 'We');
+  const siteHost = $derived(website());
+  const siteUrl = $derived(websiteUrl());
+
+  let form = $state(null);
+  let loading = $state(true);
+  let missing = $state(false);
+
+  let picked = $state([]);
+  let name = $state('');
+  let phone = $state('');
+  let email = $state('');
+  let address = $state('');
+  let message = $state('');
+  let website_ = $state('');     // the field no person sees
+  let openedAt = 0;
+
+  let sending = $state(false);
+  let errorField = $state('');
+  let errorMsg = $state('');
+  let doneMsg = $state('');
+
+  onMount(() => { openedAt = Date.now(); });
+
+  async function load() {
+    loading = true;
+    try {
+      const snap = await getDoc(doc(db, 'publicForms', formId));
+      const d = snap.exists() ? snap.data() : null;
+      if (!d || d.active === false) { missing = true; }
+      else {
+        form = d;
+        if (typeof onbusiness === 'function') onbusiness(d.business || null);
+      }
+    } catch (e) {
+      missing = true;
+    } finally {
+      loading = false;
+    }
+  }
+  if (formId) load(); else { loading = false; missing = true; }
+
+  const services = $derived(Array.isArray(form?.services) ? form.services : []);
+  function toggle(s) {
+    picked = picked.includes(s) ? picked.filter((x) => x !== s) : [...picked, s];
+  }
+
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    const prev = document.title;
+    document.title = 'Ask for a quote' + (BIZ.name ? ' — ' + BIZ.name : '');
+    return () => { document.title = prev; };
+  });
+
+  async function send(e) {
+    e?.preventDefault?.();
+    if (sending) return;
+    errorField = ''; errorMsg = '';
+    if (name.trim().length < 2) { errorField = 'name'; errorMsg = 'Please add your name.'; return; }
+    if (!phone.trim() && !email.trim()) { errorField = 'phone'; errorMsg = 'Please add a phone number or an email so we can reach you.'; return; }
+    sending = true;
+    try {
+      const res = await fetch(fnUrl('leadSubmit'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          form: formId, name, phone, email, address, message,
+          services: picked, website: website_, elapsedMs: openedAt ? Date.now() - openedAt : null
+        })
+      });
+      let out = null;
+      try { out = await res.json(); } catch { /* not json */ }
+      if (out && out.ok) { doneMsg = out.message || 'Thanks — we will be in touch.'; return; }
+      errorField = out?.field || '';
+      errorMsg = out?.message || 'That didn’t go through. Please try again.';
+    } catch {
+      errorMsg = (typeof navigator !== 'undefined' && navigator.onLine === false)
+        ? 'You look to be offline — nothing was sent. Reconnect and try again.'
+        : 'That didn’t go through. Please try again in a moment.';
+    } finally {
+      sending = false;
+    }
+  }
+</script>
+
+<main class="lf-wrap">
+  {#if loading}
+    <p class="lf-quiet" aria-busy="true">Loading…</p>
+  {:else if missing}
+    <section class="lf-card lf-state" role="alert">
+      <h1 class="lf-title">This form isn’t taking requests</h1>
+      <p class="lf-lead">The link may be out of date. Please get in touch with the business directly.</p>
+    </section>
+  {:else}
+    <section class="lf-card">
+      <header class="lf-head">
+        {#if BIZ.name}<p class="lf-biz">{BIZ.name}</p>{/if}
+        {#if BIZ.phone || siteHost}
+          <p class="lf-contact">
+            {#if BIZ.phone}{#if BIZ.tel}<a href={BIZ.tel}>{BIZ.phone}</a>{:else}{BIZ.phone}{/if}{/if}
+            {#if BIZ.phone && siteHost}<span aria-hidden="true"> · </span>{/if}
+            {#if siteHost}<a href={siteUrl} target="_blank" rel="noopener">{siteHost}</a>{/if}
+          </p>
+        {/if}
+      </header>
+
+      {#if doneMsg}
+        <div class="lf-done" role="status">
+          <span class="lf-done-mark" aria-hidden="true"><Icon name="check" size={18} /></span>
+          <h1 class="lf-title">Request sent</h1>
+          <p class="lf-lead">{doneMsg}</p>
+          {#if BIZ.tel}<a class="lf-call" href={BIZ.tel}><Icon name="phone" size={14} /> In a hurry? Call {firstName} — {BIZ.phone}</a>{/if}
+        </div>
+      {:else}
+        <h1 class="lf-title">Ask for a quote</h1>
+        <p class="lf-lead">Tell us what you need. {ownerFirstName() ? ownerFirstName() + ' usually gets back to you the same day.' : 'Most requests get an answer the same day.'} Nothing is booked until you agree on a price.</p>
+
+        <form class="lf-form" onsubmit={send} novalidate>
+          {#if services.length}
+            <fieldset class="lf-set">
+              <legend class="lf-label">What do you need?</legend>
+              <div class="lf-chips">
+                {#each services as s (s)}
+                  <button type="button" class="lf-chip" class:on={picked.includes(s)} aria-pressed={picked.includes(s)} onclick={() => toggle(s)}>
+                    {#if picked.includes(s)}<Icon name="check" size={13} />{/if}{s}
+                  </button>
+                {/each}
+              </div>
+            </fieldset>
+          {/if}
+
+          <label class="lf-field" for="lf-name">
+            <span class="lf-label">Your name</span>
+            <input id="lf-name" type="text" class="lf-in" class:bad={errorField === 'name'} aria-invalid={errorField === 'name'} bind:value={name} autocomplete="name" maxlength="80" required />
+          </label>
+          <div class="lf-row">
+            <label class="lf-field" for="lf-phone">
+              <span class="lf-label">Phone</span>
+              <input id="lf-phone" class="lf-in" class:bad={errorField === 'phone'} aria-invalid={errorField === 'phone'} bind:value={phone} type="tel" inputmode="tel" autocomplete="tel" maxlength="30" />
+            </label>
+            <label class="lf-field" for="lf-email">
+              <span class="lf-label">Email</span>
+              <input id="lf-email" class="lf-in" class:bad={errorField === 'email'} aria-invalid={errorField === 'email'} bind:value={email} type="email" autocomplete="email" maxlength="120" />
+            </label>
+          </div>
+          <label class="lf-field" for="lf-address">
+            <span class="lf-label">Address of the work <span class="lf-opt">optional</span></span>
+            <input id="lf-address" type="text" class="lf-in" bind:value={address} autocomplete="street-address" maxlength="200" />
+          </label>
+          <label class="lf-field" for="lf-message">
+            <span class="lf-label">Anything we should know? <span class="lf-opt">optional</span></span>
+            <textarea id="lf-message" class="lf-in lf-area" bind:value={message} rows="3" maxlength="1000" placeholder="Size of the house, when suits you, anything tricky…"></textarea>
+          </label>
+          <!-- A field no person sees or tabs to. A bot fills it in. -->
+          <div class="lf-hp" aria-hidden="true">
+            <label>Website <input type="text" tabindex="-1" autocomplete="off" bind:value={website_} /></label>
+          </div>
+
+          {#if errorMsg}<p class="lf-err" role="alert">{errorMsg}</p>{/if}
+          <button class="lf-send" type="submit" disabled={sending}>
+            <Icon name="send" size={15} /> {sending ? 'Sending…' : 'Send request'}
+          </button>
+          <p class="lf-fine">Your details go only to {BIZ.name || 'this business'}, to answer your request.</p>
+        </form>
+      {/if}
+    </section>
+  {/if}
+</main>
+
+<style>
+  .lf-wrap { max-width: 560px; margin: 0 auto; padding: clamp(20px, 5vw, 48px) 16px 64px; font-family: var(--font-sans); color: var(--ink-1); }
+  .lf-quiet { text-align: center; color: var(--ink-3); padding: var(--s-9) 0; }
+  .lf-card { background: var(--bg-1, rgba(255,255,255,0.02)); border: 1px solid var(--line-2); border-radius: var(--r-lg, 14px); padding: clamp(20px, 4vw, 32px); }
+  .lf-state { text-align: center; }
+  .lf-head { margin-bottom: var(--s-5); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-1, var(--line-2)); }
+  .lf-biz { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -0.015em; }
+  .lf-contact { margin: 4px 0 0; font-size: var(--t-sm); color: var(--ink-3); }
+  .lf-contact a { color: inherit; text-decoration: none; }
+  .lf-contact a:hover { color: var(--ink-1); }
+  .lf-title { margin: 0; font-family: var(--font-display); font-size: var(--t-xl, 22px); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; }
+  .lf-lead { margin: 8px 0 0; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
+  .lf-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-5); }
+  .lf-set { border: 0; margin: 0; padding: 0; }
+  .lf-label { display: block; font-size: var(--t-xs, 12px); font-weight: 600; color: var(--ink-2); margin-bottom: 6px; letter-spacing: 0.01em; }
+  .lf-opt { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+  .lf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lf-chip {
+    appearance: none; font: inherit; font-size: var(--t-sm); min-height: 40px; padding: 8px 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--ink-1); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer;
+  }
+  .lf-chip:hover { border-color: var(--line-3); }
+  .lf-chip.on { color: var(--ink-0); border-color: var(--accent-solid); background: color-mix(in srgb, var(--accent-solid) 16%, transparent); }
+  .lf-field { display: flex; flex-direction: column; min-width: 0; }
+  .lf-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  @media (max-width: 520px) { .lf-row { grid-template-columns: 1fr; } }
+  .lf-in {
+    font: inherit; font-size: 16px; color: var(--ink-0); background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line-2); border-radius: var(--r-md); min-height: 46px; padding: 10px 12px; width: 100%; box-sizing: border-box;
+  }
+  .lf-in:focus { outline: none; border-color: var(--accent-solid); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-solid) 25%, transparent); }
+  .lf-in.bad { border-color: var(--bad, #e5484d); }
+  .lf-area { min-height: 92px; resize: vertical; line-height: 1.5; }
+  .lf-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .lf-err { margin: 0; font-size: var(--t-sm); color: var(--bad, #e5484d); }
+  .lf-send {
+    appearance: none; font: inherit; font-size: var(--t-md, 15px); font-weight: 600; min-height: 50px; border: 0; border-radius: var(--r-md);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    color: #fff; background: var(--accent-solid); cursor: pointer; box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+  }
+  .lf-send:hover:not(:disabled) { background: var(--accent-solid-hover); }
+  .lf-send:disabled { opacity: 0.6; cursor: default; }
+  .lf-fine { margin: 0; font-size: var(--t-xs, 12px); color: var(--ink-3); text-align: center; }
+  .lf-done { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--s-4) 0; }
+  .lf-done-mark { width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--good, #30a46c); margin-bottom: var(--s-3); }
+  .lf-call { margin-top: var(--s-4); display: inline-flex; align-items: center; gap: 8px; color: var(--ink-1); font-size: var(--t-sm); text-decoration: none; border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 10px 16px; min-height: 44px; }
+  .lf-call:hover { border-color: var(--line-3); color: var(--ink-0); }
+</style>

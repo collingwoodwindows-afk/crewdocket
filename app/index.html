@@ -561,9 +561,9 @@
       // The full rationale lives beside markSession() in LoginScreen.svelte,
       // where the build strips it.)
       //
-      //   (a) ?share= / ?inv= — paint NOTHING, keep the dot. A customer
-      //       holding an invoice link must never see a staff login card, not
-      //       for a frame, and the head shim may still be redirecting them.
+      //   (a) ?share= / ?form= / ?inv= — paint NOTHING, keep the dot. A
+      //       customer holding an invoice link, or opening a business's
+      //       request form, must never see a staff login card, not for a frame.
       //   (b) DEFAULT — a neutral skeleton. No number, no label, no "Sign in".
       //   (c) `cwc:lastSession === '0'` ONLY — the static login card.
       //
@@ -577,10 +577,9 @@
           var app = document.getElementById('app');
           if (!app) return;
 
-          // (a) Deliberately a SUPERSET of main.js's share test: it also
-          // catches the malformed tokens the head shim is redirecting, and
+          // (a) Deliberately a SUPERSET of main.js's public-page test:
           // painting nothing is always the safe answer.
-          if (/[?&](share|inv)=/.test(location.search)) return;
+          if (/[?&](share|form|inv)=/.test(location.search)) return;
 
           // '1', absent, or storage that threw: all neutral.
           var hint = null;
