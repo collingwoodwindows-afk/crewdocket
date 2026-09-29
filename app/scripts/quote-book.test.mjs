@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib');
 const drill = fs.readFileSync(path.join(LIB, 'QuoteDrill.svelte'), 'utf8');
 const sched = fs.readFileSync(path.join(LIB, 'QuickScheduleModal.svelte'), 'utf8');
+const job   = fs.readFileSync(path.join(LIB, 'JobDrill.svelte'), 'utf8');
 
 let pass = 0;
 const failures = [];
@@ -33,7 +34,15 @@ ok(/bookAfterLink = true;[\s\S]*clientPickerOpen = true;/.test(book), 'nobody na
 ok(/if \(bookAfterLink\) \{ bookAfterLink = false; bookFirstClean\(\); \}/.test(drill), 'picking someone carries on to the booking');
 ok((drill.match(/bookAfterLink = false; \} \}\}|bookAfterLink = false; \}\}>Cancel/g) || []).length === 2, 'Escape and Cancel drop the carry-on');
 
+ok(/service: q\.title \|\| q\.service \|\| soldServices\(\)/.test(book), 'the job is for what they bought (the accepted lines), not blank');
+ok(/new Set\(activeQuoteItems\(q\?\.items, currentTier\)/.test(drill), '…each service named once, only the package and extras they took');
+
 ok(/\{#if salesOptions\(\)\.length > 0\}\s*<div class="field">\s*<span class="field-label">Sold by/.test(sched), 'the schedule sheet only asks "sold by" when someone sells on commission');
+
+// The booked job's "Sold by": the business's own commission rate, not the
+// 30%/40% the app was forked with; and no row at all when nobody sells.
+ok(!/'online' \? 30 : 40/.test(job) && /salesPctFor\(saleAttr\.person, saleAttr\.channel\)/.test(job), "the job's commission line uses the business's own rate");
+ok(/\{#if SALES_SEGMENTS\.length > 1 \|\| activeSegmentKey !== 'owner'\}\s*<dt>Sold by<\/dt>/.test(job), '…and is hidden when every sale is in-house');
 
 console.log(`quote book: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

@@ -6,7 +6,7 @@
     findInvoiceForJob, cleanerOptions
   } from './store.svelte.js';
   import { openInvoice, openJob } from './drills.svelte.js';
-  import { jobCut, pctForCleaner, hourlyRateFor, jobHours, salesAttribution, salesCut, isJobDone, isJobPaid, isJobCash, isInvoicePaid, isOwner } from './pay.js';
+  import { jobCut, pctForCleaner, hourlyRateFor, jobHours, salesAttribution, salesPctFor, salesCut, isJobDone, isJobPaid, isJobCash, isInvoicePaid, isOwner } from './pay.js';
   import { salesOptions, ownerName, displayName } from './people.js';
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
@@ -1406,6 +1406,10 @@
                 {#if canEdit}
                   <h4 class="mt">Sales + audit</h4>
                   <dl class="kv">
+                    <!-- Only when there is someone to credit: with no salespeople
+                         on commission every job is in-house, and one chip that
+                         says so is a question nobody asked. -->
+                    {#if SALES_SEGMENTS.length > 1 || activeSegmentKey !== 'owner'}
                     <dt>Sold by</dt>
                     <dd class="kv-wide">
                       <div class="sb-switcher" role="radiogroup" aria-label="Sold by">
@@ -1427,12 +1431,13 @@
                       {#if needsPick}
                         <p class="sb-warn"><i class="pd" data-tone="amber"></i>Legacy value <code>{soldByRaw}</code> isn't paying commission — pick a channel above.</p>
                       {:else if saleAttr}
-                        {@const pct = saleAttr.channel === 'online' ? 30 : 40}
+                        {@const pct = Math.round(salesPctFor(saleAttr.person, saleAttr.channel) * 100)}
                         <p class="sb-confirm">Commission: <strong>{money(saleCutDollars)}</strong> ({pct}% of {money(Number(job.total) || 0)})</p>
                       {:else}
                         <p class="sb-confirm sb-confirm-neutral">No commission · in-house sale</p>
                       {/if}
                     </dd>
+                    {/if}
                     {#if isDone}
                       <dt>Completed by</dt>
                       <dd>{job.completedBy || '—'}{job.completedAt ? ' · ' + relativeDay(job.completedAt) : ''}</dd>

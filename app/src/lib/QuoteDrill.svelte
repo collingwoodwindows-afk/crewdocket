@@ -650,7 +650,7 @@
       // the same pre-tax figure convertToInvoice stamps as the invoice's
       // `total`, so the job, the invoice and the pay math all price one sale.
       total:   Number(invoiceTotals(Number(subtotal) || 0, includesHst, hstRate).total) || 0,
-      service: q.title || q.service || '',
+      service: q.title || q.service || soldServices(),
       soldBy:  q.soldBy || null
     };
     scheduleModalOpen = true;
@@ -673,6 +673,16 @@
   // instead of guessing. It also carries the scope the customer bought onto
   // the job, because the person standing in the driveway is the one who needs
   // to know what was sold.
+  // What they bought, as the job's service line: the accepted package's lines
+  // (ticked extras included), "House wash + Driveway + 2 more".
+  function soldServices() {
+    const names = [...new Set(activeQuoteItems(q?.items, currentTier)
+      .map(it => String(it?.description || '').trim())
+      .filter(Boolean))];
+    if (names.length <= 2) return names.join(' + ');
+    return names.slice(0, 2).join(' + ') + ' + ' + (names.length - 2) + ' more';
+  }
+
   function quoteScopeNote() {
     const out = ['Sold on quote #' + (q?.id ?? '') + (q?.title ? ' · ' + q.title : '')];
     const bl = Array.isArray(q?.bullets)
