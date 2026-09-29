@@ -290,6 +290,7 @@
   import * as tradesModule from './trades.js';
   import { livePriceBook } from './catalog.js';
   import { route } from './router.svelte.js';
+  import { guide } from './guideState.svelte.js';
 
   let { autoOpen = 'empty-db' } = $props();
 
@@ -724,6 +725,10 @@
   let openedOn = $state(null);
   const awayFromHome = $derived(route.pathname !== '/dashboard' && route.pathname !== '/');
   const collapsed = $derived(phase === 'min' || kbUp || (awayFromHome && openedOn !== route.pathname));
+  // Tell the page when the full guide is up, so its own day-one empties can
+  // stop repeating it.
+  $effect(() => { guide.open = phase === 'open' && !collapsed; });
+  $effect(() => () => { guide.open = false; });
 
   // ─── Controls ─────────────────────────────────────────────────────────
   function minimize() { phase = 'min'; persist('min'); }

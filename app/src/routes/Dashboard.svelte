@@ -57,6 +57,7 @@
   import DaySheet from '../lib/DaySheet.svelte';
   import ChaseQueue from '../lib/ChaseQueue.svelte';
   import NightBoard from '../lib/NightBoard.svelte';
+  import { guide } from '../lib/guideState.svelte.js';
   import { onMount } from 'svelte';
 
   // Conversation intelligence feeds the dashboard: threads whose last text
@@ -1248,7 +1249,7 @@
           icon="calendar"
           title="Nothing on the board yet"
           hint="Add somebody, book them in, and your day starts right here every morning."
-          steps={[
+          steps={guide.open ? [] : [
             'Add a client — a name and a phone number is enough.',
             'Book them a job on the calendar.',
             'Mark it done; the invoice is already written.'
@@ -1257,7 +1258,7 @@
           onaction={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}
           secondaryLabel="Open the calendar"
           secondaryHref="#/calendar"
-          footnote="Nothing here texts anyone. You decide when a confirmation goes out."
+          footnote={guide.open ? '' : 'Nothing here texts anyone. You decide when a confirmation goes out.'}
         />
       {:else if dayOne}
         <!-- A CREW MEMBER ON A WORKSPACE THAT HAS NOTHING IN IT. They were
@@ -1501,12 +1502,12 @@
            honest offer, and it is the guide, not a record to create. -->
       {#if dayOne && isAdmin}
         <EmptyState
-          kind="first-run"
+          kind={guide.open ? 'waiting' : 'first-run'}
           icon="clock"
           title="Nothing has happened yet"
           hint="Finished jobs, payments and new leads land here as they come in."
-          actionLabel="Show me around"
-          onaction={() => window.dispatchEvent(new CustomEvent('onboarding:open'))}
+          actionLabel={guide.open ? '' : 'Show me around'}
+          onaction={guide.open ? undefined : () => window.dispatchEvent(new CustomEvent('onboarding:open'))}
         />
       {:else}
         <EmptyState

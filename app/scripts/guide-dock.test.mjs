@@ -23,5 +23,13 @@ const reopen = src.slice(src.indexOf('function reopen()'), src.indexOf('function
 ok(/openedOn = route\.pathname;/.test(reopen), 'tapping the pill opens it on the page you are on');
 ok(!/persist\([^)]*openedOn/.test(src), 'that is never saved — the dashboard still shows it whole');
 
+// While the full guide is up, the dashboard's day-one empties stop repeating
+// it: no second copy of the steps behind the panel, no "Show me around" for
+// the guide that is already open.
+ok(/guide\.open = phase === 'open' && !collapsed;/.test(src), 'the guide says when it is fully open');
+const dash = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'routes', 'Dashboard.svelte'), 'utf8');
+ok(/steps=\{guide\.open \? \[\] : \[/.test(dash), 'the empty board drops its steps under the open guide');
+ok(/actionLabel=\{guide\.open \? '' : 'Show me around'\}/.test(dash), 'no "Show me around" while it is open');
+
 console.log(`guide dock: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
