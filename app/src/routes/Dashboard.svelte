@@ -1,5 +1,6 @@
 <script>
   import { money, fmtTime, todayISO, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue } from '../lib/format.js';
+  import { jobNoun } from '../lib/trades.js';
   import {
     isInvoicePaid, isJobDone, isJobPaid, jobCut,
     avgGapDays, isClientOverdue,
@@ -214,6 +215,25 @@
   // grand, so a stale proposal could be counted in the COUNT and contribute
   // nothing to the VALUE beside it.
   const staleQuotesTotal = $derived(staleQuotes.reduce((s, q) => s + quoteValue(q), 0));
+
+  // Said yes and not booked yet — a customer accepted (on their link or by
+  // phone) and no job exists for it. The most bookable thing on the board.
+  const acceptedToBook = $derived.by(() => {
+    if (!isAdmin) return [];
+    return (store.quotes || [])
+      .filter(q => String(q.status || '').toLowerCase() === 'accepted' && q.convertedJobId == null && !q.deletedAt)
+      .sort((a, b) => String(a.acceptedAt || a.date || '').localeCompare(String(b.acceptedAt || b.date || '')));
+  });
+
+  // Asked this week and nobody has answered: requests from the web form (and
+  // any new lead) before they go cold. Older ones are already "Leads cooling".
+  const newRequests = $derived.by(() => {
+    if (!isAdmin) return [];
+    return (store.leads || [])
+      .filter(l => String(l.status || 'new').toLowerCase() === 'new' && !l.lastContacted
+        && daysSince(l.createdAt) < activeThresholds().staleLeadDays)
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  });
 
   // Recurring plans due within 2 weeks — the standing revenue to book.
   const recurringDue = $derived.by(() =>
@@ -851,6 +871,40 @@
     if (!isAdmin) return [];
     const rows = [];
 
+    if (acceptedToBook.length > 0) {
+      const top = acceptedToBook[0];
+      const cn  = clientById.get(top.clientId);
+      rows.push({
+        key: 'accepted',
+        tone: 'green',
+        label: 'Accepted — book it',
+        fact: [
+          railSeg(cn?.name || top.clientName || top.contactName || 'Quote #' + (top.num ?? top.id)),
+          railSeg(money(Number(top.acceptedTotal) || quoteValue(top))),
+          railSeg(top.acceptedAt ? `accepted ${relativeDay(top.acceptedAt)}` : 'accepted', 'dim')
+        ],
+        count: acceptedToBook.length,
+        aria: 'Open the accepted quote to book it',
+        go: () => openQuote(top.num ?? top.id)
+      });
+    }
+
+    if (newRequests.length > 0) {
+      const top = newRequests[0];
+      const f = [railSeg(top.name || 'Unnamed')];
+      if (top.service) f.push(railSeg(top.service));
+      if (top.createdAt) f.push(railSeg(relativeDay(top.createdAt), 'dim'));
+      rows.push({
+        key: 'new-requests',
+        tone: 'amber',
+        label: newRequests.every(l => l.source === 'web' || l.webLead) ? 'New requests' : 'New leads',
+        fact: f,
+        count: newRequests.length,
+        aria: 'Open the newest request',
+        go: () => openLead(top.id)
+      });
+    }
+
     if (regularsOverdue.length > 0) {
       const top = regularsOverdue[0];
       rows.push({
@@ -859,7 +913,7 @@
         label: 'Regulars overdue',
         fact: [
           railSeg(top.client.name || 'Client'),
-          railSeg(`${top.sinceLast}d since last clean`),
+          railSeg(`${top.sinceLast}d since last ${jobNoun()}`),
           railSeg(`usually ~${top.avgGap}d`, 'dim')
         ],
         count: regularsOverdue.length,

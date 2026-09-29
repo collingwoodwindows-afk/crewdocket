@@ -93,7 +93,7 @@ withBusiness({ name: 'Ridgeline Gutters', ownerName: 'Jordan Blake' }, 'landscap
 
 // ─── 4. The job word comes from the trade ─────────────────────────────────
 {
-  const files = ['lib/ClientDrill.svelte', 'routes/Clients.svelte', 'lib/QuoteDrill.svelte', 'lib/ChaseQueue.svelte', 'lib/AssistantPanel.svelte', 'lib/DaySheet.svelte', 'lib/NightBoard.svelte', 'lib/QuickScheduleModal.svelte'];
+  const files = ['lib/ClientDrill.svelte', 'routes/Clients.svelte', 'lib/QuoteDrill.svelte', 'lib/ChaseQueue.svelte', 'lib/AssistantPanel.svelte', 'lib/DaySheet.svelte', 'lib/NightBoard.svelte', 'lib/QuickScheduleModal.svelte', 'routes/Dashboard.svelte'];
   const LITERAL = /(['">`])(?:Schedule clean|Book a clean|Last clean|last clean|Cleans completed|Last cleaned|Book first clean|Book another clean|First clean booked|Cleaning conditions)\b/;
   for (const f of files) {
     const live = read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|<!--|\/\*)/.test(l)).join('\n');
