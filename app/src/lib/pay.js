@@ -1285,11 +1285,14 @@ export function computePayStats(jobs, cleanerKey, extras = [], payoutRecords = [
   // as the old `mine.filter(isJobDone)`, and paid/owed partition it in that
   // same order — identical membership, identical sequence for every reduce
   // below, so no money number can move.
+  // "Ready" means payable now. A share of a job is payable once the customer
+  // has paid for it; hours worked are wages, owed once the work is done
+  // whether or not the customer has paid yet.
   const done = [], paid = [], owed = [];
   for (const j of mine) {
     if (!isJobDone(j)) continue;
     done.push(j);
-    if (isJobPaid(j)) paid.push(j); else owed.push(j);
+    if (isJobPaid(j) || j.cleanerPayBasis === 'hourly') paid.push(j); else owed.push(j);
   }
 
   const sum = (arr) => arr.reduce((s, j) => s + jobCut(j), 0);

@@ -24,7 +24,7 @@
     statementFilename, downloadCsv
   } from '../lib/crewStatement.js';
   import {
-    pctForCleaner, jobCut, isJobDone, isJobPaid, isJobCash, diffDaysFromToday,
+    pctForCleaner, hourlyRateFor, jobCut, isJobDone, isJobPaid, isJobCash, diffDaysFromToday,
     salesCut, salesAttribution, isSalesPerson, salesPctFor,
     computeSalesStats, normCleaner, extraCleanerOf, payoutCleanerOf, extraSignedAmount,
     settlementCutoffFor, isDataLossExtra
@@ -180,6 +180,9 @@
 
   // Cleaner: their applied % (for the header). Sales: shown as a per-channel breakdown.
   const myPct = $derived(isSales ? null : pctForCleaner(store.viewAs));
+  // Paid by the hour instead of a share (0 = a share of each job).
+  const myHourly = $derived(isSales ? 0 : hourlyRateFor(store.viewAs));
+  const rateWords = $derived(myHourly > 0 ? `${money(myHourly)}/h` : `${Math.round((myPct || 0) * 100)}%`);
 
   // Full legacy parity stats for the cleaner: includes cashCollected,
   // extrasTotal, paidOut, netOwed. Salespeople don't have a cash/extras flow.
@@ -351,7 +354,7 @@
       if (owedNow > 0)      lines.push(`Still coming          ${money(owedNow)} (clients haven't paid yet)`);
     } else {
       const s = myStats;
-      lines.push(`Ready (client paid)   + ${money(s.readyToPayOut)}  · ${s.paidCount} job${s.paidCount === 1 ? '' : 's'} at ${Math.round((myPct || 0) * 100)}%`);
+      lines.push(`${myHourly > 0 ? 'Ready (hours worked)' : 'Ready (client paid) '}  + ${money(s.readyToPayOut)}  · ${s.paidCount} job${s.paidCount === 1 ? '' : 's'} at ${rateWords}`);
       if (s.extrasTotal !== 0)  lines.push(`Extras                ${s.extrasTotal > 0 ? '+' : '−'} ${money(Math.abs(s.extrasTotal))}`);
       if (s.cashCollected > 0)  lines.push(`Cash kept             − ${money(s.cashCollected)}`);
       if (s.paidOut > 0)        lines.push(`Already paid to me    − ${money(s.paidOut)}`);
@@ -448,7 +451,7 @@
             <AnimatedNumber value={Math.abs(s.netOwed)} format={money} />
           </span>
           <p class="cb-sub">
-            Your {Math.round((myPct || 0) * 100)}% cut of client-paid jobs, plus bonuses, minus cash you've kept{s.paidOut > 0 ? ' and what was already paid to you' : ''}.
+            {#if myHourly > 0}Your hours at {money(myHourly)} an hour{:else}Your {Math.round((myPct || 0) * 100)}% cut of client-paid jobs{/if}, plus bonuses, minus cash you've kept{s.paidOut > 0 ? ' and what was already paid to you' : ''}.
           </p>
         {/if}
         {#if !hasAnyWork}
@@ -575,8 +578,8 @@
         </div>
         <span class="phead-meta">
           <span class="pm">{s.doneCount} done</span>
-          <span class="pm">{s.paidCount} client-paid</span>
-          <span class="pm">{Math.round((myPct || 0) * 100)}% rate</span>
+          <span class="pm">{s.paidCount} {myHourly > 0 ? 'ready' : 'client-paid'}</span>
+          <span class="pm">{rateWords} rate</span>
         </span>
       {/snippet}
       <dl class="ledger">

@@ -77,6 +77,17 @@ try {
   await new Promise((r) => setTimeout(r, 50));
   const shareJob = S.store.jobs.find((j) => j.id === shareId);
   eq([shareJob.cleanerPayout, shareJob.cleanerPctApplied, shareJob.cleanerPayBasis], [120, 0.3, undefined], 'a share-paid job is exactly as before');
+  // ─── WAGES ARE OWED WHEN THE WORK IS DONE ────────────────────────────────
+  // A share of a job is payable once the customer pays; hours are not.
+  {
+    const hourlyDone = { id: 1, cleaner: 'Marcus', total: 400, status: 'done', payStatus: 'unpaid', paid: false, cleanerPayBasis: 'hourly', cleanerPayout: 75, date: '2026-10-01' };
+    const shareDone = { id: 2, cleaner: 'Priya', total: 400, status: 'done', payStatus: 'unpaid', paid: false, cleanerPayout: 120, cleanerPctApplied: 0.3, date: '2026-10-01' };
+    const m = pay.computePayStats([hourlyDone], 'marcus');
+    eq([m.readyToPayOut, m.owedNow, m.netOwed], [75, 0, 75], "Marcus's hours are payable though the customer hasn't paid");
+    const p = pay.computePayStats([shareDone], 'priya');
+    eq([p.readyToPayOut, p.owedNow], [0, 120], "Priya's share waits for the customer, as before");
+  }
+
   // ─── WIRING ──────────────────────────────────────────────────────────────
   const fs = await import('node:fs');
   const path = await import('node:path');
@@ -93,6 +104,7 @@ try {
   ok(/hourlyRateFor\(c\.key\) > 0 \? '\$' \+ hourlyRateFor\(c\.key\) \+ '\/h'/.test(read('routes/Crew.svelte')), 'so does the crew list');
   ok(/an hour` : Math\.round\(ratePct \* 100\) \+ '% of job total'/.test(read('lib/crewStatement.js')), 'and their pay statement');
   ok(/updateJob\(jobId, \{ hoursWorked: h \}\)/.test(read('lib/JobDrill.svelte')), 'the job lets the office correct the hours');
+  ok(/Your hours at \{money\(myHourly\)\} an hour/.test(read('routes/MyPay.svelte')), "the crew member's own pay page says hours, not a cut");
 } catch (e) {
   ok(false, 'the suite itself could not run', e.stack || e.message);
 } finally {

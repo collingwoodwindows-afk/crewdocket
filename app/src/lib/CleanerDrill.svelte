@@ -558,7 +558,7 @@
           <!-- ONE pill vocabulary — flat, hairline-edged, sentence case. Tone
                is the 6px dot; the rate / week / last-job reference lives in
                the facts rail, so this row is state only. -->
-          <span class="pill">{stats.doneCount} done · {stats.paidCount} client-paid</span>
+          <span class="pill">{stats.doneCount} done · {stats.paidCount} {rateHourly > 0 ? 'ready' : 'client-paid'}</span>
           {#if stats.cashCollected > 0}<span class="pill" data-tone="amber"><i class="pd"></i>{money(stats.cashCollected)} cash held</span>{/if}
           {#if stats.cutoffDate}<span class="pill" title="Pre Data Loss cutoff — pre-{stats.cutoffDate} work is hidden">cutoff {stats.cutoffDate}</span>{/if}
         {/snippet}
@@ -590,7 +590,7 @@
               <button class="recap-item" type="button" onclick={() => tab = 'pay'}>
                 <span class="recap-label">Ready</span>
                 <span class="recap-value mono num pos">+ {money(stats.readyToPayOut)}</span>
-                <span class="recap-sub">{stats.paidCount} client-paid</span>
+                <span class="recap-sub">{stats.paidCount} {rateHourly > 0 ? 'ready' : 'client-paid'}</span>
               </button>
               {#if stats.extrasTotal !== 0}
                 <button class="recap-item" type="button" onclick={() => tab = 'pay'}>
@@ -998,7 +998,7 @@
               <div class="recap-item recap-static" role="group" onmouseenter={() => recapHover = 'job'} onmouseleave={() => recapHover = null}>
                 <span class="recap-label">Ready</span>
                 <span class="recap-value mono num pos">+ {money(stats.readyToPayOut)}</span>
-                <span class="recap-sub">{stats.paidCount} client-paid</span>
+                <span class="recap-sub">{stats.paidCount} {rateHourly > 0 ? 'ready' : 'client-paid'}</span>
               </div>
               {#if stats.extrasTotal !== 0}
                 <div class="recap-item recap-static" role="group" onmouseenter={() => recapHover = 'extras'} onmouseleave={() => recapHover = null}>
