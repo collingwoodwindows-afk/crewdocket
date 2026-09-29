@@ -37,7 +37,7 @@ import { store } from './store.svelte.js';
 // where unset. reviewUrl() delegates to the installed settings resolver, so a
 // changed link in Settings changes what customers receive.
 import { email as businessEmail, etransferEmail, signoff as businessSignoff,
-         reviewUrl, phone } from './business.js';
+         reviewUrl, phone, emailApp } from './business.js';
 
 // The signature — customizable in Templates → Email signature (stored on
 // cwc/data.emailSignature). Multi-line supported: name, title, phone,
@@ -78,9 +78,30 @@ function sanitize(s, where) {
   return src.replace(UNRESOLVED, '').replace(/[ \t]{2,}/g, ' ');
 }
 
+/**
+ * Which composer an Email button opens. Gmail's web composer only helps an
+ * owner whose mail IS Gmail, at a computer; for everyone else — an Outlook or
+ * custom-domain inbox, or anyone on a phone — it is a Gmail sign-in page. So:
+ * the owner's choice (Settings → Business → Email opens in), else Gmail for a
+ * gmail.com address on a device with a mouse, else the device's own mail app.
+ * @returns {'gmail'|'mail-app'}
+ */
+export function composeTarget({ app = emailApp(), address = bizEmail(), touch = isTouchDevice() } = {}) {
+  if (app === 'gmail') return 'gmail';
+  if (app === 'mail-app') return 'mail-app';
+  return /@(gmail|googlemail)\.com$/i.test(String(address || '').trim()) && !touch ? 'gmail' : 'mail-app';
+}
+
+function isTouchDevice() {
+  try { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(hover: none)').matches; }
+  catch { return false; }
+}
+
 export function gmailCompose({ to = '', subject = '', body = '' }) {
   const su = sanitize(subject, 'subject');
   const bd = sanitize(body, 'body');
+  const mailto = `mailto:${encodeURIComponent(to).replace(/%40/g, '@')}?subject=${encodeURIComponent(su)}&body=${encodeURIComponent(bd)}`;
+  if (composeTarget() === 'mail-app') { location.href = mailto; return; }
   const gmail = 'https://mail.google.com/mail/'
     + '?authuser=' + encodeURIComponent(bizEmail())
     + '&view=cm&fs=1'
@@ -90,7 +111,7 @@ export function gmailCompose({ to = '', subject = '', body = '' }) {
   const win = window.open(gmail, '_blank', 'noopener');
   if (!win) {
     // Popup blocked — fall back to the OS mail handler.
-    location.href = `mailto:${to}?subject=${encodeURIComponent(su)}&body=${encodeURIComponent(bd)}`;
+    location.href = mailto;
   }
 }
 

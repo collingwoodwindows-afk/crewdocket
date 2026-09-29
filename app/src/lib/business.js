@@ -638,6 +638,12 @@ export function coordinates() {
 
 /** Tax registration / CRA business number for document footers. */
 export function businessNumber()  { return customerFacingField('businessNumber', coerceText); }
+/** Where Email buttons compose: 'auto' | 'gmail' | 'mail-app'. */
+export function emailApp() {
+  const v = rawOverride('business.emailApp');
+  return v === 'gmail' || v === 'mail-app' ? v : 'auto';
+}
+
 /** What the tax line is CALLED. The rate is settings.svelte.js `hstRate()`. */
 export function taxLabel()        { return field('taxLabel', coerceText); }
 /** ISO 4217 currency code. */
@@ -946,6 +952,13 @@ export function identityBlockers() {
 // same grounds.
 // ───────────────────────────────────────────────────────────────────────────
 
+/** Where "Email" buttons compose — see emailTemplates.js composeTarget(). */
+export const EMAIL_APP_OPTIONS = Object.freeze([
+  Object.freeze({ value: 'auto', label: 'Automatic' }),
+  Object.freeze({ value: 'gmail', label: 'Gmail (including Google Workspace)' }),
+  Object.freeze({ value: 'mail-app', label: 'My mail app (Outlook, Apple Mail, phone)' })
+]);
+
 export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   spec('name', 'Business name', 'The trading name customers see on invoices, quotes and texts.', 'text'),
   spec('legalName', 'Legal name', 'The registered name, if it differs from the trading name. Printed on the invoice letterhead.', 'text'),
@@ -964,6 +977,10 @@ export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   spec('longitude', 'Weather longitude', 'The other half of the forecast location.', 'text', { needsKind: 'geo' }),
   spec('businessNumber', 'Business number', 'Your tax registration number, printed on invoices and quotes.', 'text'),
   spec('taxLabel', 'Tax name', 'What the tax line is called — HST, GST, Sales tax.', 'text'),
+  spec('emailApp', 'Email opens in', 'Where the Email buttons write your message. Automatic uses Gmail on a computer when your business email is a Gmail address, and your own mail app everywhere else.', 'choice', {
+    options: EMAIL_APP_OPTIONS,
+    default: 'auto'
+  }),
   spec('timeZone', 'Time zone', 'The zone your working day is in. Decides what the app calls "today" and "tomorrow" — so every crew phone agrees, wherever it happens to be.', 'text', {
     needsKind: 'timezone',
     options: TIME_ZONE_OPTIONS,
