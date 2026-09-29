@@ -1,0 +1,32 @@
+// The client book: add from where you are, and money words that mean one thing.
+//
+//   node app/scripts/clients-page.test.mjs
+//
+// · "New client" sits in the page header like New quote / New job — adding a
+//   client no longer means hunting the top bar's menu.
+// · A client's revenue is what the client sheet calls it (clientLedger: done
+//   AND paid). The list summed every booking, so a new client with one job on
+//   Friday read "$320 lifetime" and lit up as the VIP. Work not done yet shows
+//   as "booked"; done-but-unpaid is the owed column.
+// · "Top relationships" waits until the book is longer than a screenful —
+//   with a handful of clients it just listed them twice.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const src = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'routes', 'Clients.svelte'), 'utf8');
+
+let pass = 0;
+const failures = [];
+function ok(cond, name) { if (cond) pass++; else failures.push(name); }
+
+ok(/<button class="new-btn" type="button" onclick=\{\(\) => window\.dispatchEvent\(new CustomEvent\('quickadd:client'\)\)\}>/.test(src), 'the page has its own New client button');
+ok(/if \(isJobDone\(j\) && isJobPaid\(j\)\) e\.revenue \+= Number\(j\.total\) \|\| 0;/.test(src), 'revenue = done and paid, as on the client sheet');
+ok(/else if \(!isJobDone\(j\)\) e\.booked \+= Number\(j\.total\) \|\| 0;/.test(src), 'work not done yet is "booked"');
+ok(/\{money\(c\._booked\)\} booked/.test(src), 'the row says so');
+ok(/if \(!isJobDone\(j\) \|\| !isJobPaid\(j\)\) continue;/.test(src.slice(src.indexOf('const monthlyRevenue'))), 'the month trend counts the same money');
+ok(/enriched\.length <= 6 \? \[\] :/.test(src), 'no "Top relationships" strip for a short book');
+
+console.log(`clients page: ${pass} passed, ${failures.length} failed`);
+if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

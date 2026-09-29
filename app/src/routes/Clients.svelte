@@ -6,7 +6,7 @@
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
   import { money, daysSince, invoiceDue, colorFor, initials, todayISO, quoteValue } from '../lib/format.js';
-  import { isInvoicePaid, isJobDone, avgGapDays, isClientOverdue } from '../lib/pay.js';
+  import { isInvoicePaid, isJobDone, isJobPaid, avgGapDays, isClientOverdue } from '../lib/pay.js';
   import Icon from '../lib/Icon.svelte';
   import { toast } from '../lib/toast.svelte.js';
   import Panel from '../lib/Panel.svelte';
@@ -160,9 +160,14 @@
     const byClient = new Map();
     for (const j of store.jobs) {
       if (j.clientId != null) withRecords.add(j.clientId);
-      if (!byClient.has(j.clientId)) byClient.set(j.clientId, { revenue: 0, jobs: 0, lastDate: null, doneDates: [], lastDone: null, upcoming: 0 });
+      if (!byClient.has(j.clientId)) byClient.set(j.clientId, { revenue: 0, booked: 0, jobs: 0, lastDate: null, doneDates: [], lastDone: null, upcoming: 0 });
       const e = byClient.get(j.clientId);
-      e.revenue += Number(j.total) || 0;
+      // Revenue is what the client sheet calls it (clientLedger: done AND
+      // paid). Counting every booking made a brand-new client with one job
+      // on Friday read as "$320 lifetime", and a VIP. Work not done yet is
+      // its own figure, shown as "booked"; done-but-unpaid is the owed column.
+      if (isJobDone(j) && isJobPaid(j)) e.revenue += Number(j.total) || 0;
+      else if (!isJobDone(j)) e.booked += Number(j.total) || 0;
       e.jobs    += 1;
       if (!e.lastDate || (j.date && j.date > e.lastDate)) e.lastDate = j.date;
       // Cadence is measured on COMPLETED work only — a future booking is not
@@ -290,6 +295,7 @@
       return {
         ...c,
         _revenue: revenue,
+        _booked:  e?.booked || 0,
         _jobs:    jobs,
         // "Last clean" is the last COMPLETED job. It read lastDate — the most
         // recent job of any kind — so a client with a booking next month showed
@@ -456,6 +462,7 @@
   const monthlyRevenue = $derived.by(() => {
     const out = new Array(12).fill(0);
     for (const j of store.jobs) {
+      if (!isJobDone(j) || !isJobPaid(j)) continue;
       const key = String(j.date || '').slice(0, 7);
       if (monthIdx.has(key)) out[monthIdx.get(key)] += Number(j.total) || 0;
     }
@@ -476,8 +483,10 @@
   // (last clean + visit rhythm). Display-only: derived from `enriched`,
   // sorted by revenue. Tapping a card opens that client (same openClient
   // call the table rows use).
+  // Only once the book is long enough that its best clients aren't already
+  // on screen in the list below — with a handful, it just shows them twice.
   const topClients = $derived.by(() =>
-    enriched
+    enriched.length <= 6 ? [] : enriched
       .filter(c => c._revenue > 0)
       .slice()
       .sort((a, b) => b._revenue - a._revenue)
@@ -533,6 +542,14 @@
         <p class="cmd-sub">
           {bookCount} relationship{bookCount === 1 ? '' : 's'}
         </p>
+      </div>
+      <!-- Every other list page leads with its own New button; the client
+           book was the one where adding meant hunting the top bar's menu. -->
+      <div class="cmd-actions">
+        <button class="new-btn" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}>
+          <Icon name="plus" size={15} />
+          <span>New client</span>
+        </button>
       </div>
     </div>
 
@@ -855,6 +872,8 @@
               <span class="cli-stat">
                 {#if c._revenue > 0}
                   <span class="cli-stat-val cli-rev mono num">{money(c._revenue)}</span>
+                {:else if c._booked > 0}
+                  <span class="cli-stat-val mono num cli-muted" title="Booked, not done yet">{money(c._booked)} booked</span>
                 {:else}
                   <span class="cli-stat-val mono num cli-muted">—</span>
                 {/if}
@@ -903,6 +922,32 @@
      mid-phrase; their container wraps between units instead. */
   .nw { white-space: nowrap; }
   .cmd-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .cmd-actions { display: flex; align-items: center; gap: var(--s-3); flex-shrink: 0; flex-wrap: wrap; }
+  /* Same filled New as Quotes/Jobs/Invoices/Leads: --accent-solid carries a
+     white label at AA; below 960px the quick-add disc is the one New. */
+  .new-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent-solid);
+    border: 1px solid var(--accent-edge);
+    padding: 0 18px;
+    height: 44px;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    transition: background var(--d-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .new-btn:hover { background: var(--accent-solid-hover); }
+  }
+  .new-btn:active { background: var(--accent-solid-press); transition-duration: 0s; }
+  @media (max-width: 960px) { .new-btn { display: none; } }
   .cmd-title {
     font-family: var(--font-display);
     font-size: var(--t-2xl);
