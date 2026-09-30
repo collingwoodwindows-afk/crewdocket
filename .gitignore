@@ -7,4 +7,7 @@ node_modules/
 tests/node_modules/
 .claude/
 .emulator-data/
+# Local test logins + fake-Twilio state. NOT inside .emulator-data: an
+# `emulators:export --force` replaces that whole folder.
+.emulator-local/
 functions/.secret.local

@@ -18,7 +18,7 @@
   // Settings sees the new rate here without a redeploy.
   import { livePriceBook } from './catalog.js';
   import { todayISO, money, fmtTime } from './format.js';
-  import { workerNoun, jobNoun } from './trades.js';
+  import { workerNoun, jobNoun, defaultJobHours } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
   // "Cleaner" is this trade's word, not every trade's. workerNoun() resolves
@@ -121,7 +121,9 @@
       untrack(() => {
         date    = suggestedDate || defaultDate();
         time    = suggestedTime || '09:00';
-        dur     = 2;
+        // The trade's own job length (a mow is not a two-hour window job).
+        dur     = defaultJobHours();
+        durSeeded = dur;
         cleaner = '';
         total   = Number(suggestedTotal) || 0;
         service = String(suggestedService || '');
@@ -148,8 +150,11 @@
   const book = $derived(livePriceBook());
   const FLAT_UNITS = ['flat', 'each', 'per visit'];
   let chipSeededTotal = $state(false);
+  let durSeeded = null;
   function pickService(svc) {
     service = svc.label;
+    // A service with its own length re-seeds the duration — unless it was typed.
+    if (svc.key && dur === durSeeded) { dur = defaultJobHours(svc.key); durSeeded = dur; }
     const flat = FLAT_UNITS.includes(String(svc.unit || '').toLowerCase());
     if (flat) {
       if (Number(total) === 0 || chipSeededTotal) {
@@ -326,6 +331,9 @@
           <input class="text-input" type="text" bind:value={service} placeholder="Or type a custom service" />
         </div>
 
+        <!-- No crew yet (a one-person business): one "Unassigned" chip is a
+             question with no choice in it. -->
+        {#if cleaners.length > 0}
         <div class="field">
           <span class="field-label">{Worker}</span>
           <div class="chip-row">
@@ -345,6 +353,7 @@
             {/each}
           </div>
         </div>
+        {/if}
 
         <!-- Only when someone besides the owner sells on commission — one
              chip with nothing to choose is a question nobody asked. -->

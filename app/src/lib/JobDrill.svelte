@@ -800,8 +800,12 @@
   // ─── What this job does to the books ───
   // total → crew cut → sales commission → what the business keeps. Same
   // helpers the Crew and Profit pages run on, so the three can't disagree.
+  // Nobody on the job, nobody to pay: an unassigned job's split used to show
+  // a projected 30% "crew" cut and a business share net of it — on a
+  // one-person business, a crew that doesn't exist.
+  const crewShare = $derived(job?.cleaner ? myCut : 0);
   const businessKeeps = $derived(
-    Math.round(((Number(job?.total) || 0) - myCut - saleCutDollars) * 100) / 100
+    Math.round(((Number(job?.total) || 0) - crewShare - saleCutDollars) * 100) / 100
   );
   // A completed job with no invoice is a hole in the money trail: markJobDone
   // creates one, so its absence means that write half-landed (or the job was
@@ -932,7 +936,7 @@
           // number is what you actually want standing on their driveway, and
           // it used to live two scrolls down the right-hand column.
           { label: 'Phone',    value: c?.phone ? formatPhone(c.phone) : '—' },
-          { label: 'Crew',     value: job.cleaner ? displayCleaner(job.cleaner) : 'Unassigned' },
+          { label: 'Crew',     value: job.cleaner ? displayCleaner(job.cleaner) : (cleaners.length === 0 ? 'Just you' : 'Unassigned') },
           { label: 'Duration', value: job.dur ? job.dur + 'h' : '—' },
           // wrap: an address is a sentence, not a figure. On a phone it takes
           // two lines rather than clipping at "142 Hurontario S…", where the
@@ -1276,7 +1280,7 @@
                     <dt>My pay</dt>
                     <dd class="mono num"><span class="my-pay">{money(myCut)}</span> <span class="dim nowrap">· {myPct}% of total</span></dd>
                   {/if}
-                  {#if canEdit && (Number(job.total) || 0) > 0}
+                  {#if canEdit && (Number(job.total) || 0) > 0 && (job.cleaner || saleCutDollars > 0)}
                     <!-- What this job actually DOES. The gross is the least
                          interesting number on the record; the split is the one
                          that gets read. Runs on the same jobCut / salesCut
@@ -1285,10 +1289,12 @@
                     <dt>Splits</dt>
                     <dd class="kv-wide">
                       <span class="split">
+                        {#if job.cleaner}
                         <span class="split-part">
-                          <span class="split-k">crew{job.cleaner ? ' · ' + displayCleaner(job.cleaner) : ''}</span>
+                          <span class="split-k">crew · {displayCleaner(job.cleaner)}</span>
                           <span class="split-v mono num">{money(myCut)}</span>
                         </span>
+                        {/if}
                         {#if saleCutDollars > 0}
                           <span class="split-part">
                             <span class="split-k">sales</span>
@@ -1338,6 +1344,11 @@
               <section class="block">
                 {#if canEdit}
                   <h4>Crew</h4>
+                  {#if cleaners.length === 0 && !job.cleaner}
+                    <!-- One "— unassign" chip on an unassigned job is not a
+                         choice. Say how to get one. -->
+                    <p class="crew-none">Just you for now. <a href="#/crew" onclick={() => close()}>Add your crew</a> to put someone on it.</p>
+                  {:else}
                   <div class="cleaner-pills">
                     {#each cleaners as cn (cn)}
                       <button
@@ -1356,6 +1367,7 @@
                       type="button"
                     >— unassign</button>
                   </div>
+                  {/if}
                   <h4 class="mt">Contact</h4>
                 {:else}
                   <h4>Contact</h4>
@@ -1744,6 +1756,8 @@
 />
 
 <style>
+  .crew-none { margin: 0; font-size: var(--t-sm); color: var(--ink-3); }
+  .crew-none a { color: var(--cwc-cobalt-2); }
   /* Editorial sections (.grid-2 / .block / .block h4) live in DrillShell —
      one grammar, one place, shared by every drill inside the shell. */
   .dim { color: var(--ink-3); font-size: var(--t-sm); }

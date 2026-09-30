@@ -143,7 +143,7 @@ export function startFakeTwilio({ port = 8765, log = false, receipts = false, st
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const stateFile = fileURLToPath(new URL('../../../.emulator-data/fake-twilio.json', import.meta.url));
+  const stateFile = fileURLToPath(new URL('../../../.emulator-local/fake-twilio.json', import.meta.url));
   await startFakeTwilio({ log: true, receipts: true, stateFile });
   console.log('fake Twilio on http://127.0.0.1:8765 — Ctrl+C to stop');
 }

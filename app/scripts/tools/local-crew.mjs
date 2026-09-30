@@ -3,7 +3,7 @@
 //
 //   node app/scripts/tools/local-crew.mjs [name]
 //
-// Uses the last business in .emulator-data/local-owners.json (make one with
+// Uses the last business in .emulator-local/local-owners.json (make one with
 // local-owner.mjs), signs in as its owner, adds two clients and books two
 // jobs today for the crew member, then invites them the way the Crew page
 // does. Open the printed link on a phone-sized window. Emulators only.
@@ -20,7 +20,7 @@ import { nextId } from '../../src/lib/data/core.js';
 
 const PROJECT = 'demo-crewdocket';
 const PAGE = process.env.PAGE_ORIGIN || 'http://localhost:5321';
-const owners = JSON.parse(readFileSync(fileURLToPath(new URL('../../../.emulator-data/local-owners.json', import.meta.url)), 'utf8'));
+const owners = JSON.parse(readFileSync(fileURLToPath(new URL('../../../.emulator-local/local-owners.json', import.meta.url)), 'utf8'));
 const owner = [...owners].reverse().find((o) => o.password && o.org);
 if (!owner) { console.error('No local business yet — run app/scripts/tools/local-owner.mjs first.'); process.exit(1); }
 const name = process.argv[2] || 'Marcus';

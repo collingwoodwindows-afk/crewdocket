@@ -552,6 +552,8 @@
         </div>
       {/if}
 
+      <!-- Only with a crew to choose from (see QuickScheduleModal). -->
+      {#if cleaners.length > 0}
       <div>
         <p class="micro">Crew</p>
         <div class="cleaner-pills">
@@ -561,6 +563,7 @@
           <button class="cn-pill" class:active={!nj.cleaner} onclick={() => nj.cleaner = ''} type="button">Unassigned</button>
         </div>
       </div>
+      {/if}
 
       <TextArea label="Notes" bind:value={nj.notes} rows={2} placeholder="Optional internal notes…" />
     </div>
