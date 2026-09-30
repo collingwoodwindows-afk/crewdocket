@@ -191,6 +191,17 @@ ok(/^\d{4}-\d{2}-\d{2}$/.test(Q.todayIn('Not/AZone')), 'a bad time zone falls ba
   ok(!/A secure link for the/.test(page), 'the page does not promise a payment link that is not coming');
 }
 
+// The in-app alert for a customer's answer recognises what the function
+// actually writes. It checked only CWC's old 'quoteAccept-fn' stamp, while
+// the port writes lastEditedBy 'customer' + acceptedVia/declinedVia
+// 'share-link', so no in-app "Quote accepted" alert ever fired.
+{
+  const fnSrc = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'functions', 'quote-fns.js'), 'utf8');
+  const notifier = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'inboundNotifier.svelte.js'), 'utf8');
+  ok(/lastEditedBy: 'customer'/.test(fnSrc) && /acceptedVia: 'share-link'/.test(fnSrc), 'the function stamps the customer and the share link');
+  ok(/by === 'customer'/.test(notifier) && /q\?\.acceptedVia === 'share-link'/.test(notifier), 'the in-app alert listens for exactly that');
+}
+
 console.log(`quote-accept: ${pass} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.log('  ✗ ' + f);

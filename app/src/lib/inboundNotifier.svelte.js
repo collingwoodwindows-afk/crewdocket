@@ -463,8 +463,15 @@ const quoteStatus = (q) => String(q?.status || '').toLowerCase();
 // QuoteDrill's convert-to-invoice, on the operator's own click; announcing
 // that is telling somebody what they just pressed. The share-link function is
 // the only writer of a decision the customer made, and it stamps this on both
-// its accept and its decline branch (functions/index.js quoteAccept).
-const customerDecided = (q) => String(q?.lastEditedBy || '') === 'quoteAccept-fn';
+// its accept and its decline branch (functions/quote-fns.js quoteAccept).
+// CrewDocket's port stamps lastEditedBy 'customer' and acceptedVia /
+// declinedVia 'share-link' — checking only the old 'quoteAccept-fn' value
+// meant no in-app alert ever fired for a customer's answer.
+const customerDecided = (q) => {
+  const by = String(q?.lastEditedBy || '');
+  return by === 'customer' || by === 'quoteAccept-fn'
+    || q?.acceptedVia === 'share-link' || q?.declinedVia === 'share-link';
+};
 // Card payments only. Cash and e-transfer are marked paid BY a person inside
 // this app, and telling them what they just did is noise.
 const cardPaid = (i) => isInvoicePaid(i) && String(i?.payMethod || '').toLowerCase() === 'card';
