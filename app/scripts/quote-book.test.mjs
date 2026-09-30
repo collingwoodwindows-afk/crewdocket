@@ -54,6 +54,16 @@ const mark = drill.slice(drill.indexOf('function markSentIfDraft'), drill.indexO
 ok(/if \(String\(q\?\.status \|\| 'draft'\) !== 'draft'\) return;/.test(mark) && /setQuoteStatus\(quoteId, 'sent'\)/.test(mark), 'a draft moves to Sent when it goes out');
 ok((drill.match(/markSentIfDraft\(\);/g) || []).length === 3, '…from copy link, email and phone text');
 
+// The dashboard nudges a follow-up when the customer opened the quote over a
+// day ago and hasn't answered (viewedAt comes from shareViewed).
+{
+  const dash = fs.readFileSync(path.join(LIB, '..', 'routes', 'Dashboard.svelte'), 'utf8');
+  const o = dash.slice(dash.indexOf('const openedNoAnswer'), dash.indexOf('const openedNoAnswer') + 900);
+  ok(/status \|\| ''\)\.toLowerCase\(\) !== 'viewed'/.test(o) && /now - seen > 86_400_000 && now - seen < 21 \* 86_400_000/.test(o), 'opened more than a day ago, not yet cold');
+  ok(/\|\| stale\.has\(q\.num \?\? q\.id\)\) return false;/.test(o), '…never listed twice with "Quotes cold"');
+  ok(/label: 'Opened — no answer'/.test(dash), 'the rail says so');
+}
+
 // The booked job's "Sold by": the business's own commission rate, not the
 // 30%/40% the app was forked with; and no row at all when nobody sells.
 ok(!/'online' \? 30 : 40/.test(job) && /salesPctFor\(saleAttr\.person, saleAttr\.channel\)/.test(job), "the job's commission line uses the business's own rate");

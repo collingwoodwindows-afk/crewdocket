@@ -217,6 +217,23 @@
   // nothing to the VALUE beside it.
   const staleQuotesTotal = $derived(staleQuotes.reduce((s, q) => s + quoteValue(q), 0));
 
+  // They opened it and haven't answered: the warmest follow-up there is.
+  // A quote the customer looked at more than a day ago (shareViewed stamps
+  // viewedAt/lastViewedAt), still undecided, and not yet "cold" (that row
+  // takes it from three weeks). Most recently opened first.
+  const openedNoAnswer = $derived.by(() => {
+    if (!isAdmin) return [];
+    const now = Date.now();
+    const stale = new Set(staleQuotes.map(q => q.num ?? q.id));
+    return (store.quotes || [])
+      .filter(q => {
+        if (String(q.status || '').toLowerCase() !== 'viewed' || q.deletedAt || stale.has(q.num ?? q.id)) return false;
+        const seen = Date.parse(q.lastViewedAt || q.viewedAt || '');
+        return Number.isFinite(seen) && now - seen > 86_400_000 && now - seen < 21 * 86_400_000;
+      })
+      .sort((a, b) => Date.parse(b.lastViewedAt || b.viewedAt) - Date.parse(a.lastViewedAt || a.viewedAt));
+  });
+
   // Said yes and not booked yet — a customer accepted (on their link or by
   // phone) and no job exists for it. The most bookable thing on the board.
   const acceptedToBook = $derived.by(() => {
@@ -908,6 +925,24 @@
         count: newRequests.length,
         aria: 'Open the newest request',
         go: () => openLead(top.id)
+      });
+    }
+
+    if (openedNoAnswer.length > 0) {
+      const top = openedNoAnswer[0];
+      const cn  = clientById.get(top.clientId);
+      rows.push({
+        key: 'opened',
+        tone: 'cobalt',
+        label: 'Opened — no answer',
+        fact: [
+          railSeg(cn?.name || top.clientName || top.contactName || 'Quote #' + (top.num ?? top.id)),
+          railSeg(money(quoteValue(top))),
+          railSeg(`opened ${relativeDay(top.lastViewedAt || top.viewedAt)}`, 'dim')
+        ],
+        count: openedNoAnswer.length,
+        aria: 'Open the quote they looked at',
+        go: () => openQuote(top.num ?? top.id)
       });
     }
 
