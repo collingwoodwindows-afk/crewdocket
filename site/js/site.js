@@ -3,25 +3,42 @@
 // that closes when you pick something, and sections that ease in.
 (function () {
   var root = document.documentElement;
-
-  // Sections already on screen are marked shown before hiding is switched on,
-  // so nothing you can already see ever blinks.
   var reveals = [].slice.call(document.querySelectorAll('.reveal'));
-  var vh = window.innerHeight || 800;
-  reveals.forEach(function (el) {
-    if (el.getBoundingClientRect().top < vh * 0.92) el.classList.add('in');
-  });
+
+  function show(el) { el.classList.add('in'); }
+  function inView(el, slack) {
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    return r.top < vh * (slack || 0.94) && r.bottom > 0;
+  }
+  function sweep() {
+    for (var i = reveals.length - 1; i >= 0; i--) {
+      if (inView(reveals[i])) { show(reveals[i]); reveals.splice(i, 1); }
+    }
+  }
+
+  // What's already on screen is marked shown BEFORE hiding is switched on,
+  // so nothing you can see ever blinks out.
+  sweep();
   root.classList.add('js');
+
+  // Two ways in, so a section can't be left blank: the observer, and a
+  // scroll sweep for anything it misses (a jump to an anchor, a fast fling).
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    reveals.forEach(function (el) { if (!el.classList.contains('in')) io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add('in'); });
+      entries.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+    reveals.forEach(function (el) { io.observe(el); });
   }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () { ticking = false; sweep(); });
+  }, { passive: true });
+  window.addEventListener('hashchange', function () { setTimeout(sweep, 50); });
+  // Belt and braces: after the page has settled, nothing in view stays hidden.
+  window.addEventListener('load', function () { setTimeout(sweep, 400); });
 
   var head = document.querySelector('.site-head');
   if (head) {
@@ -44,8 +61,8 @@
     document.addEventListener('click', function (e) {
       if (menu.hasAttribute('open') && !menu.contains(e.target)) menu.removeAttribute('open');
     });
-    window.matchMedia('(min-width: 901px)').addEventListener('change', function (m) {
-      if (m.matches) menu.removeAttribute('open');
-    });
+    var wide = window.matchMedia('(min-width: 901px)');
+    var close = function (m) { if (m.matches) menu.removeAttribute('open'); };
+    if (wide.addEventListener) wide.addEventListener('change', close);
   }
 })();
