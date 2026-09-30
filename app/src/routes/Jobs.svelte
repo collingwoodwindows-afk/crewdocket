@@ -5,6 +5,7 @@
   import { actionFailed } from '../lib/firestore.js';
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import { money, fmtTime, todayISO, relativeDay, displayCleaner, colorFor, initials, isoOffsetDays } from '../lib/format.js';
+  import { displayName } from '../lib/people.js';
   import { salesAttribution, isJobDone, isJobPaid, normCleaner, isSalesPerson } from '../lib/pay.js';
   import { phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { rowSwipe, longPress } from '../lib/comms/ui.js';
@@ -109,8 +110,9 @@
       const k = normCleaner(j.cleaner);
       if (!k) continue;
       if (!byKey.has(k)) {
-        // Title-case the canonical key for display (matches Crew page labels).
-        byKey.set(k, k.charAt(0).toUpperCase() + k.slice(1));
+        // The roster's own spelling ("Robin Test"), not the key capitalised
+        // once ("Robin test") — matches the Crew page.
+        byKey.set(k, displayName(k) || displayCleaner(k));
       }
     }
     return ['all', ...Array.from(byKey.values()).sort()];
