@@ -36,6 +36,10 @@ ok(/\{:else if inv\.cashCollector \|\| cleanerOptions\(\)\.length === 0\}/.test(
 const dash = read('routes/Dashboard.svelte');
 ok(dash.includes("{inv.viewedAt ? 'opened' : inv.sentAt ? 'sent' : 'not sent'}"), "the dashboard's unpaid list says opened / sent / not sent");
 
+const chase = read('lib/ChaseQueue.svelte');
+ok(chase.includes("const neverSent = (inv, chase) => !inv.sentAt && !inv.viewedAt && touchCount(chase) === 0;"), 'the chase queue knows an invoice that never went out');
+ok(chase.includes("if (unsent) return `Hi ${first}, it's ${owner} from ${biz} - here's your invoice #${num}") && chase.includes("${unsent ? 'never sent · ' : ''}"), '…says so, and drafts the invoice itself instead of a "friendly nudge"');
+
 const { server, S, memoryBackend } = await loadStore();
 try {
   ok(await startBusiness(S, memoryBackend), 'a business loads');

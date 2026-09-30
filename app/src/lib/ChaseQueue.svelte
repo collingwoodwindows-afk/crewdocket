@@ -231,12 +231,17 @@
   // sms-encoding.js does the counting; the row shows the operator the number.
   // Em dashes elsewhere in this file (comments, labels, toasts) cost nothing
   // and stay.
-  function invoiceSMS(inv, name, due, daysLate, rung) {
+  // Never sent (no send recorded, never opened, never chased): "a friendly
+  // nudge - still open on my end" would be the customer's first sight of it.
+  // The first text is the invoice itself.
+  const neverSent = (inv, chase) => !inv.sentAt && !inv.viewedAt && touchCount(chase) === 0;
+  function invoiceSMS(inv, name, due, daysLate, rung, unsent = false) {
     const first = firstName(name);
     const num = inv.num ?? inv.id;
     const links = invoiceLinks(inv);
     const owner = ownerFirstName();
     const biz = businessName();
+    if (unsent) return `Hi ${first}, it's ${owner} from ${biz} - here's your invoice #${num} for ${moneyCents(due)}${links ? ': ' + links : ''}. E-transfer is easiest. Any questions, just text back - thanks! - ${owner}`;
     if (rung === 0) return `Hi ${first}, it's ${owner} from ${biz}. Just a friendly nudge - invoice #${num} for ${moneyCents(due)} is still open on my end. E-transfer works any time, and if it's already on its way, ignore me and thanks! - ${owner}`;
     if (rung === 1) return `Hi ${first}, ${owner} from ${biz} again - invoice #${num} for ${moneyCents(due)} is now ${daysLate} days past due. Here it is so it's easy: ${links || 'reply here and I\'ll resend it'}. E-transfer works too. Can you let me know when it's on the way? - ${owner}`;
     // Both branches are whole sentences. The old fallback read "Please settle
@@ -334,6 +339,7 @@
       // Escalation is gated on being genuinely late — an invoice inside its
       // net-14 window never gets a firmer-than-friendly draft.
       const rung = late ? rungOf(chase) : 0;
+      const unsent = neverSent(inv, chase);
       out.push({
         key: 'inv:' + (inv.id ?? inv.num),
         kind: 'invoice',
@@ -341,9 +347,10 @@
         id: inv.id ?? inv.num,
         clientId: inv.clientId ?? null,
         name,
-        fact: `${money(due)} · ${late ? daysLate + 'd past due' : daysLate === 0 ? 'due today' : 'due in ' + (-daysLate) + 'd'}`,
+        fact: `${money(due)} · ${unsent ? 'never sent · ' : ''}${late ? daysLate + 'd past due' : daysLate === 0 ? 'due today' : 'due in ' + (-daysLate) + 'd'}`,
         phone: c?.phone || inv.billToPhone || '',
-        sms: invoiceSMS(inv, name, due, daysLate, rung),
+        sms: invoiceSMS(inv, name, due, daysLate, rung, unsent),
+        unsent,
         rung,
         touches: touchCount(chase),
         lastChasedAt: chase.lastChasedAt || null,
@@ -1059,7 +1066,7 @@
             // Re-read: ensurePaymentLink patches the row through the store, and
             // invoiceLinks only sees the url on the fresh copy.
             const fresh = (store.invoices || []).find(i => String(i.id) === String(row.id));
-            if (fresh?.stripeUrl) body = invoiceSMS(fresh, row.name, row.due, row.daysLate, row.rung);
+            if (fresh?.stripeUrl) body = invoiceSMS(fresh, row.name, row.due, row.daysLate, row.rung, row.unsent);
           } catch (e) {
             console.warn('[chase] card link not minted', row.key, e);
           }
