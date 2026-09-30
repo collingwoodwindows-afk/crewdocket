@@ -4,7 +4,7 @@
   import { store, canManage } from '../lib/store.svelte.js';
   import { mapsUrl, directionsUrl } from '../lib/maps.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
-  import { navigate } from '../lib/router.svelte.js';
+  import { navigate, route } from '../lib/router.svelte.js';
   import { money, daysSince, invoiceDue, colorFor, initials, todayISO, quoteValue } from '../lib/format.js';
   import { isInvoicePaid, isJobDone, isJobPaid, avgGapDays, isClientOverdue } from '../lib/pay.js';
   import Icon from '../lib/Icon.svelte';
@@ -32,7 +32,9 @@
   import { recall, rememberAll } from '../lib/viewMemory.js';
   import ClientImport from '../lib/ClientImport.svelte';
   // Bring the list you already have (a spreadsheet, Jobber, Housecall Pro…).
+  // #/clients?import=1 (the getting-started guide) opens it straight away.
   let importOpen = $state(false);
+  $effect(() => { if (route.query?.import === '1') importOpen = true; });
 
   // ─── Row swipe (touch) ─── see the shell note in the stylesheet. Book
   // opens the new-job form with this client filled in — it writes nothing

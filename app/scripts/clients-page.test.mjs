@@ -31,5 +31,13 @@ ok(/enriched\.length <= 6 \? \[\] :/.test(src), 'no "Top relationships" strip fo
 const drill = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'ClientDrill.svelte'), 'utf8');
 ok(/\{#if clientJobs\.length > 0 \|\| openItems\.length > 0 \|\| openTotal > 0\}\s*<div class="read-strip">/.test(drill), "a brand-new client's sheet has no row of four dashes");
 
+// Import: a quiet button beside New client, on an empty book, and a deep
+// link the getting-started guide uses.
+ok(src.includes("onclick={() => importOpen = true}") && src.includes('<ClientImport bind:open={importOpen} />'), 'Import sits beside New client');
+ok(src.includes('secondaryLabel="Import your list"'), '…and on an empty book');
+ok(src.includes("if (route.query?.import === '1') importOpen = true;"), '#/clients?import=1 opens it');
+const guide = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'Onboarding.svelte'), 'utf8');
+ok(guide.includes("alt: { label: 'Import your list', href: '#/clients?import=1' }") && guide.includes('runAction({ action: s.alt })'), "the guide's first-client step offers it");
+
 console.log(`clients page: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

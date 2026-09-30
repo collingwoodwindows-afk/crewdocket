@@ -450,6 +450,8 @@
       label: 'Add your first client',
       line: 'Name, phone, address. That is the whole record — every job, invoice and text hangs off it, so you never type an address twice.',
       action: { label: 'New client', event: 'quickadd:client' },
+      // Most businesses arrive with a list already (a spreadsheet, Jobber…).
+      alt: { label: 'Import your list', href: '#/clients?import=1' },
       check: () => {
         const n = store.clients.length;
         return { done: n > 0, note: n === 1 ? '1 client in the book' : `${n} clients in the book` };
@@ -861,6 +863,11 @@
                     {#if s.action}
                       <button class="ob-go" type="button" onclick={() => runAction(s)}>
                         {s.action.label}
+                      </button>
+                    {/if}
+                    {#if s.alt && !s.done}
+                      <button class="ob-ghost" type="button" onclick={() => runAction({ action: s.alt })}>
+                        {s.alt.label}
                       </button>
                     {/if}
                     {#if s.manualOnly && !s.done}
