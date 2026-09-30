@@ -469,6 +469,15 @@
     // link inside a four-second error toast and called it a failure, which left
     // the operator with nothing to paste.
     await copyText(url, 'Share link');
+    markSentIfDraft();
+  }
+  // The in-app composer already files a draft as Sent once its text goes out;
+  // texting from the phone, emailing, or copying the link to send did not, so
+  // every one of those quotes sat in Drafts (and out of the follow-up queue)
+  // until someone also pressed "Mark as sent". Best effort, never blocks.
+  function markSentIfDraft() {
+    if (String(q?.status || 'draft') !== 'draft') return;
+    setQuoteStatus(quoteId, 'sent').catch((e) => console.warn('[quote] auto status-to-sent failed', e));
   }
   // Curated template → Gmail compose under the business account.
   async function emailQuote() {
@@ -485,6 +494,7 @@
         expires: q.expires || ''
       })
     });
+    markSentIfDraft();
   }
   async function emailFollowUp() {
     if (!q) return;
@@ -532,6 +542,7 @@
     if (smsBlocked) { toast.error(consentSentence(consent)); return; }
     await ensureSharePublic();
     const phone = String(contactPhone).replace(/[^\d+]/g, '');
+    markSentIfDraft();
     location.href = `sms:${phone}?body=${encodeURIComponent(smsBody)}`;
   }
 

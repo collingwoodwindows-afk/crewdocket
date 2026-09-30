@@ -47,6 +47,12 @@ const list = fs.readFileSync(path.join(LIB, '..', 'routes', 'Quotes.svelte'), 'u
 ok(/booked \{relativeDay\(booked\)\}/.test(list) && /not booked/.test(list), 'accepted quotes say "booked Fri" or "not booked" on the list');
 ok(/jobDateByQuote\.get\(String\(quote\.id\)\)/.test(list), '…counting a job that points back at the quote');
 
+// Sending a draft quote files it as Sent — texting from the phone, emailing,
+// or copying its link, not only the in-app composer.
+const mark = drill.slice(drill.indexOf('function markSentIfDraft'), drill.indexOf('function markSentIfDraft') + 300);
+ok(/if \(String\(q\?\.status \|\| 'draft'\) !== 'draft'\) return;/.test(mark) && /setQuoteStatus\(quoteId, 'sent'\)/.test(mark), 'a draft moves to Sent when it goes out');
+ok((drill.match(/markSentIfDraft\(\);/g) || []).length === 3, '…from copy link, email and phone text');
+
 // The booked job's "Sold by": the business's own commission rate, not the
 // 30%/40% the app was forked with; and no row at all when nobody sells.
 ok(!/'online' \? 30 : 40/.test(job) && /salesPctFor\(saleAttr\.person, saleAttr\.channel\)/.test(job), "the job's commission line uses the business's own rate");
