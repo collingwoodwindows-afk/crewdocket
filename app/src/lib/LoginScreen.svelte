@@ -503,9 +503,9 @@
   <!-- `no-intro`: the static placeholder in index.html already painted this
        card's pixels, so playing the 8px entrance over them is a flicker. -->
   <div class="login-card" class:no-intro={bootHandoff.fromPlaceholder}>
-    <!-- Brand mark — flat cobalt window-pane glyph + wordmark, the same
-         vocabulary as the sidebar identity so the first impression matches
-         the app behind it. No gradient, no glow: CARBON. -->
+    <!-- Brand mark — the CrewDocket mark on its dark tile + wordmark: the
+         same drawing as the app icon and the sidebar, so the first thing
+         anyone sees matches the icon they tapped. -->
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"></span>
       <div class="brand-wordmark">
@@ -789,25 +789,17 @@
     gap: 11px;
     margin-bottom: var(--s-5);
   }
-  /* CWC window-pane brand mark — FLAT cobalt with a 1px inner top light,
-     identical language to the sidebar brand square, scaled up. */
+  /* The CrewDocket mark on its dark tile — the app icon's drawing
+     (scripts/tools/render-icons.mjs), and the index.html placeholder's. */
   .brand-mark {
     position: relative;
     width: 34px;
     height: 34px;
-    background: var(--cwc-cobalt);
-    border-radius: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 23px 23px no-repeat, linear-gradient(180deg, #232429, #0c0c0f);
+    border-radius: 9px;
     flex-shrink: 0;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09), 0 1px 2px rgba(0,0,0,0.4);
   }
-  .brand-mark::before, .brand-mark::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.45);
-    pointer-events: none;
-  }
-  .brand-mark::before { left: 50%; top: 5px; bottom: 5px; width: 1px; transform: translateX(-0.5px); }
-  .brand-mark::after  { top: 50%; left: 5px; right: 5px; height: 1px; transform: translateY(-0.5px); }
   .brand-wordmark {
     display: inline-flex;
     align-items: baseline;
@@ -817,9 +809,11 @@
   .brand-cwc {
     font-family: var(--font-display);
     font-size: var(--t-md);
-    font-weight: 600;
+    font-weight: 650;
     color: var(--ink-0);
-    letter-spacing: 0.16em;
+    /* Tight, as crewdocket.com sets it. The old 0.16em was an all-caps
+       logotype's tracking; on mixed case it spaced the word apart. */
+    letter-spacing: -0.02em;
   }
   /* The product badge: a neutral hairline tag, the same one the sidebar
      wordmark wears. Cobalt is for controls; this is identity. */

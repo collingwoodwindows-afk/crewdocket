@@ -556,8 +556,11 @@ function osOptions(ev) {
     tag: 'cwc-' + (ev.id || ev.channel || 'event'),
     renotify: true,
     silent: pageCanChime(),
-    icon: '/icon-192.svg',
-    badge: '/icon-192.svg',
+    // PNG, not SVG, and the monochrome badge — the same pair the service
+    // worker's push handler uses (public/sw.js): mobile browsers don't draw an
+    // SVG notification icon, and Android tints the badge for the status bar.
+    icon: '/icon-192.png',
+    badge: '/badge-96.png',
     data: { id: ev.id || null, url: ev.url || '/' }
   };
   if (ev.level === 'interrupt') {

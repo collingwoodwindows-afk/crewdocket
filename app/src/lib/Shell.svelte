@@ -1341,7 +1341,7 @@
   .foot-link.active { color: var(--ink-0); font-weight: 600; background: rgba(59,130,246,0.12); }
   .foot-link.active :global(svg) { color: var(--cwc-cobalt-2); }
 
-  /* Brand mark — small monogram + wordmark. Flat cobalt square, no glow. */
+  /* Brand mark — the CrewDocket mark + the business's wordmark. */
   .brand-mark {
     display: inline-flex;
     align-items: center;
@@ -1352,29 +1352,13 @@
   .brand-sq {
     width: 22px;
     height: 22px;
-    border-radius: 5px;
-    background: var(--cwc-cobalt);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    border-radius: 6px;
+    /* The CrewDocket mark on its dark tile — the app icon's drawing
+       (scripts/tools/render-icons.mjs), as on the sign-in card. */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 16px 16px no-repeat, linear-gradient(180deg, #232429, #0c0c0f);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
     position: relative;
     flex-shrink: 0;
-  }
-  /* Tiny window-pane glyph inside the brand square — 4 quadrants split by
-     thin white lines, matches the CWC window-cleaning trade. */
-  .brand-sq::before, .brand-sq::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.45);
-    pointer-events: none;
-  }
-  .brand-sq::before {
-    left: 50%; top: 4px; bottom: 4px;
-    width: 1px;
-    transform: translateX(-0.5px);
-  }
-  .brand-sq::after {
-    top: 50%; left: 4px; right: 4px;
-    height: 1px;
-    transform: translateY(-0.5px);
   }
   .brand-text {
     display: inline-flex;
@@ -1384,7 +1368,7 @@
   .brand-wmk {
     font-size: var(--t-label);
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: -0.01em;
     color: var(--ink-1);
   }
   /* Sandbox mark: the amber dot says "not the real books", the word says
