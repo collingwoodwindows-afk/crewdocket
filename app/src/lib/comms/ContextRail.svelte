@@ -38,7 +38,7 @@
     // comments: the id MUST be allocated inside the transaction, and a lead
     // MUST land in `formspreeLeads`). createQuote is the new one: quoting was
     // the only next-step a conversation could not start.
-    createClient, createLead, createQuote
+    createClient, createLead, createQuote, cleanerOptions
   } from '../store.svelte.js';
   import { seriesStatus, freqLabel } from '../recurring.js';
   // The price book knows how long a service takes. `dur: 2` was a literal in
@@ -735,6 +735,8 @@
       ccpAmount = Number(job?.total) || 0;
       ccpClientName = job?.clientName || ctxClient?.name || '';
       ccpPending = { kind: 'job', id: jobId, method };
+      // No crew: nothing to reconcile, nobody to ask about (see JobDrill).
+      if (cleanerOptions().length === 0) { await ccpResolve(null); return; }
       ccpOpen = true;
       return;
     }
@@ -749,6 +751,7 @@
       ccpAmount = inv ? invoiceDue(inv) : 0;
       ccpClientName = inv?.clientName || ctxClient?.name || '';
       ccpPending = { kind: 'invoice', id: invId, method };
+      if (cleanerOptions().length === 0) { await ccpResolve(null); return; }
       ccpOpen = true;
       return;
     }

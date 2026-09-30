@@ -27,10 +27,53 @@ ok(/if \(svc\.key && dur === durSeeded\) \{ dur = defaultJobHours\(svc\.key\); d
 ok(/\{#if cleaners\.length > 0\}\s*<div>\s*<p class="micro">Crew<\/p>/.test(read('QuickAdds.svelte')), 'New job sheet: same');
 
 const job = read('JobDrill.svelte');
-ok(/const crewShare = \$derived\(job\?\.cleaner \? myCut : 0\);/.test(job), 'no crew cut on an unassigned job');
-ok(/\(job\.cleaner \|\| saleCutDollars > 0\)\}/.test(job), 'no split row when there is nothing to split');
-ok(/\{#if cleaners\.length === 0 && !job\.cleaner\}\s*<!--[\s\S]*?-->\s*<p class="crew-none">Just you for now\./.test(job), '"Just you for now" instead of a lone unassign chip');
-ok(/cleaners\.length === 0 \? 'Just you' : 'Unassigned'/.test(job), 'the facts strip says Just you');
+ok(/const crewPaid = \$derived\(!!job\?\.cleaner && !isOwner\(job\.cleaner\)\);/.test(job) && /const crewShare = \$derived\(crewPaid \? myCut : 0\);/.test(job), "no crew cut on an unassigned job or the owner's own");
+ok(/\(crewPaid \|\| saleCutDollars > 0\)\}/.test(job), 'no split row when there is nothing to split');
+ok(/\{#if cleaners\.length === 0 && \(!job\.cleaner \|\| isOwner\(job\.cleaner\)\)\}\s*<!--[\s\S]*?-->\s*<p class="crew-none">Just you for now\./.test(job), '"Just you for now" instead of a lone unassign chip');
+ok(/\? 'Just you' : job\.cleaner \? displayCleaner\(job\.cleaner\) : 'Unassigned'/.test(job), 'the facts strip says Just you');
+ok(/noCrew = \$derived\(!String\(job\?\.cleaner \|\| ''\)\.trim\(\) && cleaners\.length > 0\)/.test(job), 'no "nobody is assigned" warning without a crew');
+
+ok(/\{#if skipped\.length > 0 && cleaners\.length > 0\}/.test(job), 'no "moved past on my way, arrived, started" scolding without a crew');
+const jobsPage = fs.readFileSync(path.join(LIB, '..', 'routes', 'Jobs.svelte'), 'utf8');
+ok(/\.\.\.\(cleanerNames\.length > 0 \? \[\{ k: 'orphans', l: 'Nobody assigned'/.test(jobsPage), 'Jobs: no "Missing cleaner" alarm without a crew');
+const statement = read('crewStatement.js');
+ok(!/'Cleaner — percentage/.test(statement) && !/'Sales' : 'Cleaner'/.test(statement) && /'Sales' : 'Crew'/.test(statement), "pay statements say Crew, not one trade's word");
+
+// Cash with no crew: nothing to reconcile and one possible answer, so no
+// "Who collected the $45?" sheet — in the job, the invoice, or the Comms rail.
+ok(/if \(cleaners\.length === 0\) \{ pendingPayMethod = 'cash'; await onCashCollected\(null\); return; \}/.test(job), 'job: cash without a crew skips the picker');
+ok(/if \(cleanerOptions\(\)\.length === 0\) \{ await onCashCollected\(null\); return; \}/.test(read('InvoiceDrill.svelte')), 'invoice: same');
+ok((read('comms/ContextRail.svelte').match(/if \(cleanerOptions\(\)\.length === 0\) \{ await ccpResolve\(null\); return; \}/g) || []).length === 2, 'Comms rail: same, for jobs and invoices');
+ok(/amount=\{headlineAmount\}/.test(job), 'and when it does ask, it names what the customer paid (tax in), not the pre-tax job total');
+
+// ─── STORE: the money ────────────────────────────────────────────────────
+// Unassigned, a done job snapshotted the default 30% for a blank name — a
+// crew cost owned by nobody, taken off every solo owner's profit. With no
+// crew at all, it is the owner's own work; with a crew, nothing changes.
+const { loadStore, startBusiness } = await import('./tools/ssr-store.mjs');
+const { server, S, memoryBackend, pay } = await loadStore();
+try {
+  ok(await startBusiness(S, memoryBackend), 'a business loads');
+  ok(S.cleanerOptions().length === 0, 'it has no crew');
+  const soloId = await S.createJob({ clientId: 1, date: '2026-10-01', service: 'Mow', total: 45 });
+  await S.markJobDone(soloId);
+  await new Promise((r) => setTimeout(r, 50));
+  const solo = S.store.jobs.find((j) => j.id === soloId);
+  ok(solo.status === 'done' && pay.isOwner(solo.cleaner), "no crew: the owner's own work", JSON.stringify({ cleaner: solo.cleaner }));
+
+  const crewId = await S.createJob({ clientId: 1, date: '2026-10-01', service: 'Mow', total: 45, cleaner: 'Marcus' });
+  const openId = await S.createJob({ clientId: 1, date: '2026-10-01', service: 'Mow', total: 45 });
+  await S.markJobDone(openId);
+  await new Promise((r) => setTimeout(r, 50));
+  const open = S.store.jobs.find((j) => j.id === openId);
+  ok(S.cleanerOptions().length > 0 && !open.cleaner, 'with a crew, an unassigned job stays unassigned (the sheet warns first)');
+  ok(crewId != null, 'crew job booked');
+} catch (e) {
+  ok(false, 'store section could not run: ' + (e.stack || e.message));
+} finally {
+  await server.close();
+}
 
 console.log(`solo crew: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
+process.exit(0);

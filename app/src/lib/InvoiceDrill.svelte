@@ -1,6 +1,6 @@
 ﻿<script>
   import { untrack } from 'svelte';
-  import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice } from './store.svelte.js';
+  import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions } from './store.svelte.js';
   import { money, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
            colorFor, initials } from './format.js';
@@ -342,6 +342,8 @@
   async function doMarkPaid(method) {
     if (method === 'cash') {
       pendingPayMethod = 'cash';
+      // No crew: nothing to reconcile, nobody to ask about (see JobDrill).
+      if (cleanerOptions().length === 0) { await onCashCollected(null); return; }
       ccpOpen = true;
       return;
     }

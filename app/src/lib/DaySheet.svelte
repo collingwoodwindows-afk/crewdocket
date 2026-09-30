@@ -413,7 +413,7 @@
   // even though nothing is blocked.
   const textGap = $derived.by(() => {
     if (run.length === 0) return '';
-    if (crewTargets.length === 0) return 'No cleaner assigned to these stops — assign one and the crew text unlocks.';
+    if (crewTargets.length === 0) return 'Nobody is assigned to these stops — assign someone and the crew text unlocks.';
     if (noPhone.length === 0) return '';
     const who = nameList(noPhone.map(t => t.name));
     const has = noPhone.length === 1 ? 'has' : 'have';

@@ -392,7 +392,9 @@
   //   completed with a blank `cleaner` snapshots a payout nobody owns, is
   //   filtered out of the Crew roster and every per-cleaner rollup, and the
   //   work simply disappears from payday. That is the Windfall bug.
-  const noCrew = $derived(!String(job?.cleaner || '').trim());
+  // (A business with no crew at all is exempt: the owner did it, and
+  // markJobDone stamps it as the owner's own work.)
+  const noCrew = $derived(!String(job?.cleaner || '').trim() && cleaners.length > 0);
   const isFutureDated = $derived(!!job?.date && job.date > todayISO());
   // Both reasons can be true at once, and the confirm has to say both — a
   // strip that names only the date, on a job that also has nobody on it, gets
@@ -477,6 +479,9 @@
     if (busy) return;
     if (method === 'cash') {
       // Cash payments must capture cashCollector for crew payout reconciliation.
+      // With no crew there is nothing to reconcile and one possible answer —
+      // the owner — so don't ask.
+      if (cleaners.length === 0) { pendingPayMethod = 'cash'; await onCashCollected(null); return; }
       pendingPayMethod = 'cash';
       ccpOpen = true;
       return;
@@ -803,7 +808,9 @@
   // Nobody on the job, nobody to pay: an unassigned job's split used to show
   // a projected 30% "crew" cut and a business share net of it — on a
   // one-person business, a crew that doesn't exist.
-  const crewShare = $derived(job?.cleaner ? myCut : 0);
+  // (The owner's own work is profit, not a crew cost — same as Profit.)
+  const crewPaid = $derived(!!job?.cleaner && !isOwner(job.cleaner));
+  const crewShare = $derived(crewPaid ? myCut : 0);
   const businessKeeps = $derived(
     Math.round(((Number(job?.total) || 0) - crewShare - saleCutDollars) * 100) / 100
   );
@@ -936,7 +943,7 @@
           // number is what you actually want standing on their driveway, and
           // it used to live two scrolls down the right-hand column.
           { label: 'Phone',    value: c?.phone ? formatPhone(c.phone) : '—' },
-          { label: 'Crew',     value: job.cleaner ? displayCleaner(job.cleaner) : (cleaners.length === 0 ? 'Just you' : 'Unassigned') },
+          { label: 'Crew',     value: (cleaners.length === 0 && (!job.cleaner || isOwner(job.cleaner))) ? 'Just you' : job.cleaner ? displayCleaner(job.cleaner) : 'Unassigned' },
           { label: 'Duration', value: job.dur ? job.dur + 'h' : '—' },
           // wrap: an address is a sentence, not a figure. On a phone it takes
           // two lines rather than clipping at "142 Hurontario S…", where the
@@ -1173,7 +1180,9 @@
                    different sentences — collapsing them into one "incomplete"
                    badge is how a real gap stops being read. Each names the
                    rungs it is talking about, so the line is checkable. -->
-              {#if skipped.length > 0}
+              <!-- (With no crew, going straight to Done is how a one-person
+                   business works — not a hole in anyone's record.) -->
+              {#if skipped.length > 0 && cleaners.length > 0}
                 <p class="lc-note">
                   <i class="pd" data-tone="amber"></i>The job moved past
                   <strong>{skipped.map(s => s.label.toLowerCase()).join(', ')}</strong>
@@ -1280,7 +1289,7 @@
                     <dt>My pay</dt>
                     <dd class="mono num"><span class="my-pay">{money(myCut)}</span> <span class="dim nowrap">· {myPct}% of total</span></dd>
                   {/if}
-                  {#if canEdit && (Number(job.total) || 0) > 0 && (job.cleaner || saleCutDollars > 0)}
+                  {#if canEdit && (Number(job.total) || 0) > 0 && (crewPaid || saleCutDollars > 0)}
                     <!-- What this job actually DOES. The gross is the least
                          interesting number on the record; the split is the one
                          that gets read. Runs on the same jobCut / salesCut
@@ -1289,7 +1298,7 @@
                     <dt>Splits</dt>
                     <dd class="kv-wide">
                       <span class="split">
-                        {#if job.cleaner}
+                        {#if crewPaid}
                         <span class="split-part">
                           <span class="split-k">crew · {displayCleaner(job.cleaner)}</span>
                           <span class="split-v mono num">{money(myCut)}</span>
@@ -1344,7 +1353,7 @@
               <section class="block">
                 {#if canEdit}
                   <h4>Crew</h4>
-                  {#if cleaners.length === 0 && !job.cleaner}
+                  {#if cleaners.length === 0 && (!job.cleaner || isOwner(job.cleaner))}
                     <!-- One "— unassign" chip on an unassigned job is not a
                          choice. Say how to get one. -->
                     <p class="crew-none">Just you for now. <a href="#/crew" onclick={() => close()}>Add your crew</a> to put someone on it.</p>
@@ -1749,7 +1758,7 @@
 <CashCollectorPicker
   bind:open={ccpOpen}
   suggested={job?.cleaner || ''}
-  amount={Number(job?.total) || 0}
+  amount={headlineAmount}
   clientName={c?.name || job?.clientName || ''}
   onpick={onCashCollected}
   oncancel={() => { pendingPayMethod = null; }}

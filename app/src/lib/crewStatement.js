@@ -602,7 +602,9 @@ export function statementCsv(st) {
 
   push(productName() + ' — crew pay statement');
   push('Crew member', st.label);
-  push('Paid as', st.kind === 'sales' ? 'Sales — commission on jobs sold' : 'Cleaner — percentage of jobs worked');
+  // Every trade's crew, and every pay basis — "Cleaner — percentage of jobs
+  // worked" was one trade's word and one way of paying.
+  push('Paid as', st.kind === 'sales' ? 'Sales — commission on jobs sold' : 'Crew — ' + (/an hour/.test(st.rateLabel || '') ? 'paid by the hour' : 'a share of each job'));
   push('Period', st.period.label);
   push('From', st.period.from || 'beginning');
   push('To', st.period.to || st.todayIso || 'today');
@@ -712,7 +714,7 @@ export function rosterCsv(statements) {
     tot.cash   += s.cashCollected;
     tot.paid   += s.paidOut;
     tot.net    += s.netOwed;
-    push(st.label, st.kind === 'sales' ? 'Sales' : 'Cleaner', st.rateLabel, st.counts.jobs,
+    push(st.label, st.kind === 'sales' ? 'Sales' : 'Crew', st.rateLabel, st.counts.jobs,
          n2(st.grossDone), n2(s.lifetimeEarned), n2(s.owedNow), n2(s.readyToPayOut),
          n2(s.extrasTotal), n2(-s.cashCollected), n2(-s.paidOut), n2(s.netOwed));
   }

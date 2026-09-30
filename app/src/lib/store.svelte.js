@@ -83,7 +83,7 @@ import { todayISO, toDateString, normalizeInvoiceItems, invoiceFallbackLine, inv
 // that accepted ANY finite number: the drill clamped and the share link did
 // not, so the same invoice read $X in the app and $14X on the customer's page.
 // One definition now; pay.js imports only format.js, so there is no cycle.
-import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, newDocumentTax, hourlyRateFor, jobHours, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner } from './pay.js';
+import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isMyJob, documentHstRate, newDocumentTax, hourlyRateFor, jobHours, ADMIN_VIEWER_KEY, isSalesPerson, setOwnerKey, isOwner, ownerKey } from './pay.js';
 // The trade vocabulary registry. It imports format.js and catalog.js and is
 // documented as never importing settings.svelte.js or store.svelte.js, so
 // there is no cycle.
@@ -2426,9 +2426,16 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
  *   · an unknown id is a no-op; a failed share mint is non-fatal and logged.
  */
 export async function markJobDone(id, { payMethod = null, cashCollector = null, completionNotes = null, rating = null } = {}) {
+  // A one-person business — nobody on the crew, nobody on the job — means the
+  // owner did it. Unassigned, the payout snapshot fell back to the default
+  // 30% for a blank name: a crew cost owned by nobody, taken off every solo
+  // owner's profit. Stamped as the owner's own work it is profit, as Profit
+  // already treats the owner's jobs.
+  const soloOwner = cleanerOptions().length === 0 ? ownerKey() : null;
   await patchData((raw) => {
-    const job = (raw.jobs || []).find(j => j.id === id);
-    if (!job) return {};
+    const found = (raw.jobs || []).find(j => j.id === id);
+    if (!found) return {};
+    const job = (soloOwner && !String(found.cleaner || '').trim()) ? { ...found, cleaner: soloOwner } : found;
     // IDEMPOTENT AT THE SOURCE. A second call would re-stamp completedAt and
     // re-snapshot cleanerPctApplied at TODAY's rate, while jobCut keeps
     // handing back the already-frozen cleanerPayout — manufacturing a rate/

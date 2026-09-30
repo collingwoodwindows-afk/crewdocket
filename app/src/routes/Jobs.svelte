@@ -686,7 +686,9 @@
       : []),
     { k: 'done',     l: 'Done',     n: null, warn: false },
     { k: 'unpaid',   l: 'Unpaid',   n: kpis.unpaid, warn: true },
-    { k: 'orphans',  l: 'Missing cleaner', n: kpis.orphans, warn: true },
+    // Only with a crew to assign: on a one-person business every job is the
+    // owner's, and "Missing cleaner 1" was an alarm about nobody.
+    ...(cleanerNames.length > 0 ? [{ k: 'orphans', l: 'Nobody assigned', n: kpis.orphans, warn: true }] : []),
     ...(canManage() && audit.total > 0 ? [{ k: 'review', l: 'Needs review', n: audit.total, warn: true }] : []),
     { k: 'all',      l: 'All', n: null, warn: false }
   ]);
@@ -694,7 +696,7 @@
   // Active-filter label for the list panel header (what the dispatch board is
   // currently showing). Pure display string off the existing `filter` state.
   const filterLabel = $derived(
-    ({ upcoming: 'Upcoming', today: 'Today', inflight: 'In progress', done: 'Completed', unpaid: 'Unpaid', orphans: 'Missing cleaner', review: 'Needs review', all: 'All jobs' })[filter] || 'Jobs'
+    ({ upcoming: 'Upcoming', today: 'Today', inflight: 'In progress', done: 'Completed', unpaid: 'Unpaid', orphans: 'Nobody assigned', review: 'Needs review', all: 'All jobs' })[filter] || 'Jobs'
   );
 
   // Is the board narrowed by anything the user chose? Drives the split empty
@@ -1109,7 +1111,7 @@
                 <span class="jd-day">{j.date?.slice(8, 10) || '—'}</span>
                 <span class="jd-mon">{j.date ? new Date(j.date + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short' }) : ''}</span>
               </span>
-              <span class="job-mono" style="background:{j.cleaner ? colorFor(displayCleaner(j.cleaner)) : 'rgba(255,255,255,0.05)'}" title={j.cleaner ? displayCleaner(j.cleaner) : 'No cleaner assigned'} aria-hidden="true">
+              <span class="job-mono" style="background:{j.cleaner ? colorFor(displayCleaner(j.cleaner)) : 'rgba(255,255,255,0.05)'}" title={j.cleaner ? displayCleaner(j.cleaner) : 'Nobody assigned'} aria-hidden="true">
                 {#if j.cleaner}{initials(displayCleaner(j.cleaner))}{:else}<Icon name="crew" size={14} />{/if}
               </span>
               <span class="r-main">
@@ -1206,7 +1208,7 @@
             {#each cleanerNames as cn (cn)}
               <button class="bb-menu-item" type="button" role="menuitem" onclick={() => bulkAssign(cn)}>{cn}</button>
             {/each}
-            {#if cleanerNames.length === 0}<span class="bb-menu-empty">No cleaners yet</span>{/if}
+            {#if cleanerNames.length === 0}<span class="bb-menu-empty">No crew yet</span>{/if}
             <button class="bb-menu-item bb-menu-clear" type="button" role="menuitem" onclick={() => bulkAssign('')}>— Unassign</button>
           </div>
         {/if}
