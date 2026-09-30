@@ -35,7 +35,7 @@
   import Icon from './Icon.svelte';
   import ActionMenu from './ActionMenu.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
-  import { store, canManage, stampChase, viewerName, shareIdForInvoice } from './store.svelte.js';
+  import { store, canManage, stampChase, viewerName, shareIdForInvoice, markInvoiceSent } from './store.svelte.js';
   import {
     isInvoicePaid, isJobDone, isJobPaid,
     avgGapDays, isClientOverdue, activeThresholds
@@ -912,6 +912,10 @@
       lastChasedAt: nowIso,
       snoozeUntil: nextSnooze(row)
     });
+    // A never-sent invoice's first text IS the invoice going out.
+    if (row.kind === 'invoice' && row.unsent) {
+      try { await markInvoiceSent(row.id, 'text'); } catch (e) { console.warn('[chase] sent stamp failed', e); }
+    }
   }
 
   async function markChased(row) {
