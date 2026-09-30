@@ -1,196 +1,36 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-  <title>Page not found &mdash; CrewDocket</title>
-  <meta name="description" content="That address doesn't exist on crewdocket.com. Here is where you were probably going.">
-
-  <meta name="robots" content="noindex, follow">
-
+  <title>Page not found — CrewDocket</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-
-  <meta name="theme-color" content="#09090B">
-
-  <link rel="stylesheet" href="/styles/type.css">
-  <link rel="stylesheet" href="/styles/carbon.css">
-  <link rel="stylesheet" href="/styles/sections.css">
-
-  <style>
-    .nf-code {
-      color: var(--ink-3);
-      font-size: var(--t-base);
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum";
-    }
-    .nf-h1 { margin-top: var(--s-2); }
-    .nf-p { margin-top: var(--s-4); max-width: var(--measure-max); }
-    .nf-quiet {
-      color: var(--ink-2);
-      font-size: var(--t-base);
-      line-height: 1.55;
-    }
-
-    .nf-h2 {
-      margin-top: var(--s-7);
-      font-size: var(--t-base);
-      font-weight: 600;
-      color: var(--ink-2);
-      letter-spacing: 0;
-    }
-
-    .nf-go { margin-top: var(--s-2); }
-    .nf-go li { border-top: 1px solid var(--line); }
-    .nf-go a {
-      display: block;
-      padding-block: var(--s-4);
-      padding-inline: var(--s-3);
-      margin-inline: calc(var(--s-3) * -1);
-      border-radius: var(--r-md);
-      color: var(--ink-0);
-    }
-    .nf-go a:hover { background: var(--bg-3); text-decoration: none; }
-    .nf-go .t {
-      display: block;
-      font-size: var(--t-md);
-      font-weight: 500;
-      letter-spacing: -0.01em;
-    }
-    .nf-go .d {
-      display: block;
-      margin-top: 2px;
-      max-width: var(--measure-max);
-      color: var(--ink-2);
-      font-size: var(--t-base);
-      line-height: 1.45;
-    }
-
-    /* Same two-door shape the front page uses: stacked on a phone, side by
-       side once there is room. The quiet one is a text link, never a second
-       button — two buttons of equal weight is how you make neither one read
-       as the answer. */
-    .nf-act {
-      margin-top: var(--s-7);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--s-3);
-    }
-    @media (min-width: 768px) {
-      .nf-act { flex-direction: row; align-items: center; gap: var(--s-5); }
-    }
-    .nf-help { margin-top: var(--s-5); max-width: var(--measure-max); }
-  </style>
+  <link rel="stylesheet" href="/styles/site.css">
 </head>
-
 <body>
-
-<a class="skip" href="#main">Skip to content</a>
-
 <header class="site-head">
-  <div class="wrap head-inner">
-    <a class="wordmark" href="/index.html">CrewDocket</a>
-    <a class="link-lg" href="https://app.crewdocket.com/v2/">Sign in</a>
-    <a class="btn btn-primary head-cta" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="CrewDocket home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>CrewDocket</span>
+    </a>
+    <div class="head-cta">
+      <a class="signin" href="https://app.crewdocket.com/">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="https://app.crewdocket.com/#/signup">Start free</a>
+    </div>
   </div>
 </header>
-
-<main id="main" tabindex="-1">
-
-  <section class="section section--open">
-    <div class="wrap">
-
-      <p class="nf-code num">404</p>
-      <h1 class="h1 nf-h1">That page isn&rsquo;t here.</h1>
-      <p class="lede nf-p">The address you asked for doesn&rsquo;t exist on crewdocket.com. Nothing is broken on your end &mdash; the link is wrong, or the page it pointed at is gone.</p>
-      <p class="nf-p nf-quiet">If you followed a link from an older version of this site, most of those addresses no longer exist. The site was rebuilt in August 2026 and a lot of what was on it came out, including every number nobody could prove.</p>
-
-      <h2 class="nf-h2">Where you were probably going</h2>
-      <ul class="nf-go">
-        <li>
-          <a href="/index.html">
-            <span class="t">The front page</span>
-            <span class="d">What CrewDocket does, who built it, and how a customer&rsquo;s text turns into a booking that&rsquo;s already filled in.</span>
-          </a>
-        </li>
-        <li>
-          <a href="/pricing.html">
-            <span class="t">Pricing</span>
-            <span class="d">One price for the business, the list of what isn&rsquo;t built yet printed next to it, and what texting your customers actually costs in Ontario.</span>
-          </a>
-        </li>
-        <li>
-          <a href="/faq.html">
-            <span class="t">Questions</span>
-            <span class="d">The awkward ones. Who can see my customers, can I get my book back out, what happens with no signal, and what happens if you disappear.</span>
-          </a>
-        </li>
-        <li>
-          <a href="/privacy.html">
-            <span class="t">Privacy policy</span>
-            <span class="d">Exactly what is stored about your customers, which companies touch it, and which country it sits in.</span>
-          </a>
-        </li>
-        <li>
-          <a href="/terms.html">
-            <span class="t">Terms of service</span>
-            <span class="d">What you pay, how you leave, and what happens to your book when you do.</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://app.crewdocket.com/v2/">
-            <span class="t">Sign in to the app</span>
-            <span class="d">If you already use CrewDocket and landed here looking for your day, this is the door.</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://app.crewdocket.com/#/signup">
-            <span class="t">Start a workspace</span>
-            <span class="d">If you came here to sign up and the link was wrong, this is the real one. About a minute, no card, and your trade&rsquo;s price list goes in for you.</span>
-          </a>
-        </li>
-      </ul>
-
-      <div class="nf-act">
-        <a class="btn btn-primary btn-lg" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
-        <a class="cta-alt" href="/index.html#founding-operator">Or talk to me first</a>
-      </div>
-
-      <p class="nf-help nf-quiet">Still stuck, or you think this page should exist? Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a> and say what you were looking for. A person reads it &mdash; there is only one of us.</p>
-
-    </div>
-  </section>
-
-</main>
-
-<footer class="site-foot">
-  <div class="wrap foot-stack">
-
-    <p class="foot-line">
-      CrewDocket runs a real window-cleaning business in Collingwood every
-      day. Now it can run yours.
-    </p>
-
-    <div class="pc-foot-links">
-      <a href="/pricing.html">Pricing</a>
-      <a href="/faq.html">Questions</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/terms.html">Terms</a>
-    </div>
-
-    <div class="foot-meta">
-      <span>&copy; 2026 CrewDocket</span>
-      <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
-      <span>Collingwood, Ontario</span>
-    </div>
-
+<main class="lost">
+  <span class="n">404</span>
+  <h1>That page isn&rsquo;t here.</h1>
+  <p>If you were opening a quote or an invoice, those live on app.crewdocket.com &mdash; ask whoever sent it for a fresh link.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="/">Go to the home page</a>
+    <a class="btn btn-ghost" href="https://app.crewdocket.com/">Sign in</a>
   </div>
-</footer>
-
-<script src="/scripts/site.js" defer></script>
-
+</main>
 </body>
 </html>

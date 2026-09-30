@@ -2,33 +2,18 @@
   "id": "https://crewdocket.com/",
   "name": "CrewDocket",
   "short_name": "CrewDocket",
-  "description": "Field software for cleaning and exterior crews. A customer texts, CrewDocket fills in the booking, and waits for you to press send.",
+  "description": "The office for crews who work outside: quotes, scheduling, crew pay and invoices in one app. Built in Canada.",
   "lang": "en-CA",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "theme_color": "#09090B",
-  "background_color": "#09090B",
+  "theme_color": "#f5f4ef",
+  "background_color": "#f5f4ef",
   "categories": ["business", "productivity"],
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "type": "image/svg+xml",
-      "sizes": "any",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-192.png",
-      "type": "image/png",
-      "sizes": "192x192",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "any maskable"
-    }
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" }
   ]
 }

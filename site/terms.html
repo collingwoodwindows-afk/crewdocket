@@ -1,492 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Terms — CrewDocket</title>
+  <meta name="description" content="The terms for using CrewDocket: what it is, what it costs, who is responsible for what, and how to leave with your data.">
+  <!-- An unreviewed legal draft: kept out of search until counsel has read it. -->
   <meta name="robots" content="noindex, follow">
-
-  <title>Terms of service &mdash; CrewDocket</title>
-  <meta name="description" content="What you pay, what nothing-sends-itself means in writing, who is responsible for text-message consent, how you get your book out, and what happens if CrewDocket shuts down.">
-
   <link rel="canonical" href="https://crewdocket.com/terms">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest">
-
-  <meta name="theme-color" content="#09090B">
-
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="CrewDocket">
-  <meta property="og:url" content="https://crewdocket.com/terms">
-  <meta property="og:title" content="Terms of service &mdash; CrewDocket">
-  <meta property="og:description" content="No contract, no minimum term, and the covenant written down: CrewDocket drafts, you press send.">
-  <meta property="og:locale" content="en_CA">
-  <meta name="twitter:card" content="summary">
-
-  <link rel="stylesheet" href="styles/type.css">
-  <link rel="stylesheet" href="styles/carbon.css">
-  <link rel="stylesheet" href="styles/sections.css">
-
-  <style>
-    .doc { max-width: 42rem; }
-    .doc-meta {
-      margin-top: var(--s-3);
-      color: var(--ink-3);
-      font-size: var(--t-base);
-    }
-    .doc-intro { margin-top: var(--s-5); }
-
-    .doc-toc {
-      margin-top: var(--s-6);
-      background: var(--bg-1);
-      border: 1px solid var(--panel-line);
-      border-radius: var(--r-xl);
-      padding: var(--s-5);
-    }
-    .doc-toc h2 {
-      font-size: var(--t-base);
-      font-weight: 600;
-      color: var(--ink-2);
-      letter-spacing: 0;
-    }
-    .doc-toc ol { margin-top: var(--s-2); counter-reset: toc; }
-    .doc-toc li { border-top: 1px solid var(--line); counter-increment: toc; }
-    .doc-toc li:first-child { border-top: 0; }
-    .doc-toc a {
-      display: flex;
-      align-items: baseline;
-      gap: var(--s-3);
-      min-height: 44px;
-      padding-block: var(--s-3);
-      padding-inline: var(--s-2);
-      margin-inline: calc(var(--s-2) * -1);
-      border-radius: var(--r-sm);
-      color: var(--ink-1);
-      font-size: var(--t-md);
-      line-height: 1.35;
-    }
-    .doc-toc a::before {
-      content: counter(toc);
-      flex: none;
-      min-width: 1.4em;
-      color: var(--ink-3);
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum";
-      font-size: var(--t-base);
-    }
-    .doc-toc a:hover {
-      background: var(--bg-3);
-      color: var(--ink-0);
-      text-decoration: none;
-    }
-
-    .doc-s {
-      padding-top: var(--s-7);
-      margin-top: var(--s-7);
-      border-top: 1px solid var(--line);
-    }
-    .doc-s--first { padding-top: 0; margin-top: 0; border-top: 0; }
-    .doc-s > h2 {
-      display: flex;
-      align-items: baseline;
-      gap: var(--s-3);
-      font-size: var(--t-xl);
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-    }
-    .doc-s > h2 .n {
-      flex: none;
-      color: var(--ink-3);
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum";
-      font-size: var(--t-lg);
-    }
-    .doc-s h3 {
-      margin-top: var(--s-6);
-      font-size: var(--t-md);
-      letter-spacing: -0.01em;
-    }
-    .doc-s p { margin-top: var(--s-4); }
-    .doc-s h3 + p { margin-top: var(--s-3); }
-    .doc-s em { font-style: normal; color: var(--ink-0); }
-    .doc-s strong { color: var(--ink-0); font-weight: 600; }
-    .doc-s dfn { font-style: normal; color: var(--ink-0); font-weight: 600; }
-
-    .doc-list { margin-top: var(--s-4); }
-    .doc-list li {
-      padding-block: var(--s-3);
-      border-top: 1px solid var(--line);
-      color: var(--ink-1);
-      font-size: var(--t-md);
-      line-height: 1.45;
-    }
-    .doc-list li:first-child { border-top: 0; }
-
-    .doc-scroll {
-      margin-top: var(--s-5);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .doc-table {
-      width: 100%;
-      min-width: 32rem;
-      border-collapse: collapse;
-      font-size: var(--t-base);
-    }
-    .doc-table th,
-    .doc-table td {
-      text-align: left;
-      padding: var(--s-3) var(--s-4) var(--s-3) 0;
-      border-top: 1px solid var(--line);
-      vertical-align: top;
-      line-height: 1.45;
-    }
-    .doc-table tbody tr:first-child th,
-    .doc-table tbody tr:first-child td { border-top: 0; padding-top: 0; }
-    .doc-table tbody th { color: var(--ink-0); font-weight: 500; white-space: nowrap; }
-    .doc-table td { color: var(--ink-1); }
-    .doc-table td:last-child { padding-right: 0; }
-
-    .doc-rail {
-      margin-top: var(--s-5);
-      padding-left: var(--s-4);
-      border-left: 2px solid var(--accent);
-      color: var(--ink-1);
-      line-height: 1.55;
-    }
-    .doc-rail strong { color: var(--ink-0); font-weight: 600; }
-
-    .doc-end { margin-top: var(--s-5); }
-
-    /* The door at the foot of a legal page. A buyer who reads to the bottom of
-       this one has usually finished deciding; the rule above it says the
-       document ended and something else begins. */
-    .doc-next-h {
-      margin-top: var(--s-8);
-      padding-top: var(--s-7);
-      border-top: 1px solid var(--line);
-    }
-
-    @media (min-width: 768px) {
-      .doc-s > h2 { font-size: var(--t-2xl); }
-      .doc-toc { padding: var(--s-6); }
-      .doc-toc ol { columns: 2; column-gap: var(--s-7); }
-      .doc-toc li { break-inside: avoid; }
-      .doc-toc li:first-child { border-top: 1px solid var(--line); }
-      .doc-table { min-width: 0; }
-    }
-  </style>
+  <meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles/site.css">
 </head>
-
 <body>
-
 <a class="skip" href="#main">Skip to content</a>
-
 <header class="site-head">
-  <div class="wrap head-inner">
-    <a class="wordmark" href="./index.html">CrewDocket</a>
-    <a class="link-lg" href="https://app.crewdocket.com/v2/">Sign in</a>
-    <a class="btn btn-primary head-cta" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="CrewDocket home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>CrewDocket</span>
+    </a>
+    <div class="head-cta">
+      <a class="signin" href="https://app.crewdocket.com/">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="https://app.crewdocket.com/#/signup">Start free</a>
+    </div>
   </div>
 </header>
 
-<main id="main" tabindex="-1">
+<main id="main" class="legal">
+  <h1>Terms of service</h1>
+  <p class="meta">Effective 30 September 2026 &middot; governed by the laws of Ontario, Canada</p>
+  <p class="intro">There is no minimum term, no fee today and no card on file, so most of this is about who is responsible for what. If you read only two sections, read <a href="#nothing-sends">6</a> and <a href="#casl">7</a>.</p>
+  <p class="draft">This is a plain-language draft that has not yet been reviewed by a lawyer. Questions about any clause go to <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>.</p>
 
-  <section class="section section--open">
-    <div class="wrap doc">
-      <h1 class="h1">Terms of service</h1>
-      <p class="doc-meta">Effective <span class="num">3 August 2026</span> &middot; governed by the laws of Ontario, Canada</p>
-      <p class="lede doc-intro">There is no minimum term and no cancellation fee, so most of what follows is about who is responsible for what. The two sections worth reading even if you skip the rest are <a href="#s8">8 &mdash; nothing sends itself</a> and <a href="#s9">9 &mdash; text messages and CASL</a>.</p>
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#who">Who this is between</a></li>
+      <li><a href="#what">What CrewDocket is</a></li>
+      <li><a href="#price">What it costs</a></li>
+      <li><a href="#account">Your account and your crew</a></li>
+      <li><a href="#customers">Your customers&rsquo; links</a></li>
+      <li><a href="#nothing-sends">Nothing sends itself</a></li>
+      <li><a href="#casl">Texts, email and CASL</a></li>
+      <li><a href="#payments">Getting paid</a></li>
+      <li><a href="#use">Acceptable use</a></li>
+      <li><a href="#data">Your data is yours</a></li>
+      <li><a href="#out">Getting your data out</a></li>
+      <li><a href="#ending">Ending the agreement</a></li>
+      <li><a href="#shutdown">If CrewDocket shuts down</a></li>
+      <li><a href="#availability">Availability</a></li>
+      <li><a href="#warranty">Warranties and liability</a></li>
+      <li><a href="#rest">Changes, law and notices</a></li>
+    </ol>
+  </nav>
 
-      <nav class="doc-toc" aria-labelledby="toc-h">
-        <h2 id="toc-h">Contents</h2>
-        <ol>
-          <li><a href="#s1">Who these terms are between</a></li>
-          <li><a href="#s2">Words with a specific meaning</a></li>
-          <li><a href="#s3">What CrewDocket is, honestly</a></li>
-          <li><a href="#s4">The founding-operator phase</a></li>
-          <li><a href="#s5">Your account and your crew</a></li>
-          <li><a href="#s6">What you pay</a></li>
-          <li><a href="#s7">Sales tax</a></li>
-          <li><a href="#s8">The covenant: nothing sends itself</a></li>
-          <li><a href="#s9">Text messages, and CASL</a></li>
-          <li><a href="#s10">Payments taken through the platform</a></li>
-          <li><a href="#s11">Acceptable use</a></li>
-          <li><a href="#s12">Your data is yours</a></li>
-          <li><a href="#s13">Getting your data out</a></li>
-          <li><a href="#s14">Ending the agreement</a></li>
-          <li><a href="#s15">If CrewDocket shuts down</a></li>
-          <li><a href="#s16">Availability, and the absence of an SLA</a></li>
-          <li><a href="#s17">Sub-processors and third parties</a></li>
-          <li><a href="#s18">Warranties, and what we do not warrant</a></li>
-          <li><a href="#s19">Limitation of liability</a></li>
-          <li><a href="#s20">Indemnity, changes, law, notices</a></li>
-        </ol>
-      </nav>
-    </div>
-  </section>
+  <h2 id="who">1. Who this is between</h2>
+  <p>These terms are an agreement between CrewDocket, of Collingwood, Ontario (&ldquo;CrewDocket&rdquo;, &ldquo;we&rdquo;), and the business that uses it (&ldquo;you&rdquo;). CrewDocket is run by one person, Sam; there is no support department in between.</p>
+  <p>CrewDocket is for businesses. By starting a workspace you confirm you&rsquo;re acting for a business, you&rsquo;re at least 18, and you can agree to this on its behalf.</p>
+  <p>&ldquo;Your data&rdquo; means everything you or your crew put into CrewDocket or that it records for you: clients, jobs, quotes, invoices, payments, photos, pay records, requests and settings. &ldquo;Your customers&rdquo; are the people you do work for &mdash; they are your customers, never ours.</p>
 
-  <section class="section">
-    <div class="wrap doc">
+  <h2 id="what">2. What CrewDocket is</h2>
+  <p>Software for outdoor service crews: quotes, scheduling, jobs, invoices, crew pay and client records, on the web and on phones.</p>
+  <ul>
+    <li><b>It is early.</b> Features will change, and some of what you&rsquo;ll want isn&rsquo;t built yet. What isn&rsquo;t live is listed on the front page of crewdocket.com.</li>
+    <li><b>Its figures are arithmetic on your numbers.</b> Tax, pay and profit totals are only as right as what goes in. Check them; your filings are yours.</li>
+  </ul>
 
-      <section class="doc-s doc-s--first" id="s1">
-        <h2><span class="n">1</span>Who these terms are between</h2>
-        <p>These terms are an agreement between <strong>CrewDocket</strong> of Collingwood, Ontario, Canada (&ldquo;<dfn>CrewDocket</dfn>&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) and the business that subscribes to the Service (&ldquo;<dfn>you</dfn>&rdquo;, the &ldquo;<dfn>Operator</dfn>&rdquo;).</p>
-        <p>CrewDocket is one person, Sam. There is no support department behind him and no company between you and him. His email address is at the foot of every page on this site, and the full mailing address is given on request.</p>
-        <p>CrewDocket is sold to businesses. It is not a consumer product. By agreeing to these terms you confirm that you are agreeing on behalf of a business, that you are at least eighteen years old, and that you have the authority to bind that business.</p>
-      </section>
+  <h2 id="price">3. What it costs</h2>
+  <p>Nothing today. You aren&rsquo;t asked for a payment method, and there is none on file to charge.</p>
+  <p>If we introduce paid plans, we&rsquo;ll post the price on crewdocket.com and email you before anything changes. Nothing is charged to you unless you have agreed to a price. If you don&rsquo;t want to pay it, you can take your data and leave at no cost (section&nbsp;11).</p>
+  <p>Third-party costs are yours and separate: your phone plan, and later any texting or card-processing costs, which would be set out before you turn those on.</p>
 
-      <section class="doc-s" id="s2">
-        <h2><span class="n">2</span>Words with a specific meaning</h2>
-        <div class="doc-scroll">
-          <table class="doc-table">
-            <tbody>
-              <tr><th scope="row">Service</th><td>The CrewDocket software, the websites at crewdocket.com and its subdomains, and the support that comes with them.</td></tr>
-              <tr><th scope="row">Operator</th><td>The business that subscribes. The crew owner.</td></tr>
-              <tr><th scope="row">Crew Member</th><td>A person the Operator gives access to, typically a worker.</td></tr>
-              <tr><th scope="row">Your Customer</th><td>A person or business the Operator does work for. They are the Operator&rsquo;s customer, never ours.</td></tr>
-              <tr><th scope="row">Operator Data</th><td>Everything the Operator or a Crew Member puts into the Service, or that the Service records on the Operator&rsquo;s behalf: clients, jobs, quotes, invoices, payouts, photographs, message threads, settings.</td></tr>
-              <tr><th scope="row">Personal Information</th><td>Has the meaning given in the <em>Personal Information Protection and Electronic Documents Act</em> (PIPEDA) and, where they apply, the substantially similar provincial statutes in Alberta, British Columbia and Quebec.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+  <h2 id="account">4. Your account and your crew</h2>
+  <p>You&rsquo;re responsible for what&rsquo;s done under your workspace, including by your crew. So:</p>
+  <ul>
+    <li>give each person their own sign-in, and don&rsquo;t share one between people;</li>
+    <li>remove anyone who leaves your crew;</li>
+    <li>tell us promptly if you think an account has been compromised;</li>
+    <li>make sure your crew know the customer information they see is your customers&rsquo;, for doing the work and nothing else.</li>
+  </ul>
+  <p>We may suspend a workspace without notice if we believe it&rsquo;s being used to break the law, to contact people without consent, or in a way that puts other people&rsquo;s information at risk. We&rsquo;ll tell you why as soon as we reasonably can. A suspension never stops you getting your data out.</p>
 
-      <section class="doc-s" id="s3">
-        <h2><span class="n">3</span>What CrewDocket is, honestly</h2>
-        <p>CrewDocket is field-operations software for small cleaning and exterior-services crews: scheduling, a day sheet the crew reads on a phone, quoting, invoicing, crew pay, and a messaging surface that reads inbound customer texts and drafts the booking they imply.</p>
-        <p>Three things are true and are stated here rather than buried:</p>
-        <ul class="doc-list">
-          <li>The Service is <strong>early</strong>. It is built and operated by one person, and it runs one real business every day. Features change, and some of what you will want is not built yet.</li>
-          <li>We will tell you what is missing before you pay. The gaps are published next to the price rather than behind it &mdash; that is what the second list on the <a href="./pricing.html">pricing page</a> is.</li>
-          <li>Nothing in the Service is a substitute for professional advice. Tax totals, pay calculations and profit figures are arithmetic performed on numbers you supply. You are responsible for checking them, and for your own filings.</li>
-        </ul>
-      </section>
+  <h2 id="customers">5. Your customers&rsquo; links</h2>
+  <p>Quotes, invoices and your request form are shared as links. Anyone with a link can open that page, which shows the document, your business name and your contact details. You decide who gets a link. When a customer accepts a quote through its link, that acceptance is between you and your customer.</p>
 
-      <section class="doc-s" id="s4">
-        <h2><span class="n">4</span>The founding-operator phase</h2>
-        <p>You may open a workspace yourself, from the website, without speaking to anybody and without giving us a payment method. Doing so creates an account and a starting price list for your trade. It does not start a charge, and there is no card on file to charge.</p>
-        <p>Separately, during the founding-operator phase we set each account up by hand on a call &mdash; your services, your prices, your tax and your crew &mdash; and there is no automated billing behind it. An account opened from the website that has not been through that call is a workspace you are trying out, not yet a subscription; you owe nothing until a price is agreed with you in writing under section&nbsp;6.</p>
-        <p>If you were offered a founding-operator price, that price is held for as long as your subscription runs without a gap. If you cancel and return later, the price then current applies. The founding phase ends when we say so in writing, and ending it does not change your price.</p>
-      </section>
+  <h2 id="nothing-sends">6. Nothing sends itself</h2>
+  <p><b>CrewDocket doesn&rsquo;t text your customers, email them, or book a job on its own. It writes the message; you send it.</b></p>
+  <p>Today every Text button opens the message in your own phone&rsquo;s texting app, and every email opens in your own email app. There is no timer or automation that contacts your customers without a person choosing to. Regular customers who are due come up as suggestions; nothing books itself.</p>
+  <p>What does happen on its own: the app alerts <i>you</i> (for example, when a quote is accepted), and it records when a customer opens a link. Neither contacts your customer. If we ever add something that sends automatically, it will be off until you turn it on.</p>
 
-      <section class="doc-s" id="s5">
-        <h2><span class="n">5</span>Your account and your crew</h2>
-        <p>You are responsible for everything done under your account, including by Crew Members. You must:</p>
-        <ul class="doc-list">
-          <li>keep credentials confidential, and not share one login between people &mdash; the Service gives every person their own account precisely so that you never have to;</li>
-          <li>tell us promptly if you believe an account has been compromised;</li>
-          <li>remove access for anyone who leaves your crew, and tell us if you need help doing it;</li>
-          <li>make sure Crew Members understand that the customer information they can see belongs to your customers and may only be used to do the work.</li>
-        </ul>
-        <p>We may suspend an account immediately, without notice, if we believe it is being used to break the law, to send messages without consent, or in a way that puts other people&rsquo;s information at risk. We will tell you why as soon as we reasonably can. A suspension never removes your ability to export your data &mdash; see section&nbsp;13.</p>
-      </section>
+  <h2 id="casl">7. Texts, email and CASL</h2>
+  <p>When you message a customer, you are the sender: it comes from your business, about your work. Canada&rsquo;s Anti-Spam Legislation (CASL) applies to commercial messages, and complying with it is your responsibility. For every number and address you add to CrewDocket, you confirm that:</p>
+  <ul>
+    <li>you have express or implied consent to send commercial messages to it (implied consent is limited and it expires &mdash; broadly two years after a purchase, six months after an inquiry);</li>
+    <li>you can show when and how that consent was given, if asked;</li>
+    <li>your messages identify your business and give a way to opt out, and you honour an opt-out within ten business days.</li>
+  </ul>
+  <p>Texting through a business number inside CrewDocket isn&rsquo;t live yet. When it is, its terms &mdash; including opt-out handling and carrier registration &mdash; will be added here before you can turn it on.</p>
 
-      <section class="doc-s" id="s6">
-        <h2><span class="n">6</span>What you pay</h2>
-        <ul class="doc-list">
-          <li>One subscription price for the business, agreed with you in writing before you start and stated on every invoice. It is not printed on this website because it is not yet set as a public price; ask and you get the real number.</li>
-          <li>Billed monthly in advance. If you would rather pay for a year at once, ask &mdash; the arrangement is agreed in writing before you start, not assumed.</li>
-          <li>During the founding phase we invoice by hand, out of CrewDocket itself. Payment is due on receipt.</li>
-          <li>There is no per-seat charge and no charge that varies with the number of Crew Members.</li>
-          <li>Fees are not refundable for a partial month, except where refusing a refund would be unlawful, or where we have failed badly enough that a refund is the fair answer &mdash; a judgement we would rather make generously than argue about.</li>
-          <li><strong>Third-party costs are separate and are yours.</strong> Carrier fees for text messages and card-processing fees are billed to you by those providers on your own accounts. They do not pass through us and we do not mark them up. What text messages actually cost in Ontario, including the carrier fees most quotes leave out, is <a href="./pricing.html#sms-h">set out on the pricing page</a>.</li>
-        </ul>
-      </section>
+  <h2 id="payments">8. Getting paid</h2>
+  <p>CrewDocket shows your customers how to pay you (for example, your e-transfer address) and lets you record payments. Money moves directly between your customer and you. CrewDocket doesn&rsquo;t hold, process or touch it, and isn&rsquo;t a party to those payments.</p>
 
-      <section class="doc-s" id="s7">
-        <h2><span class="n">7</span>Sales tax</h2>
-        <p>Prices are exclusive of tax. Any GST/HST or provincial sales tax that applies is added at the rate set by the place-of-supply rules for your business, and appears as a separate line on your invoice. The invoice you receive is the authoritative statement of what tax was charged.</p>
-      </section>
+  <h2 id="use">9. Acceptable use</h2>
+  <p>You won&rsquo;t use CrewDocket to:</p>
+  <ul>
+    <li>message people who haven&rsquo;t consented, or numbers from a bought, scraped or rented list;</li>
+    <li>hold information you have no right to, such as a client list taken from a former employer;</li>
+    <li>store card numbers, government ID numbers or health information in notes or other free-text fields;</li>
+    <li>break into, probe, overload or interfere with the service or anyone else&rsquo;s workspace;</li>
+    <li>resell or rebrand the service without a written agreement saying you may.</li>
+  </ul>
 
-      <section class="doc-s" id="s8">
-        <h2><span class="n">8</span>The covenant: nothing sends itself</h2>
-        <p>This is a product principle, and we are willing to put it in the contract.</p>
-        <div class="doc-rail">
-          <p><strong>CrewDocket does not text your customer, book a job, or send an invoice on its own initiative. It drafts. You press send.</strong></p>
-        </div>
-        <p>Concretely: every outbound message, quote, invoice and booking in the Service terminates in a deliberate human action by you or a Crew Member. There is no scheduler that fires messages on a timer, and no automation that contacts one of Your Customers without a person choosing to.</p>
-        <p>Two carve-outs, so this is accurate rather than merely appealing. First, messages that are a direct mechanical consequence of an action you took &mdash; a delivery receipt, a payment confirmation from the payment processor, an automatic reply carrying the opt-out language a regulator requires &mdash; are part of the action you took. Second, we send <em>you</em> operational and account email; that is not covered by this covenant and is described in section&nbsp;20.</p>
-        <p>The one thing the Service does on its own initiative is record a customer&rsquo;s opt-out, immediately, without waiting for anybody. Recording a refusal is the opposite of contacting somebody, and it is described in section&nbsp;9.</p>
-        <p>If we ever want to add a feature that sends something automatically, it will be off by default, it will be obvious, and you will have to turn it on.</p>
-      </section>
+  <h2 id="data">10. Your data is yours</h2>
+  <p>We claim no ownership of your data, and we don&rsquo;t sell it, rent it, or use it for marketing. You are accountable for your customers&rsquo; personal information; we hold and process it for you, on your instructions, as your service provider. You give us the limited permission we need to store, transmit, display and process it to run the service, keep it secure, and meet the law.</p>
+  <p>We may use counts and timings about how the service is used, stripped of anything that identifies you, your crew or your customers, to run and improve it. How personal information is handled is set out in the <a href="/privacy">privacy page</a>, which is part of these terms.</p>
 
-      <section class="doc-s" id="s9">
-        <h2><span class="n">9</span>Text messages, and CASL</h2>
-        <p>When a text message goes out through CrewDocket to one of Your Customers, <strong>you are the sender</strong>. The message is from your business, on your number, about your work. We provide the wire.</p>
-        <p>Canada&rsquo;s Anti-Spam Legislation (CASL) applies to commercial electronic messages, and a text message is one. You are responsible for compliance, and you confirm that for every number you upload, import or type into CrewDocket:</p>
-        <ul class="doc-list">
-          <li>you have <strong>express or implied consent</strong> to send commercial messages to it. Implied consent is limited &mdash; broadly, two years from the last purchase or contract under an existing business relationship, and six months from an inquiry &mdash; and it expires;</li>
-          <li>you can produce evidence of that consent, including when and how it was given, if it is ever challenged. The burden of proving consent sits on the sender, not on the complainant;</li>
-          <li>your messages identify your business and provide a working unsubscribe mechanism, and you honour an unsubscribe within ten business days;</li>
-          <li>you do not work around an opt-out the Service has recorded, by any means, including sending from another number.</li>
-        </ul>
+  <h2 id="out">11. Getting your data out</h2>
+  <ul>
+    <li><b>Any time, yourself.</b> A button in Settings downloads a copy of your whole business to your computer as a file you can open in ordinary tools. It runs in your browser from the data the app already has, so we can&rsquo;t switch it off &mdash; and we won&rsquo;t try to, for any reason.</li>
+    <li><b>Photos</b> are files rather than records, so that download lists them without containing them. Ask, and we&rsquo;ll send you everything, photos included, within ten business days, free.</li>
+  </ul>
 
-        <h3>What the Service does about opt-outs</h3>
-        <p>So that the obligations above are not left entirely to your memory, this is what the software does, and it is part of what you are buying:</p>
-        <ul class="doc-list">
-          <li>A reply of <strong>STOP</strong>, <strong>STOPALL</strong>, <strong>UNSUBSCRIBE</strong>, <strong>UNSUB</strong>, <strong>CANCEL</strong>, <strong>QUIT</strong> or <strong>END</strong> is recorded as an opt-out the moment it arrives. The keyword must be the whole message, so &ldquo;can you cancel Thursday&rdquo; is treated as the reschedule it is.</li>
-          <li>An opted-out number is excluded from every campaign and every bulk send, and the opt-out is shown on that customer&rsquo;s record with its date.</li>
-          <li>A reply of <strong>START</strong>, <strong>UNSTOP</strong> or <strong>YES</strong> records an opt-in again. Only the customer can do that.</li>
-          <li>The same opt-out is applied at the carrier by our messaging provider, so it holds independently of us.</li>
-          <li>Opt-out status is included in your data export, so the record of who said no leaves with you.</li>
-        </ul>
-        <p><strong>There is no message frequency to disclose, because the Service sends nothing on a schedule</strong> (section&nbsp;8). How often your customers hear from you is your decision, and it is one CASL holds you to.</p>
+  <h2 id="ending">12. Ending the agreement</h2>
+  <p>You can stop using CrewDocket at any time, with no notice and no fee. Email us to close your workspace. We may end the agreement with 30 days&rsquo; written notice, or immediately for a serious breach of section&nbsp;9.</p>
+  <p>After it ends, your workspace stays readable for 30 days so you can take a copy, then your data is deleted from live systems within 90 days, or sooner if you ask in writing. We keep only what the law requires.</p>
 
-        <h3>Carrier registration</h3>
-        <p>You are responsible for carrier registration where it is required for your number &mdash; in North America, brand and campaign registration under A2P&nbsp;10DLC. We will help you file it and we start it on your first day for that reason. <strong>Registration runs for weeks, not minutes</strong>, we cannot shorten a carrier&rsquo;s queue, and messages sent before it completes may be filtered without notice. The <a href="./pricing.html#sms-h">pricing page explains that wait in full</a> so that it is not a surprise after you have signed.</p>
-        <p>If a carrier, aggregator or regulator suspends or restricts messaging on your number, we will pass that through and help you respond, but we cannot override it. Penalties under CASL run to <span class="num">$1&nbsp;million</span> per violation for an individual and <span class="num">$10&nbsp;million</span> for a corporation, and directors and officers can be personally liable, which is why this section is long.</p>
-      </section>
+  <h2 id="shutdown">13. If CrewDocket shuts down</h2>
+  <p>Small software companies can end. If we decide to shut CrewDocket down, we&rsquo;ll give at least 60 days&rsquo; written notice, the download will keep working throughout, and we&rsquo;ll send the complete copy in section&nbsp;11 on request. You would have your data; you would not have the software.</p>
 
-      <section class="doc-s" id="s10">
-        <h2><span class="n">10</span>Payments taken through the platform</h2>
-        <p>Where CrewDocket generates a card-payment link for one of your invoices, the payment is processed by <strong>Stripe</strong> under Stripe&rsquo;s own agreement with you, using your own Stripe account and your own keys. Money moves from Your Customer to you. It does not pass through CrewDocket, and CrewDocket is not a payment processor, a money-services business, or a party to that transaction.</p>
-        <p>Card-processing fees, chargebacks, disputes and refunds are between you, Your Customer and Stripe. We do not publish or endorse any processor&rsquo;s rates.</p>
-      </section>
+  <h2 id="availability">14. Availability</h2>
+  <p>There is no service-level agreement, uptime guarantee or status page. CrewDocket runs on Google Cloud and inherits its reliability, but we can&rsquo;t promise it on Google&rsquo;s behalf. We&rsquo;ll give notice of planned work we expect to interrupt the service, and tell you when something has gone wrong.</p>
 
-      <section class="doc-s" id="s11">
-        <h2><span class="n">11</span>Acceptable use</h2>
-        <p>You will not use the Service to:</p>
-        <ul class="doc-list">
-          <li>send messages to people who have not consented to receive them, or to numbers acquired from a purchased, scraped or rented list;</li>
-          <li>store or transmit information you have no right to hold, including a client list taken from a former employer;</li>
-          <li>store payment card numbers, government identifiers, or health information in free-text fields. The Service is not built for that and you must not put it there;</li>
-          <li>break into, probe, overload or interfere with the Service or anyone else&rsquo;s account;</li>
-          <li>resell, sublicense or white-label the Service without a written agreement that says you may;</li>
-          <li>reverse engineer the Service, except to the extent that restriction is unenforceable by law.</li>
-        </ul>
-      </section>
+  <h2 id="warranty">15. Warranties and liability</h2>
+  <p>We&rsquo;ll run the service with reasonable skill and care. Beyond that, and as far as the law allows, it is provided as is: we don&rsquo;t promise it will be uninterrupted or error-free, that a message will be delivered, or that a figure is right for your tax or payroll situation.</p>
+  <p>Neither of us is liable to the other for indirect or consequential losses, lost profits or lost data. Our total liability is limited to what you paid us in the 12 months before the claim. None of these limits apply to fraud, wilful misconduct, or anything the law doesn&rsquo;t allow to be limited.</p>
+  <p>You&rsquo;ll cover our costs from claims arising out of your data, your breach of section&nbsp;9, or messages you sent to people who hadn&rsquo;t consented.</p>
 
-      <section class="doc-s" id="s12">
-        <h2><span class="n">12</span>Your data is yours</h2>
-        <p>Operator Data belongs to you. We claim no ownership of it and we do not sell it, rent it, trade it, or use it to build a marketing list.</p>
-        <p>On the division of responsibility, plainly:</p>
-        <div class="doc-rail">
-          <p><strong>You are accountable for the personal information of Your Customers. CrewDocket holds and processes it for you, on your instructions, as your service provider.</strong> Under PIPEDA the organisation that collects the information stays accountable for it even when it is transferred to a third party for processing. That organisation is you. Our job is to handle it the way you have told us to, and not to do anything else with it.</p>
-        </div>
-        <p>You grant us the limited licence we need to host, transmit, back up, display and process Operator Data for the sole purpose of providing the Service to you, keeping it secure, and complying with the law.</p>
-        <p>We may use aggregated, de-identified information about how the Service is used &mdash; counts, timings, error rates &mdash; to operate and improve it. That information never identifies you, your business, a Crew Member or one of Your Customers, and we do not publish another operator&rsquo;s numbers as marketing.</p>
-        <p>How personal information is handled in detail, including where it is stored and who else touches it, is set out in the <a href="./privacy.html">privacy policy</a>, which forms part of these terms.</p>
-      </section>
-
-      <section class="doc-s" id="s13">
-        <h2><span class="n">13</span>Getting your data out</h2>
-        <p>There is no retention desk, no export fee, and nothing to phone anybody about.</p>
-        <ul class="doc-list">
-          <li><strong>Any time, yourself.</strong> One control in settings writes your whole book &mdash; clients, jobs, invoices, quotes, leads, payments, commercial jobs, standing plans, contractor batches, campaigns, crew, crew adjustments, payouts, templates and settings &mdash; to a machine-readable file on your own computer. It states how many records of each kind it should contain and checks itself against that count, so an incomplete file says so rather than looking fine. Clients, invoices, sales, tax totals, crew statements and payouts also export to CSV from their own screens.</li>
-          <li><strong>The export does not depend on us.</strong> It runs in your browser, from data the app has already loaded. It is not a request to a server we control, so there is no switch on our side that turns it off &mdash; and we will not disable it for non-payment, during a suspension, or during a dispute.</li>
-          <li><strong>Photographs are the exception, and are not in that file.</strong> Job photographs are stored as image files rather than as records, so the file you export yourself references them but does not contain them. They are delivered with the complete export below, as their original files.</li>
-          <li><strong>On request, complete.</strong> Ask us in writing and we will provide a full machine-readable copy of your account data &mdash; a CSV bundle, the underlying structured file, and the job photographs &mdash; within <strong>ten business days</strong>, at no charge, as many times as you like, during your subscription and for thirty days after it ends.</li>
-        </ul>
-      </section>
-
-      <section class="doc-s" id="s14">
-        <h2><span class="n">14</span>Ending the agreement</h2>
-        <p>You may cancel at any time, with no notice period and no cancellation fee. Cancellation takes effect at the end of the period you have paid for. There is no minimum term.</p>
-        <p>We may end the agreement on thirty days&rsquo; written notice, or immediately for a serious breach of section&nbsp;11 or a failure to pay that is not fixed within <strong>fifteen days</strong> of a reminder.</p>
-        <p>After the agreement ends:</p>
-        <ul class="doc-list">
-          <li>your account stays readable in export-only mode for <strong>thirty days</strong>, so that nothing is lost while you are busy;</li>
-          <li>we delete Operator Data from live systems within <strong>ninety days</strong> of the end of that window, unless you ask us in writing to delete it sooner, which we will do;</li>
-          <li>copies inside routine point-in-time backups age out on their own cycle, currently seven days, and are not accessible for ordinary use in the meantime;</li>
-          <li>we keep the minimum records the law requires us to keep &mdash; invoices and tax records among them &mdash; for as long as it requires.</li>
-        </ul>
-      </section>
-
-      <section class="doc-s" id="s15">
-        <h2><span class="n">15</span>If CrewDocket shuts down</h2>
-        <p>Small software companies end. Saying so is not pessimism, it is the answer to the question every sensible buyer asks a one-person vendor.</p>
-        <p>If we decide to discontinue the Service, we will give you at least <strong>sixty days&rsquo; written notice</strong>. Export will work for the whole of that period, we will provide the complete export in section&nbsp;13 on request at no charge, and we will refund any prepaid fees covering time after the shutdown date.</p>
-        <p>What we do not promise: there is no source-code escrow and no arrangement that would hand you the software itself. You would have your data, in files that open in ordinary tools, and you would not have CrewDocket. That is the honest shape of buying from one person, and it is part of why there is no contract holding you here.</p>
-      </section>
-
-      <section class="doc-s" id="s16">
-        <h2><span class="n">16</span>Availability, and the absence of an SLA</h2>
-        <p>We do not offer a service-level agreement, an uptime guarantee, or a published status page, and we will not claim one until it exists and is measured. The Service runs on Google Cloud infrastructure and inherits its reliability, but that is not a promise we are in a position to make on someone else&rsquo;s behalf.</p>
-        <p>We will give reasonable notice of planned maintenance that we expect to interrupt the Service, and we will tell you when something has gone wrong rather than wait to be asked.</p>
-      </section>
-
-      <section class="doc-s" id="s17">
-        <h2><span class="n">17</span>Sub-processors and third parties</h2>
-        <p>Providing the Service means other companies touch data on our behalf. The current list, what each does, and where each stores information is published in the <a href="./privacy.html#s8">privacy policy</a>. We will give notice before adding a sub-processor that handles personal information, and if you object on reasonable grounds we will discuss alternatives or you may cancel without penalty.</p>
-      </section>
-
-      <section class="doc-s" id="s18">
-        <h2><span class="n">18</span>Warranties, and what we do not warrant</h2>
-        <p>We warrant that we will provide the Service with reasonable skill and care, and that we have the right to grant the licence in these terms.</p>
-        <p>Beyond that, and to the maximum extent the law allows, the Service is provided <strong>as is</strong>. We do not warrant that it will be uninterrupted or error-free, that it will meet a requirement we have not agreed to in writing, that a text message will be delivered by a carrier, or that a figure it calculates is correct for your tax or payroll circumstances. Statutory conditions and warranties that cannot lawfully be excluded are not excluded.</p>
-      </section>
-
-      <section class="doc-s" id="s19">
-        <h2><span class="n">19</span>Limitation of liability</h2>
-        <p>Neither party is liable to the other for indirect, incidental, special, consequential or punitive damages, or for lost profits, lost revenue, lost business or lost data, however caused.</p>
-        <p>Our total aggregate liability arising out of or relating to this agreement is limited to <strong>the fees you paid us in the twelve months before the event that gave rise to the claim</strong>.</p>
-        <p>Neither of these limits applies to: a party&rsquo;s fraud or wilful misconduct; your obligation to pay fees; your indemnity in section&nbsp;20; or any liability that cannot be limited by law.</p>
-      </section>
-
-      <section class="doc-s" id="s20">
-        <h2><span class="n">20</span>Indemnity, changes, law, notices</h2>
-        <h3>Indemnity</h3>
-        <p>You will defend and indemnify us against claims, penalties and reasonable costs arising from Operator Data, from your use of the Service in breach of section&nbsp;11, or from a message sent through the Service to a person who had not consented to receive it.</p>
-        <h3>Changes to these terms</h3>
-        <p>We may change these terms. We will give at least thirty days&rsquo; notice by email to the address on your account for any change that materially reduces your rights, and the change takes effect at your next renewal. If you do not accept it, cancel before then and we will refund the unused portion of anything prepaid.</p>
-        <h3>Email we send you</h3>
-        <p>We send you account, billing, security and service email; that is part of the Service and you cannot opt out of it while you have an account. Marketing email from us is separate, requires your consent, and carries an unsubscribe link that works.</p>
-        <h3>Governing law</h3>
-        <p>These terms are governed by the laws of the Province of Ontario and the federal laws of Canada that apply there. The courts of Ontario have exclusive jurisdiction, and both parties submit to them.</p>
-        <h3>The rest</h3>
-        <p>If a provision is unenforceable, the rest survives. Failing to enforce something is not a waiver of it. Neither party may assign this agreement without the other&rsquo;s consent, except to a successor of substantially all of its business on notice. These terms and the privacy policy are the entire agreement about the Service. Sections 12, 13, 18, 19 and 20 survive termination.</p>
-        <h3>Notices</h3>
-        <p>Notices to us go to <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>, which is read by the person who wrote this. Notices to you go to the email address on your account.</p>
-      </section>
-
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap doc">
-      <h2 class="h2">The plain-language version</h2>
-      <p class="lede doc-intro">What sections 13, 14 and 15 mean in practice &mdash; can I get my book back out, what happens if I stop paying, what happens if you disappear &mdash; is answered in ordinary words on the questions page.</p>
-      <p class="doc-end"><a class="btn btn-quiet" href="./faq.html">Read the questions</a></p>
-
-      <h2 class="h2 doc-next-h">If you read this because you were deciding</h2>
-      <p class="lede doc-intro">Almost nobody reads a terms page for pleasure. If you came to find out what you&rsquo;d be signing and the answer was fine, you can start from here &mdash; you don&rsquo;t have to go back to the front page. There is no minimum term to sign and no card to give.</p>
-      <div class="close-mailto">
-        <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
-        <a class="btn btn-quiet" href="mailto:sam@crewdocket.com?subject=A%20question%20about%20the%20CrewDocket%20terms">Ask me about a clause</a>
-        <p class="close-fine">No card, no trial clock. If a clause above is the thing stopping you, email me and quote the section number. I wrote every one of them and there is nobody I have to check with.</p>
-      </div>
-    </div>
-  </section>
-
+  <h2 id="rest">16. Changes, law and notices</h2>
+  <p>We may change these terms. For a change that materially reduces your rights, we&rsquo;ll email you at least 30 days before it takes effect; if you don&rsquo;t accept it, you can leave with your data under section&nbsp;11.</p>
+  <p>These terms are governed by the laws of Ontario and the federal laws of Canada that apply there, and the courts of Ontario have exclusive jurisdiction. If one part is unenforceable, the rest stands. Not enforcing something isn&rsquo;t giving it up.</p>
+  <p>Notices to us go to <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>. Notices to you go to the email on your account.</p>
 </main>
 
 <footer class="site-foot">
-  <div class="wrap foot-stack">
-
-    <p class="foot-line">
-      CrewDocket runs a real window-cleaning business in Collingwood every
-      day. Now it can run yours.
-    </p>
-
-    <div class="pc-foot-links">
-      <a href="./pricing.html">Pricing</a>
-      <a href="./faq.html">Questions</a>
-      <a href="./privacy.html">Privacy</a>
-      <a href="./terms.html" aria-current="page">Terms</a>
+  <div class="wrap">
+    <div class="foot-row">
+      <a class="brand" href="/" aria-label="CrewDocket home">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg>
+        <span>CrewDocket</span>
+      </a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="https://app.crewdocket.com/">Sign in</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
+      </nav>
     </div>
-
-    <div class="foot-meta">
-      <span>&copy; 2026 CrewDocket</span>
-      <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
-      <span>Collingwood, Ontario</span>
-    </div>
-
+    <p class="foot-small">Made in Collingwood, Ontario. &copy; 2026 CrewDocket.</p>
   </div>
 </footer>
-
-<script src="scripts/site.js" defer></script>
-
 </body>
 </html>

@@ -112,7 +112,8 @@ function eq(got, want, name) {
   ok(/\/\^\\\/s\\\/\/\.test\(location\.pathname\)/.test(fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8')), 'the boot placeholder stays off customer links');
   ok(/if \(url\.pathname\.startsWith\('\/s\/'\)\) return;/.test(fs.readFileSync(path.resolve(SRC, '..', 'public', 'sw.js'), 'utf8')), 'the service worker never answers a /s/ link with the cached shell');
   const fb = JSON.parse(fs.readFileSync(path.resolve(SRC, '..', '..', 'firebase.json'), 'utf8'));
-  const rw = fb.hosting.rewrites;
+  const appHosting = [].concat(fb.hosting).find((h) => h.site === 'crewdocket');
+  const rw = appHosting.rewrites;
   ok(rw[0].source === '/s/**' && rw[0].function?.functionId === 'sharePage' && rw[rw.length - 1].source === '**', 'hosting sends /s/** to sharePage, before the app fallback');
   ok(!fs.existsSync(path.resolve(SRC, '..', 'public', 'legacy')), 'there is no legacy renderer to hand off to');
 }

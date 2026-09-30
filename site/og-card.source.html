@@ -1,85 +1,48 @@
 <!doctype html>
-<!--
-  Source for og.png (1200×630). Not a page — it exists so the social card can
-  be re-rendered instead of redrawn. Re-render:
-
-    chrome --headless=new --disable-gpu --hide-scrollbars \
-           --force-device-scale-factor=1 --window-size=1200,630 \
-           --screenshot=og.png file:///…/og-card.source.html
-
-  Typographic on purpose: the wordmark, the H1, one true sentence, the domain.
-  No drawn dashboard, no numbers. Replace og.png with a real screenshot from
-  the demo build when one exists (docs/marketing-site.md §6).
-
-  THE HEADLINE IS NOT FREE TEXT. It must be the H1 of site/index.html,
-  character for character. It drifted once: the page cut "Six taps." from its
-  H1 and this file kept it, so for a while the first thing a stranger saw when
-  the link was shared was a headline that appeared nowhere on the site. If you
-  change one, change the other in the same commit.
-
-  THE CARD IS NOT WIRED UP YET, and that is a bigger defect than the wording
-  was. Measured 2026-08-03: no page in site/ carries an og:image or a
-  twitter:image, and every page declares twitter:card="summary" — the small
-  square card, which never shows a 1200x630 image at all. Until somebody who
-  owns the <head> adds, to every page:
-
-      <meta property="og:image" content="https://crewdocket.com/og.png">
-      <meta property="og:image:width"  content="1200">
-      <meta property="og:image:height" content="630">
-      <meta property="og:image:alt" content="CrewDocket - booked from a text message">
-      <meta name="twitter:card" content="summary_large_image">
-
-  ...this file and og.png render for nobody.
--->
-<html lang="en-CA"><head><meta charset="utf-8">
+<!-- Source for og.png (1200×630), the card a link to crewdocket.com unfurls
+     into. Not a page: hosting skips *.source.html. Rendered by
+     app/scripts/tools/render-icons.mjs. The headline is the home page's H1,
+     word for word; change both together. -->
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <title>og.png source — CrewDocket</title>
 <style>
-  html,body{margin:0;padding:0;background:#09090B;overflow:hidden}
-  body{
-    width:1200px;height:630px;
-    /* THE SAME STACK THE SITE USES, verbatim from carbon.css --font-sans.
-       It said "Segoe UI Variable Display" first until 2026-08-03, which is a
-       different typeface from the one the page renders in on the same machine
-       — so the card and the page it advertises were set in two different
-       fonts. A display cut is not worth that. */
-    font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,'Helvetica Neue',Arial,sans-serif;
-    color:#f5f5f8;
-    display:flex;flex-direction:column;justify-content:space-between;
-    padding:72px 80px;box-sizing:border-box;
-    -webkit-font-smoothing:antialiased;
+  @font-face { font-family: 'Geist'; font-weight: 100 900; src: url(assets/fonts/geist-v5-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(assets/fonts/geist-mono-v6-latin.woff2) format('woff2'); }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden; position: relative;
+    background: #f5f4ef; color: #0b0c0f;
+    font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
   }
-  .top{display:flex;align-items:center;gap:16px}
-  .top svg{display:block;width:44px;height:44px}
-  .wordmark{font-size:28px;font-weight:600;letter-spacing:-0.01em}
-  h1{
-    margin:0;font-size:76px;line-height:1.04;font-weight:600;
-    letter-spacing:-0.03em;max-width:1040px;   /* .h1's tracking, exactly */
-  }
-  .rule{height:3px;border-radius:2px;background:#3b82f6;width:64px;margin:36px 0 28px}
-  p{margin:0;font-size:27px;line-height:1.45;font-weight:400;
-    color:rgba(245,245,248,0.64);max-width:880px;letter-spacing:-0.005em}
-  .foot{font-size:22px;color:rgba(245,245,248,0.50);letter-spacing:-0.005em}
-</style></head><body>
-
-  <div class="top">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-      <rect width="100" height="100" rx="22" fill="#121215"/>
-      <rect x="0.5" y="0.5" width="99" height="99" rx="21.5" fill="none" stroke="#ffffff" stroke-opacity="0.11"/>
-      <rect x="26" y="26" width="8" height="48" rx="4" fill="#3b82f6"/>
-      <rect x="40" y="26" width="34" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.84"/>
-      <rect x="40" y="45.5" width="26" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.64"/>
-      <rect x="40" y="65" width="17" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.50"/>
-    </svg>
-    <span class="wordmark">CrewDocket</span>
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(11,12,15,.12) 1px, transparent 1px); background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at 85% 70%, #000 10%, transparent 60%); }
+  .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 650; letter-spacing: -0.02em; }
+  .brand svg { width: 38px; height: 38px; }
+  h1 { position: absolute; left: 72px; top: 150px; margin: 0; width: 580px; font-size: 70px; line-height: 0.98; letter-spacing: -0.048em; font-weight: 650; }
+  p { position: absolute; left: 72px; bottom: 70px; margin: 0; width: 560px; font-size: 25px; line-height: 1.4; color: #3a3d45; }
+  p b { color: #0b0c0f; font-weight: 600; }
+  .browser { position: absolute; left: 790px; top: 112px; width: 760px; border-radius: 14px; overflow: hidden; background: #0a0a0c;
+    box-shadow: 0 40px 80px -30px rgba(11,12,15,.5), 0 14px 28px -14px rgba(11,12,15,.3); }
+  .bar { height: 30px; background: #151518; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c2c31; }
+  .browser img { display: block; width: 100%; }
+  .phone { position: absolute; left: 688px; top: 214px; width: 200px; padding: 7px; border-radius: 34px; background: #0b0b0d;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 40px 80px -30px rgba(11,12,15,.55), 0 14px 28px -14px rgba(11,12,15,.35); }
+  .phone img { display: block; width: 100%; border-radius: 27px; }
+</style>
+</head>
+<body>
+  <div class="dots"></div>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none"><path d="M6 16v10M14 16h12M14 26h12" stroke="#0b0c0f" stroke-width="4" stroke-linecap="round"/><path d="M14 6h12" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/></svg>
+    CrewDocket
   </div>
-
-  <div>
-    <h1>Booked from a text message.</h1>
-    <div class="rule"></div>
-    <p>A customer texts. CrewDocket reads it, fills in the booking, and waits for you to press send.</p>
-  </div>
-
-  <div class="foot">Field software for cleaning and exterior crews &middot; crewdocket.com</div>
-
-</body></html>
+  <h1>The office for crews who work outside.</h1>
+  <p>Quotes, scheduling, crew pay and invoices.<br><b>One app. Built in Canada.</b></p>
+  <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/dashboard.webp" alt=""></div>
+  <div class="phone"><img src="assets/shots/quote-phone.webp" alt=""></div>
+</body>
+</html>

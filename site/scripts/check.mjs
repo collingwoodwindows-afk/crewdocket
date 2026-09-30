@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// crewdocket.com, checked before it ships:
+//   node site/scripts/check.mjs
+//
+// • every local href/src/srcset in every page points at a file that exists
+//   (clean URLs: /privacy → privacy.html, / → index.html, #id → an element);
+// • every page has a <title>, a description and the stylesheet;
+// • pages with a noindex tag are exactly the ones the sitemap leaves out;
+// • sitemap.xml and site.webmanifest parse;
+// • no SVG carries "--" inside a comment (a browser rejects the whole file);
+// • sign-up links all point at the app's signup route.
+// Exits 1 on any failure.
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SIGNUP = 'https://app.crewdocket.com/#/signup';
+const fails = [];
+const fail = (m) => fails.push(m);
+
+const pages = readdirSync(SITE).filter((f) => f.endsWith('.html') && !f.endsWith('.source.html'));
+
+function localTarget(url) {
+  const [path] = url.split('#');
+  if (path === '' || path === '/') return 'index.html';
+  const clean = path.replace(/^\//, '');
+  if (existsSync(join(SITE, clean)) && statSync(join(SITE, clean)).isFile()) return clean;
+  if (existsSync(join(SITE, clean + '.html'))) return clean + '.html';
+  return null;
+}
+
+const sitemap = readFileSync(join(SITE, 'sitemap.xml'), 'utf8');
+if (!/<urlset[\s\S]*<\/urlset>\s*$/.test(sitemap)) fail('sitemap.xml: not a urlset');
+for (const c of sitemap.matchAll(/<!--([\s\S]*?)-->/g)) if (c[1].includes('--')) fail('sitemap.xml: "--" inside a comment');
+try { JSON.parse(readFileSync(join(SITE, 'site.webmanifest'), 'utf8')); } catch (e) { fail('site.webmanifest: ' + e.message); }
+const listed = new Set([...sitemap.matchAll(/<loc>https:\/\/crewdocket\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]));
+
+for (const page of pages) {
+  const html = readFileSync(join(SITE, page), 'utf8');
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  if (!/<title>[^<]+<\/title>/.test(html)) fail(`${page}: no <title>`);
+  if (page !== '404.html' && !/<meta name="description" content="[^"]+"/.test(html)) fail(`${page}: no description`);
+  if (!html.includes('/styles/site.css')) fail(`${page}: no stylesheet`);
+
+  const refs = [
+    ...[...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((x) => x.trim().split(/\s+/)[0])),
+  ];
+  for (const url of refs) {
+    if (/^(https?:|mailto:|tel:|data:)/.test(url)) {
+      if (/app\.crewdocket\.com\/.*signup/.test(url) && url !== SIGNUP) fail(`${page}: odd signup link ${url}`);
+      continue;
+    }
+    if (url.startsWith('#')) { if (url.length > 1 && !ids.has(url.slice(1))) fail(`${page}: no element for ${url}`); continue; }
+    const target = localTarget(url);
+    if (!target) { fail(`${page}: missing ${url}`); continue; }
+    const hash = url.split('#')[1];
+    if (hash && !readFileSync(join(SITE, target), 'utf8').includes(`id="${hash}"`)) fail(`${page}: ${target} has no #${hash}`);
+  }
+
+  const noindex = /<meta name="robots" content="noindex/.test(html);
+  const route = page === 'index.html' ? '/' : '/' + page.replace(/\.html$/, '');
+  if (page !== '404.html' && noindex === listed.has(route)) fail(`${page}: noindex=${noindex} but sitemap ${listed.has(route) ? 'lists' : 'omits'} it`);
+}
+
+function walk(dir) {
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (f.endsWith('.svg')) {
+      for (const c of readFileSync(p, 'utf8').matchAll(/<!--([\s\S]*?)-->/g)) if (c[1].includes('--')) fail(`${p}: "--" inside a comment`);
+    }
+  }
+}
+walk(SITE);
+
+if (fails.length) { console.error(fails.map((f) => '✗ ' + f).join('\n')); process.exit(1); }
+console.log(`✓ ${pages.length} pages: every link, image and anchor resolves; sitemap, manifest and SVGs are sound.`);

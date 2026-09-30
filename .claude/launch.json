@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "C:/Users/culle/Documents/crewdocket/app", "run", "dev:local", "--", "--port", "5321", "--strictPort"],
       "port": 5321
+    },
+    {
+      "name": "crewdocket-site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "http-server", "C:/Users/culle/Documents/crewdocket/site", "-p", "5330", "-c-1", "--silent"],
+      "port": 5330
     }
   ]
 }
