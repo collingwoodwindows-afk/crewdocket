@@ -30,6 +30,9 @@
   // and recurring.js's copy is the same ISO-local day. One rule, one place.
   import { seriesStatus, freqLabel, annualValue } from '../lib/recurring.js';
   import { recall, rememberAll } from '../lib/viewMemory.js';
+  import ClientImport from '../lib/ClientImport.svelte';
+  // Bring the list you already have (a spreadsheet, Jobber, Housecall Pro…).
+  let importOpen = $state(false);
 
   // ─── Row swipe (touch) ─── see the shell note in the stylesheet. Book
   // opens the new-job form with this client filled in — it writes nothing
@@ -546,6 +549,10 @@
       <!-- Every other list page leads with its own New button; the client
            book was the one where adding meant hunting the top bar's menu. -->
       <div class="cmd-actions">
+        <button class="band-btn" type="button" onclick={() => importOpen = true} title="Bring in your customer list from a spreadsheet or another app">
+          <Icon name="inbox" size={14} />
+          <span>Import</span>
+        </button>
         <button class="new-btn" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}>
           <Icon name="plus" size={15} />
           <span>New client</span>
@@ -767,6 +774,8 @@
         ]}
         actionLabel="Add your first client"
         onaction={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}
+        secondaryLabel="Import your list"
+        onsecondary={() => importOpen = true}
         footnote="Adding somebody does not message them."
       />
     {:else if filtered.length === 0}
@@ -913,6 +922,9 @@
   <ActionMenu bind:this={ctxMenu} headless items={ctxItems} label="Client actions" />
 {/if}
 
+
+<ClientImport bind:open={importOpen} />
+
 <style>
   /* ───────── Command header ─────────
      command-band (global) supplies the unboxed canvas + gold fade hairline.
@@ -923,6 +935,17 @@
   .nw { white-space: nowrap; }
   .cmd-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .cmd-actions { display: flex; align-items: center; gap: var(--s-3); flex-shrink: 0; flex-wrap: wrap; }
+  /* The quiet second action beside New — same as Quotes' Chase queue. */
+  .band-btn {
+    appearance: none; display: inline-flex; align-items: center; gap: 7px;
+    font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--ink-2);
+    background: transparent; border: 1px solid var(--panel-line);
+    padding: 0 14px; height: 44px; border-radius: var(--r-md); cursor: pointer; white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .band-btn:hover { color: var(--ink-0); background: var(--fill-hover); border-color: var(--line-2); }
+  }
+  .band-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* Same filled New as Quotes/Jobs/Invoices/Leads: --accent-solid carries a
      white label at AA; below 960px the quick-add disc is the one New. */
   .new-btn {
