@@ -106,6 +106,8 @@ function eq(got, want, name) {
   for (const f of ['lib/ChaseQueue.svelte', 'lib/CommandPalette.svelte', 'lib/InvoiceDrill.svelte', 'lib/JobDrill.svelte', 'lib/QuoteDrill.svelte', 'lib/share.js', 'routes/Invoices.svelte', 'routes/Quotes.svelte']) {
     ok(!/\/\?share=/.test(src(f).replace(/\/\/.*$/gm, '')), `${f} builds links with shareLink(), not /?share=`);
   }
+  ok(src('PublicApp.svelte').includes("localStorage.getItem('cd:staffDevice') === '1'") && src('App.svelte').includes("localStorage.setItem('cd:staffDevice', '1')"),
+     "a device someone from the business signed in on never counts as the customer opening the link");
   ok(/href=\{shareUrl\(true\)\}/.test(src('lib/QuoteDrill.svelte')) && /href=\{shareUrl\(true\)\}/.test(src('lib/InvoiceDrill.svelte')), "the office's own look is marked preview");
   ok(/\/\^\\\/s\\\/\/\.test\(location\.pathname\)/.test(fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8')), 'the boot placeholder stays off customer links');
   const fb = JSON.parse(fs.readFileSync(path.resolve(SRC, '..', '..', 'firebase.json'), 'utf8'));

@@ -131,7 +131,11 @@
   // Viewed stage. Never for the office's own "Open live customer link"
   // (preview=1), after a beat so a bounce isn't a read, and fire-and-forget:
   // the customer's page never waits on it or fails because of it.
-  const officePreview = /[?&]preview=1(?:&|$)/.test(location.search);
+  const officePreview = /[?&]preview=1(?:&|$)/.test(location.search) || (() => {
+    // Someone from a business has signed in on this device (App.svelte):
+    // the owner re-opening the link they texted is not the customer.
+    try { return localStorage.getItem('cd:staffDevice') === '1'; } catch { return false; }
+  })();
   if (!officePreview && (kind === 'quote' || kind === 'invoice' || kind === 'bundle')) {
     setTimeout(() => {
       try {

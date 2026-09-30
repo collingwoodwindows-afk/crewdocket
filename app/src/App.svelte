@@ -171,6 +171,11 @@
     }
     const unwatch = watchAuth((user) => {
       setCurrentUser(user);
+      // This device belongs to someone in a business (owner, office, crew):
+      // when they open a customer link here — checking what they just sent —
+      // it is not the customer opening it (PublicApp skips the "opened" ping).
+      // Not an auth signal; nothing but that ping reads it.
+      if (user && user.org) { try { localStorage.setItem('cd:staffDevice', '1'); } catch { /* storage off */ } }
       const newUid = user ? user.uid : null;
       // Re-subscribe when the person OR their business changes — a fresh
       // signup's token gains its business a beat after the first sign-in.
