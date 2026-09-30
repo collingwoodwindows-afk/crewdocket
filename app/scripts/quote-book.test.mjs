@@ -30,6 +30,7 @@ ok(!/Link a client first/.test(drill), 'no dead-end "link a client first"');
 const book = drill.slice(drill.indexOf('async function bookFirstClean()'), drill.indexOf('// ─── The cross-stamp'));
 ok(/phoneMatches\(x\.phone, phone\)/.test(book), 'a named quote matches the client who already has that phone');
 ok(/createClient\(\{\s*name:\s+q\.contactName/.test(book), '…else makes them a client from the quote');
+ok(/book\.find\(x => String\(x\.name \|\| ''\)\.trim\(\)\.toLowerCase\(\) === named\)/.test(book), '…and with no phone, the client already in the book by that exact name (no duplicate)');
 ok(/bookAfterLink = true;[\s\S]*clientPickerOpen = true;/.test(book), 'nobody named: the picker opens');
 ok(/if \(bookAfterLink\) \{ bookAfterLink = false; bookFirstClean\(\); \}/.test(drill), 'picking someone carries on to the booking');
 ok((drill.match(/bookAfterLink = false; \} \}\}|bookAfterLink = false; \}\}>Cancel/g) || []).length === 2, 'Escape and Cancel drop the carry-on');

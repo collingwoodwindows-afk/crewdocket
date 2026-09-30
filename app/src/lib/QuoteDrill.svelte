@@ -643,7 +643,13 @@
     // already have with that phone, else a new client from those details.
     if (!clientId && !q.leadId && (q.contactName || q.clientName)) {
       const phone = q.contactPhone || q.clientPhone || '';
-      const known = phone ? (store.clients || []).find(x => x && x.type !== 'lead' && phoneMatches(x.phone, phone)) : null;
+      // The same person, by phone; with no phone on the quote, by exact name
+      // (never a new duplicate of a client already in the book).
+      const named = String(q.contactName || q.clientName || '').trim().toLowerCase();
+      const book = (store.clients || []).filter(x => x && x.type !== 'lead');
+      const known = phone
+        ? book.find(x => phoneMatches(x.phone, phone))
+        : book.find(x => String(x.name || '').trim().toLowerCase() === named) || null;
       try {
         if (known) { await linkToClient(known.id); clientId = known.id; }
         else {
