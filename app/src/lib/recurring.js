@@ -29,7 +29,7 @@
 import { avgGapDays } from './pay.js';   // one-way: pay.js → format.js only
 // Also one-way: trades.js → format.js + catalog.js, business.js → format.js.
 // Neither reaches back into store.svelte.js, so this file stays a leaf.
-import { serviceTitleLabel, defaultService } from './trades.js';
+import { serviceTitleLabel, defaultService, repeatDefaults } from './trades.js';
 import * as identity from './business.js';
 
 // The service label suggestSeries() falls back to when neither the client's
@@ -470,7 +470,9 @@ export function suggestSeries(client, clientJobs, todayIso = null) {
     service: recent?.service || client?.service || defaultService(),
     total: Number(recent?.total) || Number(client?.total) || 0,
     cleaner: recent?.cleaner || '',
-    frequency: frequencyForGap(gap) || 'monthly',
+    // No history to read a rhythm from: the trade's (a lawn weekly, gutters
+    // twice a year), not a flat monthly.
+    frequency: frequencyForGap(gap) || frequencyForGap(repeatDefaults().days) || 'monthly',
     dayOfWeek: dominantDow(past),
     time: recent?.time || '09:00',
     startDate: last,

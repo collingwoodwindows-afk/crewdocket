@@ -590,7 +590,6 @@ export function tradeKey() {
   return Object.prototype.hasOwnProperty.call(TRADES, k) ? k : DEFAULT_TRADE_KEY;
 }
 
-/** The whole trade record in force. Frozen; never null. */
 // How work in each trade usually repeats: [days between visits, how many to
 // book ahead]. The "Make this recurring" form opens on it — a lawn is mowed
 // weekly, gutters twice a year; every fourteen days was one window crew's
@@ -613,6 +612,7 @@ export function repeatDefaults() {
   return d ? { days: d[0], count: d[1] } : { days: 14, count: 4 };
 }
 
+/** The whole trade record in force. Frozen; never null. */
 export function trade() {
   return TRADES[tradeKey()] || TRADES[DEFAULT_TRADE_KEY];
 }
