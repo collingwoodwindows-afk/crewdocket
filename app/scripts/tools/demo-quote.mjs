@@ -66,6 +66,6 @@ await setDoc(doc(db, 'publicShares', token), {
   subtotal: 300, hst: 39, grand, deposit: 0, depositPct: 25, balance: 0, includeHst: true, date: today, expires: plus30, notes: '',
   status: 'sent', business, updatedAt: Date.now()
 });
-console.log(`${PAGE}/?share=${token}`);
+console.log(`${PAGE}/s/${token}`);
 await terminate(db); await deleteApp(app);
 process.exit(0);

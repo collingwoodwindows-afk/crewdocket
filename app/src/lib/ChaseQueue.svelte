@@ -54,7 +54,7 @@
   // operator nothing about the price of the longest bodies the product sends.
   import { smsParts, formatSegmentCost } from './sms-encoding.js';
   import { ownerFirstName, businessName } from './business.js';
-  import { appOrigin } from './env.js';
+  import { appOrigin, shareLink } from './env.js';
   import { toast } from './toast.svelte.js';
   import { reachOf, reachAt } from './consent.js';
   import { actionFailed, sendFailed } from './firestore.js';
@@ -200,7 +200,7 @@
   function invoiceLinks(inv) {
     const id = shareIdForInvoice(inv);
     // appOrigin() is location.origin unless a build sets VITE_APP_ORIGIN (the app-subdomain-split case) — a share link lives in a customer's phone for months and must not point at whatever host happened to serve the app.
-    const share = id ? `${appOrigin()}/?share=${id}` : '';
+    const share = id ? shareLink(id) : '';
     const parts = [];
     if (share) parts.push(share);
     if (inv.stripeUrl) parts.push(`or pay by card: ${inv.stripeUrl}`);

@@ -33,20 +33,15 @@
   import { db } from './lib/firestore.js';
   import { normalizeInvoiceItems } from './lib/format.js';
   import { letterhead, ownerFirstName, installPublicBusiness } from './lib/business.js';
-  import { fnUrl } from './lib/env.js';
+  import { fnUrl, shareTokenFromLocation } from './lib/env.js';
 
   // The share param is present at boot (main.js only mounts this root when it
   // matched), so read it once. Customers always arrive via a fresh full page
   // load from an emailed/texted link, so there's no in-app re-nav to track.
   // Decode-or-keep-raw mirrors the index.html shim and main.js exactly.
+  // `/s/<token>` (the link format) or `?share=<token>` (links sent before it).
   function readShareToken() {
-    try {
-      const m = location.search.match(/[?&]share=([^&]+)/);
-      if (!m) return '';
-      let id = m[1];
-      try { id = decodeURIComponent(id); } catch (e) { /* keep raw */ }
-      return id;
-    } catch (e) { return ''; }
+    return shareTokenFromLocation();
   }
   const token = readShareToken();
   // A business's request form (/?form=<id>) — asking for a quote, not a

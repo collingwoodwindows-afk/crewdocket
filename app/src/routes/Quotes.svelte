@@ -26,7 +26,7 @@
     }
     if (shareId) {
       out.push({ key: 'link', label: 'Copy customer link', icon: 'copy', onclick: async () => {
-        try { await navigator.clipboard.writeText(appOrigin() + '/?share=' + shareId); toast.success('Link copied'); }
+        try { await navigator.clipboard.writeText(shareLink(shareId)); toast.success('Link copied'); }
         catch (_) { toast.error('Could not copy'); }
       } });
     }
@@ -44,7 +44,7 @@
     return () => { try { mq?.removeEventListener('change', onChange); } catch (_) {} };
   });
   import { store, createQuote, canManage, shareIdForQuote } from '../lib/store.svelte.js';
-  import { appOrigin } from '../lib/env.js';
+  import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
   import { money, daysSince, relativeDay, todayISO, colorFor, initials,

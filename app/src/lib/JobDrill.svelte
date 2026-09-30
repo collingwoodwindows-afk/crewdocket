@@ -46,7 +46,7 @@
   import CashCollectorPicker from './CashCollectorPicker.svelte';
   import { repeatDefaults, jobNoun } from './trades.js';
   import CashBadge from './CashBadge.svelte';
-  import { appOrigin } from './env.js';
+  import { appOrigin, shareLink } from './env.js';
   import { toast } from './toast.svelte.js';
   // ONE failure voice. actionFailed names the action then the reason in plain
   // English; classifyError hands back the reason on its own for the banner
@@ -135,7 +135,7 @@
   function invShareUrl(inv) {
     const id = inv ? shareIdForInvoice(inv) : '';
     // appOrigin() — location.origin unless VITE_APP_ORIGIN is set.
-    return id ? `${appOrigin()}/?share=${id}` : '';
+    return id ? shareLink(id) : '';
   }
   const invoiceSmsBody = $derived.by(() => {
     if (!linkedInvoice || !c) return '';

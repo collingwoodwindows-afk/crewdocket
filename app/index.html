@@ -579,7 +579,7 @@
 
           // (a) Deliberately a SUPERSET of main.js's public-page test:
           // painting nothing is always the safe answer.
-          if (/[?&](share|form|inv)=/.test(location.search)) return;
+          if (/[?&](share|form|inv)=/.test(location.search) || /^\/s\//.test(location.pathname)) return;
 
           // '1', absent, or storage that threw: all neutral.
           var hint = null;

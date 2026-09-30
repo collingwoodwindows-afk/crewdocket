@@ -276,3 +276,6 @@ exports.leadSubmit = require('./lead-fns.js').leadSubmit;
 
 // ─── A customer opening their quote / invoice link ───────────────────────
 exports.shareViewed = require('./view-fns.js').shareViewed;
+
+// ─── A customer link, served with its link preview (/s/<token>) ──────────
+exports.sharePage = require('./share-page-fns.js').sharePage;

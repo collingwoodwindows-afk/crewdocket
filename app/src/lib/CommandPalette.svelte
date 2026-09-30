@@ -8,7 +8,7 @@
   import { isInvoicePaid } from './pay.js';
   import { money, relativeDay, fmtTime, invoiceDue, toE164, todayISO, isoOffsetDays, daysSince, daysPastDue, displayCleaner, MOD_KEY } from './format.js';
   import { buildSearchIndex, searchIndex, parseQuery, matchScore } from './search.js';
-  import { appOrigin } from './env.js';
+  import { appOrigin, shareLink } from './env.js';
   // ONE copy routine, app-wide. This file kept a private one whose failure
   // path was a dead end: a WebView or a permissions policy rejects
   // writeText, the operator got "Copy failed" and the number stayed on the
@@ -373,7 +373,7 @@
     if (shareId) acts.push({
       key: 'share', icon: 'link', title: 'Copy share link',
       // appOrigin() — location.origin unless VITE_APP_ORIGIN is set.
-      run: () => copyText(`${appOrigin()}/?share=${shareId}`, 'Share link')
+      run: () => copyText(shareLink(shareId), 'Share link')
     });
     return {
       key: 'i:' + inv.id,

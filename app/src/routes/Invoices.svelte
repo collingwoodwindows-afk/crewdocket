@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { store, markInvoicePaid, canManage, isAdminView, createInvoice, stampChase, viewerName, shareIdForInvoice, cleanerOptions } from '../lib/store.svelte.js';
-  import { appOrigin } from '../lib/env.js';
+  import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
   import { money, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials } from '../lib/format.js';
@@ -81,7 +81,7 @@
     }
     if (shareId) {
       out.push({ key: 'link', label: 'Copy customer link', icon: 'copy', onclick: async () => {
-        try { await navigator.clipboard.writeText(appOrigin() + '/?share=' + shareId); toast.success('Link copied'); }
+        try { await navigator.clipboard.writeText(shareLink(shareId)); toast.success('Link copied'); }
         catch (_) { toast.error('Could not copy'); }
       } });
     }

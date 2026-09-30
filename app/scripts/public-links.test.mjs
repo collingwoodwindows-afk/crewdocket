@@ -90,7 +90,27 @@ function eq(got, want, name) {
   const main = read('main.js');
   ok(!/location\.replace\(['"]\/legacy/.test(html), 'index.html sends nobody to /legacy/');
   ok(!/location\.replace|location\.assign|\/legacy\//.test(app), 'the public page never redirects');
-  ok(/const isPublicShare = \/\[\?&\]\(share\|form\)=\/\.test\(location\.search\);/.test(main), 'any ?share= (or ?form=) link boots the public page, however mangled');
+  ok(/const isPublicShare = \/\[\?&\]form=\/\.test\(location\.search\) \|\| isShareLocation\(\);/.test(main), 'a /s/ link, any ?share= link, or ?form= boots the public page');
+}
+
+// ─── 5. Customer links are /s/<token>; /?share= links already sent still work ─
+{
+  const env = await import('../src/lib/env.js');
+  const at = (pathname, search = '') => env.shareTokenFromLocation({ pathname, search });
+  ok(at('/s/quote_1001_e3ew9hjdvban') === 'quote_1001_e3ew9hjdvban', '/s/<token> is read');
+  ok(at('/s/inv_0042_k3n8vq/', '?preview=1') === 'inv_0042_k3n8vq', '…with a trailing slash and a preview flag');
+  ok(at('/', '?share=quote_1001_abc&preview=1') === 'quote_1001_abc', 'a /?share= link already in an inbox still works');
+  ok(at('/', '?share=bundle_7%5Fx') === 'bundle_7_x', '…decoded');
+  ok(at('/dashboard', '') === '' && at('/s/', '') === '', 'the app itself is not a customer link');
+  const src = (p) => fs.readFileSync(path.resolve(SRC, p), 'utf8');
+  for (const f of ['lib/ChaseQueue.svelte', 'lib/CommandPalette.svelte', 'lib/InvoiceDrill.svelte', 'lib/JobDrill.svelte', 'lib/QuoteDrill.svelte', 'lib/share.js', 'routes/Invoices.svelte', 'routes/Quotes.svelte']) {
+    ok(!/\/\?share=/.test(src(f).replace(/\/\/.*$/gm, '')), `${f} builds links with shareLink(), not /?share=`);
+  }
+  ok(/href=\{shareUrl\(true\)\}/.test(src('lib/QuoteDrill.svelte')) && /href=\{shareUrl\(true\)\}/.test(src('lib/InvoiceDrill.svelte')), "the office's own look is marked preview");
+  ok(/\/\^\\\/s\\\/\/\.test\(location\.pathname\)/.test(fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8')), 'the boot placeholder stays off customer links');
+  const fb = JSON.parse(fs.readFileSync(path.resolve(SRC, '..', '..', 'firebase.json'), 'utf8'));
+  const rw = fb.hosting.rewrites;
+  ok(rw[0].source === '/s/**' && rw[0].function?.functionId === 'sharePage' && rw[rw.length - 1].source === '**', 'hosting sends /s/** to sharePage, before the app fallback');
   ok(!fs.existsSync(path.resolve(SRC, '..', 'public', 'legacy')), 'there is no legacy renderer to hand off to');
 }
 

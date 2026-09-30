@@ -60,3 +60,33 @@ export function fnUrl(name) {
 export function appOrigin() {
   try { return location.origin; } catch { return ''; }
 }
+
+// ─── Customer links ────────────────────────────────────────────────────────
+// A customer's quote / invoice / proposal link: `/s/<token>`. Hosting sends
+// that path to the sharePage function, which serves the app with the
+// business's name and the amount in the link-preview tags (so a texted link
+// previews as "Northside Lawn Care — Quote #1001 · $84.00", not "CrewDocket").
+// Links already sent as `/?share=<token>` keep working: every reader below
+// accepts both. `preview` marks the office's own look (no "they opened it").
+export function shareLink(token, { preview = false } = {}) {
+  const t = String(token || '');
+  if (!t) return '';
+  return `${appOrigin()}/s/${encodeURIComponent(t)}${preview ? '?preview=1' : ''}`;
+}
+
+/** The share token this page was opened with — `/s/<token>` or `?share=<token>` — else ''. */
+export function shareTokenFromLocation(loc) {
+  try {
+    const l = loc || location;
+    const p = /^\/s\/([^/?#]+)\/?$/.exec(l.pathname || '');
+    const q = /[?&]share=([^&#]+)/.exec(l.search || '');
+    const raw = p ? p[1] : q ? q[1] : '';
+    if (!raw) return '';
+    try { return decodeURIComponent(raw); } catch { return raw; }
+  } catch { return ''; }
+}
+
+/** True when this page load is a customer link (either form). */
+export function isShareLocation(loc) {
+  return !!shareTokenFromLocation(loc);
+}

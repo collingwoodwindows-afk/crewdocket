@@ -16,6 +16,7 @@ import { mount } from 'svelte';
 // The screen stays otherwise self-contained: every style is inline because it
 // renders when app.css did not.
 import { productName } from './lib/business.js';
+import { isShareLocation } from './lib/env.js';
 
 // ─── Entry split ───
 // External customers open `?share=` links — bundle_ proposals, quote_ quotes,
@@ -37,7 +38,9 @@ const target = document.getElementById('app') || (() => {
   return el;
 })();
 
-const isPublicShare = /[?&](share|form)=/.test(location.search);
+// A customer link (`/s/<token>`, or `?share=<token>` on links sent before it)
+// or the request form.
+const isPublicShare = /[?&]form=/.test(location.search) || isShareLocation();
 
 // Has the root chunk actually mounted? Guards the boot-failure paths below
 // so they can never fire for a LATER failure — App.svelte owns route-chunk

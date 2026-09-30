@@ -41,7 +41,7 @@
     menuRateOf, menuAmountOf, isOptionLine, isTierLine,
     activeQuoteItems, applyQuoteSelection, computeQuoteTotals
   } from './QuotePublic.svelte';
-  import { appOrigin } from './env.js';
+  import { appOrigin, shareLink } from './env.js';
   import { toast } from './toast.svelte.js';
   import { saveSetting } from './settings.svelte.js';
   // ONE failure voice: the action in the operator's words, then the reason in
@@ -440,7 +440,7 @@
   // pattern (handled by the shim in public/index.html → redirects to legacy
   // portal which reads publicShares/quote_NNNN). The publicShares doc is
   // minted by ensureSharePublic() on first share/email/text.
-  function shareUrl() {
+  function shareUrl(preview = false) {
     if (!q) return '';
     // The token is NOT derivable any more — new shares carry a random suffix,
     // so it has to come from shareIdForQuote (stamped q.shareId, else the
@@ -448,7 +448,7 @@
     const id = shareIdForQuote(q);
     if (!id) return '';
     // appOrigin() — location.origin unless VITE_APP_ORIGIN is set.
-    return `${appOrigin()}/?share=${id}`;
+    return shareLink(id, { preview });
   }
   async function ensureSharePublic() {
     if (!q) return;
@@ -1285,7 +1285,7 @@
                 <span class="pe-label"><Icon name="eye" size={11} /> In-app preview</span>
                 {#if shareUrl()}
                   <!-- preview=1: the office looking is not the customer looking. -->
-                  <a class="pe-link" href={shareUrl() + '&preview=1'} target="_blank" rel="noopener" onclick={ensureSharePublic}>
+                  <a class="pe-link" href={shareUrl(true)} target="_blank" rel="noopener" onclick={ensureSharePublic}>
                     Open live customer link <Icon name="external" size={11} />
                   </a>
                 {/if}

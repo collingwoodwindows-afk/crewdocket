@@ -22,7 +22,7 @@
 // The mint itself may throw (no client, no active quotes): that propagates
 // to the caller, which owns the busy state and the actionFailed toast.
 import { mintBundleShare } from './store.svelte.js';
-import { appOrigin } from './env.js';
+import { appOrigin, shareLink } from './env.js';
 import { toast } from './toast.svelte.js';
 
 /** True when the device has no hover — a phone or tablet, where the native
@@ -85,7 +85,7 @@ async function clipboardOrOffer(text, successMsg) {
  */
 export async function copyBundleLink(clientId, count) {
   const token = await mintBundleShare(clientId);
-  const url = appOrigin() + '/?share=' + encodeURIComponent(token);
+  const url = shareLink(token);
   const n = Number(count) || 0;
   const what = n > 0 ? `${n} proposal${n === 1 ? '' : 's'}` : 'proposals';
   if (isTouchDevice() && await shareUrl(url, `Your ${what}`)) return url;

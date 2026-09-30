@@ -30,7 +30,7 @@
   // action when the clipboard refuses) — never window.prompt, never a URL
   // dumped into a red toast a thumb cannot select from.
   import { copyText } from './share.js';
-  import { appOrigin } from './env.js';
+  import { appOrigin, shareLink } from './env.js';
   import { DEMO } from './demo.js';
   import { livePriceBook } from './catalog.js';
   import { autofocus } from './actions.js';
@@ -396,7 +396,7 @@
     } catch (e) { toast.error(actionFailed('delete this invoice', e)); }
     finally { busy = null; }
   }
-  function shareUrl() {
+  function shareUrl(preview = false) {
     if (!inv) return '';
     // Customer portal: /?share=<token>. The token is NOT derivable any more —
     // new shares carry a random suffix so the id space can't be walked, so it
@@ -411,7 +411,7 @@
     // because this URL is texted to a customer and lives in their phone for
     // months; a preview channel or a staging host minting links to itself is
     // a dead link discovered by the customer, not by us.
-    return `${appOrigin()}/?share=${id}`;
+    return shareLink(id, { preview });
   }
   async function ensureSharePublic() {
     if (!inv) return;
@@ -980,7 +980,7 @@
                 {#if shareUrl()}
                   <!-- preview=1: the office looking is not the customer looking
                        (PublicApp skips the "they opened it" ping). -->
-                  <a class="pe-link" href={shareUrl() + '&preview=1'} target="_blank" rel="noopener">
+                  <a class="pe-link" href={shareUrl(true)} target="_blank" rel="noopener">
                     Open live customer link <Icon name="external" size={11} />
                   </a>
                 {/if}

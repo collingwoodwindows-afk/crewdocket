@@ -54,7 +54,7 @@ ok(formServicesFrom([{ label: 'Hand-washed screens' }])[0] === 'Hand-washed scre
   const html = fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8');
   ok(/hasForm \? 'form' :/.test(app) && /<LeadFormPublic \{formId\}/.test(app), '/?form= renders the request form');
   ok(/onbusiness=\{\(b\) => \{ business = b \|\| null; \}\}/.test(app.slice(app.indexOf('<LeadFormPublic'))), "…under the business's own letterhead");
-  ok(/\[\?&\]\(share\|form\)=/.test(main), 'main.js boots the public page for a form link (never the sign-in screen)');
+  ok(/\[\?&\]form=\/\.test\(location\.search\)/.test(main), 'main.js boots the public page for a form link (never the sign-in screen)');
   ok(/\(share\|form\|inv\)=/.test(html), 'the first paint shows no sign-in card for a form link either');
   const form = read('lib/LeadFormPublic.svelte');
   ok(/fnUrl\('leadSubmit'\)/.test(form) && /website: website_/.test(form) && /elapsedMs:/.test(form), 'it posts to leadSubmit with the bot checks');

@@ -206,7 +206,7 @@
 
   import { moneyCents as money, daysSince, toDateString, todayISO, formatPhone, initials } from './format.js';
   import { letterhead, ownerFirstName, taxLabel, website, websiteUrl } from './business.js';
-  import { fnUrl } from './env.js';
+  import { fnUrl, shareTokenFromLocation } from './env.js';
   import Icon from './Icon.svelte';
 
   // `onselection` — fired on mount and on every tick/package change with
@@ -532,10 +532,10 @@
   const QUOTE_ACCEPT_FN = fnUrl('quoteAccept');
 
   function readShareToken() {
-    try {
-      const m = /[?&]share=((?:quote|bundle)_[^&\s]+)/i.exec(location.search);
-      return m ? decodeURIComponent(m[1]) : null;
-    } catch (e) { return null; }
+    // `/s/<token>` or `?share=<token>`; only a quote or bundle token can
+    // accept. In the office's in-app preview there is none (null).
+    const t = shareTokenFromLocation();
+    return /^(quote|bundle)_/i.test(t) ? t : null;
   }
   // Static on purpose — customers always arrive via a fresh full-page load
   // from a texted/emailed link; there is no in-app re-navigation to track.
