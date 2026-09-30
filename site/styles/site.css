@@ -37,7 +37,7 @@
   --line-2: rgba(255, 255, 255, 0.14);
   --ink: #f5f5f7;
   --ink-2: #a3a6ae;
-  --ink-3: #6f727b;
+  --ink-3: #80838c;
   --cobalt: #3b82f6;
   --cobalt-hi: #5b9bff;
   --sky: #9cc7ff;
@@ -82,6 +82,13 @@ p { margin: 0; }
 .lit {
   background: linear-gradient(180deg, #ffffff 0%, #ffffff 48%, rgba(255, 255, 255, 0.58) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* High-contrast modes strip background images, and the headline's colour
+   IS a background image — so give it back real text. */
+@media (forced-colors: active) {
+  .lit { background: none; color: CanvasText; }
+  .glass::before, .window::after { display: none; }
 }
 
 /* ─── Glass: a panel with a gradient hairline ──────────────────────────── */
@@ -223,14 +230,16 @@ p { margin: 0; }
 .scene .device { position: absolute; left: 1%; top: 21%; width: 21%; }
 .scene .notif { position: absolute; right: 1%; top: 13%; width: 360px; }
 @media (max-width: 1180px) { .scene .notif { width: 322px; } }
+/* On a phone the phone is the star: bigger and centred, the office's screen
+   dimmed behind it for depth, the alert overlapping its edge. */
 @media (max-width: 860px) {
-  .scene { margin-top: 56px; padding-bottom: 0; }
-  .tilt .window { width: 100%; transform: rotateX(10deg); }
-  .scene .device { position: relative; left: auto; top: auto; width: 48%; margin: -30% 0 0 3%; }
-  .scene .notif { position: absolute; right: 0; top: auto; bottom: 14%; width: 52%; font-size: 12px; padding: 10px 11px; grid-template-columns: 28px minmax(0, 1fr); gap: 9px; border-radius: 16px; }
-  .scene .notif .notif-icon { width: 28px; height: 28px; border-radius: 7px; }
-  .scene .notif .notif-icon svg { width: 17px; height: 17px; }
-  .scene .notif .notif-app { font-size: 10.5px; }
+  .scene { margin-top: 52px; padding-bottom: 8px; }
+  .tilt .window { width: 100%; transform: rotateX(12deg); opacity: 0.5; -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); }
+  .scene .device { position: relative; left: auto; top: auto; width: min(64%, 300px); margin: -44% auto 0; }
+  .scene .notif { position: absolute; right: -4px; top: auto; bottom: 3%; width: min(66%, 300px); font-size: 12.5px; padding: 11px 12px; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; border-radius: 18px; }
+  .scene .notif .notif-icon { width: 30px; height: 30px; border-radius: 8px; }
+  .scene .notif .notif-icon svg { width: 18px; height: 18px; }
+  .scene .notif .notif-app { font-size: 11px; }
 }
 
 /* ─── Frames ───────────────────────────────────────────────────────────── */
@@ -518,7 +527,7 @@ p { margin: 0; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes untilt { from { transform: rotateX(34deg) scale(0.94); } to { transform: rotateX(16deg) scale(0.985); } }
-@media (max-width: 860px) { @keyframes untilt { from { transform: rotateX(24deg); } to { transform: rotateX(10deg); } } }
+@media (max-width: 860px) { @keyframes untilt { from { transform: rotateX(26deg); } to { transform: rotateX(12deg); } } }
 
 /* ─── Legal pages ──────────────────────────────────────────────────────── */
 .legal { max-width: 760px; margin: 0 auto; padding: 80px var(--gutter) 120px; }

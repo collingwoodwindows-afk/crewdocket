@@ -26,7 +26,7 @@
 //                badge-96.png           96   white mark on transparent, the
 //                                            shape Android tints for alerts
 //   site/        favicon.svg, icon-192.png, icon-512.png, apple-touch-icon.png
-//                og.png  1200×630            from site/og-card.source.html
+//                og.jpg  2400×1260 (2x)      from site/og-card.source.html
 
 import { createRequire } from 'node:module';
 import { writeFileSync, existsSync } from 'node:fs';
@@ -152,11 +152,13 @@ try {
   // The social card.
   const og = join(SITE, 'og-card.source.html');
   if (existsSync(og)) {
-    await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
+    // Rendered at 2x (2400x1260): chat apps show the card large on retina screens.
+    await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 2 });
     await page.goto(pathToFileURL(og).href, { waitUntil: 'networkidle0' });
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: join(SITE, 'og.png'), clip: { x: 0, y: 0, width: 1200, height: 630 } });
-    console.log('wrote', join(SITE, 'og.png'));
+    // JPEG: the card is photographic (glows, screenshots); PNG was ~4x the bytes.
+    await page.screenshot({ path: join(SITE, 'og.jpg'), type: 'jpeg', quality: 88, clip: { x: 0, y: 0, width: 1200, height: 630 } });
+    console.log('wrote', join(SITE, 'og.jpg'));
   }
 } finally {
   await browser.close();

@@ -16,7 +16,7 @@ Everything works with the script blocked. Served by the `docket-landing` Firebas
 | `assets/frags/` | Cut-outs: single panels of the app on transparent backgrounds. |
 | `assets/fonts/` | Geist and Geist Mono, self-hosted (OFL). |
 | `assets/BRAND.md`, `mark.svg`, `mark-mono.svg` | The mark and why it is drawn that way. |
-| `favicon.svg`, `icon-*.png`, `apple-touch-icon.png`, `og.png` | Rendered by `app/scripts/tools/render-icons.mjs` (the card from `og-card.source.html`). |
+| `favicon.svg`, `icon-*.png`, `apple-touch-icon.png`, `og.jpg` | Rendered by `app/scripts/tools/render-icons.mjs` (the card from `og-card.source.html`). |
 | `scripts/check.mjs` | Run before a deploy: every link, image and anchor resolves; sitemap/noindex agree. |
 
 ## Rules the copy follows
@@ -51,7 +51,7 @@ Rules for every capture:
   live; the script removes the "Texts to book" row, the totals that count it
   and the Comms badge.
 - Afterwards run `python variants.py` (the -600/-1440 `srcset` copies) and
-  `node app/scripts/tools/render-icons.mjs` (re-renders `og.png`).
+  `node app/scripts/tools/render-icons.mjs` (re-renders `og.jpg`).
 
 The kit (`shoot.mjs`, `frag.mjs`, `probe.mjs`, `page.mjs`, `variants.py`) lives
 in the gitignored `.emulator-local/tools/shots/`. `page.mjs` renders the whole
