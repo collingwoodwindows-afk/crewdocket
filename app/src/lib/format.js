@@ -783,6 +783,20 @@ export function formatPhone(p) {
   return p;
 }
 
+/**
+ * Who a person record is, for a label: their name, else their number, else
+ * their email, else `fallback`. A lead from a quick "New lead" or a call
+ * often has only a phone — "Unnamed lead" told the office nothing it could
+ * act on; "(705) 555-0143" is someone to call.
+ */
+export function whoLabel(r, fallback = 'No name yet') {
+  const name = String(r?.name || '').trim();
+  if (name) return name;
+  if (r?.phone) return formatPhone(r.phone);
+  const email = String(r?.email || '').trim();
+  return email || fallback;
+}
+
 // ── Settings-value coercion, string kinds ────────────────────────────────
 // These live HERE — the one dependency-free module — because BOTH
 // settings.svelte.js (which imports store) and business.js (which must stay a

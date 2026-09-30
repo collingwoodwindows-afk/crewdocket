@@ -1,5 +1,5 @@
 <script>
-  import { money, fmtTime, todayISO, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue } from '../lib/format.js';
+  import { money, fmtTime, todayISO, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel } from '../lib/format.js';
   import { jobNoun } from '../lib/trades.js';
   import {
     isInvoicePaid, isJobDone, isJobPaid, jobCut,
@@ -888,7 +888,7 @@
 
   // Band 2 · a calendar that needs filling — nothing here is owed yet.
   // Who a lead is when they left no name: their number, else their email.
-  const leadWho = (l) => l?.name || (l?.phone ? formatPhone(l.phone) : '') || l?.email || 'No name yet';
+  const leadWho = (l) => whoLabel(l);
 
   const bookingRail = $derived.by(() => {
     if (!isAdmin) return [];

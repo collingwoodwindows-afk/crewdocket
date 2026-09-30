@@ -21,7 +21,7 @@
   // stamped grand → computed from the lines). The lead's own `total` is a
   // hand-typed asking price and drifts from the quote the customer was
   // actually sent the moment anybody edits a line.
-  import { relativeDay, money, initials, colorFor, quoteValue, toDateString } from './format.js';
+  import { relativeDay, money, initials, colorFor, quoteValue, toDateString, whoLabel } from './format.js';
   import { STAGE_META } from './leadStages.js';
   import ThreadIntel from './ThreadIntel.svelte';
   import Modal, { isSheetViewport, watchSheetViewport } from './Modal.svelte';
@@ -543,10 +543,10 @@
     {#if lead}
       <DrillShell
         accent={accentForStage}
-        avatarText={initials(lead.name || 'Unnamed')}
-        avatarColor={colorFor(lead.name || 'Unnamed')}
+        avatarText={lead.name ? initials(lead.name) : '#'}
+        avatarColor={colorFor(whoLabel(lead))}
         eyebrow={(lead.webLead ? 'Web lead' : 'Lead')}
-        title={lead.name || 'Unnamed'}
+        title={whoLabel(lead)}
         amount={heroMoney.amount}
         amountSub={heroMoney.sub}
         bind:active={tab}

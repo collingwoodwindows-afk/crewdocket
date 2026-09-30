@@ -6,7 +6,7 @@
   import { openJob, openClient, openInvoice, openLead, openReports, openOwner, openQuote, openCampaign } from './drills.svelte.js';
   import { navigate, route } from './router.svelte.js';
   import { isInvoicePaid } from './pay.js';
-  import { money, relativeDay, fmtTime, invoiceDue, toE164, todayISO, isoOffsetDays, daysSince, daysPastDue, displayCleaner, MOD_KEY } from './format.js';
+  import { money, relativeDay, fmtTime, invoiceDue, toE164, todayISO, isoOffsetDays, daysSince, daysPastDue, displayCleaner, MOD_KEY, whoLabel } from './format.js';
   import { buildSearchIndex, searchIndex, parseQuery, matchScore } from './search.js';
   import { appOrigin, shareLink } from './env.js';
   // ONE copy routine, app-wide. This file kept a private one whose failure
@@ -389,7 +389,7 @@
     return {
       key: 'l:' + l.id,
       kind: 'lead',
-      label: l.name || 'Unnamed',
+      label: whoLabel(l),
       hint: (l.service || 'Lead') + ' · ' + (l.status || 'new'),
       onclick: () => openLead(l.id),
       actions: l.phone ? [textAction(l.phone), callAction(l.phone)] : [],

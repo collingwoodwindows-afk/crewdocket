@@ -6,7 +6,7 @@
   // `drills` is read, not only written: the row whose drill is open stays
   // marked (see `.is-open` in the stylesheet).
   import { drills, lastOpened, openLead, openClient } from '../lib/drills.svelte.js';
-  import { money, relativeDay, daysSince, colorFor, initials } from '../lib/format.js';
+  import { money, relativeDay, daysSince, colorFor, initials, whoLabel } from '../lib/format.js';
   import { formatPhone, phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { rowSwipe, longPress } from '../lib/comms/ui.js';
   import { directionsUrl } from '../lib/maps.js';
@@ -812,7 +812,7 @@
             <button class="cn-open" type="button" class:is-open={heldLead(l)} aria-current={heldLead(l) ? 'true' : undefined} onclick={() => openLeadAny(l)}>
               <span class="u-dot u-untouched" aria-hidden="true"></span>
               <span class="cn-wait num">{Number.isFinite(age) ? (age === 0 ? 'today' : age + 'd') : '—'}</span>
-              <span class="cn-name">{l.name || 'Unnamed lead'}</span>
+              <span class="cn-name">{whoLabel(l)}</span>
               <span class="cn-fact">{sourceLabel(l)}{l.service ? ' · ' + l.service : ''}</span>
               {#if l.total > 0}<span class="cn-amt num">{money(l.total)}</span>{/if}
             </button>
@@ -985,7 +985,7 @@
                      service, source, age. Nothing else competes. -->
                 <div class="card-top">
                   <span class="card-avatar" style="background: {avatarColor(l.name)}">{initials(l.name)}</span>
-                  <span class="card-name">{l.name || 'Unnamed lead'}</span>
+                  <span class="card-name">{whoLabel(l)}</span>
                   {#if l.total > 0}<span class="card-total">{money(l.total)}</span>{/if}
                 </div>
 
@@ -1202,7 +1202,7 @@
               <span class="row-avatar" style="background: {avatarColor(l.name)}">{initials(l.name)}</span>
               <div class="r-main">
                 <div class="r-line">
-                  <span class="r-name">{l.name || 'Unnamed lead'}</span>
+                  <span class="r-name">{whoLabel(l)}</span>
                   {#if l._dupClient}<button class="tag tag-dup" type="button" onclick={(e) => { e.stopPropagation(); openClient(l._dupClient.id); }} title="Already a client — click to open">Already a client</button>{/if}
                   {#if l.assignedTo}<span class="tag tag-assigned">→ {l.assignedTo}</span>{/if}
                   <!-- On touch the amount rides the name line (the trailing
