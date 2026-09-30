@@ -44,6 +44,7 @@
   import ActivityFeed from './ActivityFeed.svelte';
   import SendComposer from './SendComposer.svelte';
   import CashCollectorPicker from './CashCollectorPicker.svelte';
+  import { repeatDefaults, jobNoun } from './trades.js';
   import CashBadge from './CashBadge.svelte';
   import { appOrigin } from './env.js';
   import { toast } from './toast.svelte.js';
@@ -626,8 +627,17 @@
 
   // Recurring: scheduleNextN copies this job forward at the chosen interval
   let recurOpen = $state(false);
-  let recurInterval = $state(14); // days
-  let recurCount    = $state(4);
+  // Opens on the trade's rhythm (a lawn weekly, gutters twice a year).
+  let recurInterval = $state(repeatDefaults().days); // days
+  let recurCount    = $state(repeatDefaults().count);
+  const REPEAT_PRESETS = [
+    { days: 7, label: 'Weekly' },
+    { days: 14, label: 'Every 2 weeks' },
+    { days: 28, label: 'Every 4 weeks' },
+    { days: 91, label: 'Every 3 months' },
+    { days: 182, label: 'Twice a year' },
+    { days: 365, label: 'Yearly' }
+  ];
   let recurBusy     = $state(false);
 
   function isoOffsetDays(iso, days) {
@@ -1579,7 +1589,10 @@
                 <p class="dim">
                   Paid{job.paidAt ? ' · ' + relativeDay(job.paidAt) : ''}{job.payMethod ? ' via ' + methodWord(job.payMethod) : ''}.
                 </p>
-                {#if String(job.payMethod || '').toLowerCase() === 'cash'}
+                <!-- (The owner holding their own customer's cash is not money
+                     the business owes back — no banner for that, and none on a
+                     business with no crew to hold it.) -->
+                {#if String(job.payMethod || '').toLowerCase() === 'cash' && cleaners.length > 0 && !isOwner(job.cashCollector)}
                   <!-- Cash collected banner — the most important piece of audit
                        data on a cash job. Sam needs to see at a glance WHO
                        pocketed the money so it offsets what we owe back to
@@ -1589,7 +1602,7 @@
                     <i class="pd cash-banner-dot"></i>
                     <div class="cash-banner-text">
                       {#if job.cashCollector}
-                        <strong>{job.cashCollector} kept {money(job.total)} cash</strong>
+                        <strong>{displayCleaner(job.cashCollector)} kept {money(job.total)} cash</strong>
                         <span class="cash-banner-sub">Offsets what we owe back · open their drill to see the running ledger</span>
                       {:else}
                         <strong>Cash collected · no collector recorded</strong>
@@ -1599,10 +1612,12 @@
                   </div>
                 {/if}
                 <div class="action-row">
+                  {#if !(job.payMethod === 'cash' && cleaners.length === 0)}
                   <Button variant="secondary" size="sm" disabled={!!busy} onclick={() => doMarkPaid('cash')}>
                     {#snippet icon()}<Icon name="edit" size={12} />{/snippet}
                     {#snippet children()}{job.payMethod === 'cash' ? 'Change collector' : 'Switch to cash'}{/snippet}
                   </Button>
+                  {/if}
                   {#if job.payMethod !== 'etransfer'}
                     <Button variant="ghost" size="sm" disabled={!!busy} onclick={() => doMarkPaid('etransfer')}>{#snippet children()}Switch to E-transfer{/snippet}</Button>
                   {/if}
@@ -1642,6 +1657,11 @@
               {:else}
                 <div class="recur-form">
                   <p class="dim">Copies this job forward N times at the chosen interval. Same client, time, service, total.</p>
+                  <div class="recur-presets" role="group" aria-label="How often">
+                    {#each REPEAT_PRESETS as p (p.days)}
+                      <button type="button" class="recur-preset" class:on={Number(recurInterval) === p.days} aria-pressed={Number(recurInterval) === p.days} onclick={() => recurInterval = p.days}>{p.label}</button>
+                    {/each}
+                  </div>
                   <div class="recur-grid">
                     <label>
                       <span>Every</span>
@@ -1651,7 +1671,7 @@
                     <label>
                       <span>How many</span>
                       <input type="number" inputmode="numeric" enterkeyhint="done" bind:value={recurCount} min="1" max="52" step="1" />
-                      <span class="dim">jobs</span>
+                      <span class="dim">{jobNoun({ plural: true })}</span>
                     </label>
                   </div>
                   <div class="recur-preview">
@@ -1665,7 +1685,7 @@
                     <Button variant="ghost" size="sm" onclick={() => recurOpen = false}>{#snippet children()}Cancel{/snippet}</Button>
                     <Button variant="primary" size="sm" loading={recurBusy} onclick={scheduleRecurring}>
                       {#snippet icon()}<Icon name="check" size={12} />{/snippet}
-                      {#snippet children()}Schedule {recurCount} jobs{/snippet}
+                      {#snippet children()}Schedule {recurCount} {jobNoun({ plural: Number(recurCount) !== 1 })}{/snippet}
                     </Button>
                   </div>
                 </div>
@@ -1766,6 +1786,13 @@
 
 <style>
   .crew-none { margin: 0; font-size: var(--t-sm); color: var(--ink-3); }
+  .recur-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .recur-preset {
+    appearance: none; font: inherit; font-size: var(--t-xs); font-weight: 600;
+    color: var(--ink-2); background: transparent; border: 1px solid var(--line-2);
+    border-radius: 999px; padding: 5px 11px; min-height: 30px; cursor: pointer;
+  }
+  .recur-preset.on { color: var(--cwc-cobalt-2); border-color: var(--accent-edge); background: var(--accent-fill); }
   .crew-none a { color: var(--cwc-cobalt-2); }
   /* Editorial sections (.grid-2 / .block / .block h4) live in DrillShell —
      one grammar, one place, shared by every drill inside the shell. */

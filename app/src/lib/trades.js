@@ -591,6 +591,28 @@ export function tradeKey() {
 }
 
 /** The whole trade record in force. Frozen; never null. */
+// How work in each trade usually repeats: [days between visits, how many to
+// book ahead]. The "Make this recurring" form opens on it — a lawn is mowed
+// weekly, gutters twice a year; every fourteen days was one window crew's
+// rhythm. null: work that doesn't repeat on a calendar (snow comes with
+// storms, a paint job is done once) — the form falls back to the generic.
+const REPEAT_DEFAULTS = Object.freeze({
+  'window-cleaning': [90, 3],
+  'pressure-washing': [365, 1],
+  gutters: [182, 2],
+  landscaping: [7, 12],
+  'snow-removal': null,
+  'holiday-lighting': [365, 1],
+  painting: null,
+  pools: [7, 12],
+  'property-maintenance': [30, 6],
+  general: [14, 4]
+});
+export function repeatDefaults() {
+  const d = REPEAT_DEFAULTS[tradeKey()];
+  return d ? { days: d[0], count: d[1] } : { days: 14, count: 4 };
+}
+
 export function trade() {
   return TRADES[tradeKey()] || TRADES[DEFAULT_TRADE_KEY];
 }

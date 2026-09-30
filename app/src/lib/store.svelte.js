@@ -2469,7 +2469,7 @@ export async function markJobDone(id, { payMethod = null, cashCollector = null, 
     // legacy + future cash marked done without the picker had cashCollector
     // null, so the cash never offset what Sam owed Duk back).
     const resolvedCollector = (payMethod === 'cash')
-      ? (cashCollector || job.cleaner || null)
+      ? (cashCollector || (job.cleaner && !isOwner(job.cleaner) ? job.cleaner : null))
       : null;
     const updatedJob = {
       ...job,
@@ -2522,7 +2522,7 @@ export async function markJobPaid(id, payMethod = 'cash', opts = {}) {
     // marks paid via quick action and the picker isn't shown — collector
     // ends up null and cash silently leaves the netOwed equation.
     const resolvedCollector = payMethod === 'cash'
-      ? (cashCollector || job.cleaner || null)
+      ? (cashCollector || (job.cleaner && !isOwner(job.cleaner) ? job.cleaner : null))
       : null;
     const collectorFields = payMethod === 'cash'
       ? (resolvedCollector ? { cashCollector: resolvedCollector } : {})
@@ -2942,7 +2942,7 @@ export async function markInvoicePaid(id, payMethod = 'cash', opts = {}) {
     // payout reconciliation that reads that field.
     const isCash = String(payMethod).toLowerCase() === 'cash';
     const resolvedCollector = isCash
-      ? (cashCollector || linkedJob?.cleaner || null)
+      ? (cashCollector || (linkedJob?.cleaner && !isOwner(linkedJob.cleaner) ? linkedJob.cleaner : null))
       : null;
     const nowIso = new Date().toISOString();
     // For non-cash payments, explicitly NULL out cashCollector so a job

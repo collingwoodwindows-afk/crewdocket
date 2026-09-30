@@ -46,6 +46,20 @@ ok(/if \(cleanerOptions\(\)\.length === 0\) \{ await onCashCollected\(null\); re
 ok((read('comms/ContextRail.svelte').match(/if \(cleanerOptions\(\)\.length === 0\) \{ await ccpResolve\(null\); return; \}/g) || []).length === 2, 'Comms rail: same, for jobs and invoices');
 ok(/amount=\{headlineAmount\}/.test(job), 'and when it does ask, it names what the customer paid (tax in), not the pre-tax job total');
 
+// The owner holding their own customer's cash is not money owed back: the
+// store no longer defaults the collector to the owner, and the job shows no
+// "robin test kept $45 cash — offsets what we owe back" banner.
+const storeSrc = read('store.svelte.js');
+ok((storeSrc.match(/cashCollector \|\| \(job\.cleaner && !isOwner\(job\.cleaner\) \? job\.cleaner : null\)/g) || []).length === 2
+   && /cashCollector \|\| \(linkedJob\?\.cleaner && !isOwner\(linkedJob\.cleaner\) \? linkedJob\.cleaner : null\)/.test(storeSrc), 'cash never defaults to the owner as collector');
+ok(/=== 'cash' && cleaners\.length > 0 && !isOwner\(job\.cashCollector\)\}/.test(job), 'no owes-back banner for the owner or a crewless business');
+ok(/\{displayCleaner\(job\.cashCollector\)\} kept/.test(job), 'the banner names a person, not a raw key');
+
+// Repeat work opens on the trade's rhythm, with one-tap presets.
+ok(/let recurInterval = \$state\(repeatDefaults\(\)\.days\)/.test(job) && /class="recur-preset"/.test(job), 'recurring: trade rhythm + presets');
+const trades = read('trades.js');
+ok(/landscaping: \[7, 12\]/.test(trades) && /'snow-removal': null/.test(trades), 'lawn care weekly; snow not on a calendar');
+
 // ─── STORE: the money ────────────────────────────────────────────────────
 // Unassigned, a done job snapshotted the default 30% for a blank name — a
 // crew cost owned by nobody, taken off every solo owner's profit. With no
