@@ -1,4 +1,6 @@
 <script>
+  import { hstRate } from './settings.svelte.js';
+  import { taxLabel } from './business.js';
   import { store } from './store.svelte.js';
   import { openClient, openCleaner } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
@@ -10,6 +12,8 @@
   // it from settings.trade; with nothing set it returns the literal that was
   // here before, so this business reads exactly as it did.
   const Worker  = $derived(workerNoun({ cap: true }));
+  // The business's own tax, not a hard-coded "HST 13%" (a GST province is 5%).
+  const taxWords = $derived(`${taxLabel() || 'Tax'} ${Math.round((Number(hstRate()) || 0) * 10000) / 100}%`);
   const worker  = $derived(workerNoun());
   import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isInvoicePaid, normCleaner, extraCleanerOf, extraSignedAmount, documentHstRate, isOwner } from './pay.js';
   import { economicsTotals, rollupByService, rollupByClient, rollupByCrew } from './jobcost.js';
@@ -499,7 +503,7 @@
   // paid invoice in the selected range: what was billed, what tax rode on it,
   // and when it was actually paid.
   function exportHstCSV() {
-    const rows = [['PaidDate', 'InvoiceDate', 'Invoice', 'Client', 'Subtotal', 'HST', 'Total', 'TaxApplied', 'PayMethod']];
+    const rows = [['PaidDate', 'InvoiceDate', 'Invoice', 'Client', 'Subtotal', taxLabel() || 'Tax', 'Total', 'TaxApplied', 'PayMethod']];
     const inRange = (store.invoices || [])
       .filter(i => isInvoicePaid(i))
       .map(i => ({ i, d: remitDate(i) }))
@@ -1074,9 +1078,9 @@
           <section class="sect">
             <div class="sect-head">
               <h4>Tax estimate · {range.label}</h4>
-              <span class="sect-meta">HST 13% · rough</span>
+              <span class="sect-meta">{taxWords} · rough</span>
             </div>
-            <p class="dim">Rough estimates on a cash basis (money actually collected) at HST 13%. Consult an accountant for filings.</p>
+            <p class="dim">Rough estimates on a cash basis (money actually collected), each invoice at the rate it was issued with ({taxWords} today). Consult an accountant for filings.</p>
             <!-- Job totals are the PRE-TAX subtotal (format.js invoiceTotals:
                  total = subtotal, hst = total × rate, grand = total + hst).
                  This receipt used to head the collected figure "HST in" and
@@ -1086,7 +1090,7 @@
             <dl class="tax-kv">
               <dt>Collected revenue (pre-tax)</dt>
               <dd class="mono num">{money(estimatedTax.grossRevenue)}</dd>
-              <dt>HST collected on top</dt>
+              <dt>{taxLabel() || 'Tax'} collected on top</dt>
               <dd class="mono num">{money(estimatedTax.hstCollected)}</dd>
               <dt>Billed to clients</dt>
               <dd class="mono num">{money(estimatedTax.grossRevenue + estimatedTax.hstCollected)}</dd>
@@ -1140,9 +1144,9 @@
               {/each}
             </ul>
             <div class="qtr-foot">
-              <p class="dim">Counted when the invoice was <strong>paid</strong> (cash basis) and only where HST was actually charged. Quick-method filers remit less — confirm with your accountant.</p>
+              <p class="dim">Counted when the invoice was <strong>paid</strong> (cash basis) and only where {taxLabel() || 'tax'} was actually charged. Quick-method filers remit less — confirm with your accountant.</p>
               <Button variant="secondary" size="sm" onclick={exportHstCSV}>
-                {#snippet children()}Export HST lines · {range.label}{/snippet}
+                {#snippet children()}Export {taxLabel() || 'tax'} lines · {range.label}{/snippet}
               </Button>
             </div>
           </section>

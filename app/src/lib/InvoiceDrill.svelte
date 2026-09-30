@@ -1203,14 +1203,14 @@
                   <dt>Subtotal</dt>
                   <dd>
                     <InlineEdit type="number" value={inv.total} onsave={saveTotal} format={(v) => money(v)} />
-                    <span class="dim micro">pre-HST · edit to recompute</span>
+                    <span class="dim micro">pre-{taxLabel() || 'tax'} · edit to recompute</span>
                   </dd>
                   {#if includesHst && hstShown > 0}
                     <dt>{hstLabel}</dt>
                     <dd class="mono num"><span class="dim">+ {money(hstShown)}</span></dd>
                   {/if}
                   <dt>Grand</dt>
-                  <dd><span class="amount-grand">{money(billed)}</span> <span class="dim micro">HST-in · the bill as issued</span></dd>
+                  <dd><span class="amount-grand">{money(billed)}</span> <span class="dim micro">{taxLabel() || 'tax'} in · the bill as issued</span></dd>
                   {#if amountPaid > 0}
                     <dt>Paid to date</dt>
                     <dd><span class="amount-grand">−{money(amountPaid)}</span> <span class="dim micro">{inv.lastPartialAt ? 'by card · ' + relativeDay(inv.lastPartialAt) : 'received against this bill'}</span></dd>

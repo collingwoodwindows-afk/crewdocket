@@ -1,5 +1,5 @@
 ﻿<script>
-  import { store, updateQuote, setQuoteStatus, deleteQuote, restoreQuote, patchData, mintQuoteShare, mintInvoiceShare, convertLeadToClient, createQuote, createClient, shareIdForQuote } from './store.svelte.js';
+  import { store, updateQuote, setQuoteStatus, deleteQuote, restoreQuote, patchData, mintQuoteShare, mintInvoiceShare, convertLeadToClient, createQuote, createClient, shareIdForQuote, isAdminView } from './store.svelte.js';
   import { openQuote } from './drills.svelte.js';
   import QuickScheduleModal from './QuickScheduleModal.svelte';
   // Reads the same quotes the legacy app writes (cwc/quotes doc). Updates are
@@ -43,6 +43,7 @@
   } from './QuotePublic.svelte';
   import { appOrigin } from './env.js';
   import { toast } from './toast.svelte.js';
+  import { saveSetting } from './settings.svelte.js';
   // ONE failure voice: the action in the operator's words, then the reason in
   // plain English. Raw exception text never reaches a toast.
   import { actionFailed } from './firestore.js';
@@ -294,7 +295,28 @@
       const it = next[idx];
       next[idx] = { ...it, amount: (Number(it.qty) || 1) * (Number(it.rate) || 0) };
     }
+    if (field === 'rate') offerBookPrice(next[idx], Number(value) || 0);
     return updateQuote(quoteId, itemsPatch(next));
+  }
+
+  // A new business starts with its trade's services and no prices, so the
+  // first quotes are priced line by line. The first time a price is typed for
+  // a service the book has no price for, offer to keep it — the price book
+  // fills in as they quote instead of being a chore in Settings.
+  function offerBookPrice(line, rate) {
+    if (!(rate > 0) || !canEditBook) return;
+    const svc = serviceBook.find((s) => (line.serviceKey && s.key === line.serviceKey)
+      || (!line.serviceKey && s.label === String(line.description || '').trim()));
+    if (!svc || svc.priced) return;
+    toast(`Keep ${money(rate)} ${svc.unit} as your ${svc.label} price?`, {
+      key: 'book-price-' + svc.key,
+      duration: 9000,
+      actionLabel: 'Save price',
+      action: async () => {
+        await saveSetting(`pricing.catalog.${svc.key}.rate`, rate);
+        toast.success(`${svc.label}: ${money(rate)} ${svc.unit} — in your price book`);
+      }
+    });
   }
   // Stable identity for new line items — the #each is keyed by _key so an
   // InlineEdit in progress never gets reused against a shifted row after a
@@ -374,6 +396,8 @@
   // different prices for the same service.) The add-handler below builds an
   // explicit row, so the book's provenance fields can never leak to Firestore.
   const serviceBook = $derived(livePriceBook());
+  // The price book is the owner's (Settings is owner-only).
+  const canEditBook = $derived(isAdminView());
   async function addFromCatalog(svc) {
     const qty = svc.unit === 'flat' ? 1 : 1;
     const next = [...items, {
@@ -383,9 +407,10 @@
       qty,
       rate: svc.rate,
       amount: qty * svc.rate,
-      unit: svc.unit
+      unit: svc.unit,
+      serviceKey: svc.key
     }];
-    await saveItems(next, 'Added: ' + svc.label);
+    await saveItems(next, svc.priced ? 'Added: ' + svc.label : 'Added: ' + svc.label + ' — put in your price on the line');
   }
   async function addDiscount(percent = false) {
     const next = [...items, {
@@ -1530,7 +1555,7 @@
               </div>
 
               <h4 class="mt">Total override</h4>
-              <p class="dim">Leave blank to compute subtotal + HST automatically.{#if hasTiers || optionCount > 0} An override freezes the price, so package choice and optional extras are turned off on the customer page while one is set.{/if}</p>
+              <p class="dim">Leave blank to compute subtotal + {taxLabel() || 'tax'} automatically.{#if hasTiers || optionCount > 0} An override freezes the price, so package choice and optional extras are turned off on the customer page while one is set.{/if}</p>
               <InlineEdit type="number" value={q.totalOverride ?? ''} onsave={saveOverride} placeholder="Auto" format={(v) => v == null || v === '' ? 'Auto' : money(v)} />
             </section>
 

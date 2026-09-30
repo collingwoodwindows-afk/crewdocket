@@ -3,7 +3,7 @@
   import { gmailCompose } from './emailTemplates.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the client
   // statement export is a customer-facing document and must name the operator.
-  import { businessName } from './business.js';
+  import { businessName, taxLabel } from './business.js';
   import { mapsUrl } from './maps.js';
   import { openQuote, openInvoice, openCampaign } from './drills.svelte.js';
   import { comms, threadForClient, threadForPhone, formatPhone, startThreadsSubscription } from './comms.svelte.js';
@@ -886,7 +886,7 @@
     rows.push(['Summary', period]);
     rows.push([jobNoun({ plural: true, cap: true }) + ' completed', String(doneJobs.length)]);
     rows.push(['Work performed (pre-tax)', doneJobs.reduce((s, j) => s + (Number(j.total) || 0), 0).toFixed(2)]);
-    rows.push(['Invoiced (HST included)', statementInvoiced.toFixed(2)]);
+    rows.push([`Invoiced (${taxLabel() || 'tax'} included)`, statementInvoiced.toFixed(2)]);
     rows.push(['Paid', (statementInvoiced - statementOutstanding).toFixed(2)]);
     rows.push(['Balance outstanding', statementOutstanding.toFixed(2)]);
 
