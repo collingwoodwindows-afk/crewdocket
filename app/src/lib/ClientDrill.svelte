@@ -1442,7 +1442,7 @@
                   recordId={client.id}
                   title="Property photos"
                   canDelete={canManage()}
-                  emptyHint="Shots of the place itself — the gate code, where the ladder goes, the awkward window, the damage that was already there. They stay on the record, so whoever shows up next has seen it before they arrive."
+                  emptyHint="Shots of the place itself — the gate code, the tricky spots, where things go, the damage that was already there. They stay on the record, so whoever shows up next has seen it before they arrive."
                 />
 
                 <h4 class="mt">Upcoming</h4>
