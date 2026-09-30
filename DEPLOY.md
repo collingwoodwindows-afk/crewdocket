@@ -11,6 +11,7 @@ commands need `--account collingwoodwindows@gmail.com`.
 | Website | `crewdocket.com` (site `docket-landing`) | this repo's `site/` |
 | Functions | us-central1 | the 15 in `functions/index.js` |
 | Firestore | rules + indexes | `firestore.rules`, `firestore.indexes.json` |
+| Storage | bucket `crewdocket.firebasestorage.app` (set up by Sam 2026-09-30) | `storage.rules` |
 | Secrets | Secret Manager | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (real, match `app/src/lib/push.js`); `TWILIO_MASTER_SID`, `TWILIO_MASTER_TOKEN` (placeholders — texting is closed) |
 | Function settings | `functions/.env.crewdocket` | rate limits, `TEXTING_OPEN=false`, `SHARE_SHELL_ORIGIN` |
 | Build-image cleanup | Artifact Registry | images older than 1 day are deleted |
@@ -24,17 +25,13 @@ and rules roll back by redeploying the previous commit.
 
 ## Still for Sam to do
 
-1. **Turn on Firebase Storage** (job photos): Firebase console → Storage →
-   Get started (location `us-central1`, next to the database). Then deploy the
-   storage rules: `npx firebase deploy --only storage --project crewdocket --account collingwoodwindows@gmail.com`.
-   Until then, photo uploads fail; everything else works.
-2. **Finish `www.crewdocket.com`**: Hosting → `docket-landing` → Add custom
-   domain → `www.crewdocket.com`, redirect to `crewdocket.com`. GoDaddy's
-   `www` record already points at Firebase.
-3. **Texting**: CrewDocket's own Twilio master account, then its real SID and
+1. **`www.crewdocket.com`**: added by Sam (redirects to `crewdocket.com`);
+   Firebase issues its certificate on its own. GoDaddy's `www` record already
+   points at Firebase.
+2. **Texting**: CrewDocket's own Twilio master account, then its real SID and
    token into the two secrets, and `TEXTING_OPEN=true` in `functions/.env.crewdocket`.
-4. Decide whether to delete the v1 `createTenant` function.
-5. Consider turning on Firestore point-in-time recovery (off today; the
+3. Decide whether to delete the v1 `createTenant` function.
+4. Consider turning on Firestore point-in-time recovery (off today; the
    privacy page says so).
 
 ## The deploy
@@ -43,7 +40,7 @@ and rules roll back by redeploying the previous commit.
 cd app && npm test && npm run build && cd ..
 for t in functions/test/*.test.cjs; do node "$t" | tail -1; done
 node site/scripts/check.mjs
-npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only firestore:rules,firestore:indexes
+npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only firestore:rules,firestore:indexes,storage
 npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only "functions:createOrg,functions:createInvite,functions:redeemInvite,functions:updateMember,functions:removeMember,functions:textingNumbersAvailable,functions:textingClaimNumber,functions:twilioSend,functions:twilioInbound,functions:twilioStatus,functions:registerPush,functions:quoteAccept,functions:leadSubmit,functions:shareViewed,functions:sharePage"
 npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only hosting
 ```
