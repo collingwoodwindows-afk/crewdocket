@@ -84,11 +84,11 @@
     { key: 'p:quotes',    path: '/quotes',    kind: 'page', label: 'Quotes',     hint: 'Jump to quotes',     onclick: () => navigate('/quotes') },
     { key: 'p:invoices',  path: '/invoices',  kind: 'page', label: 'Invoices',   hint: 'Jump to invoices',   onclick: () => navigate('/invoices') },
     { key: 'p:leads',     path: '/leads',     kind: 'page', label: 'Leads',      hint: 'Jump to leads',      onclick: () => navigate('/leads') },
-    { key: 'p:comms',     path: '/comms',     kind: 'page', label: 'Comms',      hint: 'Open Comms cockpit', onclick: () => navigate('/comms') },
+    { key: 'p:comms',     path: '/comms',     kind: 'page', label: 'Comms',      hint: 'Texts, calls and replies', onclick: () => navigate('/comms') },
     { key: 'p:crew',      path: '/crew',      kind: 'page', label: 'Crew',       hint: 'Jump to crew',       onclick: () => navigate('/crew') },
     // /admin is admin-only; the role filter below limits its visibility to
     // admin/owner. Sales (Ian) wouldn't see it even if they tried.
-    { key: 'p:admin',     path: '/admin',     kind: 'page', label: 'Profit',     hint: 'Owner profit cockpit (admin)', onclick: () => navigate('/admin') }
+    { key: 'p:admin',     path: '/admin',     kind: 'page', label: 'Profit',     hint: 'Revenue, cost and what you keep', onclick: () => navigate('/admin') }
   ];
   // ONE page filter for both the empty state and the search branch. The
   // search branch used to skip the /admin check, so a sales operator who
@@ -151,7 +151,7 @@
       { key: 'a:bulk-sms',   kind: 'action', icon: 'send', label: 'New campaign…',    hint: 'Templated mass text · seasonal blasts', onclick: () => { window.dispatchEvent(new CustomEvent('bulksms:open')); } },
       { key: 'a:campaigns',  kind: 'action', icon: 'clock', label: 'Campaign history', hint: 'Past blasts · drafts · results', onclick: () => { window.dispatchEvent(new CustomEvent('bulksms:open', { detail: { tab: 'history' } })); } },
       { key: 'a:reports',    kind: 'action', icon: 'trending-up', label: 'Open reports',     hint: 'Owner P&L · period filters · CSV export', onclick: () => { openReports(); } },
-      { key: 'a:owner',      kind: 'action', icon: 'dollar', label: 'Owner cockpit',    hint: 'Money · P&L · AR · activity', onclick: () => { openOwner(); } },
+      { key: 'a:owner',      kind: 'action', icon: 'dollar', label: 'Profit & loss',    hint: 'Money · P&L · AR · activity', onclick: () => { openOwner(); } },
       { key: 'a:templates',  kind: 'action', icon: 'messages', label: 'Manage templates', hint: 'Edit SMS templates',         onclick: () => { navigate('/comms'); setTimeout(() => window.dispatchEvent(new CustomEvent('templates:open')), 300); } },
       { key: 'a:onboarding', kind: 'action', icon: 'sparkle', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } }
     ];

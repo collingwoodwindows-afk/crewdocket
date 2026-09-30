@@ -1042,7 +1042,7 @@
              needs you" signal above the fold, which is what earns it a place
              beside a count that is also visible in the right column. -->
         {#if isAdmin && insightCount > 0}
-          <button class="hero-alert" type="button" onclick={onAlert} title="{insightCount} open — see Needs attention below, or open the money cockpit">
+          <button class="hero-alert" type="button" onclick={onAlert} title="{insightCount} open — see Needs attention below">
             <span class="hero-alert-dot" aria-hidden="true"></span>
             {insightCount} need{insightCount === 1 ? 's' : ''} action
           </button>

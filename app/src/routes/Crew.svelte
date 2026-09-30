@@ -571,7 +571,7 @@
   // what each action does.
   const bandActions = $derived([
     { key: 'copy',  label: 'Copy payday summary', icon: 'messages',    onclick: copyPaydaySummary },
-    { key: 'owner', label: 'Open owner cockpit',  icon: 'arrow-right', onclick: openOwner }
+    { key: 'owner', label: 'Profit & loss',  icon: 'arrow-right', onclick: openOwner }
   ]);
 
   // ─── Honest-empty facts for the hero band ───────────────────────────────
@@ -790,8 +790,8 @@
           <button class="hero-pill cb-pill" type="button" onclick={copyPaydaySummary} aria-label="Copy payday summary for texting the crew">
             <Icon name="messages" size={12} /> Copy payday summary
           </button>
-          <button class="hero-pill cb-pill" type="button" onclick={openOwner} aria-label="Open owner profit-and-loss cockpit">
-            Open cockpit <Icon name="arrow-right" size={12} />
+          <button class="hero-pill cb-pill" type="button" onclick={openOwner} aria-label="Open your profit and loss">
+            Profit &amp; loss <Icon name="arrow-right" size={12} />
           </button>
           <!-- Same two actions, folded. On a phone the pills wrapped onto
                their own line and pushed the hero money below the fold; the

@@ -58,7 +58,7 @@
       hint: 'The team, their jobs and what they’re owed',
       aliases: ['team', 'staff', 'cleaners', 'cleaner', 'employees', 'payroll', 'people'] },
     { path: '/admin', label: 'Profit', icon: 'dollar', need: 'admin',
-      hint: 'Owner cockpit — revenue, cost and margin',
+      hint: 'Revenue, cost and what you keep',
       aliases: ['profit', 'pnl', 'p-and-l', 'reports', 'analytics', 'owner', 'admin', 'margin'] },
     { path: '/settings', label: 'Settings', icon: 'settings', need: 'admin',
       hint: 'Pricing, tax, pay rates and message templates',
