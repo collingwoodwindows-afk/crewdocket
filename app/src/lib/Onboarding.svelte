@@ -487,6 +487,9 @@
       // money, and a customer who paid cash on the spot needed no link. It sat
       // unticked under "Get paid ✓", saying an invoice was "waiting to go out".
       settled: () => {
+        // Sent (texted, emailed or link copied — store.markInvoiceSent) or paid.
+        const sent = store.invoices.filter((i) => i.sentAt).length;
+        if (sent > 0) return sent === 1 ? '1 invoice sent' : `${sent} invoices sent`;
         const n = store.invoices.filter(isInvoicePaid).length;
         return n > 0 ? (n === 1 ? 'Paid — 1 invoice settled' : `Paid — ${n} invoices settled`) : '';
       },

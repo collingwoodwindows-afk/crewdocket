@@ -2901,6 +2901,25 @@ export async function updateInvoice(id, fields) {
 }
 
 /**
+ * The invoice went to the customer — texted, emailed or its link copied to
+ * send. Stamps `sentAt` (latest send) + `sentVia` + `sentCount`, which the
+ * activity trail, the invoice list and the getting-started guide read.
+ * Nothing wrote these before, so "Sent to the client" never appeared and no
+ * list could tell a bill that went out from one still sitting here.
+ * Not an edit: lastEditedAt is left alone, and nothing is re-minted (every
+ * send path has just minted the share it is sending).
+ */
+export async function markInvoiceSent(id, via) {
+  requireId(id, 'invoice');
+  const nowIso = new Date().toISOString();
+  await patchData((raw) => ({
+    invoices: replaceById(raw.invoices, id, (i) => ({
+      ...i, sentAt: nowIso, sentVia: via || null, sentCount: (Number(i.sentCount) || 0) + 1
+    }))
+  }));
+}
+
+/**
  * MONEY. Mark an invoice paid, from the AR side.
  * WRITES: `invoices[]` (paid/paidAt/payStatus/payMethod/cashCollector, plus
  * `chase.state = 'closed'` when a chase exists) AND `jobs[]` (the linked job

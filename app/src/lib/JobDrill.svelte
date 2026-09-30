@@ -3,7 +3,7 @@
     store, markJobDone, markJobPaid, unmarkJobPaid, reassignJob, rescheduleJob,
     updateJob, patchData, viewerName, deleteJob, isAdminView,
     arriveAtJob, startJob, omwJob, mintInvoiceShare, canManage, bookSeriesOccurrence, shareIdForInvoice,
-    findInvoiceForJob, cleanerOptions
+    findInvoiceForJob, cleanerOptions, markInvoiceSent
   } from './store.svelte.js';
   import { openInvoice, openJob } from './drills.svelte.js';
   import { jobCut, pctForCleaner, hourlyRateFor, jobHours, salesAttribution, salesPctFor, salesCut, isJobDone, isJobPaid, isJobCash, isInvoicePaid, isOwner } from './pay.js';
@@ -166,6 +166,7 @@
     if (smsBlocked) { toast.error(consentSentence(consent)); return; }
     try { await mintInvoiceShare(linkedInvoice.num ?? linkedInvoice.id); } catch (e) { console.warn('[job] invoice share mint failed — customer link may be stale', e); }
     const phone = String(c.phone).replace(/[^\d+]/g, '');
+    if (!isInvoicePaid(linkedInvoice)) markInvoiceSent(linkedInvoice.id, 'text').catch((e) => console.warn('[job] sent stamp failed', e));
     location.href = `sms:${phone}?body=${encodeURIComponent(invoiceSmsBody)}`;
   }
   async function textInvoiceInApp() {

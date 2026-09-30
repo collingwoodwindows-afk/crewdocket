@@ -1,6 +1,6 @@
 ﻿<script>
   import { untrack } from 'svelte';
-  import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions } from './store.svelte.js';
+  import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
   import { money, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
            colorFor, initials } from './format.js';
@@ -508,6 +508,14 @@
     // a Copy action that runs inside a FRESH tap. The red toast this replaces
     // printed the link into a strip nobody can select from on a phone.
     await copyText(url, 'Share link');
+    noteSent('link');
+  }
+  // Record that it went out (see store.markInvoiceSent). A receipt for a paid
+  // bill is not "sending the invoice". Best effort: a failed stamp never
+  // blocks the send itself.
+  function noteSent(via) {
+    if (!inv || paid) return;
+    markInvoiceSent(inv.id, via).catch((e) => console.warn('[invoice] sent stamp failed', e));
   }
   // Curated templates → Gmail compose under the business account. One voice
   // for every send; drafts open in the browser so Sam reviews + fires.
@@ -530,6 +538,7 @@
         service: inv.service || ''
       })
     });
+    noteSent('email');
   }
   async function emailReminder() {
     if (!inv) return;
@@ -645,6 +654,7 @@
     const phone = String(c.phone).replace(/[^\d+]/g, '');
     // iOS uses `&body=`, Android typically uses `?body=`. Both UAs accept
     // the `?` form. encodeURIComponent so newlines + ampersands survive.
+    noteSent('text');
     location.href = `sms:${phone}?body=${encodeURIComponent(smsBody)}`;
   }
 
@@ -1357,6 +1367,7 @@
                 clientId={c.id}
                 invoiceId={inv.id}
                 initialBody={paid ? receiptBody : smsBody}
+                onSent={() => noteSent('text')}
               />
             {:else}
               <!-- Not a dead end: no phone ≠ no way to send. Offer the email

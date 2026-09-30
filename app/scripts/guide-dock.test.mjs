@@ -34,7 +34,9 @@ ok(/actionLabel=\{guide\.open \? '' : 'Show me around'\}/.test(dash), 'no "Show 
 // "Text the payment link" is a hand tick (the app can't see a text leave a
 // phone) — but a paid invoice settles it: that is what the link was for, and
 // cash on the spot needed none. It sat unticked under "Get paid ✓".
-ok(/settled: \(\) => \{\s*const n = store\.invoices\.filter\(isInvoicePaid\)\.length;/.test(src), 'a paid invoice settles "Text the payment link"');
+const settled = src.slice(src.indexOf('settled: () => {'), src.indexOf('settled: () => {') + 500);
+ok(/store\.invoices\.filter\(\(i\) => i\.sentAt\)/.test(settled), 'a sent invoice settles "Text the payment link"');
+ok(/const n = store\.invoices\.filter\(isInvoicePaid\)\.length;/.test(settled), '…and so does a paid one');
 ok(/const auto = s\.check \? s\.check\(\) : \(settledNote \? \{ done: true, note: settledNote \} : null\);/.test(src), '…without taking away its "I\'ve done this" tick');
 ok(/const n = store\.invoices\.filter\(\(i\) => !isInvoicePaid\(i\)\)\.length;/.test(src), 'and "waiting to go out" counts unpaid invoices only');
 

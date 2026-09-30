@@ -1,11 +1,11 @@
 <script>
   import { onMount } from 'svelte';
-  import { store, markInvoicePaid, canManage, isAdminView, createInvoice, stampChase, viewerName, shareIdForInvoice } from '../lib/store.svelte.js';
+  import { store, markInvoicePaid, canManage, isAdminView, createInvoice, stampChase, viewerName, shareIdForInvoice, cleanerOptions } from '../lib/store.svelte.js';
   import { appOrigin } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
   import { money, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials } from '../lib/format.js';
-  import { isInvoicePaid, documentHstRate, refundOwed } from '../lib/pay.js';
+  import { isInvoicePaid, documentHstRate, refundOwed, isOwner } from '../lib/pay.js';
   import { sendSMS, phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { searchRecords } from '../lib/search.js';
   import { actionFailed } from '../lib/firestore.js';
@@ -1007,7 +1007,11 @@
           <span class="ava" style="background: {avatarColor(name)}" aria-hidden="true">{initials(name)}</span>
           <span class="cell-client-txt">
             <span class="cell-name">{name}</span>
-            {#if inv.notes}<span class="cell-sub cell-note">{inv.notes.length > 44 ? inv.notes.slice(0, 44) + '…' : inv.notes}</span>{/if}
+            <!-- Has it gone to them? The one question an unpaid row could
+                 not answer (store.markInvoiceSent stamps it on every send). -->
+            {#if !paid}
+              <span class="cell-sub" class:cell-unsent={!inv.sentAt}>{inv.sentAt ? 'sent ' + relativeDay(inv.sentAt).toLowerCase() + (inv.sentVia ? ' · ' + inv.sentVia : '') : 'not sent yet'}</span>
+            {:else if inv.notes}<span class="cell-sub cell-note">{inv.notes.length > 44 ? inv.notes.slice(0, 44) + '…' : inv.notes}</span>{/if}
           </span>
         </span>
         <span class="cell-id">#{inv.num ?? inv.id ?? '—'}</span>
@@ -1020,8 +1024,11 @@
              third capsule competing with the status pill. -->
         <span class="crew-cell">
           {#if paid && isCash}
-            {#if inv.cashCollector}
+            {#if inv.cashCollector && !isOwner(inv.cashCollector)}
               <span class="crew-txt">{inv.cashCollector}</span><span class="crew-sub">· cash kept</span>
+            {:else if inv.cashCollector || cleanerOptions().length === 0}
+              <!-- The owner's own cash, or no crew to have kept it: nothing to flag. -->
+              <span class="crew-sub">cash</span>
             {:else}
               <span class="flag"><span class="flag-dot" aria-hidden="true"></span>no collector</span>
             {/if}
@@ -1950,6 +1957,9 @@
     box-shadow: 0 1px 0 var(--edge) inset;
   }
   .cell-client-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  /* An unpaid bill that never went out reads a step brighter than "sent Tue"
+     (ink, not colour — tone is a dot in this app). */
+  .cell-unsent { color: var(--ink-2) !important; }
   .cell-note { color: var(--ink-3); }
 
   /* Issued cell — "3 weeks ago" is one atomic unit; the age reads as quiet
