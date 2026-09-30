@@ -1,0 +1,143 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   pricing-card.css — the pricing section. Load AFTER styles/carbon.css.
+
+   NO TOKENS ARE DEFINED HERE. Every value is consumed from carbon.css, which
+   carries the CARBON subset copied verbatim from v2/src/app.css. One token
+   file for the whole site is the point: a second copy is a second thing to
+   drift.
+
+   Every class in this file is prefixed `pricing-` so it cannot collide with
+   the shell vocabulary (.wrap .section .btn .rows .cta-card …) or with any
+   other section on the site.
+
+   Design law, docs/marketing-site.md §5.3 and docs/design-system.md:
+     · ONE card. Not three columns, not a tier ladder, not a toggle.
+     · The number is INK, not accent. The only cobalt in this section is the
+       button fill, which comes from .btn-primary in carbon.css.
+     · No strikethrough comparison price. No ghost "$180". No "save 60%".
+     · Hairline-separated rows. No check icons, no green ticks, no emoji.
+     · What is honestly NOT included yet prints in --ink-3, in the same list.
+     · Surfaces are flat: separation is fill-step + hairline. No gradient,
+       no glow, no shadow on a resting panel.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pricing-card {
+  background: var(--bg-1);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--r-xl);
+  padding: var(--s-6) var(--s-5);
+  margin-top: var(--s-6);
+}
+
+/* ─── the number ────────────────────────────────────────────────────────── */
+.pricing-lead {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--s-5);
+}
+
+.pricing-figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.pricing-amount {
+  color: var(--ink-0);
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+/* An UNRESOLVED price renders quiet and un-numberlike, never as a figure.
+   A placeholder that looks like a price is the exact failure this site
+   exists to remove: a published price is a promise. Deleting data-token is
+   the same edit as substituting the real number. */
+.pricing-amount[data-token] {
+  color: var(--ink-3);
+  letter-spacing: 0;
+  font-size: var(--t-2xl);
+}
+.pricing-period { color: var(--ink-2); font-size: var(--t-lg); }
+
+.pricing-terms {
+  margin-top: var(--s-3);
+  color: var(--ink-0);
+  font-size: var(--t-md);
+  max-width: var(--measure-max);
+}
+.pricing-currency {
+  margin-top: var(--s-1);
+  color: var(--ink-2);
+  font-size: var(--t-base);
+  max-width: var(--measure-max);
+}
+
+/* ─── the lists ─────────────────────────────────────────────────────────── */
+.pricing-list { margin-top: var(--s-5); }
+.pricing-list h3 {
+  font-size: var(--t-base);
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0;          /* sentence case, never letter-spaced open */
+}
+.pricing-list ul { margin-top: var(--s-2); }
+
+.pricing-row {
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-0);
+  font-size: var(--t-md);
+  line-height: 1.45;
+  max-width: var(--measure-max);
+}
+.pricing-row:first-child { border-top: 0; }
+.pricing-row .why {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--t-base);
+  line-height: 1.5;
+}
+
+/* The honest gaps. Same list, same hairlines, one step quieter. §5.3:
+   "Printing your own gaps next to your price is the most persuasive thing on
+   the page, because nobody fakes that." */
+.pricing-gaps {
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.pricing-gaps .pricing-row,
+.pricing-gaps .pricing-row .why { color: var(--ink-3); }
+.pricing-gaps .pricing-state { color: var(--ink-2); }
+
+/* ─── the close ─────────────────────────────────────────────────────────── */
+.pricing-act { margin-top: var(--s-6); }
+.pricing-act .btn { width: 100%; min-height: 52px; }
+.pricing-note {
+  margin-top: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--t-base);
+  max-width: var(--measure-max);
+}
+
+/* ─── how the money actually moves, stated plainly ──────────────────────── */
+.pricing-billing {
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--t-base);
+  line-height: 1.55;
+  max-width: var(--measure-max);
+}
+.pricing-billing strong { color: var(--ink-1); font-weight: 600; }
+
+@media (min-width: 768px) {
+  .pricing-card { padding: var(--s-7) var(--s-6); }
+  .pricing-amount { font-size: 64px; }
+  .pricing-amount[data-token] { font-size: var(--t-3xl); }
+  .pricing-act .btn { width: auto; min-width: 18rem; }
+}

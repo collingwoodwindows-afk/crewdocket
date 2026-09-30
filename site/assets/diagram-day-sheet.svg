@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="360" height="420" role="img" aria-labelledby="dds-t dds-d" fill="none">
+  <title id="dds-t">The day sheet, as the crew sees it on a phone</title>
+  <desc id="dds-d">Diagram of the Day Sheet. A heading reads Thursday August 6, three stops. Below it three stops in drive order — Marsh on Peel Street, Caldwell on Bay Street, Brennan on Mosley Street — each with its service. The first stop carries the crew note "gate 4417, dog" and an action row reading On my way, Start, Done. A footer notes that the run order was set by hand and there is no optimiser.</desc>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       THE LEGIBILITY CONTRACT — read this before editing a font-size.
+
+       Authored at 360 user units. Two things eat the phone's width — .wrap's
+       20px gutter each side, AND .flow-shot img's 1px border each side, which
+       is outside the content box and is the term arithmetic forgets. The
+       scales below were MEASURED in Chrome with getScreenCTM, not derived:
+
+           375px screen → 333px content box → scale 0.925
+           320px screen → 278px content box → scale 0.77221
+
+           RENDERED px = AUTHORED units × scale
+           14px floor  ⇒  14 / 0.77221 = 18.13 authored units MINIMUM
+
+       The ladder is 19 / 21 / 23, nothing below 19:
+
+           19u → 17.6px on a 375px screen   ·  14.7px on a 320px screen
+           21u → 19.4px                     ·  16.2px
+           23u → 21.3px                     ·  17.8px
+
+       The floor is 19 and not 18 because 18 measured 13.90px at 320px.
+
+       The previous version ran the stop names at 13 units (12.1px), the
+       addresses at 11.5 (10.7px) and the crew notes at 10.5 (9.8px) —
+       unreadable in daylight.
+
+       IF YOU ADD CONTENT, CUT CONTENT. The floor is 19, the margins stay.
+
+       ── WHAT WAS CUT, AND WHY ───────────────────────────────────────────
+       The weather line ("dry until 4pm, wind 18 km/h") and the second and
+       third stops' note chips are gone. What this diagram has to prove is
+       exactly three things: the day is a LIST OF STOPS IN ORDER, the crew
+       NOTE rides with the stop it belongs to, and the crew drives the run
+       off the sheet with on-my-way / start / done. Everything else was
+       detail competing with the type ladder for the same 420 units.
+       NOTE FOR THE PAGE: s3-text-in-booking-out.html's step-two prose still
+       mentions "the weather verdict up top". That is true of the app; it is
+       no longer shown here.
+
+       ── TWO HARD RULES FOR EDITING THIS FILE ─────────────────────────────
+       1. NEVER write two consecutive hyphen-minus characters anywhere in a
+          comment in this file. SVG is XML, XML forbids that sequence inside
+          a comment, and a browser rejects the WHOLE document — the page
+          then shows a broken-image icon, not a degraded diagram. This bit
+          once already: the token names below were first written with their
+          real CSS leading dashes and silently killed all three diagrams.
+       2. Colours are inlined hex because an SVG loaded through <img> cannot
+          see the page's custom properties. Every value is copied from
+          site/styles/carbon.css. Token names are written WITHOUT their
+          leading dashes, per rule 1:
+
+            bg-1 #121215 · bg-3 #1D1D21 · ink-0 #f5f5f8 · ink-1 .84 ·
+            ink-2 .64 · ink-3 .50 · accent-solid #2563eb · line .07 ·
+            line-2 .11 · panel-line .08
+       ═══════════════════════════════════════════════════════════════════ -->
+
+  <style>
+    text { font-family: Geist, Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .day  { font-size: 23px; font-weight: 600; fill: #f5f5f8; }
+    .name { font-size: 21px; font-weight: 550; fill: #f5f5f8; }
+    .n    { font-size: 19px; fill: rgba(245,245,248,0.50); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    .meta { font-size: 19px; fill: rgba(245,245,248,0.64); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    .note { font-size: 19px; fill: rgba(245,245,248,0.84); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    .act  { font-size: 21px; font-weight: 550; fill: #ffffff; }
+    .act2 { font-size: 21px; fill: rgba(245,245,248,0.84); }
+    .foot { font-size: 19px; fill: rgba(245,245,248,0.50); }
+  </style>
+
+  <rect width="360" height="420" rx="14" fill="#121215"/>
+  <rect x="0.5" y="0.5" width="359" height="419" rx="13.5" stroke="rgba(255,255,255,0.08)"/>
+
+  <!-- ── the day ────────────────────────────────────────────────────────── -->
+  <text class="day"  x="22"  y="40">Thursday, Aug 6</text>
+  <text class="meta" x="338" y="40" text-anchor="end">3 stops</text>
+  <line x1="0" y1="58" x2="360" y2="58" stroke="rgba(255,255,255,0.07)"/>
+
+  <!-- ── stop 1 — the one that carries the note and the action row ──────── -->
+  <text class="n"    x="22"  y="88">1</text>
+  <text class="name" x="44"  y="88">W. Marsh</text>
+  <text class="meta" x="338" y="88" text-anchor="end">9:00</text>
+  <text class="meta" x="44"  y="112">14 Peel St · Exterior + screens</text>
+
+  <rect x="44" y="124" width="168" height="32" rx="8" fill="#1D1D21"/>
+  <text class="note" x="58" y="145">gate 4417 · dog</text>
+
+  <!-- The action row runs the full column width, not indented under the
+       number gutter: three 50-unit targets need all 316 units, and at the
+       phone scale 50u = 46.5 CSS px, clear of the 44px touch floor. -->
+  <rect x="22" y="172" width="134" height="50" rx="10" fill="#2563eb"/>
+  <text class="act" x="89" y="204" text-anchor="middle">On my way</text>
+
+  <rect x="167" y="172" width="78" height="50" rx="10" fill="#1D1D21"/>
+  <rect x="167.5" y="172.5" width="77" height="49" rx="9.5" stroke="rgba(255,255,255,0.11)"/>
+  <text class="act2" x="206" y="204" text-anchor="middle">Start</text>
+
+  <rect x="256" y="172" width="82" height="50" rx="10" fill="#1D1D21"/>
+  <rect x="256.5" y="172.5" width="81" height="49" rx="9.5" stroke="rgba(255,255,255,0.11)"/>
+  <text class="act2" x="297" y="204" text-anchor="middle">Done</text>
+
+  <line x1="22" y1="238" x2="338" y2="238" stroke="rgba(255,255,255,0.07)"/>
+
+  <!-- ── stop 2 ─────────────────────────────────────────────────────────── -->
+  <text class="n"    x="22"  y="268">2</text>
+  <text class="name" x="44"  y="268">R. Caldwell</text>
+  <text class="meta" x="338" y="268" text-anchor="end">11:30</text>
+  <text class="meta" x="44"  y="292">62 Bay St · Inside and out</text>
+
+  <line x1="22" y1="308" x2="338" y2="308" stroke="rgba(255,255,255,0.07)"/>
+
+  <!-- ── stop 3 ─────────────────────────────────────────────────────────── -->
+  <text class="n"    x="22"  y="338">3</text>
+  <text class="name" x="44"  y="338">T. Brennan</text>
+  <text class="meta" x="338" y="338" text-anchor="end">2:00</text>
+  <text class="meta" x="44"  y="362">9 Mosley St · Gutters</text>
+
+  <line x1="22" y1="378" x2="338" y2="378" stroke="rgba(255,255,255,0.07)"/>
+
+  <text class="foot" x="22" y="402">You set the order. No optimiser.</text>
+</svg>

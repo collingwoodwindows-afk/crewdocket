@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="360" height="420" role="img" aria-labelledby="dtp-t dtp-d" fill="none">
+  <title id="dtp-t">A customer text, and the booking CrewDocket read out of it</title>
+  <desc id="dtp-d">Diagram of the Comms thread. An inbound message reads "Could you do the windows Thursday morning? Gate code 4417, dog in the yard." The words Thursday and morning are underlined as the scheduling phrase the app read. Below it, three rows: when, Thursday August 6 at 9am; access, gate code 4417; pet, dog. Then one button reading Book Thu, Aug 6, 9am. A footer notes nothing has been sent yet.</desc>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DEAD ASSET. NO PAGE MOUNTS THIS FILE. Verdict recorded 2026-08-03.
+
+       Every page in site/ was searched: nothing references it. That is not an
+       oversight to correct by mounting it somewhere — it is the correct end
+       state, and the recommendation is to DELETE this file.
+
+       What it draws is now drawn better. index.html's hero carries the same
+       scene (the customer message, "Thursday" and "morning" marked, the
+       When / Access / Pet rows, the one booking chip) as the .fold-art panel:
+       real HTML type in real design tokens. Real text beats a picture of text
+       on every axis that matters here. It is selectable, it is searchable, a
+       screen reader gets structure instead of one long alt string, it honours
+       the reader's own font-size setting, and it has no scale floor to argue
+       about — the whole 19-unit contract below exists only because type
+       inside an <img> cannot reflow.
+
+       Mounting it anywhere would also draw the same screen twice in one
+       page: sections.css already says of step one that drawing the hero's
+       screen again "is how a page starts reading like filler."
+
+       It is left on disk rather than deleted because deletion is a call for
+       whoever owns the deploy manifest, not for a file editor. Until then
+       site/scripts/verify-assets.mjs reports it as unreferenced on every run,
+       so it cannot rot quietly. If you are about to mount it: don't — lift
+       the .fold-art markup instead.
+
+       ═══════════════════════════════════════════════════════════════════════
+       THE LEGIBILITY CONTRACT — read this before editing a font-size.
+
+       This drawing is authored at 360 user units wide and rendered inside
+       .wrap > .flow-shot img on a phone. Two things eat the width, and the
+       second one is the one that gets forgotten:
+
+           .wrap           padding-inline: the gutter token = 20px each side
+           .flow-shot img  border: 1px solid the panel-line token, each side
+
+       On a 375px screen that leaves a 333px CONTENT box, not 335 — the
+       border is outside it. So the uniform scale is
+
+           333 / 360 = 0.925          (MEASURED in Chrome via getScreenCTM,
+           278 / 360 = 0.77221         not derived — the 1px border is
+                                       exactly the kind of term arithmetic
+                                       drops and a real layout does not)
+
+       RENDERED px = AUTHORED units × that scale. The floor for type read
+       outdoors at arm's length is 14px, so:
+
+           14 / 0.77221 = 18.13 authored units MINIMUM
+
+       The ladder is 19 / 21 and nothing below 19:
+
+           19u → 17.6px on a 375px screen   ·  14.7px on a 320px screen
+           21u → 19.4px                     ·  16.2px
+
+       The 320 column is why the floor is 19 and not 18: an 18-unit label
+       measured 13.90px there — 0.1px under, and still under.
+
+       The previous version of this file ran labels at 10.5–11.5 units, i.e.
+       9.8–10.7px on a 375px phone, which is not small — it is unreadable,
+       and this is the illustration that carries the product explanation.
+
+       IF YOU ADD CONTENT, CUT CONTENT. Do not shrink the ladder and do not
+       shave the margins. The floor is 19.
+
+       ── WHAT THIS DIAGRAM IS ALLOWED TO CLAIM ────────────────────────────
+       The message string below was run through v2/src/lib/comms/smartParse.js
+       (2026-08-02, message timestamp Sun 2 Aug 2026 19:42) and the engine
+       returned, verbatim:
+
+         intent        'book'  (intentSource "could you do")
+         best candidate { dateISO 2026-08-06, time 09:00,
+                          label "Thu, Aug 6 · 9am", confidence 0.93 }
+         entities.access ["gate code 4417"]
+         entities.pets   ["dog"]
+         highlightSegments → hits on " Thursday" and "morning"
+         ConversationPane's suggestion strip → "Book " + cand.label
+
+       Every value drawn here is one of those. Nothing is invented. If you
+       change the message text you MUST re-run the parser and change these
+       with it — the previous version of this file drew an "Intent · Book"
+       row against a message beginning "Any chance you could do…", and that
+       phrasing returns intent NULL (book's pattern needs "could you do",
+       not "you could do"). It was a fabricated field.
+
+       ── TWO HARD RULES FOR EDITING THIS FILE ─────────────────────────────
+       1. NEVER write two consecutive hyphen-minus characters anywhere in a
+          comment in this file. SVG is XML, XML forbids that sequence inside
+          a comment, and a browser rejects the WHOLE document — the page
+          then shows a broken-image icon, not a degraded diagram. This bit
+          once already: the token names below were first written with their
+          real CSS leading dashes and silently killed all three files. That
+          is why they appear here stripped. It cannot be caught by inlining
+          the markup into an HTML page to measure it, because HTML comment
+          parsing is lenient where XML is not; it only shows up when the
+          file is loaded the way the page loads it, through <img>.
+       2. Colours are inlined hex because an SVG loaded through <img> cannot
+          see the page's custom properties. Every value is copied from
+          site/styles/carbon.css. Token names are written below WITHOUT
+          their leading dashes, per rule 1:
+
+            bg-1 #121215 · bg-2 #17171B · bg-3 #1D1D21 · ink-0 #f5f5f8 ·
+            ink-1 .84 · ink-2 .64 · ink-3 .50 · accent #3b82f6 ·
+            accent-solid #2563eb · panel-line .08
+       ═══════════════════════════════════════════════════════════════════ -->
+
+  <style>
+    text { font-family: Geist, Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .body { font-size: 21px; fill: rgba(245,245,248,0.84); }
+    .mark { fill: #f5f5f8; }
+    .key  { font-size: 19px; fill: rgba(245,245,248,0.64); }
+    .val  { font-size: 21px; font-weight: 550; fill: #f5f5f8; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    .btn  { font-size: 21px; font-weight: 550; fill: #ffffff; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    .foot { font-size: 19px; fill: rgba(245,245,248,0.50); }
+  </style>
+
+  <rect width="360" height="420" rx="14" fill="#121215"/>
+  <rect x="0.5" y="0.5" width="359" height="419" rx="13.5" stroke="rgba(255,255,255,0.08)"/>
+
+  <!-- ── what the customer sent ─────────────────────────────────────────── -->
+  <rect x="22" y="26" width="304" height="116" rx="12" fill="#1D1D21"/>
+  <text class="body">
+    <tspan x="40" y="58">Could you do the windows</tspan>
+    <tspan x="40" y="87"><tspan class="mark">Thursday morning</tspan>? Gate</tspan>
+    <tspan x="40" y="116">code 4417, dog in the yard.</tspan>
+  </text>
+  <!-- The two spans highlightSegments() actually returns: " Thursday" and
+       "morning", separately, with the space between them unhit. Drawn as
+       explicit lines rather than text-decoration because SVG <tspan>
+       underline support is uneven across engines, and a mark that silently
+       vanishes in one browser is the one detail this diagram exists to show.
+
+       The extents are MEASURED, not estimated: getSubStringLength on this
+       exact tspan at 21 units returns "Thursday" 84.2 and "morning" 78.94,
+       with a 5.77 space between, so the runs are 40 to 124.2 and 130.0 to
+       208.9. Estimated values put the second underline under the question
+       mark, which would be claiming the parser read punctuation it did not.
+       If you change the font stack or the size, re-measure. -->
+  <line x1="40" y1="93" x2="124" y2="93" stroke="#3b82f6" stroke-width="1.5"/>
+  <line x1="130" y1="93" x2="209" y2="93" stroke="#3b82f6" stroke-width="1.5"/>
+
+  <!-- ── what the app read out of it ────────────────────────────────────── -->
+  <rect x="22" y="164" width="316" height="122" rx="12" fill="#17171B"/>
+  <rect x="22.5" y="164.5" width="315" height="121" rx="11.5" stroke="rgba(255,255,255,0.08)"/>
+  <rect x="22" y="164" width="2" height="122" fill="#3b82f6"/>
+
+  <text class="key" x="42" y="196">When</text>
+  <text class="val" x="152" y="196">Thu, Aug 6 · 9am</text>
+
+  <text class="key" x="42" y="229">Access</text>
+  <text class="val" x="152" y="229">gate code 4417</text>
+
+  <text class="key" x="42" y="262">Pet</text>
+  <text class="val" x="152" y="262">dog</text>
+
+  <!-- ── the one tap ────────────────────────────────────────────────────── -->
+  <rect x="22" y="306" width="316" height="56" rx="10" fill="#2563eb"/>
+  <text class="btn" x="180" y="342" text-anchor="middle">Book Thu, Aug 6 · 9am</text>
+
+  <text class="foot" x="22" y="396">Nothing has been sent yet.</text>
+</svg>

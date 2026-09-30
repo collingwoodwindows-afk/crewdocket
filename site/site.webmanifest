@@ -1,0 +1,34 @@
+{
+  "id": "https://crewdocket.com/",
+  "name": "CrewDocket",
+  "short_name": "CrewDocket",
+  "description": "Field software for cleaning and exterior crews. A customer texts, CrewDocket fills in the booking, and waits for you to press send.",
+  "lang": "en-CA",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "theme_color": "#09090B",
+  "background_color": "#09090B",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# crewdocket.com — robots.txt
+# The whole marketing site is meant to be indexed. The CRM is not, and never
+# shares a hosting target with this site (see site/README.md, "The X-Robots
+# trap"). If you are ever tempted to add an app path here, add a hosting
+# target instead.
+
+User-agent: *
+Allow: /
+
+# Reserved for the byte-for-byte archive of the old page kept for rollback
+# (docs/marketing-site.md §7.4). NOT PRESENT TODAY — site/_attic/ does not
+# exist and nothing deploys one. The rule stands so that dropping an archive
+# there can never make it a search result; it is not a claim that one is there.
+Disallow: /_attic/
+
+# NOT LISTED HERE ON PURPOSE: /privacy and /terms. They are unreviewed legal
+# drafts and they are kept out of the index by a noindex meta tag on the pages
+# themselves, which is the only mechanism that actually works. Disallowing them
+# here would do the OPPOSITE of what it looks like — a crawler that is forbidden
+# to fetch the page never reads the noindex on it, and the bare URL can be
+# indexed anyway. Never add them.
+
+# The render source for og.png. Not a page; it only exists so the social card
+# can be regenerated rather than redrawn. It also carries its own noindex.
+Disallow: /og-card.source.html
+
+Sitemap: https://crewdocket.com/sitemap.xml

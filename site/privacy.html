@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+
+  <title>Privacy policy &mdash; CrewDocket</title>
+  <meta name="description" content="Who is accountable for your customers' information, exactly what CrewDocket stores, which companies touch it, which country it sits in, and how you get it back.">
+
+  <link rel="canonical" href="https://crewdocket.com/privacy">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <meta name="theme-color" content="#09090B">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CrewDocket">
+  <meta property="og:url" content="https://crewdocket.com/privacy">
+  <meta property="og:title" content="Privacy policy &mdash; CrewDocket">
+  <meta property="og:description" content="What CrewDocket stores about you and about your customers, who else touches it, and how you get it back.">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="stylesheet" href="styles/type.css">
+  <link rel="stylesheet" href="styles/carbon.css">
+  <link rel="stylesheet" href="styles/sections.css">
+
+  <style>
+    .doc { max-width: 42rem; }
+    .doc-meta {
+      margin-top: var(--s-3);
+      color: var(--ink-3);
+      font-size: var(--t-base);
+    }
+    .doc-intro { margin-top: var(--s-5); }
+
+    .doc-toc {
+      margin-top: var(--s-6);
+      background: var(--bg-1);
+      border: 1px solid var(--panel-line);
+      border-radius: var(--r-xl);
+      padding: var(--s-5);
+    }
+    .doc-toc h2 {
+      font-size: var(--t-base);
+      font-weight: 600;
+      color: var(--ink-2);
+      letter-spacing: 0;
+    }
+    .doc-toc ol { margin-top: var(--s-2); counter-reset: toc; }
+    .doc-toc li { border-top: 1px solid var(--line); counter-increment: toc; }
+    .doc-toc li:first-child { border-top: 0; }
+    .doc-toc a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--s-3);
+      min-height: 44px;
+      padding-block: var(--s-3);
+      padding-inline: var(--s-2);
+      margin-inline: calc(var(--s-2) * -1);
+      border-radius: var(--r-sm);
+      color: var(--ink-1);
+      font-size: var(--t-md);
+      line-height: 1.35;
+    }
+    .doc-toc a::before {
+      content: counter(toc);
+      flex: none;
+      min-width: 1.4em;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      font-size: var(--t-base);
+    }
+    .doc-toc a:hover {
+      background: var(--bg-3);
+      color: var(--ink-0);
+      text-decoration: none;
+    }
+
+    .doc-s {
+      padding-top: var(--s-7);
+      margin-top: var(--s-7);
+      border-top: 1px solid var(--line);
+    }
+    .doc-s--first { padding-top: 0; margin-top: 0; border-top: 0; }
+    .doc-s > h2 {
+      display: flex;
+      align-items: baseline;
+      gap: var(--s-3);
+      font-size: var(--t-xl);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .doc-s > h2 .n {
+      flex: none;
+      color: var(--ink-3);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      font-size: var(--t-lg);
+    }
+    .doc-s h3 {
+      margin-top: var(--s-6);
+      font-size: var(--t-md);
+      letter-spacing: -0.01em;
+    }
+    .doc-s p { margin-top: var(--s-4); }
+    .doc-s h3 + p { margin-top: var(--s-3); }
+    .doc-s em { font-style: normal; color: var(--ink-0); }
+    .doc-s strong { color: var(--ink-0); font-weight: 600; }
+
+    .doc-list { margin-top: var(--s-4); }
+    .doc-list li {
+      padding-block: var(--s-3);
+      border-top: 1px solid var(--line);
+      color: var(--ink-1);
+      font-size: var(--t-md);
+      line-height: 1.45;
+    }
+    .doc-list li:first-child { border-top: 0; }
+
+    .doc-scroll {
+      margin-top: var(--s-5);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .doc-table {
+      width: 100%;
+      min-width: 32rem;
+      border-collapse: collapse;
+      font-size: var(--t-base);
+    }
+    .doc-table th,
+    .doc-table td {
+      text-align: left;
+      padding: var(--s-3) var(--s-4) var(--s-3) 0;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .doc-table thead th {
+      border-top: 0;
+      padding-top: 0;
+      color: var(--ink-2);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .doc-table tbody th { color: var(--ink-0); font-weight: 500; }
+    .doc-table td { color: var(--ink-1); }
+    .doc-table td:last-child,
+    .doc-table th:last-child { padding-right: 0; }
+
+    .doc-callout {
+      margin-top: var(--s-5);
+      background: var(--bg-1);
+      border: 1px solid var(--panel-line);
+      border-radius: var(--r-xl);
+      padding: var(--s-5);
+    }
+    .doc-callout h3 { margin-top: var(--s-5); font-size: var(--t-md); }
+    .doc-callout h3:first-child { margin-top: 0; }
+    .doc-callout p { margin-top: var(--s-3); }
+
+    .doc-rail {
+      margin-top: var(--s-5);
+      padding-left: var(--s-4);
+      border-left: 2px solid var(--accent);
+      color: var(--ink-1);
+      line-height: 1.55;
+    }
+    .doc-rail strong { color: var(--ink-0); font-weight: 600; }
+
+    .doc-end { margin-top: var(--s-5); }
+
+    /* The door at the foot of a legal page. A buyer who reads to the bottom of
+       this one has usually finished deciding; the rule above it says the
+       document ended and something else begins. */
+    .doc-next-h {
+      margin-top: var(--s-8);
+      padding-top: var(--s-7);
+      border-top: 1px solid var(--line);
+    }
+
+    @media (min-width: 768px) {
+      .doc-s > h2 { font-size: var(--t-2xl); }
+      .doc-toc { padding: var(--s-6); }
+      .doc-toc ol { columns: 2; column-gap: var(--s-7); }
+      .doc-toc li { break-inside: avoid; }
+      .doc-toc li:first-child { border-top: 1px solid var(--line); }
+      .doc-table { min-width: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="wordmark" href="./index.html">CrewDocket</a>
+    <a class="link-lg" href="https://app.crewdocket.com/v2/">Sign in</a>
+    <a class="btn btn-primary head-cta" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="section section--open">
+    <div class="wrap doc">
+      <h1 class="h1">Privacy policy</h1>
+      <p class="doc-meta">Effective <span class="num">3 August 2026</span> &middot; Canada &mdash; PIPEDA and the substantially similar provincial statutes</p>
+      <p class="lede doc-intro">Your customers&rsquo; names, phone numbers, home addresses and photographs of their property go into this software. This page says exactly what happens to all of it, in the order a person actually wants to know.</p>
+
+      <nav class="doc-toc" aria-labelledby="toc-h">
+        <h2 id="toc-h">Contents</h2>
+        <ol>
+          <li><a href="#s1">The two roles, first</a></li>
+          <li><a href="#s2">What we collect about you</a></li>
+          <li><a href="#s3">What this website does</a></li>
+          <li><a href="#s4">What the product holds for you</a></li>
+          <li><a href="#s5">Photographs, and location</a></li>
+          <li><a href="#s6">Why we use information</a></li>
+          <li><a href="#s7">Consent, and text messages</a></li>
+          <li><a href="#s8">Who else touches it</a></li>
+          <li><a href="#s9">Where it is stored, and crossing the border</a></li>
+          <li><a href="#s10">How long we keep it</a></li>
+          <li><a href="#s11">How it is protected, and what we do not claim</a></li>
+          <li><a href="#s12">If there is a breach</a></li>
+          <li><a href="#s13">Requests from your customers</a></li>
+          <li><a href="#s14">Your own rights, and how to complain</a></li>
+          <li><a href="#s15">Marketing, children, changes, contact</a></li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap doc">
+
+      <section class="doc-s doc-s--first" id="s1">
+        <h2><span class="n">1</span>The two roles, first</h2>
+        <p>Almost every confusing thing about privacy in software like this comes from mixing up two different relationships. So they are separated at the top.</p>
+        <div class="doc-callout">
+          <h3>When it is your information</h3>
+          <p>Your name, your business, your email and phone number, your billing details, your support messages. Here <strong>CrewDocket is the organisation accountable</strong> for that information, and this policy tells you what we do with it.</p>
+          <h3>When it is your customers&rsquo; information</h3>
+          <p>The client list, addresses, phone numbers, job notes, photographs, invoices and message threads you keep in CrewDocket. Here <strong>you are the organisation accountable</strong>, and <strong>CrewDocket is your service provider</strong>. We hold and process it for you, on your instructions, to run the Service and for nothing else.</p>
+        </div>
+        <p>That division is not a preference, it is how PIPEDA works: an organisation that collects personal information stays accountable for it even when it hands it to a third party for processing, and it is required to use contractual means to ensure comparable protection. That is why the <a href="./terms.html#s12">terms of service</a> say the same thing, and why the written agreement between us is not optional paperwork.</p>
+        <p>Where the two overlap &mdash; a crew member is both a person we hold information about and someone you employ &mdash; the more protective reading applies.</p>
+      </section>
+
+      <section class="doc-s" id="s2">
+        <h2><span class="n">2</span>What we collect about you</h2>
+        <h3>When you open a workspace from the website</h3>
+        <p>Four things, and there is no fifth: the trade you pick, your business name, your email address, and a password. No card, no phone number, no home address, nothing about your revenue and nothing about how you heard of us. The password goes to our sign-in provider and is stored as a hash that we cannot read or reverse.</p>
+        <h3>When you ask about the product instead</h3>
+        <p>The founding-operator enquiry collects your name, your business name, your town, your crew size, what software you use now, and a phone number or email address. That is all of it, and every field is there because somebody reads the answer before calling you.</p>
+        <h3>When you are a customer</h3>
+        <ul class="doc-list">
+          <li>Account details: name, business name, email, phone, the crew you set up.</li>
+          <li>Billing details: what we invoiced, what was paid, and the tax applied. We do not see or store your card number; if you pay by card, the processor handles it.</li>
+          <li>Support: the emails, texts and calls between us, so that the next conversation starts where the last one ended.</li>
+          <li>Technical records: server logs containing IP address, timestamp, the page or request, and a browser user-agent string. Kept for security and debugging.</li>
+        </ul>
+        <p>We do not buy personal information about you from data brokers, and we do not enrich your record from third-party sources.</p>
+      </section>
+
+      <section class="doc-s" id="s3">
+        <h2><span class="n">3</span>What this website does</h2>
+        <p>This website sets <strong>no cookies</strong>, runs <strong>no third-party analytics</strong>, carries <strong>no advertising or tracking pixels</strong>, and embeds nothing from another company&rsquo;s domain. There is no consent banner because there is nothing to consent to.</p>
+        <p>The same is true inside the product, and it is worth stating because it is unusual: the typeface is served from our own domain rather than rented from a font network. So neither this site nor the pages your customers open &mdash; a quote, an invoice, a share link &mdash; hand a visitor&rsquo;s address to a third party just to draw the text.</p>
+        <p>One disclosure for completeness, because &ldquo;we don&rsquo;t track you&rdquo; is the kind of sentence that has to survive being checked: our web host records ordinary server logs for every request, including your IP address. That is how a web server works; it is not a profile and it is not shared.</p>
+      </section>
+
+      <section class="doc-s" id="s4">
+        <h2><span class="n">4</span>What the product holds for you</h2>
+        <p>When you use CrewDocket to run your crew, it stores what you put in it. Stated plainly rather than as &ldquo;service data&rdquo;, because these are real people&rsquo;s details:</p>
+        <ul class="doc-list">
+          <li><strong>Your customers&rsquo; phone numbers, email addresses and the service address of their home or business</strong> &mdash; street, city and postal code.</li>
+          <li><strong>Photographs of a customer&rsquo;s property</strong> &mdash; the before-and-after pictures your crew takes on site, stored against the job.</li>
+          <li><strong>Text-message threads</strong> between your business and your customers, in both directions, kept as written.</li>
+          <li>Job dates, notes and status; quotes, invoices, and what was paid.</li>
+          <li>Crew names, pay rates and payout records.</li>
+        </ul>
+        <p>All of that is your customers&rsquo; and your crew&rsquo;s information, held under section&nbsp;1&rsquo;s second heading. We do not mine it, sell it, share it with other operators, or use it to train anything.</p>
+        <p><strong>Do not put things in it that it is not built for.</strong> Card numbers, social insurance numbers, driver&rsquo;s licence numbers, health information and immigration status do not belong in a free-text job note. The <a href="./terms.html#s11">terms</a> say the same, and it is genuinely the single most useful privacy instruction on this page.</p>
+      </section>
+
+      <section class="doc-s" id="s5">
+        <h2><span class="n">5</span>Photographs, and location</h2>
+        <p>Two facts that are unusual enough to state plainly, because they are the opposite of what most field-service software does.</p>
+        <ul class="doc-list">
+          <li><strong>Photographs are stripped of their metadata.</strong> A phone photo of a house carries GPS coordinates accurate to the metre, the device serial and an exact timestamp. Every photo uploaded to CrewDocket is re-encoded before it is stored, and none of that is carried forward. Only the orientation is preserved, so portrait photos are not sideways. A customer&rsquo;s home address never ends up embedded in an image behind a shareable link.</li>
+          <li><strong>CrewDocket does not track your crew&rsquo;s location.</strong> There is no background location, no live map, no breadcrumb trail. The product does not ask the browser for a position at all.</li>
+        </ul>
+        <p>If either of those ever changes, it will change with notice, as an explicit setting that is off until somebody turns it on &mdash; not quietly in a release.</p>
+      </section>
+
+      <section class="doc-s" id="s6">
+        <h2><span class="n">6</span>Why we use information</h2>
+        <div class="doc-scroll">
+          <table class="doc-table">
+            <thead>
+              <tr><th scope="col">Purpose</th><th scope="col">What it uses</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Answering your enquiry</th><td>The details you sent, so a human can call you back.</td></tr>
+              <tr><th scope="row">Providing the Service</th><td>Your account details, and your operator data only as needed to run the features you use.</td></tr>
+              <tr><th scope="row">Delivering messages you send</th><td>Your customer&rsquo;s phone number and the text you wrote, passed to the carrier.</td></tr>
+              <tr><th scope="row">Billing you</th><td>Your account and billing details, and the tax rules that apply to you.</td></tr>
+              <tr><th scope="row">Support</th><td>Your messages to us, and &mdash; only when you ask us to look at something &mdash; the relevant part of your account.</td></tr>
+              <tr><th scope="row">Security and reliability</th><td>Server logs, error reports, access records.</td></tr>
+              <tr><th scope="row">Improving the product</th><td>Aggregated, de-identified counts. Never one operator&rsquo;s numbers as marketing, never a customer&rsquo;s identity.</td></tr>
+              <tr><th scope="row">Legal obligations</th><td>Tax and accounting records, and anything a court or regulator lawfully requires.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>We do not use personal information for a new purpose without asking, and we make no automated decisions about anyone that would have a legal or similarly significant effect on them.</p>
+      </section>
+
+      <section class="doc-s" id="s7">
+        <h2><span class="n">7</span>Consent, and text messages</h2>
+        <p>We collect and use your information with your consent, which for most of this is implied by asking us for the product and then using it. Consent for anything sensitive, or for a purpose you would not reasonably expect, is asked for expressly.</p>
+        <p>You can withdraw consent at any time, subject to legal and contractual limits &mdash; withdrawing consent to hold your account information means closing your account, because there is no account without it. Tell us and we will explain what withdrawing actually means before anything happens.</p>
+        <p>For <em>your customers&rsquo;</em> information, the consent that matters is the consent they gave <strong>you</strong>. Obtaining it, recording it and honouring its withdrawal is your responsibility as the accountable organisation. What the software does to help you keep that promise is concrete, so it is written out rather than implied.</p>
+
+        <h3>How a customer opts out</h3>
+        <ul class="doc-list">
+          <li>A customer who replies <strong>STOP</strong> is recorded as opted out immediately, by the software, without waiting for anybody to notice. The words it accepts are the ones the carriers accept &mdash; STOP, STOPALL, UNSUBSCRIBE, UNSUB, CANCEL, QUIT, END &mdash; and the keyword has to be the whole message, so &ldquo;can you cancel Thursday&rdquo; is treated as the reschedule it is, not as a withdrawal of consent.</li>
+          <li>From that moment they are excluded from every campaign and every bulk send. Their card in the app shows the opt-out plainly, with the date, so nobody has to remember.</li>
+          <li>A customer who later replies <strong>START</strong>, <strong>UNSTOP</strong> or <strong>YES</strong> is recorded as opted back in. Only they can do that &mdash; consent comes back from the person, not from the operator.</li>
+          <li>The opt-out is carried out at the carrier by our messaging provider as well as in the app, so it holds even if something on our side goes wrong.</li>
+          <li><strong>Opt-out status travels with your data.</strong> It is a column in the export, so if you leave you take the record of who said no with you, and you can honour it wherever you go next.</li>
+        </ul>
+
+        <h3>How often it messages</h3>
+        <p>There is no message frequency to publish, because <strong>nothing sends itself</strong>. The software has no scheduler and no automatic outbound path: every text that reaches a customer was sent by a person pressing send. The one thing it does on its own is record an opt-out, which is the opposite of contacting somebody. So the frequency is whatever you choose &mdash; and keeping it reasonable is on you, because CASL applies to your messages exactly as it applies to ours.</p>
+        <p>Section&nbsp;9 of the <a href="./terms.html#s9">terms</a> sets out what you are agreeing to about consent, identification and unsubscribes when you send messages through CrewDocket.</p>
+      </section>
+
+      <section class="doc-s" id="s8">
+        <h2><span class="n">8</span>Who else touches it</h2>
+        <p>Running the Service means other companies process information on our behalf. This is the complete current list. We will give notice before adding one that handles personal information.</p>
+        <div class="doc-scroll">
+          <table class="doc-table">
+            <thead>
+              <tr><th scope="col">Who</th><th scope="col">What they do</th><th scope="col">Where</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Google LLC &mdash; Firebase and Google Cloud</th>
+                <td>Hosting, the database your records live in, file storage for the photographs, sign-in and accounts, and the server code that runs the product.</td>
+                <td>United States</td>
+              </tr>
+              <tr>
+                <th scope="row">Twilio Inc.</th>
+                <td>Sending and receiving the text messages between your business and your customers. They process the phone number and the content of the message.</td>
+                <td>United States</td>
+              </tr>
+              <tr>
+                <th scope="row">Stripe</th>
+                <td>Card payments on your own invoices, through your own Stripe account and keys. Card details go to Stripe and never to us.</td>
+                <td>United States and Canada</td>
+              </tr>
+              <tr>
+                <th scope="row">Google Workspace</th>
+                <td>Our own business email, and &mdash; where you connect it &mdash; the pipeline that brings your business inbox into the product.</td>
+                <td>United States</td>
+              </tr>
+              <tr>
+                <th scope="row">Anthropic PBC</th>
+                <td>The AI assistant. When it is switched on and you use it, <strong>the message content you ask about is sent to Anthropic</strong>, which can include a customer&rsquo;s own words and their phone number. It is off unless it has been configured for your account, and while it is off nothing is sent.</td>
+                <td>United States</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Each of these is bound by its own agreement with us to process information only on our instructions and to protect it. We do not sell personal information to anyone, and there is no advertising network in this list because there is no advertising.</p>
+      </section>
+
+      <section class="doc-s" id="s9">
+        <h2><span class="n">9</span>Where it is stored, and crossing the border</h2>
+        <p>The providers above store and process information <strong>outside Canada, principally in the United States</strong>. That has a consequence PIPEDA requires us to state plainly rather than bury:</p>
+        <div class="doc-rail">
+          <p><strong>While information is in another country it is subject to that country&rsquo;s laws, and may be accessible to its courts, law enforcement and national-security authorities under that country&rsquo;s legal process, without notice to you or to us.</strong></p>
+        </div>
+        <p>This is true of essentially every cloud service a Canadian business uses, and saying it is not a warning about us in particular. It is the disclosure you are owed so that you can make your own decision &mdash; and so that you can make the same disclosure to your customers, which as the accountable organisation you may need to.</p>
+        <p>Where a Canadian region is available for a component, we intend to use it. We are not promising Canadian residency for your data today, because a database&rsquo;s region cannot be changed once it is created, and a promise we would have to migrate to keep is not a promise. If it matters to your business, say so before you start: it is a decision made once, at setup, and it is far easier to make it then.</p>
+      </section>
+
+      <section class="doc-s" id="s10">
+        <h2><span class="n">10</span>How long we keep it</h2>
+        <div class="doc-scroll">
+          <table class="doc-table">
+            <thead>
+              <tr><th scope="col">What</th><th scope="col">How long</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Enquiries about the product</th><td>Two years, or until you ask us to delete it, whichever comes first.</td></tr>
+              <tr><th scope="row">Your operator data</th><td>For as long as your account is open. After it closes: readable for thirty days, deleted from live systems within ninety days after that, or sooner on your written request.</td></tr>
+              <tr><th scope="row">Point-in-time backups</th><td>Seven days on a rolling window, then gone. Not available for ordinary use in the meantime.</td></tr>
+              <tr><th scope="row">Server logs</th><td>Thirty days.</td></tr>
+              <tr><th scope="row">Invoices and tax records</th><td>As long as Canadian tax law requires us to keep them &mdash; generally six years.</td></tr>
+              <tr><th scope="row">Breach records</th><td>Twenty-four months from the day the breach was determined to have occurred, as PIPEDA requires.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Deleted photographs are worth naming separately: when a photo is removed it is removed from storage, and a marker is kept so that a phone which had already cached it cannot quietly bring it back.</p>
+      </section>
+
+      <section class="doc-s" id="s11">
+        <h2><span class="n">11</span>How it is protected, and what we do not claim</h2>
+        <p>What is true today:</p>
+        <ul class="doc-list">
+          <li>Everything travels over TLS. There is no unencrypted path into or out of the product.</li>
+          <li>Our infrastructure provider encrypts data at rest by default, on disks we never touch.</li>
+          <li>Every person who signs in has their own account and a role, and the role is set by the server on the sign-in token rather than chosen by the device. What a role may <em>write</em> is enforced by the database itself, not by hiding a button: a crew account cannot alter the payout ledger, the crew adjustments or the business settings, and the stored credentials document is readable by the owner alone.</li>
+          <li>Stated plainly because it is the limit of the above: operator data is held as a single record that the app loads onto the device in one piece, which is what makes the day readable with no signal. <strong>Read access inside a business is therefore not yet as narrow as write access.</strong> A signed-in crew account holds more of the operator&rsquo;s book on the device than its screens present, including pay rates. Splitting that record so that reads are gated per collection is planned work, and it is described here rather than after it is finished.</li>
+          <li>There is no shared login. There was one &mdash; several accounts on a single password &mdash; and it was removed, because an account that walks out with a departing worker is a hole nothing else on this list can close.</li>
+          <li>Each operator runs in their own project, with its own database, its own file storage and its own keys.</li>
+          <li>Access to production data is limited to the people who operate the Service, which today is one person.</li>
+          <li>Point-in-time recovery is on, so an accidental deletion can be undone within the recovery window.</li>
+          <li>Job photographs are stripped of metadata before storage (section&nbsp;5).</li>
+        </ul>
+        <p>What we do <strong>not</strong> claim, because claiming it would be false:</p>
+        <ul class="doc-list">
+          <li>No SOC&nbsp;2, ISO&nbsp;27001 or equivalent certification, and none in progress. If that changes, the auditor will be named here.</li>
+          <li>No published uptime guarantee and no service-level agreement.</li>
+          <li>No independent penetration test has been performed.</li>
+          <li>No claim that any system is unbreakable. Nobody can honestly make it.</li>
+        </ul>
+        <p>If a security certification is a hard requirement for your business, this is the wrong software this year &mdash; and you should read that here rather than discover it in a procurement review.</p>
+      </section>
+
+      <section class="doc-s" id="s12">
+        <h2><span class="n">12</span>If there is a breach</h2>
+        <p>If personal information under our control is lost, accessed or disclosed without authority, we will:</p>
+        <ul class="doc-list">
+          <li>contain it first, and record it;</li>
+          <li>notify the affected operator <strong>without undue delay, and in any event within seventy-two hours</strong> of becoming aware &mdash; with what we know, what we do not yet know, and what we are doing;</li>
+          <li>help you meet your own obligations, including working out whether the breach creates a real risk of significant harm to an individual;</li>
+          <li>where the breach concerns information for which <em>we</em> are the accountable organisation and there is a real risk of significant harm, report it to the Office of the Privacy Commissioner of Canada and notify the individuals affected, as PIPEDA requires;</li>
+          <li>keep a record of every breach for twenty-four months, whether or not it was reportable, and produce it to the Commissioner on request.</li>
+        </ul>
+        <p>Where you are the accountable organisation, the decision to notify your customers and the regulator is yours. We will give you what you need to make it, and we will not stall.</p>
+      </section>
+
+      <section class="doc-s" id="s13">
+        <h2><span class="n">13</span>Requests from your customers</h2>
+        <p>If one of your customers asks to see, correct or delete what is held about them, that request goes to <strong>you</strong> &mdash; they are your customer and you are the accountable organisation. You can answer it yourself from inside the product.</p>
+        <p>If such a request reaches us directly, we will not answer it on your behalf. We will tell the person to contact you, tell you promptly that it came in, and help you respond if you ask.</p>
+      </section>
+
+      <section class="doc-s" id="s14">
+        <h2><span class="n">14</span>Your own rights, and how to complain</h2>
+        <p>For the information we hold about <em>you</em>, you can ask us to:</p>
+        <ul class="doc-list">
+          <li>tell you what we hold and what we have done with it;</li>
+          <li>give you a copy;</li>
+          <li>correct anything inaccurate;</li>
+          <li>delete it, subject to what we are legally required to keep;</li>
+          <li>explain a decision we made using it.</li>
+        </ul>
+        <p>Write to the address in section&nbsp;15. We will answer within thirty days, free of charge, or tell you why we need longer &mdash; which PIPEDA permits in limited circumstances, with notice.</p>
+        <p>If you are not satisfied with our answer, you can complain to the <strong>Office of the Privacy Commissioner of Canada</strong>, 30 Victoria Street, Gatineau, Quebec K1A 1H3, <span class="num">1-800-282-1376</span>, <a href="https://www.priv.gc.ca" rel="noopener">priv.gc.ca</a>. Residents of Alberta, British Columbia and Quebec may also have a provincial commissioner to go to. We would rather you told us first, but you are not required to.</p>
+      </section>
+
+      <section class="doc-s" id="s15">
+        <h2><span class="n">15</span>Marketing, children, changes, contact</h2>
+        <h3>Marketing to you</h3>
+        <p>If you give us your details and we send you a commercial email or text, it identifies us, says why you are receiving it, and carries an unsubscribe that works and that we honour within ten business days &mdash; because CASL applies to us exactly as it applies to you. Account, billing, security and service messages are not marketing, and they continue while you have an account.</p>
+        <h3>Children</h3>
+        <p>CrewDocket is sold to businesses and is not directed at children. We do not knowingly collect personal information from anyone under sixteen. If a crew member is a minor, their information is handled as employment information, and the operator is responsible for whatever consent that requires.</p>
+        <h3>Changes to this policy</h3>
+        <p>If we change it materially we will email account holders at least thirty days before it takes effect, and the date at the top will change. Old versions stay available on request.</p>
+        <h3>Contact</h3>
+        <p>The individual accountable for personal information at CrewDocket is <strong>Sam</strong>, who built it and who operates it. There is no privacy department to be routed through and no ticket queue: the person who answers is the person accountable.</p>
+        <p>Write to <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>. By post: CrewDocket, Collingwood, Ontario, Canada &mdash; email first and you will get the full mailing address the same day.</p>
+      </section>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap doc">
+      <h2 class="h2">The plain-language version</h2>
+      <p class="lede doc-intro">The questions this policy is the formal answer to &mdash; who can see my customers, can I get my book back out, what happens if you disappear &mdash; are answered in ordinary words, against what the software actually does, on the questions page.</p>
+      <p class="doc-end"><a class="btn btn-quiet" href="./faq.html">Read the questions</a></p>
+
+      <h2 class="h2 doc-next-h">If you read this because you were deciding</h2>
+      <p class="lede doc-intro">Most people who get to the bottom of a privacy policy came here to find out whether they could trust it, not to study it. If the answer was yes, you can start from here &mdash; you don&rsquo;t have to go back to the front page.</p>
+      <div class="close-mailto">
+        <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+        <a class="btn btn-quiet" href="mailto:sam@crewdocket.com?subject=A%20privacy%20question%20about%20CrewDocket">Ask me a privacy question</a>
+        <p class="close-fine">No card, no trial clock. If something on this page is the thing standing in your way &mdash; where the data sits, what leaves the country, what I won&rsquo;t claim &mdash; email me and say which part. I wrote it, so I can answer it.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-stack">
+
+    <p class="foot-line">
+      CrewDocket runs a real window-cleaning business in Collingwood every
+      day. Now it can run yours.
+    </p>
+
+    <div class="pc-foot-links">
+      <a href="./pricing.html">Pricing</a>
+      <a href="./faq.html">Questions</a>
+      <a href="./privacy.html" aria-current="page">Privacy</a>
+      <a href="./terms.html">Terms</a>
+    </div>
+
+    <div class="foot-meta">
+      <span>&copy; 2026 CrewDocket</span>
+      <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
+      <span>Collingwood, Ontario</span>
+    </div>
+
+  </div>
+</footer>
+
+<script src="scripts/site.js" defer></script>
+
+</body>
+</html>

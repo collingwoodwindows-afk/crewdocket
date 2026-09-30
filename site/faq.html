@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Questions &mdash; CrewDocket</title>
+  <meta name="description" content="Where your customers' information lives, how you get your whole book back out, who can see it, what happens with no signal in a driveway, and what happens if I disappear. Answered against what the software actually does.">
+
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+
+  <link rel="canonical" href="https://crewdocket.com/faq">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <meta name="theme-color" content="#09090B">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CrewDocket">
+  <meta property="og:url" content="https://crewdocket.com/faq">
+  <meta property="og:title" content="Questions &mdash; CrewDocket">
+  <meta property="og:description" content="The frightening questions a crew owner actually has, answered without a marketing hedge.">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="stylesheet" href="styles/type.css">
+  <link rel="stylesheet" href="styles/carbon.css">
+  <link rel="stylesheet" href="styles/sections.css">
+
+  <style>
+    .qa-p {
+      margin-top: var(--s-4);
+      max-width: var(--measure-max);
+    }
+
+    .qa-jump {
+      margin-top: var(--s-6);
+      background: var(--bg-1);
+      border: 1px solid var(--panel-line);
+      border-radius: var(--r-xl);
+      padding: var(--s-5);
+    }
+    .qa-jump h2 {
+      font-size: var(--t-base);
+      font-weight: 600;
+      color: var(--ink-2);
+      letter-spacing: 0;
+    }
+    .qa-jump ol { margin-top: var(--s-2); counter-reset: qa; }
+    .qa-jump li { border-top: 1px solid var(--line); counter-increment: qa; }
+    .qa-jump li:first-child { border-top: 0; }
+    .qa-jump a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--s-3);
+      min-height: 44px;
+      padding-block: var(--s-3);
+      padding-inline: var(--s-2);
+      margin-inline: calc(var(--s-2) * -1);
+      border-radius: var(--r-sm);
+      color: var(--ink-1);
+      font-size: var(--t-md);
+      line-height: 1.35;
+    }
+    .qa-jump a::before {
+      content: counter(qa);
+      flex: none;
+      min-width: 1.4em;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      font-size: var(--t-base);
+    }
+    .qa-jump a:hover {
+      background: var(--bg-3);
+      color: var(--ink-0);
+      text-decoration: none;
+    }
+
+    .qa {
+      padding-block: var(--s-7);
+      border-top: 1px solid var(--line);
+    }
+    .qa:first-child { border-top: 0; padding-top: 0; }
+    .qa h2 {
+      font-size: var(--t-xl);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      max-width: 22ch;
+    }
+    .qa p { max-width: var(--measure-max); }
+    .qa p + p { margin-top: var(--s-4); }
+    .qa em { font-style: normal; color: var(--ink-0); }
+
+    .qa-list { margin-top: var(--s-4); }
+    .qa-list li {
+      padding-block: var(--s-3);
+      border-top: 1px solid var(--line);
+      color: var(--ink-1);
+      font-size: var(--t-md);
+      line-height: 1.45;
+      max-width: var(--measure-max);
+    }
+    .qa-list li:first-child { border-top: 0; }
+    .qa-list strong { color: var(--ink-0); font-weight: 600; }
+
+    .qa-aside {
+      margin-top: var(--s-5);
+      padding-left: var(--s-4);
+      border-left: 2px solid var(--accent);
+      color: var(--ink-2);
+      font-size: var(--t-base);
+      line-height: 1.55;
+    }
+
+    .qa-back { margin-top: var(--s-5); }
+    .qa-back a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--ink-3);
+      font-size: var(--t-base);
+    }
+    .qa-back a:hover { color: var(--ink-1); }
+
+    @media (min-width: 768px) {
+      .qa h2 { font-size: var(--t-2xl); }
+      .qa-jump { padding: var(--s-6); }
+      .qa-jump ol { columns: 2; column-gap: var(--s-7); }
+      .qa-jump li { break-inside: avoid; }
+      .qa-jump li:first-child { border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="wordmark" href="./index.html">CrewDocket</a>
+    <a class="link-lg" href="https://app.crewdocket.com/v2/">Sign in</a>
+    <a class="btn btn-primary head-cta" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="section section--open">
+    <div class="wrap">
+      <h1 class="h1">Questions</h1>
+      <p class="lede qa-p">The ones a crew owner actually asks at the end of a call, answered the way I&rsquo;d answer them on the phone. Where the answer is &ldquo;not yet&rdquo;, it says not yet in the first sentence.</p>
+
+      <nav class="qa-jump" aria-labelledby="jump-h">
+        <h2 id="jump-h">On this page</h2>
+        <ol>
+          <li><a href="#data">What happens to my customers&rsquo; information?</a></li>
+          <li><a href="#leaving">Can I get my book back out?</a></li>
+          <li><a href="#billing">What if I stop paying?</a></li>
+          <li><a href="#who-sees">Who can see my customers?</a></li>
+          <li><a href="#signal">There&rsquo;s no signal in half the driveways I park in.</a></li>
+          <li><a href="#crew">What if my crew hates it?</a></li>
+          <li><a href="#disappear">What if you get bored, or get hit by a bus?</a></li>
+          <li><a href="#covenant">Will it text my customers on its own?</a></li>
+          <li><a href="#seasonal">I&rsquo;m seasonal. I&rsquo;m dead from November to April.</a></li>
+          <li><a href="#switch">I&rsquo;m on Jobber. How bad is switching?</a></li>
+          <li><a href="#trade">I&rsquo;m not a window cleaner.</a></li>
+          <li><a href="#cost">What does it cost?</a></li>
+          <li><a href="#who">Who are you?</a></li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+
+      <article class="qa" id="data">
+        <h2>What happens to my customers&rsquo; information?</h2>
+        <p>It goes into a database that belongs to your business and stays there. Nobody sells it, nobody mines it, no other operator sees it, and nothing in it trains anything.</p>
+        <p>Here is exactly what gets stored, so there are no surprises:</p>
+        <ul class="qa-list">
+          <li><strong>Your clients</strong> &mdash; names, service addresses, phone numbers, email addresses, whatever notes you keep on them.</li>
+          <li><strong>Your work</strong> &mdash; jobs, dates, what was done, quotes, invoices, what was paid and what is still owed.</li>
+          <li><strong>Photographs of customers&rsquo; property</strong> &mdash; the before-and-afters your crew takes on site.</li>
+          <li><strong>Text threads</strong> &mdash; the actual messages between your business and your customers, both directions.</li>
+          <li><strong>Your crew</strong> &mdash; names, pay rates, hours, payouts.</li>
+        </ul>
+        <p>Two things about that list are worth saying out loud because most field software does the opposite. Photographs are re-encoded before they are stored, which drops the GPS coordinates, the device serial and the timestamp a phone camera writes into every image &mdash; so a customer&rsquo;s home address never ends up embedded in a picture behind a shareable link. And the software never asks your phone where it is: there is no crew tracking, no live map, no breadcrumb trail, not as a setting and not switched off by default.</p>
+        <p>The companies that touch it on the way through are named, one by one, on the <a href="./privacy.html#s8">privacy page</a> &mdash; who they are, what they do, and which country they are in.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="leaving">
+        <h2>Can I get my book back out?</h2>
+        <p>Yes. One button in settings writes the whole thing to a file on your computer: clients, jobs, invoices, quotes, leads, payments, commercial jobs, standing plans, contractor batches, campaigns, crew, crew adjustments, payouts, your message templates and your settings.</p>
+        <p>The part that matters is <em>how</em> it runs. That button works off the data the app has already downloaded into your browser. It does not call my server, it does not need my permission, and there is nothing on my end to switch off. An export that goes through a vendor&rsquo;s server is an export that vendor can turn off; this one isn&rsquo;t.</p>
+        <p>It also checks itself. The file records how many rows of each kind it should contain, the app counts what it actually wrote, and it tells you if those two ever disagree &mdash; so a truncated backup announces itself instead of sitting on your disk looking fine.</p>
+        <p class="qa-aside">The honest shape of it today, in two parts. The whole-book button gives you one structured data file, which is the right thing to rebuild from but not the thing you open in Excel &mdash; the spreadsheet-friendly exports (clients, invoices, the tax report, sales, crew and payouts) are separate CSV buttons on their own screens. And your job photographs are not inside that file: they are image files sitting in storage, so the export points at them rather than containing them. Ask and I send you the photos with the rest, the same day. If getting out is ever awkward, that is my problem to solve, not yours to work around.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="billing">
+        <h2>What if I stop paying?</h2>
+        <p>Nothing dramatic happens, because there is nothing set up to do anything dramatic. There is no subscription system, nothing has your card, and I invoice you by hand each month. So there is no automated switch that trips at midnight on a missed payment.</p>
+        <p>What I can tell you for certain is that the way out is never the thing that gets locked. The export is a rule, not a favour, and the reason is not generosity: the people in that list are <em>your</em> customers, and under Canadian privacy law they have rights of access and correction that you cannot honour from an account somebody else has bolted shut. Holding your book hostage would make you unable to obey the law. That is not a lever I want to own.</p>
+        <p>There is also no contract, no minimum term and no cancellation flow to hunt for. You stop by telling me you&rsquo;re stopping. The written version is in the <a href="./terms.html">terms</a>.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="who-sees">
+        <h2>Who can see my customers?</h2>
+        <p>Inside your business: only the people you give an account to. Every person has their own account carrying a role, and the role is stamped onto their sign-in by the server &mdash; a phone cannot award itself one.</p>
+        <p>What that role hard-stops is <em>changing</em> things. A crew account cannot write to the payout ledger, the crew adjustments or your settings: the database refuses, so there is no menu to hide and no version of the app that gets around it. On their screens they get their own day and their own pay.</p>
+        <p>Now the part most vendors leave out, and it is the reason this answer is three paragraphs instead of one. Your business is stored as a single record and the app loads it onto the phone in one piece &mdash; that is the same design that lets a crew read the whole day in a driveway with no bars. So a crew account&rsquo;s browser holds more of your book than its screens ever show it, and somebody determined enough to open the developer tools on their own phone could read further than the app lets them tap, the pay-rate map included. The writes are locked, the screens are right, and the reads are not yet split. Breaking that one record into separate pieces so reading is gated the way writing already is, is the next job on that file. I&rsquo;d rather you heard it here than worked it out yourself in month four.</p>
+        <p>Every person gets their own account. There is no shared login. There was one, once &mdash; six accounts including the owner&rsquo;s sharing a single password that was sitting in the source code &mdash; and it was torn out. It mattered for an ordinary reason, not a dramatic one: a seasonal cleaner who left in October still held write access to the invoice book, and removing one person meant changing everybody&rsquo;s password on a working day.</p>
+        <p>Outside your business: each operator gets their own project, with its own database, its own storage and its own keys. Another CrewDocket business isn&rsquo;t a row in a table next to yours; it is somewhere else entirely.</p>
+        <p>And me. I am one person and I do the support, so I&rsquo;ll answer the awkward half of this plainly: I can reach the infrastructure your data sits on, in the same way any small vendor&rsquo;s founder can. What I don&rsquo;t claim is a certification I don&rsquo;t have &mdash; no SOC&nbsp;2, no ISO&nbsp;27001, no independent penetration test. <a href="./privacy.html#s11">The privacy page lists what is actually true of the security today, and what I refuse to claim</a>, in the same two columns.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="signal">
+        <h2>There&rsquo;s no signal in half the driveways I park in.</h2>
+        <p>You can read your whole day with no bars. The schedule, the addresses, the gate code, the customer&rsquo;s notes, what was done last time and what the job is worth are already on the phone and come up without a connection. The app itself is stored on the phone too &mdash; it opens on a dead signal instead of showing a browser error page.</p>
+        <p>What needs signal is <em>saving</em>. Marking a job done or writing a note goes through a transaction against the server, and with no bars it doesn&rsquo;t land. The app says so in those words &mdash; you get told the changes didn&rsquo;t save and that you&rsquo;ll need to redo them once you have signal &mdash; which is annoying and true. It does not show you a tick and quietly lose the work.</p>
+        <p><strong>Photographs are the exception, and they are the thing crews actually lose.</strong> A photo taken with no signal is shrunk and parked on the phone, survives the app being closed, and uploads itself when you come back into range. The day sheet shows you the count waiting. The limits, since a queue with no limit eventually eats the phone: forty photos parked at once, and anything still stranded after a week is dropped rather than kept forever.</p>
+        <p>An offline queue for the rest of it &mdash; the done taps and the notes &mdash; is being built. Until it ships, the words &ldquo;offline mode&rdquo; are not going on this website, because most driveways have a bar and the ones that don&rsquo;t are exactly where you&rsquo;d find out I&rsquo;d lied.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="crew">
+        <h2>What if my crew hates it?</h2>
+        <p>Here&rsquo;s what I can tell you, and what I can&rsquo;t.</p>
+        <p>What I can: there is nothing to install. It&rsquo;s a web page they add to the home screen &mdash; no app store, no download, no update to chase, no licence to buy for them, and no extra charge for adding a fourth person. The day sheet is one screen: the stops in drive order, the address, what&rsquo;s being done, and a done button. Their screens show their own jobs and their own pay and nothing else, which removes the two arguments that usually kill a rollout &mdash; &ldquo;why can he see my rate&rdquo; and &ldquo;I don&rsquo;t know which of these is mine&rdquo;. What sits behind those screens is <a href="#who-sees">answered exactly in the question above</a>, because &ldquo;the screen doesn&rsquo;t show it&rdquo; and &ldquo;the database won&rsquo;t hand it over&rdquo; are different sentences and I&rsquo;m not going to blur them.</p>
+        <p>What I can&rsquo;t: I haven&rsquo;t watched this software on somebody else&rsquo;s phone. It has run my own business every working day, but every mobile check in my development process was a desktop browser resized to phone width &mdash; which cannot see a software keyboard, a notch, or a real touch event. I found that out in July, wrote it down, and stopped calling mobile &ldquo;verified&rdquo;. Testing on a real iPhone and a real Android happens before anyone else&rsquo;s crew depends on it.</p>
+        <p>And the practical answer: if your crew won&rsquo;t use it, you stop, and there is no contract making that expensive. I would rather find that out in month one with you than argue about it in month nine.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="disappear">
+        <h2>What if you get bored, or get hit by a bus?</h2>
+        <p>Fair question, and it&rsquo;s the right one to ask a one-person company.</p>
+        <p>Two things are true. Your data isn&rsquo;t hostage to me being here &mdash; the export runs in your browser without touching my server, so it keeps working on a day I do not. And this isn&rsquo;t a side project I&rsquo;m going to lose interest in: it runs my own company. If CrewDocket stops, I stop invoicing. That&rsquo;s a harder guarantee than a funding round.</p>
+        <p>What I won&rsquo;t pretend: if the bus got me tomorrow, you&rsquo;d have your data and you would not have the software. That&rsquo;s the real shape of buying from one person. It is why there is no contract, and it is part of why the price is what it is. What happens to your book in an orderly shutdown is written down rather than left to trust &mdash; it&rsquo;s <a href="./terms.html#s15">section 15 of the terms</a>.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="covenant">
+        <h2>Will it text my customers on its own?</h2>
+        <p>No. Not once, not ever, and not as a setting buried three screens deep that you have to find and switch off.</p>
+        <p>CrewDocket reads an incoming text and fills in the reply, the booking, the invoice or the reminder &mdash; then it stops and waits for you. Every outbound path in the software ends at a person pressing send. There is no scheduler. There was one briefly; it was deleted in May 2026 and deliberately left disconnected so a routine deploy could never quietly bring it back.</p>
+        <p>The single exception is the opposite of contacting somebody: when a customer replies STOP, the software records that by itself, immediately, and excludes them from everything afterwards. Recording a refusal is not a message.</p>
+        <p>Everyone else in this market is racing to build an assistant that talks to your customers by itself. I&rsquo;m not going to. You&rsquo;ve met the customer who got the wrong message, and it went out in your name, not the software&rsquo;s.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="seasonal">
+        <h2>I&rsquo;m seasonal. I&rsquo;m dead from November to April.</h2>
+        <p>Nothing auto-charges you, because there is nothing set up to auto-charge you. No card on file, no subscription, no billing system at all &mdash; I send you an invoice by hand each month. So pausing for the winter is a text message, not a cancellation flow you have to hunt for and not a retention call you have to sit through.</p>
+        <p>Your book stays where it is either way. When you come back in April, the standing plans, the client history and last season&rsquo;s photos are exactly where you left them.</p>
+        <p>What a paused month costs is the one number I won&rsquo;t type on a web page before I&rsquo;ve said it to you out loud. Through the founding phase I set that by hand with each operator, and I would rather agree it with you than publish something I have to walk back. You get it in writing, before you start, not after.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="switch">
+        <h2>I&rsquo;m on Jobber. How bad is switching?</h2>
+        <p>Honestly? The importer isn&rsquo;t built yet. So today I do it: you send me your export, I load your clients, your jobs and your open invoices, and you start with your own book in front of you instead of an empty screen.</p>
+        <p>That&rsquo;s an afternoon of my time and almost none of yours, and it&rsquo;s a large part of why I&rsquo;m only taking ten businesses to begin with.</p>
+        <p>The other half of the switch is your texting number, and that one has a clock I don&rsquo;t control &mdash; carrier registration for a business number runs for weeks. We start it on day one for exactly that reason. <a href="./pricing.html#sms-h">The pricing page explains the wait, and what a text actually costs once Canadian carrier fees are counted.</a></p>
+        <p>What I&rsquo;m not going to tell you is that there&rsquo;s a one-click Jobber importer, because there isn&rsquo;t one, and you&rsquo;d find that out in the first ten minutes.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="trade">
+        <h2>I&rsquo;m not a window cleaner.</h2>
+        <p>Then read this bit carefully, because I&rsquo;d rather lose the sale than surprise you in week two.</p>
+        <p>CrewDocket was built for window cleaning, and it shows in exactly two places:</p>
+        <ul class="qa-list">
+          <li>Crew pay is modelled as a percentage of what the job was worth. That&rsquo;s the norm in window cleaning and pressure washing. It is wrong for a landscaper paid hourly or a roofer paid per square.</li>
+          <li>The text-reading engine knows window-cleaning words. It&rsquo;ll read &ldquo;Thursday afternoon&rdquo; or &ldquo;can you come back, the front ones streaked&rdquo; for anybody. &ldquo;Four storefronts and the transoms&rdquo; only lands here.</li>
+        </ul>
+        <p>Everything else &mdash; scheduling, quoting, deposits, invoicing, chasing, photos, standing plans, crew payouts, per-job profit &mdash; doesn&rsquo;t care what the work is, only that a crew turned up at an address and did it.</p>
+        <p class="qa-aside">If you&rsquo;re in an hourly trade, say so on the call. There&rsquo;s an honest stopgap the software already handles today &mdash; set the crew percentage to zero and pay per job &mdash; and proper hourly pay is a real build rather than a switch I can flip for you.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="cost">
+        <h2>What does it cost?</h2>
+        <p>One price, for the business, not per person on your crew. No add-on tier holding the good part hostage. The figure itself we agree on the call &mdash; through the founding phase I set it with each operator rather than posting one, and yours goes in writing before you start. <a href="./pricing.html">Everything it includes, and the list of what isn&rsquo;t built yet, are on one page.</a></p>
+        <p>Texting is the cost that catches people out, so it is on that page too, with the real Ontario numbers rather than the sticker rate.</p>
+        <p class="qa-aside">No card, no trial clock, no contract. During the founding phase I invoice you by hand out of CrewDocket itself &mdash; which is also the fastest way to see what your own customers will receive.</p>
+        <p>You don&rsquo;t have to settle the price to look at it. <a href="https://app.crewdocket.com/#/signup">Open a workspace</a> &mdash; a minute, no card &mdash; and your trade&rsquo;s price list goes in for you. Or <a href="#founding-operator">email me first</a> and we do the call before anything else.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+      <article class="qa" id="who">
+        <h2>Who are you?</h2>
+        <p>Sam, in Collingwood, Ontario. I clean windows. I built this because I was running a crew out of my head, my phone and a notebook in the truck, and everything I tried was designed by people who had never stood in a driveway on a Sunday night trying to remember what somebody was owed.</p>
+        <p>It runs my company: the crew&rsquo;s schedule, the customer texts, the invoices, the pay. <a href="./index.html">The longer version, and what&rsquo;s actually behind each claim, is on the front page.</a></p>
+        <p>If your question isn&rsquo;t on this page, email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a> and ask it. I answer them myself, including the ones where the answer is no.</p>
+        <p class="qa-back"><a href="#main">Back to the list</a></p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section" id="founding-operator" aria-labelledby="close-h">
+    <div class="wrap">
+
+      <div class="close-ask">
+        <h2 class="h2" id="close-h">Ten operators. Locked price. My phone number.</h2>
+        <p class="lede">If those answers were the ones you needed, you don&rsquo;t have to go back to the front page to start. Open your workspace now and we do the setup call after &mdash; or email me first and we do it the other way round. Either way you keep the founding price for as long as you&rsquo;re a customer.</p>
+
+        <div class="close-mailto" id="founding-mailto">
+          <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+          <a class="btn btn-quiet"
+             href="mailto:sam@crewdocket.com?subject=Founding%20operator%20%E2%80%94%20CrewDocket&amp;body=Your%20name%3A%0D%0ABusiness%20name%3A%0D%0ATown%3A%0D%0ACrew%20size%3A%0D%0AWhat%20you%20use%20now%3A%0D%0APhone%20or%20email%3A%0D%0A%0D%0A(Sam%20%E2%80%94%20I'd%20like%20the%20founding-operator%20price.)">Email me instead</a>
+          <p class="close-fine">Starting takes about a minute and puts your trade&rsquo;s price list in for you &mdash; no card, no trial clock. Email opens a note with the six things I need to set you up on a call: your name, your business, your town, your crew size, what you use now, and how to reach you. Either way, if it isn&rsquo;t right for you I&rsquo;ll tell you.</p>
+        </div>
+
+        <form class="close-form" id="founding-form" method="post" action="{{LEAD_ENDPOINT}}" hidden>
+          <div class="close-hp" aria-hidden="true">
+            <label for="f-company-url">Leave this empty</label>
+            <input type="text" id="f-company-url" name="company_url" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="close-field">
+            <label for="f-name">Your name</label>
+            <input type="text" id="f-name" name="name" autocomplete="name" required>
+          </div>
+
+          <div class="close-field">
+            <label for="f-business">Business name</label>
+            <span class="why">So I know what to put on your invoices before we talk.</span>
+            <input type="text" id="f-business" name="business" autocomplete="organization">
+          </div>
+
+          <div class="close-field">
+            <label for="f-town">Town</label>
+            <span class="why">Tax and business-texting rules are provincial. This decides whether I can set you up properly today.</span>
+            <input type="text" id="f-town" name="town" autocomplete="address-level2">
+          </div>
+
+          <div class="close-field">
+            <fieldset>
+              <legend>Crew size</legend>
+              <span class="why">It changes nothing about the price. It tells me how long your setup call needs to be.</span>
+              <div class="close-choices">
+                <label class="close-choice"><input type="radio" name="crew" value="1"><span>1</span></label>
+                <label class="close-choice"><input type="radio" name="crew" value="2-3"><span>2&ndash;3</span></label>
+                <label class="close-choice"><input type="radio" name="crew" value="4-6"><span>4&ndash;6</span></label>
+                <label class="close-choice"><input type="radio" name="crew" value="7+"><span>7+</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="close-field">
+            <label for="f-current">What you use now</label>
+            <span class="why">Spreadsheet, Jobber, paper, nothing. This is the field I actually read &mdash; it tells me whether I can move your book across, and what to build next.</span>
+            <input type="text" id="f-current" name="current">
+          </div>
+
+          <div class="close-field">
+            <label for="f-contact">Phone or email</label>
+            <span class="why">Whichever you&rsquo;d rather I use. I text.</span>
+            <input type="text" id="f-contact" name="contact" autocomplete="tel" required>
+          </div>
+
+          <div class="close-submit">
+            <button class="btn btn-primary" type="submit">Get the founding-operator price</button>
+            <p class="close-fine">No card. No trial clock. If it isn&rsquo;t right for you I&rsquo;ll tell you.</p>
+          </div>
+        </form>
+
+        <div class="close-result" id="founding-ok" role="status" hidden>
+          Got it. I&rsquo;ll text you within a day &mdash; usually the same evening.
+          <span class="close-sig">&mdash; Sam, Collingwood</span>
+        </div>
+
+        <div class="close-result" id="founding-err" role="alert" hidden>
+          That didn&rsquo;t send. Email me directly: <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
+        </div>
+
+        <div class="close-notask">
+          <h3>What I don&rsquo;t ask you for</h3>
+          <ul>
+            <li>How you heard about us.</li>
+            <li>Your estimated annual revenue.</li>
+            <li>A credit card, to look at software you haven&rsquo;t used yet.</li>
+            <li>A countdown, an offer that expires, or a call you have to sit through before you see a price.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-stack">
+
+    <p class="foot-line">
+      CrewDocket runs a real window-cleaning business in Collingwood every
+      day. Now it can run yours.
+    </p>
+
+    <div class="pc-foot-links">
+      <a href="./pricing.html">Pricing</a>
+      <a href="./faq.html" aria-current="page">Questions</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms</a>
+    </div>
+
+    <div class="foot-meta">
+      <span>&copy; 2026 CrewDocket</span>
+      <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
+      <span>Collingwood, Ontario</span>
+    </div>
+
+  </div>
+</footer>
+
+<script src="scripts/site.js" defer></script>
+
+</body>
+</html>

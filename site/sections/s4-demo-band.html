@@ -1,0 +1,56 @@
+<!-- ===========================================================================
+     PARTIAL: s4-demo-band — the demo band (docs/marketing-site.md §S4)
+
+     REQUIRES, in <head>:
+       <link rel="stylesheet" href="styles/carbon.css">
+       <link rel="stylesheet" href="sections/s4-demo-band.css">
+
+     ⚠⚠ GATE — DO NOT MOUNT THIS PARTIAL YET. ⚠⚠
+     The button points at https://demo.crewdocket.com/, which does not resolve.
+     It is blocked on ownership items #6 (a build:demo script + a hosting
+     target) and #7 (the demo chrome: the persistent band, the reset, the
+     phone-first entry). site/index.html holds the matching hero demo link
+     commented out for the same reason.
+
+     A button that 404s is the same broken promise as a fabricated statistic —
+     it is the exact defect this rebuild exists to remove (spec §0: every CTA
+     on the old page pointed at a differently-named product). Until the demo
+     host answers, either leave this partial out of the page, or point the
+     button at #founding-operator.
+
+     WHEN IT IS MOUNTED, THIS COPY IS ALREADY TRUE:
+       "invented customers"   v2/src/lib/seed.js — deterministic (mulberry32,
+                              fixed seed), "mirrors the real cwc/data schema
+                              EXACTLY" and "contains ZERO real customer data".
+                              Every name, phone, email and address is invented.
+       "nothing you press
+        reaches anybody"      v2/src/lib/demo.js — in DEMO mode the app skips
+                              Firebase auth entirely and performs NO Firestore
+                              reads and NO Firestore writes. It cannot text a
+                              customer because it cannot reach the network.
+                              This is true by construction, not by policy.
+       "the same on every
+        load"                 the fixed PRNG seed. Worth saying: it is why the
+                              demo can be screenshotted for this site without
+                              the images ever drifting from the product.
+     =========================================================================== -->
+<section class="section demo-band" id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+
+    <h2 class="h2" id="demo-h">Don&rsquo;t take my word for it. Open it.</h2>
+
+    <p class="lede demo-sub">
+      A full book of work &mdash; a season of jobs, quotes, invoices and crew
+      pay. Invented customers, real software. Nothing you press in there sends
+      a text, an email or an invoice to anybody, because the demo has no way to
+      reach the outside world at all.
+    </p>
+
+    <p class="demo-actions">
+      <a class="btn btn-primary btn-lg" href="https://demo.crewdocket.com/">Open the demo</a>
+    </p>
+
+    <p class="demo-fine">No sign-in. Best on the phone you&rsquo;re holding.</p>
+
+  </div>
+</section>

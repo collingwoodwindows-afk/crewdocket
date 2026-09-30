@@ -1,0 +1,171 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   pricing-page.css — page furniture for site/pricing.html and site/faq.html.
+   Load AFTER styles/carbon.css.
+
+   NO TOKENS DEFINED HERE. Everything is consumed from carbon.css.
+   Every class is prefixed `pc-` so it cannot collide with the shell
+   vocabulary (.wrap .section .btn .rows .site-head …) or with any section
+   another agent owns.
+
+   Three things live here and nothing else:
+     1. the draft band, which must be impossible to publish by accident;
+     2. the header/footer cross-links, because a site with more than one page
+        needs a way between them;
+     3. the question-and-answer layout for faq.html.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. the draft band ─────────────────────────────────────────────────────
+   Deliberately loud, deliberately ugly to leave in. These pages carry
+   unresolved template tokens and an unapproved price; a published price is a
+   promise, so the page announces that it is not ready. DELETE this element
+   from the HTML in the same change that resolves the tokens it lists. ────── */
+.pc-draft {
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line-2);
+  padding-block: var(--s-3);
+  color: var(--ink-1);
+  font-size: var(--t-base);
+  line-height: 1.5;
+}
+.pc-draft strong { color: var(--ink-0); font-weight: 600; }
+.pc-draft code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.pc-draft ul { margin-top: var(--s-2); }
+.pc-draft li {
+  position: relative;
+  padding: 3px 0 3px var(--s-4);
+  color: var(--ink-2);
+}
+.pc-draft li::before {
+  content: "";
+  position: absolute; left: 0; top: 12px;
+  width: 4px; height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--ink-3);
+}
+
+/* ─── 2. cross-links ────────────────────────────────────────────────────────
+   index.html's header carries a CTA and no nav, which is right for a single
+   page. Once /pricing and /faq exist a visitor needs a way between them, so
+   these two pages carry a two-item nav. It is sentence case, it is not a
+   hamburger, and it fits on a 375px screen beside the wordmark. ─────────── */
+.pc-nav { display: flex; gap: var(--s-1); }
+.pc-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--s-3);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--t-md);
+}
+.pc-nav a:hover { color: var(--ink-0); background: var(--bg-2); text-decoration: none; }
+.pc-nav a[aria-current="page"] { color: var(--ink-0); }
+
+/* Standalone links, not prose links, so they take the 44px touch floor
+   unconditionally rather than through carbon.css's @media (hover: none) —
+   a measured pass at 375px caught these at 22px tall. The -12px inline
+   margin keeps them optically flush with the footer's left edge while the
+   tap target stays full size. */
+.pc-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-inline-start: -12px;
+}
+.pc-foot-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--t-base);
+}
+.pc-foot-links a:hover { color: var(--ink-0); background: var(--bg-1); text-decoration: none; }
+
+/* ─── 3. the questions ──────────────────────────────────────────────────────
+   No accordion. Every answer is visible, in the source, at all times: these
+   are the frightening questions, and hiding an honest answer behind a
+   disclosure triangle reads as hiding it. It also means the page needs no
+   JavaScript and every answer is crawlable. ─────────────────────────────── */
+.pc-jump { margin-top: var(--s-6); }
+.pc-jump h2 {
+  font-size: var(--t-base);
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+.pc-jump ol { margin-top: var(--s-2); }
+.pc-jump li { border-top: 1px solid var(--line); }
+.pc-jump li:first-child { border-top: 0; }
+.pc-jump a {
+  display: block;
+  padding-block: var(--s-3);
+  min-height: 44px;
+  color: var(--ink-1);
+  font-size: var(--t-md);
+  line-height: 1.4;
+}
+.pc-jump a:hover { color: var(--ink-0); }
+
+.pc-qa {
+  padding-block: var(--s-6);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--s-5);
+}
+.pc-qa:first-child { border-top: 0; padding-top: 0; }
+.pc-qa h2 {
+  font-size: var(--t-xl);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.pc-qa p {
+  margin-top: var(--s-3);
+  color: var(--ink-1);
+  max-width: var(--measure-max);
+}
+/* The aside is the sentence a salesperson would leave out. It is one step
+   quieter, never quieter than that — nothing load-bearing goes below ink-2
+   on a page read in daylight. */
+.pc-qa .pc-aside { color: var(--ink-2); font-size: var(--t-md); }
+.pc-qa ul { margin-top: var(--s-3); }
+.pc-qa ul li {
+  position: relative;
+  padding: 5px 0 5px var(--s-4);
+  color: var(--ink-1);
+  max-width: var(--measure-max);
+}
+.pc-qa ul li::before {
+  content: "";
+  position: absolute; left: 0; top: 14px;
+  width: 4px; height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--ink-3);
+}
+/* "Back to the list" is a standalone link, not a link inside running prose,
+   so it takes the 44px touch floor unconditionally. carbon.css excludes bare
+   `a` from its floor (correctly — a 44px min-height on an inline prose link
+   blows up paragraph leading), and its floor is keyed to @media (hover: none),
+   which a desk browser never reports. A measured pass at 375px caught all ten
+   of these at 19px tall. */
+.pc-back { margin-top: var(--s-2); }
+.pc-back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  margin-inline-start: -12px;
+  border-radius: var(--r-md);
+  color: var(--ink-3);
+  font-size: var(--t-base);
+}
+.pc-back a:hover { color: var(--ink-1); background: var(--bg-1); text-decoration: none; }
+
+@media (min-width: 768px) {
+  .pc-qa { padding-block: var(--s-7); }
+  .pc-qa h2 { font-size: var(--t-2xl); }
+}

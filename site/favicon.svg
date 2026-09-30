@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="CrewDocket">
+  <title>CrewDocket</title>
+  <!-- CARBON mark. Tile = bg-0 #09090B, hairline = rgba(255,255,255,.11).
+       The cobalt rail is the app's own "active row" seam (app.css:659).
+       Three ink rows = the docket. One accent. No gradient. No glow.
+
+       TOKEN NAMES ARE WRITTEN WITHOUT THEIR LEADING DASHES ON PURPOSE.
+       XML forbids two consecutive hyphens inside a comment, so writing the
+       real CSS custom-property name here makes the browser reject this
+       ENTIRE file and the tab falls back to a blank icon. That is not a
+       hypothetical: this file shipped broken that way and was caught on
+       2026-08-03 by site/scripts/verify-assets.mjs, which now fails the
+       build on it. Do not put the dashes back. -->
+  <rect width="100" height="100" rx="22" fill="#09090B"/>
+  <rect x="0.5" y="0.5" width="99" height="99" rx="21.5" fill="none" stroke="#ffffff" stroke-opacity="0.11"/>
+  <rect x="26" y="26" width="8" height="48" rx="4" fill="#3b82f6"/>
+  <rect x="40" y="26" width="34" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.84"/>
+  <rect x="40" y="45.5" width="26" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.64"/>
+  <rect x="40" y="65" width="17" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.50"/>
+</svg>

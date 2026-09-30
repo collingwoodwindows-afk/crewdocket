@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  Source for og.png (1200×630). Not a page — it exists so the social card can
+  be re-rendered instead of redrawn. Re-render:
+
+    chrome --headless=new --disable-gpu --hide-scrollbars \
+           --force-device-scale-factor=1 --window-size=1200,630 \
+           --screenshot=og.png file:///…/og-card.source.html
+
+  Typographic on purpose: the wordmark, the H1, one true sentence, the domain.
+  No drawn dashboard, no numbers. Replace og.png with a real screenshot from
+  the demo build when one exists (docs/marketing-site.md §6).
+
+  THE HEADLINE IS NOT FREE TEXT. It must be the H1 of site/index.html,
+  character for character. It drifted once: the page cut "Six taps." from its
+  H1 and this file kept it, so for a while the first thing a stranger saw when
+  the link was shared was a headline that appeared nowhere on the site. If you
+  change one, change the other in the same commit.
+
+  THE CARD IS NOT WIRED UP YET, and that is a bigger defect than the wording
+  was. Measured 2026-08-03: no page in site/ carries an og:image or a
+  twitter:image, and every page declares twitter:card="summary" — the small
+  square card, which never shows a 1200x630 image at all. Until somebody who
+  owns the <head> adds, to every page:
+
+      <meta property="og:image" content="https://crewdocket.com/og.png">
+      <meta property="og:image:width"  content="1200">
+      <meta property="og:image:height" content="630">
+      <meta property="og:image:alt" content="CrewDocket - booked from a text message">
+      <meta name="twitter:card" content="summary_large_image">
+
+  ...this file and og.png render for nobody.
+-->
+<html lang="en-CA"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>og.png source — CrewDocket</title>
+<style>
+  html,body{margin:0;padding:0;background:#09090B;overflow:hidden}
+  body{
+    width:1200px;height:630px;
+    /* THE SAME STACK THE SITE USES, verbatim from carbon.css --font-sans.
+       It said "Segoe UI Variable Display" first until 2026-08-03, which is a
+       different typeface from the one the page renders in on the same machine
+       — so the card and the page it advertises were set in two different
+       fonts. A display cut is not worth that. */
+    font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,'Helvetica Neue',Arial,sans-serif;
+    color:#f5f5f8;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:72px 80px;box-sizing:border-box;
+    -webkit-font-smoothing:antialiased;
+  }
+  .top{display:flex;align-items:center;gap:16px}
+  .top svg{display:block;width:44px;height:44px}
+  .wordmark{font-size:28px;font-weight:600;letter-spacing:-0.01em}
+  h1{
+    margin:0;font-size:76px;line-height:1.04;font-weight:600;
+    letter-spacing:-0.03em;max-width:1040px;   /* .h1's tracking, exactly */
+  }
+  .rule{height:3px;border-radius:2px;background:#3b82f6;width:64px;margin:36px 0 28px}
+  p{margin:0;font-size:27px;line-height:1.45;font-weight:400;
+    color:rgba(245,245,248,0.64);max-width:880px;letter-spacing:-0.005em}
+  .foot{font-size:22px;color:rgba(245,245,248,0.50);letter-spacing:-0.005em}
+</style></head><body>
+
+  <div class="top">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#121215"/>
+      <rect x="0.5" y="0.5" width="99" height="99" rx="21.5" fill="none" stroke="#ffffff" stroke-opacity="0.11"/>
+      <rect x="26" y="26" width="8" height="48" rx="4" fill="#3b82f6"/>
+      <rect x="40" y="26" width="34" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.84"/>
+      <rect x="40" y="45.5" width="26" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.64"/>
+      <rect x="40" y="65" width="17" height="9" rx="4.5" fill="#f5f5f8" fill-opacity="0.50"/>
+    </svg>
+    <span class="wordmark">CrewDocket</span>
+  </div>
+
+  <div>
+    <h1>Booked from a text message.</h1>
+    <div class="rule"></div>
+    <p>A customer texts. CrewDocket reads it, fills in the booking, and waits for you to press send.</p>
+  </div>
+
+  <div class="foot">Field software for cleaning and exterior crews &middot; crewdocket.com</div>
+
+</body></html>

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>CrewDocket — booked from a text message</title>
+  <meta name="description" content="A customer texts. CrewDocket reads it, fills in the booking, and waits for you to press send. Built by a window cleaner — it runs his company in Collingwood every day.">
+
+  <link rel="canonical" href="https://crewdocket.com/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <meta name="theme-color" content="#09090B">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CrewDocket">
+  <meta property="og:url" content="https://crewdocket.com/">
+  <meta property="og:title" content="CrewDocket — booked from a text message">
+  <meta property="og:description" content="CrewDocket runs a real window-cleaning business in Collingwood every day. Now it can run yours.">
+  <meta property="og:locale" content="en_CA">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="stylesheet" href="styles/carbon.css">
+  <link rel="stylesheet" href="styles/sections.css">
+</head>
+
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="wordmark" href="./index.html">CrewDocket</a>
+    <a class="link-lg" href="https://app.crewdocket.com/v2/">Sign in</a>
+    <a class="btn btn-primary head-cta" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero">
+    <div class="wrap hero-stack">
+
+      <h1>Booked from a text message.</h1>
+
+      <p class="lede">
+        The crew gets the day. The invoice writes itself.
+      </p>
+
+      <figure class="fold-art">
+
+        <div class="fa-panel">
+
+          <div class="fa-block">
+            <p class="fa-who">
+              <span class="fa-name">Wendy Marsh</span>
+              <span class="fa-time">Sun, 7:42 pm</span>
+            </p>
+            <blockquote class="fa-msg">
+              Could you do the windows <mark class="fa-hit">Thursday</mark>
+              <mark class="fa-hit">morning</mark>? Gate code 4417, dog in the yard.
+            </blockquote>
+          </div>
+
+          <div class="fa-block fa-read">
+            <p class="fa-read-h">Read from that message</p>
+            <dl class="fa-rows">
+              <div class="fa-row">
+                <dt>When</dt>
+                <dd class="num">Thu, Aug 6 &middot; 9am</dd>
+              </div>
+              <div class="fa-row">
+                <dt>Access</dt>
+                <dd class="num">gate code 4417</dd>
+              </div>
+              <div class="fa-row">
+                <dt>Pet</dt>
+                <dd>dog</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="fa-block">
+            <p class="fa-chips">
+              <span class="fa-chip num">Book Thu, Aug 6 &middot; 9am</span>
+              <span class="fa-chip fa-chip-quiet">Draft reply</span>
+            </p>
+            <p class="fa-foot">
+              Nothing has gone to Wendy. CrewDocket drafts &mdash; you press send.
+            </p>
+          </div>
+
+        </div>
+
+        <figcaption class="fa-cap">
+          Drawn, not a screenshot. Wendy is invented &mdash; the read-out is what
+          the parser really returns.
+        </figcaption>
+
+      </figure>
+
+      <p class="proof">
+        I clean windows in <strong>Collingwood</strong>. This runs my company
+        every day.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+        <a class="cta-alt" href="#founding-operator">Or talk to me first</a>
+      </div>
+
+    </div>
+  </section>
+
+
+  <section class="section" aria-labelledby="problem-h">
+    <div class="wrap">
+      <h2 class="sr-only" id="problem-h">The problem</h2>
+
+      <p class="problem-lead">
+        It&rsquo;s Sunday night. You&rsquo;ve got a text from a customer about Thursday, a
+        job you did on Wednesday that hasn&rsquo;t been invoiced, and no idea what you
+        owe the guy who did it.
+      </p>
+
+      <ul class="loose" data-reveal-seq>
+        <li class="loose-slip">
+          <p class="loose-what">A text about Thursday</p>
+          <p class="loose-where">in your phone</p>
+        </li>
+        <li class="loose-slip">
+          <p class="loose-what">Wednesday&rsquo;s job, not invoiced</p>
+          <p class="loose-where">in your head</p>
+        </li>
+        <li class="loose-slip">
+          <p class="loose-what">What you owe the man who did it</p>
+          <p class="loose-where">in a notebook in the truck</p>
+        </li>
+      </ul>
+
+      <p class="problem-body">
+        None of that is on a screen. It&rsquo;s in your head, your phone, and a
+        notebook in the truck.
+      </p>
+
+      <p class="problem-turn">That&rsquo;s the job CrewDocket does.</p>
+    </div>
+  </section>
+
+
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+
+      <h2 class="h2" id="how-h">A customer texts. You end up with a booked job.</h2>
+      <p class="lede flow-sub">
+        What happens between the message landing and the money arriving.
+      </p>
+
+      <ol class="flow">
+
+        <li class="flow-step">
+          <figure class="flow-art" data-reveal>
+            <div class="art-panel">
+
+              <div class="art-head">
+                <p class="art-head-k">What the engine returns</p>
+                <p class="art-head-v num">Read against Wed 8 Jul</p>
+              </div>
+
+              <ul class="res">
+                <li class="res-row">
+                  <p class="res-stamp num">2:00 pm</p>
+                  <p class="res-in">&ldquo;next thursday?&rdquo;</p>
+                  <p class="res-out num">Thu, Jul 16</p>
+                  <p class="res-why">&ldquo;Next&rdquo; skips the one this week.</p>
+                </li>
+                <li class="res-row">
+                  <p class="res-stamp num">2:00 pm</p>
+                  <p class="res-in">&ldquo;friday morning would be perfect&rdquo;</p>
+                  <p class="res-out num">Fri, Jul 10 &middot; 9am</p>
+                  <p class="res-why">Morning is nine, and it reads as a yes.</p>
+                </li>
+                <li class="res-row">
+                  <p class="res-stamp num">7:02 pm</p>
+                  <p class="res-in">&ldquo;come at 9am?&rdquo;</p>
+                  <p class="res-out num">Thu, Jul 9 &middot; 9am</p>
+                  <p class="res-why">Sent after nine, so nine means tomorrow.</p>
+                </li>
+              </ul>
+
+            </div>
+
+            <figcaption class="flow-cap">
+              Drawn, not a screenshot. Three lines lifted from the
+              <span data-proof="smartparse">249</span>-case suite, printed
+              beside the answer each one is pinned to.
+            </figcaption>
+          </figure>
+
+          <div class="flow-text">
+            <p class="label flow-n">Step one</p>
+            <h3 class="h3">It reads the text the way a dispatcher would</h3>
+            <p class="flow-p">
+              Not keywords &mdash; the sentence. What day they mean, what time, and
+              what they&rsquo;re after: book, move it, cancel, a price, where&rsquo;s the
+              crew. It reads &ldquo;tomorrow&rdquo; against when the message was <em>sent</em>,
+              so a text that landed at eleven last night doesn&rsquo;t book the wrong
+              day. The gate code, the dog and the side door come out with it.
+            </p>
+            <p class="proof flow-proof num">
+              <span data-proof="smartparse">249</span> automated checks hold that
+              engine to its answers, and they run in about a second.
+            </p>
+          </div>
+        </li>
+
+        <li class="flow-step">
+          <figure class="flow-shot">
+            <img src="assets/diagram-day-sheet.svg" width="360" height="420"
+                 loading="lazy" decoding="async"
+                 alt="A day sheet headed Thursday August 6, three stops, in drive order: W. Marsh at 9:00, 14 Peel Street, exterior plus screens, noted gate 4417 and dog, with an action row reading On my way, Start, Done; R. Caldwell at 11:30, 62 Bay Street, inside and out; T. Brennan at 2:00, 9 Mosley Street, gutters. A line at the foot reads: you set the order, no optimiser.">
+            <figcaption class="flow-cap">
+              A drawing, not a screenshot. The stops are made up.
+            </figcaption>
+          </figure>
+
+          <div class="flow-text">
+            <p class="label flow-n">Step two</p>
+            <h3 class="h3">The crew gets the day, with the notes attached</h3>
+            <p class="flow-p">
+              One tap turns that message into a job, and it lands on the day
+              sheet &mdash; every stop in the order you set, the weather up top, the
+              gate code and the dog riding with the stop they belong to. The crew
+              works down it: on my way, start, done. You set that order, because
+              there&rsquo;s no route solver under this and I&rsquo;d rather say so than sell
+              you one I didn&rsquo;t build.
+            </p>
+          </div>
+        </li>
+
+        <li class="flow-step">
+          <div class="flow-media" data-reveal>
+
+            <figure class="flow-shot">
+              <img src="assets/diagram-quote-tiers.svg" width="360" height="420"
+                   loading="lazy" decoding="async"
+                   alt="A customer-facing quote for R. Caldwell with three packages — exterior only at $240, exterior plus screens at $310 which is selected, and inside and out at $465 — two tickable extras, gutters cleared at $95 and skylights at $60, a total with HST of $457.65, and an Accept this quote button.">
+              <figcaption class="flow-cap">
+                A drawing, not a screenshot. The prices are made up.
+              </figcaption>
+            </figure>
+
+            <p class="flow-seam">They accept. The crew marks it done.</p>
+
+            <figure class="flow-art">
+              <div class="art-panel">
+
+                <div class="art-head">
+                  <p class="art-head-k">Invoice #1041 &middot; R. Caldwell</p>
+                  <p class="art-head-v num">Thu, Aug 6</p>
+                </div>
+
+                <ul class="inv">
+                  <li class="inv-line">
+                    <span class="inv-what">Exterior + screens</span>
+                    <span class="inv-amt num">310.00</span>
+                  </li>
+                  <li class="inv-line">
+                    <span class="inv-what">Gutters cleared</span>
+                    <span class="inv-amt num">95.00</span>
+                  </li>
+                  <li class="inv-line inv-line--sum">
+                    <span class="inv-what">Subtotal</span>
+                    <span class="inv-amt num">405.00</span>
+                  </li>
+                  <li class="inv-line inv-line--sum">
+                    <span class="inv-what">HST 13%</span>
+                    <span class="inv-amt num">52.65</span>
+                  </li>
+                  <li class="inv-line inv-line--grand">
+                    <span class="inv-what">Total due</span>
+                    <span class="inv-amt num">$457.65</span>
+                  </li>
+                </ul>
+
+                <div class="art-foot">
+                  <p class="art-foot-p">
+                    Goes out as a link. E-transfer needs no setup at either end.
+                  </p>
+                </div>
+
+              </div>
+
+              <figcaption class="flow-cap">
+                Drawn, not a screenshot. Same imagined job as the quote above,
+                so the figures are made up &mdash; the 13% is the real rate the
+                software applies.
+              </figcaption>
+            </figure>
+
+          </div>
+
+          <div class="flow-text">
+            <p class="label flow-n">Step three</p>
+            <h3 class="h3">The money follows the work without you retyping it</h3>
+            <p class="flow-p">
+              A quote goes out as a link with up to three packages and tickable
+              extras, so the customer talks themselves up a tier instead of you
+              haggling down one. When they accept, the server prices it from its
+              own copy &mdash; the link can&rsquo;t name its own price.
+            </p>
+            <p class="flow-p">
+              Finishing the job writes the invoice. They pay by e-transfer, or by
+              card if you&rsquo;ve connected Stripe. No account, no app, no password at
+              their end.
+            </p>
+          </div>
+        </li>
+
+      </ol>
+
+    </div>
+  </section>
+
+
+  <section class="section" id="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+
+      <h2 class="h2" id="proof-h">Who&rsquo;s behind it, and why you&rsquo;d believe any of this</h2>
+
+      <div class="proof-story">
+        <p class="proof-p">
+          I clean windows in Collingwood. I built this because the software I was
+          paying for was made by people who had never stood in a driveway
+          wondering whether the guy had actually done the back of the house.
+        </p>
+        <p class="proof-p">
+          Everything on this page runs my company &mdash; the real book, not a
+          pilot. My crew&rsquo;s day comes off the day sheet, my customers get their
+          quotes as links out of it, and on Friday it works out what I owe
+          everybody. If it breaks, my week breaks. That&rsquo;s the whole
+          quality-control story.
+        </p>
+      </div>
+
+      <h3 class="h3 proof-h3">Four things I can prove, and one I can&rsquo;t</h3>
+
+      <dl class="ledger" data-reveal>
+
+        <div class="ledger-row">
+          <dt class="ledger-k">Businesses running on it</dt>
+          <dd class="ledger-v">
+            <span class="ledger-fig num">One</span>
+            <span class="ledger-note">Mine. I&rsquo;d rather write that than a number I made up. The next ten I set up myself.</span>
+          </dd>
+        </div>
+
+        <div class="ledger-row">
+          <dt class="ledger-k">Automated checks on the money and scheduling maths</dt>
+          <dd class="ledger-v">
+            <span class="ledger-fig num" data-proof="total">5,799</span>
+            <span class="ledger-note">Across <span data-proof="suites">15</span> suites, all green when I counted on <span class="num" data-proof="date">3 August 2026</span>. Anyone holding the code can run them and get the same answer.</span>
+          </dd>
+        </div>
+
+        <div class="ledger-row">
+          <dt class="ledger-k">Checks on the text-reading engine alone</dt>
+          <dd class="ledger-v">
+            <span class="ledger-fig num" data-proof="smartparse">249</span>
+            <span class="ledger-note">Each one a real sentence a customer might send, pinned to the answer it should give.</span>
+          </dd>
+        </div>
+
+        <div class="ledger-row">
+          <dt class="ledger-k">How much of it you can go and check yourself</dt>
+          <dd class="ledger-v">
+            <span class="ledger-fig ledger-fig--word">All of it</span>
+            <span class="ledger-note">Every feature on this page is a file in a repository. So is the list of the ones that aren&rsquo;t.</span>
+          </dd>
+        </div>
+
+        <div class="ledger-row ledger-row--cant">
+          <dt class="ledger-k">Customers telling you it&rsquo;s good</dt>
+          <dd class="ledger-v">
+            <span class="ledger-fig ledger-fig--word">None yet</span>
+            <span class="ledger-note">You&rsquo;d be early. When there are reviews they&rsquo;ll carry real names and real dates.</span>
+          </dd>
+        </div>
+
+      </dl>
+
+      <p class="proof proof-close">
+        Buying software from a one-man shop is a real risk and I&rsquo;m not going to
+        pretend otherwise. What you get for it is the person who wrote it
+        answering the phone.
+      </p>
+
+    </div>
+  </section>
+
+
+  <section class="section" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+
+      <h2 class="h2" id="pricing-h">What it costs</h2>
+      <p class="lede pricing-sub">One price. Per business, not per person. Nothing held back for an add-on.</p>
+
+      <div class="pricing-card">
+
+        <div class="pricing-lead">
+          <p class="pricing-figure">
+            <span class="pricing-amount" data-token="PRICE_MONTHLY">Not set yet</span>
+          </p>
+          <p class="pricing-terms">Per business. Unlimited crew. All of it.</p>
+          <p class="pricing-currency">
+            Canadian dollars, month to month. I haven&rsquo;t settled on the figure
+            yet, and a guess is a promise I&rsquo;d have to break. Ask me and you get
+            the real one.
+          </p>
+        </div>
+
+        <div class="pricing-scope">
+          <p>Everything is in it &mdash; texting, quotes, invoices, the day sheet,
+          crew pay, the lot. The full list is the next section, and so is the
+          list of what isn&rsquo;t built. Read the second one first.</p>
+        </div>
+
+        <div class="pricing-act">
+          <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+          <a class="cta-alt" href="#founding-operator">Or talk to me first</a>
+          <p class="pricing-note">No card. No trial clock.</p>
+          <p class="pricing-more"><a class="link-lg" href="./pricing.html">The pricing page, in full</a></p>
+        </div>
+
+        <div class="pricing-billing">
+          <p><strong>How you actually get billed.</strong> There&rsquo;s no subscription system and nothing has your card. I invoice you from CrewDocket itself, once a month &mdash; which is also the fastest way to see exactly what your own customers will receive.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="whats-in-it" aria-labelledby="whats-in-it-h">
+    <div class="wrap">
+
+      <h2 class="h2" id="whats-in-it-h">What&rsquo;s in it</h2>
+      <p class="lede spec-sub">
+        What you get. Then what you don&rsquo;t.
+      </p>
+
+      <nav class="spec-index" aria-label="The four groups below">
+        <a href="#in-talking">Talking to customers</a>
+        <a href="#in-day">The day</a>
+        <a href="#in-paid">Getting paid</a>
+        <a href="#in-out">Where the money went</a>
+      </nav>
+
+      <div class="spec-group" id="in-talking">
+        <h3 class="spec-g-h">Talking to customers</h3>
+        <dl class="spec">
+          <div class="spec-row">
+            <dt class="spec-k">Texting</dt>
+            <dd class="spec-v">Two-way SMS from your own number, beside that customer&rsquo;s jobs and debts.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Regulars</dt>
+            <dd class="spec-v">Every eight weeks, this service, this price. It never books by itself.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Seasonal campaigns</dt>
+            <dd class="spec-v">Text a whole list at once. Opt-out sticks to the number, not the record.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="spec-group" id="in-day">
+        <h3 class="spec-g-h">The day</h3>
+        <dl class="spec">
+          <div class="spec-row">
+            <dt class="spec-k">The day sheet</dt>
+            <dd class="spec-v">Every stop in the order you set, weather up top, access notes attached.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Job photos</dt>
+            <dd class="spec-v">Before and after, shrunk on the phone, GPS stripped before they leave it.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="spec-group" id="in-paid">
+        <h3 class="spec-g-h">Getting paid</h3>
+        <dl class="spec">
+          <div class="spec-row">
+            <dt class="spec-k">Quotes</dt>
+            <dd class="spec-v">Three packages and tickable extras on one link. The server prices it.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Invoicing</dt>
+            <dd class="spec-v">Finishing a job writes it. E-transfer needs no setup. Cards need your Stripe.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Chasing money</dt>
+            <dd class="spec-v">Who owes you, whose quote went quiet, whose regular lapsed. Worst first.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="spec-group" id="in-out">
+        <h3 class="spec-g-h">Where the money went</h3>
+        <dl class="spec">
+          <div class="spec-row">
+            <dt class="spec-k">Crew pay</dt>
+            <dd class="spec-v">Rates, commission, cash collected, one statement per person as a spreadsheet.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Profit per job</dt>
+            <dd class="spec-v">Gross: what came in, minus the crew cut and the sales cut. By client or person.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <h3 class="h3 spec-gaps-h">What isn&rsquo;t in it</h3>
+      <p class="spec-gaps-sub">
+        Printed here so you find out now instead of in week three.
+      </p>
+
+      <div class="spec-gaps-panel" data-reveal>
+        <dl class="spec spec--gaps">
+          <div class="spec-row">
+            <dt class="spec-k">Bringing your old list in <span class="spec-state">Not built</span></dt>
+            <dd class="spec-v">No import tool. We type your clients in together on the setup call.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Saving work with no signal <span class="spec-state">Partly</span></dt>
+            <dd class="spec-v">The day reads with no bars. Marking one done needs signal, and says so if not.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Notifications on a closed phone <span class="spec-state">Not built</span></dt>
+            <dd class="spec-v">None. Alerts land while the app is open; the day sheet gets texted out.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Crew tracking <span class="spec-state">Not planned</span></dt>
+            <dd class="spec-v">Not built, not planned. It never asks for a location.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Route optimisation <span class="spec-state">Not built</span></dt>
+            <dd class="spec-v">You order the run. One tap hands it to your maps app. No solver underneath.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Tax outside HST <span class="spec-state">Not built</span></dt>
+            <dd class="spec-v">HST only. BC and Saskatchewan need two taxes on different bases. Not built.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Customers booking themselves <span class="spec-state">Deliberate</span></dt>
+            <dd class="spec-v">They accept and pay from a link. They can&rsquo;t touch your calendar. Deliberate.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="spec-k">Accounting integrations <span class="spec-state">Not built</span></dt>
+            <dd class="spec-v">None. No QuickBooks, no Xero. Reports come out as CSV and open in anything.</dd>
+          </div>
+        </dl>
+      </div>
+
+    </div>
+  </section>
+
+
+  <section class="section" id="how-it-works" aria-labelledby="how-it-works-h">
+    <div class="wrap">
+
+      <h2 class="h2" id="how-it-works-h">How it actually works</h2>
+      <p class="lede faq-sub">
+        The practical questions. The ones about trust are
+        <a href="faq.html">over here</a>.
+      </p>
+
+      <div class="faq">
+
+        <details class="faq-item">
+          <summary class="faq-q">What do I need to run it?</summary>
+          <div class="faq-a">
+            <p>A phone and a browser. It adds to a home screen like an app, but there&rsquo;s nothing to download from a store and nothing to update. Your crew sign in on their own phones.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Do my customers need an app or an account?</summary>
+          <div class="faq-a">
+            <p>No. They get a link. They open the quote, pick a package, tick the extras they want, accept it and pay &mdash; no password, no install, nothing to sign up for. Invoices work the same way.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Whose phone number do the texts come from?</summary>
+          <div class="faq-a">
+            <p>Yours. You get your own number as part of setup, and replies land back in the app beside that customer&rsquo;s history. Carrier registration for business texting in Canada takes a few days, and it starts when you sign rather than when you go live &mdash; nothing in software makes that queue shorter, so I&rsquo;d rather you hear it from me first.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">How do I actually get paid?</summary>
+          <div class="faq-a">
+            <p>E-transfer works from day one &mdash; your address prints on the invoice, there&rsquo;s nothing to set up and nothing comes out of it. If you want card payments you connect your own Stripe account and each invoice gets a pay link; when it&rsquo;s paid, the invoice marks itself off. Card fees are Stripe&rsquo;s and go to Stripe, not to me.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Where is my data stored?</summary>
+          <div class="faq-a">
+            <p>Ask me on the call and I&rsquo;ll tell you exactly where your setup sits, because it depends on when you come on board. I&rsquo;m not printing one blanket answer here that might not be true for you.</p>
+          </div>
+        </details>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <section class="section" id="questions" aria-labelledby="questions-h">
+    <div class="wrap">
+
+      <h2 class="h2" id="questions-h">The questions you&rsquo;d ask me on the phone</h2>
+
+      <div class="qs">
+
+        <div class="q">
+          <p class="q-n num" aria-hidden="true">01</p>
+          <h3 class="h3 q-h">Is it going to start texting my customers on its own?</h3>
+          <p class="q-a">
+            No, and it can&rsquo;t &mdash; there&rsquo;s no scheduler in it. The job that used
+            to sweep threads and send texts was deleted and left un-exported, so
+            a routine deploy can&rsquo;t quietly bring it back. Every text this has
+            ever sent went because a person pressed the button.
+          </p>
+          <p class="q-more"><a class="link-lg" href="faq.html#covenant">The longer answer</a></p>
+        </div>
+
+        <div class="q">
+          <p class="q-n num" aria-hidden="true">02</p>
+          <h3 class="h3 q-h">What happens to my book if I stop paying?</h3>
+          <p class="q-a">
+            You take it with you. Clients, receivables, tax figures, crew
+            statements, the roster &mdash; all out as spreadsheets, today, without
+            asking me. What I <em>can&rsquo;t</em> claim yet is one button: right now
+            it&rsquo;s six screens, and a whole-book export is being built. No fee, and
+            no call you have to sit through.
+          </p>
+          <p class="q-more"><a class="link-lg" href="faq.html#leaving">The longer answer</a></p>
+        </div>
+
+        <div class="q">
+          <p class="q-n num" aria-hidden="true">03</p>
+          <h3 class="h3 q-h">Half my jobs have no signal. Does it work in a dead spot?</h3>
+          <p class="q-a">
+            Partly, and here&rsquo;s which parts. The crew can read the whole day
+            &mdash; stops, addresses, services, access notes &mdash; with no bars at
+            all, and photos taken offline upload themselves later. Marking a job
+            done needs signal, and if a change doesn&rsquo;t save the app says so
+            rather than showing a tick and losing the work.
+          </p>
+          <p class="q-more"><a class="link-lg" href="faq.html#signal">The longer answer</a></p>
+        </div>
+
+        <div class="q">
+          <p class="q-n num" aria-hidden="true">04</p>
+          <h3 class="h3 q-h">You&rsquo;re one guy. What if you get hit by a bus?</h3>
+          <p class="q-a">
+            Then you&rsquo;d have your data and you would not have the software.
+            That&rsquo;s the real shape of buying from one person and I&rsquo;m not going
+            to dress it up. It&rsquo;s also why there&rsquo;s no contract, no minimum term
+            and nothing to cancel out of.
+          </p>
+          <p class="q-more"><a class="link-lg" href="faq.html#disappear">The longer answer</a></p>
+        </div>
+
+      </div>
+
+      <p class="qs-all">
+        <a class="link-lg" href="faq.html">Ten more, answered properly</a>
+      </p>
+
+    </div>
+  </section>
+
+
+  <section class="section" id="founding-operator" aria-labelledby="close-h">
+    <div class="wrap">
+
+      <div class="close-ask">
+        <h2 class="h2" id="close-h">Ten operators. I set each one up myself.</h2>
+        <p class="lede">We do it on a call &mdash; your services, your prices, your tax, your crew &mdash; and your book goes in before you start. You keep the founding price for as long as you&rsquo;re a customer.</p>
+
+        <div class="close-mailto" id="founding-mailto">
+          <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup">Start your workspace</a>
+          <a class="btn btn-quiet"
+             href="mailto:sam@crewdocket.com?subject=Founding%20operator%20%E2%80%94%20CrewDocket&amp;body=Your%20name%3A%0D%0ABusiness%20name%3A%0D%0ATown%3A%0D%0ACrew%20size%3A%0D%0AWhat%20you%20use%20now%3A%0D%0APhone%20or%20email%3A%0D%0A%0D%0A(Sam%20%E2%80%94%20I'd%20like%20the%20founding-operator%20price.)">Email me instead</a>
+          <p class="close-fine">Starting takes about a minute and puts your trade&rsquo;s price list in for you. No card, no trial clock. The email button opens a note with what I need before a call.</p>
+        </div>
+
+        <ol class="next" data-reveal-seq>
+          <li class="next-step">
+            <p class="next-n num">1</p>
+            <div class="next-t">
+              <h3 class="next-h">You open the workspace</h3>
+              <p class="next-p">
+                About a minute, and your trade&rsquo;s price list goes in for you.
+                Nothing is charged and nothing is counting down.
+              </p>
+            </div>
+          </li>
+          <li class="next-step">
+            <p class="next-n num">2</p>
+            <div class="next-t">
+              <h3 class="next-h">We sit on a call and set it up</h3>
+              <p class="next-p">
+                Your services, your prices, your tax, your crew. There&rsquo;s no
+                import tool, so we type your clients in together and your book
+                is in before you start.
+              </p>
+            </div>
+          </li>
+          <li class="next-step">
+            <p class="next-n num">3</p>
+            <div class="next-t">
+              <h3 class="next-h">Your texting number gets registered</h3>
+              <p class="next-p">
+                Carrier registration for business texting in Canada takes a few
+                days. It starts when you sign rather than when you go live, and
+                nothing in software makes that queue shorter.
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <form class="close-form" id="founding-form" method="post" action="{{LEAD_ENDPOINT}}" hidden>
+          <div class="close-hp" aria-hidden="true">
+            <label for="f-company-url">Leave this empty</label>
+            <input type="text" id="f-company-url" name="company_url" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="close-field">
+            <label for="f-name">Your name</label>
+            <input type="text" id="f-name" name="name" autocomplete="name" required>
+          </div>
+
+          <div class="close-field">
+            <label for="f-business">Business name</label>
+            <span class="why">So I know what to put on your invoices before we talk.</span>
+            <input type="text" id="f-business" name="business" autocomplete="organization">
+          </div>
+
+          <div class="close-field">
+            <label for="f-town">Town</label>
+            <span class="why">Tax and business-texting rules are provincial. This decides whether I can set you up properly today.</span>
+            <input type="text" id="f-town" name="town" autocomplete="address-level2">
+          </div>
+
+          <div class="close-field">
+            <fieldset>
+              <legend>Crew size</legend>
+              <span class="why">It changes nothing about the price. It tells me how long your setup call needs to be.</span>
+              <div class="close-choices">
+                <label class="close-choice"><input type="radio" name="crew" value="1"><span>1</span></label>
+                <label class="close-choice"><input type="radio" name="crew" value="2-3"><span>2&ndash;3</span></label>
+                <label class="close-choice"><input type="radio" name="crew" value="4-6"><span>4&ndash;6</span></label>
+                <label class="close-choice"><input type="radio" name="crew" value="7+"><span>7+</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="close-field">
+            <label for="f-current">What you use now</label>
+            <span class="why">Spreadsheet, Jobber, paper, nothing. This is the field I actually read &mdash; it tells me whether I can move your book across, and what to build next.</span>
+            <input type="text" id="f-current" name="current">
+          </div>
+
+          <div class="close-field">
+            <label for="f-contact">Phone or email</label>
+            <span class="why">Whichever you&rsquo;d rather I use. I text.</span>
+            <input type="text" id="f-contact" name="contact" autocomplete="tel" required>
+          </div>
+
+          <div class="close-submit">
+            <button class="btn btn-primary" type="submit">Get the founding-operator price</button>
+            <p class="close-fine">No card. No trial clock. If it isn&rsquo;t right for you I&rsquo;ll tell you.</p>
+          </div>
+        </form>
+
+        <div class="close-result" id="founding-ok" role="status" hidden>
+          Got it. I&rsquo;ll text you within a day &mdash; usually the same evening.
+          <span class="close-sig">&mdash; Sam, Collingwood</span>
+        </div>
+
+        <div class="close-result" id="founding-err" role="alert" hidden>
+          That didn&rsquo;t send. Email me directly: <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
+        </div>
+
+        <div class="close-notask">
+          <h3>What I don&rsquo;t ask you for</h3>
+          <ul>
+            <li>How you heard about me.</li>
+            <li>Your estimated annual revenue.</li>
+            <li>A credit card, to look at software you haven&rsquo;t used yet.</li>
+            <li>A countdown, or an offer that expires.</li>
+          </ul>
+        </div>
+
+        <p class="close-sign">
+          There&rsquo;s no sales team here to hand you to, and I won&rsquo;t chase you.
+          Whenever you&rsquo;re ready, it&rsquo;s me on the other end.
+          <span class="close-sign-name">&mdash; Sam, Collingwood</span>
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-stack">
+
+    <p class="foot-line">
+      CrewDocket runs a real window-cleaning business in Collingwood every
+      day. Now it can run yours.
+    </p>
+
+    <div class="pc-foot-links">
+      <a href="./pricing.html">Pricing</a>
+      <a href="./faq.html">Questions</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms</a>
+    </div>
+
+    <div class="foot-meta">
+      <span>© 2026 CrewDocket</span>
+      <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>
+      <span>Collingwood, Ontario</span>
+    </div>
+
+  </div>
+</footer>
+
+<script src="scripts/site.js" defer></script>
+
+</body>
+</html>
