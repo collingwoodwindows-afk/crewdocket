@@ -31,5 +31,12 @@ const dash = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta
 ok(/steps=\{guide\.open \? \[\] : \[/.test(dash), 'the empty board drops its steps under the open guide');
 ok(/actionLabel=\{guide\.open \? '' : 'Show me around'\}/.test(dash), 'no "Show me around" while it is open');
 
+// "Text the payment link" is a hand tick (the app can't see a text leave a
+// phone) — but a paid invoice settles it: that is what the link was for, and
+// cash on the spot needed none. It sat unticked under "Get paid ✓".
+ok(/settled: \(\) => \{\s*const n = store\.invoices\.filter\(isInvoicePaid\)\.length;/.test(src), 'a paid invoice settles "Text the payment link"');
+ok(/const auto = s\.check \? s\.check\(\) : \(settledNote \? \{ done: true, note: settledNote \} : null\);/.test(src), '…without taking away its "I\'ve done this" tick');
+ok(/const n = store\.invoices\.filter\(\(i\) => !isInvoicePaid\(i\)\)\.length;/.test(src), 'and "waiting to go out" counts unpaid invoices only');
+
 console.log(`guide dock: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

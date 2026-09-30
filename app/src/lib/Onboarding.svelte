@@ -481,11 +481,18 @@
       line: 'The finished job already wrote the invoice. Open it, send it, and the customer gets a link they can pay from their phone.',
       action: { label: 'Open invoices', href: '#/invoices' },
       // No signal exists for "a link was texted" — the app doesn't record it.
-      // So this one is honest about being a manual tick.
+      // So this one is honest about being a manual tick…
       check: null,
+      // …except that a PAID invoice settles it: the link existed to get that
+      // money, and a customer who paid cash on the spot needed no link. It sat
+      // unticked under "Get paid ✓", saying an invoice was "waiting to go out".
+      settled: () => {
+        const n = store.invoices.filter(isInvoicePaid).length;
+        return n > 0 ? (n === 1 ? 'Paid — 1 invoice settled' : `Paid — ${n} invoices settled`) : '';
+      },
       readout: () => {
-        const n = store.invoices.length;
-        if (!n) return 'No invoice yet — finish a job and one appears here.';
+        if (!store.invoices.length) return 'No invoice yet — finish a job and one appears here.';
+        const n = store.invoices.filter((i) => !isInvoicePaid(i)).length;
         return n === 1 ? '1 invoice is waiting to go out.' : `${n} invoices are waiting to go out.`;
       }
     },
@@ -560,7 +567,8 @@
   // Evaluated fresh on every store change — the guide is a live read of the
   // business, not a checklist frozen at first paint.
   const states = $derived(steps.map((s) => {
-    const auto = s.check ? s.check() : null;
+    const settledNote = s.settled ? s.settled() : '';
+    const auto = s.check ? s.check() : (settledNote ? { done: true, note: settledNote } : null);
     const byHand = manual.includes(s.id);
     const readout = s.readout ? s.readout() : '';
     return {
