@@ -110,6 +110,7 @@ function eq(got, want, name) {
      "a device someone from the business signed in on never counts as the customer opening the link");
   ok(/href=\{shareUrl\(true\)\}/.test(src('lib/QuoteDrill.svelte')) && /href=\{shareUrl\(true\)\}/.test(src('lib/InvoiceDrill.svelte')), "the office's own look is marked preview");
   ok(/\/\^\\\/s\\\/\/\.test\(location\.pathname\)/.test(fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8')), 'the boot placeholder stays off customer links');
+  ok(/if \(url\.pathname\.startsWith\('\/s\/'\)\) return;/.test(fs.readFileSync(path.resolve(SRC, '..', 'public', 'sw.js'), 'utf8')), 'the service worker never answers a /s/ link with the cached shell');
   const fb = JSON.parse(fs.readFileSync(path.resolve(SRC, '..', '..', 'firebase.json'), 'utf8'));
   const rw = fb.hosting.rewrites;
   ok(rw[0].source === '/s/**' && rw[0].function?.functionId === 'sharePage' && rw[rw.length - 1].source === '**', 'hosting sends /s/** to sharePage, before the app fallback');
