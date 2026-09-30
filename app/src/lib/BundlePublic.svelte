@@ -22,7 +22,7 @@
 
   import { doc, getDoc } from 'firebase/firestore';
   import { db } from './firestore.js';
-  import { moneyCents as money, toDateString, todayISO, daysSince, normalizeInvoiceItems } from './format.js';
+  import { moneyCents as money, toDateString, todayISO, daysSince, normalizeInvoiceItems, initials } from './format.js';
   import QuotePublic, { computeQuoteTotals } from './QuotePublic.svelte';
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
   import Icon from './Icon.svelte';
@@ -258,13 +258,13 @@
     <!-- Branded skeleton. A customer who taps a texted link on a slow
          connection should see the company, not a bare sentence on black. -->
     <div class="bundle-state" aria-busy="true">
-      <span class="state-mark" aria-hidden="true"></span>
+      <span class="state-mark" aria-hidden="true">{BIZ.name ? initials(BIZ.name) : ''}</span>
       <p class="state-name">{BIZ.name}</p>
       <p class="state-msg">Loading your proposals…</p>
     </div>
   {:else if error}
     <div class="bundle-state" role="alert">
-      <span class="state-mark" aria-hidden="true"></span>
+      <span class="state-mark" aria-hidden="true">{BIZ.name ? initials(BIZ.name) : ''}</span>
       <p class="state-name">{BIZ.name}</p>
       <h2 class="state-title">
         {errorKind === 'network' ? 'We couldn’t load your proposals' : 'This proposal isn’t available'}
@@ -286,7 +286,7 @@
          the customer prints the bundle. -->
     <header class="brand-bar">
       <div class="brand-id">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-mark" aria-hidden="true">{BIZ.name ? initials(BIZ.name) : ''}</span>
         <div class="brand-co">
           <p class="brand-name">{BIZ.name}</p>
           <p class="brand-tag">{BIZ.tag}</p>
@@ -506,17 +506,17 @@
     position: relative;
     width: 48px;
     height: 48px;
-    background: var(--cwc-cobalt);
+    background: var(--accent-solid);
     border-radius: 10px;
     box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.02em;
   }
-  .state-mark::before, .state-mark::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.55);
-  }
-  .state-mark::before { left: 50%; top: 6px; bottom: 6px; width: 1.5px; transform: translateX(-0.75px); }
-  .state-mark::after  { top: 50%; left: 6px; right: 6px; height: 1.5px; transform: translateY(-0.75px); }
   .state-name {
     margin: var(--s-3) 0 0;
     font-family: var(--font-display);
@@ -592,23 +592,23 @@
   .brand-id { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
   /* CWC window-pane brand mark — same vocabulary as Quote/Invoice public docs
      and the in-app sidebar. */
+  /* The business's monogram — see QuotePublic. */
   .brand-mark {
     position: relative;
     width: 48px;
     height: 48px;
-    background: var(--cwc-cobalt);
+    background: var(--accent-solid);
     border-radius: 10px;
     flex-shrink: 0;
     box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 17px;
   }
-  .brand-mark::before, .brand-mark::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.55);
-    pointer-events: none;
-  }
-  .brand-mark::before { left: 50%; top: 6px; bottom: 6px; width: 1.5px; transform: translateX(-0.75px); }
-  .brand-mark::after  { top: 50%; left: 6px; right: 6px; height: 1.5px; transform: translateY(-0.75px); }
   .brand-co { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .brand-name {
     margin: 0;
@@ -1044,11 +1044,7 @@
       background: #fff !important;
       border: 1.5px solid #1d4ed8 !important;
       box-shadow: none !important;
-    }
-    .brand-mark::before, .brand-mark::after {
-      background: #1d4ed8 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      color: #1d4ed8 !important;
     }
     /* The hero used to print as a grey slab. On paper it becomes an open
        hairline-ruled band — same structure, no ink. */

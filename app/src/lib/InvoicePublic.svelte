@@ -20,7 +20,7 @@
   // reads the raw props, so the preview and the page the customer opens from
   // a text cannot disagree about a name, a number, or a dollar.
 
-  import { moneyCents as money, daysSince, NET_DAYS, toDateString, isoOffsetDays, normalizeInvoiceItems, invoiceFallbackLine, subtotalBreakdown, invoiceTotals, lineAmountOf, discountValueOf, HST_RATE, formatPhone } from './format.js';
+  import { moneyCents as money, daysSince, NET_DAYS, toDateString, isoOffsetDays, normalizeInvoiceItems, invoiceFallbackLine, subtotalBreakdown, invoiceTotals, lineAmountOf, discountValueOf, HST_RATE, formatPhone, initials } from './format.js';
   import { isInvoicePaid, isCardLinkLive } from './pay.js';
   import { letterhead, etransferEmail, ownerFirstName, website, websiteUrl, taxLabel, reviewUrl } from './business.js';
   import Icon from './Icon.svelte';
@@ -317,7 +317,7 @@
        so the document reads as part of the CWC identity, not a generic PDF. -->
   <header class="doc-head">
     <div class="doc-brand">
-      <span class="doc-mark" aria-hidden="true"></span>
+      <span class="doc-mark" aria-hidden="true">{BIZ.name ? initials(BIZ.name) : ''}</span>
       <div class="doc-co">
         <p class="doc-co-name">{BIZ.name}</p>
         <p class="doc-co-tag">{BIZ.tag}</p>
@@ -729,25 +729,22 @@
     border-bottom: 1px solid var(--line-3);
   }
   .doc-brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-  /* CWC window-pane brand mark — flat cobalt square with 4-quadrant pane
-     divider. Matches QuotePublic + sidebar so the customer sees a consistent
-     identity across in-app and customer-facing documents. */
+  /* The business's monogram — see QuotePublic. */
   .doc-mark {
     width: 52px; height: 52px;
     border-radius: 10px;
-    background: var(--cwc-cobalt);
+    background: var(--accent-solid);
     position: relative;
     flex-shrink: 0;
     box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 19px;
   }
-  .doc-mark::before, .doc-mark::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.55);
-    pointer-events: none;
-  }
-  .doc-mark::before { left: 50%; top: 7px; bottom: 7px; width: 1.5px; transform: translateX(-0.75px); }
-  .doc-mark::after  { top: 50%; left: 7px; right: 7px; height: 1.5px; transform: translateY(-0.75px); }
   .doc-co-name {
     font-family: var(--font-display);
     font-weight: 600;
@@ -1423,11 +1420,7 @@
     .doc-mark {
       background: #fff !important;
       border: 1.5px solid #1d4ed8 !important;
-    }
-    .doc-mark::before, .doc-mark::after {
-      background: #1d4ed8 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      color: #1d4ed8 !important;
     }
     /* Money stays cobalt-ink; the rest is black. */
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }

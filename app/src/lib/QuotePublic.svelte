@@ -204,7 +204,7 @@
   // and an unambiguous next step. The last one used to be missing entirely —
   // a customer reached the end of this document and had nothing to act on.
 
-  import { moneyCents as money, daysSince, toDateString, todayISO, formatPhone } from './format.js';
+  import { moneyCents as money, daysSince, toDateString, todayISO, formatPhone, initials } from './format.js';
   import { letterhead, ownerFirstName, taxLabel, website, websiteUrl } from './business.js';
   import { fnUrl } from './env.js';
   import Icon from './Icon.svelte';
@@ -744,11 +744,12 @@
     <Icon name="printer" size={14} /> Print / Save PDF
   </button>
 
-  <!-- Brand header — cobalt window-pane glyph + Geist wordmark. Matches the
-       sidebar brand mark in the admin app so customers see the same identity. -->
+  <!-- Brand header — the business's own monogram + name. (It was CrewDocket's
+       fork's window-pane glyph: a window-cleaning logo on a lawn company's
+       quote.) -->
   <header class="doc-head">
     <div class="doc-brand">
-      <span class="doc-mark" aria-hidden="true"></span>
+      <span class="doc-mark" aria-hidden="true">{BIZ.name ? initials(BIZ.name) : ''}</span>
       <div class="doc-co">
         <p class="doc-co-name">{BIZ.name}</p>
         <p class="doc-co-tag">{BIZ.tag}</p>
@@ -1359,26 +1360,23 @@
     border-bottom: 1px solid var(--line-3);
   }
   .doc-brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-  /* CWC window-pane brand mark — flat cobalt square with 4-quadrant pane
-     divider. Same vocabulary as the in-app sidebar brand square, scaled up
-     for the document header. The white cross-bars read as the architectural
-     window-cleaning trade. */
+  /* The business's monogram — a flat square with its initials, the same on
+     the quote, the invoice and the proposal bundle. */
   .doc-mark {
     width: 52px; height: 52px;
     border-radius: 10px;
-    background: var(--cwc-cobalt);
+    background: var(--accent-solid);
     position: relative;
     flex-shrink: 0;
     box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 19px;
   }
-  .doc-mark::before, .doc-mark::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.55);
-    pointer-events: none;
-  }
-  .doc-mark::before { left: 50%; top: 7px; bottom: 7px; width: 1.5px; transform: translateX(-0.75px); }
-  .doc-mark::after  { top: 50%; left: 7px; right: 7px; height: 1.5px; transform: translateY(-0.75px); }
   .doc-co-name {
     font-family: var(--font-display);
     font-weight: 600;
@@ -2254,11 +2252,7 @@
     .doc-mark {
       background: #fff !important;
       border: 1.5px solid #1d4ed8 !important;
-    }
-    .doc-mark::before, .doc-mark::after {
-      background: #1d4ed8 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      color: #1d4ed8 !important;
     }
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }
     .doc-amount, .doc-grand span:last-child, .doc-dep-row span:last-child { color: #0a4ea0 !important; }
