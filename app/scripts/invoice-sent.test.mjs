@@ -33,6 +33,9 @@ ok(/'not sent yet'/.test(list) && /'sent ' \+ relativeDay\(inv\.sentAt\)/.test(l
 ok(/inv\.viewedAt \? 'opened ' \+ relativeDay\(inv\.lastViewedAt \|\| inv\.viewedAt\)/.test(list), '…and opened, once the customer has');
 ok(/\{:else if inv\.cashCollector \|\| cleanerOptions\(\)\.length === 0\}/.test(list), "no 'no collector' flag for the owner's own cash or a crewless business");
 
+const dash = read('routes/Dashboard.svelte');
+ok(dash.includes("{inv.viewedAt ? 'opened' : inv.sentAt ? 'sent' : 'not sent'}"), "the dashboard's unpaid list says opened / sent / not sent");
+
 const { server, S, memoryBackend } = await loadStore();
 try {
   ok(await startBusiness(S, memoryBackend), 'a business loads');

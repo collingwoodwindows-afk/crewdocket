@@ -1481,6 +1481,8 @@
                          same number the customer's own invoice prints. -->
                     <span class="nw invoice-age">· {daysPastDue(inv.date)}d overdue</span>
                   {/if}
+                  <!-- Did it go out / have they seen it (markInvoiceSent, shareViewed)? -->
+                  <span class="nw">· {inv.viewedAt ? 'opened' : inv.sentAt ? 'sent' : 'not sent'}</span>
                 </span>
               </span>
               <span class="invoice-amount">{money(invoiceDue(inv))}</span>
