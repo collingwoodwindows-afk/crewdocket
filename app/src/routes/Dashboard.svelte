@@ -1534,7 +1534,9 @@
             </span>
             <span class="activity-text">
               {#if ev.kind === 'job-done'}
-                <strong>{ev.c?.name || 'Job'}</strong> marked done
+                <!-- Who did the work (the job's crew), not who pressed Done —
+                     the office often marks a crew member's job done. -->
+                <strong>{ev.c?.name || 'Job'}</strong> {ev.j.cleaner ? 'done' : 'marked done'}
                 {#if ev.j.cleaner}<span class="activity-dim nw">by {displayCleaner(ev.j.cleaner)}</span>{/if}
               {/if}
               {#if ev.kind === 'inv-paid'}
