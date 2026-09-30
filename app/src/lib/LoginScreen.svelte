@@ -301,7 +301,17 @@
     resetBusy = true;
     resetNote = null;
     try {
-      await sendPasswordResetEmail(auth, em);
+      // The link in the email lands on Firebase's reset page; `url` gives that
+      // page a Continue button back to this app instead of a dead end. The
+      // origin must be an authorized domain (app.crewdocket.com, the
+      // web.app/firebaseapp.com defaults, localhost); anywhere else — a
+      // preview channel — the email still goes, just without the way back.
+      try {
+        await sendPasswordResetEmail(auth, em, { url: `${location.origin}/` });
+      } catch (e) {
+        if (!/continue-uri/.test(e?.code || '')) throw e;
+        await sendPasswordResetEmail(auth, em);
+      }
       // Deliberately the same message whether or not that account exists.
       // A reset form that says "no such account" is an account-enumeration
       // oracle, and this one is reachable by anybody on the internet.

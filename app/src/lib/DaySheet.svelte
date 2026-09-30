@@ -1524,7 +1524,7 @@
              three-person crew pays three times. -->
         {#if run.length > 0 && textable.length > 0}
           <span class="seg-info" class:warn={crewBlocked.length > 0} title={crewBlocked.length === 0
-              ? `${sheetSeg.chars} characters, ${sheetSeg.encoding}. Up to ${sheetSpend.total} billed segment${sheetSpend.total === 1 ? '' : 's'} across ${textable.length} crew — about ${formatSegmentCost(sheetSpend.total)} all-in. A ceiling: each cleaner's text carries only their own stops and their own cut, so the real bodies are shorter than this one.`
+              ? `${sheetSeg.chars} characters, ${sheetSeg.encoding}. Up to ${sheetSpend.total} billed segment${sheetSpend.total === 1 ? '' : 's'} across ${textable.length} crew — about ${formatSegmentCost(sheetSpend.total)} all-in. A ceiling: each person's text carries only their own stops and their own cut, so the real bodies are shorter than this one.`
               : `${crewBlocked.map(p => p.name).join(', ')} can't be sent to: ${crewBlocked[0].tooLong ? 'the stop for ' + crewBlocked[0].tooLong : 'one stop'} is over the ${SERVER_BODY_LIMIT}-character limit on its own`}>
             <span class="num">{sheetSeg.chars}</span> chars · up to <span class="num">{formatSegmentCost(sheetSpend.total)}</span>{#if textable.length > 1} to <span class="num">{textable.length}</span> crew{/if}{#if crewSplit > 1}{' · '}longest arrives as <span class="num">{crewSplit}</span> texts{/if}{#if crewBlocked.length > 0}{' · '}<span class="num">{crewBlocked.length}</span> too long to send{/if}
           </span>

@@ -1496,19 +1496,12 @@
     }
     .money-cell:first-child { padding-top: 0; border-top: none; }
 
-    /* The band tags become a one-line momentum scroller instead of stacking
-       into a three-row block that pushes the trio off screen. */
-    .band-chips {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      scroll-snap-type: x proximity;
-      padding-bottom: 2px;
-      mask-image: linear-gradient(90deg, black calc(100% - 22px), transparent);
-      -webkit-mask-image: linear-gradient(90deg, black calc(100% - 22px), transparent);
-    }
-    .band-chips::-webkit-scrollbar { display: none; }
-    .band-tag { flex: none; scroll-snap-align: start; }
+    /* Three short facts. On a phone they wrap — each fact whole, spaced by
+       the gap instead of middots (a middot opening a second line reads as a
+       typo). A sideways scroller faded the last fact at the edge, and a fact
+       fading out reads as text cut off, not as something to swipe. */
+    .band-chips { column-gap: 14px; row-gap: 0; }
+    .band-tag + .band-tag::before { content: none; }
 
     /* Let the metadata rail wrap — atoms stay whole, so a wrap lands between
        "Confirmed" and "9am", never inside a phrase. */

@@ -1202,7 +1202,7 @@
       <div class="bb-assign">
         <button class="bb-btn" type="button" onclick={() => assignOpen = !assignOpen} disabled={bulkBusy} aria-expanded={assignOpen}>
           <Icon name="crew" size={13} />
-          {bulkOn === 'assign' ? bulkVerb : 'Assign cleaner'}
+          {bulkOn === 'assign' ? bulkVerb : 'Assign crew'}
           <Icon name="chevron-down" size={12} />
         </button>
         {#if assignOpen}

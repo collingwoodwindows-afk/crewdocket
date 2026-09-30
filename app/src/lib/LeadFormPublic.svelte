@@ -11,6 +11,7 @@
   import { db } from './firestore.js';
   import { fnUrl } from './env.js';
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
+  import { initials } from './format.js';
   import Icon from './Icon.svelte';
 
   // onbusiness — PublicApp's hook: it installs the form's letterhead as
@@ -113,15 +114,21 @@
     </section>
   {:else}
     <section class="lf-card">
+      <!-- The business's monogram beside its name — the same mark its quotes
+           and invoices carry, so the form a customer fills in and the quote
+           that answers it look like they came from the same place. -->
       <header class="lf-head">
-        {#if BIZ.name}<p class="lf-biz">{BIZ.name}</p>{/if}
-        {#if BIZ.phone || siteHost}
-          <p class="lf-contact">
-            {#if BIZ.phone}{#if BIZ.tel}<a href={BIZ.tel}>{BIZ.phone}</a>{:else}{BIZ.phone}{/if}{/if}
-            {#if BIZ.phone && siteHost}<span aria-hidden="true"> · </span>{/if}
-            {#if siteHost}<a href={siteUrl} target="_blank" rel="noopener">{siteHost}</a>{/if}
-          </p>
-        {/if}
+        {#if BIZ.name}<span class="lf-mark" aria-hidden="true">{initials(BIZ.name)}</span>{/if}
+        <div class="lf-who">
+          {#if BIZ.name}<p class="lf-biz">{BIZ.name}</p>{/if}
+          {#if BIZ.phone || siteHost}
+            <p class="lf-contact">
+              {#if BIZ.phone}{#if BIZ.tel}<a href={BIZ.tel}>{BIZ.phone}</a>{:else}{BIZ.phone}{/if}{/if}
+              {#if BIZ.phone && siteHost}<span aria-hidden="true"> · </span>{/if}
+              {#if siteHost}<a href={siteUrl} target="_blank" rel="noopener">{siteHost}</a>{/if}
+            </p>
+          {/if}
+        </div>
       </header>
 
       {#if doneMsg}
@@ -192,7 +199,17 @@
   .lf-quiet { text-align: center; color: var(--ink-3); padding: var(--s-9) 0; }
   .lf-card { background: var(--bg-1, rgba(255,255,255,0.02)); border: 1px solid var(--line-2); border-radius: var(--r-lg, 14px); padding: clamp(20px, 4vw, 32px); }
   .lf-state { text-align: center; }
-  .lf-head { margin-bottom: var(--s-5); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-1, var(--line-2)); }
+  .lf-head { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-5); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-1, var(--line-2)); }
+  .lf-who { min-width: 0; }
+  /* The quote's monogram (QuotePublic .doc-mark), a size down for a form. */
+  .lf-mark {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 9px;
+    background: var(--accent-solid);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    display: grid; place-items: center;
+    color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.02em;
+  }
   .lf-biz { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -0.015em; }
   .lf-contact { margin: 4px 0 0; font-size: var(--t-sm); color: var(--ink-3); }
   .lf-contact a { color: inherit; text-decoration: none; }

@@ -85,9 +85,11 @@ async function profileOf(org) {
   }
 }
 
+// "Total $689.30 · Better package." — the package the customer picked, in
+// the words their quote page used ("Better package"), not the raw tier key.
 function packageNote(sel) {
-  const which = sel.optionKey || sel.tier;
-  return which ? ` (${which})` : '';
+  if (sel.tier) return ` · ${sel.tier.charAt(0).toUpperCase()}${sel.tier.slice(1)} package`;
+  return sel.optionKey ? ` · ${sel.optionKey}` : '';
 }
 
 exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, async (req, res) => {
