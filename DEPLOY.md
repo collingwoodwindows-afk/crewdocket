@@ -39,7 +39,7 @@ and rules roll back by redeploying the previous commit.
 ```bash
 cd app && npm test && npm run build && cd ..
 for t in functions/test/*.test.cjs; do node "$t" | tail -1; done
-node site/scripts/check.mjs
+node site/scripts/stamp.mjs && node site/scripts/check.mjs   # fingerprint assets, then prove every link resolves
 npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only firestore:rules,firestore:indexes,storage
 npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only "functions:createOrg,functions:createInvite,functions:redeemInvite,functions:updateMember,functions:removeMember,functions:textingNumbersAvailable,functions:textingClaimNumber,functions:twilioSend,functions:twilioInbound,functions:twilioStatus,functions:registerPush,functions:quoteAccept,functions:leadSubmit,functions:shareViewed,functions:sharePage"
 npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only hosting

@@ -22,7 +22,7 @@ const fail = (m) => fails.push(m);
 const pages = readdirSync(SITE).filter((f) => f.endsWith('.html') && !f.endsWith('.source.html'));
 
 function localTarget(url) {
-  const [path] = url.split('#');
+  const [path] = url.split(/[?#]/);
   if (path === '' || path === '/') return 'index.html';
   const clean = path.replace(/^\//, '');
   if (existsSync(join(SITE, clean)) && statSync(join(SITE, clean)).isFile()) return clean;
@@ -78,6 +78,13 @@ function walk(dir) {
   }
 }
 walk(SITE);
+
+// Every stylesheet, script and image URL carries its current fingerprint.
+{
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [join(SITE, 'scripts', 'stamp.mjs'), '--check'], { encoding: 'utf8' });
+  if (r.status !== 0) fail('asset fingerprints are stale — run node site/scripts/stamp.mjs');
+}
 
 if (fails.length) { console.error(fails.map((f) => '✗ ' + f).join('\n')); process.exit(1); }
 console.log(`✓ ${pages.length} pages: every link, image and anchor resolves; sitemap, manifest and SVGs are sound.`);
