@@ -1,7 +1,8 @@
 # site/ — crewdocket.com
 
-The marketing site. Plain HTML and one stylesheet; no build step, no
-JavaScript. Served by the `docket-landing` Firebase Hosting site in the
+The marketing site. Plain HTML, one stylesheet and one small script
+(`js/site.js`: header hairline, phone menu, reveal-on-scroll); no build step.
+Everything works with the script blocked. Served by the `docket-landing` Firebase Hosting site in the
 `crewdocket` project (see `firebase.json` and `DEPLOY.md`).
 
 | File | What it is |
@@ -10,7 +11,9 @@ JavaScript. Served by the `docket-landing` Firebase Hosting site in the
 | `privacy.html`, `terms.html` | Plain-language drafts, **not yet reviewed by a lawyer**. Tagged `noindex` and left out of `sitemap.xml` until they are. |
 | `404.html` | Served by Hosting for any missing path. |
 | `styles/site.css` | Every page's styles. Tokens on `:root`, dark mode by `prefers-color-scheme`. |
-| `assets/shots/` | Real app screens with made-up sample data (see below). Each has a smaller `-600`/`-1440` copy for `srcset`. |
+| `js/site.js` | The only script. The CSP allows scripts from this origin only. |
+| `assets/shots/` | Whole app screens with made-up sample data (see below). Each has a smaller `-600`/`-1440` copy for `srcset`. |
+| `assets/frags/` | Cut-outs: single panels of the app on transparent backgrounds. |
 | `assets/fonts/` | Geist and Geist Mono, self-hosted (OFL). |
 | `assets/BRAND.md`, `mark.svg`, `mark-mono.svg` | The mark and why it is drawn that way. |
 | `favicon.svg`, `icon-*.png`, `apple-touch-icon.png`, `og.png` | Rendered by `app/scripts/tools/render-icons.mjs` (the card from `og-card.source.html`). |
@@ -27,12 +30,32 @@ JavaScript. Served by the `docket-landing` Firebase Hosting site in the
 
 ## Re-taking the screenshots
 
-The shots come from the demo sandbox (`npm run dev` in `app/`, port 5320) and,
-for the customer's quote and invoice pages, from the emulator app (port 5321)
-with a sample share written by `.emulator-local/tools/shots/seed-share.cjs`.
-The screenshot kit (`shoot.mjs`, puppeteer-core) lives in the gitignored
-`.emulator-local/tools/shots/`. After re-taking, regenerate the small copies
-(Pillow, LANCZOS, WebP q84) and re-run `render-icons.mjs` for `og.png`.
+Two kinds of image, both from the real app with a made-up business:
+
+- `assets/shots/` — whole screens (`shoot.mjs`), framed as a browser or phone.
+- `assets/frags/` — **cut-outs**: one panel or card, captured with a
+  transparent background (`frag.mjs --transparent`) so it sits on the site's
+  dark stages at a size you can read. Pieces cropped mid-card get the `.fade`
+  class.
+
+Sources: the demo sandbox (`npm run dev` in `app/`, port 5320) for the office
+and crew screens; the emulator app (port 5321) for what customers see, using
+the sample records written by `.emulator-local/tools/shots/seed-share.cjs`
+(a quote, an unpaid and a paid invoice, a request form).
+
+Rules for every capture:
+
+- `--at 09:40` — one consistent morning ("Good morning", nothing done yet).
+- `--eval "$(cat no-texting.js)"` on office screens — the demo has inbound
+  text threads, which a real business can't have until business numbers are
+  live; the script removes the "Texts to book" row, the totals that count it
+  and the Comms badge.
+- Afterwards run `python variants.py` (the -600/-1440 `srcset` copies) and
+  `node app/scripts/tools/render-icons.mjs` (re-renders `og.png`).
+
+The kit (`shoot.mjs`, `frag.mjs`, `probe.mjs`, `page.mjs`, `variants.py`) lives
+in the gitignored `.emulator-local/tools/shots/`. `page.mjs` renders the whole
+page in review slices (`--mobile`, `--dark`).
 
 ## Preview
 
