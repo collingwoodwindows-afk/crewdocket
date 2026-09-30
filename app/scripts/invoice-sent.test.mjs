@@ -40,6 +40,8 @@ const chase = read('lib/ChaseQueue.svelte');
 ok(chase.includes("const neverSent = (inv, chase) => !inv.sentAt && !inv.viewedAt && touchCount(chase) === 0;"), 'the chase queue knows an invoice that never went out');
 ok(chase.includes("if (unsent) return `Hi ${first}, it's ${owner} from ${biz} - here's your invoice #${num}") && chase.includes("${unsent ? 'never sent · ' : ''}"), '…says so, and drafts the invoice itself instead of a "friendly nudge"');
 
+ok(drill.includes('<span class="pill"><i class="pd" data-tone="amber"></i>Not sent yet</span>') && drill.includes('>Opened {relativeDay(inv.lastViewedAt || inv.viewedAt).toLowerCase()}</span>'), "the invoice sheet's status row says not sent / sent / opened");
+
 const { server, S, memoryBackend } = await loadStore();
 try {
   ok(await startBusiness(S, memoryBackend), 'a business loads');

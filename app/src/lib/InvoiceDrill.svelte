@@ -875,6 +875,17 @@
           {:else}
             <span class="pill"><i class="pd" data-tone="amber"></i>{NET_DAYS - age > 0 ? 'Due in ' + (NET_DAYS - age) + ' day' + (NET_DAYS - age === 1 ? '' : 's') : 'Due today'}</span>
           {/if}
+          <!-- Has it gone to them, and have they seen it? (markInvoiceSent /
+               shareViewed.) An unpaid bill nobody sent is the one to send. -->
+          {#if !paid}
+            {#if inv.viewedAt}
+              <span class="pill" title="They opened the invoice link"><i class="pd" data-tone="green"></i>Opened {relativeDay(inv.lastViewedAt || inv.viewedAt).toLowerCase()}</span>
+            {:else if inv.sentAt}
+              <span class="pill"><i class="pd" data-tone="neutral"></i>Sent {relativeDay(inv.sentAt).toLowerCase()}{inv.sentVia ? ' · ' + inv.sentVia : ''}</span>
+            {:else}
+              <span class="pill"><i class="pd" data-tone="amber"></i>Not sent yet</span>
+            {/if}
+          {/if}
           <!-- Consent is a fact about the record, so it belongs in the record's
                own status row and not only in a disabled button's tooltip: a
                thumb cannot hover, and "why is Text now greyed out" has to be
