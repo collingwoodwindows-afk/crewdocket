@@ -18,7 +18,7 @@
           ]
         },
         {
-          "source": "/index.html",
+          "source": "/@(|index.html)",
           "headers": [{ "key": "Cache-Control", "value": "no-store" }]
         },
         {
@@ -67,6 +67,10 @@
         },
         {
           "source": "**/*.html",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+        },
+        {
+          "source": "/@(|privacy|terms)",
           "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
         },
         {
