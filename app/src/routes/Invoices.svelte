@@ -1010,7 +1010,8 @@
             <!-- Has it gone to them? The one question an unpaid row could
                  not answer (store.markInvoiceSent stamps it on every send). -->
             {#if !paid}
-              <span class="cell-sub" class:cell-unsent={!inv.sentAt}>{inv.sentAt ? 'sent ' + relativeDay(inv.sentAt).toLowerCase() + (inv.sentVia ? ' · ' + inv.sentVia : '') : 'not sent yet'}</span>
+              <!-- Opened beats sent: they have seen it (functions/view-fns.js). -->
+              <span class="cell-sub" class:cell-unsent={!inv.sentAt && !inv.viewedAt}>{inv.viewedAt ? 'opened ' + relativeDay(inv.lastViewedAt || inv.viewedAt).toLowerCase() : inv.sentAt ? 'sent ' + relativeDay(inv.sentAt).toLowerCase() + (inv.sentVia ? ' · ' + inv.sentVia : '') : 'not sent yet'}</span>
             {:else if inv.notes}<span class="cell-sub cell-note">{inv.notes.length > 44 ? inv.notes.slice(0, 44) + '…' : inv.notes}</span>{/if}
           </span>
         </span>

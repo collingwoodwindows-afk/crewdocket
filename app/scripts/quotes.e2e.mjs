@@ -208,6 +208,31 @@ try {
   const cross = await accept({ token: squat, decision: 'decline', name: 'Mallory' });
   ok((await quoteDoc(a, 1001)).status === 'accepted', "a share in business B can never touch business A's quote", JSON.stringify(cross.body));
 
+  console.log('• the customer opens their link (shareViewed)');
+  const viewed = (n) => ({ id: n, num: n, status: 'sent', clientName: 'Riley Chen', contactName: 'Riley Chen', date: today, includeHst: true, items: [line('Gutter clean', 1, 180)] });
+  const { token: vt } = await sendQuote(b, viewed(1005));
+  const v1 = await post('shareViewed', { token: vt });
+  const afterV = await quoteDoc(b, 1005);
+  ok(v1.status === 200 && v1.body?.recorded === 1 && afterV.status === 'viewed' && !!afterV.viewedAt && afterV.viewCount === 1,
+    'opening a sent quote moves it to Viewed and stamps it', JSON.stringify({ res: v1.body, status: afterV.status, viewCount: afterV.viewCount }));
+  const v2 = await post('shareViewed', { token: vt });
+  ok(v2.status === 200 && v2.body?.recorded === 0 && (await quoteDoc(b, 1005)).viewCount === 1, 'a refresh right after is the same look');
+  const settled = { ...viewed(1006), status: 'accepted', acceptedAt: new Date().toISOString() };
+  const { token: st } = await sendQuote(b, settled);
+  await post('shareViewed', { token: st });
+  const settledAfter = await quoteDoc(b, 1006);
+  ok(settledAfter.status === 'accepted' && !settledAfter.viewedAt, 'an accepted quote is left alone');
+  const madeUp = await post('shareViewed', { token: 'quote_9999_' + suffix() });
+  ok(madeUp.status === 404 && madeUp.body?.ok === false, 'a made-up link records nothing');
+  const junk = await post('shareViewed', { token: '../orgs/x' });
+  ok(junk.status === 400, 'a malformed token is refused before any read');
+  const invTok = 'inv_1001_' + suffix();
+  await setDoc(doc(b.db, 'orgs', b.org, 'invoices', '1001'), { id: 1001, num: 1001, total: 80, paid: false, date: today });
+  await setDoc(doc(b.db, 'publicShares', invTok), { org: b.org, num: 1001, total: 80, grand: 84 });
+  const vi = await post('shareViewed', { token: invTok });
+  const invAfter = (await getDoc(doc(b.db, 'orgs', b.org, 'invoices', '1001'))).data();
+  ok(vi.body?.recorded === 1 && !!invAfter.viewedAt && invAfter.viewCount === 1 && invAfter.status === undefined, 'an invoice records being opened', JSON.stringify(vi.body));
+
   for (const d of [a, b]) { await terminate(d.db); await deleteApp(d.app); }
 } catch (e) {
   fail++; failures.push('the run threw: ' + (e?.stack || e));

@@ -1278,7 +1278,8 @@
               <div class="preview-eyebrow">
                 <span class="pe-label"><Icon name="eye" size={11} /> In-app preview</span>
                 {#if shareUrl()}
-                  <a class="pe-link" href={shareUrl()} target="_blank" rel="noopener" onclick={ensureSharePublic}>
+                  <!-- preview=1: the office looking is not the customer looking. -->
+                  <a class="pe-link" href={shareUrl() + '&preview=1'} target="_blank" rel="noopener" onclick={ensureSharePublic}>
                     Open live customer link <Icon name="external" size={11} />
                   </a>
                 {/if}

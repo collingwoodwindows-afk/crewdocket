@@ -30,6 +30,7 @@ ok(/if \(!isInvoicePaid\(linkedInvoice\)\) markInvoiceSent\(linkedInvoice\.id, '
 
 const list = read('routes/Invoices.svelte');
 ok(/'not sent yet'/.test(list) && /'sent ' \+ relativeDay\(inv\.sentAt\)/.test(list), 'the list says sent or not');
+ok(/inv\.viewedAt \? 'opened ' \+ relativeDay\(inv\.lastViewedAt \|\| inv\.viewedAt\)/.test(list), '…and opened, once the customer has');
 ok(/\{:else if inv\.cashCollector \|\| cleanerOptions\(\)\.length === 0\}/.test(list), "no 'no collector' flag for the owner's own cash or a crewless business");
 
 const { server, S, memoryBackend } = await loadStore();

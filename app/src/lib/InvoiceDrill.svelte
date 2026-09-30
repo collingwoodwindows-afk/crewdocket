@@ -978,7 +978,9 @@
               <div class="preview-eyebrow">
                 <span class="pe-label"><Icon name="eye" size={11} /> In-app preview</span>
                 {#if shareUrl()}
-                  <a class="pe-link" href={shareUrl()} target="_blank" rel="noopener">
+                  <!-- preview=1: the office looking is not the customer looking
+                       (PublicApp skips the "they opened it" ping). -->
+                  <a class="pe-link" href={shareUrl() + '&preview=1'} target="_blank" rel="noopener">
                     Open live customer link <Icon name="external" size={11} />
                   </a>
                 {/if}

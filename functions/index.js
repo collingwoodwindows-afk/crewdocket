@@ -273,3 +273,6 @@ exports.quoteAccept = require('./quote-fns.js').quoteAccept;
 
 // ─── A customer asking for a quote (the request form) ────────────────────
 exports.leadSubmit = require('./lead-fns.js').leadSubmit;
+
+// ─── A customer opening their quote / invoice link ───────────────────────
+exports.shareViewed = require('./view-fns.js').shareViewed;

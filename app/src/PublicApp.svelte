@@ -33,6 +33,7 @@
   import { db } from './lib/firestore.js';
   import { normalizeInvoiceItems } from './lib/format.js';
   import { letterhead, ownerFirstName, installPublicBusiness } from './lib/business.js';
+  import { fnUrl } from './lib/env.js';
 
   // The share param is present at boot (main.js only mounts this root when it
   // matched), so read it once. Customers always arrive via a fresh full page
@@ -129,6 +130,25 @@
     }
   }
   if (kind !== 'bundle' && kind !== 'form') load();
+
+  // "They opened it." One quiet ping to shareViewed (functions/view-fns.js),
+  // which stamps viewedAt on the quote/invoice and moves a sent quote to its
+  // Viewed stage. Never for the office's own "Open live customer link"
+  // (preview=1), after a beat so a bounce isn't a read, and fire-and-forget:
+  // the customer's page never waits on it or fails because of it.
+  const officePreview = /[?&]preview=1(?:&|$)/.test(location.search);
+  if (!officePreview && (kind === 'quote' || kind === 'invoice' || kind === 'bundle')) {
+    setTimeout(() => {
+      try {
+        fetch(fnUrl('shareViewed'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) { /* no fetch: nothing to record */ }
+    }, 1500);
+  }
 
   // ─── Field adapters — three writer generations onto one renderer ───────
   // Every money figure below either passes through UNTOUCHED (the components
