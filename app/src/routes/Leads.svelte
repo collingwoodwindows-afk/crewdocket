@@ -672,8 +672,8 @@
   <section class="command-band cb-stack" data-span="12">
     <div class="cb-head-row">
       <div class="cmd-id">
-        <span class="eyebrow">Pipeline · live</span>
-        <h1 class="cmd-title">Sales pipeline</h1>
+        <span class="eyebrow">Requests and enquiries</span>
+        <h1 class="cmd-title">Leads</h1>
         <p class="cmd-sub">{#each heroSubParts as part, pi}{#if pi > 0}{' · '}{/if}<span class:nw={heroSubParts.length > 1}>{part}</span>{/each}</p>
       </div>
       <!-- The page's ONE primary action, in the same slot Jobs / Invoices /

@@ -542,10 +542,10 @@
   <section class="command-band cb-stack" data-span="12">
     <div class="cb-head-row">
       <div class="cmd-id">
-        <span class="eyebrow">Relationships</span>
+        <span class="eyebrow">Your customers</span>
         <h1 class="cmd-title">Clients</h1>
         <p class="cmd-sub">
-          {bookCount} relationship{bookCount === 1 ? '' : 's'}
+          {bookCount} client{bookCount === 1 ? '' : 's'}
         </p>
       </div>
       <!-- Every other list page leads with its own New button; the client

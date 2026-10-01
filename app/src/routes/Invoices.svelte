@@ -724,7 +724,7 @@
   <section class="command-band cb-stack" data-span="12">
     <div class="cb-head-row">
       <div class="cmd-id">
-        <span class="eyebrow">Accounts receivable</span>
+        <span class="eyebrow">Getting paid</span>
         <h1 class="cmd-title">Invoices</h1>
         <p class="cmd-sub">
           <span class="nw">{money(totalUnpaid)} open</span> · <span class="nw">{unpaidCount} invoice{unpaidCount === 1 ? '' : 's'}</span>{#if overdueCount > 0}{' · '}<span class="nw">{overdueCount} past 14 days</span>{/if}

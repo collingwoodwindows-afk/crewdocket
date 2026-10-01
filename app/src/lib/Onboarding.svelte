@@ -744,7 +744,8 @@
   // Tell the page when the full guide is up, so its own day-one empties can
   // stop repeating it.
   $effect(() => { guide.open = phase === 'open' && !collapsed; });
-  $effect(() => () => { guide.open = false; });
+  $effect(() => { guide.present = phase === 'open' || phase === 'min'; });
+  $effect(() => () => { guide.open = false; guide.present = false; });
 
   // ─── Controls ─────────────────────────────────────────────────────────
   function minimize() { phase = 'min'; persist('min'); }
@@ -776,6 +777,9 @@
   function runAction(step) {
     if (step.action?.event) {
       window.dispatchEvent(new CustomEvent(step.action.event));
+      // Same as a link below: the sheet it opened is the thing to look at,
+      // not a second sheet stacked under it.
+      minimize();
     } else if (step.action?.href) {
       location.hash = step.action.href.replace(/^#/, '');
       // The guide just sent them somewhere to do something. Fold to the

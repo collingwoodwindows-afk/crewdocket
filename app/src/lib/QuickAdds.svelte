@@ -588,7 +588,7 @@
       <TextField label="Name" kind="name" autocomplete="off" bind:value={nc.name} error={ncErr.name} placeholder="Full name" />
       <div class="row-2">
         <TextField label="Phone" kind="phone" autocomplete="off" bind:value={nc.phone} error={ncErr.phone} placeholder={examplePhone('1234') || 'Their mobile'} />
-        <TextField label="Email" kind="email" autocomplete="off" bind:value={nc.email} error={ncErr.email} placeholder="name@example.com" />
+        <TextField label="Email" kind="email" autocomplete="off" bind:value={nc.email} error={ncErr.email} placeholder="Their email" />
       </div>
       {#if ncEmailSuggest}
         <button class="qa-suggest" type="button" onclick={() => nc.email = ncEmailSuggest}>
@@ -603,8 +603,8 @@
       {/if}
       <TextField label="Address" kind="address" autocomplete="off" bind:value={nc.address} placeholder="Street, City" />
       <div class="row-2">
-        <TextField label="Default service" bind:value={nc.service} placeholder={serviceTitleLabel()} enterkeyhint="next" />
-        <TextField label="Default total ($)" kind="money" bind:value={nc.total} error={ncErr.total} placeholder="0" />
+        <TextField label="Default service" bind:value={nc.service} placeholder={`e.g. ${serviceTitleLabel()}`} enterkeyhint="next" />
+        <TextField label="Default total ($)" kind="money" bind:value={nc.total} error={ncErr.total} placeholder="Optional" />
       </div>
       <TextArea label="Notes" bind:value={nc.notes} rows={2} placeholder="Anything to remember…" />
     </div>

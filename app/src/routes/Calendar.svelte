@@ -1381,7 +1381,7 @@
   <header class="command-band cal-band">
     <div class="cmd-id">
       <span class="eyebrow">{heroEyebrow}</span>
-      <h1 class="cmd-title">Schedule</h1>
+      <h1 class="cmd-title">Calendar</h1>
       <p class="cmd-sub">{heroSub}</p>
     </div>
 

@@ -739,7 +739,7 @@
     <div class="cb-head-row">
       <div class="cmd-id">
         <span class="eyebrow">{heroEyebrow}</span>
-        <h1 class="cmd-title">Dispatch</h1>
+        <h1 class="cmd-title">Jobs</h1>
         <p class="cmd-sub">{#each heroSubParts as part, pi}{#if pi > 0}{' · '}{/if}<span class:nw={heroSubParts.length > 1}>{part}</span>{/each}</p>
       </div>
       <!-- Right side of the identity row: the page's ONE primary action — the

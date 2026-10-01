@@ -8,4 +8,8 @@
 // `hush` — a page with its own floating bar up (unsaved edits and a Save
 // button) asks the folded guide pill to step aside, so two floating layers
 // never stack over the thing being edited. One prompt at a time.
-export const guide = $state({ open: false, hush: false });
+//
+// `present` — the guide is on screen at all, open or folded into its pill. A
+// page's own day-one steps and its "Show me around" button stand down for
+// either: the pill is one tap from the same list.
+export const guide = $state({ open: false, present: false, hush: false });

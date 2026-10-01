@@ -682,6 +682,9 @@
           : `${payTodayDone > 0 ? money(payTodayDone) + ' earned · ' : ''}${todaysJobs.length} job${todaysJobs.length === 1 ? '' : 's'} · ${todayDone} done`)
       : dataLoading ? "Loading today's board…"
       : nextWorkDay ? ''
+      // A brand-new business has no one to follow up — say what this line
+      // will become instead.
+      : dayOne && isAdmin ? 'Your first booking shows up here.'
       : (isAdmin ? 'Nothing ahead in the next two weeks — a day for follow-ups and rebooks.' : 'Nothing on your route in the next two weeks.')
   );
   // Wrap hygiene (display only): the ·-separated units of the day line, so
@@ -1287,7 +1290,7 @@
           icon="calendar"
           title="Nothing on the board yet"
           hint="Add somebody, book them in, and your day starts right here every morning."
-          steps={guide.open ? [] : [
+          steps={guide.present ? [] : [
             'Add a client — a name and a phone number is enough.',
             'Book them a job on the calendar.',
             'Mark it done; the invoice is already written.'
@@ -1296,7 +1299,7 @@
           onaction={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}
           secondaryLabel="Open the calendar"
           secondaryHref="#/calendar"
-          footnote={guide.open ? '' : 'Nothing here texts anyone. You decide when a confirmation goes out.'}
+          footnote={guide.present ? '' : 'Nothing here texts anyone. You decide when a confirmation goes out.'}
         />
       {:else if dayOne}
         <!-- A CREW MEMBER ON A WORKSPACE THAT HAS NOTHING IN IT. They were
@@ -1542,12 +1545,12 @@
            honest offer, and it is the guide, not a record to create. -->
       {#if dayOne && isAdmin}
         <EmptyState
-          kind={guide.open ? 'waiting' : 'first-run'}
+          kind={guide.present ? 'waiting' : 'first-run'}
           icon="clock"
           title="Nothing has happened yet"
           hint="Finished jobs, payments and new leads land here as they come in."
-          actionLabel={guide.open ? '' : 'Show me around'}
-          onaction={guide.open ? undefined : () => window.dispatchEvent(new CustomEvent('onboarding:open'))}
+          actionLabel={guide.present ? '' : 'Show me around'}
+          onaction={guide.present ? undefined : () => window.dispatchEvent(new CustomEvent('onboarding:open'))}
         />
       {:else}
         <EmptyState

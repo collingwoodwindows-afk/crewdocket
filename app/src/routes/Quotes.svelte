@@ -469,13 +469,13 @@
   <section class="command-band cb-stack" data-span="12">
     <div class="cb-head-row">
       <div class="cmd-id">
-        <span class="eyebrow">Sales pipeline</span>
+        <span class="eyebrow">Prices you've sent</span>
         <h1 class="cmd-title">Quotes</h1>
         <p class="cmd-sub">
           {#if kpis.total > 0}
             <span class="nw">{kpis.sent + kpis.viewed + kpis.draft} open</span> · <span class="nw">{kpis.accepted} won</span> · <span class="nw">{kpis.declined} declined</span>
           {:else}
-            Build a quote to start your pipeline
+            Your first quote shows up here
           {/if}
         </p>
       </div>

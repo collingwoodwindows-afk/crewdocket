@@ -429,6 +429,12 @@
   // that is a won deal nobody finished: it leaves the leads board (archived as
   // "booked") and then sits here forever with no signal on it.
   const neverBooked = $derived(!!client && clientJobs.length === 0);
+  // Added in the last two weeks and not booked yet: that's a new client, not
+  // a dropped one. The red "Never booked" alarm waits until it means something.
+  const freshClient = $derived.by(() => {
+    const at = Date.parse(client?._createdAt || client?.createdAt || client?._convertedAt || client?._importedAt || '');
+    return Number.isFinite(at) && Date.now() - at < 14 * 86400e3;
+  });
 
   // ─── THE JOBS TAB, WHEN THERE ARE THIRTY OF THEM ───────────────────────
   // A window client has four visits a year. A snow account has one per storm
@@ -931,7 +937,7 @@
       { key: 'quotes',    label: 'Quotes',   count: clientQuotes.length },
       { key: 'invoices',  label: 'Invoices', count: clientInvoices.length }
     ];
-    tabs.push({ key: 'message', label: 'Send SMS' });
+    tabs.push({ key: 'message', label: 'Text' });
     return tabs;
   });
 
@@ -1062,6 +1068,7 @@
           {#if unpaid > 0}<span class="pill"><i class="pd" data-tone="gold"></i>{money(unpaid)} owed</span>{/if}
           {#if isOverdue}<span class="pill"><i class="pd" data-tone="red"></i>Overdue · {daysSinceLastClean}d since last {jobNoun()}</span>
           {:else if nextVisit}<span class="pill"><i class="pd" data-tone="green"></i>Next · {relativeDay(nextVisit.date)}{upcoming.length > 1 ? ' · +' + (upcoming.length - 1) + ' booked' : ''}</span>
+          {:else if neverBooked && freshClient}<span class="pill"><i class="pd" data-tone="cobalt"></i>New client</span>
           {:else if neverBooked}<span class="pill"><i class="pd" data-tone="red"></i>Never booked</span>
           {:else if effectiveCadence}<span class="pill">~{effectiveCadence}d cadence</span>{/if}
           {#if clientTags.length > 0}<span class="pill">{clientTags[0]}</span>{/if}
@@ -1093,7 +1100,7 @@
           {#if client.phone}
             <Button variant="secondary" size="md" onclick={() => tab = 'message'}>
               {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
-              {#snippet children()}Send SMS{/snippet}
+              {#snippet children()}Text{/snippet}
             </Button>
           {/if}
           <!-- Under 720px the rest moves into the body — see clientPeers. -->
@@ -1371,7 +1378,7 @@
                       {#snippet children()}Re-book now{/snippet}
                     </Button>
                   </div>
-                {:else if neverBooked}
+                {:else if neverBooked && !freshClient}
                   <!-- The dropped conversion. The lead board calls this deal
                        won and archives it; without this banner the client sits
                        here with no clean, no date and nothing saying so. -->

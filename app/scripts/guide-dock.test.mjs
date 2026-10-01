@@ -28,8 +28,9 @@ ok(!/persist\([^)]*openedOn/.test(src), 'that is never saved — the dashboard s
 // the guide that is already open.
 ok(/guide\.open = phase === 'open' && !collapsed;/.test(src), 'the guide says when it is fully open');
 const dash = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'routes', 'Dashboard.svelte'), 'utf8');
-ok(/steps=\{guide\.open \? \[\] : \[/.test(dash), 'the empty board drops its steps under the open guide');
-ok(/actionLabel=\{guide\.open \? '' : 'Show me around'\}/.test(dash), 'no "Show me around" while it is open');
+ok(/guide\.present = phase === 'open' \|\| phase === 'min';/.test(src), 'the guide says when it is on screen at all, open or folded');
+ok(/steps=\{guide\.present \? \[\] : \[/.test(dash), 'the empty board drops its steps while the guide is on screen');
+ok(/actionLabel=\{guide\.present \? '' : 'Show me around'\}/.test(dash), 'no "Show me around" while the guide is on screen');
 
 // "Text the payment link" is a hand tick (the app can't see a text leave a
 // phone) — but a paid invoice settles it: that is what the link was for, and

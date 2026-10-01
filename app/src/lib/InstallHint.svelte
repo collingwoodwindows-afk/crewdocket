@@ -27,7 +27,7 @@
 
 <!-- One prompt at a time: while the getting-started guide is open (a new
      owner's first minutes), the install tip waits its turn. -->
-{#if show && !guide.open}
+{#if show && !guide.present}
   <div class="ih" data-span="12" role="note">
     <!-- The iOS share glyph, drawn here: the icon set has no reason to carry
          a symbol that only ever means "the button below Safari's address bar". -->
