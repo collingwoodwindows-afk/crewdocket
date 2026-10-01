@@ -440,6 +440,9 @@
     return Math.round(d / 30) + 'mo ago';
   }
 
+  // First name only — "Good evening, Dana", the way a person says it. The
+  // full name ran the date off a phone's edge.
+  const greetName = $derived(String(viewerName() || '').trim().split(/\s+/)[0] || '');
   const greeting = $derived.by(() => {
     const h = new Date(now).getHours();
     if (h < 12) return 'Good morning';
@@ -1069,7 +1072,7 @@
   <header class="command-band" data-span="12">
     <div class="cb-main">
       <div class="cb-eyebrow-row">
-        <span class="eyebrow">{greeting}, {viewerName()} · <span class="nw">{todayWeekday}</span></span>
+        <span class="eyebrow">{greeting}, {greetName} · <span class="nw">{todayWeekday}</span></span>
         <!-- The SAME number the rail below carries, because it is the same
              set of facts. It kept its own tally before, over five bins, one of
              which has never had a row on this page — so the chip and the rail

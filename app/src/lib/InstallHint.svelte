@@ -7,6 +7,7 @@
   // This is the one sentence that tells them the two taps that fix all of
   // it. iPhone-in-Safari only, once, and it stands down for good on ×.
   import { iosNeedsInstall } from './push.js';
+  import { guide } from './guideState.svelte.js';
   import Icon from './Icon.svelte';
 
   const KEY = 'cwc.installHint.dismissed';
@@ -24,7 +25,9 @@
   }
 </script>
 
-{#if show}
+<!-- One prompt at a time: while the getting-started guide is open (a new
+     owner's first minutes), the install tip waits its turn. -->
+{#if show && !guide.open}
   <div class="ih" data-span="12" role="note">
     <!-- The iOS share glyph, drawn here: the icon set has no reason to carry
          a symbol that only ever means "the button below Safari's address bar". -->

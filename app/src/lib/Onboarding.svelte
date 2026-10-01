@@ -566,8 +566,11 @@
     managing ? OWNER_STEPS.filter((s) => typeof s.offered !== 'function' || s.offered()) : CREW_STEPS
   );
   const trackTitle = $derived(managing
-    ? 'The loop, end to end'
+    ? 'Your first job, start to finish'
     : 'Your day, in four taps');
+  // Day one says hello by name; once they're under way it's just the guide.
+  const firstName = $derived(String(store.currentUser?.displayName || '').trim().split(/\s+/)[0] || '');
+  const eyebrowText = $derived(firstName && doneCount <= 1 ? `Welcome, ${firstName}` : 'Getting started');
 
   // Evaluated fresh on every store change — the guide is a live read of the
   // business, not a checklist frozen at first paint.
@@ -815,7 +818,7 @@
       <div class="ob-panel">
         <header class="ob-head">
           <div class="ob-head-main">
-            <span class="eyebrow">Getting started</span>
+            <span class="eyebrow">{eyebrowText}</span>
             <h2 class="ob-title">{allDone ? 'That’s the whole loop' : trackTitle}</h2>
           </div>
           <div class="ob-head-acts">

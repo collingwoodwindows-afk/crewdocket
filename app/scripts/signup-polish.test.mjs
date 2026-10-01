@@ -19,7 +19,8 @@ let pass = 0;
 const failures = [];
 function ok(cond, name) { if (cond) pass++; else failures.push(name); }
 
-ok(/`e\.g\. Northside \$\{titleCase\(chosenTrade\)\}`/.test(src), 'the example name is title-cased like a real business');
+ok(/`e\.g\. Northside \$\{titleCase\(short\)\}`/.test(src), 'the example name is title-cased like a real business');
+ok(src.includes(".split(/\\s+&\\s+|,/)[0]"), "the example name keeps only the trade's first half, so it shows whole on a phone");
 ok(/Do more than one\? Pick the main one/.test(src), 'more than one trade is answered');
 ok(/\(String\(ownerName \|\| ''\)\.trim\(\) \? emailInputEl : ownerInputEl\)\?\.focus\?\.\(\)/.test(src), 'step 3 starts at Your name');
 ok(/bind:this=\{ownerInputEl\}[\s\S]{0,120}autocomplete="name"/.test(src), 'full-name autofill');

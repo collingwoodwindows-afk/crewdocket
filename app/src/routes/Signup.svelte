@@ -807,9 +807,13 @@
   // Title-cased like a real sign on a truck: "e.g. Northside Pressure
   // Washing", not "e.g. Pressure washing Co.".
   const titleCase = (s) => String(s).split(' ').map(w => w === '&' ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  const namePlaceholder = $derived(
-    !trade || trade === SOMETHING_ELSE ? 'Your business name' : `e.g. Northside ${titleCase(chosenTrade)}`
-  );
+  // Short enough to show whole in a phone-width field: the trade's first half
+  // ("Lawn care & landscaping" → "Lawn Care"), so it never ends mid-word.
+  const namePlaceholder = $derived.by(() => {
+    if (!trade || trade === SOMETHING_ELSE) return 'Your business name';
+    const short = String(chosenTrade || '').split(/\s+&\s+|,/)[0].replace(/^Property maintenance$/i, 'Property care');
+    return `e.g. Northside ${titleCase(short)}`;
+  });
 
   // Desktop autofocus only. Autofocusing on a phone throws the soft keyboard
   // up before the user has seen the screen and shoves the card off-viewport —
@@ -1199,7 +1203,7 @@
             oninput={clearError}
             autocomplete="name"
             enterkeyhint="next"
-            placeholder="How your crew and customers know you"
+            placeholder="First and last name"
             aria-invalid={errorMsg?.field === 'owner-name' ? 'true' : undefined}
             aria-describedby={errorMsg ? 'su-error' : undefined}
             disabled={busy}
@@ -1813,6 +1817,12 @@
   @media (max-width: 720px) {
     .su-card { padding: var(--s-5); }
     .su-pw-toggle { width: 40px; height: 40px; }
+    /* Every step starts at the same place on a phone. Centred, the short
+       steps (name, account) floated mid-screen while the long one (trade)
+       sat at the top, so the header hopped on every Continue — and a
+       centred form is the one the keyboard covers. */
+    .su-shell { align-items: flex-start; }
+    .su-stack { margin: 0 auto; }
   }
 
   /* ── Touch ───────────────────────────────────────────────────────────────
