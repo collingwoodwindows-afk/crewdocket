@@ -68,6 +68,7 @@
   // Where the business works: its tax, the tax's name and its clock, set in
   // one pick (the province is guessed from the phone at signup).
   import { TAX_REGIONS, TAX_REGION_CODES, taxSummary, regionMatching } from '../lib/tax.js';
+  import { guide } from '../lib/guideState.svelte.js';
 
   // ─── Admin gate ───
   // Same shape as routes/Admin.svelte: redirect on mount for anyone who
@@ -525,6 +526,11 @@
     return out;
   });
   const pbDirty = $derived(pbChanges.length > 0);
+  // While the Save bar is up, the folded guide pill steps aside (guideState).
+  $effect(() => {
+    guide.hush = pbDirty;
+    return () => { guide.hush = false; };
+  });
   const pbChangedServices = $derived(new Set(
     pbChanges.filter(c => c.kind !== 'order').map(c => c.title)
   ).size);
@@ -1286,7 +1292,7 @@
               {:else if row.custom && !row.priced && rateBlank(row)}
                 <span class="pb-tag pb-tag-todo">Needs a price</span>
               {:else if row.custom}
-                <span class="pb-tag">Yours</span>
+                <span class="pb-tag">Your price</span>
               {:else if rowRate(row) !== row.defaultRate}
                 default {moneyCents(row.defaultRate ?? 0)}
               {:else}
@@ -2406,27 +2412,25 @@
     .ib { width: 44px; height: 44px; }
     .pb-move .ib { width: 44px; height: 44px; }
 
-    /* Re-flow: name + actions, then rate + reorder, then the unit on its own
-       full-width line. Nothing under 44px, nothing crushed at 375px. */
-    /* The name takes the whole first line (it was cut to "Window Cleaning ·
-       Both side" beside a lone trash button); rate, reorder and remove share
-       the second. */
+    /* Two lines a service, the way a price list reads: the name and its
+       price, then its unit with the move and remove buttons. (It was three —
+       name, then price and buttons, then the unit alone — and thirteen
+       services made a long scroll for a one-minute job.) The price spans the
+       button columns so its box lines up with them. Nothing under 44px. */
     .pb-row {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) 140px;
       gap: var(--s-2);
       padding: var(--s-3) 0 var(--s-3) 10px;
-      align-items: center;
+      align-items: start;
     }
-    .pb-name { grid-column: 1 / -1; grid-row: 1; }
-    .pb-acts { grid-column: 3; grid-row: 2; }
-    .pb-rate { grid-column: 1; grid-row: 2; }
-    .pb-move {
-      grid-column: 2; grid-row: 2;
-      flex-direction: row;
-      gap: var(--s-1);
-      justify-self: end;
-    }
-    .pb-unit { grid-column: 1 / -1; grid-row: 3; }
+    .pb-name { grid-column: 1; grid-row: 1; }
+    .pb-rate { grid-column: 2; grid-row: 1; }
+    .pb-rate .in-wrap { width: 100%; }
+    .pb-unit { grid-column: 1; grid-row: 2; align-self: center; }
+    .pb-unit .in { width: 100%; }
+    /* The move pair and the remove button share the price's column. */
+    .pb-move { grid-column: 2; grid-row: 2; flex-direction: row; gap: 0; justify-self: start; }
+    .pb-acts { grid-column: 2; grid-row: 2; justify-self: end; }
     .pb-bar {
       /* The mobile tab bar owns the physical bottom edge — the commit bar
          parks directly above it. */

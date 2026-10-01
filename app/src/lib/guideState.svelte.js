@@ -4,4 +4,8 @@
 // repeat, under the open guide, the same steps the guide is showing (the
 // dashboard used to show the guide, its own three steps behind it, and a
 // "Show me around" button for the guide that was already open).
-export const guide = $state({ open: false });
+//
+// `hush` — a page with its own floating bar up (unsaved edits and a Save
+// button) asks the folded guide pill to step aside, so two floating layers
+// never stack over the thing being edited. One prompt at a time.
+export const guide = $state({ open: false, hush: false });

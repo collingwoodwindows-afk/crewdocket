@@ -807,7 +807,9 @@
     aria-label="Getting started guide"
     onkeydown={onKeydown}
   >
-    {#if collapsed}
+    {#if collapsed && guide.hush}
+      <!-- Stepped aside: the page has its own Save bar up (guideState.hush). -->
+    {:else if collapsed}
       <button class="ob-pill" type="button" onclick={reopen} aria-expanded="false">
         <span class="ob-pill-dot" data-all={allDone ? 'yes' : 'no'} aria-hidden="true"></span>
         <span class="ob-pill-text">Getting started</span>
