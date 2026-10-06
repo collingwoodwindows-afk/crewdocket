@@ -23,6 +23,13 @@ delete it; a plain `--only functions` deploy will offer to delete it.
 Rollback: Hosting → Release history → roll back (Firebase console). Functions
 and rules roll back by redeploying the previous commit.
 
+## The admin panel
+
+`https://app.crewdocket.com/#/platform` — every business, signups, the
+activation funnel, sources. Only the uids in `PLATFORM_ADMIN_UIDS`
+(`functions/.env.crewdocket`: Sam's collingwoodwindows@ and loacan25@
+accounts) can load it; sign in with either ("Forgot password?" if needed).
+
 ## Still for Sam to do
 
 1. **`www.crewdocket.com`**: added by Sam (redirects to `crewdocket.com`);
@@ -41,7 +48,7 @@ cd app && npm test && npm run build && cd ..
 for t in functions/test/*.test.cjs; do node "$t" | tail -1; done
 node site/scripts/stamp.mjs && node site/scripts/check.mjs   # fingerprint assets, then prove every link resolves
 npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only firestore:rules,firestore:indexes,storage
-npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only "functions:createOrg,functions:createInvite,functions:redeemInvite,functions:updateMember,functions:removeMember,functions:textingNumbersAvailable,functions:textingClaimNumber,functions:twilioSend,functions:twilioInbound,functions:twilioStatus,functions:registerPush,functions:quoteAccept,functions:leadSubmit,functions:shareViewed,functions:sharePage"
+npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only "functions:createOrg,functions:createInvite,functions:redeemInvite,functions:updateMember,functions:removeMember,functions:textingNumbersAvailable,functions:textingClaimNumber,functions:twilioSend,functions:twilioInbound,functions:twilioStatus,functions:registerPush,functions:quoteAccept,functions:leadSubmit,functions:shareViewed,functions:sharePage,functions:platformOverview"
 npx firebase deploy --project crewdocket --account collingwoodwindows@gmail.com --non-interactive --only hosting
 ```
 
