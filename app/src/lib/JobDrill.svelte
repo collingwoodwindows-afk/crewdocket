@@ -11,7 +11,7 @@
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
-  import { money, fmtTime, relativeDay, todayISO, displayCleaner } from './format.js';
+  import { money, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
   // settings, today's compiled literals as fallback). No operator identity
@@ -121,8 +121,7 @@
   // second one for work that was already invoiced. findInvoiceForJob is the
   // same walk the store itself writes against.
   const linkedInvoice = $derived(job ? (findInvoiceForJob(store.invoices, job) || null) : null);
-  const METHOD_WORD = { etransfer: 'e-transfer', cash: 'cash', cheque: 'cheque', card: 'card' };
-  const methodWord = (m) => METHOD_WORD[String(m || '').toLowerCase()] || String(m || '');
+  const methodWord = payMethodLabel;
   // What the customer actually owes: the invoice (tax included) once there is
   // one, the job's own total before that.
   const headlineAmount = $derived(

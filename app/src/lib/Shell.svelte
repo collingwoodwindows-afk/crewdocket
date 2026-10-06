@@ -13,6 +13,7 @@
   import { toast } from './toast.svelte.js';
   import Icon from './Icon.svelte';
   import ActionMenu from './ActionMenu.svelte';
+  import { guide } from './guideState.svelte.js';
   import { toolbarItems } from './quickAdd.js';
   // The overlay kernel — the more-sheet is a real layer like every other:
   // it takes a scroll-lock ticket, joins the dismissal stack, traps Tab and
@@ -887,7 +888,7 @@
          and it is the half that makes the skip actually work: focus has to
          MOVE, or the next Tab press resumes in the sidebar the user just
          asked to skip. -->
-    <main id="main" tabindex="-1" class="main" class:bleed={isFullBleed} class:page-enter={pageEnter} class:fab-clear={canManage() && route.pathname !== '/settings'}>
+    <main id="main" tabindex="-1" class="main" class:bleed={isFullBleed} class:page-enter={pageEnter} class:fab-clear={canManage() && route.pathname !== '/settings'} class:guide-clear={guide.present && !guide.open}>
       {@render children?.()}
     </main>
 
@@ -2030,6 +2031,10 @@
        the runway clears it: the last row's call and text buttons sat under
        the 56px disc at the end of every list. 20 + 56 + 20. */
     .main.fab-clear:not(.bleed) { padding-bottom: 96px; }
+    /* The folded guide pill floats a row above the disc: the runway grows by
+       its height so the last thing on a short page (an empty state's own
+       button) can always be scrolled clear of it. */
+    .main.guide-clear:not(.bleed) { padding-bottom: 160px; }
     .bottom-nav { display: flex; }
     /* Keyboard up (an editable holds focus): the tab bar yields. On a
        resizing viewport it was sitting ON TOP of the keyboard — five nav

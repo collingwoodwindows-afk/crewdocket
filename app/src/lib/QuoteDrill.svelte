@@ -71,6 +71,9 @@
   // is a refusal, not a warning.
   const consent    = $derived(contactPhone ? consentOf(threadForPhone(contactPhone), c || l) : null);
   const smsBlocked = $derived(consent?.blocked === true);
+  // A ready draft's primary button texts the quote; the comms row then
+  // doesn't offer the same "Text now" a second time.
+  const primaryTexts = $derived(currentStage === 'draft' && items.length > 0 && Number(total) > 0 && !!contactPhone && !smsBlocked);
 
   const STAGES = [
     { k: 'draft',    label: 'Draft',    tone: 'indigo' },
@@ -1132,6 +1135,7 @@
 {#snippet quoteComms()}
   <span class="comms-actions">
     {#if contactPhone}
+      {#if !primaryTexts}
       <Button
         variant="secondary"
         size="md"
@@ -1142,6 +1146,7 @@
         {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
         {#snippet children()}Text now{/snippet}
       </Button>
+      {/if}
       <!-- Only with a business texting number: without one this is the same
            hand-off to the phone as "Text now". -->
       {#if inAppTexting()}
@@ -1241,16 +1246,32 @@
         {/snippet}
 
         {#snippet primary()}
-          {#if currentStage === 'draft'}
-            <Button variant="primary" size="md" loading={busy === 'status'} onclick={() => changeStatus('sent')}>
-              {#snippet icon()}<Icon name="send" size={14} />{/snippet}
-              {#snippet children()}Mark as sent{/snippet}
-            </Button>
+          <!-- An empty draft has nothing to send or accept yet: the builder
+               below is the next step, so the bar stays clear until there's a
+               line on it. -->
+          {#if currentStage === 'draft' && items.length > 0 && Number(total) > 0}
+            <!-- A ready draft's main move is SENDING it: with a phone on file,
+                 the primary button texts the link (which marks it sent).
+                 "Mark as sent" is only for one that went out some other way. -->
+            {#if contactPhone && !smsBlocked}
+              <Button variant="primary" size="md" onclick={textQuoteNative}>
+                {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+                {#snippet children()}Text quote{/snippet}
+              </Button>
+            {:else}
+              <Button variant="primary" size="md" loading={busy === 'status'} onclick={() => changeStatus('sent')}>
+                {#snippet icon()}<Icon name="send" size={14} />{/snippet}
+                {#snippet children()}Mark as sent{/snippet}
+              </Button>
+            {/if}
           {/if}
-          {#if currentStage !== 'accepted' && currentStage !== 'declined'}
-            <Button variant="secondary" size="md" loading={busy === 'status'} onclick={() => changeStatus('accepted')}>
+          {#if currentStage !== 'accepted' && currentStage !== 'declined' && items.length > 0 && Number(total) > 0}
+            <!-- For a yes that came by phone or in person; a customer's own
+                 yes on their link arrives by itself. -->
+            <Button variant="secondary" size="md" loading={busy === 'status'} onclick={() => changeStatus('accepted')}
+                    title="They said yes by phone or in person">
               {#snippet icon()}<Icon name="check" size={14} />{/snippet}
-              {#snippet children()}Accept{/snippet}
+              {#snippet children()}Mark accepted{/snippet}
             </Button>
           {/if}
           <!-- Accepted: the next thing is booking the work. Its invoice is
@@ -1279,7 +1300,7 @@
           <!-- The send routes, on a phone. Full width and a 44px target,
                directly under the hero, on every tab — the same reach the hero
                row gives them on desktop, instead of a 42px sliver downstairs. -->
-          {#if sheetPhone && (contactPhone || contactEmail)}
+          {#if sheetPhone && (contactEmail || (contactPhone && (!primaryTexts || inAppTexting() || smsBlocked)))}
             <div class="sheet-comms">{@render quoteComms()}</div>
           {/if}
 
@@ -1323,7 +1344,7 @@
                     Change…
                   </button>
                 </div>
-              {:else}
+              {:else if !clientPickerOpen}
                 <div class="link-row link-unlinked">
                   <div class="link-id">
                     <span class="link-avatar link-avatar-unlinked"><Icon name="client" size={14} /></span>
@@ -1448,8 +1469,10 @@
                       <!-- Flagged lines edit their MENU price (optRate) — the
                            persisted rate is 0 while inactive, and showing $0
                            would invite Sam to "fix" a price that isn't wrong. -->
-                      <span class="il-num il-rate">
-                        <InlineEdit type="number" value={(isTier || isOpt) ? menuRateOf(it) : (it.rate ?? 0)} onsave={(v) => saveItem(i, 'rate', v)} format={(v) => isDisc && it.percent ? (v || 0) + '%' : money(v || 0)} />
+                      <!-- A line with no price yet asks for one ("Add price",
+                           amber) instead of reading as a $0 line. -->
+                      <span class="il-num il-rate" class:needs-price={!isDisc && !Number((isTier || isOpt) ? menuRateOf(it) : it.rate)}>
+                        <InlineEdit type="number" value={(isTier || isOpt) ? menuRateOf(it) : (it.rate ?? 0)} onsave={(v) => saveItem(i, 'rate', v)} format={(v) => isDisc && it.percent ? (v || 0) + '%' : (!isDisc && !Number(v) ? 'Add price' : money(v || 0))} />
                       </span>
                       <!-- A discount row prints what it actually takes off,
                            not its stored magnitude: a 10% row carries rate:10
@@ -1467,14 +1490,17 @@
                   {#snippet icon()}<Icon name="plus" size={12} />{/snippet}
                   {#snippet children()}Add blank line{/snippet}
                 </Button>
-                <Button variant="ghost" size="sm" onclick={() => addDiscount(false)}>
-                  {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
-                  {#snippet children()}Add $ discount{/snippet}
-                </Button>
-                <Button variant="ghost" size="sm" onclick={() => addDiscount(true)}>
-                  {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
-                  {#snippet children()}Add % discount{/snippet}
-                </Button>
+                <!-- Discounts once there's something to take them off. -->
+                {#if items.some((x) => x.kind !== 'discount')}
+                  <Button variant="ghost" size="sm" onclick={() => addDiscount(false)}>
+                    {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
+                    {#snippet children()}Add $ discount{/snippet}
+                  </Button>
+                  <Button variant="ghost" size="sm" onclick={() => addDiscount(true)}>
+                    {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
+                    {#snippet children()}Add % discount{/snippet}
+                  </Button>
+                {/if}
               </div>
 
 
@@ -1530,14 +1556,15 @@
               </div>
 
               <h4 class="mt">Add a service</h4>
-              <p class="dim">One-click adds a service at its price-book rate. Edit qty/rate after.</p>
+              <p class="dim">Tap a service to add it at your price. Change the amount or price on the line after.</p>
               <div class="catalog">
                 {#each serviceBook as svc (svc.key)}
-                  <button class="cat-chip" type="button" onclick={() => addFromCatalog(svc)} title={`${svc.label} · ${svc.unit} · ${money(svc.rate)}`}>
+                  <button class="cat-chip" type="button" onclick={() => addFromCatalog(svc)} title={svc.priced ? `${svc.label} · ${svc.unit} · ${money(svc.rate)}` : `${svc.label} · no price yet`}>
                     <span class="cat-ic"><Icon name={svc.icon} size={13} /></span>
                     <span class="cat-text">
                       <span class="cat-label">{svc.label}</span>
-                      <span class="cat-rate mono">{money(svc.rate)} <span class="dim">· {svc.unit}</span></span>
+                      <!-- An unpriced service is "no price yet", never "$0". -->
+                      <span class="cat-rate mono">{#if svc.priced}{money(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
                     </span>
                     <span class="cat-plus"><Icon name="plus" size={12} /></span>
                   </button>
@@ -2160,6 +2187,7 @@
   .items-row.is-inactive .il-desc-main,
   .items-row.is-inactive .il-qty,
   .items-row.is-inactive .il-rate { opacity: 0.55; }
+  .il-rate.needs-price :global(*) { color: var(--amber); font-weight: 600; }
   .items-row.is-inactive .il-amt { color: var(--ink-3); }
 
   /* ── Package strip — one card per tier, the true objects of the feature ── */

@@ -789,6 +789,16 @@ export function formatPhone(p) {
  * often has only a phone — "Unnamed lead" told the office nothing it could
  * act on; "(705) 555-0143" is someone to call.
  */
+/**
+ * How a payment method reads to a person: 'etransfer' → 'e-transfer'.
+ * Stored values stay as they are (they're data); only the words change.
+ */
+const PAY_METHOD_WORDS = { etransfer: 'e-transfer', 'e-transfer': 'e-transfer', cash: 'cash', cheque: 'cheque', check: 'cheque', card: 'card', stripe: 'card' };
+export function payMethodLabel(m) {
+  const k = String(m || '').trim().toLowerCase();
+  return PAY_METHOD_WORDS[k] || k;
+}
+
 export function whoLabel(r, fallback = 'No name yet') {
   const name = String(r?.name || '').trim();
   if (name) return name;

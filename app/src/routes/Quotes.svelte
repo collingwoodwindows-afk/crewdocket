@@ -747,7 +747,7 @@
           kind="first-run"
           icon="quote"
           title="No quotes yet"
-          hint="Build the first one to open the pipeline."
+          hint="Send a price as a link. Your customer picks a package and accepts from their phone."
           actionLabel="New quote"
           onaction={newQuote}
         />

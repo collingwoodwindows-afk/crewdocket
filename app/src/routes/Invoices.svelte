@@ -4,7 +4,7 @@
   import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials } from '../lib/format.js';
+  import { money, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel } from '../lib/format.js';
   import { isInvoicePaid, documentHstRate, refundOwed, isOwner } from '../lib/pay.js';
   import { sendSMS, phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { searchRecords } from '../lib/search.js';
@@ -1038,9 +1038,9 @@
             {/if}
           {:else if cleaner}
             <span class="crew-txt">{cleaner}</span>
-            {#if inv.payMethod && !isCash}<span class="crew-sub">· {inv.payMethod}</span>{/if}
+            {#if inv.payMethod && !isCash}<span class="crew-sub">· {payMethodLabel(inv.payMethod)}</span>{/if}
           {:else if inv.payMethod}
-            <span class="crew-sub">{inv.payMethod}</span>
+            <span class="crew-sub">{payMethodLabel(inv.payMethod)}</span>
           {:else}
             <span class="crew-sub">—</span>
           {/if}

@@ -3,7 +3,7 @@
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
   import { money, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
-           colorFor, initials } from './format.js';
+           colorFor, initials, payMethodLabel } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes, the review link, how the owner signs — resolves
@@ -349,7 +349,7 @@
     }
     busy = 'paid';
     haptic(HAPTIC.commit);
-    try { await markInvoicePaid(invoiceId, method); toast.success(`Paid · ${method}`); }
+    try { await markInvoicePaid(invoiceId, method); toast.success(`Paid · ${payMethodLabel(method)}`); }
     catch (e) { toast.error(actionFailed('mark this invoice paid', e)); }
     finally { busy = null; }
   }
@@ -562,7 +562,7 @@
         name: c?.name || inv.billToName || '',
         num: inv.num ?? inv.id,
         grand: billed,
-        method: inv.payMethod || ''
+        method: payMethodLabel(inv.payMethod)
       })
     });
   }
@@ -873,7 +873,7 @@
           <!-- ONE pill vocabulary: flat, hairline-edged, sentence case. The
                money state is a 6px dot — a bank statement doesn't shout. -->
           {#if paid}
-            <span class="pill"><i class="pd" data-tone="green"></i>Paid{inv.payMethod ? ' · ' + inv.payMethod : ''}{inv.cashCollector ? ' · ' + inv.cashCollector + ' collected' : ''}</span>
+            <span class="pill"><i class="pd" data-tone="green"></i>Paid{inv.payMethod ? ' · ' + payMethodLabel(inv.payMethod) : ''}{inv.cashCollector ? ' · ' + inv.cashCollector + ' collected' : ''}</span>
           {:else if overdue}
             <span class="pill"><i class="pd" data-tone="red"></i>{daysLate} day{daysLate === 1 ? '' : 's'} overdue</span>
           {:else}
@@ -954,7 +954,16 @@
               {#snippet children()}Cheque{/snippet}
             </Button>
           {:else}
-            {#if c?.phone && !inv.reviewRequestedAt}
+            {#if c?.phone && !inv.reviewRequestedAt && !reviewUrl()}
+              <!-- No review link yet (every new business): the ask would text a
+                   sentence with a hole where the link goes. Send them to add
+                   it instead — one field, then this button becomes the ask. -->
+              <Button variant="secondary" size="md" onclick={() => { location.hash = '/settings?s=set-business'; }}
+                title="Add your Google review link in Business details">
+                {#snippet icon()}<Icon name="star-fill" size={14} />{/snippet}
+                {#snippet children()}Add review link{/snippet}
+              </Button>
+            {:else if c?.phone && !inv.reviewRequestedAt}
               <!-- A review ask is a text to a customer, so it wears the same
                    refusal as the other two send routes rather than looking
                    live and failing under the thumb. -->
@@ -1184,14 +1193,14 @@
               <!-- WHITE-LABEL: the book is the OPERATOR's (livePriceBook reads
                    their /settings overrides), so the sentence names them, not
                    the house this app was built for. -->
-              <p class="dim">One-click adds a service at your saved rate. Edit qty/rate after.</p>
+              <p class="dim">Tap a service to add it at your price. Change the amount or price on the line after.</p>
               <div class="catalog">
                 {#each serviceBook as svc (svc.key)}
                   <button class="cat-chip" type="button" onclick={() => addBuildFromCatalog(svc)} title={`${svc.label} · ${svc.unit} · ${money(svc.rate)}`}>
                     <span class="cat-ic"><Icon name={svc.icon} size={13} /></span>
                     <span class="cat-text">
                       <span class="cat-label">{svc.label}</span>
-                      <span class="cat-rate mono">{money(svc.rate)} <span class="dim">· {svc.unit}</span></span>
+                      <span class="cat-rate mono">{#if svc.priced}{money(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
                     </span>
                     <span class="cat-plus"><Icon name="plus" size={12} /></span>
                   </button>
@@ -1246,7 +1255,7 @@
                     <dt>Still owing</dt>
                     <dd><span class="amount-grand">{money(due)}</span> <span class="dim micro">what every reminder asks for</span></dd>
                   {/if}
-                  {#if inv.payMethod}<dt>Method</dt><dd>{inv.payMethod}</dd>{/if}
+                  {#if inv.payMethod}<dt>Method</dt><dd>{payMethodLabel(inv.payMethod)}</dd>{/if}
                   {#if inv.paidAt}<dt>Paid on</dt><dd>{relativeDay(inv.paidAt)}</dd>{/if}
                 </dl>
                 <h4 class="mt">Notes</h4>

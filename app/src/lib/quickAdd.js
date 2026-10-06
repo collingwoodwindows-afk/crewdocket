@@ -15,6 +15,7 @@ import { createQuote, createInvoice, createLead } from './store.svelte.js';
 import { openQuote, openInvoice, openLead } from './drills.svelte.js';
 import { toast } from './toast.svelte.js';
 import { actionFailed } from './firestore.js';
+import { inAppTexting } from './comms.svelte.js';
 
 function fire(evName, detail) {
   window.dispatchEvent(new CustomEvent(evName, detail ? { detail } : undefined));
@@ -99,7 +100,7 @@ const CONTEXT = {
  * on a phone.
  */
 export function discItems(pathname, withAssistant) {
-  const base = [QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase];
+  const base = sendable([QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase]);
   if (withAssistant) base.push(QUICK_ITEMS.assistant);
   return promote(base, pathname);
 }
@@ -110,13 +111,20 @@ export function discItems(pathname, withAssistant) {
  * here so the menu is complete on its own.)
  */
 export function toolbarItems(pathname) {
-  const creates = [QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.quote, QUICK_ITEMS.invoice, QUICK_ITEMS.lead, QUICK_ITEMS.campaign];
+  const creates = sendable([QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.quote, QUICK_ITEMS.invoice, QUICK_ITEMS.lead, QUICK_ITEMS.campaign]);
   return [
     ...promote(creates, pathname),
     { key: 'sep-sheets', sep: true },
     QUICK_ITEMS.daysheet,
     QUICK_ITEMS.chase
   ];
+}
+
+// A campaign is a group text, and group texts need the business's own texting
+// number (comms.svelte.js inAppTexting) — without one, offering it from the
+// + menu led to a sheet that could only refuse.
+function sendable(list) {
+  return inAppTexting() ? list : list.filter((it) => it.key !== 'campaign');
 }
 
 function promote(list, pathname) {

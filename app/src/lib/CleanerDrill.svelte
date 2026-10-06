@@ -3,7 +3,7 @@
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
   import { openJob } from './drills.svelte.js';
-  import { money, fmtTime, todayISO, relativeDay, colorFor, initials, displayCleaner } from './format.js';
+  import { money, fmtTime, todayISO, relativeDay, colorFor, initials, displayCleaner, payMethodLabel } from './format.js';
   import { workerNoun, serviceTitleLabel } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -957,7 +957,7 @@
                         {#if isCash}
                           <span class="ar-pill" data-tone="amber">cash{j.cashCollector ? ' · ' + j.cashCollector : ' · no collector'}</span>
                         {:else if j.payMethod}
-                          <span class="ar-method">{j.payMethod}</span>
+                          <span class="ar-method">{payMethodLabel(j.payMethod)}</span>
                         {:else}
                           <span class="ar-method-dim">—</span>
                         {/if}

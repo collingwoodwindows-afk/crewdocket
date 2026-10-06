@@ -203,14 +203,20 @@
      Reparented to <body> (see portal above), so it shares the sheets' own
      stacking context and no ancestor can re-anchor or bury it. --kb is the
      on-screen keyboard's height on an iPhone, zero elsewhere. */
+  /* Spans the screen and centres its toasts. It used to sit at left:50% and
+     shift back by half its width — which also capped its width at HALF the
+     screen (an absolutely placed box with only `left` set can't grow past
+     the space to its right): ~195px on a phone, so a toast with a button
+     squeezed its sentence into a one-letter column. */
   .toaster {
     position: fixed;
     bottom: calc(var(--s-5) + var(--kb, 0px) + env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
     z-index: var(--z-toast);
     display: flex;
     flex-direction: column-reverse;
+    align-items: center;
     gap: var(--s-2);
     pointer-events: none;
   }
@@ -253,15 +259,9 @@
     align-items: center;
     gap: 4px;
     animation: toastIn 280ms var(--ease-spring);
-    /* LANDSCAPE NOTCH. The stack is centred on the VIEWPORT (left:50% +
-       translateX(-50%)), so a toast is only fully inside the safe area if its
-       width also clears TWICE the larger side inset — the cutout eats from one
-       side while the centre stays put. 92vw of a landscape iPhone is 747px
-       against a 47px cutout, which puts "Send failed · Retry" under the
-       camera. The plain declaration stays first as the cascade fallback for
-       any engine that chokes on the nested min()/max(). */
-    max-width: min(92vw, 460px);
-    max-width: min(92vw, 460px, calc(100vw - 2 * max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))));
+    /* The stack's own left/right already clear the safe-area insets (a
+       landscape notch), so a toast just fills up to 460px of it. */
+    max-width: min(100%, 460px);
     position: relative;
     transition: transform var(--d-fast) var(--ease-out);
   }
