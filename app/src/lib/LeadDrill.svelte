@@ -448,7 +448,7 @@
   const TABS = [
     { key: 'overview', label: 'Overview' },
     { key: 'pipeline', label: 'Pipeline' },
-    { key: 'message',  label: 'Send SMS' },
+    { key: 'message',  label: 'Text' },
     { key: 'activity', label: 'Activity' }
   ];
 

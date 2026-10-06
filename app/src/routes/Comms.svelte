@@ -2090,7 +2090,7 @@
     <div bind:this={nmModalEl} class="nm-modal" role="dialog" aria-modal="true" aria-label="New message" tabindex="-1">
       <header class="nm-head">
         <div>
-          <p class="nm-eyebrow">Send SMS</p>
+          <p class="nm-eyebrow">New text</p>
           <h3>New message</h3>
         </div>
         <button class="nm-close" type="button" onclick={() => newMsgOpen = false} aria-label="Close"><Icon name="close" size={14} /></button>

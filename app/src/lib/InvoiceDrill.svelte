@@ -15,7 +15,7 @@
   // instead of a hand-rolled events array is what stops this drill telling
   // one story while the job drill and the client's history tell another.
   import { auditForInvoice, summarize } from './audit.js';
-  import { formatPhone, phoneMatches, threadForPhone } from './comms.svelte.js';
+  import { formatPhone, phoneMatches, threadForPhone, inAppTexting } from './comms.svelte.js';
   // ONE ERROR VOICE. firestore.js turns any thrown thing — a Firestore code, a
   // fetch TypeError, a 401, a Stripe refusal — into one sentence naming the
   // action that failed. No raw exception text reaches a toast from this drill.
@@ -804,14 +804,18 @@
         {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
         {#snippet children()}Text now{/snippet}
       </Button>
-      <Button
-        variant={sheetPhone ? "secondary" : "ghost"} size="md" onclick={textInvoiceInApp}
-        disabled={consent.blocked}
-        title={consent.blocked ? consentSentence(consent) : 'Send via Twilio with audit trail in Comms'}
-      >
-        {#snippet icon()}<Icon name="send" size={14} />{/snippet}
-        {#snippet children()}{sheetPhone ? "Send in app" : "via app"}{/snippet}
-      </Button>
+      <!-- Only with a business texting number: without one this is the same
+           hand-off to the phone as "Text now". -->
+      {#if inAppTexting()}
+        <Button
+          variant={sheetPhone ? "secondary" : "ghost"} size="md" onclick={textInvoiceInApp}
+          disabled={consent.blocked}
+          title={consent.blocked ? consentSentence(consent) : 'Send from your business number (logged on the thread)'}
+        >
+          {#snippet icon()}<Icon name="send" size={14} />{/snippet}
+          {#snippet children()}From business number{/snippet}
+        </Button>
+      {/if}
     {/if}
     {#if c?.email}
       <Button variant="secondary" size="md" onclick={emailInvoice}>

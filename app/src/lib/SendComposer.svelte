@@ -207,7 +207,7 @@
   }
 </script>
 
-<div class="composer" class:compact role="region" aria-label="Send SMS">
+<div class="composer" class:compact role="region" aria-label="Write a text">
   {#if toName || toPhone}
     <div class="recipient">
       <span class="recipient-label">To</span>

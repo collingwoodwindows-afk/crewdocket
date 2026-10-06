@@ -691,6 +691,9 @@
   // Anything the user chose that narrows the ledger. Drives the "Filtered ·"
   // prefix so a partial total is never mistaken for the whole book.
   const isNarrowed = $derived(q.trim() !== '' || filter !== 'all');
+  // The footer's "Filtered ·" is for a view the owner chose. The page opens
+  // on Unpaid, whose own header names it — that view, and All, aren't.
+  const footerFiltered = $derived(q.trim() !== '' || (filter !== 'unpaid' && filter !== 'all'));
   function clearFilters() { q = ''; setFilter('all'); }
   // Workspace-wide emptiness, not ledger emptiness — see EmptyState.isDayOne.
   const dayOne = $derived(isDayOne(store));
@@ -735,7 +738,7 @@
           {#if isAdminView()}
             <button class="band-btn" type="button" onclick={() => etOpen = true} title="Paste the Interac notification emails and match them to open invoices">
               <Icon name="dollar" size={14} />
-              <span>E-transfers…</span>
+              <span>Match e-transfers</span>
             </button>
           {/if}
           <button class="band-btn" type="button" onclick={() => chaseOpen = true} title="Everything worth chasing — overdue money, stalled quotes, overdue regulars, cooling leads">
@@ -812,7 +815,7 @@
     <Panel span={hasRadar ? 7 : 12}>
       {#snippet header()}
         <div class="phead">
-          <span class="eyebrow">Receivable aging</span>
+          <span class="eyebrow">How long it's been owed</span>
           <h2 class="phead-title">{money(agingTotal)} due</h2>
         </div>
         <span class="phead-meta">{unpaidCount} open invoice{unpaidCount === 1 ? '' : 's'}</span>
@@ -1211,7 +1214,7 @@
     {#if filtered.length > 0}
       <div class="list-foot">
         <span class="foot-label">
-          {isNarrowed ? 'Filtered · ' : ''}{filtered.length} invoice{filtered.length === 1 ? '' : 's'}
+          {footerFiltered ? 'Filtered · ' : ''}{filtered.length} invoice{filtered.length === 1 ? '' : 's'}
         </span>
         <span class="foot-sum">{money(filteredTotal)}</span>
       </div>

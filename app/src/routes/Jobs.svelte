@@ -707,6 +707,11 @@
   const isNarrowed = $derived(
     q.trim() !== '' || cleanerFilter !== 'all' || filter !== 'all'
   );
+  // The footer's "Filtered ·" is for a view the owner chose — not the
+  // Upcoming view the page opens on, and not All. See Invoices.
+  const footerFiltered = $derived(
+    q.trim() !== '' || cleanerFilter !== 'all' || (filter !== 'upcoming' && filter !== 'all')
+  );
   // Workspace-wide emptiness, not list emptiness — a five-year-old book with a
   // quiet week is not a day-one workspace and must never be handed a tutorial.
   const dayOne = $derived(isDayOne(store));
@@ -1174,7 +1179,7 @@
            column, and says so out loud when the filters have narrowed it. -->
       <div class="list-foot">
         <span class="foot-label">
-          {isNarrowed ? 'Filtered · ' : ''}{filtered.length} job{filtered.length === 1 ? '' : 's'}{filtered.length > 120 ? ' · showing first 120' : ''}
+          {footerFiltered ? 'Filtered · ' : ''}{filtered.length} job{filtered.length === 1 ? '' : 's'}{filtered.length > 120 ? ' · showing first 120' : ''}
         </span>
         <span class="foot-sum">{money(totalRevenue)}</span>
       </div>

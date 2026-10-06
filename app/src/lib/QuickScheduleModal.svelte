@@ -306,17 +306,21 @@
 
         <div class="row-2">
           <label class="field">
-            <span class="field-label">Duration</span>
+            <span class="field-label">Hours</span>
             <input class="text-input mono num" type="number" inputmode="decimal" min="0" step="0.5" bind:value={dur} />
           </label>
           <label class="field">
             <span class="field-label">Total <span class="optional">$</span></span>
-            <input class="text-input mono num" type="number" inputmode="decimal" min="0" step="1" bind:value={total} />
+            <!-- A $0 total shows as an empty box with a hint, not a hard "0"
+                 the owner has to select and type over. -->
+            <input class="text-input mono num" type="number" inputmode="decimal" min="0" step="1" placeholder="Price"
+              value={Number(total) ? total : ''}
+              oninput={(e) => { total = Number(e.currentTarget.value) || 0; chipSeededTotal = false; }} />
           </label>
         </div>
 
         <div class="field">
-          <span class="field-label">Service <span class="optional">live price book</span></span>
+          <span class="field-label">Service <span class="optional">from your price book</span></span>
           <div class="chip-row svc-row">
             {#each book as svc (svc.key)}
               <button
@@ -324,8 +328,8 @@
                 class="chip"
                 class:active={service === svc.label}
                 onclick={() => pickService(svc)}
-                title="{money(svc.rate)} {svc.unit}"
-              >{svc.label}<span class="chip-rate num">{money(svc.rate)}</span></button>
+                title={svc.priced && Number(svc.rate) > 0 ? `${money(svc.rate)} ${svc.unit}` : 'No price set yet'}
+              >{svc.label}{#if svc.priced && Number(svc.rate) > 0}<span class="chip-rate num">{money(svc.rate)}</span>{:else}<span class="chip-rate none">no price</span>{/if}</button>
             {/each}
           </div>
           <input class="text-input" type="text" bind:value={service} placeholder="Or type a custom service" />
@@ -371,12 +375,12 @@
 
         <label class="field">
           <span class="field-label">Note <span class="optional">optional</span></span>
-          <input class="text-input" type="text" bind:value={note} placeholder={`e.g. First ${jobNoun()} after lead conversion`} />
+          <input class="text-input" type="text" bind:value={note} placeholder="e.g. Side gate is unlocked" />
         </label>
       </div>
 
       <footer class="qs-foot">
-        <button class="btn-ghost" type="button" onclick={cancel} disabled={busy}>Skip</button>
+        <button class="btn-ghost" type="button" onclick={cancel} disabled={busy}>Not now</button>
         <button class="btn-primary" type="button" onclick={submit} disabled={busy || !date}>
           {#if busy}Scheduling…{:else}Schedule{/if}
         </button>
@@ -564,6 +568,7 @@
     color: var(--ink-3);
   }
   .chip.active .chip-rate { color: var(--cwc-cobalt-2); }
+  .chip-rate.none { font-family: inherit; font-weight: 500; color: var(--ink-4, var(--ink-3)); }
   /* Twelve-plus services wrap tall on a phone; cap the block and let it
      scroll inside itself rather than pushing the date field off screen. */
   .svc-row {

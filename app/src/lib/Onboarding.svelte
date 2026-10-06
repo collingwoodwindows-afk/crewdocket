@@ -806,6 +806,7 @@
   <aside
     class="ob"
     data-phase={phase}
+    data-folded={collapsed ? 'yes' : undefined}
     data-kb={kbUp ? 'up' : 'down'}
     style="--ob-kb: {kbInset}px"
     aria-label="Getting started guide"
@@ -1280,14 +1281,17 @@
        the width, and covers the quick-add disc while it is up — you are
        reading the guide, not capturing a job. The collapsed pill keeps the
        floating dock position and stays under the disc. */
-    .ob[data-phase="open"] {
+    /* Only while it is really open: a guide folded by leaving the page (or by
+       the keyboard) is the pill, and the pill keeps the dock position above
+       the quick-add disc — it was sitting on the tab bar, over the disc. */
+    .ob[data-phase="open"]:not([data-folded]) {
       left: 0;
       right: 0;
       max-width: none;
       bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
       z-index: calc(var(--z-fab) + 1);
     }
-    .ob[data-phase="open"] .ob-panel {
+    .ob[data-phase="open"]:not([data-folded]) .ob-panel {
       max-height: 72vh;
       border-radius: var(--r-lg) var(--r-lg) 0 0;
       border-left: none;
@@ -1295,7 +1299,7 @@
       border-bottom: none;
       box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
     }
-    .ob[data-phase="open"] .ob-panel::before {
+    .ob[data-phase="open"]:not([data-folded]) .ob-panel::before {
       content: '';
       flex: none;
       width: 36px; height: 4px;

@@ -14,7 +14,7 @@
   // the quote SMS reads byte-identical for the current business and correctly
   // for the next operator.
   import { businessName, taxLabel } from './business.js';
-  import { formatPhone, phoneMatches, threadForPhone } from './comms.svelte.js';
+  import { formatPhone, phoneMatches, threadForPhone, inAppTexting } from './comms.svelte.js';
   // CONSENT, BEFORE THE TAP. consent.js is the one reader of the STOP state
   // (thread flag + record flag reconciled); the in-app composer already
   // refuses a blocked number, and the native sms: route — which leaves the
@@ -1142,10 +1142,14 @@
         {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
         {#snippet children()}Text now{/snippet}
       </Button>
-      <Button variant={sheetPhone ? "secondary" : "ghost"} size="md" onclick={textQuoteInApp} title="Send via in-app messaging (logged with audit trail)">
-        {#snippet icon()}<Icon name="send" size={14} />{/snippet}
-        {#snippet children()}{sheetPhone ? "Send in app" : "via app"}{/snippet}
-      </Button>
+      <!-- Only with a business texting number: without one this is the same
+           hand-off to the phone as "Text now". -->
+      {#if inAppTexting()}
+        <Button variant={sheetPhone ? "secondary" : "ghost"} size="md" onclick={textQuoteInApp} title="Send from your business number (logged on the thread)">
+          {#snippet icon()}<Icon name="send" size={14} />{/snippet}
+          {#snippet children()}From business number{/snippet}
+        </Button>
+      {/if}
       <!-- A disabled button explains itself on a pointer through its title
            and nowhere at all on a thumb. The reason is the whole point of the
            refusal, so it is on the page. "via app" stays live because

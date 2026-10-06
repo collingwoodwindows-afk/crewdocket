@@ -25,7 +25,7 @@
   // hand-rolled events array is what stops this drill telling one story while
   // the dashboard and the client's history tell another.
   import { auditForJob, sortEvents, summarize, actorOf, sameWrite, UNKNOWN_ACTOR } from './audit.js';
-  import { formatPhone, normalizePhone, renderTemplate, getTemplates, threadForPhone } from './comms.svelte.js';
+  import { formatPhone, normalizePhone, renderTemplate, getTemplates, threadForPhone, inAppTexting } from './comms.svelte.js';
   // CONSENT, BEFORE THE TAP. consent.js is the one reader of the STOP state
   // (thread flag and record flag reconciled). The in-app composer already
   // refuses a blocked number; the native sms: routes leave the app and can
@@ -712,11 +712,11 @@
   const tabsDef = $derived.by(() => canEdit ? [
     { key: 'overview', label: 'Overview' },
     { key: 'actions',  label: 'Actions' },
-    { key: 'message',  label: 'Send SMS' },
+    { key: 'message',  label: 'Text' },
     { key: 'activity', label: 'Activity' }
   ] : [
     { key: 'overview', label: 'Overview' },
-    { key: 'message',  label: 'Send SMS' },
+    { key: 'message',  label: 'Text' },
     { key: 'activity', label: 'Activity' }
   ]);
 
@@ -925,13 +925,18 @@
         {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
         {#snippet children()}Text invoice{/snippet}
       </Button>
-      <Button variant="ghost" size="md" onclick={textInvoiceInApp} title="Send via in-app messaging (logged with audit trail)">
-        {#snippet icon()}<Icon name="send" size={14} />{/snippet}
-        {#snippet children()}via app{/snippet}
-      </Button>
+      <!-- Only once the business has its own texting number: without one,
+           "send from the app" is the same hand-off to the phone as the button
+           beside it, so two buttons offered one thing. -->
+      {#if inAppTexting()}
+        <Button variant="ghost" size="md" onclick={textInvoiceInApp} title="Send from your business number (logged on the thread)">
+          {#snippet icon()}<Icon name="send" size={14} />{/snippet}
+          {#snippet children()}From business number{/snippet}
+        </Button>
+      {/if}
     </span>
     <!-- Same reason as the on-my-way row: the refusal has to be readable
-         without a mouse. "via app" stays live because SendComposer says it
+         without a mouse. The business-number button stays live because SendComposer says it
          again and offers the opt-out control a dead button cannot. -->
     {#if smsBlocked}<span class="sms-blocked">{consentSentence(consent)}</span>{/if}
   {/if}
