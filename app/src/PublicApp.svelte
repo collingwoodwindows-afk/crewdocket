@@ -288,14 +288,28 @@
   </div>
 {/snippet}
 
+<!-- One quiet line under every customer page: the business's customers are
+     the next businesses. Never on the office's in-app preview (that renders
+     the document components directly, not this root), never in print. The
+     ref tag lets the platform view count signups it brought. -->
+{#snippet madeWith()}
+  <p class="made-with">
+    <a href="https://crewdocket.com/?ref=made-with-{kind}" target="_blank" rel="noopener">
+      <span class="mw-mark" aria-hidden="true"></span><span>Sent with <b>CrewDocket</b><span class="mw-tag"> — the office for crews who work outside</span></span>
+    </a>
+  </p>
+{/snippet}
+
 {#if kind === 'form'}
   <LeadFormPublic {formId} onbusiness={(b) => { business = b || null; }} />
+  {@render madeWith()}
 {:else if kind === 'bundle'}
   <!-- Always render BundlePublic, token or not. A mangled link — one that a
        messaging app truncated, or that a customer re-typed by hand — renders
        its branded "this link isn't available" state with a tap-to-call,
        which is the state that case deserves. -->
   <BundlePublic token={token || ''} onbusiness={(b) => { business = b || null; }} />
+  {@render madeWith()}
 {:else if loading}
   <!-- A customer who taps a texted link on a slow connection sees a calm
        frame, not a bare sentence on black. -->
@@ -316,6 +330,7 @@
       {:else}
         <QuotePublic quote={quoteDoc} client={quoteClient} />
       {/if}
+      {@render madeWith()}
     </main>
     {#snippet failed()}
       {@render failure('error')}
@@ -336,7 +351,15 @@
   }
   @media print {
     .share-wrap { max-width: none; padding: 0; }
+    .made-with { display: none; }
   }
+  .made-with { margin: 28px auto 0; text-align: center; font-family: var(--font-sans); font-size: 12.5px; padding: 0 16px 24px; }
+  .made-with a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); text-decoration: none; padding: 6px 10px; border-radius: 99px; }
+  @media (max-width: 520px) { .mw-tag { display: none; } }
+  .made-with a:hover { color: var(--ink-1); background: rgba(255,255,255,0.04); }
+  .made-with b { font-weight: 600; color: var(--ink-2); }
+  .mw-mark { width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 11px 11px no-repeat, linear-gradient(180deg, #232429, #0c0c0f); }
 
   /* ─── Loading / missing / failed ───
      Copies BundlePublic's state vocabulary verbatim: the brand mark and a

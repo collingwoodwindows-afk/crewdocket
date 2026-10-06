@@ -168,5 +168,18 @@ eq(O.checkInvite({ ...live, revokedAt: 'x' }, now).error, 'no-such-code', 'a rev
   eq(O.validateSignup({ ...good, timeZone: '<script>' }).value.timeZone, '', '…and junk is dropped');
 }
 
+// ── Where they came from ─────────────────────────────────────────────────
+{
+  const src = O.validateSignup({ ...good, source: { ref: 'Site-Hero', utm_source: 'reddit', referrer: 'google.com', evil: 'x' } }).value.source;
+  eq(src, { ref: 'site-hero', utm_source: 'reddit', referrer: 'google.com' }, 'known source tags are kept, lowercased; others dropped');
+  eq(O.validateSignup({ ...good, source: { ref: '<script>' } }).value.source, null, 'a junk tag is dropped, never stored');
+  eq(O.validateSignup({ ...good, source: 'site' }).value.source, null, 'a source that is not an object is ignored');
+  ok(!!O.validateSignup({ ...good, source: { ref: '../../x' } }).value, 'a bad source never blocks a signup');
+  const v = O.validateSignup({ ...good, source: { ref: 'made-with' } }).value;
+  eq(O.planOrg({ orgId: 'o', uid: 'u', value: v, now: 0 }).writes[0][1].source, { ref: 'made-with' }, 'the business record keeps its source');
+  const none = O.validateSignup(good).value;
+  ok(!('source' in O.planOrg({ orgId: 'o', uid: 'u', value: none, now: 0 }).writes[0][1]), 'no source, no field');
+}
+
 console.log(`\norgs: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

@@ -53,7 +53,7 @@ for (const page of pages) {
   ];
   for (const url of refs) {
     if (/^(https?:|mailto:|tel:|data:)/.test(url)) {
-      if (/app\.crewdocket\.com\/.*signup/.test(url) && url !== SIGNUP) fail(`${page}: odd signup link ${url}`);
+      if (/app\.crewdocket\.com\/.*signup/.test(url) && !/^https:\/\/app\.crewdocket\.com\/#\/signup\?ref=site-[a-z0-9-]+$/.test(url)) fail(`${page}: signup link without its site-… ref tag: ${url}`);
       continue;
     }
     if (url.startsWith('#')) { if (url.length > 1 && !ids.has(url.slice(1))) fail(`${page}: no element for ${url}`); continue; }

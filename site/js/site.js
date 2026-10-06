@@ -40,6 +40,38 @@
   // Belt and braces: after the page has settled, nothing in view stays hidden.
   window.addEventListener('load', function () { setTimeout(sweep, 400); });
 
+  // ─── Where this visitor came from, carried to signup ──────────────────
+  // Each "Start free" button names itself (?ref=site-hero…). A visitor who
+  // ARRIVED with a tag — from a customer's quote page (?ref=made-with-…), a
+  // post (?utm_source=reddit), another site — keeps that tag instead, so the
+  // platform view counts the channel, not the button. Kept for this visit
+  // only (sessionStorage), and only short plain tags.
+  (function carrySource() {
+    var clean = function (v) { v = String(v || '').trim().toLowerCase().slice(0, 40); return /^[a-z0-9][a-z0-9._-]*$/.test(v) ? v : ''; };
+    var keys = ['ref', 'utm_source', 'utm_medium', 'utm_campaign'];
+    var src = {};
+    try { src = JSON.parse(sessionStorage.getItem('cd:src') || '{}') || {}; } catch (e) { src = {}; }
+    var p = new URLSearchParams(location.search);
+    var fresh = {};
+    keys.forEach(function (k) { var v = clean(p.get(k)); if (v) fresh[k] = v; });
+    if (!Object.keys(fresh).length && document.referrer) {
+      try {
+        var host = new URL(document.referrer).hostname.replace(/^www\./, '');
+        if (host && !/(^|\.)crewdocket\.(com|web\.app|firebaseapp\.com)$/.test(host)) fresh.utm_source = clean(host);
+      } catch (e) { /* not a URL */ }
+    }
+    if (Object.keys(fresh).length && !Object.keys(src).length) {
+      src = fresh;
+      try { sessionStorage.setItem('cd:src', JSON.stringify(src)); } catch (e) { /* no storage */ }
+    }
+    if (!Object.keys(src).length) return;
+    [].slice.call(document.querySelectorAll('a[href^="https://app.crewdocket.com/#/signup"]')).forEach(function (a) {
+      var q = new URLSearchParams();
+      keys.forEach(function (k) { if (src[k]) q.set(k, src[k]); });
+      a.href = 'https://app.crewdocket.com/#/signup?' + q.toString();
+    });
+  })();
+
   var head = document.querySelector('.site-head');
   if (head) {
     var onScroll = function () { head.classList.toggle('scrolled', window.scrollY > 8); };

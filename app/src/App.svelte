@@ -309,6 +309,16 @@
 {:else if store.authState === 'unauthed'}
   <LoginScreen />
   <Toaster />
+{:else if route.pathname === '/platform'}
+  <!-- The CrewDocket team's view of every business. Outside the business
+       shell on purpose: the people who run CrewDocket may have no business of
+       their own. The callable behind it is the gate (functions/platform-fns.js). -->
+  {#await import('./routes/Platform.svelte')}
+    <div class="boot-splash"><DashboardSkeleton /></div>
+  {:then M}
+    <M.default />
+  {/await}
+  <Toaster />
 {:else}
   <!-- AUTHED. There is no path from here back to the login screen: while the
        chunk is in flight the operator sees the same skeleton a cold boot

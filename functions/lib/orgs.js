@@ -71,6 +71,10 @@ function validateSignup(body) {
   const tz = cleanText(b.timeZone, 64);
   const timeZone = /^[A-Za-z]+(?:\/[A-Za-z0-9_+-]+){1,2}$/.test(tz) ? tz : '';
 
+  // Where they came from (app/src/lib/signupSource.js). Short tags only;
+  // anything else is dropped rather than refused — it never blocks a signup.
+  const source = cleanSource(b.source);
+
   if (!businessName || businessName.length < 2) return { error: 'invalid-name', field: 'business-name' };
   if (!isValidEmail(email)) return { error: 'invalid-email', field: 'email' };
   if (password.length < MIN_PW) return { error: 'weak-password', field: 'password' };
@@ -79,7 +83,18 @@ function validateSignup(body) {
   const key = keyFor(ownerName);
   if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-owner-name', field: 'owner-name' };
 
-  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone, timeZone } };
+  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone, timeZone, source } };
+}
+
+const SOURCE_FIELDS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer'];
+function cleanSource(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const f of SOURCE_FIELDS) {
+    const v = String(raw[f] == null ? '' : raw[f]).trim().toLowerCase().slice(0, 40);
+    if (/^[a-z0-9][a-z0-9._-]*$/.test(v)) out[f] = v;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 function nameFromEmail(email) {
@@ -94,14 +109,15 @@ function nameFromEmail(email) {
  */
 function planOrg({ orgId, uid, value, now = Date.now() }) {
   const at = new Date(now).toISOString();
-  const { businessName, email, trade, ownerName, key, phone, timeZone } = value;
+  const { businessName, email, trade, ownerName, key, phone, timeZone, source } = value;
   const owner = { key, name: ownerName, role: 'owner', uid, email, phone: phone || '', notCrew: true };
   const where = startingRegion(phone, timeZone);
   return {
     writes: [
       [`orgs/${orgId}`, {
         name: businessName, ownerUid: uid, trade, status: 'trial',
-        createdAt: at, trialEndsAt: new Date(now + TRIAL_MS).toISOString()
+        createdAt: at, trialEndsAt: new Date(now + TRIAL_MS).toISOString(),
+        ...(source ? { source } : {})
       }],
       [`orgs/${orgId}/members/${uid}`, {
         key, name: ownerName, role: 'owner', email, active: true, joinedAt: at

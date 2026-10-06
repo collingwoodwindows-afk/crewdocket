@@ -644,7 +644,12 @@
   import { appName } from '../lib/business.js';
   import { TRADES } from '../lib/trades.js';
   import { CREW_INVITE_JOIN } from '../lib/onboardingFlags.js';
+  import { captureSignupSource, signupSource } from '../lib/signupSource.js';
   import { tick } from 'svelte';
+
+  // Which link brought them (website button, a customer page, a referral):
+  // kept from the first visit, sent with the signup — see signupSource.js.
+  captureSignupSource();
 
   // Called when the visitor chooses the ordinary sign-in screen instead.
   // Owned by LoginScreen (the pre-auth router) — see its header.
@@ -988,7 +993,8 @@
           // (tax, tax name, clock) off this. Shown to the owner afterwards.
           timeZone: browserTimeZone(),
           email: em,
-          password
+          password,
+          source: signupSource()
         })
       });
       // The provisioning call is done; the clock it was on stops here. Left

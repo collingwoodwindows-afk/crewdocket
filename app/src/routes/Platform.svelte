@@ -1,0 +1,276 @@
+<script>
+  // ─── #/platform — the CrewDocket team's view of every business ─────────
+  // Rendered by App.svelte OUTSIDE the business shell: the people who run
+  // CrewDocket may have no business of their own. Everything comes from one
+  // callable (functions/platform-fns.js), which refuses anyone not on its
+  // allow-list — this page only draws what it is given. Read-only.
+  import { onMount } from 'svelte';
+  import { callFunction, signOut } from '../lib/firestore.js';
+  import { TRADE_OPTIONS } from '../lib/trades.js';
+  import { store } from '../lib/store.svelte.js';
+
+  let data = $state(null);
+  let error = $state('');
+  let loading = $state(false);
+  let q = $state('');
+  let sort = $state('joined');      // joined | active | stage
+
+  async function load() {
+    loading = true; error = '';
+    try {
+      const r = await callFunction('platformOverview');
+      data = r;
+    } catch (e) {
+      const code = String(e?.code || '');
+      error = /permission-denied/.test(code) ? 'This page is for the CrewDocket team.'
+        : /unauthenticated/.test(code) ? 'Sign in first.'
+        : 'Couldn’t load the overview. ' + (e?.message || '');
+    } finally { loading = false; }
+  }
+  onMount(load);
+
+  const tradeName = (k) => TRADE_OPTIONS.find((t) => t.key === k)?.name || k || '—';
+  const n = (v) => Number(v || 0).toLocaleString('en-CA');
+  function ago(t) {
+    if (!t) return 'never';
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 2) return 'just now';
+    if (m < 60) return m + 'm ago';
+    const h = Math.round(m / 60);
+    if (h < 24) return h + 'h ago';
+    const d = Math.round(h / 24);
+    if (d < 45) return d + 'd ago';
+    return new Date(t).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+  const rows = $derived.by(() => {
+    const list = (data?.rows || []).filter((r) => {
+      const s = q.trim().toLowerCase();
+      if (!s) return true;
+      return [r.name, r.ownerEmail, r.ownerName, r.city, r.region, tradeName(r.trade), r.source].some((v) => String(v || '').toLowerCase().includes(s));
+    });
+    const by = { joined: (a, b) => b.createdAt - a.createdAt, active: (a, b) => b.lastActive - a.lastActive, stage: (a, b) => b.stage - a.stage || b.lastActive - a.lastActive };
+    return list.slice().sort(by[sort]);
+  });
+
+  // Signed up more than two days ago and still before their first client:
+  // the people a short personal note would help most.
+  const nudge = $derived((data?.rows || []).filter((r) => r.stage <= 1 && r.ownerEmail && Date.now() - r.createdAt > 2 * 86400e3).slice(0, 12));
+  function nudgeMail(r) {
+    const first = (r.ownerName || '').split(/\s+/)[0];
+    const subject = 'Getting ' + (r.name || 'your business') + ' going on CrewDocket';
+    const body = `Hi${first ? ' ' + first : ''},\n\nSam here — I built CrewDocket. I saw you set up ${r.name || 'your business'} and wanted to check in. Is there anything that got in the way of adding your first client or sending a quote? If you send me your client list as a spreadsheet, I can show you the import in a couple of minutes.\n\nSam\nsam@crewdocket.com`;
+    return `mailto:${encodeURIComponent(r.ownerEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  const maxDay = $derived(Math.max(1, ...(data?.summary?.signupsByDay || []).map((d) => d.n)));
+</script>
+
+<div class="pf">
+  <header class="pf-head">
+    <div class="pf-brand">
+      <span class="pf-mark" aria-hidden="true"></span>
+      <div>
+        <p class="pf-eyebrow">CrewDocket team</p>
+        <h1>Platform</h1>
+      </div>
+    </div>
+    <div class="pf-acts">
+      {#if data}<span class="pf-stamp">Updated {ago(data.generatedAt)}</span>{/if}
+      <button class="pf-btn" type="button" onclick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
+      <a class="pf-btn" href="#/dashboard">{store.currentUser?.org ? 'Your business' : 'App'}</a>
+      <button class="pf-btn quiet" type="button" onclick={() => signOut()}>Sign out</button>
+    </div>
+  </header>
+
+  {#if error}
+    <section class="pf-card pf-msg"><p>{error}</p>{#if !/team/.test(error)}<button class="pf-btn" type="button" onclick={load}>Try again</button>{/if}</section>
+  {:else if !data}
+    <section class="pf-card pf-msg"><p>Loading every business…</p></section>
+  {:else}
+    {@const s = data.summary}
+    <section class="pf-kpis">
+      <div class="pf-card kpi"><p class="k">Businesses</p><p class="v num">{n(s.businesses)}</p><p class="d">{n(s.new30)} in the last 30 days</p></div>
+      <div class="pf-card kpi"><p class="k">New this week</p><p class="v num">{n(s.new7)}</p><p class="d">signed up in 7 days</p></div>
+      <div class="pf-card kpi"><p class="k">Active this week</p><p class="v num">{n(s.active7)}</p><p class="d">{pct(s.active7, s.businesses)}% of all businesses</p></div>
+      <div class="pf-card kpi"><p class="k">Invoices</p><p class="v num">{n(s.invoices)}</p><p class="d">{n(s.paidInvoices)} marked paid · {n(s.quotes)} quotes</p></div>
+      <div class="pf-card kpi"><p class="k">Their clients</p><p class="v num">{n(s.clients)}</p><p class="d">{n(s.crew)} crew invited</p></div>
+    </section>
+
+    <section class="pf-grid">
+      <div class="pf-card">
+        <h2>Signups · last 30 days</h2>
+        <div class="bars" role="img" aria-label="Signups per day for the last 30 days">
+          {#each s.signupsByDay as d (d.day)}
+            <span class="bar" style="height: {Math.max(2, (d.n / maxDay) * 100)}%" class:zero={!d.n} title="{d.day}: {d.n}"></span>
+          {/each}
+        </div>
+        <div class="bars-axis"><span>{s.signupsByDay[0]?.day.slice(5)}</span><span>today</span></div>
+      </div>
+      <div class="pf-card">
+        <h2>How far they get</h2>
+        <ol class="funnel">
+          {#each s.funnel as f, i (f.label)}
+            <li>
+              <span class="fl">{f.label}</span>
+              <span class="ft"><span class="ff" style="width: {pct(f.n, s.funnel[0].n)}%"></span></span>
+              <span class="fn num">{n(f.n)}{#if i > 0}<em>{pct(f.n, s.funnel[0].n)}%</em>{/if}</span>
+            </li>
+          {/each}
+        </ol>
+      </div>
+    </section>
+
+    <section class="pf-grid three">
+      {#each [['By trade', s.byTrade, (k) => (k === '—' ? 'Not set' : tradeName(k))], ['By province', s.byRegion, (k) => (k === '—' ? 'Not set' : k)], ['Where they came from', s.bySource, (k) => (k === '—' ? 'Direct / unknown' : k)]] as [title, list, label] (title)}
+        <div class="pf-card">
+          <h2>{title}</h2>
+          {#if list.length}
+            <ul class="tally">
+              {#each list.slice(0, 8) as t (t.key)}<li><span>{label(t.key)}</span><b class="num">{t.n}</b></li>{/each}
+            </ul>
+          {:else}<p class="muted">Nothing yet.</p>{/if}
+        </div>
+      {/each}
+    </section>
+
+    {#if nudge.length}
+      <section class="pf-card">
+        <h2>Worth a note</h2>
+        <p class="muted">Signed up more than two days ago and haven't added a client yet. Each link opens an email you can edit before sending.</p>
+        <ul class="nudge">
+          {#each nudge as r (r.id)}
+            <li><span><b>{r.name}</b> · {tradeName(r.trade)} · joined {ago(r.createdAt)}</span><a class="pf-btn" href={nudgeMail(r)}>Write to {r.ownerEmail}</a></li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    <section class="pf-card">
+      <div class="tbl-head">
+        <h2>Every business <span class="muted">{n(rows.length)}{data.truncated ? ' (first 500)' : ''}</span></h2>
+        <div class="tbl-tools">
+          <input class="pf-in" type="search" placeholder="Search name, email, town…" bind:value={q} aria-label="Search businesses"
+            autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+          <select class="pf-in" bind:value={sort} aria-label="Sort">
+            <option value="joined">Newest first</option>
+            <option value="active">Recently active</option>
+            <option value="stage">Furthest along</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl" role="table" aria-label="Businesses">
+        <div class="tr th" role="row">
+          <span role="columnheader">Business</span><span role="columnheader">Joined</span><span role="columnheader">Last active</span>
+          <span role="columnheader">Stage</span><span role="columnheader" class="r">Clients</span><span role="columnheader" class="r">Jobs</span>
+          <span role="columnheader" class="r">Quotes</span><span role="columnheader" class="r">Invoices</span><span role="columnheader" class="r">Crew</span>
+        </div>
+        {#each rows as r (r.id)}
+          <div class="tr" role="row">
+            <span role="cell" class="who">
+              <b>{r.name}</b>
+              <small>{tradeName(r.trade)}{r.city || r.region ? ' · ' + [r.city, r.region].filter(Boolean).join(', ') : ''}{r.ownerEmail ? ' · ' : ''}{#if r.ownerEmail}<a href="mailto:{r.ownerEmail}">{r.ownerEmail}</a>{/if}</small>
+            </span>
+            <span role="cell" data-l="Joined">{ago(r.createdAt)}</span>
+            <span role="cell" data-l="Active" class:live={r.activeThisWeek}>{ago(r.lastActive)}</span>
+            <span role="cell" data-l="Stage"><i class="stage" data-s={r.stage}></i>{r.stageLabel}</span>
+            <span role="cell" data-l="Clients" class="r num">{n(r.clients)}</span>
+            <span role="cell" data-l="Jobs" class="r num">{n(r.jobs)}</span>
+            <span role="cell" data-l="Quotes" class="r num">{n(r.quotes)}{#if r.acceptedQuotes}<em> · {r.acceptedQuotes} won</em>{/if}</span>
+            <span role="cell" data-l="Invoices" class="r num">{n(r.invoices)}{#if r.paidInvoices}<em> · {r.paidInvoices} paid</em>{/if}</span>
+            <span role="cell" data-l="Crew" class="r num">{n(Math.max(0, r.members - 1))}</span>
+          </div>
+        {:else}
+          <p class="muted pad">No businesses match.</p>
+        {/each}
+      </div>
+    </section>
+  {/if}
+</div>
+
+<style>
+  .pf { min-height: 100dvh; background: var(--bg-0); color: var(--ink-1); padding: calc(var(--s-5) + env(safe-area-inset-top)) var(--s-5) var(--s-8, 48px); max-width: 1280px; margin: 0 auto; display: grid; gap: var(--s-4); align-content: start; font-family: var(--font-sans); }
+  .pf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-2); }
+  .pf-brand { display: flex; align-items: center; gap: var(--s-3); }
+  .pf-mark { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 26px 26px no-repeat, linear-gradient(180deg, #232429, #0c0c0f); }
+  .pf-eyebrow { margin: 0; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
+  h1 { margin: 2px 0 0; font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 650; letter-spacing: -0.03em; color: var(--ink-0); }
+  h2 { margin: 0 0 var(--s-3); font-size: var(--t-md); font-weight: 600; letter-spacing: -0.015em; color: var(--ink-0); }
+  .pf-acts { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+  .pf-stamp { font-size: var(--t-xs); color: var(--ink-3); margin-right: var(--s-1); }
+  .pf-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--fill-rest, rgba(255,255,255,0.04)); color: var(--ink-0); font: 600 var(--t-sm) var(--font-sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .pf-btn:hover { background: var(--fill-hover, rgba(255,255,255,0.08)); }
+  .pf-btn.quiet { border-color: transparent; background: none; color: var(--ink-2); }
+  .pf-btn:disabled { opacity: 0.6; cursor: default; }
+  .pf-card { background: var(--panel-2-fill, var(--bg-1)); border: 1px solid var(--line); border-radius: 16px; padding: var(--s-5); min-width: 0; }
+  .pf-msg { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .pf-msg p { margin: 0; }
+  .muted { color: var(--ink-3); font-size: var(--t-sm); margin: 0 0 var(--s-3); font-weight: 500; }
+  .muted.pad { padding: var(--s-4) 0 0; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .pf-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
+  .kpi .k { margin: 0; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
+  .kpi .v { margin: 6px 0 2px; font-family: var(--font-display); font-size: 34px; font-weight: 650; letter-spacing: -0.04em; color: var(--ink-0); line-height: 1.05; }
+  .kpi .d { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
+  .pf-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-3); }
+  .pf-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+  .bar { flex: 1; min-width: 0; border-radius: 3px 3px 1px 1px; background: var(--cwc-cobalt-2, #3b82f6); }
+  .bar.zero { background: var(--line-2); }
+  .bars-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: var(--t-xs); color: var(--ink-3); }
+
+  .funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .funnel li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 72px; gap: 10px; align-items: center; font-size: var(--t-sm); }
+  .fl { color: var(--ink-2); }
+  .ft { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .ff { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5e9bff, #2f6bf4); }
+  .fn { text-align: right; color: var(--ink-0); font-weight: 600; }
+  .fn em, .tr em { font-style: normal; color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+
+  .tally { list-style: none; margin: 0; padding: 0; }
+  .tally li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
+  .tally li:first-child { border-top: 0; }
+  .tally b { color: var(--ink-0); }
+
+  .nudge { list-style: none; margin: 0; padding: 0; }
+  .nudge li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
+  .nudge b { color: var(--ink-0); }
+
+  .tbl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
+  .tbl-head h2 { margin: 0; }
+  .tbl-tools { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  .pf-in { min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-0); color: var(--ink-0); font: 500 var(--t-sm) var(--font-sans); }
+  .pf-in[type=search] { width: 240px; }
+  .tr { display: grid; grid-template-columns: minmax(0, 2.4fr) 0.8fr 0.8fr 1fr 0.55fr 0.5fr 0.8fr 0.85fr 0.5fr; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
+  .tr.th { border-top: 0; padding-top: 0; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
+  .tr .r { text-align: right; }
+  .who { display: grid; gap: 2px; min-width: 0; }
+  .who b { color: var(--ink-0); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who small { color: var(--ink-3); font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who a { color: inherit; }
+  .live { color: var(--green, #22c55e); font-weight: 600; }
+  .stage { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--ink-4); vertical-align: 1px; }
+  .stage[data-s="1"], .stage[data-s="2"] { background: var(--amber); }
+  .stage[data-s="3"], .stage[data-s="4"] { background: var(--cwc-cobalt-2); }
+  .stage[data-s="5"] { background: var(--green, #22c55e); }
+
+  @media (max-width: 1000px) {
+    .pf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pf-grid, .pf-grid.three { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .pf { padding-left: var(--s-3); padding-right: var(--s-3); }
+    .pf-in[type=search] { width: 100%; }
+    .tbl-tools { width: 100%; }
+    .tbl-tools > * { flex: 1; }
+    .tr.th { display: none; }
+    .tr { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
+    .tr .who { grid-column: 1 / -1; }
+    .tr .r { text-align: left; }
+    .tr [data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: var(--ink-3); font-weight: 600; }
+  }
+</style>

@@ -45,6 +45,7 @@
   import PushSettings from '../lib/PushSettings.svelte';
   import PaySettings from '../lib/PaySettings.svelte';
   import BackupPanel from '../lib/BackupPanel.svelte';
+  import TellACrew from '../lib/TellACrew.svelte';
   import AppHealth from '../lib/AppHealth.svelte';
 
   import {
@@ -870,6 +871,9 @@
       { id: 'set-backup',  label: 'Backup' },
       { id: 'set-health',  label: 'App health' },
       { id: 'set-history', label: 'Recent changes' }
+    ] },
+    { label: 'CrewDocket', items: [
+      { id: 'set-refer', label: 'Tell another crew' }
     ] }
   ];
   function jumpTo(id) {
@@ -1579,6 +1583,19 @@
     {/snippet}
     <BackupPanel />
   </Panel>
+
+  <!-- ───────── Tell another crew — the owner's own referral link. ───────── -->
+  {#if isAdminView()}
+    <Panel span={12} class={sectCls('set-refer')}>
+      {#snippet header()}
+        <div class="phead" id="set-refer">
+          <span class="eyebrow">Spread the word</span>
+          <h2 class="phead-title">Tell another crew</h2>
+        </div>
+      {/snippet}
+      <TellACrew />
+    </Panel>
+  {/if}
 
   <!-- ───────── App health — the field-recovery lever. ─────────
        Shows which build THIS device runs vs what's deployed, and one tap

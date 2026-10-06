@@ -277,5 +277,8 @@ exports.leadSubmit = require('./lead-fns.js').leadSubmit;
 // ─── A customer opening their quote / invoice link ───────────────────────
 exports.shareViewed = require('./view-fns.js').shareViewed;
 
+// ─── The CrewDocket team's view of every business ────────────────────────
+exports.platformOverview = require('./platform-fns.js').platformOverview;
+
 // ─── A customer link, served with its link preview (/s/<token>) ──────────
 exports.sharePage = require('./share-page-fns.js').sharePage;

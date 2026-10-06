@@ -63,6 +63,7 @@ const { TRADES: REAL_TRADES } = await import('../src/lib/trades.js');
 const STUBS = {
   'Icon.svelte': 'export default function Icon() {}\n',
   'toast.svelte.js': 'export const toast = { success(){}, error(){}, info(){} };\n',
+  'signupSource.js': 'export function captureSignupSource(){}\nexport function signupSource(){ return null; }\n',
   'firestore.js': 'export async function signIn(){}\nexport const auth = {};\nexport const db = {};\n',
   'env.js':
     'export function fnUrl(n){ return "https://fn.test/" + n; }\n' +
