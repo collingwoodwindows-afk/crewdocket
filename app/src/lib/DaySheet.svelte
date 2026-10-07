@@ -35,7 +35,7 @@
   import { weather, weatherFor, weatherWindow, loadWeather } from './weather.svelte.js';
   import {
     sendSMS, handoffSentence, normalizePhone, formatPhone, getTemplates, renderTemplate,
-    startThreadsSubscription, threadForClient
+    startThreadsSubscription, threadForClient, inAppTexting
   } from './comms.svelte.js';
   import { parseMessage } from './comms/smartParse.js';
   // What a text actually costs, and the ASCII transliteration that keeps this
@@ -295,6 +295,16 @@
 
   // Guarded: toLocaleDateString on an Invalid Date throws RangeError, which
   // would tear the whole sheet down over a malformed `date` prop.
+  // "Friday" over "Friday, October 9" said the day twice. A near day keeps
+  // its full date underneath; a weekday this week gets just the month and
+  // day; anything further out is the full date as the title, alone.
+  const relLabel = $derived(relativeDay(date));
+  const nearDay  = $derived(/^(Today|Tomorrow|Yesterday)$/.test(relLabel));
+  const weekDay  = $derived(/^[A-Z][a-z]+day$/.test(relLabel) && !nearDay);
+  const monthDay = $derived.by(() => {
+    const d = new Date(date + 'T12:00:00');
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric' });
+  });
   const longDate = $derived.by(() => {
     const d = new Date(date + 'T12:00:00');
     return isNaN(d.getTime())
@@ -376,7 +386,15 @@
   // entry at all, and (b) counted 'duk' and 'Duk' as two people, which would
   // have texted the same crew member the same sheet twice. normCleaner is the
   // exact folding the pay math uses, so crew identity means one thing app-wide.
+  // TEXTING THE CREW NEEDS THE BUSINESS NUMBER. sendSMS refuses a send with
+  // no number behind it, so without one "Text to crew" was a button that
+  // could only fail — and its gap line asked for phones it could never use.
+  const canText = $derived(inAppTexting());
   const crewTargets = $derived.by(() => {
+    // The person reading the sheet is not someone to text it to: an owner
+    // whose own name is the only one on the run was offered "Text to crew"
+    // and told to add their own phone number to unlock it.
+    const me = normCleaner(viewerName());
     const byKey = new Map();
     for (const r of (Array.isArray(store.cleaners) ? store.cleaners : [])) {
       const k = normCleaner(r?.name);
@@ -386,7 +404,7 @@
     for (const x of run) {
       for (const raw of rowCrew(x.j)) {
         const key = normCleaner(raw);
-        if (!key || out.has(key)) continue;
+        if (!key || key === me || out.has(key)) continue;
         const rec = byKey.get(key);
         out.set(key, {
           key,
@@ -412,7 +430,7 @@
   // lights up green and silently drops the third, so it gets said out loud
   // even though nothing is blocked.
   const textGap = $derived.by(() => {
-    if (run.length === 0) return '';
+    if (run.length === 0 || !canText) return '';
     if (crewTargets.length === 0) return 'Nobody is assigned to these stops — assign someone and the crew text unlocks.';
     if (noPhone.length === 0) return '';
     const who = nameList(noPhone.map(t => t.name));
@@ -423,8 +441,9 @@
   });
 
   // Send-to line — always names the numbers before anything fires.
-  const textTo = $derived(
-    textable.map(t => `${t.name} ${formatPhone(t.phone)}`).join(' · ')
+  const textTo = $derived(canText
+    ? textable.map(t => `${t.name} ${formatPhone(t.phone)}`).join(' · ')
+    : ''
   );
 
   function openCrewPage() {
@@ -1101,8 +1120,8 @@
     <header class="ds-head">
       <div class="ds-head-main">
         <span class="ds-eyebrow">Day sheet</span>
-        <h2 class="ds-title">{relativeDay(date) || longDate}</h2>
-        <p class="ds-date">{longDate}</p>
+        <h2 class="ds-title">{nearDay || weekDay ? relLabel : longDate}</h2>
+        {#if nearDay}<p class="ds-date">{longDate}</p>{:else if weekDay}<p class="ds-date">{monthDay}</p>{/if}
       </div>
       {#if wx}
         <span class="wx-chip" data-rating={wx.rating} title="{conditionsLabel({ cap: true })}: {wx.rating}">
@@ -1389,7 +1408,7 @@
                 <span class="flag-dot red" aria-hidden="true"></span>
                 <span class="flag-body">
                   <strong>{u.name}</strong>
-                  <span class="flag-dim"> on today’s route owes </span>
+                  <span class="flag-dim"> {date === todayISO() ? 'on today’s route' : 'on this route'} owes </span>
                   <strong class="num">{money(u.amount)}</strong>
                   {#if u.count > 1}<span class="flag-dim"> ({u.count} invoices)</span>{/if}
                 </span>
@@ -1438,10 +1457,12 @@
       <!-- Recipients and gaps are two separate facts and a partial roster has
            BOTH — the old either/or meant "2 of 3 crew are reachable" rendered
            as a clean send line with the third quietly dropped. -->
-      {#if textTo || textGap || mapsInfo.missing > 0 || mapsInfo.skipped > 0}
+      {#if textTo || textGap || mapsInfo.missing > 0 || mapsInfo.skipped > 0 || (!canText && crewTargets.length > 0)}
         <div class="ds-foot-hint">
           {#if textTo}
             <span class="ds-foot-to">Texts {textTo}</span>
+          {:else if !canText && crewTargets.length > 0}
+            <span class="ds-foot-to">{nameList(crewTargets.map((t) => t.name))} {crewTargets.length === 1 ? 'sees' : 'see'} {crewTargets.length === 1 ? 'their' : 'their own'} stops in the app. Copy the sheet to send it another way.</span>
           {/if}
           {#if textGap}
             <span class="ds-foot-gap">
@@ -1522,13 +1543,14 @@
              included, sms-encoding.js SEGMENT_COST_CAD) and it prices the TAP,
              not the body — this sheet goes to every reachable cleaner, so a
              three-person crew pays three times. -->
-        {#if run.length > 0 && textable.length > 0}
+        {#if canText && run.length > 0 && textable.length > 0}
           <span class="seg-info" class:warn={crewBlocked.length > 0} title={crewBlocked.length === 0
               ? `${sheetSeg.chars} characters, ${sheetSeg.encoding}. Up to ${sheetSpend.total} billed segment${sheetSpend.total === 1 ? '' : 's'} across ${textable.length} crew — about ${formatSegmentCost(sheetSpend.total)} all-in. A ceiling: each person's text carries only their own stops and their own cut, so the real bodies are shorter than this one.`
               : `${crewBlocked.map(p => p.name).join(', ')} can't be sent to: ${crewBlocked[0].tooLong ? 'the stop for ' + crewBlocked[0].tooLong : 'one stop'} is over the ${SERVER_BODY_LIMIT}-character limit on its own`}>
             <span class="num">{sheetSeg.chars}</span> chars · up to <span class="num">{formatSegmentCost(sheetSpend.total)}</span>{#if textable.length > 1} to <span class="num">{textable.length}</span> crew{/if}{#if crewSplit > 1}{' · '}longest arrives as <span class="num">{crewSplit}</span> texts{/if}{#if crewBlocked.length > 0}{' · '}<span class="num">{crewBlocked.length}</span> too long to send{/if}
           </span>
         {/if}
+        {#if canText}
         {#if confirmText}
           <ConfirmInline
             bind:open={confirmText}
@@ -1551,6 +1573,7 @@
           >
             <Icon name="send" size={14} /> {sending ? 'Sending…' : 'Text to crew'}
           </button>
+        {/if}
         {/if}
       </div>
     </div>
