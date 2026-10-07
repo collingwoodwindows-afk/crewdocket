@@ -2380,7 +2380,10 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
     // tomorrow, which moved its net-14 due date and could file it in the next
     // HST quarter on Dec 31. Normal path uses the job's own day; this only
     // fires for a dateless job.
-    date:     job.date || todayISO(),
+    // NEVER A FUTURE DAY: a job finished early (booked Friday, done Tuesday)
+    // wrote an invoice dated Friday — "issued" in two days, due date pushed
+    // out with it. Work done ahead of its booking is billed the day it's done.
+    date:     job.date && job.date <= todayISO() ? job.date : todayISO(),
     total:    totals.total,
     hst:      totals.hst,
     grand:    totals.grand,

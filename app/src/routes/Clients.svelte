@@ -180,8 +180,11 @@
       // (most recent job of any kind) for the "recent" sort.
       if (isJobDone(j)) {
         if (j.date) {
-          e.doneDates.push(j.date);
-          if (!e.lastDone || j.date > e.lastDone) e.lastDone = j.date;
+          // Done means it happened by today: a job finished ahead of its
+          // booked day read as "last visit in 2d".
+          const doneDay = j.date > today ? today : j.date;
+          e.doneDates.push(doneDay);
+          if (!e.lastDone || doneDay > e.lastDone) e.lastDone = doneDay;
         }
       } else if (j.date && j.date >= today) {
         e.upcoming += 1;

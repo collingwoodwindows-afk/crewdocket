@@ -585,6 +585,9 @@
     if (kpis.todays === 0) {
       return kpis.upcoming > 0
         ? `Nothing today · ${kpis.upcoming} upcoming worth ${money(kpis.upcomingTotal)}`
+        // Jobs that are all behind you are not "no jobs": the line sat over
+        // a list of finished work saying the board had never been used.
+        : visibleJobs.length > 0 ? 'Nothing today or coming up'
         : (canManage() ? 'No jobs on the board yet' : 'Nothing assigned to you yet');
     }
     const parts = [
