@@ -579,3 +579,6 @@ p { margin: 0; }
   .trade-points, .checks.two-col { grid-template-columns: 1fr; }
   .price-sheet { padding: 4px 18px 8px; }
 }
+
+/* Keep a phone number or a figure on one line. */
+.nw { white-space: nowrap; }

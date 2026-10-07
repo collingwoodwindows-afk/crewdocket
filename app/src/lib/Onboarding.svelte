@@ -669,7 +669,10 @@
       autoOpen === 'never' ? false
       : rec ? !rec.completedAt
       : autoOpen === 'empty-db'  ? emptyBook
-      : autoOpen === 'first-run' ? (emptyBook || !managing)
+      // A real crew member only: an owner previewing a crew member's
+      // screen ("view as") is not a new hire, and was greeted by their own
+      // name on someone else's day.
+      : autoOpen === 'first-run' ? (emptyBook || (!managing && !store.viewAsOverride))
       : false;
 
     phase = shouldOpen ? 'open' : 'hidden';
