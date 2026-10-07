@@ -13,6 +13,8 @@
   // single system.
   import Icon from './Icon.svelte';
   import { toast } from './toast.svelte.js';
+  import { FEATURES } from './features.js';
+  import { inAppTexting } from './comms.svelte.js';
   import {
     pushState, enablePush, disablePush, updatePushPrefs, pushFailed,
     iosNeedsInstall, PUSH_CATEGORIES, DEFAULT_QUIET
@@ -130,7 +132,7 @@
       {:else if subscribed}
         <p class="row-what">This phone gets a notification even with the app fully closed. Tap it to land on the thread.</p>
       {:else}
-        <p class="row-what">One browser prompt, then texts, leads, payments and quotes reach this phone with the app closed.</p>
+        <p class="row-what">One browser prompt, then {inAppTexting() ? 'texts, leads, payments and quotes' : 'new leads and quote answers'} reach this phone with the app closed.</p>
       {/if}
     </div>
 
@@ -140,7 +142,10 @@
   </div>
 
   <!-- Per-category picks -->
-  {#each PUSH_CATEGORIES as c (c.key)}
+  <!-- Only switches for things that can happen: "a customer texted the
+       business line" with no business line, and card payments with no card
+       payments, were toggles for events that never fire. -->
+  {#each PUSH_CATEGORIES.filter((c) => (c.key !== 'sms' || inAppTexting()) && (c.key !== 'money' || FEATURES.cardPayments)) as c (c.key)}
     <div class="row" class:dim={!subscribed}>
       <button
         type="button"

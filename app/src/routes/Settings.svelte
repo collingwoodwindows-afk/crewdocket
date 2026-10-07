@@ -32,6 +32,7 @@
 
   import { onMount, untrack } from 'svelte';
   import { store, isAdminView } from '../lib/store.svelte.js';
+  import { inAppTexting } from '../lib/comms.svelte.js';
   import { navigate, route } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { actionFailed } from '../lib/firestore.js';
@@ -935,7 +936,10 @@
   // that is not there is not listed, and a link to it opens on the list.
   function sectionOffered(id) {
     if (id === 'set-trade') return tradeRows.length > 0;
-    if (id === 'set-texts') return commsRows.length > 0;
+    // Replies only land in the app through a business number; without one
+    // they go straight to the owner's own phone and this section's "every
+    // reply lands in Comms either way" was untrue.
+    if (id === 'set-texts') return commsRows.length > 0 && inAppTexting();
     return true;
   }
   const phoneSection = $derived.by(() => {
@@ -1583,7 +1587,7 @@
        billed message unless this is off. The measurement is the meter's own
        month document — read, never estimated, and blank rather than zero when
        it cannot be read. ───────── -->
-  {#if commsRows.length > 0}
+  {#if sectionOffered('set-texts')}
   <Panel span={12} class={sectCls('set-texts')}>
     {#snippet header()}
       <div class="phead" id="set-texts">

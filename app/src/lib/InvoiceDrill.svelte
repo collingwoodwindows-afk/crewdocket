@@ -50,6 +50,7 @@
   import { toast } from './toast.svelte.js';
   import { openQuote } from './drills.svelte.js';
   import { serviceTitleLabel } from './trades.js';
+  import { FEATURES } from './features.js';
 
   let { invoiceId = $bindable(null), onClient = null, onJob = null } = $props();
 
@@ -1345,7 +1346,9 @@
                   </p>
                 {/if}
 
-                {#if !paid}
+                <!-- Not until card payments exist for this business: "Enable
+                     card payment" called a function CrewDocket doesn't run. -->
+                {#if !paid && (FEATURES.cardPayments || inv.stripeUrl)}
                   <h4 class="mt">Card payment <span class="card-sub">Stripe · per-invoice, your call</span></h4>
                   {#if cardLinkLive}
                     <p class="dim card-on">
