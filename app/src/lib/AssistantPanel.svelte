@@ -66,6 +66,13 @@
   // was an always-mounted overlay. Escape stays here, because Escape belongs
   // to whichever layer is on top and only this file knows if that is us.
   let { open = $bindable(false), fabEl = null } = $props();
+  // CHAT IS NOT OFFERED ON CREWDOCKET. There is no aiChat function behind it
+  // (functions/index.js exports none), so the tab said "Ready", took a
+  // question, and failed — and its honest fallback told a customer about "an
+  // Anthropic API key on the server". Until a chat backend ships for every
+  // business, the assistant is Answers: real questions answered from their
+  // own data, no connection needed. Flip this when aiChat is deployed.
+  const CHAT_OFFERED = false;
   let mode      = $state('ask');       // 'ask' | 'chat'
   let input     = $state('');
   let textareaEl = $state(null);
@@ -486,8 +493,15 @@
 
   // Word-overlap scorer. Longer matched words weigh more, so "who owes me
   // money" beats a stray "who" hit on "who's working today".
+  // Question words carry no meaning here: every question in the list starts
+  // with one, so "what is the weather on mars" scored "what" + "the" against
+  // "What's on the next 7 days?" and got answered with the schedule.
+  const STOP = new Set(['what', "what's", 'whats', 'the', 'who', "who's", 'whos', 'are', 'and', 'for',
+    'any', 'how', 'has', 'have', 'was', 'were', 'you', 'your', 'there', 'this', 'that', 'with',
+    'which', 'does', 'did', 'can', 'get', 'all', 'show', 'tell', 'list', 'give', 'about', 'from',
+    'much', 'many', 'still', 'going', 'been', 'will', 'want', 'need', 'know', 'please']);
   function matchAnswer(q) {
-    const words = String(q).toLowerCase().split(/[^a-z0-9']+/).filter(w => w.length >= 3);
+    const words = String(q).toLowerCase().split(/[^a-z0-9']+/).filter(w => w.length >= 3 && !STOP.has(w));
     if (words.length === 0) return null;
     let best = null;
     let bestScore = 0;
@@ -548,6 +562,7 @@
   // ─────────────────────────────────────────────────────────────────────────
   const MODE_KEY = 'cwc_ai_mode_v1';
   function setMode(m) {
+    if (m === 'chat' && !CHAT_OFFERED) m = 'ask';
     mode = m;
     dragging = false;   // a drop target that no longer exists can't stay lit
     try { sessionStorage.setItem(MODE_KEY, m); } catch (_) {}
@@ -569,7 +584,7 @@
     // A known-dead chat box is never the right thing to land on.
     let saved = 'ask';
     try { saved = sessionStorage.getItem(MODE_KEY) || 'ask'; } catch (_) {}
-    mode = (chatState === 'offline') ? 'ask' : saved;
+    mode = (chatState === 'offline' || !CHAT_OFFERED) ? 'ask' : saved;
     tick().then(() => {
       if (mode === 'chat') scrollToBottom();
       // Focus must land INSIDE the dialog or the trap has nothing to hold and
@@ -863,6 +878,7 @@
 
       <!-- Surface switch. Plain buttons with aria-pressed rather than a
            tablist: no roving-tabindex contract to get wrong, same meaning. -->
+      {#if CHAT_OFFERED}
       <div class="ai-modes" role="group" aria-label="Assistant surface">
         <button type="button" class="ai-mode" class:on={mode === 'ask'} aria-pressed={mode === 'ask'} onclick={() => setMode('ask')}>
           Answers
@@ -875,6 +891,7 @@
           {#if chatState === 'offline'}<span class="ai-mode-dot" aria-hidden="true"></span><span class="sr-only">— not connected</span>{/if}
         </button>
       </div>
+      {/if}
 
       {#if mode === 'ask'}
         <!-- ─── ANSWERS ─────────────────────────────────────────────────── -->
@@ -920,7 +937,9 @@
             <p class="ai-ask-sub">
               “{noMatch}” isn’t one of the questions this panel can work out on its own.
             </p>
-            {#if chatState === 'offline'}
+            {#if !CHAT_OFFERED}
+              <!-- Nothing to hand off to: the list below is the way on. -->
+            {:else if chatState === 'offline'}
               <p class="ai-ask-note">
                 <span class="ai-row-dot" data-tone="amber"></span>
                 The full assistant would handle it, but it isn’t connected yet.
