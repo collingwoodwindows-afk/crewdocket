@@ -90,6 +90,12 @@ function senderIn(text) {
   const pats = [
     /INTERAC\s*e-?Transfer:?\s*(.+?)\s+sent you money/i,
     /^(.+?)\s+sent you money/im,
+    // Today's wording carries no "money": "HAL WHITMORE sent you $62.15
+    // (CAD) and the money has been automatically deposited". The name is
+    // in capitals, so an all-caps run right before "sent you" is it; a
+    // greeting ("Hi Dana Northfield,") never is.
+    /\b([A-Z][A-Z'’.\-]+(?:\s+[A-Z][A-Z'’.\-]+){0,3})\s+sent you\b/,
+    /(?:^|[.:!?,]\s*)([A-Z][a-z'’\-]+(?:\s+[A-Z][a-z'’\-]+){0,3})\s+sent you\b/,
     /Money from\s+(.+?)\s+(?:has been|was)\s+deposited/i,
     /You(?:'ve| have)? received (?:money|a transfer) from\s+([^.,\n]+)/i,
     /from\s+([A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){0,3})\s+(?:has been|was)?\s*deposited/i

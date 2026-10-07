@@ -68,6 +68,19 @@ const mail = (who, amount) =>
   eq('  ...and the amount', wrapped[0].amount, 3400);
 
   eq('an empty blob parses to nothing', splitDeposits('   ').length, 0);
+
+  // Interac's current wording: no "sent you money", the name in capitals,
+  // a greeting with the recipient's own name in front of it.
+  const today = parseDeposits(
+    'Interac e-Transfer: Your money has been deposited\nHi Dana Northfield,\n' +
+    'HAL WHITMORE sent you $62.15 (CAD) and the money has been automatically deposited into your bank account.\n' +
+    'Message: invoice 1002\nReference Number: CAkF8xQz'
+  );
+  eq('the current Interac wording reads the sender', today[0]?.name, 'HAL WHITMORE');
+  eq('  ...not the greeting', /Dana/.test(today[0]?.name || ''), false);
+  eq('  ...and the amount', today[0]?.amount, 62.15);
+  const mixed = parseDeposits('Hi Sam, Nadia Osei sent you $120.00 (CAD).');
+  eq('a mixed-case sender after a greeting is read', mixed[0]?.name, 'Nadia Osei');
 }
 
 // ─── 2 · the five buckets ─────────────────────────────────────────────────
