@@ -609,9 +609,21 @@
   // weekRows: newest week first, each row carrying revenue, profit and margin.
   // (A share-of-best-week figure used to ride along to size a magnitude rail;
   // the rail is gone, so the figure is too.)
+  // THE BUSINESS'S OWN FIRST WEEK. A workspace a week old printed eleven
+  // rows of $0 under this week's real figure, and averaged its first payment
+  // over four weeks it didn't exist for. Rows (and the 4-week average) start
+  // at the week of the earliest job on the books.
+  const firstWeekIdx = $derived.by(() => {
+    let earliest = null;
+    for (const j of (store.jobs || [])) if (j?.date && (!earliest || j.date < earliest)) earliest = j.date;
+    if (!earliest) return 11;
+    const d = new Date(earliest + 'T12:00:00');
+    const days = Math.floor((todayDate.getTime() - d.getTime()) / 86_400_000);
+    return Math.max(0, Math.min(11, 11 - Math.floor(Math.max(0, days) / 7)));
+  });
   const weekRows = $derived.by(() => {
     const out = [];
-    for (let i = 11; i >= 0; i--) {
+    for (let i = 11; i >= firstWeekIdx; i--) {
       const rev  = weeklyRevenue[i] || 0;
       const prof = weeklyProfit[i]  || 0;
       out.push({
@@ -633,7 +645,8 @@
     return {
       now:  arr[11] || 0,
       last: arr[10] || 0,
-      avg4: Math.round(arr.slice(-4).reduce((s, v) => s + (v || 0), 0) / 4),
+      // Over the weeks the business has existed, up to four.
+      avg4: Math.round(arr.slice(Math.max(8, firstWeekIdx)).reduce((s, v) => s + (v || 0), 0) / (12 - Math.max(8, firstWeekIdx))),
       best: arr[bestIdx] || 0,
       bestLabel: weekLabels[bestIdx]
     };
@@ -920,7 +933,7 @@
     {#snippet header()}
       <div class="phead">
         <span class="eyebrow">Trend · cash basis · paid jobs only</span>
-        <h2 class="phead-title">Revenue vs profit · 12 weeks</h2>
+        <h2 class="phead-title">Revenue vs profit · {12 - firstWeekIdx} week{12 - firstWeekIdx === 1 ? '' : 's'}</h2>
       </div>
       <span class="phead-meta">weekly · newest first</span>
     {/snippet}
@@ -937,14 +950,14 @@
         <div class="wf-row">
           <span class="wf-series">Revenue</span>
           <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.now)}</span><span class="wf-sub">this week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.last)}</span><span class="wf-sub">last week</span></span>
+          <span class="wf-cell"><span class="wf-num num mono">{firstWeekIdx > 10 ? '—' : money(revFacts.last)}</span><span class="wf-sub">last week</span></span>
           <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.avg4)}</span><span class="wf-sub">4-wk avg</span></span>
           <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.best)}</span><span class="wf-sub">best · {revFacts.bestLabel.toLowerCase()}</span></span>
         </div>
         <div class="wf-row">
           <span class="wf-series">Profit</span>
           <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.now)}</span><span class="wf-sub">this week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.last)}</span><span class="wf-sub">last week</span></span>
+          <span class="wf-cell"><span class="wf-num num mono">{firstWeekIdx > 10 ? '—' : money(profFacts.last)}</span><span class="wf-sub">last week</span></span>
           <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.avg4)}</span><span class="wf-sub">4-wk avg</span></span>
           <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.best)}</span><span class="wf-sub">best · {profFacts.bestLabel.toLowerCase()}</span></span>
         </div>
@@ -1011,9 +1024,11 @@
     {#if recurringMonthly.count > 0}
       <p class="recurring-line">
         <span class="rl-dot" aria-hidden="true"></span>
-        Recurring committed
+        Standing plans
         <strong class="num mono">{money(recurringMonthly.monthly)}/mo</strong>
-        <span class="rl-sub">{recurringMonthly.count} standing plan{recurringMonthly.count === 1 ? '' : 's'} locked in</span>
+        <!-- A plan never books on its own, so nothing is "committed" or
+             "locked in": it is what the plans are worth once booked. -->
+        <span class="rl-sub">{recurringMonthly.count} plan{recurringMonthly.count === 1 ? '' : 's'}, if every visit is booked</span>
       </p>
     {/if}
 
@@ -1803,7 +1818,9 @@
     letter-spacing: 0.02em;
     flex-shrink: 0;
   }
-  .br-name { font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* No text-transform: a service is spelled the way the price book spells it
+     ("Mow · standard lot" read "Mow · Standard Lot"). */
+  .br-name { font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* (.br-bar / .br-fill — the red cost and cobalt revenue bars — are gone:
      each drew a row's amount, printed in its own column, a second time as a
      width against the biggest row. Order ranks the list.) */
