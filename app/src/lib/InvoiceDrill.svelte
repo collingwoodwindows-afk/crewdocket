@@ -125,6 +125,11 @@
   // hand a STOPped number straight to the phone's messages app.
   const invThread  = $derived(c?.phone ? threadForPhone(c.phone) : null);
   const consent    = $derived(consentOf(invThread, c));
+  // SEND FIRST. A written invoice nobody has sent opened on "Mark paid" as
+  // its big button — the step after the one that hadn't happened. Until it
+  // goes out (any route stamps sentAt), "Text invoice" is the commit and the
+  // pay buttons step down; the moment it's sent, Mark paid leads again.
+  const sendFirst  = $derived(!paid && !inv?.sentAt && !inv?.viewedAt && !!c?.phone && !consent.blocked);
 
   // ─── Is the card link still spendable ──────────────────────────────────
   // stripeWebhook sets `stripeLinkActive:false` the moment a link is used
@@ -796,14 +801,17 @@
       <!-- Both send routes read the SAME consent leaf: a customer who replied
            STOP cannot be texted from the phone's messages app either, and the
            button says so on its face instead of failing at the carrier. -->
-      <Button
-        variant="secondary" size="md" onclick={textInvoiceNative}
-        disabled={consent.blocked}
-        title={consent.blocked ? consentSentence(consent) : "Open phone's SMS app with the invoice link pre-filled"}
-      >
-        {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
-        {#snippet children()}Text now{/snippet}
-      </Button>
+      <!-- (While it's unsent, the footer carries this as "Text invoice".) -->
+      {#if !sendFirst}
+        <Button
+          variant="secondary" size="md" onclick={textInvoiceNative}
+          disabled={consent.blocked}
+          title={consent.blocked ? consentSentence(consent) : "Open phone's SMS app with the invoice link pre-filled"}
+        >
+          {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+          {#snippet children()}Text now{/snippet}
+        </Button>
+      {/if}
       <!-- Only with a business texting number: without one this is the same
            hand-off to the phone as "Text now". -->
       {#if inAppTexting()}
@@ -937,7 +945,21 @@
         {/snippet}
 
         {#snippet primary()}
-          {#if !paid}
+          {#if sendFirst}
+            <Button variant="primary" size="md" onclick={textInvoiceNative}
+              title="Open your phone's Messages with the invoice link written in">
+              {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+              {#snippet children()}Text invoice{/snippet}
+            </Button>
+            <!-- Paid on the spot before it was ever sent — the crew took
+                 cash, or the e-transfer beat the invoice. -->
+            <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('etransfer')}>
+              {#snippet children()}{sheetPhone ? 'Mark paid' : 'Mark paid · e-transfer'}{/snippet}
+            </Button>
+            <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('cash')}>
+              {#snippet children()}Cash{/snippet}
+            </Button>
+          {:else if !paid}
             <Button variant="primary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('etransfer')}>
               {#snippet icon()}<Icon name="check" size={14} />{/snippet}
               <!-- "Mark paid · E-tr" was an abbreviation invented to survive a
