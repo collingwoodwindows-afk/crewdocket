@@ -296,7 +296,9 @@ for (const body of TEMPLATES) {
   ok('rendered template is GSM-7: ' + JSON.stringify(sent.slice(0, 46)), isGsm7(sent));
   AGREE_CORPUS.push(sent);
 }
-ok('the templates bill 16 segments (the original eleven 14, not 23)', templateSegments === 16,
+// 15 since the invoice template dropped "(auto-deposit, no password needed)"
+// — one business's bank setting, sent as every business's promise.
+ok('the templates bill 15 segments (the original eleven 14, not 23)', templateSegments === 15,
    'got ' + templateSegments);
 
 // SMART_REPLIES are chip labels that get dropped into the composer verbatim,

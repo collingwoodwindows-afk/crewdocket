@@ -890,7 +890,7 @@ export function identity() {
 export function paymentLine() {
   const to = etransferEmail();
   return to
-    ? `E-transfer to ${to} is easiest (auto-deposit, no password needed). Cash or cheque work too.`
+    ? `E-transfer to ${to} is easiest. Cash or cheque work too.`
     : 'Cash or cheque work — reply here and I\'ll send payment details.';
 }
 

@@ -111,6 +111,16 @@
     return normalizeInvoiceItems(inv) || invoiceFallbackLine(inv);
   });
 
+  // An auto-invoice carries the job's service as its note, so the customer's
+  // copy printed "Notes: Mow · standard lot" right under the line that says
+  // exactly that. A note is shown only when it says something the lines don't.
+  const notesShown = $derived.by(() => {
+    const n = String(inv?.notes || '').trim();
+    if (!n) return '';
+    const same = (s) => String(s || '').trim().toLowerCase() === n.toLowerCase();
+    return (items || []).some((it) => same(it?.description) || same(it?.desc) || same(it?.label)) ? '' : n;
+  });
+
   // The one-line answer to "what is this for". `service` is the field the
   // legacy rows actually carry and the field mintInvoiceShare stamps; `title`
   // is v2's. Suppressed when it would only repeat the sole line item, or when
@@ -517,7 +527,9 @@
           <div class="doc-pay-card">
             <p class="dpc-label">Interac e-Transfer</p>
             <p class="dpc-value mono">{etransfer}</p>
-            <p class="dpc-hint num">Send {money(remitAmt)} — auto-deposit is on, no security question needed.</p>
+            <!-- No "auto-deposit is on": that was one business's bank setting,
+                 printed on every business's invoice. -->
+            <p class="dpc-hint num">Send {money(remitAmt)} by Interac e-Transfer to this address.</p>
             {#if invNum}
               <!-- The one instruction that stops a payment landing unmatched.
                    "this invoice", not "this job": a snow invoice is a season
@@ -540,7 +552,7 @@
                the unguarded version. -->
           <p class="dpc-hint">
             {#if BIZ.name}Payable to {BIZ.name}.{/if}
-            {#if ownerFirst}Hand it to {ownerFirst} at the next visit.{:else}Hand it over at the next visit.{/if}
+            {#if ownerFirst}Hand it to {ownerFirst} or the crew in person.{:else}Hand it to the crew in person.{/if}
             {#if !etransfer}Prefer to send it electronically? Get in touch and we’ll send payment details.{/if}
           </p>
         </div>
@@ -626,10 +638,10 @@
     </section>
   {/if}
 
-  {#if inv.notes}
+  {#if notesShown}
     <section class="doc-notes">
       <p class="doc-label">Notes</p>
-      <p class="doc-body">{inv.notes}</p>
+      <p class="doc-body">{notesShown}</p>
     </section>
   {/if}
 

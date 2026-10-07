@@ -640,7 +640,7 @@ export const DEFAULT_TEMPLATES = [
   { key: 'confirm',    label: 'Confirm',            body: "Hi {name}, can you confirm your {service} - {date} at {time}? Reply yes and I'll lock it in." },
   { key: 'done',       label: 'Done',               body: "Hi {name}, all finished at your place - thanks again. If we missed anything, just text back and we'll come sort it out." },
   { key: 'quote',      label: 'Quote',              body: "Hi {name}, your {service} comes to {total}. If that works, text me back a day that suits you and I'll get you booked in." },
-  { key: 'invoice',    label: 'Invoice ready',      body: "Hi {name}, your invoice is ready - {total}. E-transfer to {etransfer} is easiest (auto-deposit, no password needed). Cash or cheque work too. Any questions, just text back." },
+  { key: 'invoice',    label: 'Invoice ready',      body: "Hi {name}, your invoice is ready - {total}. E-transfer to {etransfer} is easiest. Cash or cheque work too. Any questions, just text back." },
   { key: 'reminder',   label: 'Invoice reminder',   body: "Hi {name}, just a nudge - {total} is still owing on your invoice. E-transfer to {etransfer} is easiest. If it's already on its way, ignore this and thanks." },
   { key: 'review',     label: 'Review request',     body: "Hi {name}, thanks again for having us out. If you were happy with the work, a quick Google review helps a small local crew like ours a lot: {review} - appreciate it. - {owner}" },
   { key: 'reschedule', label: 'Reschedule',         body: "Hi {name}, sorry - we need to move your {service}. What day works best for you?" },

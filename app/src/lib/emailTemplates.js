@@ -285,7 +285,7 @@ export const EMAIL_TEMPLATES = {
         // No share link yet (the invoice has no number) → no dead sentence.
         ...only(!!url, ``, `View or print it here:`, url),
         ``,
-        `E-transfer is easiest — ${etransferEmail()} (auto-deposit, no password needed). Cash or cheque work too.`,
+        `E-transfer is easiest — ${etransferEmail()}. Cash or cheque work too.`,
         ``,
         `Any questions, just reply to this email.`,
         ``,
@@ -315,7 +315,7 @@ export const EMAIL_TEMPLATES = {
           : `Quick note — there's ${owed} still owing on ${which}.`,
         ``,
         ...only(!!url, `View it here: ${url}`, ``),
-        `E-transfer to ${etransferEmail()} (auto-deposit) is easiest — cash or cheque work too. If it's already on its way, ignore this and thanks.`,
+        `E-transfer to ${etransferEmail()} is easiest — cash or cheque work too. If it's already on its way, ignore this and thanks.`,
         ``,
         `Appreciate it,`,
         signoff()
