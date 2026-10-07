@@ -971,7 +971,7 @@
 
     <div class="stat-row">
       <div class="stat-cell">
-        <Metric label="AR pending" value={money(arPending)} sub={unpaidJobs.length + ' done · client unpaid'} tone={arPending > 0 ? 'negative' : 'neutral'} />
+        <Metric label="Waiting on clients" value={money(arPending)} sub={unpaidJobs.length + ' done · client unpaid'} tone={arPending > 0 ? 'negative' : 'neutral'} />
       </div>
       <div class="stat-cell">
         <Metric label={tax + ' owed'} value={money(hstOwed)} sub="collected from clients · owed to CRA" tone="cobalt" />
@@ -1253,7 +1253,7 @@
       {#snippet header()}
         <div class="phead">
           <span class="eyebrow">Collect</span>
-          <h2 class="phead-title">Open AR · {topAR.length === openInvoices.length ? 'all' : `${topAR.length} oldest of ${openInvoices.length}`}</h2>
+          <h2 class="phead-title">Unpaid invoices · {topAR.length === openInvoices.length ? 'all' : `${topAR.length} oldest of ${openInvoices.length}`}</h2>
         </div>
         <span class="phead-meta">{money(openArTotal)} outstanding · all dates</span>
       {/snippet}

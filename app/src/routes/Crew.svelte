@@ -616,7 +616,8 @@
     {
       label: 'Ready to pay',
       value: money(crewKpis.totalReady),
-      sub: crewKpis.totalAR > 0 ? `${money(crewKpis.totalAR)} AR pending` : 'client-paid · payable today',
+      // Plain words: "AR" is the bookkeeper's term, not the crew boss's.
+      sub: crewKpis.totalAR > 0 ? `${money(crewKpis.totalAR)} waiting on clients` : 'client-paid · payable today',
       tone: 'positive',
       delta: crewTrend
     },
@@ -825,7 +826,7 @@
         {#if !crewHasHistory}
           {crewLoading ? 'Loading crew pay…' : 'Cuts, cash and settle-ups land here as the first jobs get done.'}
         {:else}
-          {crewKpis.totalOwed > 0 ? 'Owed to the crew now' : 'All square with the crew'} · <span class="nw">{money(crewKpis.totalCash)} cash in crew hands</span> · <span class="nw">{money(heroValue)} {heroLabel.toLowerCase()}</span>
+          {crewKpis.totalOwed > 0 ? 'Owed to the crew now' : 'All square with the crew'}{#if crewKpis.totalCash > 0} · <span class="nw">{money(crewKpis.totalCash)} cash in crew hands</span>{/if} · <span class="nw">{money(heroValue)} {heroLabel.toLowerCase()}</span>
         {/if}
       </p>
     </div>
@@ -947,7 +948,9 @@
           <Icon name="plus" size={12} /> Add a person
         </button>
       {/if}
-      {#if rosterCards.length > 0}
+      <!-- Only when there are two kinds of people to choose between: with
+           everyone a crew member, "All 1 | Crew members 1" filtered nothing. -->
+      {#if rosterCards.length > 0 && salespeople.length > 0}
       <div class="roster-tabs" role="group" aria-label="Filter team by role">
         <button class="tab-pill" type="button" aria-pressed={teamFilter === 'all'}     class:active={teamFilter === 'all'}      onclick={() => teamFilter = 'all'}>All <span class="pill-count">{teamRows.length}</span></button>
         <button class="tab-pill" type="button" aria-pressed={teamFilter === 'cleaner'} class:active={teamFilter === 'cleaner'}  onclick={() => teamFilter = 'cleaner'}>{Workers} <span class="pill-count">{cleaners.length}</span></button>
@@ -1066,7 +1069,7 @@
                   <span class="cs-v mono cs-ready">
                     {money(p._ready || 0)}
                     {#if p._arPending > 0}
-                      <span class="ar-tag" title="Done but client hasn't paid yet — moves to Ready once the invoice clears">+{money(p._arPending)} AR</span>
+                      <span class="ar-tag" title="Done but client hasn't paid yet — moves to Ready once the invoice clears">+{money(p._arPending)} waiting</span>
                     {/if}
                   </span>
                 </div>

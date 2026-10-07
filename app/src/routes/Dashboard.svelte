@@ -906,7 +906,7 @@
       rows.push({
         key: 'ar',
         tone: 'red',
-        label: 'Aging AR',
+        label: 'Unpaid over a week',
         fact: f,
         count: arCount,
         aria: 'Open AR drill',
@@ -1555,7 +1555,7 @@
         <div class="list-foot">
           <span class="foot-label">Showing {arPreview.length} of {outstandingInvoices.length}</span>
           <button type="button" class="see-all" onclick={openOwner}>
-            Open AR drill <Icon name="arrow-right" size={12} />
+            See all unpaid <Icon name="arrow-right" size={12} />
           </button>
         </div>
       {/if}

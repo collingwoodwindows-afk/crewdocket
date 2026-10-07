@@ -483,7 +483,7 @@
         { key: 'pnl',      label: 'P&L · 12wk' },
         { key: 'pipeline', label: 'Pipeline' },
         { key: 'crew',     label: 'By crew',  count: byCleaner.length },
-        { key: 'ar',       label: 'AR open',  count: stats.arOpenCount },
+        { key: 'ar',       label: 'Unpaid',   count: stats.arOpenCount },
         { key: 'activity', label: 'Activity' }
       ]}
     >
@@ -505,7 +505,7 @@
              ("Outstanding AR · $…"), so there the footer carries only Copy. -->
         {#if !sheetPhone}
           <Button variant="primary" size="md" onclick={() => tab = 'ar'}>
-            {#snippet children()}Outstanding AR · {money(stats.arOpenTotal)}{/snippet}
+            {#snippet children()}Unpaid · {money(stats.arOpenTotal)}{/snippet}
           </Button>
           <Button variant="secondary" size="md" onclick={() => tab = 'crew'}>
             {#snippet children()}Crew payouts → {/snippet}
