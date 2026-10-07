@@ -3,7 +3,7 @@
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
   import { money, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
-           colorFor, initials, payMethodLabel } from './format.js';
+           colorFor, initials, payMethodLabel, dayLabel } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes, the review link, how the owner signs — resolves
@@ -1258,7 +1258,7 @@
                     <dd><button class="link" type="button" onclick={() => { const to = inv.quoteId; close(); openQuote(to); }}>Quote #{inv.quoteId} →</button></dd>
                   {/if}
                   <dt>Date</dt>
-                  <dd><InlineEdit type="date"   value={inv.date}  onsave={saveDate} /></dd>
+                  <dd><InlineEdit type="date"   value={inv.date}  onsave={saveDate} format={(v) => v ? dayLabel(v) : '—'} /></dd>
                   <dt>Subtotal</dt>
                   <dd>
                     <InlineEdit type="number" value={inv.total} onsave={saveTotal} format={(v) => money(v)} />

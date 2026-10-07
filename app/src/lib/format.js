@@ -669,6 +669,16 @@ export function fmtTime(t) {
   return h12 + (mm === '00' ? '' : ':' + mm) + ampm;
 }
 
+// A stored calendar day ("2026-10-06") as a person reads it: "Tue, Oct 6,
+// 2026". Editable date fields showed the raw ISO string until tapped.
+export function dayLabel(iso) {
+  const s = String(iso || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return iso ? String(iso) : '';
+  const d = new Date(s + 'T12:00:00');
+  if (isNaN(d.getTime())) return s;
+  return d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 // The wall-clock time of a MOMENT (a Date, ISO string or ms), in the same
 // one style fmtTime() gives a booked HH:MM: "6:30pm", "9am". Stamps used
 // toLocaleTimeString('en-CA'), which reads "6:30 p.m." — so a job sheet said

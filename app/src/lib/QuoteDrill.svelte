@@ -6,7 +6,7 @@
   // routed through updateQuote() which writes back to cwc/quotes so legacy
   // and v2 stay in sync.
   import { money, relativeDay, todayISO, colorFor, initials, daysSince,
-           lineAmountOf, discountValueOf, invoiceTotals } from './format.js';
+           lineAmountOf, discountValueOf, invoiceTotals, dayLabel } from './format.js';
   import { documentHstRate } from './pay.js';
   import { gmailCompose, EMAIL_TEMPLATES } from './emailTemplates.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): resolves the
@@ -1599,7 +1599,7 @@
               <h4 class="mt">Valid until</h4>
               <p class="dim">The customer can accept until this date. Left blank, a quote is good for 30 days from the day it was issued.</p>
               <div class="dep-row">
-                <InlineEdit type="date" value={q.expires || ''} onsave={saveExpires} placeholder="30 days from issue" />
+                <InlineEdit type="date" value={q.expires || ''} onsave={saveExpires} placeholder="30 days from issue" format={(v) => v ? dayLabel(v) : '30 days from issue'} />
                 {#if q.expires}<span class="dim nowrap">{relativeDay(q.expires)}</span>{/if}
               </div>
 

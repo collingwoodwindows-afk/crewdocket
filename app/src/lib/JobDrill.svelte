@@ -11,7 +11,7 @@
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
-  import { money, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime } from './format.js';
+  import { money, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
   // settings, today's compiled literals as fallback). No operator identity
@@ -1272,7 +1272,7 @@
                   <dt>Date</dt>
                   <dd>
                     {#if canEdit}
-                      <InlineEdit type="date" value={job.date} onsave={saveDate} />
+                      <InlineEdit type="date" value={job.date} onsave={saveDate} format={(v) => v ? dayLabel(v) : '—'} />
                     {:else}
                       <span>{relativeDay(job.date)}</span>
                     {/if}
@@ -1280,7 +1280,7 @@
                   <dt>Time</dt>
                   <dd>
                     {#if canEdit}
-                      <InlineEdit type="time" value={job.time} onsave={saveTime} />
+                      <InlineEdit type="time" value={job.time} onsave={saveTime} format={(v) => v ? fmtTime(v) : '—'} />
                     {:else}
                       <span class="mono">{fmtTime(job.time) || '—'}</span>
                     {/if}
