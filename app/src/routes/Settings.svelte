@@ -35,7 +35,8 @@
   import { navigate, route } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { actionFailed } from '../lib/firestore.js';
-  import { moneyCents, timeAgo } from '../lib/format.js';
+  import { moneyCents, timeAgo, formatPhone } from '../lib/format.js';
+  import { businessName } from '../lib/business.js';
   import Panel from '../lib/Panel.svelte';
   import Modal from '../lib/Modal.svelte';
   import Icon from '../lib/Icon.svelte';
@@ -876,6 +877,24 @@
       { id: 'set-refer', label: 'Tell another crew' }
     ] }
   ];
+  // What a row is set to, on the right of it — the way a phone's own
+  // Settings reads "Wi-Fi  Home" before you open it. Only facts this page
+  // already holds; a row with nothing worth saying shows just its chevron.
+  const indexDetail = $derived.by(() => {
+    const rate = rawOverride('tax.hstRate');
+    const label = rawOverride('business.taxLabel') || 'HST';
+    const services = pbRows.filter((r) => !r.hidden && !r.isNew).length;
+    const num = store.settings?.texting?.number;
+    return {
+      'set-business': businessName() || 'Add your name',
+      'set-trade': tradeName() || '',
+      'set-tax': taxSummary(rate == null ? 0.13 : rate, label),
+      'set-pricebook': unpricedCount > 0
+        ? (unpricedCount === 1 ? '1 needs a price' : `${unpricedCount} need a price`)
+        : (services ? `${services} service${services === 1 ? '' : 's'}` : ''),
+      'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up'
+    };
+  });
   function jumpTo(id) {
     const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
     if (!el) return;
@@ -1132,6 +1151,9 @@
             <li>
               <button class="si-row" type="button" onclick={() => openSection(it.id)}>
                 <span class="si-label">{it.label}</span>
+                {#if indexDetail[it.id]}
+                  <span class="si-detail" class:si-detail-warn={it.id === 'set-pricebook' && unpricedCount > 0}>{indexDetail[it.id]}</span>
+                {/if}
                 <span class="si-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
               </button>
             </li>
@@ -1814,8 +1836,14 @@
   @media (hover: hover) { .si-row:hover { background: var(--fill-hover); } }
   .si-row:active { background: var(--fill-hover); }
   .si-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .si-label { font-size: var(--t-base); font-weight: 500; color: var(--ink-0); }
-  .si-go { color: var(--ink-4); display: inline-flex; }
+  .si-label { font-size: var(--t-base); font-weight: 500; color: var(--ink-0); flex: none; }
+  .si-detail {
+    margin-left: auto; min-width: 0;
+    font-size: var(--t-sm); color: var(--ink-3);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .si-detail-warn { color: var(--amber); }
+  .si-go { color: var(--ink-4); display: inline-flex; flex: none; }
   /* A jumped-to section lands with a little air above its heading (the page
      scroller already starts below the topbar). */
   :global(.phead[id^="set-"]) { scroll-margin-top: var(--s-4); }
