@@ -25,6 +25,7 @@
   import { openJob } from './drills.svelte.js';
   import { money, relativeDay, fmtTime, displayCleaner } from './format.js';
   import Icon from './Icon.svelte';
+  import ActionMenu from './ActionMenu.svelte';
   import Button from './Button.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
   import { toast } from './toast.svelte.js';
@@ -165,7 +166,7 @@
       money(r.s.total) + ' per visit',
       'next visit ' + relativeDay(r.bookAt) + (r.s.time ? ' at ' + fmtTime(r.s.time) : '')
     ];
-    if (r.s.cleaner) bits.push('crew: ' + r.s.cleaner);
+    if (r.s.cleaner) bits.push('crew: ' + displayCleaner(r.s.cleaner));
     // The inline "Copied" tick only lights when the clipboard actually took
     // it; when it refused, share.js is holding the text on screen behind a
     // Copy action, and a tick claiming success would be a lie.
@@ -482,7 +483,7 @@
               {#if r.s.active}
                 <span class="sep">·</span><span class="nw">{relativeDay(r.status.next)}</span>
                 {#if r.s.time}<span class="sep">·</span><span class="nw">{fmtTime(r.s.time)}</span>{/if}
-                {#if r.s.cleaner}<span class="sep">·</span><span class="nw">{r.s.cleaner}</span>{/if}
+                {#if r.s.cleaner}<span class="sep">·</span><span class="nw">{displayCleaner(r.s.cleaner)}</span>{/if}
               {:else}
                 <span class="sep">·</span>resume to book
               {/if}
@@ -593,22 +594,17 @@
                 <button class="act" type="button" disabled={isBusy(r.s.id)} onclick={() => skipRow(r)}
                         title={r.stalled ? 'Skip the missed cycles — move the plan to ' + r.catchUpTo : 'Skip this cycle, keep the plan'}>Skip</button>
               {/if}
-              <button class="act ic" type="button" disabled={isBusy(r.s.id)} onclick={() => togglePause(r)}
-                      aria-label={r.s.active ? 'Pause plan' : 'Resume plan'} title={r.s.active ? 'Pause plan' : 'Resume plan'}>
-                <Icon name={r.s.active ? 'snooze' : 'check'} size={12} />
-              </button>
-              <!-- STAGE, never send: the plan goes to the clipboard so it can
-                   be pasted into a text a human presses send on. -->
-              <button class="act ic" type="button" onclick={() => copyPlan(r)}
-                      aria-label="Copy plan summary" title="Copy the plan as a line of text you can paste into a message">
-                <Icon name={copiedId === r.s.id ? 'check' : 'copy'} size={12} />
-              </button>
-              <button class="act ic" type="button" onclick={() => startEdit(r.s)} aria-label="Edit plan" title="Edit plan">
-                <Icon name="edit" size={12} />
-              </button>
-              <button class="act ic bad" type="button" onclick={() => askDelete(r)} aria-label="Delete plan" title="Delete plan">
-                <Icon name="trash" size={12} />
-              </button>
+              <!-- Four unlabeled icons (pause, copy, edit, delete) wrapped onto
+                   a second row on a phone. The two daily verbs stay buttons;
+                   the rest live behind one labelled menu. Copy still STAGES,
+                   never sends: the plan goes to the clipboard for a human. -->
+              <ActionMenu label="Plan actions" items={[
+                { key: 'pause', label: r.s.active ? 'Pause plan' : 'Resume plan', icon: r.s.active ? 'snooze' : 'check', disabled: isBusy(r.s.id), onclick: () => togglePause(r) },
+                { key: 'copy', label: 'Copy plan summary', icon: 'copy', hint: 'A line you can paste into a message', onclick: () => copyPlan(r) },
+                { key: 'edit', label: 'Edit plan', icon: 'edit', onclick: () => startEdit(r.s) },
+                { key: 'sep', sep: true },
+                { key: 'delete', label: 'Delete plan', icon: 'trash', danger: true, onclick: () => askDelete(r) }
+              ]} />
             {/if}
           </div>
         </li>
@@ -656,7 +652,7 @@
     font-size: var(--t-sm); font-weight: 600; color: var(--ink-0);
   }
   .rec-sum {
-    margin: 0; flex: 1; min-width: 0;
+    margin: 0; flex: 1 1 100%; order: 3; min-width: 0;
     display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     font-size: var(--t-label); font-weight: 500; color: var(--ink-3);
   }
