@@ -1508,7 +1508,7 @@
               <div class="trail-head">
                 <h4>Recent activity</h4>
                 {#if trailStats.gaps > 0}
-                  <span class="nw trail-gaps"><i class="pd" data-tone="amber"></i>{trailStats.gaps} hole{trailStats.gaps === 1 ? '' : 's'} in the record</span>
+                  <span class="nw trail-gaps"><i class="pd" data-tone="amber"></i>{trailStats.gaps} {trailStats.gaps === 1 ? 'entry' : 'entries'} missing details</span>
                 {/if}
               </div>
               <ActivityFeed events={trail} limit={14} emptyLabel="No history yet — this client is brand new." />

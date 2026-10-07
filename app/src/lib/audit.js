@@ -96,7 +96,7 @@
 // arrays it needs — `{ invoices }`, `{ jobs, invoices, quotes }` — and every
 // property read happens inside whatever $derived called the builder, so
 // reactivity tracks normally and nothing is copied.
-import { money as fmtMoney, invoiceDue, displayCleaner } from './format.js';
+import { money as fmtMoney, invoiceDue, displayCleaner, payMethodLabel } from './format.js';
 import { isJobDone, isJobPaid, isInvoicePaid } from './pay.js';
 
 export const UNKNOWN_ACTOR = 'unknown';
@@ -188,6 +188,9 @@ export function actorOf(name) {
  */
 function actorForStamp(rec, at) {
   if (!rec || !at) return { actor: null, actorKnown: false };
+  // A payment now carries its own `paidBy` (stamped in the same write as
+  // paidAt), which answers the question outright. Older records fall back to
+  // the same-write rule below.
   if (sameWrite(rec.lastEditedAt, at)) return actorOf(rec.lastEditedBy);
   return { actor: null, actorKnown: false };
 }
@@ -238,7 +241,8 @@ function moneyDetail(rec) {
   let gap = null;
   let tone = 'green';
 
-  if (method) parts.push(capitalize(method));
+  // "e-transfer", not "Etransfer" — the app's one word for each method.
+  if (method) parts.push(capitalize(payMethodLabel(method)));
   else { parts.push('method unrecorded'); gap = 'No payment method on this record.'; tone = 'amber'; }
 
   if (collector) {
@@ -398,7 +402,7 @@ export function auditForJob(job, ctx = {}) {
   // ─── Paid ─── the row that has to be unmistakable.
   if (job.paidAt || isJobPaid(job)) {
     const m = moneyDetail(job);
-    const a = actorForStamp(job, job.paidAt);
+    const a = job.paidBy ? actorOf(job.paidBy) : actorForStamp(job, job.paidAt);
     out.push(ev({
       kind: 'paid',
       at: job.paidAt,
@@ -462,7 +466,7 @@ export function auditForInvoice(inv, ctx = {}) {
 
   if (inv.paidAt || isInvoicePaid(inv)) {
     const m = moneyDetail(inv);
-    const a = actorForStamp(inv, inv.paidAt);
+    const a = inv.paidBy ? actorOf(inv.paidBy) : actorForStamp(inv, inv.paidAt);
     out.push(ev({
       kind: 'paid',
       at: inv.paidAt,

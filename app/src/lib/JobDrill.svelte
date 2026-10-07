@@ -734,6 +734,7 @@
   // the trail below can never name two different people for one payment.
   const paidActor = $derived.by(() => {
     if (!job?.paidAt) return { actor: null, actorKnown: false };
+    if (job.paidBy) return actorOf(job.paidBy);
     return sameWrite(job.lastEditedAt, job.paidAt)
       ? actorOf(job.lastEditedBy)
       : { actor: null, actorKnown: false };

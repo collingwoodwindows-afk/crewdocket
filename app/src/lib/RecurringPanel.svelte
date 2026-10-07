@@ -23,7 +23,7 @@
   } from './recurring.js';
   import { avgGapDays, isJobDone } from './pay.js';
   import { openJob } from './drills.svelte.js';
-  import { money, relativeDay, fmtTime } from './format.js';
+  import { money, relativeDay, fmtTime, displayCleaner } from './format.js';
   import Icon from './Icon.svelte';
   import Button from './Button.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
@@ -432,7 +432,8 @@
         <label class="ed-f">
           <span class="lab">Crew</span>
           <select bind:value={draft.cleaner}>
-            {#each CLEANERS as c (c)}<option value={c}>{c || '— any'}</option>{/each}
+            <!-- Labels title-cased: the owner's key read "dana northfield". -->
+            {#each CLEANERS as c (c)}<option value={c}>{c ? displayCleaner(c) : '— any'}</option>{/each}
           </select>
         </label>
         <label class="ed-f ed-date">

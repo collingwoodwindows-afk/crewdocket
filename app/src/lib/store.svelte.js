@@ -2353,6 +2353,9 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
       ...(paid ? {
         paid: true,
         paidAt: existing.paidAt || nowIso,
+        // WHO MARKED IT PAID. Never stamped before, so every payment's trail
+        // row read "unknown". Kept from the first stamp, like paidAt.
+        paidBy: existing.paidAt ? (existing.paidBy || null) : viewerName(),
         payStatus: 'paid',
         payMethod: payMethod || existing.payMethod || null,
         // Switching to a non-cash method must CLEAR the old collector — it
@@ -2399,6 +2402,7 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
     paid:     paid,
     ...(paid ? {
       paidAt: nowIso,
+      paidBy: viewerName(),
       payStatus: 'paid',
       payMethod: payMethod || 'cash',
       cashCollector: payMethod === 'cash' ? (cashCollector || null) : null
@@ -2485,7 +2489,7 @@ export async function markJobDone(id, { payMethod = null, cashCollector = null, 
       cleanerPayout: payout,
       ...(hourlyRate > 0 ? { cleanerPayBasis: 'hourly', cleanerHoursApplied: hoursApplied, cleanerRateApplied: hourlyRate } : {}),
       ...(salesComm > 0 ? { salesCommissionApplied: salesComm } : {}),
-      ...(payMethod ? { payMethod, payStatus: 'paid', paid: true, paidAt: nowIso } : {}),
+      ...(payMethod ? { payMethod, payStatus: 'paid', paid: true, paidAt: nowIso, paidBy: viewerName() } : {}),
       ...(resolvedCollector ? { cashCollector: resolvedCollector } : {}),
       ...(completionNotes ? { completionNotes } : {}),
       ...(rating != null ? { rating: Number(rating) } : {})
@@ -2536,6 +2540,7 @@ export async function markJobPaid(id, payMethod = 'cash', opts = {}) {
       paid: true,
       payMethod,
       paidAt: nowIso,
+      paidBy: who,
       lastEditedBy: who,
       lastEditedAt: nowIso,
       ...collectorFields
@@ -2574,7 +2579,7 @@ export async function unmarkJobPaid(id) {
       payStatus: 'unpaid',
       paid: false,
       payMethod: '',
-      paidAt: null,
+      paidAt: null, paidBy: null,
       cashCollector: null,
       lastEditedBy: who,
       lastEditedAt: nowIso
@@ -2584,7 +2589,7 @@ export async function unmarkJobPaid(id) {
       ? replaceById(raw.invoices, linkedInv.id, (i) => ({
           ...i,
           paid: false,
-          paidAt: null,
+          paidAt: null, paidBy: null,
           payStatus: 'unpaid',
           payMethod: null,
           cashCollector: null,
@@ -2620,7 +2625,7 @@ export async function unmarkInvoicePaid(id) {
     const updatedInv = {
       ...inv,
       paid: false,
-      paidAt: null,
+      paidAt: null, paidBy: null,
       payStatus: 'unpaid',
       payMethod: null,
       cashCollector: null,
@@ -2634,7 +2639,7 @@ export async function unmarkInvoicePaid(id) {
         payStatus: 'unpaid',
         paid: false,
         payMethod: '',
-        paidAt: null,
+        paidAt: null, paidBy: null,
         cashCollector: null,
         lastEditedBy: who,
         lastEditedAt: nowIso
@@ -3010,6 +3015,7 @@ export async function markInvoicePaid(id, payMethod = 'cash', opts = {}) {
       ...inv,
       paid: true,
       paidAt: paidStamp || nowIso,
+      paidBy: viewerName(),
       payStatus: 'paid',
       payMethod,
       ...cashPatch,
@@ -3027,6 +3033,7 @@ export async function markInvoicePaid(id, payMethod = 'cash', opts = {}) {
         payStatus: 'paid',
         payMethod,
         paidAt: j.paidAt || paidStamp || nowIso,
+        paidBy: j.paidAt ? (j.paidBy || null) : viewerName(),
         ...collectorPatch
       }));
     }
