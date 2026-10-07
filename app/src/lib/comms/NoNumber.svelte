@@ -7,8 +7,10 @@
   // phone — and what a number adds, in two short blocks, with the one action
   // that works right now.
   import Icon from '../Icon.svelte';
+  import { textingDoor, checkTextingDoor } from '../textingDoor.svelte.js';
 
   let { onnew = null } = $props();
+  checkTextingDoor();
 </script>
 
 <section class="nn" aria-labelledby="nn-title">
@@ -33,7 +35,12 @@
       A number customers text your business at. Replies land here for the whole office,
       reminders go out on time on their own, and you can text a list of customers at once.
     </p>
-    <a class="nn-link" href="#/settings?s=set-texting">Get a business number <Icon name="arrow-right" size={13} /></a>
+    {#if textingDoor.known && textingDoor.open}
+      <a class="nn-link" href="#/settings?s=set-texting">Get a business number <Icon name="arrow-right" size={13} /></a>
+    {:else if textingDoor.known}
+      <!-- Not a link to a search that can only say "not open yet". -->
+      <p class="nn-soon"><Icon name="clock" size={13} /> Coming soon. Until then, texts go out from your phone.</p>
+    {/if}
   </div>
 </section>
 
@@ -67,4 +74,5 @@
   }
   .nn-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: var(--t-sm, 14px); font-weight: 600; color: var(--cobalt, #2563eb); text-decoration: none; }
   .nn-next-body { margin: 0; max-width: 60ch; font-size: var(--t-sm, 14px); line-height: 1.6; color: var(--ink-3); }
+  .nn-soon { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: var(--t-sm, 14px); color: var(--ink-2); }
 </style>

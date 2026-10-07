@@ -104,6 +104,11 @@ function requireOpen() {
 exports.textingNumbersAvailable = onCall({ secrets: SECRETS }, async (request) => {
   const me = requireMember(request);
   requireManager(me);
+  // `probe`: is the door open at all? No search, no Twilio call — Comms and
+  // Settings ask once so they can say "coming soon" before anyone types.
+  if (request.data?.probe === true) {
+    return { ok: true, open: String(TEXTING_OPEN.value()) === 'true' && configured() };
+  }
   requireOpen();
   const areaCode = String(request.data?.areaCode || '').replace(/\D/g, '').slice(0, 3);
   const country = request.data?.country === 'US' ? 'US' : 'CA';

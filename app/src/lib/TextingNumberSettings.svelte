@@ -14,6 +14,7 @@
   import { formatPhone } from './format.js';
   import { toast } from './toast.svelte.js';
   import { DEMO } from './demo.js';
+  import { textingDoor, checkTextingDoor } from './textingDoor.svelte.js';
 
   const texting = $derived(store.settings?.texting || null);
   const number = $derived(typeof texting?.number === 'string' ? texting.number : '');
@@ -32,6 +33,9 @@
   let nearby = $state(false);
   let picked = $state('');
   let closed = $state('');         // why numbers cannot be had right now
+  checkTextingDoor();
+  // Closed before anyone types: the server said so up front.
+  const shut = $derived(textingDoor.known && !textingDoor.open);
 
   const REASONS = {
     'not-open': "Business numbers aren't open yet. Until they are, every Text button sends from your phone.",
@@ -108,9 +112,9 @@
       office, reminders go out on time, and you can text a list at once. Until you have one,
       every Text button sends from your phone.
     </p>
-    {#if closed}
-      <p class="tn-closed"><Icon name="clock" size={13} /> {closed}</p>
-    {:else}
+    {#if closed || shut}
+      <p class="tn-closed"><Icon name="clock" size={13} /> {closed || "Business numbers aren't open yet — coming soon. Until then, every Text button sends from your phone."}</p>
+    {:else if textingDoor.known}
       <form class="tn-search" onsubmit={(e) => { e.preventDefault(); search(); }}>
         <label class="tn-label" for="tn-area">Area code</label>
         <input id="tn-area" class="tn-in num" type="text" inputmode="numeric" maxlength="3" autocomplete="off"
