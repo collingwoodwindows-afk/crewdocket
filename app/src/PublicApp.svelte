@@ -31,7 +31,7 @@
   import Icon from './lib/Icon.svelte';
   import { doc, getDoc } from 'firebase/firestore';
   import { db } from './lib/firestore.js';
-  import { normalizeInvoiceItems } from './lib/format.js';
+  import { normalizeInvoiceItems, initials } from './lib/format.js';
   import { letterhead, ownerFirstName, installPublicBusiness } from './lib/business.js';
   import { fnUrl, shareTokenFromLocation } from './lib/env.js';
 
@@ -262,7 +262,9 @@
 
 {#snippet failure(why)}
   <div class="share-state" role="alert">
-    <span class="state-mark" aria-hidden="true"></span>
+    <!-- The business's monogram when the link told us who it is, the same
+         square its quotes and invoices carry; otherwise a plain tile. -->
+    <span class="state-mark" class:named={!!BIZ.name} aria-hidden="true">{BIZ.name ? initials(BIZ.name) : ''}</span>
     {#if BIZ.name}<p class="state-name">{BIZ.name}</p>{/if}
     {#if why === 'missing'}
       <h2 class="state-title">This {docWord} isn’t available</h2>
@@ -314,7 +316,7 @@
   <!-- A customer who taps a texted link on a slow connection sees a calm
        frame, not a bare sentence on black. -->
   <div class="share-state" aria-busy="true">
-    <span class="state-mark" aria-hidden="true"></span>
+    <span class="state-mark loading" aria-hidden="true"></span>
     <p class="state-msg">Loading your {docWord}…</p>
   </div>
 {:else if loadFailed || renderFailed}
@@ -378,17 +380,21 @@
     position: relative;
     width: 48px;
     height: 48px;
-    background: var(--cwc-cobalt);
     border-radius: 10px;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    background: rgba(255,255,255,0.06);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.02em;
   }
-  .state-mark::before, .state-mark::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.55);
-  }
-  .state-mark::before { left: 50%; top: 6px; bottom: 6px; width: 1.5px; transform: translateX(-0.75px); }
-  .state-mark::after  { top: 50%; left: 6px; right: 6px; height: 1.5px; transform: translateY(-0.75px); }
+  .state-mark.named { background: var(--accent-solid); box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset; }
+  .state-mark.loading { animation: stateBreathe 1.4s ease-in-out infinite; }
+  @keyframes stateBreathe { 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) { .state-mark.loading { animation: none; } }
   .state-name {
     margin: var(--s-3) 0 0;
     font-family: var(--font-display);

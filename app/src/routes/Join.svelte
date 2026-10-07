@@ -306,7 +306,7 @@
     </h1>
     <p class="jn-sub">
       {#if fromLink}
-        {workspace ? `${workspace} sent you this link.` : 'Your boss sent you this link.'} One tap and this phone is yours.
+        {workspace ? `${workspace} sent you this link.` : 'Your boss sent you this link.'} One tap and you're in.
       {:else}
         Type the {CODE_LEN}-digit code your boss gave you. No email, no password.
       {/if}
@@ -439,22 +439,16 @@
   }
 
   .jn-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: var(--s-5); }
+  /* The CrewDocket mark on its dark tile — the app icon's drawing, as on
+     sign-in and signup. */
   .jn-mark {
     position: relative;
     width: 28px; height: 28px;
-    background: var(--cwc-cobalt);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 20px 20px no-repeat, linear-gradient(180deg, #232429, #0c0c0f);
     border-radius: 7px;
     flex-shrink: 0;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
   }
-  .jn-mark::before, .jn-mark::after {
-    content: '';
-    position: absolute;
-    background: rgba(255,255,255,0.45);
-    pointer-events: none;
-  }
-  .jn-mark::before { left: 50%; top: 4px; bottom: 4px; width: 1px; transform: translateX(-0.5px); }
-  .jn-mark::after  { top: 50%; left: 4px; right: 4px; height: 1px; transform: translateY(-0.5px); }
   /* Sentence case — the house eyebrow (`app.css` .eyebrow) is explicitly
      `text-transform: none`. Same tokens, so it cannot drift from it again. */
   .jn-eyebrow {

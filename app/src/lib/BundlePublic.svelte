@@ -590,8 +590,6 @@
     border-bottom: 1px solid var(--line);
   }
   .brand-id { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-  /* CWC window-pane brand mark — same vocabulary as Quote/Invoice public docs
-     and the in-app sidebar. */
   /* The business's monogram — see QuotePublic. */
   .brand-mark {
     position: relative;

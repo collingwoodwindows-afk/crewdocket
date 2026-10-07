@@ -313,8 +313,8 @@
     <Icon name="printer" size={14} /> Print / Save PDF
   </button>
 
-  <!-- Brand header — same cobalt window-pane glyph as the in-app brand mark
-       so the document reads as part of the CWC identity, not a generic PDF. -->
+  <!-- Brand header — the business's own monogram and name, the same square
+       its quotes and request form carry, so the document reads as theirs. -->
   <header class="doc-head">
     <div class="doc-brand">
       <span class="doc-mark" aria-hidden="true">{BIZ.name ? initials(BIZ.name) : ''}</span>

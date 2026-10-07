@@ -589,8 +589,11 @@
   // figures, the ledger and the statements would all read $0 and "nothing
   // yet", so the page is just the one thing to do: add the crew.
   const crewEmpty = $derived(!crewLoading && rosterCards.length === 0 && !crewHasHistory);
+  // CREW pay history: a job someone other than the owner worked, a bonus, or
+  // a payout. A solo owner's own jobs don't count — they made the page show
+  // "$0 · all square with the crew" to somebody with no crew.
   const crewHasHistory = $derived(
-    (store.jobs || []).length > 0 ||
+    (store.jobs || []).some((j) => { const k = normCleaner(j.cleaner); return !!k && !isOwner(k); }) ||
     (store.cleanerExtras || []).length > 0 ||
     (store.payoutRecords || []).length > 0
   );
@@ -937,11 +940,14 @@
            period chips) already gets this right as `role="group"` +
            `aria-pressed`, which is also the grammar Clients and Calendar use.
            One page, one grammar, and the valid one. -->
-      {#if canInvite}
+      <!-- With nobody on the roster, the empty state below carries the one
+           "Add a person" and there's nothing to filter. -->
+      {#if canInvite && rosterCards.length > 0}
         <button class="hero-pill add-person" type="button" onclick={() => openInvite()}>
           <Icon name="plus" size={12} /> Add a person
         </button>
       {/if}
+      {#if rosterCards.length > 0}
       <div class="roster-tabs" role="group" aria-label="Filter team by role">
         <button class="tab-pill" type="button" aria-pressed={teamFilter === 'all'}     class:active={teamFilter === 'all'}      onclick={() => teamFilter = 'all'}>All <span class="pill-count">{teamRows.length}</span></button>
         <button class="tab-pill" type="button" aria-pressed={teamFilter === 'cleaner'} class:active={teamFilter === 'cleaner'}  onclick={() => teamFilter = 'cleaner'}>{Workers} <span class="pill-count">{cleaners.length}</span></button>
@@ -949,6 +955,7 @@
           <button class="tab-pill" type="button" aria-pressed={teamFilter === 'sales'} class:active={teamFilter === 'sales'}    onclick={() => teamFilter = 'sales'}>Sales <span class="pill-count">{salespeople.length}</span></button>
         {/if}
       </div>
+      {/if}
     {/snippet}
 
     {#if rosterCards.length === 0}
