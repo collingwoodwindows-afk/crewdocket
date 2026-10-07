@@ -78,7 +78,7 @@
     { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'Operate' },
     // The mass-SMS record book. Admin nav only — a crew member never sees it
     // — and no bottom tab: five is the ceiling on a 375px bar.
-    { path: '/campaigns', label: 'Campaigns', icon: 'messages',  group: 'Operate' },
+    { path: '/campaigns', label: 'Campaigns', icon: 'send',      group: 'Operate' },
     // Written-not-sent replies. Has no bottom tab (five is the ceiling), so
     // the drawer is its only route in — which is exactly why it is here and
     // not left buried inside a campaign record.
