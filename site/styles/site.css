@@ -562,6 +562,26 @@ p { margin: 0; }
 
 /* ─── Trade pages (/window-cleaning-software …, built by scripts/build-trades.mjs) ─ */
 .trade-hero { padding-bottom: 40px; }
+/* The trade's own quote on a phone, centred, with the two alerts the owner
+   got either side of it — the home page's scene, sized for one device. */
+.trade-scene { position: relative; width: min(100%, 980px); margin: 64px auto 0; display: flex; justify-content: center; }
+.trade-scene::before {
+  content: ''; position: absolute; left: 50%; top: 8%; width: 70%; height: 80%; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(59, 130, 246, 0.22), transparent); filter: blur(30px); pointer-events: none;
+}
+.trade-scene .device { position: relative; z-index: 1; width: 290px; }
+.trade-scene .notif { position: absolute; z-index: 2; width: 330px; }
+.trade-scene .ts-left { left: 2%; top: 16%; }
+.trade-scene .ts-right { right: 2%; top: 44%; }
+@media (max-width: 860px) {
+  .trade-scene { margin-top: 44px; }
+  .trade-scene .device { width: min(68%, 280px); }
+  .trade-scene .ts-left { display: none; }
+  .trade-scene .ts-right { right: -4px; top: auto; bottom: 10%; width: min(70%, 300px); font-size: 12.5px; padding: 11px 12px; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; border-radius: 18px; }
+  .trade-scene .notif .notif-icon { width: 30px; height: 30px; border-radius: 8px; }
+  .trade-scene .notif .notif-icon svg { width: 18px; height: 18px; }
+  .trade-scene .notif .notif-app { font-size: 11px; }
+}
 .trade-hero h1 { max-width: 15ch; font-size: clamp(42px, 6.6vw, 82px); }
 .trade-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .trade-points h3 { margin-top: 0; }

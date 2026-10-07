@@ -135,6 +135,47 @@ export const TRADES = [
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const prose = (s) => esc(s).replace(/’/g, '&rsquo;').replace(/—/g, '&mdash;').replace(/“/g, '&ldquo;').replace(/”/g, '&rdquo;');
 
+// The hero phone: the trade's own quote, from an invented business in that
+// trade (seed-trades.cjs in the shots kit writes them; window cleaning uses the
+// home page's quote). Two alerts flank it — what the owner's phone showed.
+const SCENES = {
+  'window-cleaning':      { shot: 'quote-phone', num: 1006, client: 'Marguerite Han', total: '$689.30', pkg: 'Better package', req: 'Interior + exterior windows' },
+  'pressure-washing':     { shot: 'trade-pressure-washing', num: 1042, client: 'Owen Pratt', total: '$452.00', pkg: 'Better package', req: 'House wash & driveway' },
+  'gutters':              { shot: 'trade-gutters', num: 1088, client: 'Wendy Latimer', total: '$355.95', pkg: 'Better package', req: 'Eavestrough cleaning' },
+  'landscaping':          { shot: 'trade-landscaping', num: 1124, client: 'Gil Ferraro', total: '$791.00', pkg: 'Better package', req: 'Spring cleanup' },
+  'snow-removal':         { shot: 'trade-snow-removal', num: 1203, client: 'Hana Vogel', total: '$1,028.30', pkg: 'Best package', req: 'Winter season contract' },
+  'holiday-lighting':     { shot: 'trade-holiday-lighting', num: 1311, client: 'Nadia Osei', total: '$1,356.00', pkg: 'Better package', req: 'Holiday lights' },
+  'painting':             { shot: 'trade-painting', num: 1407, client: 'Ted Falkner', total: '$3,130.10', pkg: 'Better package', req: 'Main floor repaint' },
+  'pools':                { shot: 'trade-pools', num: 1502, client: 'Bruno Achterberg', total: '$920.95', pkg: 'Better package', req: 'Pool opening' },
+  'property-maintenance': { shot: 'trade-property-maintenance', num: 1609, client: 'Harbour Point Dental', total: '$689.30', pkg: 'Better package', req: 'Monthly site care' }
+};
+
+function scene(t) {
+  const s = SCENES[t.key];
+  if (!s) throw new Error('no hero scene for ' + t.key);
+  const notif = (cls, when, title, text, label) => `        <div class="notif ${cls}" role="img" aria-label="${esc(label)}">
+          <span class="notif-icon" aria-hidden="true"><svg><use href="#mark-app"/></svg></span>
+          <div aria-hidden="true">
+            <div class="notif-app"><span>CrewDocket</span><span>${when}</span></div>
+            <p class="notif-title">${esc(title)}</p>
+            <p class="notif-text">${esc(text)}</p>
+          </div>
+        </div>`;
+  return `      <div class="trade-scene">
+${notif('ts-left', '2h ago', `New request: ${s.client}`, s.req, `A phone alert, two hours ago: New request: ${s.client}. ${s.req}.`)}
+        <div class="device"><div class="frame">
+          <div class="screen">
+            <div class="status" aria-hidden="true"><span>9:41</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-batt"/></svg></span></div>
+            <span class="island" aria-hidden="true"></span>
+            <img src="/assets/shots/${s.shot}.webp" srcset="/assets/shots/${s.shot}-600.webp 600w, /assets/shots/${s.shot}.webp 1170w" sizes="(max-width: 860px) 64vw, 280px" width="390" height="763" fetchpriority="high"
+                 alt="${esc(`A ${t.name.toLowerCase()} quote on the customer's phone: quote #${s.num} for ${s.client}, ${s.total}, ${s.pkg}, awaiting their decision.`)}">
+            <span class="home" aria-hidden="true"></span>
+          </div>
+        </div></div>
+${notif('ts-right', 'now', `Quote ${s.num} accepted by ${s.client}`, `Total ${s.total} · ${s.pkg}.`, `A phone alert: Quote ${s.num} accepted by ${s.client}. Total ${s.total}, ${s.pkg}.`)}
+      </div>`;
+}
+
 const MARK = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg>';
 const CHECK = '<svg aria-hidden="true"><use href="#i-check"/></svg>';
 const ARROW = '<svg aria-hidden="true"><use href="#i-arrow"/></svg>';
@@ -183,6 +224,10 @@ function page(t) {
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="mark-app" viewBox="0 0 32 32" fill="none"><path d="M6 16v10M14 16h12M14 26h12" stroke="#f4f4f6" stroke-width="4" stroke-linecap="round"/><path d="M14 6h12" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="sb-signal" viewBox="0 0 18 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></symbol>
+  <symbol id="sb-wifi" viewBox="0 0 16 12"><path fill="currentColor" d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.1-1.2A10.6 10.6 0 0 0 8 .5 10.6 10.6 0 0 0 .6 3.5l1.1 1.2A9 9 0 0 1 8 2.2Zm0 3.3c1.5 0 2.9.6 4 1.6l1.1-1.2A7.4 7.4 0 0 0 8 3.8a7.4 7.4 0 0 0-5.1 2.1L4 7.1a5.8 5.8 0 0 1 4-1.6Zm0 3.3c.7 0 1.3.3 1.8.7L8 11.5 6.2 9.5c.5-.4 1.1-.7 1.8-.7Z"/></symbol>
+  <symbol id="sb-batt" viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="8" rx="2" fill="currentColor"/><path d="M25 4v4c.8-.3 1.3-1.1 1.3-2S25.8 4.3 25 4Z" fill="currentColor" fill-opacity=".45"/></symbol>
 </svg>
 <header class="site-head">
   <div class="wrap">
@@ -215,6 +260,7 @@ function page(t) {
         <span>${CHECK}No card needed</span>
         <span>${CHECK}Your ${esc(t.name.toLowerCase())} price list on day one</span>
       </p>
+${scene(t)}
     </div>
   </section>
 
