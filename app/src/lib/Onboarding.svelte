@@ -526,7 +526,10 @@
       id: 'today',
       label: 'See your day',
       line: 'Home shows only your jobs, in the order you’ll do them, with the address and any access notes the office left you.',
-      action: { label: 'Open today', href: '#/dashboard' },
+      // They are usually standing on Home when this opens, so "Open today"
+      // was a button to the page already under the guide. Looking IS the
+      // step: the tap folds the guide away and ticks it (`completes`).
+      action: { label: 'Show me my day', href: '#/dashboard', completes: true },
       check: null,
       readout: () => {
         const n = scopedJobs().length;
@@ -604,7 +607,7 @@
       // So a tick nobody could verify says exactly that, and says WHO said so.
       // It is the honest proof for this kind of step: the app did not see it,
       // the person did.
-      note: auto?.done ? auto.note : (byHand ? 'You marked this done' : readout),
+      note: auto?.done ? auto.note : (byHand ? (s.action?.completes ? 'Seen' : 'You marked this done') : readout),
       manualOnly: !s.check
     };
   }));
@@ -775,6 +778,9 @@
     persist();
   }
   function runAction(step) {
+    if (step.action?.completes && step.id && !manual.includes(step.id)) {
+      manual = [...manual, step.id];
+    }
     if (step.action?.event) {
       window.dispatchEvent(new CustomEvent(step.action.event));
       // Same as a link below: the sheet it opened is the thing to look at,
@@ -880,7 +886,7 @@
                         {s.alt.label}
                       </button>
                     {/if}
-                    {#if s.manualOnly && !s.done}
+                    {#if s.manualOnly && !s.done && !s.action?.completes}
                       <button class="ob-ghost" type="button" onclick={() => markByHand(s.id)}>
                         I’ve done this
                       </button>

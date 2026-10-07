@@ -58,6 +58,7 @@
   import ChaseQueue from '../lib/ChaseQueue.svelte';
   import NightBoard from '../lib/NightBoard.svelte';
   import { guide } from '../lib/guideState.svelte.js';
+  import { businessName } from '../lib/business.js';
   import { onMount } from 'svelte';
 
   // Conversation intelligence feeds the dashboard: threads whose last text
@@ -103,6 +104,18 @@
     (isAdmin ? store.jobs : scopedJobs()).filter(j => !j.contractorId)
   );
   const invoices = $derived(isAdmin ? store.invoices : scopedInvoices());
+  // A crew member nobody has put on a job yet — the new hire who just tapped
+  // the invite. The BUSINESS is not new (dayOne is false: the owner's book is
+  // full), so every "quiet day" sentence on this page was wrong for them:
+  // "Day off", "nothing in the next two weeks", "pick another day". It is
+  // their first day on the crew, and the page says so.
+  const crewNoJobs = $derived(!isAdmin && !dataLoading && jobs.length === 0);
+  // "Nothing scheduled today", "… tomorrow", "… on Thursday" — relativeDay()
+  // is capitalised for labels, which mid-sentence read "for Today".
+  const dayPhrase = (d) => {
+    const r = relativeDay(d);
+    return /^(Today|Tomorrow|Yesterday)$/.test(r) ? r.toLowerCase() : 'on ' + r;
+  };
   const leads    = $derived(isAdmin ? store.leads    : []);
 
   // Index lookups — the template and the activity feed used to run
@@ -605,6 +618,7 @@
     hasDay ? null
       : dataLoading ? 'Checking the board…'
       : isAdmin ? 'Nothing booked'
+      : crewNoJobs ? 'Nothing yet'
       : 'Day off'
   );
 
@@ -654,6 +668,7 @@
   const heroTrendNote = $derived(
     dataLoading ? 'Loading the last 7 days…'
       : isAdmin ? 'No jobs in the last 7 days.'
+      : crewNoJobs ? 'Your pay adds up here, day by day, as you close jobs.'
       : 'Nothing on your route in the last 7 days.'
   );
   const todayWeekday = new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -681,6 +696,7 @@
             ].filter(Boolean).join(' · ')
           : `${payTodayDone > 0 ? money(payTodayDone) + ' earned · ' : ''}${todaysJobs.length} job${todaysJobs.length === 1 ? '' : 's'} · ${todayDone} done`)
       : dataLoading ? "Loading today's board…"
+      : crewNoJobs ? (businessName() ? `You're on the crew at ${businessName()}.` : "You're on the crew.")
       : nextWorkDay ? ''
       // A brand-new business has no one to follow up — say what this line
       // will become instead.
@@ -1197,7 +1213,9 @@
        in"), so the band printed the same four facts twice, one row apart, the
        second time as four tiles. The crew member's quartet stays: its week
        figures are said nowhere else on their page. -->
-  {#if showMetrics && !isAdmin}
+  <!-- Not for the new hire: four tiles of 0 / 0 and $0 under a page that
+       already says they have nothing assigned yet. -->
+  {#if showMetrics && !isAdmin && !crewNoJobs}
     <div class="cmd-metrics" data-span="12">
       {#each metrics as m (m.label)}
         <div class="cmd-metric cmd-metric-static">
@@ -1242,16 +1260,20 @@
              the on-my-way / start / done ladder they drive the day from — and
              it was sitting in identical ghost chrome to two buttons they never
              see. When it's the only action in the row, it looks like one. -->
-        <button
-          class="phead-btn"
-          class:phead-btn-primary={!isAdmin && visibleDayJobs.length > 0}
-          class:phead-btn-fab={isAdmin}
-          type="button"
-          onclick={() => daySheetOpen = true}
-          title="The crew's morning brief for this day — route, weather, access notes, flags"
-        >
-          Day sheet
-        </button>
+        <!-- A cleaner's empty day has no brief to read: the button opened a
+             sheet with nothing on it, under a sentence saying so. -->
+        {#if isAdmin || visibleDayJobs.length > 0}
+          <button
+            class="phead-btn"
+            class:phead-btn-primary={!isAdmin}
+            class:phead-btn-fab={isAdmin}
+            type="button"
+            onclick={() => daySheetOpen = true}
+            title="The crew's morning brief for this day — route, weather, access notes, flags"
+          >
+            Day sheet
+          </button>
+        {/if}
         {#if isAdmin}
           <button class="phead-btn phead-btn-fab" type="button" onclick={() => chaseOpen = true} title="Everything worth chasing — overdue money, stalled quotes, overdue regulars, cooling leads">
             Chase queue
@@ -1301,8 +1323,9 @@
           secondaryHref="#/calendar"
           footnote={guide.present ? '' : 'Nothing here texts anyone. You decide when a confirmation goes out.'}
         />
-      {:else if dayOne}
-        <!-- A CREW MEMBER ON A WORKSPACE THAT HAS NOTHING IN IT. They were
+      {:else if dayOne || crewNoJobs}
+        <!-- A CREW MEMBER WITH NOTHING ASSIGNED — on an empty workspace, or
+             the new hire on a busy one (crewNoJobs). They were
              getting the filtered state below, which tells them to "put
              something on the board" and hands them a "Schedule a job" button —
              a button that does literally nothing on their device: the listener
@@ -1324,7 +1347,7 @@
         <EmptyState
           kind="filtered"
           icon="calendar"
-          title="Nothing scheduled for {relativeDay(pickedDay)}"
+          title="Nothing scheduled {dayPhrase(pickedDay)}"
           hint="Pick another day in the strip above, or put something on the board."
           actionLabel="Schedule a job"
           onaction={() => window.dispatchEvent(new CustomEvent('quickadd:job'))}
@@ -1338,7 +1361,7 @@
         <EmptyState
           kind="filtered"
           icon="calendar"
-          title="Nothing scheduled for {relativeDay(pickedDay)}"
+          title="Nothing scheduled {dayPhrase(pickedDay)}"
           hint="Nothing on your route this day. Pick another day in the strip above, or check the month."
           actionLabel="Open the calendar"
           actionHref="#/calendar"

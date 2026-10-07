@@ -2087,9 +2087,11 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    /* Topbar on phones: dot-only sync pill + search flexes to the space
-       that's actually there (min-width:260px was clipping the ⌘K edge). */
-    .sync-label { display: none; }
+    /* Topbar on phones: the sync pill speaks only when something is wrong.
+       Its word was hidden here, which left a grey dot beside the page title
+       that nobody could read — a phone app says nothing while it is online.
+       Offline keeps its dot AND its word. */
+    .sync-pill:not(.offline) { display: none; }
     .sync-pill { padding: 4px 2px; }
     /* Update chip compacts to one word — the dot + cobalt carry "new", the
        tap still reloads. 44px thumb floor, chip stays visually small. */

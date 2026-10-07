@@ -402,6 +402,11 @@
   // Has this viewer got anything at all? Drives the honest first-run line in
   // the band instead of a confident $0 with six empty panels under it.
   const hasAnyWork = $derived(isSales ? doneJobs.length > 0 : (myStats?.jobsCount || 0) > 0);
+  // Nothing on their route, ever: no job, no bonus, no payout. The page is
+  // then the answer and one sentence — the money row, the copy button and
+  // five panels of $0 ("Pay math", "Today", "Owed to you", "History") were
+  // the same empty fact told six times to a new hire.
+  const blankSlate = $derived(!isSales && myJobs.length === 0 && myExtras.length === 0 && myPayouts.length === 0);
 
   // Per-job status helpers for Today's rows (presentational labels only — the
   // booleans below all read existing helpers / fields, no new math).
@@ -457,9 +462,16 @@
         {#if !hasAnyWork}
           <!-- First run. A confident $0 over six empty panels reads like a
                broken page; one plain sentence reads like the truth. -->
-          <p class="band-note">
-            No jobs are assigned to you yet — the moment one is, it shows up
-            here with what it pays.
+          <!-- `pay-empty`: this sentence IS the page's empty state (the
+               fresh-workspace suite looks for one by class). -->
+          <p class="band-note pay-empty">
+            {#if myJobs.length > 0}
+              Nothing finished yet — each job you mark done shows up here with
+              what it pays.
+            {:else}
+              No jobs are assigned to you yet — the moment one is, it shows up
+              here with what it pays.
+            {/if}
           </p>
         {:else}
           <div class="band-chips h-scroll">
@@ -477,9 +489,11 @@
            touched: one copies to the clipboard, one saves a file to this
            device. A human decides who sees it and when. -->
       <div class="band-actions">
-        <button type="button" class="copy-btn" onclick={copyPaySummary}>
-          <Icon name="copy" size={14} /> Copy summary
-        </button>
+        {#if !blankSlate}
+          <button type="button" class="copy-btn" onclick={copyPaySummary}>
+            <Icon name="copy" size={14} /> Copy summary
+          </button>
+        {/if}
         {#if statement && hasAnyWork}
           <!-- The crew member's own copy of the statement Sam exports for
                them — same module, same numbers, same file. -->
@@ -496,15 +510,20 @@
     <!-- Headline trio — three calm numbers as an OPEN hairline-divided money
          row (not a boxed strip). "Cash kept · comes off your pay" — the
          user-mandated plain-English read — lives here. -->
-    <div class="money-row">
-      {#each metrics as m (m.label)}
-        <div class="money-cell">
-          <Metric label={m.label} value={m.value} sub={m.sub} tone={m.tone} delta={m.delta} />
-        </div>
-      {/each}
-    </div>
+    {#if !blankSlate}
+      <div class="money-row">
+        {#each metrics as m (m.label)}
+          <div class="money-cell">
+            <Metric label={m.label} value={m.value} sub={m.sub} tone={m.tone} delta={m.delta} />
+          </div>
+        {/each}
+      </div>
+    {/if}
   </header>
 
+  <!-- New hire (blankSlate): header only. Everything below arrives with the
+       first job. Closed after the History panel. -->
+  {#if !blankSlate}
   {#if isSales}
     <!-- ───────── Sales: commission status — open ledger ─────────
          Every value + sign convention is the original math, untouched. -->
@@ -835,6 +854,7 @@
       </ul>
     {/if}
   </Panel>
+  {/if}
 
 </div>
 

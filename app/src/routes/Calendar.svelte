@@ -60,6 +60,10 @@
   // Brand-new WORKSPACE, not an empty day — see EmptyState.isDayOne. A quiet
   // Tuesday in a five-year-old book must never be handed a tutorial.
   const dayOne = $derived(isDayOne(store));
+  // A crew member nobody has booked yet. Their calendar is honest-empty, so
+  // the week/month tiles, the "is tomorrow crewed" strip and the day's four
+  // zero tiles all stand down until their first job lands.
+  const crewNoJobs = $derived(!isAdmin && store.loadState !== 'loading' && visibleJobs.length === 0);
 
   // ─── Local date helpers ───────────────────────────────────────────────
   // Every date on this page is a LOCAL calendar day. `new Date(iso)` alone
@@ -582,7 +586,7 @@
     if (next) {
       return 'Nothing today · next job ' + parseDay(next).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
     }
-    return 'Nothing on the calendar yet';
+    return crewNoJobs ? 'Nothing assigned to you yet' : 'Nothing on the calendar yet';
   });
 
   // O(1) client lookup — replaces the store.clients.find() scans that ran
@@ -1386,6 +1390,7 @@
     </div>
 
     <div class="cb-side cal-side">
+      {#if !crewNoJobs}
       <div class="cal-stats" aria-label="Schedule pulse">
         <div class="cs"><Metric label="Today" value={String(todayStats.count)} sub={money(todayStats.total)} /></div>
         <!-- The week and month readings open their reports. WeekDrill and
@@ -1404,6 +1409,7 @@
           <div class="cs"><Metric label="{monthShort} booked" value={money(monthStats.total)} sub="{monthStats.count} job{monthStats.count === 1 ? '' : 's'}" /></div>
         {/if}
       </div>
+      {/if}
       <div class="month-nav">
         <button class="nav-btn" type="button" onclick={() => shift(-1)} aria-label="Previous month"><Icon name="arrow-left" size={15} /></button>
         <button class="today-btn" type="button" onclick={goToday}>Today</button>
@@ -1416,6 +1422,7 @@
        The one question the board could never answer without opening a day:
        is tomorrow actually ready to run. Jobs, money, the gaps that sink a
        morning, and the forecast — one hairline row, tap to go there. -->
+  {#if !crewNoJobs}
   <button
     class="ready-strip"
     type="button"
@@ -1442,6 +1449,7 @@
     {/if}
     <span class="rs-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
   </button>
+  {/if}
 
   <!-- ───────── WEEK SCRUB (≤720 only) ─────────
        The phone's day picker, sitting between the command band and the day
@@ -1841,7 +1849,8 @@
           >
             <Icon name="trash" size={13} /> Drop to delete
           </div>
-        {:else}
+        {:else if isAdmin || selectedJobs.length > 0}
+          <!-- Not on a crew member's empty day: a brief with nothing in it. -->
           <button class="dp-sheet-btn" type="button" onclick={() => daySheetOpen = true}
             title="The crew's morning brief for this day — route, weather, access notes, flags">
             Day sheet
@@ -1849,6 +1858,9 @@
         {/if}
       {/snippet}
 
+      <!-- An empty day has nothing to measure: four tiles of 0 / $0 sat over
+           the "Nothing scheduled" line that already said so. -->
+      {#if selectedJobs.length > 0}
       <div class="dp-summary">
         <div class="sum"><Metric label="Jobs" value={String(selectedJobs.length)} /></div>
         <div class="sum"><Metric label="Revenue" value={money(selectedTotal)} /></div>
@@ -1863,6 +1875,7 @@
           />
         </div>
       </div>
+      {/if}
 
       <!-- Verdict line: readiness + forecast, stated once. -->
       {#if selectedJobs.length > 0 || selectedWx}
@@ -2272,6 +2285,9 @@
     min-width: 0;
     transition: background var(--d-norm) var(--ease-out);
   }
+  /* The band above already ends on a hairline; a second one a gap below it
+     read as a double rule. */
+  .cal-band + .ready-strip { border-top: none; }
   @media (hover: hover) {
     .ready-strip:hover { background: rgba(255,255,255,0.03); transition-duration: 0ms; }
   }

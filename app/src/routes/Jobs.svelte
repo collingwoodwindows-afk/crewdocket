@@ -585,7 +585,7 @@
     if (kpis.todays === 0) {
       return kpis.upcoming > 0
         ? `Nothing today · ${kpis.upcoming} upcoming worth ${money(kpis.upcomingTotal)}`
-        : 'No jobs on the board yet';
+        : (canManage() ? 'No jobs on the board yet' : 'Nothing assigned to you yet');
     }
     const parts = [
       `${money(kpis.todaysTotal)} on today's board`,
@@ -715,6 +715,7 @@
   // Workspace-wide emptiness, not list emptiness — a five-year-old book with a
   // quiet week is not a day-one workspace and must never be handed a tutorial.
   const dayOne = $derived(isDayOne(store));
+  const crewHasJobs = $derived(canManage() || visibleJobs.length > 0);
   // Reset the pills to the widest view. Additive UI affordance for the
   // filtered-empty state; touches only the same three state vars the pills do.
   function clearFilters() {
@@ -758,12 +759,17 @@
            law bans, and a big "0%" is a dispiriting hero to open at 7am on a
            day that has not started yet. -->
       <div class="cmd-head-right">
-        <div class="cmd-actions">
-          <button class="new-btn" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:job'))} title="Schedule a job">
-            <Icon name="plus" size={15} />
-            <span>New job</span>
-          </button>
-        </div>
+        <!-- Managers only: the `quickadd:job` listener lives in <QuickAdds />,
+             which is mounted behind canManage(). For a crew member this was a
+             button that did nothing at all. -->
+        {#if canManage()}
+          <div class="cmd-actions">
+            <button class="new-btn" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:job'))} title="Schedule a job">
+              <Icon name="plus" size={15} />
+              <span>New job</span>
+            </button>
+          </div>
+        {/if}
       </div>
     </div>
 
@@ -777,6 +783,10 @@
          doing it. `aria-pressed` is the app's own grammar for this (Clients'
          focus chips, Crew's period chips, Calendar's view switch all carry
          it); these three groups were the ones that never got it. -->
+    <!-- A crew member with no jobs yet has nothing to count, search or
+         filter: the tiles, the search box and four chips all sat above one
+         sentence saying so. They arrive with the first job. -->
+    {#if crewHasJobs}
     <div class="cmd-metrics">
       {#each headerMetrics as m (m.key)}
         <button
@@ -820,6 +830,7 @@
         {/each}
       </div>
     </div>
+    {/if}
 
     <!-- A crew member sees only their own route, so "Everyone | Duk" was a
          filter with one real choice. Managers with at least two crew get it. -->
@@ -941,7 +952,29 @@
            the honest primary is NOT this page's own verb. There are no
            clients to book yet, so "Open the calendar" would be a button that
            opens a form the operator cannot complete. -->
-      {#if filter === 'upcoming' && !q.trim() && cleanerFilter === 'all' && store.jobs.length > 0}
+      {#if !canManage() && visibleJobs.length === 0}
+        <!-- A crew member nobody has put on a job yet. The branches below
+             test the WHOLE book (store.jobs), which is the owner's — so the
+             new hire was told "Everything on the books is done. Book the next
+             one" and handed a New job button that cannot work on their
+             device. Same waiting voice as their home screen. -->
+        <EmptyState
+          kind="waiting"
+          icon="jobs"
+          title="No jobs assigned to you yet"
+          hint="When the office books a job with your name on it, it shows up here with the address and any notes for the stop."
+        />
+      {:else if !canManage() && filter === 'upcoming' && !q.trim()}
+        <!-- Their route is clear ahead; booking is not their verb. -->
+        <EmptyState
+          kind="waiting"
+          icon="jobs"
+          title="Nothing coming up"
+          hint="Nothing ahead on your route. New jobs booked for you show up here."
+          actionLabel="Show done jobs"
+          onaction={() => { filter = 'done'; }}
+        />
+      {:else if filter === 'upcoming' && !q.trim() && cleanerFilter === 'all' && store.jobs.length > 0}
         <!-- The page's own default view, with nothing ahead. That is not a
              filter hiding anything — it is an empty week, and the next move
              is booking, not clearing. -->

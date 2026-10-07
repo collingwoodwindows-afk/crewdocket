@@ -117,7 +117,9 @@ const CREW_ROUTES = ['Dashboard', 'Jobs', 'Calendar', 'MyPay'];
 // A run that beats the baseline is fine; a run that is worse fails.
 //
 // Regenerate with --update after a deliberate change, and only then.
-// MEASURED 2026-08-02 against a zero-row workspace, 14 routes, owner + crew,
+// RE-MEASURED 2026-10-06 after the new-hire pass (crew Dashboard/Jobs/
+// Calendar/MyPay stand their zero tiles down until the first job lands).
+// First measured 2026-08-02 against a zero-row workspace, 14 routes, owner + crew,
 // on the tree as it stood mid-wave (other scopes were editing routes at the
 // time). `zeros` is a CEILING, not an equality: a surface that improves passes
 // silently, a surface that gets worse fails loudly. Re-run with --update when
@@ -128,24 +130,24 @@ const CREW_ROUTES = ['Dashboard', 'Jobs', 'Calendar', 'MyPay'];
 // a stranger's empty workspace still renders.
 const BASELINE = {
   owner: {
-    Dashboard:   { zeros: 1,  empty: true, leaks: 0 },
-    Calendar:    { zeros: 4,  empty: true, leaks: 0 },
+    Dashboard:   { zeros: 0,  empty: true, leaks: 0 },
+    Calendar:    { zeros: 3,  empty: true, leaks: 0 },
     Jobs:        { zeros: 4,  empty: true, leaks: 0 },
     Clients:     { zeros: 3,  empty: true, leaks: 0 },
     Invoices:    { zeros: 4,  empty: true, leaks: 0 },
     Quotes:      { zeros: 3,  empty: true, leaks: 0 },
     Leads:       { zeros: 2,  empty: true, leaks: 0 },
     Comms:       { zeros: 0,  empty: true, leaks: 0 },
-    Crew:        { zeros: 23, empty: true, leaks: 2 },
-    MyPay:       { zeros: 8,  empty: true, leaks: 0 },
-    Admin:       { zeros: 11, empty: true, leaks: 0 },
-    Settings:    { zeros: 0,  empty: true, leaks: 8 }
+    Crew:        { zeros: 0,  empty: true, leaks: 0 },
+    MyPay:       { zeros: 1,  empty: true, leaks: 0 },
+    Admin:       { zeros: 7,  empty: true, leaks: 0 },
+    Settings:    { zeros: 0,  empty: true, leaks: 0 }
   },
   crew: {
-    Dashboard:   { zeros: 2,  empty: true, leaks: 0 },
-    Jobs:        { zeros: 4,  empty: true, leaks: 0 },
-    Calendar:    { zeros: 4,  empty: true, leaks: 0 },
-    MyPay:       { zeros: 8,  empty: true, leaks: 0 }
+    Dashboard:   { zeros: 0,  empty: true, leaks: 0 },
+    Jobs:        { zeros: 0,  empty: true, leaks: 0 },
+    Calendar:    { zeros: 0,  empty: true, leaks: 0 },
+    MyPay:       { zeros: 1,  empty: true, leaks: 0 }
   }
 };
 

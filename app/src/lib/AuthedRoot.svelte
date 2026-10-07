@@ -227,11 +227,14 @@
 
 <DrillsHost />
 <QuickAdds />
-<!-- First-run guide. Self-placing and non-blocking; with the default
-     autoOpen="empty-db" it appears ONLY on a genuinely empty database, so
-     it can never surprise an existing business. Open it deliberately with
-     window.dispatchEvent(new CustomEvent('onboarding:open')). -->
-<Onboarding />
+<!-- First-run guide. Self-placing and non-blocking. "first-run" opens it on
+     a genuinely empty business AND once for a crew member who has never
+     dismissed it — the new hire who just tapped an invite link joins a
+     business that already has clients, and the empty-book test alone left
+     them on a bare page with no word of welcome. It still never opens by
+     itself for a manager on a business with work in it. Open it deliberately
+     with window.dispatchEvent(new CustomEvent('onboarding:open')). -->
+<Onboarding autoOpen="first-run" />
 <CommandPalette />
 
 {#if helpEverOpened}
