@@ -44,6 +44,15 @@
     checking = false;
   });
 
+  // The cache key is an internal name ("cwc-2026-10-07-229" — the fork's
+  // prefix, which every customer read here). Shown as what it means.
+  function versionLabel(v) {
+    const m = /^[a-z]+-(\d{4})-(\d{2})-(\d{2})-(\d+)$/.exec(String(v || ''));
+    if (!m) return v;
+    const d = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00`);
+    const day = isNaN(d.getTime()) ? `${m[1]}-${m[2]}-${m[3]}` : d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `${day} · build ${m[4]}`;
+  }
   const stale = $derived(!checking && running && deployed
     && !running.startsWith('(') && !deployed.startsWith('(')
     && running !== deployed);
@@ -69,11 +78,11 @@
   <div class="ah-rows">
     <div class="ah-row">
       <span class="ah-k">This device is running</span>
-      <span class="ah-v mono">{checking ? 'checking…' : running}</span>
+      <span class="ah-v mono">{checking ? 'checking…' : versionLabel(running)}</span>
     </div>
     <div class="ah-row">
       <span class="ah-k">Latest deployed</span>
-      <span class="ah-v mono">{checking ? 'checking…' : deployed}</span>
+      <span class="ah-v mono">{checking ? 'checking…' : versionLabel(deployed)}</span>
     </div>
     {#if stale}
       <p class="ah-warn"><Icon name="clock" size={12} /> This device is behind — tap Update to pull the current build.</p>
