@@ -523,7 +523,9 @@
         {#if badge}<span class="brand-pro">{badge}</span>{/if}
       </div>
     </div>
-    <h1 class="login-title">Sign in</h1>
+    <!-- "Sign in" was the heading, the first words of the line under it and
+         the button: one phrase three times. The heading greets. -->
+    <h1 class="login-title">Welcome back</h1>
     <p class="login-sub">{signInSub}</p>
 
     {#if offline}
