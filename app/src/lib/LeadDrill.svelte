@@ -4,7 +4,7 @@
   import { store, updateLead, updateClient, setLeadStatus, convertLeadToClient, createQuote, patchData } from './store.svelte.js';
   import { mapsUrl } from './maps.js';
   import { openQuote, openCampaign } from './drills.svelte.js';
-  import { formatPhone, normalizePhone, threadForLead, threadForPhone, startThreadsSubscription } from './comms.svelte.js';
+  import { formatPhone, normalizePhone, threadForLead, threadForPhone, startThreadsSubscription, inAppTexting } from './comms.svelte.js';
   import { gmailCompose } from './emailTemplates.js';
   // THE DELIVERY LADDER, read through its own reader — never by branching on
   // the raw outcome character.
@@ -605,7 +605,9 @@
                blast reaches, so the exclusion has to be one tap from the
                record, not only from a conversation that may not exist yet.
                44px, no hover reveal. UNVERIFIED-ON-DEVICE. -->
-          <OptOutChip record={lead} kind="lead" />
+          {#if inAppTexting() || lead?.smsOptOut}
+            <OptOutChip record={lead} kind="lead" />
+          {/if}
         {/snippet}
 
         {#snippet primary()}

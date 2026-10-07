@@ -6,7 +6,7 @@
   import { businessName, taxLabel } from './business.js';
   import { mapsUrl } from './maps.js';
   import { openQuote, openInvoice, openCampaign } from './drills.svelte.js';
-  import { comms, threadForClient, threadForPhone, formatPhone, startThreadsSubscription } from './comms.svelte.js';
+  import { comms, threadForClient, threadForPhone, formatPhone, startThreadsSubscription, inAppTexting } from './comms.svelte.js';
   // THE DELIVERY LADDER, read through its own reader. Six characters, each a
   // different fact; branching on the raw character is what breaks the next
   // time the alphabet grows.
@@ -407,7 +407,10 @@
   // and have nothing scheduled, surface a "Re-book now" CTA. All thresholds
   // come from pay.js so Dashboard's overdue radar agrees with this drill.
   const doneClientJobs = $derived(clientJobs.filter(j => isJobDone(j) && j.date));
-  const avgCadenceDays = $derived(avgGapDays(doneClientJobs.map(j => j.date)));
+  // A rhythm needs at least two gaps. From two visits (one gap) the card
+  // read "~3d cadence" and "About weekly · due in 2d" for a client who had
+  // simply been out twice in one week.
+  const avgCadenceDays = $derived(doneClientJobs.length >= 3 ? avgGapDays(doneClientJobs.map(j => j.date)) : null);
   // null (not Infinity) when there's no clean history — isClientOverdue and
   // overdueBy below depend on that sentinel. Day math goes through the shared
   // format.js daysSince so it matches every other "days since" in the app.
@@ -1089,7 +1092,12 @@
                reachable only from the Comms context rail, which means only for
                a person who had already texted. 44px, no hover reveal.
                UNVERIFIED-ON-DEVICE. -->
-          <OptOutChip record={client} kind="client" />
+          <!-- Shown once campaigns can actually go out (a business number),
+               or whenever the person has opted out — that still stops every
+               text button, so it must never be hidden. -->
+          {#if inAppTexting() || client?.smsOptOut}
+            <OptOutChip record={client} kind="client" />
+          {/if}
         {/snippet}
 
         {#snippet primary()}
