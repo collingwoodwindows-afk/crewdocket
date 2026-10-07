@@ -6,7 +6,7 @@
   import { navigate } from '../lib/router.svelte.js';
   import { money, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel } from '../lib/format.js';
   import { isInvoicePaid, documentHstRate, refundOwed, isOwner } from '../lib/pay.js';
-  import { sendSMS, phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
+  import { sendSMS, phoneMatches, normalizePhone, inAppTexting, handoffSentence } from '../lib/comms.svelte.js';
   import { searchRecords } from '../lib/search.js';
   import { actionFailed } from '../lib/firestore.js';
   import { parseDeposits, matchDeposits, AUTO_SAFE } from '../lib/etransferMatch.js';
@@ -547,6 +547,15 @@
       byPhone.get(phone).invoices.push(inv);
     }
     if (!byPhone.size) { toast.warn(`No ${label} have a phone number to text.`); return { sent: 0, failed: 0 }; }
+    // WITHOUT A BUSINESS NUMBER, ONE PERSON AT A TIME. A reminder to one
+    // client hands off to the phone's own Messages like every other single
+    // send; a batch can't be handed off (one compose sheet per person), and
+    // used to fail with a refusal the operator had no way to act on.
+    const handoff = !inAppTexting();
+    if (handoff && byPhone.size > 1) {
+      toast.info('Texting several clients at once needs a business number. Use Remind on each one — it opens in your Messages.');
+      return { sent: 0, failed: 0 };
+    }
     let sent = 0, failed = 0;
     // WHY it failed, not just how many. Every one of these sends used to die
     // into `catch { failed++ }` and the operator was told "2 failed" with no
@@ -565,7 +574,16 @@
       // and billed double. A colon carries the same beat and encodes clean.
       const body = `Hi ${name}, friendly reminder: your ${noun} for ${money(totalOwed)} ${invoices.length === 1 ? 'is' : 'are'} still outstanding. Let me know if you have any questions. Thanks!`;
       try {
-        await sendSMS({ toPhone: phone, body, clientId: client?.id ?? null, invoiceId: invoices[0].id, sender: 'v2-bulk-reminder' });
+        const r = await sendSMS({ toPhone: phone, body, clientId: client?.id ?? null, invoiceId: invoices[0].id, sender: 'v2-bulk-reminder', handoff });
+        if (r?.handedOff) {
+          // Handed to the phone: logged as chased (they chose to send it),
+          // and the toast says where the text is waiting.
+          for (const inv of invoices) {
+            try { await stampReminderTouch(inv); } catch (_) {}
+          }
+          toast.info(handoffSentence(r, phone));
+          return { sent: 1, failed: 0 };
+        }
         sent++;
         stamped.push(...invoices);
       } catch (e) { failed++; if (!firstFail) firstFail = e; }
@@ -874,6 +892,9 @@
             <span class="eyebrow">Collections radar</span>
             <h2 class="phead-title">{money(followUpTotal)}</h2>
           </div>
+          <!-- A batch needs the business number (each row's own Remind
+               hands off to the phone without one). -->
+          {#if inAppTexting()}
           <button
             class="nudge-cta"
             type="button"
@@ -887,6 +908,7 @@
             <Icon name="send" size={13} />
             {radarBusy ? 'Sending…' : nudgeTargets === 0 ? 'All chased' : `Nudge ${nudgeTargets}`}
           </button>
+          {/if}
         {/snippet}
 
         <button class="radar-lead" type="button" onclick={() => setFilter('overdue')} aria-label="Filter to overdue invoices">
@@ -1122,9 +1144,11 @@
         </span>
       {/snippet}
       {#snippet bulkActions(_, _clear)}
-        <button class="bulk-btn ghost" type="button" onclick={bulkSendReminder}>
-          <Icon name="send" size={12} /> Remind
-        </button>
+        {#if inAppTexting() || selectedCount === 1}
+          <button class="bulk-btn ghost" type="button" onclick={bulkSendReminder}>
+            <Icon name="send" size={12} /> Remind
+          </button>
+        {/if}
         <button class="bulk-btn primary" type="button" onclick={bulkMarkPaid}>
           <Icon name="check" size={12} /> Mark paid · {money(selectedTotal)}
         </button>

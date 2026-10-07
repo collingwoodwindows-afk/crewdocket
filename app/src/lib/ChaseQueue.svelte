@@ -49,7 +49,7 @@
   // "no thread yet for +1…" and then nothing. The thread id is deterministic,
   // the creator already exists, and this sheet simply never called it.
   // stageCompose hands the body to that thread's composer.
-  import { threadForPhone, formatPhone, startThreadsSubscription, sendSMS, ensureThreadForPhone, stageCompose } from './comms.svelte.js';
+  import { threadForPhone, formatPhone, startThreadsSubscription, sendSMS, ensureThreadForPhone, stageCompose, inAppTexting } from './comms.svelte.js';
   // What each draft costs. This sheet calls sendSMS directly and showed the
   // operator nothing about the price of the longest bodies the product sends.
   import { smsParts, formatSegmentCost } from './sms-encoding.js';
@@ -1150,7 +1150,10 @@
         <div class="cq-hero">{queueCount}</div>
         <div class="cq-hero-sub">to chase&nbsp;· no money on the table</div>
       {/if}
-      {#if readyRows.length > 0}
+      <!-- The batch goes out through the business number; without one each
+           row's own button opens its conversation, whose Send hands the
+           draft to the phone's Messages. -->
+      {#if readyRows.length > 0 && inAppTexting()}
         <div class="cq-head-actions">
           {#if !confirmAll}
             <button
