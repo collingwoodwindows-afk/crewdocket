@@ -313,8 +313,11 @@
   });
 
   // ─── Flags ───────────────────────────────────────────────────────────────
+  // Confirming with the customer is the office's job: a crew member's sheet
+  // said "2 stops not confirmed — text them?" to someone with no reason or
+  // standing to text a customer about the booking.
   const unconfirmed = $derived(
-    run.filter(x => !isJobDone(x.j) && x.j.status !== 'confirmed')
+    crewView ? [] : run.filter(x => !isJobDone(x.j) && x.j.status !== 'confirmed')
   );
   // Clients on today's route with money outstanding — grouped per client so
   // the flag reads "Jane owes $340", not one row per invoice.
@@ -1262,7 +1265,9 @@
                       {/if}
                     </button>
                   {/if}
-                  {#each rowCrew(j) as who (who)}
+                  <!-- On a crew member's own sheet their name is on every stop
+                       by definition; only a partner on the stop is news. -->
+                  {#each rowCrew(j).filter((w) => !crewView || normCleaner(w) !== normCleaner(viewerName())) as who (who)}
                     <span class="stop-cleaner">{displayCleaner(who)}</span>
                   {/each}
                   <StatusPill label={sm.label} tone={sm.tone} />

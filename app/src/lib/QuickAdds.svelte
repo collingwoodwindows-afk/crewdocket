@@ -106,7 +106,10 @@
     if (!nj.service)        nj.service = last?.service || c.service || '';
     // parseMoney, not Number(): a typed "1,200" is a real amount and must not
     // be clobbered by the client's default (Number("1,200") is NaN).
-    if (!parseMoney(nj.total).value) nj.total = Number(last?.total) || Number(c.total) || '';
+    if (!parseMoney(nj.total).value) {
+      nj.total = Number(last?.total) || Number(c.total) || '';
+      njAutoTotal = nj.total === '' ? null : Number(nj.total);
+    }
     // Only fills an EMPTY crew slot — a cleaner you just picked (or the one
     // remembered from the last quick-add) is never overwritten.
     if (!nj.cleaner && last?.cleaner) nj.cleaner = last.cleaner;
@@ -146,7 +149,13 @@
       }));
     } catch (_) {}
   }
+  // The total the SHEET put in the box (last time's price for this client,
+  // or a priced service's rate) — as opposed to one the person typed. Picking
+  // a different, unpriced service clears only a total the sheet chose: "Spring
+  // cleanup" was booked at the $55 Hal paid for a mow.
+  let njAutoTotal = null;
   function njReset() {
+    njAutoTotal = null;
     const last = njLastDefaults();
     nj = {
       clientId: null, clientQuery: '',
@@ -466,7 +475,8 @@
   );
   function pickService(r) {
     nj.service = r.label;
-    if (r.priced && WHOLE_JOB_UNITS.has(r.unit)) nj.total = r.rate;
+    if (r.priced && WHOLE_JOB_UNITS.has(r.unit)) { nj.total = r.rate; njAutoTotal = Number(r.rate); }
+    else if (njAutoTotal != null && parseMoney(nj.total).value === njAutoTotal) { nj.total = ''; njAutoTotal = null; }
   }
 </script>
 
