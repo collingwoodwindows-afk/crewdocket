@@ -208,6 +208,7 @@
   import { letterhead, ownerFirstName, taxLabel, website, websiteUrl } from './business.js';
   import { fnUrl, shareTokenFromLocation } from './env.js';
   import Icon from './Icon.svelte';
+  import { FEATURES } from './features.js';
 
   // `onselection` — fired on mount and on every tick/package change with
   // { tier, optionKeys, subtotal, hst, grand }. The accept flow reads it to
@@ -401,8 +402,10 @@
   const canAccept = $derived(!settled && !lapsed);
 
   const shownStage = $derived(settled ? stage : lapsed ? 'expired' : stage);
+  // A customer holding the link is being asked for an answer, whatever the
+  // office's own status says; "Quote" under "Quote #1001" said nothing.
   const stageLabel = $derived({
-    draft: 'Quote',
+    draft: 'Awaiting your decision',
     sent: 'Awaiting your decision',
     viewed: 'Awaiting your decision',
     accepted: 'Accepted',
@@ -817,12 +820,16 @@
             <Icon name="credit-card" size={14} /> Pay your {money(depositAmt)} deposit
           </a>
           <p class="doc-pay-note">Secure card payment — paying the deposit books your date.</p>
-        {:else if hasLadder && endpointReady}
+        {:else if hasLadder && endpointReady && FEATURES.cardPayments}
           <button class="doc-pay-cta" type="button" onclick={fetchDepositLink} disabled={linkFetching}>
             <Icon name="credit-card" size={14} /> {linkFetching ? 'Getting your payment link…' : 'Pay your ' + money(depositAmt) + ' deposit'}
           </button>
           <p class="doc-pay-note">Secure card payment — paying the deposit books your date.</p>
           {#if linkErr}<p class="dacc-err" role="alert">{linkErr}</p>{/if}
+        {:else if hasLadder}
+          <!-- No card payments for this business: a "Pay your deposit" button
+               could only end in "no payment link is attached yet". -->
+          <p class="doc-pay-note">{firstName} will send you how to pay the {money(depositAmt)} deposit.</p>
         {/if}
       </div>
     </section>
@@ -1132,7 +1139,7 @@
         <p class="doc-accept-eyebrow">Ready to go ahead?</p>
         <p class="doc-accept-lead">
           Accept right here — it takes about ten seconds.
-          {#if hasLadder}A {money(depositAmt)} deposit locks in your date — {firstName} will send you the details — and the balance is invoiced when the work is done.{:else}{firstName} will text you to confirm timing, and the invoice comes after the work is finished.{/if}
+          {#if hasLadder}A {money(depositAmt)} deposit locks in your date — {firstName} will send you the details — and the balance is invoiced when the work is done.{:else}{firstName} will be in touch to confirm timing, and the invoice comes after the work is finished.{/if}
         </p>
         <button class="doc-accept-cta" type="button" onclick={openAccept}>
           <span class="dac-main"><Icon name="check" size={15} /> Accept quote {quoteRef} — {money(total)}</span>
