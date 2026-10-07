@@ -768,7 +768,7 @@ const CORE_SPECS = Object.freeze([
   {
     path: 'thresholds.overdueMinDays',
     label: 'Overdue grace period',
-    help: 'A regular client is never called overdue inside this many days of their last clean, no matter how often they normally book.',
+    help: 'A regular client is never called overdue inside this many days of their last visit, no matter how often they normally book.',
     kind: 'days', min: 1, max: 365,
     default: OVERDUE_MIN_DAYS,
     group: 'cadence',
@@ -781,7 +781,7 @@ const CORE_SPECS = Object.freeze([
   },
   {
     path: 'thresholds.overdueCadenceMultiplier',
-    label: 'Overdue threshold',
+    label: 'When a regular counts as overdue',
     help: 'A regular is overdue once this much of their usual gap has passed — 1.25 means a quarter longer than normal.',
     kind: 'multiplier', min: 1, max: 4,
     default: OVERDUE_CADENCE_MULTIPLIER,
@@ -795,7 +795,7 @@ const CORE_SPECS = Object.freeze([
   },
   {
     path: 'thresholds.maxPlausibleGapDays',
-    label: 'Longest plausible gap',
+    label: 'Longest gap between regular visits',
     help: 'When working out how often a client books, gaps longer than this are treated as a break in the relationship, not a cadence.',
     kind: 'days', min: 30, max: 3650,
     default: MAX_PLAUSIBLE_GAP_DAYS,
