@@ -50,6 +50,12 @@ Rules for every capture:
   text threads, which a real business can't have until business numbers are
   live; the script removes the "Texts to book" row, the totals that count it
   and the Comms badge.
+- Trade pages: `node seed-trades.cjs` writes one quote per trade (an invented
+  business in each) to the emulator; shoot each as
+  `node shoot.mjs trade-<key> "http://localhost:5321/s/<token>?preview=1" 390 763 3 --mobile --at 09:40 --sleep 1500`
+  (tokens are printed by the seed script; window cleaning reuses
+  `quote-phone`). The hero scene's figures live in `SCENES` in
+  `scripts/build-trades.mjs` — keep them matching the seeded quotes.
 - Afterwards run `python variants.py` (the -600/-1440 `srcset` copies) and
   `node app/scripts/tools/render-icons.mjs` (re-renders `og.jpg`).
 
