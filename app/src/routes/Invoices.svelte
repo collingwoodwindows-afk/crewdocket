@@ -1019,8 +1019,11 @@
           </span>
         </span>
         <span class="cell-id">#{inv.num ?? inv.id ?? '—'}</span>
+        <!-- Same words as the phone row and the dashboard ("Due in 13d",
+             "3d overdue"): this column said "Fresh" — an aging bucket's
+             nickname — beside an invoice nobody had even sent. -->
         <span>
-          <StatusPill label={bucket.label} tone={bucket.tone} />
+          <StatusPill label={inv.date ? phoneState(inv, paid) : bucket.label} tone={bucket.tone} />
         </span>
         <!-- Crew + payment-method cell. Who did the work and (for cash) who's
              holding the money. Plain muted text — the only thing that earns a
@@ -1947,6 +1950,11 @@
      weight + colour; the size is ours because the markup is ours.) */
   .cell-name { font-size: var(--t-base); }
   .cell-client { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  /* DataTable's desktop `.cell-trunc` sets display:block, which stacked the
+     avatar on its own line above the name. The client cell stays a row; the
+     name inside it carries the ellipsis instead. */
+  :global(.dt-row) .cell-client.cell-trunc { display: flex; }
+  .cell-client-txt .cell-name, .cell-client-txt .cell-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ava {
     width: 28px; height: 28px;
     border-radius: var(--r-sm);

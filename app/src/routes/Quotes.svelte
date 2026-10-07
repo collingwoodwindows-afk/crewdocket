@@ -533,7 +533,10 @@
         />
       </label>
       <div class="pills" role="group" aria-label="Filter by status">
-        {#each statusFilters as f (f.value)}
+        <!-- A chip that would show nothing ("Declined 0") is not a choice;
+             it arrives with its first quote. All and Open always stay, and so
+             does whichever one is selected. -->
+        {#each statusFilters.filter((f) => f.count > 0 || f.value === 'all' || f.value === 'open' || f.value === filter) as f (f.value)}
           <button
             class="pill"
             type="button"
