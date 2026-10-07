@@ -1630,7 +1630,10 @@ export function hstStampMismatches(docs) {
     const stamped = Number(d?.hst);
     if (!Number.isFinite(stamped)) continue;      // never stamped — nothing to contradict
     const rate = documentHstRate(d);
-    const sub = Number(d?.total) || 0;
+    // Pre-tax amount: an invoice keeps it in `total`, a quote in `subtotal`
+    // (its `total` is absent). Reading only `total` priced every quote at $0,
+    // so a business with one quote was told its tax stamp was "$7 apart".
+    const sub = d?.subtotal != null && Number.isFinite(Number(d.subtotal)) ? Number(d.subtotal) : (Number(d?.total) || 0);
     const implied = Math.round(sub * rate * 100) / 100;
     const delta = Math.round((implied - stamped) * 100) / 100;
     if (Math.abs(delta) <= 0.02) continue;

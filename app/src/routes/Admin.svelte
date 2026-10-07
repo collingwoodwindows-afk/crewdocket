@@ -379,12 +379,24 @@
 
   // ─── 12-week trends ───
   // Bucket index 11 = this week, 0 = 11 weeks ago.
+  // CASH BASIS MEANS WHEN THE MONEY CAME IN. Bucketed by the job's booked
+  // date, a job done early and paid today but booked for Friday landed in a
+  // week that hasn't happened, fell off the end of the array, and the panel
+  // said "No collected revenue in the trailing 12 weeks" under a hero showing
+  // that very payment. The payment stamp leads; the job date is the fallback
+  // for jobs paid before stamps existed, and nothing lands in the future.
+  function paidMoment(j) {
+    const p = j.paidAt;
+    const ms = p && typeof p.toMillis === 'function' ? p.toMillis() : (p ? Date.parse(p) : NaN);
+    if (Number.isFinite(ms)) return new Date(ms);
+    return j.date ? new Date(j.date + 'T12:00:00') : null;
+  }
   function weeklyBucketsForJobs(jobsList, valueFn) {
     const out = new Array(12).fill(0);
     for (const j of jobsList) {
-      if (!j.date) continue;
-      const d = new Date(j.date + 'T12:00:00');
-      const dayDiff = Math.floor((todayDate.getTime() - d.getTime()) / 86_400_000);
+      const d = paidMoment(j);
+      if (!d) continue;
+      const dayDiff = Math.max(0, Math.floor((todayDate.getTime() - d.getTime()) / 86_400_000));
       const idx = 11 - Math.floor(dayDiff / 7);
       if (idx >= 0 && idx < 12) out[idx] += valueFn(j);
     }
@@ -892,9 +904,9 @@
     <!-- ───────── (4) "If all AR clears" — one quiet line, not a box ───────── -->
     <p class="if-clears">
       <span class="ic-ico" aria-hidden="true"><Icon name="trending-up" size={13} /></span>
-      If all AR clears
+      If every unpaid job gets paid
       <strong class="num mono">{money(profitIfArClears)}</strong>
-      <span class="ic-sub">after collecting {money(arPending)} pending and paying {money(cleanerPayoutsPipeline + salesCommissionsPipeline)} downstream</span>
+      <span class="ic-sub">{money(arPending)} still to come in, less {money(cleanerPayoutsPipeline + salesCommissionsPipeline)} {salesCommissionsPipeline > 0 ? 'in crew pay and commission' : 'in crew pay'}</span>
     </p>
   </Panel>
 
@@ -977,7 +989,7 @@
         <Metric label={tax + ' owed'} value={money(hstOwed)} sub="collected from clients · owed to CRA" tone="cobalt" />
       </div>
       <div class="stat-cell">
-        <Metric label="Revenue collected" value={money(revenueCollected)} sub={paidJobs.length + ' jobs paid'} tone="gold" delta={revenueDelta} />
+        <Metric label="Revenue collected" value={money(revenueCollected)} sub={paidJobs.length + (paidJobs.length === 1 ? ' job paid' : ' jobs paid')} tone="gold" delta={revenueDelta} />
       </div>
       <div class="stat-cell">
         <Metric label="Margin" value={profitMargin + '%'} sub="kept per dollar collected" tone="positive" />
@@ -1163,7 +1175,7 @@
         <span class="eyebrow">Revenue mix</span>
         <h2 class="phead-title">Service mix</h2>
       </div>
-      <span class="phead-meta">share of collected · {paidJobs.length} jobs</span>
+      <span class="phead-meta">share of collected · {paidJobs.length} job{paidJobs.length === 1 ? '' : 's'}</span>
     {/snippet}
 
     {#if serviceMix.length === 0}

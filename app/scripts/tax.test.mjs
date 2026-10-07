@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TAX_REGIONS, TAX_REGION_CODES, AREA_CODE_REGION, TIME_ZONE_REGION, regionForPhone, regionForTimeZone, taxForRegion, taxSummary, regionMatching } from '../src/lib/tax.js';
 import { TIME_ZONE_OPTIONS } from '../src/lib/business.js';
-import { newDocumentTax, installPayResolvers, resetPayResolvers } from '../src/lib/pay.js';
+import { newDocumentTax, installPayResolvers, resetPayResolvers, hstStampMismatches } from '../src/lib/pay.js';
 import { renderTaxRegions } from './tools/export-trade-packs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -112,6 +112,16 @@ resetPayResolvers();
 {
   const onDisk = fs.readFileSync(path.resolve(HERE, '..', '..', 'functions', 'lib', 'tax-regions.json'), 'utf8');
   ok(onDisk === renderTaxRegions(), 'functions/lib/tax-regions.json matches app/src/lib/tax.js — run node app/scripts/tools/export-trade-packs.mjs');
+}
+
+// ─── 7. The stamp check reads a quote's pre-tax amount ────────────────────
+// A quote keeps it in `subtotal` (no `total`); reading only `total` priced
+// it at $0 and reported every quote's tax as "disagreeing with its rate".
+{
+  const quote = { num: 1001, subtotal: 50, hst: 6.5, grand: 56.5, hstRate: 0.13, status: 'draft' };
+  const invoice = { num: 1002, total: 55, hst: 7.15, grand: 62.15, hstRate: 0.13 };
+  ok(hstStampMismatches([quote, invoice]).count === 0, 'a quote and an invoice stamped at their own rate raise no alarm');
+  ok(hstStampMismatches([{ ...invoice, hst: 0 }]).count === 1, '…and a real mismatch still does');
 }
 
 console.log(`tax: ${pass} passed, ${failures.length} failed`);
