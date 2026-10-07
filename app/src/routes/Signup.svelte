@@ -665,8 +665,18 @@
   }));
 
   // ── State ──────────────────────────────────────────────────────────────
-  let step   = $state(1);          // 1 trade · 2 name · 3 account · 4 building
-  let trade  = $state('');
+  // ARRIVED FROM A TRADE PAGE. "Start with this list" on crewdocket.com's
+  // lawn-care page links here with ref=site-trade-landscaping, and the first
+  // screen then asked "What do you do?" of someone who had just told us. The
+  // trade comes pre-picked and the flow opens on S2; Back still changes it.
+  const refTrade = (() => {
+    try {
+      const m = /^site-trade-([a-z-]+)$/.exec(String(signupSource()?.ref || ''));
+      return m && TILE_KEYS.includes(m[1]) ? m[1] : '';
+    } catch { return ''; }
+  })();
+  let step   = $state(refTrade ? 2 : 1);          // 1 trade · 2 name · 3 account · 4 building
+  let trade  = $state(refTrade);
   let bizName = $state('');
   let ownerName = $state('');
   let email   = $state('');
@@ -1055,7 +1065,7 @@
   }
 </script>
 
-<div class="su-shell">
+<div class="su-shell auth-glow">
  <div class="su-stack">
   <div class="su-card">
     <header class="su-head">

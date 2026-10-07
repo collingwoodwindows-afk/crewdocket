@@ -505,10 +505,10 @@
   {:else}
     <!-- The door's chunk is in flight. Hold the canvas rather than flashing
          the sign-in card at someone who asked for a different screen. -->
-    <div class="login-shell" aria-busy="true"></div>
+    <div class="login-shell auth-glow" aria-busy="true"></div>
   {/if}
 {:else}
-<div class="login-shell">
+<div class="login-shell auth-glow">
  <div class="login-stack">
   <!-- `no-intro`: the static placeholder in index.html already painted this
        card's pixels, so playing the 8px entrance over them is a flicker. -->

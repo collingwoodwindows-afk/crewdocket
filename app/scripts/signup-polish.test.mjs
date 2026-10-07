@@ -25,5 +25,8 @@ ok(/Do more than one\? Pick the main one/.test(src), 'more than one trade is ans
 ok(/\(String\(ownerName \|\| ''\)\.trim\(\) \? emailInputEl : ownerInputEl\)\?\.focus\?\.\(\)/.test(src), 'step 3 starts at Your name');
 ok(/bind:this=\{ownerInputEl\}[\s\S]{0,120}autocomplete="name"/.test(src), 'full-name autofill');
 
+ok(/site-trade-\(\[a-z-\]\+\)/.test(src) && /TILE_KEYS\.includes\(m\[1\]\)/.test(src) && /\$state\(refTrade \? 2 : 1\)/.test(src),
+   'arriving from a trade page (ref=site-trade-<key>) starts on Name it with that trade picked');
+
 console.log(`signup polish: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
