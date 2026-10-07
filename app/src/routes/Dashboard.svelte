@@ -293,6 +293,20 @@
   });
   const doneUnpaidTotal = $derived(doneUnpaidJobs.reduce((s, j) => s + (Number(j.total) || 0), 0));
 
+  // Invoices written and never sent — the crew marked the job done, the app
+  // wrote the bill, and nobody has texted, emailed or copied the link yet.
+  // The board said "Nothing needs you — the board is clean" over exactly
+  // that. This week's only: older ones are already the done-unpaid row (job
+  // 7+ days) and the aging-AR row, so no invoice is counted twice.
+  const unsentInvoices = $derived.by(() => {
+    if (!isAdmin) return [];
+    return (store.invoices || [])
+      .filter(i => !isInvoicePaid(i) && !i.sentAt && !i.viewedAt && invoiceDue(i) > 0)
+      .filter(i => { const age = daysSince(i.date); return !Number.isFinite(age) || age <= 7; })
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  });
+  const unsentTotal = $derived(unsentInvoices.reduce((s, i) => s + invoiceDue(i), 0));
+
   // ─── Needs-attention radar (admin) ───────────────────────────────────
   // Three forward-looking bins that prompt action, not just report history.
   //   staleLeads   — non-closed leads no one has touched in 7+ days
@@ -843,6 +857,23 @@
   const moneyRail = $derived.by(() => {
     if (!isAdmin) return [];
     const rows = [];
+
+    if (unsentInvoices.length > 0) {
+      const top = unsentInvoices[0];               // oldest first
+      rows.push({
+        key: 'unsent',
+        tone: 'amber',
+        label: 'Invoices to send',
+        fact: [
+          railSeg(money(unsentTotal)),
+          railSeg(clientById.get(top.clientId)?.name || top.clientName || 'Invoice #' + (top.num ?? top.id)),
+          railSeg(top.date ? 'finished ' + dayPhrase(top.date) : 'not sent yet', 'dim')
+        ],
+        count: unsentInvoices.length,
+        aria: 'Open the oldest invoice that has not been sent',
+        go: () => openInvoice(top.id)
+      });
+    }
 
     // Done work with no payment logged. This was computed, totalled, and then
     // rendered NOWHERE — the most recoverable money on the page (the customer
