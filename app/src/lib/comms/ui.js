@@ -18,6 +18,7 @@
 // PHONE, never on the card id — the same rule flagOptOut uses, because a
 // blast and a STOP are both about the number, not the card it sits on.
 import { phoneKey } from '../forms.js';
+import { clockTime } from '../format.js';
 // The two app-wide gesture primitives. See the release-physics note below.
 import { releaseMs } from '../motion.js';
 import { haptic } from '../haptics.js';
@@ -45,8 +46,8 @@ export function fullTs(d) {
     if (!v) return '';
     const now = new Date();
     const sameDay = v.toDateString() === now.toDateString();
-    if (sameDay) return v.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
-    return v.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) + ' · ' + v.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    if (sameDay) return clockTime(v);
+    return v.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) + ' · ' + clockTime(v);
   } catch (e) { return ''; }
 }
 

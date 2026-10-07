@@ -489,7 +489,7 @@
   import { toast } from '../toast.svelte.js';
   import { actionFailed } from '../firestore.js';
   import { fullTs, initials, dayLabel, holdFocus, senderLabel } from './ui.js';
-  import { fmtTime, fmtWhen, MOD_KEY } from '../format.js';
+  import { fmtTime, fmtWhen, MOD_KEY, clockTime } from '../format.js';
   // reviewUrl() THROUGH THE RESOLVER, not REVIEW_URL from format.js.
   // The compiled literal is Sam's own Google Business profile, and this
   // draft is a one-tap review ask sent to a CUSTOMER. Importing the
@@ -824,7 +824,7 @@
     try {
       const v = d?.toDate ? d.toDate() : (d ? new Date(d) : null);
       if (!v) return '';
-      return v.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+      return clockTime(v);
     } catch (_) { return ''; }
   }
 

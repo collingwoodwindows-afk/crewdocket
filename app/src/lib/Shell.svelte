@@ -2,7 +2,7 @@
   import { route, navigate, isActive } from './router.svelte.js';
   import { store, setViewAs, cleanerOptions, viewerName, scopedJobs, scopedInvoices, canManage, isAdminView, isSalesView } from './store.svelte.js';
   import { comms } from './comms.svelte.js';
-  import { isInvoicePaid } from './pay.js';
+  import { isInvoicePaid, isJobDone } from './pay.js';
   import { signOut, onNetChange } from './firestore.js';
   import { MOD_KEY, initials } from './format.js';
   // Identity seam (lib/business.js — a LEAF; it imports only format.js, so this
@@ -508,12 +508,16 @@
       // Jobs / My Pay — the old cleaner branch also computed an unread-Comms
       // total, but no cleaner nav has ever had a Comms row to hang it on, so
       // it was a full walk of every thread whose result was never rendered.)
+      // Jobs LEFT today, on Today only. It used to count every job today —
+      // done ones too — and print it on Today AND Jobs, so one booking read
+      // as two red "1"s that never went away after the work was finished.
       let mine = 0;
-      for (const j of scopedJobs()) if (j.date === today) mine++;
-      return { '/dashboard': mine, '/jobs': mine };
+      for (const j of scopedJobs()) if (j.date === today && !isJobDone(j)) mine++;
+      return { '/dashboard': mine };
     }
     let due = 0, unpaid = 0, openQuotes = 0, warmLeads = 0;
-    for (const j of (store.jobs || []))     if (j.date === today) due++;
+    // Today's jobs still to do — a finished day stops badging.
+    for (const j of (store.jobs || []))     if (j.date === today && !isJobDone(j)) due++;
     for (const i of (store.invoices || [])) if (!isInvoicePaid(i)) unpaid++;
     for (const q of (store.quotes || [])) {
       const s = q.status;

@@ -3,7 +3,7 @@
   import { store, scopedJobs, viewerName } from '../lib/store.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   import { openJob } from '../lib/drills.svelte.js';
-  import { money, moneyCents, todayISO, fmtTime } from '../lib/format.js';
+  import { money, moneyCents, todayISO, fmtTime, relativeDay } from '../lib/format.js';
   // ONE PAY DERIVATION, NOT TWO.
   // Every OWNER surface — Crew, CleanerDrill, OwnerDrill — reads a crew
   // member's pay through crewStatement.js. This page, the one the crew member
@@ -661,7 +661,7 @@
                 <StatusPill label={st.label} tone={st.tone} />
                 <span class="rm-when">{fmtTime(j.time) || '—'}</span>
                 {#if j.service}<span class="rm-txt">{j.service}</span>{/if}
-                {#if c?.address}<span class="rm-txt">{c.address}</span>{/if}
+                {#if c?.address}<span class="rm-txt rm-addr">{c.address}</span>{/if}
               </span>
               <span class="row-side">
                 <span class="row-cut">+ {money(earned)}</span>
@@ -679,7 +679,11 @@
     {#snippet header()}
       <div class="phead">
         <span class="eyebrow">{isSales ? 'Pipeline' : 'Not paid yet'}</span>
-        <h2 class="phead-title">{isSales ? 'Commissions owed' : 'Owed to you'}</h2>
+        <!-- Not "Owed to you": the header above says what the shop owes ($0
+             until a client pays), and this panel titled "Owed to you $17"
+             directly under it contradicted it. These are earned, waiting on
+             the client — the header's own "Still coming" line. -->
+        <h2 class="phead-title">{isSales ? 'Commissions owed' : 'Waiting on clients'}</h2>
       </div>
       <span class="phead-meta">
         <span class="pm">{owedNowJobs.length} job{owedNowJobs.length === 1 ? '' : 's'}</span>
@@ -703,7 +707,7 @@
               <span class="row-meta">
                 {#if cash}<CashBadge job={j} variant="inline" showAmount={false} showCollector={true} />{/if}
                 {#if isSales && attr}<StatusPill label={attr.channel} tone={attr.channel === 'online' ? 'cobalt' : 'neutral'} />{/if}
-                <span class="rm-when">{j.date}</span>
+                <span class="rm-when">{relativeDay(j.date)}</span>
                 {#if j.service}<span class="rm-txt">{j.service}</span>{/if}
               </span>
               <span class="row-side">
@@ -746,7 +750,7 @@
                      the same here keeps screen and CSV telling one story. -->
                 <span class="row-name"><span class="kdot" class:pos={signed >= 0} class:neg={signed < 0} aria-hidden="true"></span>{isDataLossExtra(e) ? 'Opening balance' : e.type === 'deduct' ? 'Deduction' : 'Bonus'}</span>
                 <span class="row-meta">
-                  {#if e.date}<span class="rm-when">{e.date}</span>{/if}
+                  {#if e.date}<span class="rm-when">{relativeDay(e.date)}</span>{/if}
                   {#if e.note || e.label}<span class="rm-txt">{e.note || e.label}</span>{/if}
                 </span>
                 <span class="row-side">
@@ -842,7 +846,7 @@
                   <StatusPill label="Pending" tone="amber" />
                 {/if}
                 {#if isSales && attr}<StatusPill label={attr.channel} tone={attr.channel === 'online' ? 'cobalt' : 'neutral'} />{/if}
-                <span class="rm-when">{j.date}</span>
+                <span class="rm-when">{relativeDay(j.date)}</span>
                 {#if j.service}<span class="rm-txt">{j.service}</span>{/if}
               </span>
               <span class="row-side">
@@ -1526,6 +1530,10 @@
     /* Let the metadata rail wrap — atoms stay whole, so a wrap lands between
        "Confirmed" and "9am", never inside a phrase. */
     .row-meta { flex-wrap: wrap; overflow: visible; }
+    /* The address is the long atom: on a phone it always takes its own line,
+       with no separator — wrapping it left a lone "· 14 Birch Lane". */
+    .rm-addr { flex-basis: 100%; }
+    .rm-txt.rm-addr::before { content: none; }
     .row-side { min-width: 72px; }
   }
   @media (max-width: 480px) {

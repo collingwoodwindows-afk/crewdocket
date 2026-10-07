@@ -538,10 +538,16 @@
     },
     {
       id: 'confirm',
-      label: 'Confirm you’re on the way',
-      line: 'Tapping confirm on a job tells the office the stop is covered. It is the difference between a quiet morning and three phone calls.',
+      label: 'Tap On my way',
+      // The crew's job sheet has no "Confirm" button — this step used to
+      // teach one. Its first action is On my way: it marks the stop for the
+      // office and opens a heads-up text to the client on your own phone.
+      line: 'Heading to a stop? Open it and tap On my way. The office sees you’re rolling, and a heads-up text to the client opens on your phone, ready to send.',
       action: { label: 'Open jobs', href: '#/jobs' },
-      check: null
+      check: () => {
+        const n = scopedJobs().filter((j) => j.omwAt).length;
+        return { done: n > 0, note: n === 1 ? 'Used on 1 stop' : `Used on ${n} stops` };
+      }
     },
     {
       id: 'wrap',

@@ -4,7 +4,7 @@
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { actionFailed } from '../lib/firestore.js';
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
-  import { money, fmtTime, todayISO, relativeDay, displayCleaner, colorFor, initials, isoOffsetDays } from '../lib/format.js';
+  import { money, fmtTime, todayISO, relativeDay, displayCleaner, colorFor, initials, isoOffsetDays, clockTime } from '../lib/format.js';
   import { displayName } from '../lib/people.js';
   import { salesAttribution, isJobDone, isJobPaid, normCleaner, isSalesPerson } from '../lib/pay.js';
   import { phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
@@ -78,7 +78,7 @@
   function stampOf(iso) {
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    return clockTime(d);
   }
   // A job someone STARTED on a day that has already passed never got closed
   // out. It is the one way a job silently gets stuck in this whole loop: the

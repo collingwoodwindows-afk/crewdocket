@@ -74,7 +74,7 @@
     smsParts, segmentCostCAD, formatSegmentCost,
     SEGMENT_COST_CAD, SEGMENT_COST_CAD_LOW
   } from './sms-encoding.js';
-  import { money } from './format.js';
+  import { money, clockTime } from './format.js';
   import Modal from './Modal.svelte';
   import Button from './Button.svelte';
   import Icon from './Icon.svelte';
@@ -1361,7 +1361,7 @@
     if (!iso) return '';
     const d = new Date(iso);
     return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) +
-      ' · ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      ' · ' + clockTime(d);
   }
 
   // ── Copy — the two things people retype off this screen ──

@@ -538,8 +538,10 @@
       <div class="row-2">
         <!-- kind="number"/"money" render text+decimal keypad — the only input
              shape that survives "$1,200" instead of reading it back as "". -->
-        <TextField label="Duration (h)" kind="number" bind:value={nj.dur} />
-        <TextField label="Total ($)"    kind="money"  bind:value={nj.total} error={njErr.total} placeholder="0" />
+        <!-- Same words as QuickScheduleModal's pair: "Hours", and a total
+             that asks for a price rather than pre-asserting "0". -->
+        <TextField label="Hours" kind="number" bind:value={nj.dur} />
+        <TextField label="Total ($)" kind="money" bind:value={nj.total} error={njErr.total} placeholder="Price" />
       </div>
       <TextField label="Service" bind:value={nj.service} placeholder={serviceTitleLabel()} />
       {#if serviceChoices.length > 0}

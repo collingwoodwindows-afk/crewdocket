@@ -11,7 +11,7 @@
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
-  import { money, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel } from './format.js';
+  import { money, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
   // settings, today's compiled literals as fallback). No operator identity
@@ -301,7 +301,7 @@
   function stampOf(iso) {
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '';
-    const t = d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    const t = clockTime(d);
     return d.toDateString() === new Date().toDateString()
       ? t
       : d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) + ' · ' + t;
@@ -764,11 +764,11 @@
     // left out of that test rather than shouting "unknown" on every paid job.
     const steps = [
       { key: 'scheduled', label: 'Scheduled', at: job._createdAt || job.createdAt || null, by: job.createdBy || '', hit: true, needsActor: true },
-      { key: 'confirmed', label: 'Confirmed', at: job.confirmedAt || null, by: job.confirmedBy || '', hit: !!job.confirmedAt || isConf, needsActor: true },
-      { key: 'omw',       label: 'On my way', at: job.omwAt || null,       by: job.omwBy || '',       hit: !!job.omwAt, needsActor: true,
+      { key: 'confirmed', label: 'Confirmed', at: job.confirmedAt || null, by: job.confirmedBy || '', hit: !!job.confirmedAt || isConf, needsActor: true, optional: true },
+      { key: 'omw',       label: 'On my way', at: job.omwAt || null,       by: job.omwBy || '',       hit: !!job.omwAt, needsActor: true, optional: !c?.phone,
         sub: job.omwEta && job.omwEta !== 'now' ? 'ETA ' + job.omwEta : '' },
       { key: 'arrived',   label: 'Arrived',   at: job.arrivedAt || null,   by: job.arrivedBy || '',   hit: !!job.arrivedAt, needsActor: true },
-      { key: 'started',   label: 'Started',   at: job.startedAt || null,   by: job.startedBy || '',   hit: !!job.startedAt, needsActor: true },
+      { key: 'started',   label: 'Started',   at: job.startedAt || null,   by: job.startedBy || '',   hit: !!job.startedAt, needsActor: true, optional: true },
       { key: 'done',      label: 'Done',      at: job.completedAt || null, by: job.completedBy || '', hit: isDone, needsActor: true },
       { key: 'invoiced',  label: inv ? 'Invoiced #' + (inv.num ?? inv.id) : 'Invoiced',
         at: inv?._createdAt || inv?.createdAt || null, by: '', hit: !!inv },
@@ -785,7 +785,15 @@
       // The name on the rung. A rung somebody had to physically stand on, with
       // no name against it, says so — it does not quietly render blank.
       who: s.by ? displayCleaner(s.by) : (s.hit && s.needsActor ? UNKNOWN_ACTOR : '')
-    }));
+    }))
+    // OPTIONAL RUNGS THAT WERE PASSED ARE NOT HOLES. Client confirmation is
+    // an office courtesy, "Start" is a finer tap after "I'm here", and On my
+    // way needs a phone number to text. Stepping past one is how a normal job
+    // runs — but they rendered as an amber "never", so a crew member who did
+    // On my way → I'm here → Mark done saw their finished job flagged twice.
+    // Once passed, they leave the story; Arrived (the rung that proves
+    // somebody was on site) still flags.
+    .filter((s) => !(s.optional && s.state === 'skipped'));
   });
   // ─── THE KEPT FIGURE ───────────────────────────────────────────────
   // The ladder ends at "Paid", which answers whether the money arrived —

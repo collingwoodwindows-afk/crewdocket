@@ -116,7 +116,7 @@ import { refuseWrite, isRefusal } from './firestore.js';
 import { DEMO } from './demo.js';
 import { sendSMS, threadForPhone } from './comms.svelte.js';
 import { isInvoicePaid, isJobDone } from './pay.js';
-import { invoiceDue, money } from './format.js';
+import { invoiceDue, money, clockTime } from './format.js';
 // ONE segment counter in this app, and it is not this file's. sms-encoding.js
 // knows the GSM 03.38 basic AND extension tables (an extension character costs
 // TWO septets, which every naive regex counter gets wrong) and it carries the
@@ -720,7 +720,7 @@ function rowWhen(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' +
-         d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+         clockTime(d);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1176,7 +1176,7 @@ export function sendTimeWarning(now = Date.now()) {
   const d = new Date(now);
   const h = d.getHours();
   const day = d.getDay();               // 0 Sun … 6 Sat
-  const clock = d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+  const clock = clockTime(d);
   const dayName = d.toLocaleDateString('en-CA', { weekday: 'long' });
   const bits = [];
   // Worst hour first. 21:00 is the band the accident fell in and it says so:

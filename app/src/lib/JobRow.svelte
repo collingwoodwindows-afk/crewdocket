@@ -1,5 +1,5 @@
 <script>
-  import { fmtTime, money, displayCleaner } from './format.js';
+  import { fmtTime, money, displayCleaner, clockTime } from './format.js';
   import { openJob } from './drills.svelte.js';
   import { longPress } from './comms/ui.js';
   import { isJobDone, isJobPaid, isJobCash } from './pay.js';
@@ -8,6 +8,7 @@
   import CrewKnows from './CrewKnows.svelte';
   import StatusPill from './StatusPill.svelte';
   import Icon from './Icon.svelte';
+  import { canManage, viewerName } from './store.svelte.js';
 
   // onhold(job) — OPTIONAL. Hold the row (touch) for its context menu; the
   // caller owns the menu, the row only reports the hold. Inert on a desk.
@@ -21,6 +22,15 @@
   const isConfirmed = $derived(job.status === 'confirmed');
   const isPaid      = $derived(isJobPaid(job));
   const isCash      = $derived(isJobCash(job));
+  // On a crew member's own list every row said their own name ("Mow ·
+  // Jules"). Their name is only news when it is somebody else's — a shared
+  // job, or a manager reading the board.
+  const crewLabel = $derived.by(() => {
+    if (!job.cleaner) return '';
+    const who = displayCleaner(job.cleaner);
+    if (!canManage() && who.trim().toLowerCase() === displayCleaner(viewerName()).trim().toLowerCase()) return '';
+    return who;
+  });
 
   // ─── WHERE THIS JOB ACTUALLY IS ───────────────────────────────────────
   // The status pill answers "what was it booked as". It cannot answer "is
@@ -53,7 +63,7 @@
   function stampOf(iso) {
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    return clockTime(d);
   }
 
   function activate() {
@@ -114,7 +124,7 @@
       <div class="row-name">{client?.name || job.clientName || 'Unknown'}</div>
       <div class="row-amount row-amount--head">{money(job.total)}</div>
     </div>
-    {#if job.service || client?.service || client?.address || job.cleaner}
+    {#if job.service || client?.service || client?.address || crewLabel}
       <!-- One meta line: service · crew · address. Each part carries its own
            truncation rail so the longer one gives way first. The crew name
            used to be a bordered chip over in the trailing rail; it is a fact
@@ -123,8 +133,8 @@
         {#if job.service || client?.service}
           <span class="row-meta-part">{job.service || client?.service}</span>
         {/if}
-        {#if job.cleaner}
-          <span class="row-meta-part row-crew">{displayCleaner(job.cleaner)}</span>
+        {#if crewLabel}
+          <span class="row-meta-part row-crew">{crewLabel}</span>
         {/if}
         {#if client?.address}
           <span class="row-meta-part row-addr">

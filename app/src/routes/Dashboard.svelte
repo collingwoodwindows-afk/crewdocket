@@ -176,6 +176,9 @@
     return jobs.filter(j => j.date && j.date >= start && j.date <= end);
   });
   const payWeek       = $derived(weekJobs.filter(isJobDone).reduce((s, j) => s + jobCut(j), 0));
+  // What the week's jobs pay, done or not — the same reading the hero gives
+  // for today ("Your pay today $17", earned-so-far underneath).
+  const payWeekBooked = $derived(weekJobs.reduce((s, j) => s + jobCut(j), 0));
   const weekDoneCount = $derived(weekJobs.filter(isJobDone).length);
 
   // ─── A PREVIEW THAT DOESN'T RANK IS A PREVIEW OF NOTHING ────────────────
@@ -741,23 +744,12 @@
   // row: right now. Bottom row: the paycheque taking shape. Every figure is
   // one a cleaner can act on or is owed, and all four already existed on this
   // page — nothing new is computed for them.
+  // THE WEEK, NOT TODAY AGAIN. "Jobs today 0 / 1" and "Pay today $17" sat
+  // one scroll under the hero that reads "Your pay today $17 · 1 job · 0
+  // done" — the same two facts twice. And "Pay this week" counted only DONE
+  // jobs, so a morning read "Pay today $17" beside "Pay this week $0". Both
+  // tiles now say what the jobs pay, with what's earned underneath.
   const cleanerMetrics = $derived([
-    {
-      label: 'Jobs today',
-      value: `${todayDone} / ${todaysJobs.length}`,
-      sub: todaysJobs.length === 0 ? 'nothing scheduled'
-         : todayDone === todaysJobs.length ? 'day wrapped'
-         : `${todaysJobs.length - todayDone} to go`,
-      tone: todaysJobs.length > 0 && todayDone === todaysJobs.length ? 'positive' : 'neutral'
-    },
-    {
-      label: 'Pay today',
-      value: money(payToday),
-      sub: todaysJobs.length === 0 ? 'no jobs today'
-         : payTodayDone > 0 ? `${money(payTodayDone)} earned so far`
-         : 'nothing earned yet',
-      tone: 'neutral'
-    },
     {
       label: 'Jobs this week',
       value: `${weekDoneCount} / ${weekJobs.length}`,
@@ -768,8 +760,11 @@
     },
     {
       label: 'Pay this week',
-      value: money(payWeek),
-      sub: `${weekDoneCount}${weekDoneCount === 1 ? ' job done' : ' jobs done'}`,
+      value: money(payWeekBooked),
+      sub: weekJobs.length === 0 ? 'nothing on the books'
+         : weekDoneCount === weekJobs.length ? 'all earned'
+         : payWeek > 0 ? `${money(payWeek)} earned so far`
+         : 'nothing earned yet',
       tone: 'positive'
     }
   ]);
@@ -1216,7 +1211,7 @@
   <!-- Not for the new hire: four tiles of 0 / 0 and $0 under a page that
        already says they have nothing assigned yet. -->
   {#if showMetrics && !isAdmin && !crewNoJobs}
-    <div class="cmd-metrics" data-span="12">
+    <div class="cmd-metrics cmd-metrics-pair" data-span="12">
       {#each metrics as m (m.label)}
         <div class="cmd-metric cmd-metric-static">
           <Metric label={m.label} value={m.value} sub={m.sub} tone={m.tone} />
@@ -2557,6 +2552,8 @@
      the bento grid, so it needs a min-width floor; and none of these four
      cells navigates anywhere, so none of them takes the hand. */
   .cmd-metrics { min-width: 0; }
+  /* The crew's week pair: two tiles, two columns, at every width. */
+  .cmd-metrics-pair { grid-template-columns: 1fr 1fr; }
   .cmd-metric-static { cursor: default; }
   @media (max-width: 560px) {
     .cmd-metric { padding: var(--s-2) var(--s-3); }

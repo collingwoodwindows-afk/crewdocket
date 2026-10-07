@@ -37,7 +37,7 @@
   // component never hides an event it cannot fully explain.
 
   import { groupByDay, sortEvents, toMs } from './audit.js';
-  import { money as fmtMoney } from './format.js';
+  import { money as fmtMoney, clockTime } from './format.js';
 
   let {
     events = [],
@@ -68,7 +68,7 @@
 
   function clock(ms) {
     if (!Number.isFinite(ms)) return '';
-    return new Date(ms).toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+    return clockTime(ms);
   }
 
   function ago(ms) {

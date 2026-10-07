@@ -669,6 +669,16 @@ export function fmtTime(t) {
   return h12 + (mm === '00' ? '' : ':' + mm) + ampm;
 }
 
+// The wall-clock time of a MOMENT (a Date, ISO string or ms), in the same
+// one style fmtTime() gives a booked HH:MM: "6:30pm", "9am". Stamps used
+// toLocaleTimeString('en-CA'), which reads "6:30 p.m." — so a job sheet said
+// "Today · 6:30pm" in its header and "11:45 p.m." in its own activity list.
+export function clockTime(input) {
+  const d = input instanceof Date ? input : new Date(input);
+  if (isNaN(d.getTime())) return '';
+  return fmtTime(d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'));
+}
+
 // Whole CALENDAR days between `iso` and today. Accepts the same date-ish
 // inputs as toDateString (YYYY-MM-DD strings, full ISO timestamps, Date,
 // Firestore Timestamps). A bare YYYY-MM-DD is anchored to LOCAL noon, and

@@ -46,7 +46,7 @@
   import { sortRun, runWarnings, mapsRunUrl, MAPS_MAX_STOPS } from './route.js';
   import { resolvePrefix, listPhotos, uploadPhotos, onPhotoQueueChange } from './photos.js';
   import { isOnline, onNetChange, actionFailed } from './firestore.js';
-  import { money, moneyCents, fmtTime, todayISO, relativeDay, displayCleaner, invoiceBalance } from './format.js';
+  import { money, moneyCents, fmtTime, todayISO, relativeDay, displayCleaner, invoiceBalance, clockTime } from './format.js';
   import { isJobDone, isInvoicePaid, normCleaner, jobCut } from './pay.js';
   import { toast } from './toast.svelte.js';
 
@@ -799,7 +799,7 @@
   }
   function stampTime(iso) {
     const d = new Date(iso);
-    return isNaN(d) ? '' : ' ' + d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    return isNaN(d) ? '' : ' ' + clockTime(d);
   }
   function stageText(j) {
     if (isJobDone(j) || j.completedAt) return 'Done' + stampTime(j.completedAt);
