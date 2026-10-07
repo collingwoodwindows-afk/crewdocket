@@ -54,7 +54,10 @@ ok(formServicesFrom([{ label: 'Hand-washed screens' }])[0] === 'Hand-washed scre
   const html = fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8');
   ok(/hasForm \? 'form' :/.test(app) && /<LeadFormPublic \{formId\}/.test(app), '/?form= renders the request form');
   ok(/onbusiness=\{\(b\) => \{ business = b \|\| null; \}\}/.test(app.slice(app.indexOf('<LeadFormPublic'))), "…under the business's own letterhead");
-  ok(/\[\?&\]form=\/\.test\(location\.search\)/.test(main), 'main.js boots the public page for a form link (never the sign-in screen)');
+  ok(/isFormLocation\(\) \|\| isShareLocation\(\)/.test(main), 'main.js boots the public page for a form link (never the sign-in screen)');
+  ok(/const hasForm = isFormLocation\(\);/.test(app) && /const formId = formIdFromLocation\(\);/.test(app), 'the page reads /r/<id> and the older /?form=<id> alike');
+  ok(/`\$\{appOrigin\(\)\}\/r\/\$\{id\}`/.test(read('lib/leadForm.js')), 'the link the office copies is /r/<id> (it previews with the business name)');
+  ok(/\/\[sr\]\\\//.test(html), '…and the first paint stays off /r/ links too');
   ok(/\(share\|form\|inv\)=/.test(html), 'the first paint shows no sign-in card for a form link either');
   const form = read('lib/LeadFormPublic.svelte');
   ok(/fnUrl\('leadSubmit'\)/.test(form) && /website: website_/.test(form) && /elapsedMs:/.test(form), 'it posts to leadSubmit with the bot checks');

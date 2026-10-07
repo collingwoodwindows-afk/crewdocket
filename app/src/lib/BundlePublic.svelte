@@ -418,7 +418,7 @@
         <p class="bn-eyebrow">{bundleLapsed ? 'These numbers have aged out' : 'Anything unclear?'}</p>
         <p class="bn-lead">
           {#if bundleLapsed}
-            The pricing above passed its valid-until date. Ask {firstName} for refreshed numbers — it usually comes back the same day, and nothing here commits you to anything.
+            The pricing above passed its valid-until date. Ask {firstName} for refreshed numbers — nothing here commits you to anything.
           {:else if openCount === 0 && settledAny}
             Every proposal here has an answer. If something has changed — timing, scope, a room you'd like added — {firstName} can reissue any of them.
           {:else}

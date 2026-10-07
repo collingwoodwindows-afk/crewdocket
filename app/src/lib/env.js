@@ -90,3 +90,29 @@ export function shareTokenFromLocation(loc) {
 export function isShareLocation(loc) {
   return !!shareTokenFromLocation(loc);
 }
+
+// ─── The request form ──────────────────────────────────────────────────────
+// `/r/<id>`: hosting sends it to sharePage too, which fills the preview with
+// "Request a quote from <business>" and its services — the link an owner
+// posts on Facebook and Google used to preview as plain "CrewDocket". Links
+// already handed out as `/?form=<id>` keep working.
+const FORM_ID_RE = /^[a-z0-9]{12,40}$/;
+
+/** True when the page was opened as a request form (either link shape). */
+export function isFormLocation(loc) {
+  try {
+    const l = loc || location;
+    return /^\/r\/[^/?#]+\/?$/.test(l.pathname || '') || /[?&]form=/.test(l.search || '');
+  } catch { return false; }
+}
+
+/** The form id in the link, lower-cased — '' when absent or malformed. */
+export function formIdFromLocation(loc) {
+  try {
+    const l = loc || location;
+    const p = /^\/r\/([^/?#]+)\/?$/.exec(l.pathname || '');
+    const q = /[?&]form=([^&#]+)/.exec(l.search || '');
+    const id = String(p ? p[1] : q ? q[1] : '').toLowerCase();
+    return FORM_ID_RE.test(id) ? id : '';
+  } catch { return ''; }
+}

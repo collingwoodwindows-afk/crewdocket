@@ -136,11 +136,21 @@
           <span class="lf-done-mark" aria-hidden="true"><Icon name="check" size={18} /></span>
           <h1 class="lf-title">Request sent</h1>
           <p class="lf-lead">{doneMsg}</p>
+          <!-- What they sent, back to them: the one thing a person wonders the
+               second after tapping Send is whether it went through right. -->
+          {#if picked.length || address.trim()}
+            <dl class="lf-recap">
+              {#if picked.length}<div><dt>You asked about</dt><dd>{picked.join(' · ')}</dd></div>{/if}
+              {#if address.trim()}<div><dt>Where</dt><dd>{address.trim()}</dd></div>{/if}
+            </dl>
+          {/if}
           {#if BIZ.tel}<a class="lf-call" href={BIZ.tel}><Icon name="phone" size={14} /> In a hurry? Call {firstName} — {BIZ.phone}</a>{/if}
         </div>
       {:else}
         <h1 class="lf-title">Ask for a quote</h1>
-        <p class="lf-lead">Tell us what you need. {ownerFirstName() ? ownerFirstName() + ' usually gets back to you the same day.' : 'Most requests get an answer the same day.'} Nothing is booked until you agree on a price.</p>
+        <!-- No promised response time: "usually gets back to you the same day"
+             was a claim made on the business's behalf that nobody made. -->
+        <p class="lf-lead">Tell us what you need and {ownerFirstName() || 'we'} will get back to you. Nothing is booked until you agree on a price.</p>
 
         <form class="lf-form" onsubmit={send} novalidate>
           {#if services.length}
@@ -250,6 +260,10 @@
   .lf-fine { margin: 0; font-size: var(--t-xs, 12px); color: var(--ink-3); text-align: center; }
   .lf-done { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--s-4) 0; }
   .lf-done-mark { width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--good, #30a46c); margin-bottom: var(--s-3); }
+  .lf-recap { margin: var(--s-5) 0 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line); width: 100%; display: grid; gap: 10px; text-align: left; }
+  .lf-recap div { display: grid; gap: 2px; }
+  .lf-recap dt { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; }
+  .lf-recap dd { margin: 0; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.5; overflow-wrap: anywhere; }
   .lf-call { margin-top: var(--s-4); display: inline-flex; align-items: center; gap: 8px; color: var(--ink-1); font-size: var(--t-sm); text-decoration: none; border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 10px 16px; min-height: 44px; }
   .lf-call:hover { border-color: var(--line-3); color: var(--ink-0); }
 </style>

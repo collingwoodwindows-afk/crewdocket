@@ -87,7 +87,7 @@ try {
   console.log('• a customer asks for a quote');
   const first = await ask({ form: FORM, name: 'Dana Whitfield', phone: '(403) 555-0142', address: '14 Birch Lane', services: ['Gutter cleaning', 'Roof replacement'], message: 'Two storey, steep at the back.' });
   ok(first.status === 200 && first.body?.ok, 'the request is taken', JSON.stringify(first.body));
-  ok(first.body?.message === 'Thanks, Dana! Ridgeline Gutters will be in touch — usually the same day.', 'the thank-you names the business', first.body?.message);
+  ok(first.body?.message === 'Thanks, Dana! Ridgeline Gutters will be in touch.', 'the thank-you names the business', first.body?.message);
   const lead1 = (await getDoc(doc(db, 'orgs', org, 'leads', '1'))).data();
   ok(lead1 && lead1.name === 'Dana Whitfield' && lead1.status === 'new' && lead1.source === 'web' && lead1.webLead === true, 'it is lead #1: new, from the web', JSON.stringify(lead1));
   ok(lead1?._phone === '+14035550142' && lead1?.service === 'Gutter cleaning', 'findable by phone; only a service the business offers', JSON.stringify(lead1));

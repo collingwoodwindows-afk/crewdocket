@@ -156,7 +156,8 @@ function nextLeadId(counter, takenFn, cap = 50) {
 function thanks(businessName, name) {
   const first = String(name || '').trim().split(/\s+/)[0] || '';
   const who = String(businessName || '').trim() || 'We';
-  return `Thanks${first ? ', ' + first : ''}! ${who} will be in touch — usually the same day.`;
+  // No promised response time — that is the business's to make, not ours.
+  return `Thanks${first ? ', ' + first : ''}! ${who} will be in touch.`;
 }
 
 /** The office's push: who, what, how to reach them. */

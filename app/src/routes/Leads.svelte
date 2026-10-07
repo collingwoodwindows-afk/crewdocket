@@ -501,7 +501,9 @@
         ? 'Loading the pipeline…'
         : 'No leads on the board yet — new enquiries land here';
     }
-    const parts = [];
+    // Leads with the count: the line used to open on a bare lower-case
+    // fragment ("nothing quoted yet") when nothing had been quoted.
+    const parts = [`${activeLeads.length} active lead${activeLeads.length === 1 ? '' : 's'}`];
     parts.push(kpis.quoted > 0 ? money(kpis.pipeline) + ' in active quotes' : 'nothing quoted yet');
     if (kpis.won > 0) parts.push(money(kpis.wonValue) + ' won');
     if (kpis.winRate != null) parts.push(kpis.winRate + '% win rate');
@@ -653,6 +655,12 @@
   function clearFilters() { q = ''; sourceFilter = 'all'; stageFilter = 'all'; onlyUntouched = false; }
   // Workspace-wide emptiness, not pipeline emptiness — see EmptyState.isDayOne.
   const dayOne = $derived(isDayOne(store));
+  // No lead has EVER landed (active or archived). The business may be busy —
+  // clients, jobs, invoices — so dayOne is false, and the page used to open
+  // with a search box, "Active 0 / Archive 0", a layout switch and a one-chip
+  // "Source: All" filter over "Capture inbound leads from the web form". Until
+  // the first lead, it is the day-one state: what lands here, and the form.
+  const noLeadsEver = $derived(store.loadState === 'ready' && allLeads.length === 0);
 
   // Per-column source label for a card's meta line — one word, muted, in the
   // same slot on every card so the eye never hunts for it.
@@ -715,6 +723,7 @@
          looking at (pipeline vs archive, board vs list); PILLS narrow the
          rows inside it. The old "active source mix" strip is gone — the
          source chips now carry those counts and act on them. -->
+    {#if !noLeadsEver}
     <div class="cmd-controls">
       <label class="cmd-search" aria-label="Search leads">
         <Icon name="search" size={15} />
@@ -748,6 +757,11 @@
     <!-- Labelled secondary chip rows — the same `.cmd-scope` shape Jobs uses
          for its crew filter. Source narrows every layout; stage narrows the
          list, so it appears with it. -->
+    {/if}
+
+    <!-- A filter needs two things to choose between: with every lead from
+         one source, "All | Web 1" filtered nothing. -->
+    {#if !noLeadsEver && (sourcePills.length > 2 || sourceFilter !== 'all')}
     <div class="cmd-scope">
       <span class="cmd-scope-label">Source</span>
       <div class="pills" role="group" aria-label="Lead source">
@@ -759,8 +773,9 @@
         {/each}
       </div>
     </div>
+    {/if}
 
-    {#if layout === 'list'}
+    {#if layout === 'list' && !noLeadsEver}
       <div class="cmd-scope">
         <span class="cmd-scope-label">Stage</span>
         <div class="pills" role="group" aria-label="Filter by stage">
@@ -796,7 +811,16 @@
       {/snippet}
 
       <p class="cn-lead">
-        {#if oldestWait == null}
+        {#if untouched.length === 1}
+          <!-- One lead is "it", not "all of them" / "the oldest". -->
+          {#if oldestWait == null}
+            Nobody has replied yet.
+          {:else if oldestWait === 0}
+            It came in today — call before the day gets away.
+          {:else}
+            It has been waiting <strong>{oldestWait} day{oldestWait === 1 ? '' : 's'}</strong> for a reply.
+          {/if}
+        {:else if oldestWait == null}
           Nobody has replied to these yet.
         {:else if oldestWait === 0}
           All of them came in today — call before the day gets away.
@@ -1112,16 +1136,16 @@
             actionLabel="Back to active"
             onaction={() => viewMode = 'active'}
           />
-        {:else if dayOne && isAdminUser}
+        {:else if (dayOne || noLeadsEver) && isAdminUser}
           <EmptyState
             kind="day-one"
             icon="leads"
             title="No leads yet"
-            hint="Anyone who calls or fills in your website form lands here, so nobody gets forgotten."
-            actionLabel="Add a lead"
-            onaction={newLead}
-            secondaryLabel="Get your request form"
-            onsecondary={() => formOpen = true}
+            hint="Requests from your online form land here, and you can add callers by hand — so nobody gets forgotten."
+            actionLabel="Get your request form"
+            onaction={() => formOpen = true}
+            secondaryLabel="Add a lead"
+            onsecondary={newLead}
             footnote="A new lead does not get an automatic reply. You answer them."
           />
         {:else}
@@ -1129,7 +1153,7 @@
             kind="first-run"
             icon="leads"
             title="No active leads"
-            hint="Capture inbound leads from the web form, or add one manually."
+            hint="Everyone has been booked or archived. New requests from your form land here."
             actionLabel="New lead"
             onaction={newLead}
           />

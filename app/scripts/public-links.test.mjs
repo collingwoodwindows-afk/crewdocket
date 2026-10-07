@@ -90,7 +90,7 @@ function eq(got, want, name) {
   const main = read('main.js');
   ok(!/location\.replace\(['"]\/legacy/.test(html), 'index.html sends nobody to /legacy/');
   ok(!/location\.replace|location\.assign|\/legacy\//.test(app), 'the public page never redirects');
-  ok(/const isPublicShare = \/\[\?&\]form=\/\.test\(location\.search\) \|\| isShareLocation\(\);/.test(main), 'a /s/ link, any ?share= link, or ?form= boots the public page');
+  ok(/const isPublicShare = isFormLocation\(\) \|\| isShareLocation\(\);/.test(main), 'a /s/ link, any ?share= link, /r/ or ?form= boots the public page');
 }
 
 // ─── 5. Customer links are /s/<token>; /?share= links already sent still work ─
@@ -109,12 +109,20 @@ function eq(got, want, name) {
   ok(src('PublicApp.svelte').includes("localStorage.getItem('cd:staffDevice') === '1'") && src('App.svelte').includes("localStorage.setItem('cd:staffDevice', '1')"),
      "a device someone from the business signed in on never counts as the customer opening the link");
   ok(/href=\{shareUrl\(true\)\}/.test(src('lib/QuoteDrill.svelte')) && /href=\{shareUrl\(true\)\}/.test(src('lib/InvoiceDrill.svelte')), "the office's own look is marked preview");
-  ok(/\/\^\\\/s\\\/\/\.test\(location\.pathname\)/.test(fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8')), 'the boot placeholder stays off customer links');
-  ok(/if \(url\.pathname\.startsWith\('\/s\/'\)\) return;/.test(fs.readFileSync(path.resolve(SRC, '..', 'public', 'sw.js'), 'utf8')), 'the service worker never answers a /s/ link with the cached shell');
+  ok(/\/\^\\\/\[sr\]\\\/\/\.test\(location\.pathname\)/.test(fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8')), 'the boot placeholder stays off customer links and request forms');
+  ok(/if \(url\.pathname\.startsWith\('\/s\/'\) \|\| url\.pathname\.startsWith\('\/r\/'\)\) return;/.test(fs.readFileSync(path.resolve(SRC, '..', 'public', 'sw.js'), 'utf8')), 'the service worker never answers a /s/ or /r/ link with the cached shell');
+  // The request form: /r/<id>, and /?form=<id> links already handed out.
+  const fid = (pathname, search = '') => env.formIdFromLocation({ pathname, search });
+  ok(fid('/r/k3n8vq2p9xrtab12') === 'k3n8vq2p9xrtab12' && fid('/r/K3N8VQ2P9XRTAB12/') === 'k3n8vq2p9xrtab12', '/r/<id> is read (any case, trailing slash)');
+  ok(fid('/', '?form=k3n8vq2p9xrtab12') === 'k3n8vq2p9xrtab12', 'a /?form= link already posted still works');
+  ok(fid('/r/short') === '' && fid('/dashboard') === '', 'a malformed id or the app itself: no form id');
+  ok(env.isFormLocation({ pathname: '/r/short', search: '' }) && !env.isFormLocation({ pathname: '/s/quote_1', search: '' }), 'any /r/ link boots the form page (a bad id lands on its own notice)');
   const fb = JSON.parse(fs.readFileSync(path.resolve(SRC, '..', '..', 'firebase.json'), 'utf8'));
   const appHosting = [].concat(fb.hosting).find((h) => h.site === 'crewdocket');
   const rw = appHosting.rewrites;
   ok(rw[0].source === '/s/**' && rw[0].function?.functionId === 'sharePage' && rw[rw.length - 1].source === '**', 'hosting sends /s/** to sharePage, before the app fallback');
+  ok(rw.findIndex((r) => r.source === '/r/**' && r.function?.functionId === 'sharePage') > -1 &&
+     rw.findIndex((r) => r.source === '/r/**') < rw.length - 1, 'hosting sends /r/** to sharePage too, before the app fallback');
   ok(!fs.existsSync(path.resolve(SRC, '..', 'public', 'legacy')), 'there is no legacy renderer to hand off to');
 }
 

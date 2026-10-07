@@ -43,6 +43,7 @@ async function shellHtml(origin) {
 }
 
 exports.sharePage = onRequest({ invoker: 'public' }, async (req, res) => {
+  if (/^\/r\//.test(req.path || '')) return formPage(req, res);
   const token = P.tokenFromPath(req.path);
   const fallback = token ? '/?share=' + encodeURIComponent(token) : '/';
   if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).send('GET only');
@@ -68,3 +69,29 @@ exports.sharePage = onRequest({ invoker: 'public' }, async (req, res) => {
     return res.redirect(302, fallback);
   }
 });
+
+// The request form, /r/<id>: same shell, the business's preview. Falls back
+// to /?form=<id> (the form page itself, without a preview) on anything odd.
+async function formPage(req, res) {
+  const id = P.formIdFromPath(req.path);
+  const fallback = id ? '/?form=' + encodeURIComponent(id) : '/';
+  if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).send('GET only');
+  if (!id) return res.redirect(302, fallback);
+  try {
+    const snap = await db().doc(`publicForms/${id}`).get();
+    const preview = P.formPreviewFor(id, snap.exists ? snap.data() : null);
+    if (!preview) return res.redirect(302, fallback);
+    const asked = String(req.get('x-forwarded-host') || req.hostname || '').toLowerCase();
+    const host = SITE_HOSTS.has(asked) ? asked : DEFAULT_HOST;
+    const origin = (SHELL_ORIGIN.value() || `https://${host}`).replace(/\/+$/, '');
+    const html = P.injectPreview(await shellHtml(origin), preview, `https://${host}/r/${id}`);
+    // Public by design (it is the business's own advert), so it may be cached
+    // a little longer than a quote; a renamed business catches up in minutes.
+    res.set('Cache-Control', 'public, max-age=300');
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    return res.status(200).type('html').send(html);
+  } catch (err) {
+    logger.warn('sharePage: served the plain form instead', { err: err.message });
+    return res.redirect(302, fallback);
+  }
+}

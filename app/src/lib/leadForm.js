@@ -1,5 +1,7 @@
 // The business's request form — "ask for a quote", at a link the owner puts on
-// their website, Google profile and Facebook: {origin}/?form={id}.
+// their website, Google profile and Facebook: {origin}/r/{id} (hosting serves
+// it through sharePage, so the posted link previews with the business's name;
+// `/?form={id}` links handed out before keep working).
 //
 // The form a customer opens reads one public document, publicForms/{id}: the
 // business's letterhead and the services it offers. This module writes it —
@@ -29,7 +31,7 @@ export function leadFormId() {
 
 /** The link a customer opens, or '' before the form exists. */
 export function leadFormUrl(id = leadFormId()) {
-  return id ? `${appOrigin()}/?form=${id}` : '';
+  return id ? `${appOrigin()}/r/${id}` : '';
 }
 
 /** What the form offers: the price book's services, as a customer names them. */

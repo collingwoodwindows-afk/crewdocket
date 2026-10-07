@@ -16,7 +16,7 @@ import { mount } from 'svelte';
 // The screen stays otherwise self-contained: every style is inline because it
 // renders when app.css did not.
 import { productName } from './lib/business.js';
-import { isShareLocation } from './lib/env.js';
+import { isShareLocation, isFormLocation } from './lib/env.js';
 
 // ─── Entry split ───
 // External customers open `?share=` links — bundle_ proposals, quote_ quotes,
@@ -27,7 +27,7 @@ import { isShareLocation } from './lib/env.js';
 // roots share the already-split firebase + svelte chunks.
 //
 // ANY `?share=` link boots the public root — a known token family or not — and
-// so does a business's request form (`?form=`). A
+// so does a business's request form (`/r/` or `?form=`). A
 // link a messaging app truncated, or one retyped by hand, must land on the
 // "this link isn't available" page (PublicApp → BundlePublic), never on the
 // sign-in screen of software the customer has never heard of.
@@ -39,8 +39,8 @@ const target = document.getElementById('app') || (() => {
 })();
 
 // A customer link (`/s/<token>`, or `?share=<token>` on links sent before it)
-// or the request form.
-const isPublicShare = /[?&]form=/.test(location.search) || isShareLocation();
+// or the request form (`/r/<id>`, or `?form=<id>`).
+const isPublicShare = isFormLocation() || isShareLocation();
 
 // Has the root chunk actually mounted? Guards the boot-failure paths below
 // so they can never fire for a LATER failure — App.svelte owns route-chunk

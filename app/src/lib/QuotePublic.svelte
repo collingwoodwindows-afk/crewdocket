@@ -798,7 +798,7 @@
            two disagreed the moment either was unset, and the split form left
            "Call or text  at ." with a link that pointed nowhere. The whole
            call-to-action drops when there is no number to call. -->
-      <p>The pricing below has passed its valid-until date.{#if BIZ.tel && BIZ.phone} Call or text {firstName} at <a href={BIZ.tel}>{BIZ.phone}</a> and we'll refresh it for you — usually the same day.{:else} Get in touch and we'll refresh it for you — usually the same day.{/if}</p>
+      <p>The pricing below has passed its valid-until date.{#if BIZ.tel && BIZ.phone} Call or text {firstName} at <a href={BIZ.tel}>{BIZ.phone}</a> and we'll refresh it for you.{:else} Get in touch and we'll refresh it for you.{/if}</p>
     </section>
   {:else if stage === 'accepted' && !outcome}
     <!-- Settled on a PREVIOUS open — the endpoint mirrored the outcome onto
@@ -980,7 +980,7 @@
         {#if outcome.status === 'accepted'}
           <h3 class="dacc-done-title">You're booked</h3>
           <p class="dacc-done-sub">
-            {#if outcome.already}{outcome.message || 'Already accepted — nothing more to do.'}{:else}{firstName} will text you to confirm timing — usually the same day.{/if}
+            {#if outcome.already}{outcome.message || 'Already accepted — nothing more to do.'}{:else}{firstName} will be in touch to confirm timing.{/if}
           </p>
           <div class="dacc-recap">
             <div class="dacc-recap-head">
@@ -1189,7 +1189,7 @@
       {#if lapsed}
         <p class="doc-accept-eyebrow">This pricing has aged out</p>
         <p class="doc-accept-lead">
-          A quote holds for a set window so the numbers stay honest. Ask {firstName} for a fresh one — it usually comes back the same day, and it commits you to nothing.
+          A quote holds for a set window so the numbers stay honest. Ask {firstName} for a fresh one — it commits you to nothing.
         </p>
         {#if refreshSms}
           <a class="doc-accept-cta" href={refreshSms}>

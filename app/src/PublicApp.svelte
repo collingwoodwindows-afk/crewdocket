@@ -33,7 +33,7 @@
   import { db } from './lib/firestore.js';
   import { normalizeInvoiceItems, initials } from './lib/format.js';
   import { letterhead, ownerFirstName, installPublicBusiness } from './lib/business.js';
-  import { fnUrl, shareTokenFromLocation } from './lib/env.js';
+  import { fnUrl, shareTokenFromLocation, isFormLocation, formIdFromLocation } from './lib/env.js';
 
   // The share param is present at boot (main.js only mounts this root when it
   // matched), so read it once. Customers always arrive via a fresh full page
@@ -44,14 +44,11 @@
     return shareTokenFromLocation();
   }
   const token = readShareToken();
-  // A business's request form (/?form=<id>) — asking for a quote, not a
-  // document. An id of the wrong shape still lands on the form's own
-  // "not taking requests" state.
-  const hasForm = /[?&]form=/.test(location.search);
-  const formId = (() => {
-    const m = location.search.match(/[?&]form=([a-z0-9]{12,40})(?:&|$)/i);
-    return m ? m[1].toLowerCase() : '';
-  })();
+  // A business's request form (/r/<id>, or /?form=<id> on links handed out
+  // before it) — asking for a quote, not a document. An id of the wrong shape
+  // still lands on the form's own "not taking requests" state.
+  const hasForm = isFormLocation();
+  const formId = formIdFromLocation();
 
   // Token family → renderer. Anything unclassifiable — a link a messaging app
   // truncated, one retyped by hand — falls to BundlePublic, whose lookup fails

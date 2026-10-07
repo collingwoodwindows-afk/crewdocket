@@ -50,5 +50,21 @@ eq(P.tokenFromPath('/s/inv_0042_k3n8vq2p9xrt/'), 'inv_0042_k3n8vq2p9xrt', 'a tra
 eq(P.tokenFromPath('/s/..%2Fsecrets'), '', 'anything that is not a token: nothing');
 eq(P.tokenFromPath('/x/quote_1001_ab'), '', 'another path: nothing');
 
+// ── The request form: /r/<id> ───────────────────────────────────────────────
+const form = { business: { name: 'Northside Lawn Care' }, services: ['Mow', 'Spring cleanup', 'Fall cleanup', 'Aeration'], active: true };
+eq(P.formIdFromPath('/r/k3n8vq2p9xrtab12'), 'k3n8vq2p9xrtab12', '/r/<id>');
+eq(P.formIdFromPath('/r/K3N8VQ2P9XRTAB12/'), 'k3n8vq2p9xrtab12', 'upper case and a trailing slash are fine');
+eq(P.formIdFromPath('/r/short'), '', 'an id of the wrong shape: nothing');
+eq(P.formIdFromPath('/r/..%2Fsecrets'), '', 'anything that is not an id: nothing');
+eq(P.formIdFromPath('/s/k3n8vq2p9xrtab12'), '', 'a customer link is not a form');
+eq(P.formPreviewFor('k3n8vq2p9xrtab12', form),
+   { siteName: 'Northside Lawn Care', title: 'Request a quote from Northside Lawn Care', description: 'Mow · Spring cleanup · Fall cleanup and more. Tell us what you need — it takes a minute.' },
+   'a form: the business and three of its services');
+eq(P.formPreviewFor('k3n8vq2p9xrtab12', { ...form, services: ['Mow'] }).description, 'Mow. Tell us what you need — it takes a minute.', 'one service: no "and more"');
+eq(P.formPreviewFor('k3n8vq2p9xrtab12', { business: {}, services: [] }).title, 'Request a quote', 'no name, no services: still sensible');
+eq(P.formPreviewFor('k3n8vq2p9xrtab12', { ...form, active: false }), null, 'a form that is switched off gets no preview');
+eq(P.formPreviewFor('k3n8vq2p9xrtab12', null), null, 'no such form: no preview');
+eq(P.formPreviewFor('bad', form), null, 'a malformed id: no preview');
+
 console.log(`share page: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

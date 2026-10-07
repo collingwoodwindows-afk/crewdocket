@@ -77,8 +77,8 @@ ok(!L.validateRequest({ ...good, elapsedMs: undefined }, form).spam, 'no timing 
 }
 
 // ─── what people read ───────────────────────────────────────────────────
-eq(L.thanks('Ridgeline Gutters', 'Dana Whitfield'), 'Thanks, Dana! Ridgeline Gutters will be in touch — usually the same day.', 'the thank-you names the business');
-eq(L.thanks('', ''), 'Thanks! We will be in touch — usually the same day.', '…and reads right with nothing set');
+eq(L.thanks('Ridgeline Gutters', 'Dana Whitfield'), 'Thanks, Dana! Ridgeline Gutters will be in touch.', 'the thank-you names the business');
+eq(L.thanks('', ''), 'Thanks! We will be in touch.', '…and reads right with nothing set');
 {
   const p = L.pushText(L.validateRequest(good, form).value);
   eq(p.title, 'New request: Dana Whitfield', 'the office push says who');

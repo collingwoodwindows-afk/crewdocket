@@ -92,6 +92,39 @@ function injectPreview(html, p, url) {
     .replace(/<\/head>/i, `    ${tags}\n  </head>`);
 }
 
+// ─── The request form: /r/<id> ─────────────────────────────────────────────
+// A business posts this on Facebook, Google and its website. It used to
+// preview as plain "CrewDocket"; it previews as the business now. Everything
+// in it is on the public form page already (name + the services it offers).
+const FORM_ID_RE = /^[a-z0-9]{12,40}$/;
+
+/** The form id from /r/<id> (optionally with a trailing /), else ''. */
+function formIdFromPath(path) {
+  const m = /^\/r\/([^/?#]+)\/?$/.exec(String(path || ''));
+  if (!m) return '';
+  const id = m[1].toLowerCase();
+  return FORM_ID_RE.test(id) ? id : '';
+}
+
+/** Title + description for a publicForms doc, or null (plain shell). */
+function formPreviewFor(id, form) {
+  if (!FORM_ID_RE.test(String(id || '')) || !form || typeof form !== 'object') return null;
+  if (form.active === false) return null;
+  const biz = String((form.business && form.business.name) || '').trim();
+  const services = (Array.isArray(form.services) ? form.services : [])
+    .map((s) => String(s || '').trim()).filter(Boolean);
+  // Three names read as a menu; the rest is "and more", not a wall.
+  const shown = services.slice(0, 3).join(' · ');
+  const more = services.length > 3 ? ' and more' : '';
+  return {
+    siteName: biz,
+    title: biz ? `Request a quote from ${biz}` : 'Request a quote',
+    description: shown
+      ? `${shown}${more}. Tell us what you need — it takes a minute.`
+      : 'Tell us what you need — it takes a minute.'
+  };
+}
+
 /** The token from the request path: /s/<token> (optionally with a trailing /). */
 function tokenFromPath(path) {
   const m = /^\/s\/([^/?#]+)\/?$/.exec(String(path || ''));
@@ -101,4 +134,4 @@ function tokenFromPath(path) {
   return TOKEN_RE.test(t) ? t : '';
 }
 
-module.exports = { previewFor, injectPreview, tokenFromPath, TOKEN_RE, esc };
+module.exports = { previewFor, injectPreview, tokenFromPath, TOKEN_RE, esc, formIdFromPath, formPreviewFor, FORM_ID_RE };
