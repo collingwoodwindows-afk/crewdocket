@@ -54,7 +54,8 @@
     settingPayImpact,
     payResolverStatus,
     PAY_BASIS_LABEL,
-    normCleaner
+    normCleaner,
+    isOwner
   } from './pay.js';
   import { money, timeAgo } from './format.js';
   import { autofocus } from './actions.js';
@@ -113,17 +114,26 @@
   // validator fails closed on names it can't spell as a record key (an
   // apostrophe, an accent). They are on the default rate with no way to change
   // it, which is the trap in its most invisible form — so it gets said out loud.
+  //
+  // Two different reasons, and the old note gave only one: it told an owner
+  // their OWN name "has characters the settings record can't store" (it was
+  // a space, which stores fine). The owner's own work is the business's
+  // profit, never a crew payout, so they are not listed at all; anyone else
+  // missing is either an unstorable spelling or simply not on the crew list.
+  const STORABLE = /^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$/;
   const unreachableCrew = $derived.by(() => {
     const counts = new Map();
     for (const j of (store.jobs || [])) {
       const k = normCleaner(j?.cleaner);
-      if (!k || listedCrewKeys.has(k)) continue;
+      if (!k || listedCrewKeys.has(k) || isOwner(j?.cleaner)) continue;
       counts.set(k, (counts.get(k) || 0) + 1);
     }
     return [...counts.entries()]
-      .map(([key, jobs]) => ({ key, jobs }))
+      .map(([key, jobs]) => ({ key, jobs, storable: STORABLE.test(key) }))
       .sort((a, b) => b.jobs - a.jobs);
   });
+  const unstorableCrew = $derived(unreachableCrew.filter((u) => !u.storable));
+  const offRosterCrew  = $derived(unreachableCrew.filter((u) => u.storable));
 
   const inheritedKeys = $derived.by(() => {
     const keys = new Set();
@@ -315,17 +325,14 @@
 
   <!-- ═══ How pay history is protected ═══════════════════════════════════ -->
   <section class="sec">
+    <!-- The four-bullet legend ("stamped at 100% by the old app", contractor
+         splits) described one business's migrated history. Every job here is
+         stamped when it's marked done; if a change ever WOULD move past pay,
+         the impact count beside the field says so before you save. -->
     <p class="lead">
-      A rate change applies to work from now on. Finished jobs keep the payout they were
-      stamped with when they were marked done — with the exceptions below, which this
-      screen counts for you before you save.
+      A new rate applies to work from now on. Finished jobs keep the pay they were
+      stamped with when they were marked done.
     </p>
-    <ul class="freeze">
-      <li><span class="dot dot-green" aria-hidden="true"></span>Snapshotted at completion — frozen, can’t move.</li>
-      <li><span class="dot dot-green" aria-hidden="true"></span>Flat payout you typed in — frozen, can’t move.</li>
-      <li><span class="dot dot-amber" aria-hidden="true"></span>Never snapshotted, or stamped at 100% by the old app — these read the live rate and <em>will</em> move.</li>
-      <li><span class="dot dot-red" aria-hidden="true"></span>Contractor splits — never snapshotted at all. Changing one rewrites that contractor’s whole history.</li>
-    </ul>
   </section>
 
   <!-- ═══ Crew pay ═══════════════════════════════════════════════════════ -->
@@ -352,14 +359,24 @@
       {/each}
     </ul>
 
-    {#if unreachableCrew.length}
+    {#if unstorableCrew.length}
       <p class="sec-warn">
         <span class="dot dot-amber" aria-hidden="true"></span>
         <span>
-          {#each unreachableCrew as u, i (u.key)}{i ? ', ' : ''}<strong>{u.key}</strong> ({u.jobs} job{u.jobs === 1 ? '' : 's'}){/each}
-          {unreachableCrew.length === 1 ? 'is on jobs' : 'are on jobs'} but can’t be given a rate
+          {#each unstorableCrew as u, i (u.key)}{i ? ', ' : ''}<strong>{u.key}</strong> ({u.jobs} job{u.jobs === 1 ? '' : 's'}){/each}
+          {unstorableCrew.length === 1 ? 'is on jobs' : 'are on jobs'} but can’t be given a rate
           here — the name has characters the settings record can’t store, so it stays on the
           default. Fix the spelling on the job and the rate becomes editable.
+        </span>
+      </p>
+    {/if}
+    {#if offRosterCrew.length}
+      <p class="sec-warn">
+        <span class="dot dot-amber" aria-hidden="true"></span>
+        <span>
+          {#each offRosterCrew as u, i (u.key)}{i ? ', ' : ''}<strong>{u.key}</strong> ({u.jobs} job{u.jobs === 1 ? '' : 's'}){/each}
+          {offRosterCrew.length === 1 ? 'is on jobs but isn’t' : 'are on jobs but aren’t'} on your crew list, so
+          {offRosterCrew.length === 1 ? 'that work pays' : 'their work pays'} the default rate. Add them on the Crew page to set one.
         </span>
       </p>
     {/if}

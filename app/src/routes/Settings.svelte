@@ -835,7 +835,10 @@
   // ═══════════════════════════════════════════════════════════════════════
   // Change log
   // ═══════════════════════════════════════════════════════════════════════
-  const auditLog = $derived(settingsAuditLog());
+  // Bookkeeping the app writes for itself (the request form's id) is not a
+  // change anybody made: it showed as "leadForm.id · default → 744rasurns9n7rtt".
+  const INTERNAL_PATH = /^leadForm\./;
+  const auditLog = $derived(settingsAuditLog().filter((e) => !INTERNAL_PATH.test(String(e?.path || ''))));
   const lastChanged = $derived(settingsLastChanged());
   let showAllAudit = $state(false);
   const auditShown = $derived(showAllAudit ? auditLog.slice(0, 40) : auditLog.slice(0, 8));
@@ -1698,11 +1701,11 @@
         <span class="eyebrow">History</span>
         <h2 class="phead-title">Recent changes</h2>
       </div>
-      <span class="phead-meta">{auditLog.length} of last {SETTINGS_AUDIT_MAX}</span>
+      {#if auditLog.length > 0}<span class="phead-meta">{auditLog.length} change{auditLog.length === 1 ? '' : 's'}</span>{/if}
     {/snippet}
 
     {#if auditLog.length === 0}
-      <p class="empty-line">Nothing has been changed yet — every setting is at its shipped default.</p>
+      <p class="empty-line">No settings changed yet. Every change made here is listed — what it was, what it became, and who changed it.</p>
     {:else}
       <ul class="log-list">
         {#each auditShown as e, i (e.at + ':' + e.path + ':' + i)}
