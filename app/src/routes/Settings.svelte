@@ -895,6 +895,12 @@
       'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up'
     };
   });
+  // A default worth offering: one that exists, and that the saved value
+  // isn't already equal to ("Tax name HST · Default HST").
+  function hasDefault(spec) {
+    const d = spec?.default;
+    return d != null && String(d).trim() !== '' && String(spec?.value ?? '') !== String(d);
+  }
   function jumpTo(id) {
     const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
     if (!el) return;
@@ -1058,7 +1064,9 @@
             {st.saving ? 'Saving…' : 'Save'}
           </button>
           <button class="btn btn-quiet" type="button" disabled={st.saving} onclick={() => clearDraft(spec.path)}>Cancel</button>
-        {:else if spec.isOverridden}
+        {:else if spec.isOverridden && hasDefault(spec)}
+          <!-- Only when there IS a default to go back to: "Reset to default"
+               under Business name or Business email meant "blank it". -->
           <button class="btn btn-quiet" type="button" disabled={st.saving} onclick={() => resetField(spec)}>
             Reset to default
           </button>
@@ -1066,11 +1074,14 @@
       </div>
     </div>
 
-    <p class="fld-foot" id={`${fieldId(spec)}-foot`}>
-      <span class="ff-item">Now <strong class="num">{formatSettingValue(spec, spec.value)}</strong></span>
-      <span class="ff-sep">·</span>
-      <span class="ff-item ff-default">Default {formatSettingValue(spec, spec.default)}</span>
-    </p>
+    <!-- "Now X · Default Y" under every field repeated the box above it and,
+         for a business's own name or email, printed "Default" beside
+         nothing. The default is named only when it exists and differs. -->
+    {#if spec.isOverridden && hasDefault(spec)}
+      <p class="fld-foot" id={`${fieldId(spec)}-foot`}>
+        <span class="ff-item ff-default">Default {formatSettingValue(spec, spec.default)}</span>
+      </p>
+    {/if}
 
     {#if spec.isStale}
       <p class="fld-warn">
