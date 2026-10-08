@@ -1739,8 +1739,8 @@
                 toPhone={c.phone}
                 toName={c.name}
                 context={{
-                  name: c.name || '',
-                  date: job.date || '',
+                  name: greetClient(c),
+                  date: job.date ? relativeDay(job.date) : '',
                   time: fmtTime(job.time) || '',
                   service: job.service || c.service || '',
                   total: moneyExact(job.total || 0)

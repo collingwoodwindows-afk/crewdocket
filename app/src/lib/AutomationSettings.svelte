@@ -747,10 +747,16 @@
     return raw ? raw.split(/\s+/)[0] : 'Jane';
   });
 
+  // The preview reads like a real text: a date a week out (not a fixed
+  // "Thursday, August 6" that went stale) and the app's one time style, "9am".
+  const previewDate = (() => {
+    const d = new Date(); d.setDate(d.getDate() + 7);
+    return d.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
+  })();
   const previewCtx = $derived({
     name: sampleName,
-    date: 'Thursday, August 6',
-    time: '9:00am',
+    date: previewDate,
+    time: '9am',
     service: serviceNoun(),
     total: money(180)
   });

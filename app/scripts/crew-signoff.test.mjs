@@ -47,6 +47,18 @@ const jd = read('lib/JobDrill.svelte');
 ok(/canManage\(\) \? tpl\.body : signAs\(tpl\.body, greetName\(viewerName\(\)\)\)/.test(jd), 'the job sheet signs a crew member\'s on-my-way with their name');
 ok(/name:\s+greetClient\(c, job\.clientName\)/.test(jd), 'the job sheet greets the client by first name');
 
+// ─── 3b. Every customer text greets the same way ──────────────────────────
+// Invoice and quote bodies split the first word ("Hi Harbour," to a dental
+// office); composer contexts passed full names and raw ISO dates.
+const inv = read('lib/InvoiceDrill.svelte');
+ok(!inv.includes(".split(/\\s+/)[0] || 'there'"), 'invoice texts use the greeting rule, not the first word');
+ok(/context=\{\{ name: greetClient\(c\), total: moneyExact\(due\) \}\}/.test(inv), "the invoice composer greets by first name");
+const qd = read('lib/QuoteDrill.svelte');
+ok(/const firstName = c \? greetClient\(c\) : greetName\(contactName\);/.test(qd), 'the quote text greets by first name');
+const cm = read('routes/Comms.svelte');
+ok(/date: next\?\.date \? relativeDay\(next\.date\) : ''/.test(cm), 'the Comms composer fills {date} in words, not 2026-10-09');
+ok(/date: job\.date \? relativeDay\(job\.date\) : ''/.test(jd), 'so does the job composer');
+
 // ─── 4. The ladder doesn't offer a step that already passed ───────────────
 ok(/\{#if !j\.omwAt && !j\.arrivedAt && !j\.startedAt\}/.test(ds), 'On my way leaves the Day sheet once the crew is on site');
 

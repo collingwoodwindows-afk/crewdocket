@@ -25,7 +25,7 @@
   import { store, patchData } from './store.svelte.js';
   import { DEFAULT_TEMPLATES, getTemplates, renderTemplate } from './comms.svelte.js';
   import { smsSegments } from './campaigns.svelte.js';
-  import { money, relativeDay, fmtTime, todayISO } from './format.js';
+  import { money, moneyExact, relativeDay, fmtTime, todayISO, greetName, greetClient } from './format.js';
   // The multi-tenant seam (lib/business.js). Resolvers read the owner's saved
   // settings and fall back to today's literals, so this reads identically for
   // the current business and correctly for the next one. IDENTITY_TOKENS is
@@ -88,15 +88,16 @@
   // Fallback only — used when the book is genuinely empty (a brand-new
   // install). Dated relative to today so it never reads as a stale
   // hard-coded string from a past release.
+  // Shaped like a real send: first name, the date in words (it printed
+  // "2026-10-08"), the app's one time style, the service in sentence case.
   const sampleContext = (() => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
-    const p = (n) => String(n).padStart(2, '0');
     return {
-      name: 'Jane Robertson',
-      date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`,
-      time: '9:00 am',
-      service: serviceTitleLabel(),
+      name: greetName('Jane Robertson'),
+      date: d.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }),
+      time: '9am',
+      service: serviceTitleLabel().toLowerCase(),
       total: '$240'
     };
   })();
@@ -135,12 +136,13 @@
         key: 'j' + j.id,
         who: c.name || 'Client',
         when: relativeDay(j.date) + (j.time ? ' · ' + fmtTime(j.time) : '') + ' · ' + (j.service || 'job'),
+        // What the real send fills: first name, exact money.
         ctx: {
-          name: c.name || '',
+          name: greetClient(c),
           date: relativeDay(j.date),
           time: fmtTime(j.time),
           service: j.service || c.service || '',
-          total: amount > 0 ? money(amount) : ''
+          total: amount > 0 ? moneyExact(amount) : ''
         }
       });
     }
@@ -156,11 +158,11 @@
         who: c.name || 'Client',
         when: c.address ? c.address : 'nothing booked',
         ctx: {
-          name: c.name || '',
+          name: greetClient(c),
           date: '',
           time: '',
           service: c.service || '',
-          total: Number(c.total) > 0 ? money(c.total) : ''
+          total: Number(c.total) > 0 ? moneyExact(c.total) : ''
         }
       });
     }

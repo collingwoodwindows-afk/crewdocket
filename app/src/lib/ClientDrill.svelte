@@ -25,7 +25,7 @@
   import OptOutChip from './OptOutChip.svelte';
   import ThreadIntel from './ThreadIntel.svelte';
   import RecurringPanel from './RecurringPanel.svelte';
-  import { money, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays } from './format.js';
+  import { money, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays, greetClient } from './format.js';
   import { isInvoicePaid, isJobPaid, isJobDone, isJobCash, avgGapDays, isClientOverdue, salesAttribution } from './pay.js';
   import { displayName } from './people.js';
   // THE AUDIT TRAIL. audit.js reconstructs the relationship arc from stamps
@@ -1726,7 +1726,7 @@
                 <SendComposer
                   toPhone={client.phone}
                   toName={client.name}
-                  context={{ name: client.name || '', service: client.service || '' }}
+                  context={{ name: greetClient(client), service: client.service || '' }}
                   clientId={client.id}
                 />
               {/if}

@@ -49,7 +49,7 @@
   import EmailDeck from '../lib/comms/EmailDeck.svelte';
   import { route, navigate } from '../lib/router.svelte.js';
   import { store, canManage, patchData } from '../lib/store.svelte.js';
-  import { money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor } from '../lib/format.js';
+  import { money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor, greetClient } from '../lib/format.js';
   import { isInvoicePaid, isJobDone } from '../lib/pay.js';
   // ONE phone key in the app (forms.js owns the rule). A thread is matched to
   // a campaign roster on the NUMBER, never on the card id: a STOP, a blast and
@@ -679,12 +679,14 @@
       const c = ctxClient;
       // Find a recent or upcoming job for context
       const next = ctxJobs.find(j => (j.date || '') >= new Date().toISOString().slice(0, 10)) || ctxJobs[0];
+      // Filled the way a customer reads it: first name, the day in words
+      // (it was "2026-10-09"), money to the cent.
       return {
-        name: c.name || '',
-        date: next?.date || '',
+        name: greetClient(c),
+        date: next?.date ? relativeDay(next.date) : '',
         time: fmtTime(next?.time || ''),
         service: next?.service || c.service || '',
-        total: next ? money(next.total) : (ctxInvoices[0] ? money(invoiceDue(ctxInvoices[0])) : '')
+        total: next ? moneyExact(next.total) : (ctxInvoices[0] ? moneyExact(invoiceDue(ctxInvoices[0])) : '')
       };
     }
     if (ctxLead) {

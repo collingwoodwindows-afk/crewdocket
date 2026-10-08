@@ -7,7 +7,7 @@
   // routed through updateQuote() which writes back to cwc/quotes so legacy
   // and v2 stay in sync.
   import { money, moneyExact, moneyCents, inDays, relativeDay, todayISO, colorFor, initials, daysSince,
-           lineAmountOf, discountValueOf, invoiceTotals, dayLabel } from './format.js';
+           lineAmountOf, discountValueOf, invoiceTotals, dayLabel, greetName, greetClient } from './format.js';
   import { documentHstRate } from './pay.js';
   import { gmailCompose, EMAIL_TEMPLATES } from './emailTemplates.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): resolves the
@@ -557,7 +557,7 @@
   // in-app SendComposer pre-fill so both paths send the same wording.
   const smsBody = $derived.by(() => {
     if (!q) return '';
-    const firstName = (contactName || '').split(/\s+/)[0] || 'there';
+    const firstName = c ? greetClient(c) : greetName(contactName);
     const url = shareUrl();
     const hasChoices = hasTiers || optionCount > 0;
     return [
@@ -1807,7 +1807,7 @@
               <SendComposer
                 toPhone={contactPhone}
                 toName={contactName}
-                context={{ name: contactName, total: moneyExact(total) }}
+                context={{ name: c ? greetClient(c) : greetName(contactName), total: moneyExact(total) }}
                 clientId={c?.id}
                 leadId={l?.id}
                 initialBody={smsBody}

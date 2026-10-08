@@ -3,7 +3,7 @@
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
   import { money, moneyExact, moneyCents, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
-           colorFor, initials, payMethodLabel, dayLabel } from './format.js';
+           colorFor, initials, payMethodLabel, dayLabel, greetClient } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes, the review link, how the owner signs — resolves
@@ -432,7 +432,7 @@
   // in-app SendComposer pre-fill (sends through Twilio).
   const smsBody = $derived.by(() => {
     if (!inv) return '';
-    const firstName = (c?.name || '').split(/\s+/)[0] || 'there';
+    const firstName = greetClient(c);
     const url = shareUrl();
     return [
       // A part-paid bill is not "your invoice for $412.50" — that reads as a
@@ -461,7 +461,7 @@
   // shows it paid. GSM-7 only (hyphens, no dashes), one segment where it can.
   const receiptBody = $derived.by(() => {
     if (!inv) return '';
-    const firstName = (c?.name || '').split(/\s+/)[0] || 'there';
+    const firstName = greetClient(c);
     const url = shareUrl();
     const num = inv.num ?? inv.id;
     const sign = ownerFirstName() || businessName();
@@ -477,7 +477,7 @@
   // double-tap accidents).
   const reviewBody = $derived.by(() => {
     if (!inv) return '';
-    const firstName = (c?.name || '').split(/\s+/)[0] || 'there';
+    const firstName = greetClient(c);
     // GSM-7 ONLY. Two em dashes in one body pushed the whole message to UCS-2,
     // which halves the per-segment budget: this review ask was billing two
     // segments for a sentence that fits in one. Hyphens read the same.
@@ -1444,7 +1444,7 @@
               <SendComposer
                 toPhone={c.phone}
                 toName={c.name}
-                context={{ name: c.name || '', total: moneyExact(due) }}
+                context={{ name: greetClient(c), total: moneyExact(due) }}
                 clientId={c.id}
                 invoiceId={inv.id}
                 initialBody={paid ? receiptBody : smsBody}

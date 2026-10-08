@@ -21,7 +21,7 @@
   // stamped grand → computed from the lines). The lead's own `total` is a
   // hand-typed asking price and drifts from the quote the customer was
   // actually sent the moment anybody edits a line.
-  import { relativeDay, money, initials, colorFor, quoteValue, toDateString, whoLabel } from './format.js';
+  import { relativeDay, money, initials, colorFor, quoteValue, toDateString, whoLabel, greetName } from './format.js';
   import { STAGE_META } from './leadStages.js';
   import ThreadIntel from './ThreadIntel.svelte';
   import Modal, { isSheetViewport, watchSheetViewport } from './Modal.svelte';
@@ -989,7 +989,7 @@
               <SendComposer
                 toPhone={lead.phone}
                 toName={lead.name}
-                context={{ name: lead.name || '', service: lead.service || '' }}
+                context={{ name: greetName(lead.name), service: lead.service || '' }}
                 leadId={lead.id}
                 onSent={(info) => { if (!info?.scheduled) stampTouch(); }}
               />
