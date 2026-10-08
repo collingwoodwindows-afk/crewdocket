@@ -637,7 +637,9 @@
       out.push({
         key: 'confirm-tomorrow',
         label: 'Confirm tomorrow',
-        body: `Hi ${(c.name || '').split(' ')[0] || 'there'}, quick reminder — we've got your ${(upcoming.service || 'service').toLowerCase()} scheduled tomorrow${upcoming.time ? ' at ' + (upcoming.time.length === 5 ? upcoming.time : upcoming.time) : ''}. Reply YES to confirm.`,
+        // GSM-7 hyphen (an em dash bills the text at double), the app's time
+        // style ("9am", not "09:00"), and the shared greeting rule.
+        body: `Hi ${greetClient(c)}, quick reminder - we've got your ${(upcoming.service || 'service').toLowerCase()} scheduled tomorrow${upcoming.time ? ' at ' + fmtTime(upcoming.time) : ''}. Reply YES to confirm.`,
         tone: 'cobalt'
       });
     }
@@ -647,14 +649,14 @@
       out.push({
         key: 'thanks',
         label: 'Thanks!',
-        body: `Thanks ${(c.name || '').split(' ')[0] || ''} — all wrapped up at your place today. Anything we missed, just text back!`,
+        body: `Thanks ${greetClient(c) === 'there' ? '' : greetClient(c) + ' '}- all wrapped up at your place today. Anything we missed, just text back!`,
         tone: 'green'
       });
     } else if (todayJob && todayJob.status !== 'done' && todayJob.status !== 'completed') {
       out.push({
         key: 'omw',
         label: 'On the way',
-        body: `Hi ${(c.name || '').split(' ')[0] || 'there'}, heading out to your place now. See you soon!`,
+        body: `Hi ${greetClient(c)}, heading out to your place now. See you soon!`,
         tone: 'cobalt'
       });
     }
@@ -665,7 +667,7 @@
       out.push({
         key: 'pay-reminder',
         label: 'Payment reminder',
-        body: `Hi ${(c.name || '').split(' ')[0] || 'there'}, friendly reminder that your invoice${unpaid.length > 1 ? 's' : ''} for ${moneyExact(total)} is outstanding. Let me know if you have any questions. Thanks!`,
+        body: `Hi ${greetClient(c)}, friendly reminder that your invoice${unpaid.length > 1 ? 's' : ''} for ${moneyExact(total)} is outstanding. Let me know if you have any questions. Thanks!`,
         tone: 'amber'
       });
     }
@@ -2156,7 +2158,7 @@
 
         <div class="nm-quick">
           {#each getTemplates().slice(0, 4) as t (t.key)}
-            <button class="nm-quick-pill" type="button" onclick={() => newMsgBody = renderTemplate(t.body, { name: store.clients.find(x => x.id === newMsgClientId)?.name?.split(' ')[0] || '' })}>{t.label}</button>
+            <button class="nm-quick-pill" type="button" onclick={() => newMsgBody = renderTemplate(t.body, { name: greetClient(store.clients.find(x => x.id === newMsgClientId)) })}>{t.label}</button>
           {/each}
         </div>
       </div>

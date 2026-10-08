@@ -489,7 +489,7 @@
   import { toast } from '../toast.svelte.js';
   import { actionFailed } from '../firestore.js';
   import { fullTs, initials, dayLabel, holdFocus, senderLabel } from './ui.js';
-  import { fmtTime, fmtWhen, MOD_KEY, clockTime } from '../format.js';
+  import { fmtTime, fmtWhen, MOD_KEY, clockTime, greetClient } from '../format.js';
   // reviewUrl() THROUGH THE RESOLVER, not REVIEW_URL from format.js.
   // The compiled literal is Sam's own Google Business profile, and this
   // draft is a one-tap review ask sent to a CUSTOMER. Importing the
@@ -1279,7 +1279,7 @@
     const p = parsedById.get(last.id);
     if (!p) return null;
     const rec = ctxClient || ctxLead;
-    const firstName = (rec?.name || activeThread.matchedName || '').split(' ')[0] || '';
+    const firstName = greetClient(rec, activeThread.matchedName);
     // What this person was answering, if anything. campReplyOf() is the
     // attribution already computed for the bubble ribbon, so the draft and the
     // ribbon can never disagree about which blast a reply belongs to.

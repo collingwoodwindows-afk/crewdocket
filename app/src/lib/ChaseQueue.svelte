@@ -43,7 +43,7 @@
   // invoiceBalance, not invoiceDue: a card payment can land against an
   // invoice without closing it, and chasing someone for the whole figure they
   // already part-paid is the worst text this queue can send.
-  import { money, moneyCents, daysSince, invoiceBalance, todayISO, quoteValue } from './format.js';
+  import { money, moneyCents, daysSince, invoiceBalance, todayISO, quoteValue, greetName } from './format.js';
   import { openInvoice, openQuote, openClient, openLead } from './drills.svelte.js';
   // ensureThreadForPhone closes the queue's oldest dead end: a draft with
   // "no thread yet for +1…" and then nothing. The thread id is deterministic,
@@ -103,7 +103,7 @@
   // another. The books are passed in because consent.js imports no store.
 
   function firstName(name) {
-    return String(name || '').trim().split(/\s+/)[0] || 'there';
+    return greetName(name);
   }
 
   // ─── Chase-state helpers ────────────────────────────────────────────────

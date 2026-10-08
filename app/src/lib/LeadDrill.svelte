@@ -570,7 +570,7 @@
             ? [{ key: 'open-client', label: 'Open client · ' + (convertedClient.name || '#' + convertedClient.id), icon: 'clients', onclick: openConvertedClient }]
             : []),
           { key: 'call',  label: 'Call lead',  icon: 'phone',  onclick: () => { if (lead.phone) location.href = 'tel:' + lead.phone; } },
-          { key: 'email', label: 'Email lead', icon: 'mail',   onclick: () => { if (lead.email) gmailCompose({ to: lead.email, subject: '', body: 'Hi ' + (lead.name || '').split(/\s+/)[0] + ',\n\n' }); } },
+          { key: 'email', label: 'Email lead', icon: 'mail',   onclick: () => { if (lead.email) gmailCompose({ to: lead.email, subject: '', body: 'Hi ' + greetName(lead.name) + ',\n\n' }); } },
           ...(linkedQuote
             ? [{ key: 'open-quote', label: 'Open quote · #' + (linkedQuote.num ?? linkedQuote.id), icon: 'quote', onclick: () => openQuote(linkedQuote.num ?? linkedQuote.id) }]
             : [{ key: 'new-quote',  label: 'Build a quote',  icon: 'quote', onclick: startNewQuote }]),

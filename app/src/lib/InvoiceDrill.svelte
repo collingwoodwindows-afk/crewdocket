@@ -3,7 +3,7 @@
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
   import { money, moneyExact, moneyCents, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
-           colorFor, initials, payMethodLabel, dayLabel, greetClient } from './format.js';
+           colorFor, initials, payMethodLabel, dayLabel, greetClient, greetName } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes, the review link, how the owner signs — resolves
@@ -634,7 +634,7 @@
       to: c?.email || inv.billToEmail || '',
       subject: `Pay by card — invoice #${inv.num ?? inv.id} · ${moneyExact(due)}`,
       body: [
-        `Hi ${(c?.name || inv.billToName || 'there').split(' ')[0]},`,
+        `Hi ${c ? greetClient(c) : greetName(inv.billToName)},`,
         ``,
         `You can pay invoice #${inv.num ?? inv.id} (${moneyExact(due)}) securely by credit card here:`,
         ``,

@@ -1059,7 +1059,7 @@
         ]}
         menuItems={[
           { key: 'call',   label: 'Call client',  icon: 'phone',   onclick: () => { if (client.phone) location.href = 'tel:' + client.phone; } },
-          { key: 'email',  label: 'Email client', icon: 'mail',    onclick: () => { if (client.email) gmailCompose({ to: client.email, subject: '', body: 'Hi ' + (client.name || '').split(/\s+/)[0] + ',\n\n' }); } },
+          { key: 'email',  label: 'Email client', icon: 'mail',    onclick: () => { if (client.email) gmailCompose({ to: client.email, subject: '', body: 'Hi ' + greetClient(client) + ',\n\n' }); } },
           { key: 'map',    label: 'View on map',  icon: 'map-pin', onclick: () => { if (client.address) window.open(mapsUrl(client.address), '_blank', 'noopener'); } },
           { key: 'stmt',   label: 'Export statement', icon: 'external', onclick: exportStatement },
           { key: 'delete', label: 'Delete client', icon: 'trash',  danger: true, onclick: () => { confirmDelete = true; tab = 'overview'; } }

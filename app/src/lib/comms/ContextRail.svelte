@@ -67,7 +67,7 @@
   import {
     consentOf, consentSentence, campaignsForPhone, stampMs, gapLabel
   } from './ConversationPane.svelte';
-  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor } from '../format.js';
+  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName } from '../format.js';
   import { isJobDone, isJobPaid, isInvoicePaid } from '../pay.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the welcome
   // SMS signs with the owner's saved first name and trading name, and the
@@ -598,7 +598,7 @@
           // alphabet: one of them flips the whole message to UCS-2 and the
           // per-segment capacity drops 160 -> 70, so this ~140-character
           // hello was billing as three segments instead of one. ASCII hyphen.
-          const welcome = `Hi${name ? ' ' + name.split(' ')[0] : ''}, thanks for reaching out. This is ${ownerFirstName()} at ${businessName()} - happy to help with ${(service || serviceTitleLabel()).toLowerCase()}. What's the address?`;
+          const welcome = `Hi ${greetName(name)}, thanks for reaching out. This is ${ownerFirstName()} at ${businessName()} - happy to help with ${(service || serviceTitleLabel()).toLowerCase()}. What's the address?`;
           onPrefillCompose?.(welcome);
         }
       } else {

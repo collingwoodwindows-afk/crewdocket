@@ -59,6 +59,16 @@ const cm = read('routes/Comms.svelte');
 ok(/date: next\?\.date \? relativeDay\(next\.date\) : ''/.test(cm), 'the Comms composer fills {date} in words, not 2026-10-09');
 ok(/date: job\.date \? relativeDay\(job\.date\) : ''/.test(jd), 'so does the job composer');
 
+// ─── 3c. No hand-rolled "Hi {first word}" left in anything that gets sent ─
+for (const rel of ['routes/Comms.svelte', 'routes/Invoices.svelte', 'lib/ChaseQueue.svelte', 'lib/NightBoard.svelte',
+                   'lib/JobDrill.svelte', 'lib/InvoiceDrill.svelte', 'lib/comms/ContextRail.svelte']) {
+  const src = read(rel);
+  const handRolled = [".split(' ')[0] || 'there'", ".split(/\\s+/)[0] || 'there'", "Hi ${(c.name || '').split", "name.split(' ')[0]"]
+    .filter((frag) => src.includes(frag));
+  ok(handRolled.length === 0, `${rel} greets through the shared rule`, handRolled.join(' | '));
+}
+ok(!/quick reminder —/.test(read('routes/Comms.svelte')), 'the Comms quick replies stay GSM-7 (no em dash)');
+
 // ─── 4. The ladder doesn't offer a step that already passed ───────────────
 ok(/\{#if !j\.omwAt && !j\.arrivedAt && !j\.startedAt\}/.test(ds), 'On my way leaves the Day sheet once the crew is on site');
 

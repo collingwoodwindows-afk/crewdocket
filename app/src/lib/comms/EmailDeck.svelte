@@ -49,7 +49,7 @@
   import { depositForEmail, AUTO_SAFE } from '../etransferMatch.js';
   import { gmailCompose, gmailThread, EMAIL_TEMPLATES } from '../emailTemplates.js';
   import { isInvoicePaid } from '../pay.js';
-  import { invoiceDue, daysSince } from '../format.js';
+  import { invoiceDue, daysSince, greetClient } from '../format.js';
   import { reviewUrl } from '../settings.svelte.js';
   import { route } from '../router.svelte.js';
   import QuickScheduleModal from '../QuickScheduleModal.svelte';
@@ -385,7 +385,7 @@
     const p = parsedFull(e);
     if (!p) return null;
     const rec = selectedClient || selectedLead;
-    const first = (rec?.name || e.fromName || e.matchedName || '').split(' ')[0] || '';
+    const first = greetClient(rec, e.fromName || e.matchedName);
     return draftReply(p, {
       firstName: first,
       hasUpcoming: !!upcomingJob,

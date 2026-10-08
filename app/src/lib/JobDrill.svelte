@@ -138,7 +138,7 @@
   }
   const invoiceSmsBody = $derived.by(() => {
     if (!linkedInvoice || !c) return '';
-    const firstName = (c.name || '').split(/\s+/)[0] || 'there';
+    const firstName = greetClient(c);
     const grand = Number(linkedInvoice.grand) || Number(linkedInvoice.total) || 0;
     const url = invShareUrl(linkedInvoice);
     return [

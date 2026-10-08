@@ -15,7 +15,7 @@
   import { store, scopedJobs, canManage } from './store.svelte.js';
   import { weather, weatherFor, loadWeather } from './weather.svelte.js';
   import { sendSMS, handoffSentence, normalizePhone, formatPhone, getTemplates, DEFAULT_TEMPLATES, renderTemplate } from './comms.svelte.js';
-  import { money, moneyCents, fmtTime, todayISO, displayCleaner } from './format.js';
+  import { money, moneyCents, fmtTime, todayISO, displayCleaner, greetClient } from './format.js';
   import { isJobDone, jobCut } from './pay.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
@@ -134,7 +134,7 @@
     const tpl = (getTemplates() || []).find(t => t.key === 'confirm')
       || DEFAULT_TEMPLATES.find(t => t.key === 'confirm');
     return renderTemplate(tpl.body, {
-      name:    (x.c?.name || x.j.clientName || '').split(' ')[0],
+      name:    greetClient(x.c, x.j.clientName),
       date:    longDate,
       time:    fmtTime(x.j.time) || 'the scheduled time',
       service: x.j.service || x.c?.service || '',

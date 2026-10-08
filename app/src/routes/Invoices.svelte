@@ -4,7 +4,7 @@
   import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, moneyExact, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel } from '../lib/format.js';
+  import { money, moneyExact, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel, greetName, greetClient } from '../lib/format.js';
   import { isInvoicePaid, documentHstRate, refundOwed, isOwner } from '../lib/pay.js';
   import { sendSMS, phoneMatches, normalizePhone, inAppTexting, handoffSentence } from '../lib/comms.svelte.js';
   import { searchRecords } from '../lib/search.js';
@@ -566,7 +566,7 @@
     const stamped = [];
     for (const [phone, { client, name: fullName, invoices }] of byPhone) {
       const totalOwed = invoices.reduce((s, i) => s + invDue(i), 0);
-      const name = (fullName || '').split(/\s+/)[0] || 'there';
+      const name = client ? greetClient(client, fullName) : greetName(fullName);
       const noun = invoices.length === 1 ? 'invoice' : `${invoices.length} invoices`;
       // GSM-7 ONLY. The em dash that used to sit after "reminder" is not in
       // the GSM alphabet, so every one of these reminders left as UCS-2 - 70
