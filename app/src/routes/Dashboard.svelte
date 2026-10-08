@@ -600,6 +600,31 @@
     return { date, count: day.length, total: day.reduce((s, j) => s + (Number(j.total) || 0), 0) };
   });
 
+  // The next day after the one being looked at that has work on it (two
+  // weeks out) — so an empty day offers that day in one tap instead of
+  // "pick another day in the strip above".
+  const nextAfterPicked = $derived.by(() => {
+    if (!pickedDay) return null;
+    const horizon = new Date(pickedDay + 'T12:00:00');
+    horizon.setDate(horizon.getDate() + 14);
+    const end = horizon.getFullYear() + '-' + String(horizon.getMonth() + 1).padStart(2, '0') + '-' + String(horizon.getDate()).padStart(2, '0');
+    let date = null;
+    for (const j of jobs) {
+      if (!j.date || j.date <= pickedDay || j.date > end || j.status === 'cancelled') continue;
+      if (!date || j.date < date) date = j.date;
+    }
+    if (!date) return null;
+    return { date, count: jobs.filter((j) => j.date === date && j.status !== 'cancelled').length };
+  });
+  // "tomorrow" mid-sentence; a weekday or a date keeps its capital.
+  const nextDayWord = $derived.by(() => {
+    if (!nextAfterPicked) return '';
+    const rd = relativeDay(nextAfterPicked.date);
+    return /^(Today|Tomorrow|Yesterday)$/.test(rd) ? rd.toLowerCase() : rd;
+  });
+  const showNextLabel = $derived(nextAfterPicked
+    ? `Show ${nextDayWord} · ${nextAfterPicked.count} job${nextAfterPicked.count === 1 ? '' : 's'}` : '');
+
   // WORK LEFT BEHIND. A job on an earlier day (two weeks back, the strip's
   // horizon) that was never marked done or called off. A crew phone with
   // nothing today read "Day off" above a week card saying "1 to go" — the
@@ -1403,11 +1428,12 @@
           kind="filtered"
           icon="calendar"
           title="Nothing scheduled {dayPhrase(pickedDay)}"
-          hint="Pick another day in the strip above, or put something on the board."
+          hint={nextAfterPicked ? 'Next work: ' + nextDayWord + '.' : 'Nothing booked in the next two weeks either.'}
           actionLabel="Schedule a job"
           onaction={() => window.dispatchEvent(new CustomEvent('quickadd:job'))}
-          secondaryLabel="Open the calendar"
-          secondaryHref="#/calendar"
+          secondaryLabel={showNextLabel || 'Open the calendar'}
+          onsecondary={nextAfterPicked ? () => { pickedDay = nextAfterPicked.date; } : null}
+          secondaryHref={nextAfterPicked ? '' : '#/calendar'}
         />
       {:else}
         <!-- Same day-empty, without the owner's verb. The one move a cleaner
@@ -1417,9 +1443,10 @@
           kind="filtered"
           icon="calendar"
           title="Nothing scheduled {dayPhrase(pickedDay)}"
-          hint="Nothing on your route this day. Pick another day in the strip above, or check the month."
-          actionLabel="Open the calendar"
-          actionHref="#/calendar"
+          hint={nextAfterPicked ? 'Nothing on your route this day.' : 'Nothing on your route in the next two weeks.'}
+          actionLabel={showNextLabel || 'Open the calendar'}
+          onaction={nextAfterPicked ? () => { pickedDay = nextAfterPicked.date; } : null}
+          actionHref={nextAfterPicked ? '' : '#/calendar'}
         />
       {/if}
     {:else}
