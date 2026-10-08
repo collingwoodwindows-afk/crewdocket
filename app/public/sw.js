@@ -777,7 +777,7 @@ function offlineDocument() {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
 <meta name="color-scheme" content="dark">
-<title>CWC Pro — no signal</title>
+<title>CrewDocket — no signal</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -846,7 +846,7 @@ function offlineDocument() {
 <body>
   <main class="card">
     <div class="status"><span class="dot"></span><span class="label">No connection</span></div>
-    <h1>CWC Pro can't reach the network</h1>
+    <h1>CrewDocket can't reach the network</h1>
     <p>This phone doesn't have a saved copy of the app yet, so there's nothing to open offline.</p>
     <div class="rule"></div>
     <ul>

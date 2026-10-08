@@ -144,5 +144,22 @@ for (const file of scanned) {
 }
 ok(hits.length === 0, `§3 no real contact details or business names in ${scanned.length} app files`, hits.slice(0, 12).join(' | '));
 
+// ─── §4 the forked product's name never reaches a screen ─────────────────
+// The service worker's offline page said "CWC Pro can't reach the network",
+// and the no-JavaScript notice "CWC Pro needs JavaScript", to CrewDocket
+// customers. Comments may name CWC Pro (they explain where code came from);
+// anything left once comments are stripped is text someone can see.
+const stripComments = (t) => t
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+const brandHits = [];
+for (const file of scanned) {
+  if (!/\.(js|svelte|html)$/.test(file)) continue;
+  const m = stripComments(readFileSync(file, 'utf8')).match(/[^\n]*CWC Pro[^\n]*/g);
+  if (m) brandHits.push(`${path.relative(APP, file)}: ${m[0].trim().slice(0, 80)}`);
+}
+ok(brandHits.length === 0, '§4 "CWC Pro" appears in no visible text', brandHits.slice(0, 8).join(' | '));
+
 console.log(`\nidentity: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
