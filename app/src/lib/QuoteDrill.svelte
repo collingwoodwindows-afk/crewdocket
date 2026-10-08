@@ -6,7 +6,7 @@
   // Reads the same quotes the legacy app writes (cwc/quotes doc). Updates are
   // routed through updateQuote() which writes back to cwc/quotes so legacy
   // and v2 stay in sync.
-  import { money, moneyExact, moneyCents, relativeDay, todayISO, colorFor, initials, daysSince,
+  import { money, moneyExact, moneyCents, inDays, relativeDay, todayISO, colorFor, initials, daysSince,
            lineAmountOf, discountValueOf, invoiceTotals, dayLabel } from './format.js';
   import { documentHstRate } from './pay.js';
   import { gmailCompose, EMAIL_TEMPLATES } from './emailTemplates.js';
@@ -429,6 +429,15 @@
   // different prices for the same service.) The add-handler below builds an
   // explicit row, so the book's provenance fields can never leak to Firestore.
   const serviceBook = $derived(livePriceBook());
+  // The price-book service a lead's request named ("Spring cleanup"), while
+  // it isn't on the quote yet.
+  const askedSvc = $derived.by(() => {
+    const want = String(q?.service || l?.service || '').trim().toLowerCase();
+    if (!want) return null;
+    const svc = serviceBook.find((s) => String(s.label || '').trim().toLowerCase() === want);
+    if (!svc || items.some((it) => it?.serviceKey === svc.key)) return null;
+    return svc;
+  });
   // The price book is the owner's (Settings is owner-only).
   const canEditBook = $derived(isAdminView());
   async function addFromCatalog(svc) {
@@ -1383,6 +1392,22 @@
                     Change…
                   </button>
                 </div>
+              {:else if l && !clientPickerOpen}
+                <!-- A quote off a lead is attached — to the lead. The amber
+                     "Unlinked quote · Pick a client" here asked the owner to
+                     make a client of someone who hasn't said yes yet. -->
+                <div class="link-row">
+                  <div class="link-id">
+                    <span class="link-avatar" style="background: {colorFor(l.name || '')}">{initials(l.name || '?')}</span>
+                    <div class="link-text">
+                      <strong>{l.name || 'Lead'}</strong>
+                      <span class="dim">Lead{[l.phone && formatPhone(l.phone), l.address].filter(Boolean).length ? ' · ' + [l.phone && formatPhone(l.phone), l.address].filter(Boolean).join(' · ') : ''}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="link-change" onclick={() => clientPickerOpen = true}>
+                    Change…
+                  </button>
+                </div>
               {:else if !clientPickerOpen}
                 <div class="link-row link-unlinked">
                   <div class="link-id">
@@ -1596,6 +1621,18 @@
 
               <h4 class="mt">Add a service</h4>
               <p class="dim">Tap a service to add it at your price. Change the amount or price on the line after.</p>
+              {#if askedSvc}
+                <!-- The service the request named, first and one tap away —
+                     it was in the list below, in among a dozen others. -->
+                <button class="cat-chip cat-asked" type="button" onclick={() => addFromCatalog(askedSvc)}>
+                  <span class="cat-ic"><Icon name={askedSvc.icon} size={13} /></span>
+                  <span class="cat-text">
+                    <span class="cat-label">They asked for {askedSvc.label}</span>
+                    <span class="cat-rate">{#if askedSvc.priced}{moneyExact(askedSvc.rate)} · {askedSvc.unit}{:else}<span class="dim">no price yet · {askedSvc.unit}</span>{/if}</span>
+                  </span>
+                  <span class="cat-plus"><Icon name="plus" size={12} /></span>
+                </button>
+              {/if}
               <div class="catalog">
                 {#each serviceBook as svc (svc.key)}
                   <button class="cat-chip" type="button" onclick={() => addFromCatalog(svc)} title={svc.priced ? `${svc.label} · ${svc.unit} · ${moneyExact(svc.rate)}` : `${svc.label} · no price yet`}>
@@ -1629,17 +1666,21 @@
                   format={(v) => (Number(v) || 0) + '%'}
                   placeholder="0"
                 />
-                <span class="dim mono num dep-math">
-                  <span class="nowrap">= {moneyExact(depositAmt)} upfront</span>
-                  <span class="nowrap">· {moneyExact(balanceAmt)} on completion</span>
-                </span>
+                {#if Number(q?.depositPct) > 0}
+                  <span class="dim num dep-math">
+                    <span class="nowrap">= {moneyExact(depositAmt)} upfront</span>
+                    <span class="nowrap">· {moneyExact(balanceAmt)} on completion</span>
+                  </span>
+                {/if}
               </div>
 
               <h4 class="mt">Valid until</h4>
               <p class="dim">The customer can accept until this date. Left blank, a quote is good for 30 days from the day it was issued.</p>
               <div class="dep-row">
                 <InlineEdit type="date" value={q.expires || ''} onsave={saveExpires} placeholder="30 days from issue" format={(v) => v ? dayLabel(v) : '30 days from issue'} />
-                {#if q.expires}<span class="dim nowrap">{relativeDay(q.expires)}</span>{/if}
+                <!-- How far off, not the date again: beside "Fri, Nov 6, 2026"
+                     it printed "Fri, Nov 6". -->
+                {#if expiresInDays != null}<span class="dim nowrap">{expiresInDays > 0 ? 'in ' + inDays(expiresInDays) : expiresInDays === 0 ? 'today' : inDays(-expiresInDays) + ' ago'}</span>{/if}
               </div>
 
               <h4 class="mt">Total override</h4>
@@ -2050,6 +2091,16 @@
     column-gap: var(--s-5);
     margin-top: var(--s-1);
   }
+  /* The asked-for service: its own tinted row above the list. */
+  .cat-chip.cat-asked {
+    width: 100%;
+    border: 1px solid var(--accent-edge);
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    padding: 9px 12px;
+    margin: var(--s-2) 0 var(--s-1);
+  }
+  .cat-chip.cat-asked .cat-plus { color: var(--accent); }
   .cat-chip {
     appearance: none;
     background: transparent;

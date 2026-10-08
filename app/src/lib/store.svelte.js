@@ -524,9 +524,14 @@ export function normalizeQuote(q) {
     // If the legacy quote came with a `grand`, treat it as the override total
     // so v2's display matches what the customer was sent. New v2 quotes
     // set this explicitly when the user overrides the computed total.
+    // LEGACY ONLY — a row with no `items` array. Every v2 quote stores the
+    // `grand` its own lines add up to, and reading that as a typed override
+    // made every quote look frozen: "Total override $0" on a new one, and the
+    // bundle link (which carries the override) switched off package choice
+    // and extras for the customer on every quote in it.
     totalOverride: q.totalOverride !== undefined
       ? q.totalOverride
-      : (typeof q.grand === 'number' ? q.grand : null)
+      : (!Array.isArray(q.items) && typeof q.grand === 'number' ? q.grand : null)
   };
 }
 

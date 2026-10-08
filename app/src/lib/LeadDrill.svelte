@@ -261,8 +261,9 @@
       // HAND OFF, DO NOT CLOSE FIRST. openDrill swaps the slot atomically
       // (drills.svelte.js registry contract) — closing this drill first only
       // flashes the bare screen in between.
+      // No toast: the quote opening is the answer, and a toast sat over the
+      // sheet's first lines.
       openQuote(newNum);
-      toast.success('Draft quote created');
     } catch (e) {
       if (!e?.toasted) toast.error(actionFailed('draft a quote from this lead', e));
     } finally { busy = null; }
@@ -478,8 +479,10 @@
   const lastTouchFact = $derived.by(() => {
     if (!lead) return '—';
     if (lead.lastContacted) return timeSince(lead.lastContacted);
-    if (waitingDays == null) return 'Never';
-    return waitingDays === 0 ? 'Never · today' : `Never · ${waitingDays}d`;
+    // "Never · today" read as a contradiction. Nobody has reached them yet;
+    // past the first day, say how long they've been waiting.
+    if (waitingDays == null || waitingDays === 0) return 'Not yet';
+    return `Not yet · waiting ${waitingDays} day${waitingDays === 1 ? '' : 's'}`;
   });
 
   // Human label for the acquisition channel, for the quick-facts rail. Same
@@ -835,7 +838,7 @@
                       type="number"
                       value={lead.total}
                       onsave={saveTotal}
-                      format={(v) => v ? money(v) : '— set'}
+                      format={(v) => v ? money(v) : 'Add a price'}
                     />
                   </dd>
                   <dt>Source</dt>
@@ -850,6 +853,10 @@
                       <option value="referral">Referral</option>
                     </select>
                   </dd>
+                  <!-- Only with someone on commission to credit (or a credit
+                       already on the lead): with nobody but the owner, a
+                       one-choice dropdown is a question nobody asked. -->
+                  {#if salesOptions().length > 0 || lead.soldBy}
                   <dt>Sold by</dt>
                   <dd>
                     <select
@@ -857,12 +864,13 @@
                       value={lead.soldBy || ''}
                       onchange={(e) => saveSoldBy(e.currentTarget.value)}
                     >
-                      <option value="">— {ownerName() || 'Owner'} (in-house)</option>
+                      <option value="">{ownerName() || 'Owner'} (in-house)</option>
                       {#each salesOptions() as o (o.soldBy)}
                         <option value={o.soldBy}>{o.label} ({Math.round(o.pct * 100)}%)</option>
                       {/each}
                     </select>
                   </dd>
+                  {/if}
                 </dl>
                 <p class="dim quote-hint">
                   Quote price is what you told the lead. Once they accept,

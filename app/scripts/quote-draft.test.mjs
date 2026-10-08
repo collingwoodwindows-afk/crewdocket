@@ -57,6 +57,12 @@ const fn = store.slice(store.indexOf('export async function discardEmptyQuote(')
 ok(/if \(!row \|\| !isEmptyDraft\(row\)\) return \{\};/.test(fn), 'the store re-checks inside the write (another device may have added a line)');
 ok(!/nextQuoteNum/.test(fn), 'the counter is left alone — a quote number is never reused');
 
+// A v2 quote's stored grand is NOT a typed override. Read as one, every quote
+// showed "Total override $0" when new, and a bundle link (which carries the
+// override) switched off package choice and extras for the customer.
+ok(/totalOverride: q\.totalOverride !== undefined\s+\? q\.totalOverride\s+: \(!Array\.isArray\(q\.items\) && typeof q\.grand === 'number' \? q\.grand : null\)/.test(store),
+  'only a legacy row (no items) reads its grand as an override');
+
 console.log(`quote draft: ${pass} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.log('  ✗ ' + f);
