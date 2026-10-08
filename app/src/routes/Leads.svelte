@@ -2197,8 +2197,9 @@
     .seg { flex: 1; justify-content: center; }
     .seg-btn { flex: 1; justify-content: center; min-height: 44px; }
     /* One "New lead" on a phone, and it is the disc (its menu puts New lead
-       first on this page). */
-    .cmd-actions { display: none; }
+       first on this page). The Request form button STAYS: hiding the whole
+       group left a phone with leads no way to reach the form link at all. */
+    .cmd-actions .new-btn { display: none; }
     /* The scope label sits above its chip row rather than stealing measure
        from it on a 375px column. */
     .cmd-scope { flex-direction: column; align-items: stretch; gap: var(--s-2); }
@@ -2279,5 +2280,5 @@
   /* 721–960 (a tablet) has the quick-add disc too, so the page's own filled
      New button would be a second primary for the same verb — same call as
      the phone block above. */
-  @media (max-width: 960px) { .cmd-actions { display: none; } }
+  @media (max-width: 960px) { .cmd-actions .new-btn { display: none; } }
 </style>

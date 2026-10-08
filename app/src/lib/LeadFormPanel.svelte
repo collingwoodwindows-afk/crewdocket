@@ -10,6 +10,7 @@
   import { copyText } from './share.js';
   import { store } from './store.svelte.js';
   import { publishLeadForm, leadFormUrl, formServices } from './leadForm.js';
+  import { businessName } from './business.js';
 
   let { open = $bindable(false), onimport = null } = $props();
 
@@ -38,20 +39,37 @@
   async function copy() {
     if (url) await copyText(url, 'Form link');
   }
+
+  // The phone's own share sheet — straight to Facebook, Messages, a group
+  // chat — where the device has one. On a touch screen it is the main
+  // action; on a desk, Copy is.
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const touch = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+  async function share() {
+    if (!url) return;
+    try {
+      const biz = businessName();
+      await navigator.share({ title: biz ? `Request a quote from ${biz}` : 'Request a quote', url });
+    } catch (e) {
+      if (e?.name !== 'AbortError') await copy();
+    }
+  }
 </script>
 
 <Modal bind:open title="Your request form" size="md">
   <div class="lfp">
     <p class="lfp-lede">
       Customers ask for a quote at this link. Put it on your website, your Google
-      Business Profile and your Facebook page — every request lands in Leads and
-      your phone buzzes.
+      Business Profile and your Facebook page — every request lands in Leads.
     </p>
 
     {#if url}
       <div class="lfp-link">
         <input class="lfp-url" type="url" readonly value={url} aria-label="Request form link" onfocus={(e) => e.currentTarget.select()} />
-        <button class="lfp-btn lfp-primary" type="button" onclick={copy}><Icon name="copy" size={14} /> Copy</button>
+        {#if canShare}
+          <button class="lfp-btn" class:lfp-primary={touch} type="button" onclick={share}><Icon name="share" size={14} /> Share</button>
+        {/if}
+        <button class="lfp-btn" class:lfp-primary={!(canShare && touch)} type="button" onclick={copy}><Icon name="copy" size={14} /> Copy</button>
         <a class="lfp-btn" href={url} target="_blank" rel="noopener"><Icon name="external" size={14} /> Open</a>
       </div>
     {:else if busy}
