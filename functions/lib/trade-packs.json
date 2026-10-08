@@ -7,61 +7,61 @@
       "pricing": {
         "catalog": {
           "wc-int": {
-            "label": "Window Cleaning · Interior",
+            "label": "Window cleaning · interior",
             "unit": "per window",
             "icon": "eye",
             "custom": true
           },
           "wc-ext": {
-            "label": "Window Cleaning · Exterior",
+            "label": "Window cleaning · exterior",
             "unit": "per window",
             "icon": "eye",
             "custom": true
           },
           "wc-both": {
-            "label": "Window Cleaning · Both sides",
+            "label": "Window cleaning · both sides",
             "unit": "per window",
             "icon": "eye",
             "custom": true
           },
           "gutters": {
-            "label": "Gutter Cleaning",
+            "label": "Gutter cleaning",
             "unit": "flat",
             "icon": "home",
             "custom": true
           },
           "eaves": {
-            "label": "Eavestrough Cleaning",
+            "label": "Eavestrough cleaning",
             "unit": "flat",
             "icon": "home",
             "custom": true
           },
           "pressure": {
-            "label": "Pressure Washing",
+            "label": "Pressure washing",
             "unit": "per hour",
             "icon": "sparkle",
             "custom": true
           },
           "softwash": {
-            "label": "Soft Wash",
+            "label": "Soft wash",
             "unit": "flat",
             "icon": "sparkle",
             "custom": true
           },
           "screens": {
-            "label": "Screen Cleaning",
+            "label": "Screen cleaning",
             "unit": "per screen",
             "icon": "menu",
             "custom": true
           },
           "tracks": {
-            "label": "Track Cleaning",
+            "label": "Track cleaning",
             "unit": "per window",
             "icon": "menu",
             "custom": true
           },
           "skylights": {
-            "label": "Skylight Cleaning",
+            "label": "Skylight cleaning",
             "unit": "each",
             "icon": "star",
             "custom": true
@@ -73,7 +73,7 @@
             "custom": true
           },
           "commercial": {
-            "label": "Commercial Window Clean",
+            "label": "Commercial window cleaning",
             "unit": "per hour",
             "icon": "building",
             "custom": true
