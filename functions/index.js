@@ -280,6 +280,10 @@ exports.shareViewed = require('./view-fns.js').shareViewed;
 // ─── The CrewDocket team's view of every business ────────────────────────
 exports.platformOverview = require('./platform-fns.js').platformOverview;
 exports.platformTexting = require('./platform-fns.js').platformTexting;
+exports.platformErrors = require('./platform-fns.js').platformErrors;
+
+// ─── Crash reports from phones (shown in the platform console) ───────────
+exports.clientError = require('./error-fns.js').clientError;
 
 // ─── A customer link, served with its link preview (/s/<token>) ──────────
 exports.sharePage = require('./share-page-fns.js').sharePage;

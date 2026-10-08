@@ -68,6 +68,29 @@
 
   const maxDay = $derived(Math.max(1, ...(data?.summary?.signupsByDay || []).map((d) => d.n)));
 
+  // ── Crashes on phones (functions/error-fns.js) ───────────────────────
+  let showFixed = $state(false);
+  let errBusy = $state('');
+  const errors = $derived((data?.errors || []).filter((e) => showFixed || e.open));
+  const openErrors = $derived((data?.errors || []).filter((e) => e.open).length);
+  async function errorAction(e, action) {
+    if (errBusy) return;
+    errBusy = e.id; actError = '';
+    try {
+      await callFunction('platformErrors', { id: e.id, action });
+      if (action === 'resolve') { e.resolvedAt = Date.now(); e.open = false; e.reopened = false; }
+      else { e.resolvedAt = 0; e.open = true; }
+    } catch (err) {
+      actError = 'That error: ' + (err?.message || 'did not update.');
+    } finally { errBusy = ''; }
+  }
+  const shortUa = (ua) => {
+    const s = String(ua || '');
+    const os = /iPhone|iPad/.test(s) ? 'iPhone' : /Android/.test(s) ? 'Android' : /Mac OS X/.test(s) ? 'Mac' : /Windows/.test(s) ? 'Windows' : '';
+    const br = /CriOS|Chrome\//.test(s) && !/Edg\//.test(s) ? 'Chrome' : /Edg\//.test(s) ? 'Edge' : /Firefox|FxiOS/.test(s) ? 'Firefox' : /Safari/.test(s) ? 'Safari' : '';
+    return [os, br].filter(Boolean).join(' · ');
+  };
+
   // ── Business numbers ──────────────────────────────────────────────────
   // Every business that has a number, was allowed one, or asked for one.
   // Asks first (they're waiting on us), then paused, then live by use.
@@ -229,6 +252,40 @@
       {/if}
     </section>
 
+    <section class="pf-card">
+      <div class="tbl-head">
+        <h2>Crashes on phones <span class="muted">{n(openErrors)} open · {n(data.errorsToday || 0)} reports today</span></h2>
+        <label class="pf-check"><input type="checkbox" bind:checked={showFixed} /> Show fixed</label>
+      </div>
+      <p class="muted">Each new error a phone hits is sent here once per session, with emails, phone numbers and customer links scrubbed out. The same failure on any phone or deploy is one row.</p>
+      {#if errors.length}
+        <ul class="errs">
+          {#each errors as e (e.id)}
+            <li class:fixed={!e.open}>
+              <div class="err-top">
+                <span class="err-msg"><b>{e.message}</b><small>{e.name} · {e.source}{e.lastRoute ? ' · ' + e.lastRoute : ''}{shortUa(e.lastUa) ? ' · ' + shortUa(e.lastUa) : ''}</small></span>
+                <span class="err-n num">{n(e.count)}×</span>
+              </div>
+              <div class="err-meta">
+                <span>Last {ago(e.lastAt)} · first {ago(e.firstAt)}{e.lastVersion ? ' · ' + e.lastVersion : ''}</span>
+                {#if e.reopened}<span class="err-back"><i class="dot" data-t="amber"></i>Back after a fix</span>{/if}
+                {#if e.open}
+                  <button class="pf-btn quiet" type="button" disabled={!!errBusy} onclick={() => errorAction(e, 'resolve')}>Mark fixed</button>
+                {:else}
+                  <button class="pf-btn quiet" type="button" disabled={!!errBusy} onclick={() => errorAction(e, 'reopen')}>Reopen</button>
+                {/if}
+              </div>
+              {#if e.stack || e.frame}
+                <details class="err-stack"><summary>Stack</summary><pre>{e.stack || e.frame}</pre></details>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted pad">{showFixed ? 'No crash reports yet.' : 'Nothing open. Every reported crash is marked fixed.'}</p>
+      {/if}
+    </section>
+
     {#if nudge.length}
       <section class="pf-card">
         <h2>Worth a note</h2>
@@ -330,6 +387,20 @@
   .tally li:first-child { border-top: 0; }
   .tally b { color: var(--ink-0); }
 
+  .pf-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); cursor: pointer; }
+  .errs { list-style: none; margin: 0; padding: 0; }
+  .errs li { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+  .errs li.fixed { opacity: 0.6; }
+  .err-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .err-msg { display: grid; gap: 2px; min-width: 0; }
+  .err-msg b { color: var(--ink-0); font-weight: 600; font-size: var(--t-sm); overflow-wrap: anywhere; }
+  .err-msg small { color: var(--ink-3); font-size: var(--t-xs); }
+  .err-n { font-weight: 650; color: var(--ink-0); white-space: nowrap; }
+  .err-meta { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: var(--t-xs); color: var(--ink-3); }
+  .err-meta .pf-btn { margin-left: auto; min-height: 30px; }
+  .err-back { color: var(--ink-1); font-weight: 600; }
+  .err-stack summary { cursor: pointer; font-size: var(--t-xs); color: var(--ink-3); }
+  .err-stack pre { margin: 6px 0 0; padding: 10px; border-radius: 8px; background: var(--bg-0); border: 1px solid var(--line); font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); max-height: 220px; overflow: auto; }
   .nums { list-style: none; margin: 0; padding: 0; }
   .nums li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
   .nums .use { color: var(--ink-1); white-space: nowrap; }

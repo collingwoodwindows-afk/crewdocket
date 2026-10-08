@@ -24,6 +24,7 @@ const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 const P = require('./lib/platform.js');
 const T = require('./lib/texting.js');
+const CE = require('./lib/clientErrors.js');
 const { FieldValue } = require('firebase-admin/firestore');
 
 const PLATFORM_ADMIN_UIDS = defineString('PLATFORM_ADMIN_UIDS', { default: '' });
@@ -94,8 +95,16 @@ exports.platformOverview = onCall({ timeoutSeconds: 120, memory: '512MiB' }, asy
   }
   const now = Date.now();
   const rows = raws.map((r) => P.businessRow(r, now)).sort((a, b) => b.createdAt - a.createdAt);
+  // Crash reports from phones (error-fns.js clientError): the most recent
+  // failures, open ones first, and today's tally.
+  const [errSnap, errDay] = await Promise.all([
+    db().collection('clientErrors').orderBy('lastAt', 'desc').limit(40).get().catch(() => ({ docs: [] })),
+    db().doc(`clientErrorDays/${CE.dayKey(now)}`).get().catch(() => null)
+  ]);
+  const errors = errSnap.docs.map((d) => CE.consoleRow(d.id, d.data() || {}, now));
+  const errorsToday = errDay && errDay.exists ? (Number(errDay.data().stored) || 0) + (Number(errDay.data().dropped) || 0) : 0;
   logger.info('platformOverview', { uid, businesses: rows.length });
-  return { ok: true, generatedAt: now, truncated: docs.length >= MAX_ORGS, summary: P.summarize(rows, now), rows };
+  return { ok: true, generatedAt: now, truncated: docs.length >= MAX_ORGS, summary: P.summarize(rows, now), rows, errors, errorsToday };
 });
 
 exports.platformTexting = onCall(async (request) => {
@@ -123,4 +132,20 @@ exports.platformTexting = onCall(async (request) => {
   await batch.commit();
   logger.info('platformTexting', { uid, org, action });
   return { ok: true, org, action, ...patch };
+});
+
+// Mark a crash fixed (it drops off the list until it happens again), or put it back.
+exports.platformErrors = onCall(async (request) => {
+  const uid = requirePlatformAdmin(request, 'platformErrors');
+  const id = String(request.data?.id || '');
+  const action = String(request.data?.action || '');
+  if (!/^[0-9a-f]{24}$/.test(id)) throw new HttpsError('invalid-argument', 'Which error?');
+  if (action !== 'resolve' && action !== 'reopen') throw new HttpsError('invalid-argument', 'Unknown action.');
+  const ref = db().doc(`clientErrors/${id}`);
+  if (!(await ref.get()).exists) throw new HttpsError('not-found', 'No such error.');
+  await ref.update(action === 'resolve'
+    ? { resolvedAt: Date.now(), resolvedBy: uid }
+    : { resolvedAt: FieldValue.delete(), resolvedBy: FieldValue.delete() });
+  logger.info('platformErrors', { uid, id, action });
+  return { ok: true, id, action };
 });

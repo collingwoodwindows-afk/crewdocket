@@ -553,6 +553,9 @@ function record(source, err, meta) {
     }
     const entry = { sig, source, first: Date.now(), last: Date.now(), count: 1, meta: meta || null, ...info };
     errorLog.push(entry);
+    // A new failure goes to the CrewDocket team too (lib/errorReport.js,
+    // loaded only now, so the boot path carries none of it).
+    import('./lib/errorReport.js').then((m) => m.reportError(entry)).catch(() => {});
     if (errorLog.length > LOG_LIMIT) errorLog.splice(0, errorLog.length - LOG_LIMIT);
     return entry;
   } catch (e) {

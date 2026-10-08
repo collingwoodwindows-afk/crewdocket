@@ -10,6 +10,15 @@ function isCustomerBranch(fileName) {
   return CUSTOMER_BRANCH.some((n) => base === n || base.startsWith(n + '-') || base.startsWith(n + '.'));
 }
 
+// Chunks main.js imports only when something happens — the crash reporter
+// loads when there is a crash to report. Never preloaded: a phone that never
+// crashes never fetches it.
+const ON_DEMAND = ['errorReport'];
+function isOnDemand(fileName) {
+  const base = fileName.split('/').pop();
+  return ON_DEMAND.some((n) => base.startsWith(n + '-') || base.startsWith(n + '.'));
+}
+
 // Strip HTML comments from the emitted index.html (script/style bodies are
 // left untouched).
 function stripHtmlComments(html) {
@@ -79,7 +88,7 @@ function bootGraph() {
           }
         };
         for (const file of entry.dynamicImports || []) {
-          if (!isCustomerBranch(file)) visit(file);
+          if (!isCustomerBranch(file) && !isOnDemand(file)) visit(file);
         }
 
         const fresh = (file) => !lean.includes('"' + base + file + '"');
