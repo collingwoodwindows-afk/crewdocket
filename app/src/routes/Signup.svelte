@@ -1322,7 +1322,7 @@
            in one call; this is the two-to-four seconds it takes. No progress
            percentage — a fake one is a lie about work we cannot see. -->
       <h1 class="su-title">Setting up {bizName.trim()}…</h1>
-      <p class="su-sub">Nothing has been sent to anybody. This is your side of it being written.</p>
+      <p class="su-sub">Nothing goes out to anyone — this only sets up your side.</p>
 
       <!-- WHAT IS ACTUALLY BEING MADE, NAMED.
            The old screen said "This takes a few seconds" and then held that

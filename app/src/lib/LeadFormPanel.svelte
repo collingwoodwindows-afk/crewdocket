@@ -40,6 +40,17 @@
     if (url) await copyText(url, 'Form link');
   }
 
+  // A business with its own website pastes a button instead of wiring up a
+  // form service: plain HTML, inline styles, no script — Wix, Squarespace,
+  // WordPress and GoDaddy all take it in an "embed code" or HTML block.
+  const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const buttonCode = $derived(url
+    ? `<a href="${escAttr(url)}" style="display:inline-block;padding:14px 22px;border-radius:10px;background:#2563eb;color:#ffffff;font:600 16px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none">Request a quote</a>`
+    : '');
+  async function copyButton() {
+    if (buttonCode) await copyText(buttonCode, 'Website button code');
+  }
+
   // The phone's own share sheet — straight to Facebook, Messages, a group
   // chat — where the device has one. On a touch screen it is the main
   // action; on a desk, Copy is.
@@ -76,6 +87,18 @@
       <p class="lfp-quiet" aria-busy="true">Setting up your form…</p>
     {/if}
     {#if problem}<p class="lfp-problem">{problem}</p>{/if}
+
+    {#if url}
+      <details class="lfp-site">
+        <summary>Put a button on your own website</summary>
+        <p class="lfp-site-line">
+          Paste this into an HTML or embed block where you want a “Request a quote” button.
+          It replaces a contact-form service — requests come straight here.
+        </p>
+        <textarea class="lfp-code" readonly rows="3" aria-label="Website button code" onfocus={(e) => e.currentTarget.select()} value={buttonCode}></textarea>
+        <button class="lfp-btn" type="button" onclick={copyButton}><Icon name="copy" size={14} /> Copy code</button>
+      </details>
+    {/if}
 
     <div class="lfp-offers">
       <span class="lfp-label">It offers</span>
@@ -115,6 +138,14 @@
   .lfp-primary:hover { background: var(--accent-solid-hover); color: #fff; }
   .lfp-quiet { margin: 0; color: var(--ink-3); font-size: var(--t-sm); }
   .lfp-problem { margin: 0; color: var(--warn, #f5a524); font-size: var(--t-sm); }
+  .lfp-site { border-top: 1px solid var(--line-1, var(--line-2)); padding-top: var(--s-3); }
+  .lfp-site summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); min-height: 32px; display: flex; align-items: center; }
+  .lfp-site[open] { display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start; }
+  .lfp-site-line { margin: 0; font-size: var(--t-sm); line-height: 1.55; color: var(--ink-2); }
+  .lfp-code {
+    width: 100%; box-sizing: border-box; resize: none; font-family: var(--font-mono); font-size: var(--t-xs, 12px); line-height: 1.5;
+    color: var(--ink-1); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 8px 10px;
+  }
   .lfp-offers { display: flex; flex-direction: column; gap: 4px; padding-top: var(--s-3); border-top: 1px solid var(--line-1, var(--line-2)); }
   .lfp-label { font-size: var(--t-xs, 12px); font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
   .lfp-services { margin: 0; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.5; }

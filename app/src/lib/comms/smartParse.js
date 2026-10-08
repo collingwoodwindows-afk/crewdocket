@@ -995,7 +995,8 @@ export function draftReply(parsed, ctx = {}, atMs = Date.now()) {
     return `${hi}thank you so much for thinking of us — we really appreciate the referral! Send their name and number and I'll reach out, or have them text this line anytime.`;
   }
   if (parsed.intent === 'payment') {
-    return `${hi}thank you! You can e-transfer us or I can send a secure card-payment link — whichever's easier. Want me to resend the invoice?`;
+    // Only what every business can do: how to pay is on the invoice page.
+    return `${hi}thank you! How to pay is right on the invoice — e-transfer details and all. Want me to resend it?`;
   }
   if (parsed.intent === 'praise') {
     const link = (ctx.reviewUrl || '').trim();

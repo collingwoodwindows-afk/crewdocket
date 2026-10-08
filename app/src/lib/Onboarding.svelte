@@ -487,8 +487,8 @@
     },
     {
       id: 'send',
-      label: 'Text the payment link',
-      line: 'The finished job already wrote the invoice. Open it, send it, and the customer gets a link they can pay from their phone.',
+      label: 'Send the invoice',
+      line: 'The finished job already wrote the invoice. Open it and send it — the customer gets a page with the total and how to pay you.',
       action: { label: 'Open invoices', href: '#/invoices' },
       // No signal exists for "a link was texted" — the app doesn't record it.
       // So this one is honest about being a manual tick…
@@ -606,12 +606,12 @@
       // signal for that is fine — done means the signal fired and the note IS
       // the proof.
       //
-      // For a hand-ticked step it was not. "Text the payment link" has no
+      // For a hand-ticked step it was not. "Send the invoice" has no
       // signal anywhere in the data — that is rule 2 of this file's own header,
       // and why it carries an "I've done this" button. Tick it on a workspace
       // with no invoices yet and the row read:
       //
-      //     ✓ Text the payment link    No invoice yet — finish a job and one
+      //     ✓ Send the invoice         No invoice yet — finish a job and one
       //                                appears here.
       //
       // A green tick next to a sentence flatly denying it, in the column whose
