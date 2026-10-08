@@ -1075,7 +1075,7 @@
           {:else if nextVisit}<span class="pill"><i class="pd" data-tone="green"></i>Next · {relativeDay(nextVisit.date)}{upcoming.length > 1 ? ' · +' + (upcoming.length - 1) + ' booked' : ''}</span>
           {:else if neverBooked && freshClient}<span class="pill"><i class="pd" data-tone="cobalt"></i>New client</span>
           {:else if neverBooked}<span class="pill"><i class="pd" data-tone="red"></i>Never booked</span>
-          {:else if effectiveCadence}<span class="pill">~{effectiveCadence}d cadence</span>{/if}
+          {:else if effectiveCadence}<span class="pill">About every {effectiveCadence === 1 ? 'day' : inDays(effectiveCadence)}</span>{/if}
           {#if clientTags.length > 0}<span class="pill">{clientTags[0]}</span>{/if}
           <!-- CONSENT TRAVELS WITH THE PERSON. Every surface that shows this
                human has to show it, or two screens disagree about whether the
@@ -1629,7 +1629,8 @@
                   <li>
                     <button class="row" type="button" onclick={() => { close(); onQuote?.(q.id ?? q.num); }}>
                       <span class="row-date mono">#{q.num ?? q.id ?? '—'}</span>
-                      <span class="row-main">{q.service || q.title || '—'}{q.date ? ' · ' + q.date : ''}</span>
+                      <!-- What it's for and when, in words: it read "— · 2026-10-06". -->
+                      <span class="row-main">{q.service || q.title || (Array.isArray(q.items) && q.items.find((it) => it?.description)?.description) || 'Quote'}{q.date ? ' · ' + relativeDay(q.date) : ''}</span>
                       <span class="row-status" data-tone={accepted ? 'green' : declined ? 'red' : 'amber'}>
                         <i class="pd"></i>{accepted ? 'Accepted' : declined ? 'Declined' : (q.status ? q.status[0].toUpperCase() + q.status.slice(1) : 'Draft')}
                       </span>
@@ -1683,7 +1684,7 @@
                   <li>
                     <button class="row" type="button" onclick={() => { close(); onInvoice?.(inv.id); }}>
                       <span class="row-date mono">#{inv.id || '—'}</span>
-                      <span class="row-main">{inv.date}{inv.notes ? ' · ' + inv.notes : ''}</span>
+                      <span class="row-main">{relativeDay(inv.date)}{inv.notes ? ' · ' + inv.notes : ''}</span>
                       <span class="row-status" data-tone={paid ? 'green' : 'amber'}><i class="pd"></i>{paid ? 'Paid' : 'Open'}</span>
                       <span class="row-amt mono num">{money(invoiceDue(inv))}</span>
                       <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>

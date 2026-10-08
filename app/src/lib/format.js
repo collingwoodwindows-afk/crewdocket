@@ -686,7 +686,10 @@ export function relativeDay(input) {
   if (diff === 1)  return 'Tomorrow';
   if (diff === -1) return 'Yesterday';
   if (diff > 1 && diff < 7) return d1.toLocaleDateString('en-CA', { weekday: 'long' });
-  return d1.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+  // Another year says so: "Fri, Aug 1" read as this August for an invoice
+  // from last year.
+  const otherYear = d1.getFullYear() !== d0.getFullYear();
+  return d1.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', ...(otherYear ? { year: 'numeric' } : {}) });
 }
 
 /**

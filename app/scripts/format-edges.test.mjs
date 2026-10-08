@@ -386,6 +386,16 @@ ok('a week out carries a date',
    /\d/.test(relativeDay(isoOffsetDays(todayISO(), 10))), relativeDay(isoOffsetDays(todayISO(), 10)));
 ok('the past never says "Tomorrow"',
    relativeDay(isoOffsetDays(todayISO(), -3)) !== 'Tomorrow');
+ok('a date in another year names its year',
+   relativeDay(isoOffsetDays(todayISO(), -400)).includes(String(new Date().getFullYear() - 1)) ||
+   relativeDay(isoOffsetDays(todayISO(), -400)).includes(String(new Date().getFullYear() - 2)),
+   relativeDay(isoOffsetDays(todayISO(), -400)));
+{
+  // A date earlier this year, far enough back to skip the near-day words.
+  const y = new Date().getFullYear();
+  const early = new Date().getMonth() >= 2 ? `${y}-01-15` : `${y}-12-20`;
+  ok("this year's dates stay short", !/\d{4}/.test(relativeDay(early)), relativeDay(early));
+}
 
 section('fmtTime');
 eq('morning',                   fmtTime('09:00'), '9am');
