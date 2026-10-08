@@ -172,7 +172,47 @@ function claimableNumber(raw) {
   return /^\+1[2-9]\d{2}[2-9]\d{6}$/.test(e) ? e : '';
 }
 
+// ─── Who may text ─────────────────────────────────────────────────────────
+// A business number costs money every month, so getting one is gated. The
+// door opens for EVERY business when TEXTING_OPEN is 'true'; until then the
+// CrewDocket team can open it for ONE business from the platform console
+// (textingAccounts/{org}.allowed). A suspended business keeps its number but
+// sends nothing until it is resumed. Pure: the functions read the flags,
+// this decides.
+//
+// @param {{ open?: boolean, configured?: boolean, acct?: object }} o
+// @returns {{ canClaim: boolean, canSend: boolean, reason: string }}
+function textingAccess({ open = false, configured = false, acct = {} } = {}) {
+  const a = acct || {};
+  if (!configured) return { canClaim: false, canSend: false, reason: 'not-configured' };
+  if (a.suspended === true) return { canClaim: false, canSend: false, reason: 'suspended' };
+  const entitled = open === true || a.allowed === true;
+  const hasNumber = !!a.number && a.status === 'active' && !!a.subSid;
+  return {
+    canClaim: entitled && !hasNumber,
+    canSend: hasNumber,
+    reason: hasNumber ? 'active' : entitled ? 'can-claim' : 'not-open'
+  };
+}
+
+/** What a platform action writes on textingAccounts/{org}, or null if unknown. */
+const PLATFORM_TEXTING_ACTIONS = Object.freeze(['allow', 'revoke', 'suspend', 'resume', 'cap']);
+function textingActionPatch(action, opts = {}) {
+  switch (action) {
+    case 'allow':   return { allowed: true };
+    case 'revoke':  return { allowed: false };
+    case 'suspend': return { suspended: true };
+    case 'resume':  return { suspended: false };
+    case 'cap': {
+      const n = Math.round(Number(opts.dailyCap));
+      return Number.isFinite(n) && n >= 1 && n <= 5000 ? { dailyCap: n } : null;
+    }
+    default: return null;
+  }
+}
+
 module.exports = {
+  textingAccess, PLATFORM_TEXTING_ACTIONS, textingActionPatch,
   normalizePhone, threadIdForPhone, phoneTail, scalarId, previewSnippet, areaCodeOf,
   OPT_OUT_KEYWORDS, RESUME_KEYWORDS, detectConsentKeyword, honourConsent,
   claimKeyOf, SEND_CLAIM_STALE_MS,

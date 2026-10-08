@@ -65,5 +65,18 @@ eq(s.signupsByDay.length, 30, 'thirty days of signups');
 eq(s.signupsByDay.reduce((n, d) => n + d.n, 0), 1, 'only signups inside the 30 days are charted');
 eq(s.bySource[0], { key: 'site-hero', n: 1 }, 'sources are tallied');
 
+// ── Texting accounts ─────────────────────────────────────────────────────
+eq(P.textingAccountRow(null, null), { number: '', allowed: false, suspended: false, requestedAt: 0, requestedArea: '', dailyCap: 0, textsMonth: 0, segmentsMonth: 0 }, 'no texting account reads as nothing');
+const ta = P.textingAccountRow({ number: '+17055550100', status: 'active', subSid: 'ACsecret', allowed: true, dailyCap: 300, requestedAt: '2026-10-01T12:00:00Z', requestedArea: '705' }, { textsOut: 41, segmentsOut: 57 });
+eq([ta.number, ta.allowed, ta.dailyCap, ta.textsMonth, ta.segmentsMonth, ta.requestedArea], ['+17055550100', true, 300, 41, 57, '705'], 'a live number with its month of use');
+ok(ta.requestedAt > 0, 'the request time is millis');
+ok(!JSON.stringify(ta).includes('ACsecret'), 'the subaccount id never reaches the console');
+eq(P.textingAccountRow({ number: '+17055550100', status: 'pending' }).number, '', 'a half-bought number is not shown as live');
+const asked = P.businessRow({ id: 'o3', org: { name: 'Asked' }, textingAcct: { requestedAt: NOW - 1000 } }, NOW);
+const granted = P.businessRow({ id: 'o4', org: { name: 'Granted' }, textingAcct: { requestedAt: NOW - 1000, allowed: true } }, NOW);
+const has = P.businessRow({ id: 'o5', org: { name: 'Has' }, textingAcct: { number: '+17055550199', status: 'active' }, textingMonth: { segmentsOut: 12 } }, NOW);
+const ts = P.summarize([asked, granted, has], NOW);
+eq([ts.numbers, ts.numberRequests, ts.segmentsMonth], [1, 1, 12], 'numbers live, requests waiting on the team, and the month of segments');
+
 console.log(`platform: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

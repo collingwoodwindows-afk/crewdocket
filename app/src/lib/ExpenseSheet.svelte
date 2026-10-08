@@ -7,7 +7,8 @@
   import TextField from './TextField.svelte';
   import Button from './Button.svelte';
   import Icon from './Icon.svelte';
-  import { store, canManage, createExpense, deleteExpense, restoreExpense } from './store.svelte.js';
+  import { store, canManage } from './store.svelte.js';
+  import { createExpense, deleteExpense, restoreExpense } from './expenseWrites.js';
   import { EXPENSE_CATEGORIES, categoryLabel, parseAmount, expenseProblem } from './expenses.js';
   import { moneyExact, todayISO, relativeDay, dayLabel } from './format.js';
   import { toast } from './toast.svelte.js';

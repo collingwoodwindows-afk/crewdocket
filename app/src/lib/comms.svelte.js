@@ -719,7 +719,9 @@ const TWILIO_SEND_URL = fnUrl('twilioSend');
 export function inAppTexting() {
   if (DEMO) return true;
   const t = store.settings?.texting;
-  return !!(t && typeof t === 'object' && typeof t.number === 'string' && t.number.trim());
+  // A paused number (the CrewDocket team's platform console) sends nothing:
+  // every Text button falls back to the phone until it is resumed.
+  return !!(t && typeof t === 'object' && typeof t.number === 'string' && t.number.trim() && t.status !== 'suspended');
 }
 
 function onPhoneDevice() {

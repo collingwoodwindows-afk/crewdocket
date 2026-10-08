@@ -93,11 +93,18 @@ async function recordForPhone(org, e164) {
 function requireManager(me) {
   if (!['owner', 'admin'].includes(me.role)) throw new HttpsError('permission-denied', 'Only the owner can set up texting.');
 }
-function requireOpen() {
-  if (String(TEXTING_OPEN.value()) !== 'true') {
-    throw new HttpsError('failed-precondition', 'not-open', { reason: 'not-open' });
-  }
-  if (!configured()) throw new HttpsError('unavailable', 'not-configured', { reason: 'not-configured' });
+// Open to every business (TEXTING_OPEN), or to this one because the team
+// allowed it from the platform console (lib/texting.js textingAccess).
+function accessFor(acct) {
+  return T.textingAccess({ open: String(TEXTING_OPEN.value()) === 'true', configured: configured(), acct });
+}
+async function requireOpen(org) {
+  const acct = (await accountRef(org).get()).data() || {};
+  const access = accessFor(acct);
+  if (access.reason === 'not-configured') throw new HttpsError('unavailable', 'not-configured', { reason: 'not-configured' });
+  if (access.reason === 'suspended') throw new HttpsError('failed-precondition', 'suspended', { reason: 'suspended' });
+  if (!access.canClaim && access.reason !== 'active') throw new HttpsError('failed-precondition', 'not-open', { reason: 'not-open' });
+  return acct;
 }
 
 // ─── textingNumbersAvailable ──────────────────────────────────────────────
@@ -107,9 +114,23 @@ exports.textingNumbersAvailable = onCall({ secrets: SECRETS }, async (request) =
   // `probe`: is the door open at all? No search, no Twilio call — Comms and
   // Settings ask once so they can say "coming soon" before anyone types.
   if (request.data?.probe === true) {
-    return { ok: true, open: String(TEXTING_OPEN.value()) === 'true' && configured() };
+    const acct = (await accountRef(me.org).get()).data() || {};
+    const access = accessFor(acct);
+    return { ok: true, open: access.canClaim || access.canSend, reason: access.reason, requested: !!acct.requestedAt };
   }
-  requireOpen();
+  // `request`: the door is shut for this business, and the owner wants in.
+  // Recorded on the server-only account doc; the CrewDocket team sees it in
+  // the platform console and opens the door (platformTexting 'allow').
+  if (request.data?.request === true) {
+    if (me.role !== 'owner') throw new HttpsError('permission-denied', 'Only the owner can ask for a business number.');
+    const area = String(request.data?.areaCode || '').replace(/\D/g, '').slice(0, 3);
+    await accountRef(me.org).set({
+      requestedAt: FieldValue.serverTimestamp(), requestedBy: me.uid, ...(area ? { requestedArea: area } : {})
+    }, { merge: true });
+    logger.info('textingNumbersAvailable: number requested', { org: me.org });
+    return { ok: true, requested: true };
+  }
+  await requireOpen(me.org);
   const areaCode = String(request.data?.areaCode || '').replace(/\D/g, '').slice(0, 3);
   const country = request.data?.country === 'US' ? 'US' : 'CA';
   try {
@@ -136,7 +157,7 @@ exports.textingNumbersAvailable = onCall({ secrets: SECRETS }, async (request) =
 exports.textingClaimNumber = onCall({ secrets: SECRETS }, async (request) => {
   const me = requireMember(request);
   if (me.role !== 'owner') throw new HttpsError('permission-denied', 'Only the owner can get the business a number.');
-  requireOpen();
+  await requireOpen(me.org);
   const wanted = T.claimableNumber(request.data?.number);
   if (!wanted) throw new HttpsError('invalid-argument', 'invalid-number');
 
@@ -201,6 +222,9 @@ exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (r
   try {
     if (!configured()) return res.status(503).json({ ok: false, error: 'not-configured' });
     const acct = (await accountRef(me.org).get()).data() || {};
+    if (acct.suspended === true) {
+      return res.status(403).json({ ok: false, error: 'Texting is paused for this business. Contact CrewDocket.', code: 'suspended' });
+    }
     if (!acct.number || acct.status !== 'active' || !acct.subSid) {
       return res.status(409).json({ ok: false, error: 'no-number' });
     }

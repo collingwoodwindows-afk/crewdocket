@@ -16,7 +16,8 @@
   // current quarter, current month, last 12 weeks).
 
   import { onMount, untrack } from 'svelte';
-  import { store, isAdminView, isCrewKey, deleteExpense, restoreExpense } from '../lib/store.svelte.js';
+  import { store, isAdminView, isCrewKey } from '../lib/store.svelte.js';
+  import { deleteExpense, restoreExpense } from '../lib/expenseWrites.js';
   import { sumExpenses, byCategory, categoryLabel, expenseAmount } from '../lib/expenses.js';
   import { navigate } from '../lib/router.svelte.js';
   import { money, moneyExact, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';

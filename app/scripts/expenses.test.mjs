@@ -73,7 +73,9 @@ eq('the data layer has an expenses collection', COLLECTIONS.expenses, 'expenses'
 ok(/'expenses'/.test(read('lib/data/backends.js').match(/CREW_HIDDEN = new Set\(\[[^\]]*\]\)/)?.[0] || ''), 'crew phones never subscribe to it');
 const store = read('lib/store.svelte.js');
 ok(/if \(want\('expenses'\)\)\s+store\.expenses = L\.rows\('expenses'\)/.test(store), 'the store loads it');
-ok(/export async function createExpense\(/.test(store) && /export async function deleteExpense\(/.test(store), 'the store can add and remove one');
+const writes = read('lib/expenseWrites.js');
+ok(/export async function createExpense\(/.test(writes) && /export async function deleteExpense\(/.test(writes), 'the app can add and remove one');
+ok(!/function createExpense\(/.test(store), 'the writers stay off the boot path (not in the store)');
 ok(/key: 'expenses'/.test(read('lib/backup.js')), 'backup includes it');
 const rules = readFileSync(join(ROOT, 'firestore.rules'), 'utf8');
 ok(/match \/expenses\/\{id\}\s*\{\s*allow read, write: if manager\(o\); \}/.test(rules), 'rules: the office reads and writes expenses, crew cannot');

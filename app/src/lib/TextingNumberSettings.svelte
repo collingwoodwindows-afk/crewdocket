@@ -18,6 +18,7 @@
 
   const texting = $derived(store.settings?.texting || null);
   const number = $derived(typeof texting?.number === 'string' ? texting.number : '');
+  const paused = $derived(texting?.status === 'suspended');
   const isOwner = $derived(store.currentUser?.role === 'owner');
 
   function areaFrom(raw) {
@@ -28,7 +29,7 @@
   let areaCode = $state('');
   $effect(() => { if (!areaCode) areaCode = areaFrom(store.settings?.business?.phone); });
 
-  let busy = $state('');           // '' | 'search' | 'claim'
+  let busy = $state('');           // '' | 'search' | 'claim' | 'ask'
   let options = $state(null);      // [{ number, locality, region }] once searched
   let nearby = $state(false);
   let picked = $state('');
@@ -73,6 +74,22 @@
     }
   }
 
+  // The door is shut for this business: the owner can ask for a number, and
+  // the CrewDocket team opens it from the platform console.
+  async function ask() {
+    if (busy) return;
+    busy = 'ask';
+    try {
+      if (!DEMO) await callFunction('textingNumbersAvailable', { request: true, areaCode: String(areaCode || '').replace(/\D/g, '').slice(0, 3) });
+      textingDoor.requested = true;
+      toast.success("Asked. We'll set up your number and let you know.");
+    } catch (e) {
+      toast.error(reasonOf(e));
+    } finally {
+      busy = '';
+    }
+  }
+
   async function claim() {
     if (busy || !picked) return;
     busy = 'claim';
@@ -98,12 +115,19 @@
   {#if number}
     <div class="tn-have">
       <span class="tn-num num">{formatPhone(number)}</span>
-      <span class="tn-state"><span class="tn-dot"></span>{texting?.status === 'active' ? 'Active' : (texting?.status || 'Active')}</span>
+      <span class="tn-state" class:paused><span class="tn-dot"></span>{paused ? 'Paused' : 'Active'}</span>
     </div>
-    <p class="tn-line">
-      Texts from the app go out from this number, and replies come back to Messages for
-      the whole office. Put it on your truck, your website and your invoices.
-    </p>
+    {#if paused}
+      <p class="tn-line">
+        Texting from this number is paused, so every Text button sends from your phone for now.
+        Replies still come in. Write to <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a> to turn it back on.
+      </p>
+    {:else}
+      <p class="tn-line">
+        Texts from the app go out from this number, and replies come back to Messages for
+        the whole office. Put it on your truck, your website and your invoices.
+      </p>
+    {/if}
   {:else if !isOwner}
     <p class="tn-line">The owner can get the business its own texting number here.</p>
   {:else}
@@ -113,7 +137,19 @@
       every Text button sends from your phone.
     </p>
     {#if closed || shut}
-      <p class="tn-closed"><Icon name="clock" size={13} /> {closed || "Business numbers aren't open yet — coming soon. Until then, every Text button sends from your phone."}</p>
+      {#if textingDoor.requested}
+        <p class="tn-closed"><Icon name="check" size={13} /> You've asked for a number. We'll set it up and let you know — until then, every Text button sends from your phone.</p>
+      {:else}
+        <p class="tn-closed"><Icon name="clock" size={13} /> Business numbers are being opened a few businesses at a time. Ask for yours and we'll set it up.</p>
+        <form class="tn-search" onsubmit={(e) => { e.preventDefault(); ask(); }}>
+          <label class="tn-label" for="tn-area-ask">Area code</label>
+          <input id="tn-area-ask" class="tn-in num" type="text" inputmode="numeric" maxlength="3" autocomplete="off"
+            enterkeyhint="send" placeholder={bizAreaCode() || 'e.g. 416'} bind:value={areaCode} />
+          <Button variant="secondary" loading={busy === 'ask'} onclick={ask}>
+            {#snippet children()}Ask for a number{/snippet}
+          </Button>
+        </form>
+      {/if}
     {:else if textingDoor.known}
       <form class="tn-search" onsubmit={(e) => { e.preventDefault(); search(); }}>
         <label class="tn-label" for="tn-area">Area code</label>
@@ -153,6 +189,8 @@
   .tn-have { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
   .tn-num { font-size: var(--t-xl, 22px); font-weight: 700; color: var(--ink-0); }
   .tn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green, #22c55e); }
+  .tn-state.paused .tn-dot { background: var(--amber); }
+  .tn-line a { color: inherit; }
   .tn-state { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--ink-2); }
   .tn-line { margin: 0; max-width: 62ch; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
   .tn-closed { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); color: var(--ink-2); }

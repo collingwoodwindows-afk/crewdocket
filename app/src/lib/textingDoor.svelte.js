@@ -9,7 +9,7 @@
 import { callFunction } from './firestore.js';
 import { DEMO } from './demo.js';
 
-export const textingDoor = $state({ known: false, open: false });
+export const textingDoor = $state({ known: false, open: false, requested: false });
 
 let asked = false;
 
@@ -18,7 +18,7 @@ export function checkTextingDoor() {
   asked = true;
   if (DEMO) { textingDoor.open = true; textingDoor.known = true; return; }
   callFunction('textingNumbersAvailable', { probe: true })
-    .then((r) => { textingDoor.open = r?.open === true; })
+    .then((r) => { textingDoor.open = r?.open === true; textingDoor.requested = r?.requested === true; })
     // A server that predates the probe answers with its "not-open" refusal;
     // anything else (offline, a cold start that failed) leaves the offer up —
     // the search itself still reports exactly what went wrong.

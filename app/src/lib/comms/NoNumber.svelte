@@ -8,6 +8,7 @@
   // that works right now.
   import Icon from '../Icon.svelte';
   import { textingDoor, checkTextingDoor } from '../textingDoor.svelte.js';
+  import { store } from '../store.svelte.js';
 
   let { onnew = null } = $props();
   checkTextingDoor();
@@ -37,9 +38,14 @@
     </p>
     {#if textingDoor.known && textingDoor.open}
       <a class="nn-link" href="#/settings?s=set-texting">Get a business number <Icon name="arrow-right" size={13} /></a>
+    {:else if textingDoor.known && textingDoor.requested}
+      <p class="nn-soon"><Icon name="check" size={13} /> You've asked for one. We'll set it up and let you know.</p>
+    {:else if textingDoor.known && store.currentUser?.role === 'owner'}
+      <!-- Not a search that can only say "not open yet": the owner asks, the
+           CrewDocket team opens it from the platform console. -->
+      <a class="nn-link" href="#/settings?s=set-texting">Ask for a business number <Icon name="arrow-right" size={13} /></a>
     {:else if textingDoor.known}
-      <!-- Not a link to a search that can only say "not open yet". -->
-      <p class="nn-soon"><Icon name="clock" size={13} /> Coming soon. Until then, texts go out from your phone.</p>
+      <p class="nn-soon"><Icon name="clock" size={13} /> The owner can ask for one in Settings. Until then, texts go out from your phone.</p>
     {/if}
   </div>
 </section>

@@ -121,6 +121,29 @@ function eq(got, want, name) {
   try { createTwilio({ accountSid: '', authToken: '' }); } catch (e) { noCfg = e; }
   ok(noCfg && noCfg.status === 503, 'no credentials is a clear "not configured"');
 
+  // ── Who may text ───────────────────────────────────────────────────────
+  const live = { number: '+17055550100', status: 'active', subSid: 'ACsub' };
+  eq(T.textingAccess({ open: true, configured: false, acct: {} }).reason, 'not-configured', 'no Twilio account: nobody gets a number');
+  eq(T.textingAccess({ open: false, configured: true, acct: {} }), { canClaim: false, canSend: false, reason: 'not-open' }, 'door shut, not allowed: no number');
+  eq(T.textingAccess({ open: true, configured: true, acct: {} }), { canClaim: true, canSend: false, reason: 'can-claim' }, 'door open: any business may claim');
+  eq(T.textingAccess({ open: false, configured: true, acct: { allowed: true } }), { canClaim: true, canSend: false, reason: 'can-claim' }, 'door shut but the team allowed this business: it may claim');
+  eq(T.textingAccess({ open: false, configured: true, acct: live }), { canClaim: false, canSend: true, reason: 'active' }, 'a business with a number keeps sending even if the door shuts');
+  eq(T.textingAccess({ open: true, configured: true, acct: { ...live, suspended: true } }), { canClaim: false, canSend: false, reason: 'suspended' }, 'a suspended business sends nothing, door open or not');
+  eq(T.textingAccess({ open: true, configured: true, acct: { ...live, allowed: false } }).canSend, true, 'revoking the allowance does not take away a number already bought');
+  eq(T.textingAccess({ open: true, configured: true, acct: { number: '+17055550100', status: 'pending', subSid: 'ACsub' } }).reason, 'can-claim', 'a half-finished purchase can be retried');
+  eq(T.textingAccess({ open: true, configured: true, acct: null }).reason, 'can-claim', 'a missing account doc is an empty one');
+  eq(T.textingAccess({ open: 'true', configured: true, acct: {} }).reason, 'not-open', 'only a real true opens the door');
+  eq(T.textingActionPatch('allow'), { allowed: true }, 'allow');
+  eq(T.textingActionPatch('revoke'), { allowed: false }, 'revoke');
+  eq(T.textingActionPatch('suspend'), { suspended: true }, 'suspend');
+  eq(T.textingActionPatch('resume'), { suspended: false }, 'resume');
+  eq(T.textingActionPatch('cap', { dailyCap: '150' }), { dailyCap: 150 }, 'a daily cap is a whole number');
+  eq(T.textingActionPatch('cap', { dailyCap: 0 }), null, 'a zero cap is refused (suspend instead)');
+  eq(T.textingActionPatch('cap', { dailyCap: 99999 }), null, 'an absurd cap is refused');
+  eq(T.textingActionPatch('cap', {}), null, 'a cap needs a number');
+  eq(T.textingActionPatch('delete'), null, 'unknown actions are refused');
+  eq(T.textingActionPatch('__proto__'), null, 'prototype names are not actions');
+
   console.log(`\ntexting: ${pass} passed, ${fail} failed`);
   if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
 })();

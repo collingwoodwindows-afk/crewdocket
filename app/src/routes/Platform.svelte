@@ -3,10 +3,12 @@
   // Rendered by App.svelte OUTSIDE the business shell: the people who run
   // CrewDocket may have no business of their own. Everything comes from one
   // callable (functions/platform-fns.js), which refuses anyone not on its
-  // allow-list — this page only draws what it is given. Read-only.
+  // allow-list — this page only draws what it is given. The one thing it
+  // changes is who may have a business texting number (platformTexting).
   import { onMount } from 'svelte';
   import { callFunction, signOut } from '../lib/firestore.js';
   import { TRADE_OPTIONS } from '../lib/trades.js';
+  import { formatPhone } from '../lib/format.js';
   import { store } from '../lib/store.svelte.js';
 
   let data = $state(null);
@@ -65,6 +67,46 @@
   }
 
   const maxDay = $derived(Math.max(1, ...(data?.summary?.signupsByDay || []).map((d) => d.n)));
+
+  // ── Business numbers ──────────────────────────────────────────────────
+  // Every business that has a number, was allowed one, or asked for one.
+  // Asks first (they're waiting on us), then paused, then live by use.
+  const tx = (r) => r.textingAccount || {};
+  const numberRows = $derived((data?.rows || [])
+    .filter((r) => { const t = tx(r); return t.number || t.allowed || t.requestedAt || t.suspended; })
+    .slice()
+    .sort((a, b) => {
+      const rank = (r) => { const t = tx(r); return t.requestedAt && !t.number && !t.allowed ? 0 : t.suspended ? 1 : t.number ? 2 : 3; };
+      return rank(a) - rank(b) || tx(b).segmentsMonth - tx(a).segmentsMonth || tx(b).requestedAt - tx(a).requestedAt;
+    }));
+  const allowable = $derived((data?.rows || []).filter((r) => { const t = tx(r); return !t.number && !t.allowed && !t.requestedAt; }));
+  let pick = $state('');
+  let acting = $state('');          // `${org}:${action}` while a call is out
+  let actError = $state('');
+  let capDraft = $state({});        // org → typed cap
+
+  function numberState(r) {
+    const t = tx(r);
+    if (t.suspended) return { label: 'Paused', tone: 'amber' };
+    if (t.number) return { label: 'Live', tone: 'green' };
+    if (t.allowed) return { label: 'Allowed · not claimed yet', tone: 'blue' };
+    return { label: 'Asked ' + ago(t.requestedAt) + (t.requestedArea ? ' · area ' + t.requestedArea : ''), tone: 'amber' };
+  }
+
+  async function act(r, action, extra = {}) {
+    if (acting) return;
+    if (action === 'suspend' && !confirm(`Pause texting for ${r.name}? Their Text buttons fall back to the phone until you resume it. Replies still arrive.`)) return;
+    acting = r.id + ':' + action; actError = '';
+    try {
+      const res = await callFunction('platformTexting', { org: r.id, action, ...extra });
+      const t = r.textingAccount || (r.textingAccount = {});
+      for (const k of ['allowed', 'suspended', 'dailyCap']) if (k in res) t[k] = res[k];
+      if (action === 'cap') capDraft[r.id] = '';
+      if (pick === r.id) pick = '';
+    } catch (e) {
+      actError = `${r.name}: ` + (/permission-denied/.test(String(e?.code || '')) ? 'not allowed.' : (e?.message || 'that did not go through.'));
+    } finally { acting = ''; }
+  }
 </script>
 
 <div class="pf">
@@ -133,6 +175,58 @@
           {:else}<p class="muted">Nothing yet.</p>{/if}
         </div>
       {/each}
+    </section>
+
+    <section class="pf-card">
+      <div class="tbl-head">
+        <h2>Business numbers <span class="muted">{n(s.numbers)} live{s.numberRequests ? ` · ${n(s.numberRequests)} waiting on you` : ''} · {n(s.segmentsMonth)} segments this month</span></h2>
+        {#if allowable.length}
+          <form class="tbl-tools" onsubmit={(e) => { e.preventDefault(); const r = allowable.find((x) => x.id === pick); if (r) act(r, 'allow'); }}>
+            <select class="pf-in" bind:value={pick} aria-label="Business to allow a number">
+              <option value="">Allow another business…</option>
+              {#each allowable as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
+            </select>
+            <button class="pf-btn" type="submit" disabled={!pick || !!acting}>Allow</button>
+          </form>
+        {/if}
+      </div>
+      <p class="muted">A business can claim a number once it's allowed here (or once texting opens to everyone). Pausing stops sends from the app; the number and its replies stay.</p>
+      {#if actError}<p class="pf-err" role="alert">{actError}</p>{/if}
+      {#if numberRows.length}
+        <ul class="nums">
+          {#each numberRows as r (r.id)}
+            {@const t = tx(r)}
+            {@const st = numberState(r)}
+            <li>
+              <span class="who">
+                <b>{r.name}</b>
+                <small><i class="dot" data-t={st.tone}></i>{st.label}{t.number ? ' · ' + formatPhone(t.number) : ''}{r.ownerEmail ? ' · ' : ''}{#if r.ownerEmail}<a href="mailto:{r.ownerEmail}">{r.ownerEmail}</a>{/if}</small>
+              </span>
+              <span class="use num">{#if t.number}{n(t.textsMonth)} texts · {n(t.segmentsMonth)} segments<em>{' this month'}</em>{/if}</span>
+              <span class="ctl">
+                {#if t.number}
+                  <form class="cap" onsubmit={(e) => { e.preventDefault(); act(r, 'cap', { dailyCap: capDraft[r.id] }); }}>
+                    <input class="pf-in num" type="number" min="1" max="5000" inputmode="numeric" placeholder={String(t.dailyCap || 300)}
+                      aria-label="Daily cap for {r.name}" bind:value={capDraft[r.id]} />
+                    <button class="pf-btn quiet" type="submit" disabled={!capDraft[r.id] || !!acting}>Set daily cap</button>
+                  </form>
+                  {#if t.suspended}
+                    <button class="pf-btn" type="button" disabled={!!acting} onclick={() => act(r, 'resume')}>Resume</button>
+                  {:else}
+                    <button class="pf-btn quiet" type="button" disabled={!!acting} onclick={() => act(r, 'suspend')}>Pause</button>
+                  {/if}
+                {:else if t.allowed}
+                  <button class="pf-btn quiet" type="button" disabled={!!acting} onclick={() => act(r, 'revoke')}>Take back</button>
+                {:else}
+                  <button class="pf-btn" type="button" disabled={!!acting} onclick={() => act(r, 'allow')}>{acting === r.id + ':allow' ? 'Allowing…' : 'Allow'}</button>
+                {/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted pad">No business has a number or has asked for one yet.</p>
+      {/if}
     </section>
 
     {#if nudge.length}
@@ -236,6 +330,18 @@
   .tally li:first-child { border-top: 0; }
   .tally b { color: var(--ink-0); }
 
+  .nums { list-style: none; margin: 0; padding: 0; }
+  .nums li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
+  .nums .use { color: var(--ink-1); white-space: nowrap; }
+  .nums .use em { font-style: normal; color: var(--ink-3); }
+  .nums .ctl { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .nums .cap { display: flex; gap: 4px; align-items: center; }
+  .nums .cap .pf-in { width: 84px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--ink-4); }
+  .dot[data-t="green"] { background: var(--green, #22c55e); }
+  .dot[data-t="amber"] { background: var(--amber); }
+  .dot[data-t="blue"] { background: var(--cwc-cobalt-2, #3b82f6); }
+  .pf-err { margin: 0 0 var(--s-3); color: var(--red, #ef4444); font-size: var(--t-sm); font-weight: 600; }
   .nudge { list-style: none; margin: 0; padding: 0; }
   .nudge li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
   .nudge b { color: var(--ink-0); }
@@ -272,5 +378,7 @@
     .tr .who { grid-column: 1 / -1; }
     .tr .r { text-align: left; }
     .tr [data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: var(--ink-3); font-weight: 600; }
+    .nums li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .nums .ctl { justify-content: flex-start; }
   }
 </style>

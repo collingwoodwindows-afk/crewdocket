@@ -86,12 +86,33 @@ function businessRow(raw, now = Date.now()) {
     paidInvoices: Number(counts.paidInvoices) || 0,
     leads: Number(counts.leads) || 0,
     texting: !!(settings.texting && settings.texting.number),
+    textingAccount: textingAccountRow(raw.textingAcct, raw.textingMonth),
     lastActive
   };
   row.stage = stageOf(row);
   row.stageLabel = STAGES[row.stage];
   row.activeThisWeek = lastActive > 0 && now - lastActive < 7 * DAY;
   return row;
+}
+
+/**
+ * What the console shows about a business's texting number: whether the team
+ * let it have one, whether it is paused, whether the owner asked, and the
+ * month's use. Never the subaccount id.
+ */
+function textingAccountRow(acct, month) {
+  const a = acct && typeof acct === 'object' ? acct : {};
+  const m = month && typeof month === 'object' ? month : {};
+  return {
+    number: typeof a.number === 'string' && a.status === 'active' ? a.number : '',
+    allowed: a.allowed === true,
+    suspended: a.suspended === true,
+    requestedAt: ms(a.requestedAt),
+    requestedArea: typeof a.requestedArea === 'string' ? a.requestedArea : '',
+    dailyCap: Number(a.dailyCap) || 0,
+    textsMonth: Number(m.textsOut) || 0,
+    segmentsMonth: Number(m.segmentsOut) || 0
+  };
 }
 
 /** Totals across every business, for the cards at the top of the panel. */
@@ -121,6 +142,9 @@ function summarize(rows, now = Date.now()) {
     paidInvoices: rows.reduce((s, r) => s + r.paidInvoices, 0),
     clients: rows.reduce((s, r) => s + r.clients, 0),
     crew: rows.reduce((s, r) => s + Math.max(0, r.members - 1), 0),
+    numbers: rows.filter((r) => r.textingAccount && r.textingAccount.number).length,
+    numberRequests: rows.filter((r) => r.textingAccount && r.textingAccount.requestedAt && !r.textingAccount.number && !r.textingAccount.allowed).length,
+    segmentsMonth: rows.reduce((s, r) => s + ((r.textingAccount && r.textingAccount.segmentsMonth) || 0), 0),
     funnel,
     byTrade: tally('trade'),
     byRegion: tally('region'),
@@ -129,4 +153,4 @@ function summarize(rows, now = Date.now()) {
   };
 }
 
-module.exports = { isPlatformAdmin, pricedServices, businessRow, summarize, stageOf, STAGES };
+module.exports = { isPlatformAdmin, pricedServices, businessRow, summarize, stageOf, STAGES, textingAccountRow };
