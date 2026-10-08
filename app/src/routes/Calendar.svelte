@@ -3309,6 +3309,14 @@
   .slot-job[data-status="conf"] .sj-time::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: none; margin-right: 6px; vertical-align: 1px; }
   .slot-job[data-status="done"] .sj-time::before { background: var(--green); }
   .slot-job[data-status="conf"] .sj-time::before { background: var(--accent); }
+  /* On the hour, the gutter beside the card already says the time — at every
+     width, not only on a phone. In the desktop day column the card printed
+     "11am" beside the "11am" gutter and squeezed the name to "Spring cle…".
+     A done or confirmed job keeps its dot; a 9:30 still says 9:30. */
+  .slot-job.on-hour { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .slot-job.on-hour .sj-time { font-size: 0; }
+  .slot-job.on-hour[data-status="sched"] .sj-time { display: none; }
+  .slot-job.on-hour[data-status="sched"] .sj-main { grid-column: 1 / span 2; }
 
   .sj-main {
     display: flex;
