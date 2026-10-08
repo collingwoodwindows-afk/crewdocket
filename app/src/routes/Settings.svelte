@@ -42,6 +42,7 @@
   import Panel from '../lib/Panel.svelte';
   import Modal from '../lib/Modal.svelte';
   import Icon from '../lib/Icon.svelte';
+  import ActionMenu from '../lib/ActionMenu.svelte';
   import AutomationSettings from '../lib/AutomationSettings.svelte';
   import TextingNumberSettings from '../lib/TextingNumberSettings.svelte';
   import AlertSettings from '../lib/AlertSettings.svelte';
@@ -610,6 +611,16 @@
     const r = rowRate(row);
     return Number.isFinite(r) && (r !== live.rate || !live.priced);
   };
+  // A phone row's move / reset / remove, behind one ⋯ — so the name gets the
+  // whole width of its line instead of being clipped at "Garden bed maintenanc".
+  function rowMenu(row, i) {
+    return [
+      { key: 'up', label: 'Move up', icon: 'chevron-up', disabled: i === 0, onclick: () => moveRow(i, -1) },
+      { key: 'down', label: 'Move down', icon: 'chevron-down', disabled: i === pbRows.length - 1, onclick: () => moveRow(i, 1) },
+      ...(row.known && !rowAtDefault(row) ? [{ key: 'reset', label: 'Reset to default', icon: 'arrow-left', onclick: () => resetRow(row) }] : []),
+      { key: 'remove', label: 'Remove', icon: 'trash', danger: true, onclick: () => removeRow(row) }
+    ];
+  }
   const rowAtDefault = (row) => (
     row.known &&
     !row.hidden &&
@@ -1407,6 +1418,12 @@
               />
             {/if}
           </div>
+
+          {#if phone && !row.hidden}
+            <div class="pb-more">
+              <ActionMenu items={rowMenu(row, i)} label="{row.label || 'Service'} options" />
+            </div>
+          {/if}
 
           <div class="pb-acts">
             {#if row.hidden}
@@ -2522,5 +2539,30 @@
     .log-who { display: none; }
     .cf-row { grid-template-columns: 66px minmax(0, 1fr); }
     .cf-detail { grid-column: 2; }
+  }
+
+  /* Phones — the same width `phone` watches, so the ⋯ menu and the layout
+     that needs it always arrive together. */
+  @media (max-width: 720px) {
+    /* The name takes its whole line — sharing it with the price clipped
+       "Garden bed maintenanc" and "Debris haul-away and d". The line below
+       is price, unit, and one ⋯ for move / reset / remove. */
+    .pb-row {
+      grid-template-columns: 112px minmax(0, 1fr) 44px;
+      gap: var(--s-2);
+      padding: var(--s-3) 0 var(--s-3) 10px;
+      align-items: center;
+    }
+    .pb-name { grid-column: 1 / -1; grid-row: 1; }
+    .pb-rate { grid-column: 1; grid-row: 2; }
+    .pb-rate .in-wrap { width: 100%; }
+    .pb-unit { grid-column: 2; grid-row: 2; }
+    .pb-unit .in { width: 100%; }
+    .pb-more { grid-column: 3; grid-row: 2; justify-self: end; }
+    .pb-move { display: none; }
+    .pb-acts { display: none; }
+    /* A removed row: just its Restore, where the unit was. */
+    .pb-row.is-removed .pb-unit { display: none; }
+    .pb-row.is-removed .pb-acts { display: flex; grid-column: 2 / -1; grid-row: 2; justify-self: end; }
   }
 </style>
