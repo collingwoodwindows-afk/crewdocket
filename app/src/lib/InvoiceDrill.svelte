@@ -39,6 +39,7 @@
   import Modal, { isSheetViewport, watchSheetViewport } from './Modal.svelte';
   import Button from './Button.svelte';
   import Icon from './Icon.svelte';
+  import ActionMenu from './ActionMenu.svelte';
   import { haptic, HAPTIC } from './haptics.js';
   import DrillShell from './DrillShell.svelte';
   import InlineEdit from './InlineEdit.svelte';
@@ -660,9 +661,25 @@
     const phone = String(c.phone).replace(/[^\d+]/g, '');
     // iOS uses `&body=`, Android typically uses `?body=`. Both UAs accept
     // the `?` form. encodeURIComponent so newlines + ampersands survive.
-    noteSent('text');
-    location.href = `sms:${phone}?body=${encodeURIComponent(smsBody)}`;
+    // A paid invoice's text is the receipt. It used to be the invoice body —
+    // "here's your invoice for $0" with the e-transfer address, asking a
+    // customer who had just paid to pay.
+    if (!paid) noteSent('text');
+    location.href = `sms:${phone}?body=${encodeURIComponent(paid ? receiptBody : smsBody)}`;
   }
+
+  // On a phone, one "Mark paid" that asks how — three equal method buttons
+  // ("Mark paid" / "Cash" / "Cheque") hid which method the first one
+  // recorded (e-transfer).
+  let payMenu = $state(null);
+  // Opened a tick later: the tap that asks for it is still bubbling, and the
+  // menu's outside-click listener would take that same tap as a dismissal.
+  function openPayMenu() { setTimeout(() => payMenu?.show(), 0); }
+  const payItems = [
+    { key: 'etransfer', label: 'E-transfer', icon: 'dollar', onclick: () => doMarkPaid('etransfer') },
+    { key: 'cash', label: 'Cash', icon: 'dollar', onclick: () => doMarkPaid('cash') },
+    { key: 'cheque', label: 'Cheque', icon: 'dollar', onclick: () => doMarkPaid('cheque') }
+  ];
 
   // In-app SMS — opens the Send-SMS tab. The composer reads
   // `initialBody` and pre-fills the textarea so Sam can review or edit
@@ -810,7 +827,7 @@
           title={consent.blocked ? consentSentence(consent) : "Open phone's SMS app with the invoice link pre-filled"}
         >
           {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
-          {#snippet children()}Text now{/snippet}
+          {#snippet children()}{paid ? 'Text receipt' : 'Text now'}{/snippet}
         </Button>
       {/if}
       <!-- Only with a business texting number: without one this is the same
@@ -954,11 +971,22 @@
             </Button>
             <!-- Paid on the spot before it was ever sent — the crew took
                  cash, or the e-transfer beat the invoice. -->
-            <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('etransfer')}>
-              {#snippet children()}{sheetPhone ? 'Mark paid' : 'Mark paid · e-transfer'}{/snippet}
-            </Button>
-            <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('cash')}>
-              {#snippet children()}Cash{/snippet}
+            {#if sheetPhone}
+              <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={openPayMenu}>
+                {#snippet children()}Mark paid…{/snippet}
+              </Button>
+            {:else}
+              <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('etransfer')}>
+                {#snippet children()}Mark paid · e-transfer{/snippet}
+              </Button>
+              <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('cash')}>
+                {#snippet children()}Cash{/snippet}
+              </Button>
+            {/if}
+          {:else if !paid && sheetPhone}
+            <Button variant="primary" size="md" loading={busy === 'paid'} onclick={openPayMenu}>
+              {#snippet icon()}<Icon name="check" size={14} />{/snippet}
+              {#snippet children()}Mark paid…{/snippet}
             </Button>
           {:else if !paid}
             <Button variant="primary" size="md" loading={busy === 'paid'} onclick={() => doMarkPaid('etransfer')}>
@@ -1012,6 +1040,8 @@
         {/snippet}
 
         {#snippet children()}
+          <!-- Lives inside the sheet so it opens on top of it. -->
+          <ActionMenu bind:this={payMenu} headless items={payItems} label="How did they pay?" />
           <!-- The send routes, on a phone. Downstairs the commit bar is one
                row of equal shares, so with the three pay buttons already in it
                these four would each get 42px and lose their labels. Here they

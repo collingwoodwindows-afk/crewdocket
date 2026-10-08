@@ -26,6 +26,11 @@ ok(/initialBody=\{paid \? receiptBody : smsBody\}/.test(src), 'a paid invoice pr
 const block = src.slice(src.indexOf('const receiptBody'), src.indexOf('// Review request body'));
 ok(/moneyExact\(billed\)/.test(block) && !/money(Exact)?\(due\)/.test(block), 'the receipt quotes what was paid (billed, to the cent), never the $0 balance');
 ok(/Your receipt: \$\{url\}/.test(block), 'it carries the customer link');
+// The phone's own Messages route too: on a paid invoice "Text receipt" opened
+// with the INVOICE body — "here's your invoice for $0" and where to send money.
+const native = src.slice(src.indexOf('async function textInvoiceNative'), src.indexOf('async function textInvoiceInApp'));
+ok(/paid \? receiptBody : smsBody/.test(native), 'a paid invoice texted from the phone sends the receipt, not the invoice');
+ok(/\{paid \? 'Text receipt' : 'Text now'\}/.test(src), 'and its button says so');
 
 // Render the template with realistic values and check its encoding.
 const tpl = (block.match(/`Hi \$\{firstName\}[^`]*`/) || [''])[0];
