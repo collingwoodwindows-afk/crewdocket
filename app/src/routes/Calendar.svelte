@@ -1595,7 +1595,9 @@
           <!-- Collapsed on a phone, this header is the section's whole
                presence, so it names the month rather than whichever inner
                view happens to be selected behind it. -->
-          <span class="eyebrow">{compact && !monthOpen ? 'Browse' : isPhone && mobileView === 'agenda' ? 'Agenda' : 'Month'}</span>
+          <!-- "Month", not "Browse": the toggle beside it already says Browse,
+               and the header read the word twice. -->
+          <span class="eyebrow">{isPhone && mobileView === 'agenda' && !(compact && !monthOpen) ? 'Agenda' : 'Month'}</span>
           <h2 class="sec-title">{compact && !monthOpen ? monthLabel : isPhone && mobileView === 'agenda' ? 'Next 45 days' : monthLabel}</h2>
         </div>
         <div class="mh-side">
@@ -3566,6 +3568,16 @@
     /* Global .command-band stacks here; let the pulse + nav share row two. */
     .cal-side { flex-wrap: wrap; row-gap: var(--s-3); align-items: flex-end; }
     .grid { grid-template-rows: none; grid-auto-rows: minmax(92px, 1fr); }
+  }
+
+  /* ─────── Runway under the floating controls ───────
+     Calendar is full-bleed, so Shell's `.main.fab-clear` / `.guide-clear`
+     runway (padding on .main) never reaches this scroller: the roster's last
+     client sat under the quick-add disc and the folded guide pill at the end
+     of the page. Same two heights, carried here. ≤960 is where both float. */
+  @media (max-width: 960px) {
+    :global(.main.fab-clear) .cal { padding-bottom: 96px; }
+    :global(.main.guide-clear) .cal { padding-bottom: 160px; }
   }
 
   /* ─────── Single-column phone stack ─────── */

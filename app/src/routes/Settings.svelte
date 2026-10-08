@@ -32,6 +32,7 @@
 
   import { onMount, untrack } from 'svelte';
   import { store, isAdminView } from '../lib/store.svelte.js';
+  import { notifyState } from '../lib/notify.js';
   import { inAppTexting } from '../lib/comms.svelte.js';
   import { navigate, route } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
@@ -869,7 +870,9 @@
       { id: 'set-texting',    label: 'Business number' },
       { id: 'set-automation', label: 'Automatic messages' },
       { id: 'set-texts',      label: 'Customer replies' },
-      { id: 'set-alerts',     label: 'Alerts' },
+      // "Alerts" beside "Push notifications" read as one thing twice. This
+      // one is the sound and badge while the app is open on this device.
+      { id: 'set-alerts',     label: 'Sounds and badges' },
       { id: 'set-push',       label: 'Push notifications' }
     ] },
     { label: 'Records', items: [
@@ -884,6 +887,11 @@
   // What a row is set to, on the right of it — the way a phone's own
   // Settings reads "Wi-Fi  Home" before you open it. Only facts this page
   // already holds; a row with nothing worth saying shows just its chevron.
+  // Per device, from localStorage — re-read whenever the phone comes back to
+  // the index, so switching it off in its section shows "Off" on return.
+  const readAlerts = () => { try { return notifyState().enabled; } catch { return false; } };
+  let alertsOn = $state(readAlerts());
+  $effect(() => { void phoneSection; alertsOn = readAlerts(); });
   const indexDetail = $derived.by(() => {
     const rate = rawOverride('tax.hstRate');
     const label = rawOverride('business.taxLabel') || 'HST';
@@ -896,7 +904,8 @@
       'set-pricebook': unpricedCount > 0
         ? (unpricedCount === 1 ? '1 needs a price' : `${unpricedCount} need a price`)
         : (services ? `${services} service${services === 1 ? '' : 's'}` : ''),
-      'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up'
+      'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up',
+      'set-alerts': alertsOn ? 'On' : 'Off'
     };
   });
   // A default worth offering: one that exists, and that the saved value
@@ -1510,7 +1519,7 @@
     {#snippet header()}
       <div class="phead" id="set-alerts">
         <span class="eyebrow">Attention</span>
-        <h2 class="phead-title">Alerts</h2>
+        <h2 class="phead-title">Sounds and badges</h2>
       </div>
       <span class="phead-meta">per device · buzzes only when you're away</span>
     {/snippet}
