@@ -719,6 +719,10 @@
   // Does the AR section split 7/5? Only when there's something to chase —
   // otherwise the aging chart takes the full row instead of leaving a hole.
   const hasRadar = $derived(canManage() && followUpAll.length > 0);
+  // The aging panel earns its place once some money is past its first week.
+  // With everything in "≤7d" it was one row restating the header's total —
+  // the third "$124" on the screen.
+  const showAging = $derived(agingTotal > 0 && agingSegs.some((s) => s.key !== 'b-current' && s.count > 0));
 
   // Human label for the currently-active filter — used in the list panel's
   // header so the band and the table agree on what's being shown. Covers the
@@ -809,7 +813,10 @@
         />
       </label>
       <div class="pills" role="group" aria-label="Filter invoices by status">
-        {#each statusChips as chip (chip.value)}
+        <!-- "Overdue 0" is not a choice: a chip with nothing behind it waits
+             for its first invoice. Unpaid (the page's own view), All and the
+             selected chip always stay. -->
+        {#each statusChips.filter((c) => c.count > 0 || c.value === 'unpaid' || c.value === 'all' || c.value === filter) as chip (chip.value)}
           <button
             type="button"
             class="pill"
@@ -829,7 +836,7 @@
        Every band and legend row is a button that filters the ledger to that
        age band (`filter = 'b-*'` wiring fully preserved). Sits above the
        ledger and nothing visual follows once the ledger starts. -->
-  {#if agingTotal > 0}
+  {#if showAging}
     <Panel span={hasRadar ? 7 : 12}>
       {#snippet header()}
         <div class="phead">
@@ -886,7 +893,7 @@
          leads; a live promise or a fresh nudge sinks. The trailing button is
          the chase itself — one tap, one text, one ladder touch. -->
     {#if hasRadar}
-      <Panel span={5} tone="cobalt">
+      <Panel span={showAging ? 5 : 12} tone="cobalt">
         {#snippet header()}
           <div class="phead">
             <span class="eyebrow">Collections radar</span>

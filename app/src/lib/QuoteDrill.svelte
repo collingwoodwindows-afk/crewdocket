@@ -6,7 +6,7 @@
   // Reads the same quotes the legacy app writes (cwc/quotes doc). Updates are
   // routed through updateQuote() which writes back to cwc/quotes so legacy
   // and v2 stay in sync.
-  import { money, moneyExact, relativeDay, todayISO, colorFor, initials, daysSince,
+  import { money, moneyExact, moneyCents, relativeDay, todayISO, colorFor, initials, daysSince,
            lineAmountOf, discountValueOf, invoiceTotals, dayLabel } from './format.js';
   import { documentHstRate } from './pay.js';
   import { gmailCompose, EMAIL_TEMPLATES } from './emailTemplates.js';
@@ -341,13 +341,13 @@
     const svc = serviceBook.find((s) => (line.serviceKey && s.key === line.serviceKey)
       || (!line.serviceKey && s.label === String(line.description || '').trim()));
     if (!svc || svc.priced) return;
-    toast(`Keep ${money(rate)} ${svc.unit} as your ${svc.label} price?`, {
+    toast(`Keep ${moneyExact(rate)} ${svc.unit} as your ${svc.label} price?`, {
       key: 'book-price-' + svc.key,
       duration: 9000,
       actionLabel: 'Save price',
       action: async () => {
         await saveSetting(`pricing.catalog.${svc.key}.rate`, rate);
-        toast.success(`${svc.label}: ${money(rate)} ${svc.unit} — in your price book`);
+        toast.success(`${svc.label}: ${moneyExact(rate)} ${svc.unit} — in your price book`);
       }
     });
   }
@@ -1215,8 +1215,8 @@
         avatarColor={colorFor(contactName || 'Quote')}
         eyebrow={'Quote #' + (q.id || '—')}
         title={q.title || ((c?.name || l?.name || q?.contactName) ? contactName + (q.scope ? ' — ' + q.scope : ` — ${serviceTitleLabel().toLowerCase()} quote`) : `New ${serviceTitleLabel().toLowerCase()} quote`)}
-        amount={money(total)}
-        amountSub={depositAmt > 0 ? 'incl. ' + money(depositAmt) + ' deposit' : 'total'}
+        amount={moneyExact(total)}
+        amountSub={depositAmt > 0 ? 'incl. ' + moneyExact(depositAmt) + ' deposit' : 'total'}
         bind:active={tab}
         tabs={[
           { key: 'preview',  label: 'Preview' },
@@ -1229,7 +1229,7 @@
           { label: 'For',         value: contactName || 'No client yet' },
           { label: 'Issued',      value: q.date ? dayWithYear(q.date) : '—' },
           { label: 'Valid until', value: q.expires ? dayWithYear(q.expires) : (impliedExpiry ? dayWithYear(impliedExpiry) : '—') },
-          { label: 'Deposit',     value: depositAmt > 0 ? money(depositAmt) : '—' }
+          { label: 'Deposit',     value: depositAmt > 0 ? moneyExact(depositAmt) : '—' }
         ]}
         menuItems={[
           ...(c ? [{ key: 'open-client', label: 'Open client', icon: 'client', onclick: () => { const to = c.id; close(); onClient?.(to); } }] : []),
@@ -1511,13 +1511,13 @@
                       <!-- A line with no price yet asks for one ("Add price",
                            amber) instead of reading as a $0 line. -->
                       <span class="il-num il-rate" class:needs-price={!isDisc && !Number((isTier || isOpt) ? menuRateOf(it) : it.rate)}>
-                        <InlineEdit type="number" value={(isTier || isOpt) ? menuRateOf(it) : (it.rate ?? 0)} onsave={(v) => saveItem(i, 'rate', v)} format={(v) => isDisc && it.percent ? (v || 0) + '%' : (!isDisc && !Number(v) ? 'Add price' : money(v || 0))} />
+                        <InlineEdit type="number" value={(isTier || isOpt) ? menuRateOf(it) : (it.rate ?? 0)} onsave={(v) => saveItem(i, 'rate', v)} format={(v) => isDisc && it.percent ? (v || 0) + '%' : (!isDisc && !Number(v) ? 'Add price' : moneyExact(v || 0))} />
                       </span>
                       <!-- A discount row prints what it actually takes off,
                            not its stored magnitude: a 10% row carries rate:10
                            and amount:0. Same two helpers the subtotal uses,
                            so the column can never disagree with the ladder. -->
-                      <span class="il-amt mono num right">{isDisc ? '−' + money(discountValueOf(it, grossSubtotal)) : money((isTier || isOpt) ? menuAmountOf(it) : lineAmountOf(it))}</span>
+                      <span class="il-amt mono num right">{isDisc ? '−' + moneyExact(discountValueOf(it, grossSubtotal)) : moneyExact((isTier || isOpt) ? menuAmountOf(it) : lineAmountOf(it))}</span>
                       <button class="rm-btn" type="button" onclick={() => removeItem(i)} title="Remove"><Icon name="trash" size={12} /></button>
                     </div>
                   {/each}
@@ -1564,7 +1564,7 @@
                       <span class="tc-head">
                         <span class="tc-pick" aria-hidden="true">{#if currentTier === k}<Icon name="check" size={10} />{/if}</span>
                         <span class="tc-name">{tierLabel(k)}</span>
-                        <span class="tc-total mono num">{money(tt.grand)}</span>
+                        <span class="tc-total mono num">{moneyExact(tt.grand)}</span>
                       </span>
                       <span class="tc-sub">{lineCount} line{lineCount === 1 ? '' : 's'}{currentTier === k ? ' · customer opens here' : ''}</span>
                     </button>
@@ -1578,19 +1578,19 @@
                    balance amounts here so Sam sees exactly what the customer
                    will see on the share. -->
               <div class="totals-card">
-                <div class="tot-row"><span>Subtotal</span><span class="mono num">{money(grossSubtotal)}</span></div>
-                {#if discountAmt > 0}<div class="tot-row tot-discount"><span>Discount</span><span class="mono num">−{money(discountAmt)}</span></div>{/if}
-                {#if includesHst}<div class="tot-row"><span>{hstLabel}</span><span class="mono num">{money(hst)}</span></div>{/if}
-                <div class="tot-row tot-grand"><span>Total</span><span class="mono num">{money(total)}</span></div>
+                <div class="tot-row"><span>Subtotal</span><span class="mono num">{moneyCents(grossSubtotal)}</span></div>
+                {#if discountAmt > 0}<div class="tot-row tot-discount"><span>Discount</span><span class="mono num">−{moneyCents(discountAmt)}</span></div>{/if}
+                {#if includesHst}<div class="tot-row"><span>{hstLabel}</span><span class="mono num">{moneyCents(hst)}</span></div>{/if}
+                <div class="tot-row tot-grand"><span>Total</span><span class="mono num">{moneyCents(total)}</span></div>
                 <!-- An override means the ladder above no longer explains the
                      number below it. Say so rather than printing parts that
                      don't add up to the total the customer will be shown. -->
                 {#if q.totalOverride != null && Math.abs(computed.grand - total) >= 0.02}
-                  <div class="tot-note"><i class="pd" data-tone="amber"></i>Total override in force — the lines add to {money(computed.grand)}</div>
+                  <div class="tot-note"><i class="pd" data-tone="amber"></i>Total override in force — the lines add to {moneyExact(computed.grand)}</div>
                 {/if}
                 {#if depositAmt > 0}
-                  <div class="tot-row tot-deposit"><span>Deposit{depositPct > 0 ? ` (${depositPct}%)` : ''}</span><span class="mono num">{money(depositAmt)}</span></div>
-                  <div class="tot-row tot-balance"><span>Balance on completion</span><span class="mono num">{money(balanceAmt)}</span></div>
+                  <div class="tot-row tot-deposit"><span>Deposit{depositPct > 0 ? ` (${depositPct}%)` : ''}</span><span class="mono num">{moneyCents(depositAmt)}</span></div>
+                  <div class="tot-row tot-balance"><span>Balance on completion</span><span class="mono num">{moneyCents(balanceAmt)}</span></div>
                 {/if}
               </div>
 
@@ -1598,12 +1598,12 @@
               <p class="dim">Tap a service to add it at your price. Change the amount or price on the line after.</p>
               <div class="catalog">
                 {#each serviceBook as svc (svc.key)}
-                  <button class="cat-chip" type="button" onclick={() => addFromCatalog(svc)} title={svc.priced ? `${svc.label} · ${svc.unit} · ${money(svc.rate)}` : `${svc.label} · no price yet`}>
+                  <button class="cat-chip" type="button" onclick={() => addFromCatalog(svc)} title={svc.priced ? `${svc.label} · ${svc.unit} · ${moneyExact(svc.rate)}` : `${svc.label} · no price yet`}>
                     <span class="cat-ic"><Icon name={svc.icon} size={13} /></span>
                     <span class="cat-text">
                       <span class="cat-label">{svc.label}</span>
                       <!-- An unpriced service is "no price yet", never "$0". -->
-                      <span class="cat-rate mono">{#if svc.priced}{money(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
+                      <span class="cat-rate mono">{#if svc.priced}{moneyExact(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
                     </span>
                     <span class="cat-plus"><Icon name="plus" size={12} /></span>
                   </button>
@@ -1630,8 +1630,8 @@
                   placeholder="0"
                 />
                 <span class="dim mono num dep-math">
-                  <span class="nowrap">= {money(depositAmt)} upfront</span>
-                  <span class="nowrap">· {money(balanceAmt)} on completion</span>
+                  <span class="nowrap">= {moneyExact(depositAmt)} upfront</span>
+                  <span class="nowrap">· {moneyExact(balanceAmt)} on completion</span>
                 </span>
               </div>
 
@@ -1644,7 +1644,7 @@
 
               <h4 class="mt">Total override</h4>
               <p class="dim">Leave blank to compute subtotal + {taxLabel() || 'tax'} automatically.{#if hasTiers || optionCount > 0} An override freezes the price, so package choice and optional extras are turned off on the customer page while one is set.{/if}</p>
-              <InlineEdit type="number" value={q.totalOverride ?? ''} onsave={saveOverride} placeholder="Auto" format={(v) => v == null || v === '' ? 'Auto' : money(v)} />
+              <InlineEdit type="number" value={q.totalOverride ?? ''} onsave={saveOverride} placeholder="Auto" format={(v) => v == null || v === '' ? 'Auto' : moneyExact(v)} />
             </section>
 
             <!-- Customer-facing copy — what they read on the share doc. -->

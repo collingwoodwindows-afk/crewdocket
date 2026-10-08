@@ -1,7 +1,7 @@
 ﻿<script>
   import { untrack } from 'svelte';
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
-  import { money, moneyExact, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
+  import { money, moneyExact, moneyCents, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
            colorFor, initials, payMethodLabel, dayLabel } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
@@ -616,7 +616,7 @@
       const url = await ensurePaymentLink({ ...inv, stripeUrl: '', stripeLinkId: '' }, {
         due, clientName: c?.name || inv.billToName || ''
       });
-      if (url) toast.success('New card link ready · ' + money(due));
+      if (url) toast.success('New card link ready · ' + moneyExact(due));
     } catch (e) {
       toast.error(actionFailed('create a new card link', e));
     } finally {
@@ -631,11 +631,11 @@
   function emailCardLink() {
     gmailCompose({
       to: c?.email || inv.billToEmail || '',
-      subject: `Pay by card — invoice #${inv.num ?? inv.id} · ${money(due)}`,
+      subject: `Pay by card — invoice #${inv.num ?? inv.id} · ${moneyExact(due)}`,
       body: [
         `Hi ${(c?.name || inv.billToName || 'there').split(' ')[0]},`,
         ``,
-        `You can pay invoice #${inv.num ?? inv.id} (${money(due)}) securely by credit card here:`,
+        `You can pay invoice #${inv.num ?? inv.id} (${moneyExact(due)}) securely by credit card here:`,
         ``,
         `${inv.stripeUrl}`,
         ``,
@@ -848,7 +848,7 @@
         avatarColor={colorFor(c?.name || 'Client')}
         eyebrow={'Invoice #' + (inv.id || '—') + ' · ' + (inv.date ? dayWithYear(inv.date) : 'no date')}
         title={c?.name || inv.billToName || 'Client'}
-        amount={money(heroAmount)}
+        amount={moneyExact(heroAmount)}
         amountSub={paid ? 'paid'
           : due <= 0 ? 'nothing due'
           : partPaid ? 'still owing'
@@ -915,12 +915,12 @@
                tabular — the judgement is the dot, never the number. -->
           {#if partPaid}
             <span class="pill" title="Part of this bill is already in — the hero shows what is still owed">
-              <i class="pd" data-tone="green"></i>Paid {money(amountPaid)} of {money(billed)}
+              <i class="pd" data-tone="green"></i>Paid {moneyExact(amountPaid)} of {moneyExact(billed)}
             </span>
           {/if}
           {#if refunds.length > 0}
             <span class="pill" title="They paid more than the bill — this is money to send back">
-              <i class="pd" data-tone="red"></i>Refund owed {money(refundTotal)}
+              <i class="pd" data-tone="red"></i>Refund owed {moneyExact(refundTotal)}
             </span>
           {/if}
           {#if !paid && inv.promisedAt}
@@ -1156,12 +1156,12 @@
                         <InlineEdit type="number" value={it.qty ?? 1} onsave={(v) => saveBuildItem(i, 'qty', v)} format={(v) => String(v || 1)} />
                       </span>
                       <span class="il-num il-rate">
-                        <InlineEdit type="number" value={it.rate ?? 0} onsave={(v) => saveBuildItem(i, 'rate', v)} format={(v) => isDisc && it.percent ? (v || 0) + '%' : money(v || 0)} />
+                        <InlineEdit type="number" value={it.rate ?? 0} onsave={(v) => saveBuildItem(i, 'rate', v)} format={(v) => isDisc && it.percent ? (v || 0) + '%' : moneyExact(v || 0)} />
                       </span>
                       <!-- A discount row prints what it actually takes off, not
                            its stored magnitude: a 10% row carries rate:10 and
                            amount:0, so the old cell read "$10" on a $1,200 bill. -->
-                      <span class="il-amt mono num right" class:is-neg={isDisc}>{isDisc ? '−' + money(discountValueOf(it, buildTotals.gross)) : money(lineAmountOf(it))}</span>
+                      <span class="il-amt mono num right" class:is-neg={isDisc}>{isDisc ? '−' + moneyExact(discountValueOf(it, buildTotals.gross)) : moneyExact(lineAmountOf(it))}</span>
                       <button class="rm-btn" type="button" onclick={() => removeBuildItem(i)} title="Remove"><Icon name="trash" size={12} /></button>
                     </div>
                   {/each}
@@ -1198,16 +1198,16 @@
                    print a $0 tax line and a pre-tax total on any invoice
                    without a stamped breakdown. -->
               <div class="totals-card">
-                <div class="tot-row"><span>Subtotal</span><span class="mono num">{money(realItems.length ? buildTotals.gross : Number(inv.total) || 0)}</span></div>
-                {#if buildTotals.discount > 0}<div class="tot-row tot-discount"><span>Discount</span><span class="mono num">−{money(buildTotals.discount)}</span></div>{/if}
-                {#if includesHst}<div class="tot-row"><span>{hstLabel}</span><span class="mono num">{money(hstShown)}</span></div>{/if}
-                <div class="tot-row tot-grand"><span>Total due</span><span class="mono num">{money(billed)}</span></div>
+                <div class="tot-row"><span>Subtotal</span><span class="mono num">{moneyCents(realItems.length ? buildTotals.gross : Number(inv.total) || 0)}</span></div>
+                {#if buildTotals.discount > 0}<div class="tot-row tot-discount"><span>Discount</span><span class="mono num">−{moneyCents(buildTotals.discount)}</span></div>{/if}
+                {#if includesHst}<div class="tot-row"><span>{hstLabel}</span><span class="mono num">{moneyCents(hstShown)}</span></div>{/if}
+                <div class="tot-row tot-grand"><span>Total due</span><span class="mono num">{moneyCents(billed)}</span></div>
                 <!-- The ladder ends at what the DOCUMENT says. What has landed
                      against it since is a second, smaller ladder, so the bill
                      and the balance can never be read as the same figure. -->
                 {#if amountPaid > 0}
-                  <div class="tot-row"><span>Paid to date</span><span class="mono num">−{money(amountPaid)}</span></div>
-                  <div class="tot-row tot-grand"><span>Still owing</span><span class="mono num">{money(due)}</span></div>
+                  <div class="tot-row"><span>Paid to date</span><span class="mono num">−{moneyCents(amountPaid)}</span></div>
+                  <div class="tot-row tot-grand"><span>Still owing</span><span class="mono num">{moneyCents(due)}</span></div>
                 {/if}
               </div>
 
@@ -1219,11 +1219,11 @@
               <p class="dim">Tap a service to add it at your price. Change the amount or price on the line after.</p>
               <div class="catalog">
                 {#each serviceBook as svc (svc.key)}
-                  <button class="cat-chip" type="button" onclick={() => addBuildFromCatalog(svc)} title={`${svc.label} · ${svc.unit} · ${money(svc.rate)}`}>
+                  <button class="cat-chip" type="button" onclick={() => addBuildFromCatalog(svc)} title={`${svc.label} · ${svc.unit} · ${moneyExact(svc.rate)}`}>
                     <span class="cat-ic"><Icon name={svc.icon} size={13} /></span>
                     <span class="cat-text">
                       <span class="cat-label">{svc.label}</span>
-                      <span class="cat-rate mono">{#if svc.priced}{money(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
+                      <span class="cat-rate mono">{#if svc.priced}{moneyExact(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
                     </span>
                     <span class="cat-plus"><Icon name="plus" size={12} /></span>
                   </button>
@@ -1261,22 +1261,22 @@
                   <dd><InlineEdit type="date"   value={inv.date}  onsave={saveDate} format={(v) => v ? dayLabel(v) : '—'} /></dd>
                   <dt>Subtotal</dt>
                   <dd>
-                    <InlineEdit type="number" value={inv.total} onsave={saveTotal} format={(v) => money(v)} />
+                    <InlineEdit type="number" value={inv.total} onsave={saveTotal} format={(v) => moneyExact(v)} />
                     <span class="dim micro">pre-{taxLabel() || 'tax'} · edit to recompute</span>
                   </dd>
                   {#if includesHst && hstShown > 0}
                     <dt>{hstLabel}</dt>
-                    <dd class="mono num"><span class="dim">+ {money(hstShown)}</span></dd>
+                    <dd class="mono num"><span class="dim">+ {moneyExact(hstShown)}</span></dd>
                   {/if}
                   <dt>Grand</dt>
-                  <dd><span class="amount-grand">{money(billed)}</span> <span class="dim micro">{taxLabel() || 'tax'} in · the bill as issued</span></dd>
+                  <dd><span class="amount-grand">{moneyExact(billed)}</span> <span class="dim micro">{taxLabel() || 'tax'} in · the bill as issued</span></dd>
                   {#if amountPaid > 0}
                     <dt>Paid to date</dt>
-                    <dd><span class="amount-grand">−{money(amountPaid)}</span> <span class="dim micro">{inv.lastPartialAt ? 'by card · ' + relativeDay(inv.lastPartialAt) : 'received against this bill'}</span></dd>
+                    <dd><span class="amount-grand">−{moneyExact(amountPaid)}</span> <span class="dim micro">{inv.lastPartialAt ? 'by card · ' + relativeDay(inv.lastPartialAt) : 'received against this bill'}</span></dd>
                   {/if}
                   {#if partPaid}
                     <dt>Still owing</dt>
-                    <dd><span class="amount-grand">{money(due)}</span> <span class="dim micro">what every reminder asks for</span></dd>
+                    <dd><span class="amount-grand">{moneyExact(due)}</span> <span class="dim micro">what every reminder asks for</span></dd>
                   {/if}
                   {#if inv.payMethod}<dt>Method</dt><dd>{payMethodLabel(inv.payMethod)}</dd>{/if}
                   {#if inv.paidAt}<dt>Paid on</dt><dd>{relativeDay(inv.paidAt)}</dd>{/if}
@@ -1300,7 +1300,7 @@
                         <button class="row" type="button" onclick={() => { close(); onJob?.(j.id); }}>
                           <span class="row-date mono">{j.date}</span>
                           <span class="row-main">{j.service || 'Job'}</span>
-                          <span class="row-amt mono num">{money(j.total)}</span>
+                          <span class="row-amt mono num">{moneyExact(j.total)}</span>
                           <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                         </button>
                       </li>
@@ -1341,7 +1341,7 @@
                   <h4 class="mt">Refund owed</h4>
                   <p class="refund-line">
                     <i class="pd" data-tone="red"></i>
-                    <span class="amount-grand">{money(refundTotal)}</span>
+                    <span class="amount-grand">{moneyExact(refundTotal)}</span>
                     <span class="prov">{refunds.length === 1 ? 'One payment' : refunds.length + ' payments'} came in over the bill. Send it back before this invoice is closed.</span>
                   </p>
                 {/if}
@@ -1372,14 +1372,14 @@
                     <div class="action-row">
                       <Button variant="secondary" size="md" loading={cardBusy} onclick={newCardLink}>
                         {#snippet icon()}<Icon name="dollar" size={13} />{/snippet}
-                        {#snippet children()}New link · {money(due)}{/snippet}
+                        {#snippet children()}New link · {moneyExact(due)}{/snippet}
                       </Button>
                     </div>
                   {:else}
                     <div class="action-row">
                       <Button variant="secondary" size="md" loading={cardBusy} onclick={enableCardPayment}>
                         {#snippet icon()}<Icon name="dollar" size={13} />{/snippet}
-                        {#snippet children()}Enable card payment · {money(due)}{/snippet}
+                        {#snippet children()}Enable card payment · {moneyExact(due)}{/snippet}
                       </Button>
                     </div>
                     <p class="dim card-hint">Creates a secure Stripe link for exactly this invoice. Nothing changes for e-transfer clients.</p>

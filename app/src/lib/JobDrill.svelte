@@ -531,7 +531,7 @@
     await runStep(
       'refresh-pct', 'Refresh payout',
       () => updateJob(jobId, { cleanerPctApplied: pct, cleanerPayout: payout }),
-      `Refreshed payout to ${Math.round(pct * 100)}% · ${money(payout)}`
+      `Refreshed payout to ${Math.round(pct * 100)}% · ${moneyExact(payout)}`
     );
   }
   // Confirm now leaves a STAMP, not just a status. The Activity timeline has
@@ -964,7 +964,7 @@
         accent={isDone ? 'green' : isConf ? 'indigo' : 'amber'}
         eyebrow={(c ? c.name + ' · ' : '') + (job.service || 'Job')}
         title={dayWithYear(job.date) + (job.time ? ' · ' + fmtTime(job.time) : '')}
-        amount={money(headlineAmount)}
+        amount={moneyExact(headlineAmount)}
         amountSub={headlineAmount === 0 ? 'no charge' : (isPaid ? 'paid' : (linkedInvoice ? 'owing · invoice #' + (linkedInvoice.num ?? linkedInvoice.id) : 'unpaid'))}
         bind:active={tab}
         tabs={tabsDef}
@@ -1140,7 +1140,7 @@
               <i class="pd wire-dot"></i>
               <div class="wire-text">
                 <strong>Done, but no invoice exists.</strong>
-                <span class="wire-sub">Completing a job creates one — this trail is broken, so nothing is billing the client for {money(job.total)}.</span>
+                <span class="wire-sub">Completing a job creates one — this trail is broken, so nothing is billing the client for {moneyExact(job.total)}.</span>
               </div>
             </div>
           {/if}
@@ -1244,7 +1244,7 @@
               {#if econ}
                 <p class="kept">
                   <span class="kept-label">Kept</span>
-                  <span class="kept-figure num">{money(econ.grossProfit)}</span>
+                  <span class="kept-figure num">{moneyExact(econ.grossProfit)}</span>
                   {#if econ.margin != null}<span class="kept-sub">· {Math.round(econ.margin * 100)}%</span>{/if}
                   {#if econ.ownerRun}<span class="kept-sub">· you ran it</span>{/if}
                 </p>
@@ -1314,9 +1314,9 @@
                   <dt>Total</dt>
                   <dd>
                     {#if canEdit}
-                      <InlineEdit type="number" value={job.total} onsave={saveTotal} format={(v) => money(v)} />
+                      <InlineEdit type="number" value={job.total} onsave={saveTotal} format={(v) => moneyExact(v)} />
                     {:else}
-                      <span class="mono num">{money(job.total)}</span>
+                      <span class="mono num">{moneyExact(job.total)}</span>
                     {/if}
                   </dd>
                   {#if !canEdit && myPct > 0}
@@ -1361,7 +1361,7 @@
                     <dd>
                       {#if linkedInvoice}
                         <button class="link" type="button" onclick={() => { const to = linkedInvoice.id; close(); openInvoice(to); }}>
-                          #{linkedInvoice.num ?? linkedInvoice.id} · {money(Number(linkedInvoice.grand) || Number(linkedInvoice.total) || 0)} · {isInvoicePaid(linkedInvoice) ? 'paid' : 'open'} →
+                          #{linkedInvoice.num ?? linkedInvoice.id} · {moneyExact(Number(linkedInvoice.grand) || Number(linkedInvoice.total) || 0)} · {isInvoicePaid(linkedInvoice) ? 'paid' : 'open'} →
                         </button>
                       {:else if isDone}
                         <span class="dim">none — nothing is billing this client</span>
@@ -1487,7 +1487,7 @@
                         <p class="sb-warn"><i class="pd" data-tone="amber"></i>Legacy value <code>{soldByRaw}</code> isn't paying commission — pick a channel above.</p>
                       {:else if saleAttr}
                         {@const pct = Math.round(salesPctFor(saleAttr.person, saleAttr.channel) * 100)}
-                        <p class="sb-confirm">Commission: <strong>{money(saleCutDollars)}</strong> ({pct}% of {money(Number(job.total) || 0)})</p>
+                        <p class="sb-confirm">Commission: <strong>{moneyExact(saleCutDollars)}</strong> ({pct}% of {moneyExact(Number(job.total) || 0)})</p>
                       {:else}
                         <p class="sb-confirm sb-confirm-neutral">No commission · in-house sale</p>
                       {/if}
@@ -1509,7 +1509,7 @@
                           <span class="mono num">
                             {#if hourly > 0}
                               {moneyCents(jobCut(job))}
-                              <span class="dim">{' · '}{Number(job.cleanerHoursApplied) || jobHours(job)} h × {money(hourly)}/h{isDone ? '' : ' as booked'}</span>
+                              <span class="dim">{' · '}{Number(job.cleanerHoursApplied) || jobHours(job)} h × {moneyExact(hourly)}/h{isDone ? '' : ' as booked'}</span>
                               {#if isDone && canEdit && !hoursEditing}
                                 <button class="hours-link" type="button" onclick={editHours}>Change hours</button>
                               {/if}
@@ -1545,7 +1545,7 @@
                               <strong>Rate mismatch:</strong>
                               snapshot was <code>{Math.round(snapshotPct * 100)}%</code>
                               but {job.cleaner}'s current rate is <code>{Math.round(currentPct * 100)}%</code>.
-                              Refreshing pays {money(computedCut)} (Δ {money(computedCut - (Number(job.cleanerPayout) || 0))}).
+                              Refreshing pays {moneyExact(computedCut)} (Δ {moneyExact(computedCut - (Number(job.cleanerPayout) || 0))}).
                             </div>
                             <Button variant="secondary" size="sm" loading={busy === 'refresh-pct'} onclick={doRefreshPayout}>
                               {#snippet icon()}<Icon name="check" size={12} />{/snippet}
@@ -1626,7 +1626,7 @@
                     <i class="pd cash-banner-dot"></i>
                     <div class="cash-banner-text">
                       {#if job.cashCollector}
-                        <strong>{displayCleaner(job.cashCollector)} kept {money(job.total)} cash</strong>
+                        <strong>{displayCleaner(job.cashCollector)} kept {moneyExact(job.total)} cash</strong>
                         <span class="cash-banner-sub">Offsets what we owe back · open their drill to see the running ledger</span>
                       {:else}
                         <strong>Cash collected · no collector recorded</strong>

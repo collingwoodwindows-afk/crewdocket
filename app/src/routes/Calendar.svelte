@@ -3225,7 +3225,9 @@
     color: inherit;
     cursor: pointer;
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    /* The time column grows to fit "● 8:30am": fixed at 48px, a done or
+       confirmed job's dot pushed its time into the client's name. */
+    grid-template-columns: minmax(48px, max-content) minmax(0, 1fr) auto auto;
     column-gap: 10px;
     align-items: center;
     padding: 10px 12px;
@@ -3766,7 +3768,7 @@
     .hour-row { grid-template-columns: 46px minmax(0, 1fr); }
     .hour-label { padding: 8px 4px 0 0; }
     .slot-job {
-      grid-template-columns: 46px minmax(0, 1fr) auto;
+      grid-template-columns: minmax(46px, max-content) minmax(0, 1fr) auto;
       grid-template-rows: auto auto;
       row-gap: 5px;
       padding: 10px;

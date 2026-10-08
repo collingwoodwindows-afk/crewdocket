@@ -430,9 +430,12 @@
             {#if isDisc && it.percent}<span class="doc-unit">({Number(it.rate) || 0}%)</span>{/if}
             {#if !isDisc && (Number(it.qty) || 1) > 1 && Number(it.rate) > 0}<span class="doc-sub num">{Number(it.qty)} × {money(it.rate)}</span>{/if}
           </span>
-          <span class="right mono num cell-qr" role="cell">{isDisc ? '—' : (Number(it.qty) || 1)}</span>
-          <span class="right mono num cell-qr" role="cell">{isDisc ? (it.percent ? (Number(it.rate) || 0) + '%' : money(Number(it.rate) || 0)) : money(it.rate)}</span>
-          <span class="right mono num" role="cell">{money(amt)}</span>
+          <!-- Tabular figures in the document's own face: in mono, the line
+               amounts were the one column set in a different font from the
+               subtotal and total right under them. -->
+          <span class="right num cell-qr" role="cell">{isDisc ? '—' : (Number(it.qty) || 1)}</span>
+          <span class="right num cell-qr" role="cell">{isDisc ? (it.percent ? (Number(it.rate) || 0) + '%' : money(Number(it.rate) || 0)) : money(it.rate)}</span>
+          <span class="right num" role="cell">{money(amt)}</span>
         </div>
       {/each}
     </section>
