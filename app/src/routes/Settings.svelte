@@ -611,6 +611,23 @@
     const r = rowRate(row);
     return Number.isFinite(r) && (r !== live.rate || !live.priced);
   };
+  // What goes in an empty box. Business details were a column of blank
+  // fields — phone, e-transfer address, website, review link — with nothing
+  // to say what shape the answer takes.
+  const FIELD_EXAMPLES = {
+    'business.legalName': 'Only if it differs — e.g. 1234567 Ontario Inc.',
+    'business.tagline': 'e.g. Lawn care and landscaping · Riverbend',
+    'business.ownerName': 'e.g. Alex Martin',
+    'business.ownerFirstName': 'e.g. Alex',
+    'business.phone': '(705) 555-0100',
+    'business.email': 'hello@yourbusiness.ca',
+    'business.etransferEmail': 'pay@yourbusiness.ca',
+    'business.website': 'yourbusiness.ca',
+    'business.reviewUrl': 'https://g.page/r/…',
+    'business.city': 'e.g. Riverbend',
+    'business.businessNumber': '123456789 RT0001',
+    'business.phoneE164': '+17055550100'
+  };
   // A phone row's move / reset / remove, behind one ⋯ — so the name gets the
   // whole width of its line instead of being clipped at "Garden bed maintenanc".
   function rowMenu(row, i) {
@@ -1066,6 +1083,7 @@
             autocomplete="off"
             spellcheck="false"
             value={st.shown}
+            placeholder={FIELD_EXAMPLES[spec.path] || undefined}
             aria-invalid={!st.ok}
             aria-describedby={`${fieldId(spec)}-foot`}
             enterkeyhint="done"

@@ -479,7 +479,9 @@
       <span class="row-id">
         <span class="row-name">{title}</span>
         {#if st === 'inherited'}
-          <span class="tag tag-amber"><span class="dot dot-amber" aria-hidden="true"></span>No rate set — on the default</span>
+          <!-- Being on the default is a normal state, not a warning: no
+               amber dot on it. -->
+          <span class="tag">On the default rate</span>
         {:else if st === 'stale'}
           <span class="tag tag-red"><span class="dot dot-red" aria-hidden="true"></span>Saved value was invalid — on the default</span>
         {:else if st === 'custom'}
