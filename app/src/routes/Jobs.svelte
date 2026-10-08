@@ -590,6 +590,11 @@
         : visibleJobs.length > 0 ? 'Nothing today or coming up'
         : (canManage() ? 'No jobs on the board yet' : 'Nothing assigned to you yet');
     }
+    // A crew member's line is their day, not the board's takings or how many
+    // crew the owner assigned.
+    if (!canManage()) {
+      return `${kpis.todays} job${kpis.todays === 1 ? '' : 's'} today · ${todayProgress.done} done`;
+    }
     const parts = [
       `${money(kpis.todaysTotal)} on today's board`,
       `${todayProgress.done}/${todayProgress.total} done`

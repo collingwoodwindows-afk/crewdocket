@@ -11,10 +11,10 @@
   import { recall, rememberAll } from '../lib/viewMemory.js';
   import JobDots from '../lib/JobDots.svelte';
   import { freqLabel, effectiveSeries } from '../lib/recurring.js';
-  import { isJobDone, isJobPaid, isJobCash } from '../lib/pay.js';
+  import { isJobDone, isJobPaid, isJobCash, jobCut } from '../lib/pay.js';
   import { weather, weatherFor, loadWeather } from '../lib/weather.svelte.js';
   import CashBadge from '../lib/CashBadge.svelte';
-  import { money, compactNum, fmtTime, todayISO, colorFor, initials, displayCleaner, relativeDay } from '../lib/format.js';
+  import { money, moneyCents, compactNum, fmtTime, todayISO, colorFor, initials, displayCleaner, relativeDay } from '../lib/format.js';
   import { phoneMatches } from '../lib/comms.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { haptic, HAPTIC } from '../lib/haptics.js';
@@ -1869,8 +1869,14 @@
       {#if selectedJobs.length > 0}
       <div class="dp-summary">
         <div class="sum"><Metric label="Jobs" value={String(selectedJobs.length)} /></div>
-        <div class="sum"><Metric label="Revenue" value={money(selectedTotal)} /></div>
-        <div class="sum"><Metric label="Confirmed" value={String(selectedConfirmed)} /></div>
+        <!-- A crew member's day is what it pays them; whether the customer
+             confirmed is the office's to chase, not theirs. -->
+        {#if isAdmin}
+          <div class="sum"><Metric label="Revenue" value={money(selectedTotal)} /></div>
+          <div class="sum"><Metric label="Confirmed" value={String(selectedConfirmed)} /></div>
+        {:else}
+          <div class="sum"><Metric label="Your pay" value={moneyCents(selectedJobs.reduce((s, j) => s + jobCut(j), 0))} /></div>
+        {/if}
         <!-- "Everything on this day is done" used to be a green NUMBER. Tone
              is a dot on the label, never the figure. -->
         <div class="sum">
@@ -1886,7 +1892,7 @@
       <!-- Verdict line: readiness + forecast, stated once. -->
       {#if selectedJobs.length > 0 || selectedWx}
         <div class="dp-verdict">
-          {#if selectedJobs.length > 0}
+          {#if selectedJobs.length > 0 && isAdmin}
             <span class="dv-ready" data-state={selectedStats?.ready ? 'ready' : 'gap'}>
               <span class="dv-dot" aria-hidden="true"></span>
               {#if selectedStats?.ready}

@@ -4,6 +4,7 @@
   import { navigate } from '../lib/router.svelte.js';
   import { openJob } from '../lib/drills.svelte.js';
   import { money, moneyCents, todayISO, fmtTime, relativeDay } from '../lib/format.js';
+  import { businessName } from '../lib/business.js';
   // ONE PAY DERIVATION, NOT TWO.
   // Every OWNER surface — Crew, CleanerDrill, OwnerDrill — reads a crew
   // member's pay through crewStatement.js. This page, the one the crew member
@@ -359,7 +360,7 @@
       if (s.cashCollected > 0)  lines.push(`Cash kept             − ${money(s.cashCollected)}`);
       if (s.paidOut > 0)        lines.push(`Already paid to me    − ${money(s.paidOut)}`);
       lines.push('');
-      lines.push(`${s.netOwed >= 0 ? 'Shop owes me' : 'I owe the shop'}          ${money(Math.abs(s.netOwed))}`);
+      lines.push(`${s.netOwed >= 0 ? 'Owed to me' : 'I owe'}          ${money(Math.abs(s.netOwed))}`);
       if (s.owedNow > 0) lines.push(`Still coming          ${money(s.owedNow)} (clients haven't paid yet)`);
     }
     try {
@@ -450,7 +451,9 @@
                reads at a glance from one 6px dot (design law: tone as dots). -->
           <h1 class="band-label">
             <span class="lbl-dot" class:owing={s.netOwed < 0} aria-hidden="true"></span>
-            {s.netOwed >= 0 ? 'The shop owes you' : 'You owe the shop'}
+            <!-- The business by its name — "the shop" was one trade's word
+                 on every crew member's pay page. -->
+            {s.netOwed >= 0 ? `${businessName() || 'The business'} owes you` : `You owe ${businessName() || 'the business'}`}
           </h1>
           <span class="cb-money">
             <AnimatedNumber value={Math.abs(s.netOwed)} format={money} />
@@ -620,7 +623,7 @@
              ("The shop owes you") makes that impossible to miss when the
              page is being read out loud over a dispute. -->
         <div class="led led-total">
-          <dt><span class="nw">{s.netOwed >= 0 ? 'The shop owes you' : 'You owe the shop'}</span></dt>
+          <dt><span class="nw">{s.netOwed >= 0 ? 'Owed to you' : 'You owe'}</span></dt>
           <dd><AnimatedNumber value={Math.abs(s.netOwed)} format={money} /></dd>
         </div>
         {#if s.owedNow > 0}
