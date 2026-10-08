@@ -651,6 +651,10 @@
       bestLabel: weekLabels[bestIdx]
     };
   }
+  // Weeks the business has had in the 12-week window. The fact rows compare
+  // weeks; with one week, "4-wk avg" and "best" were this week's figure
+  // twice more, over a ledger whose only row says it again.
+  const weeksLive = $derived(12 - firstWeekIdx);
   const revFacts  = $derived(weekFacts(weeklyRevenue));
   const profFacts = $derived(weekFacts(weeklyProfit));
   // Any cash in the window at all? Drives the panel's honest empty state.
@@ -946,22 +950,24 @@
         {/if}
       </p>
     {:else}
+      {#if weeksLive >= 2}
       <div class="wk-facts">
         <div class="wf-row">
           <span class="wf-series">Revenue</span>
           <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.now)}</span><span class="wf-sub">this week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{firstWeekIdx > 10 ? '—' : money(revFacts.last)}</span><span class="wf-sub">last week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.avg4)}</span><span class="wf-sub">4-wk avg</span></span>
+          <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.last)}</span><span class="wf-sub">last week</span></span>
+          {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num mono">{money(revFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
           <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.best)}</span><span class="wf-sub">best · {revFacts.bestLabel.toLowerCase()}</span></span>
         </div>
         <div class="wf-row">
           <span class="wf-series">Profit</span>
           <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.now)}</span><span class="wf-sub">this week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{firstWeekIdx > 10 ? '—' : money(profFacts.last)}</span><span class="wf-sub">last week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.avg4)}</span><span class="wf-sub">4-wk avg</span></span>
+          <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.last)}</span><span class="wf-sub">last week</span></span>
+          {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num mono">{money(profFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
           <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.best)}</span><span class="wf-sub">best · {profFacts.bestLabel.toLowerCase()}</span></span>
         </div>
       </div>
+      {/if}
 
       <div class="ledger">
         <div class="lg-head" aria-hidden="true">

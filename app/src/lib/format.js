@@ -727,6 +727,25 @@ export function dayLabel(iso) {
   return d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/** A span of days in words: "Jan 1 – Oct 7, 2026", "Dec 1, 2025 – Jan 31,
+ *  2026", "From Jan 1, 2026", "Up to Oct 7, 2026". A pay statement printed
+ *  "2026-01-01 → 2026-10-07". Either end may be blank (an open end). */
+export function dateRange(from, to) {
+  const day = (iso) => {
+    const s = String(iso || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    const d = new Date(s + 'T12:00:00');
+    return isNaN(d.getTime()) ? null : d;
+  };
+  const md = (d) => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  const mdy = (d) => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+  const a = day(from), b = day(to);
+  if (a && b) return a.getFullYear() === b.getFullYear() ? `${md(a)} – ${mdy(b)}` : `${mdy(a)} – ${mdy(b)}`;
+  if (a) return `From ${mdy(a)}`;
+  if (b) return `Up to ${mdy(b)}`;
+  return 'All time';
+}
+
 // The wall-clock time of a MOMENT (a Date, ISO string or ms), in the same
 // one style fmtTime() gives a booked HH:MM: "6:30pm", "9am". Stamps used
 // toLocaleTimeString('en-CA'), which reads "6:30 p.m." — so a job sheet said

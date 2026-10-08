@@ -4,7 +4,7 @@
   import { store } from './store.svelte.js';
   import { openClient, openCleaner } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
-  import { money, todayISO, toDateString } from './format.js';
+  import { money, todayISO, toDateString, dateRange } from './format.js';
   import { workerNoun } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -654,7 +654,7 @@
             <section class="sect">
               <div class="sect-head">
                 <h4>Nothing dated inside {range.label}</h4>
-                <span class="sect-meta">{range.start} → {range.end}</span>
+                <span class="sect-meta">{dateRange(range.start, range.end)}</span>
               </div>
               <p class="basis">
                 No job on the calendar falls in this window, so there is nothing to report on it —
@@ -747,7 +747,7 @@
             <section class="sect">
               <div class="sect-head">
                 <h4>vs the {prevRange.days} day{prevRange.days === 1 ? '' : 's'} before</h4>
-                <span class="sect-meta num mono">{prevRange.start} → {prevRange.end} · cash basis</span>
+                <span class="sect-meta">{dateRange(prevRange.start, prevRange.end)} · cash basis</span>
               </div>
               {#if !compare.hasBase}
                 <p class="dim">

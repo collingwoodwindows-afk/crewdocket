@@ -29,7 +29,7 @@
   import AnimatedNumber from '../lib/AnimatedNumber.svelte';
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import ActionMenu from '../lib/ActionMenu.svelte';
-  import { money, todayISO, colorFor, initials as sharedInitials, relativeDay, displayCleaner } from '../lib/format.js';
+  import { money, todayISO, colorFor, initials as sharedInitials, relativeDay, displayCleaner, dateRange } from '../lib/format.js';
   import { workerNoun } from '../lib/trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -368,6 +368,15 @@
   // terms mirror teamRows' projection exactly (ready = client-paid
   // commission + flat bonuses; AR = commission waiting on clients).
   // workingToday / compRate stay cleaner-only — sales don't work jobs.
+  // Today's crew work, done of booked. The old line was "67% of crew jobs
+  // done" across every crew job ever booked — future ones included, so
+  // booking next month ahead made the crew look behind.
+  const crewToday = $derived.by(() => {
+    const t = todayISO();
+    const js = (store.jobs || []).filter((j) => j && j.date === t && String(j.status || '') !== 'cancelled'
+      && normCleaner(j.cleaner) && !isOwner(normCleaner(j.cleaner)));
+    return { n: js.length, done: js.filter(isJobDone).length };
+  });
   const crewKpis = $derived.by(() => {
     const cs = cleaners;
     let totalReady    = cs.reduce((s, c) => s + (c.stats?.readyToPayOut || 0), 0);
@@ -832,7 +841,7 @@
     </div>
 
     <div class="cb-side">
-      {#if crewKpis.totalJobs > 0}
+      {#if crewToday.n > 0}
         <!-- ZERO CHARTS. The 108px completion dial that used to sit here was
              the last graph on this page and the last one in routes/ — an SVG
              donut spending a third of the header to carry ONE percentage the
@@ -846,7 +855,7 @@
              Same verdict already applied to the 12-week trace below, to
              Admin's sparklines (Admin.svelte:481) and to the Dashboard hero
              trend: the numbers are the product. -->
-        <p class="ring-line"><strong class="num">{crewKpis.compRate}%</strong> of crew jobs done</p>
+        <p class="ring-line"><strong class="num">{crewToday.done} of {crewToday.n}</strong> crew job{crewToday.n === 1 ? '' : 's'} done today</p>
       {/if}
       <div class="cb-trend">
         <!-- The 12-week header trace is gone (axis-less decoration — the
@@ -1149,7 +1158,9 @@
               {:else if owed < 0}
                 <span class="owed-back-tag" title="{p.label} is holding more cash than they're owed">Holds {money(Math.abs(owed))} back</span>
               {:else}
-                <span class="square-tag">All settled</span>
+                <!-- "All settled" claimed a settling that never happened —
+                     nobody has been paid, there's just nothing ready yet. -->
+                <span class="square-tag">Nothing owed</span>
               {/if}
             </footer>
           </article>
@@ -1261,7 +1272,7 @@
 
     <p class="stmt-caption">
       <span class="nw">{stmtPeriod.label}</span>
-      <span class="nw">{stmtPeriod.from || 'the beginning'} → {stmtPeriod.to || 'today'}</span>
+      <span class="nw">{dateRange(stmtPeriod.from, stmtPeriod.to)}</span>
       <span class="nw">{money(stmtTotals.earned)} earned</span>
       <span class="nw">{money(stmtTotals.paid)} paid out</span>
     </p>
