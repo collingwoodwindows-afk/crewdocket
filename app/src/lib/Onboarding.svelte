@@ -405,6 +405,14 @@
   // `check` is ticked by hand.
   function pricesLine() {
     const trade = typeof tradesModule.tradeName === 'function' ? String(tradesModule.tradeName() || '') : '';
+    // Once some are priced, say how many are left — "with no prices yet" over
+    // a book with prices in it was the guide not looking.
+    const book = livePriceBook();
+    const priced = book.filter((r) => r.priced).length;
+    const left = book.length - priced;
+    if (priced > 0 && left > 0) {
+      return `${left} of your ${book.length} services still ${left === 1 ? 'has' : 'have'} no price. Put in what you charge, or remove the ones you don't sell — the price fills in on every quote and invoice.`;
+    }
     const what = trade ? `Your ${trade.toLowerCase()} services are` : 'Your services are';
     return `${what} already in the price book, with no prices yet. Put in what you charge and remove what you don't sell — the price fills in on every quote and invoice.`;
   }

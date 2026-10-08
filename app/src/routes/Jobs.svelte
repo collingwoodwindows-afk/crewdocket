@@ -689,7 +689,9 @@
     ...((kpis.live + kpis.stuck) > 0
       ? [{ k: 'inflight', l: 'In progress', n: kpis.live + kpis.stuck, warn: kpis.stuck > 0 }]
       : []),
-    { k: 'done',     l: 'Done',     n: null, warn: false },
+    // States its count like its neighbours — a bare "Done" between
+    // "Today 2" and "Unpaid 2" was the one chip you had to tap to size.
+    { k: 'done',     l: 'Done',     n: kpis.done, warn: false },
     { k: 'unpaid',   l: 'Unpaid',   n: kpis.unpaid, warn: true },
     // Only with a crew to assign: on a one-person business every job is the
     // owner's, and "Missing cleaner 1" was an alarm about nobody.
@@ -1062,7 +1064,9 @@
                 {#if !isPast && roll.unconf > 0}<span class="dg-unconf"><span class="dg-dot" data-tone="amber" aria-hidden="true"></span>{roll.unconf} to confirm</span>{/if}
                 {#if dayClosed}<span class="dg-closed"><span class="dg-dot" data-tone="cobalt" aria-hidden="true"></span>Day closed</span>{:else if roll.done > 0}<span class="dg-done"><span class="dg-dot" data-tone="green" aria-hidden="true"></span>{roll.done}/{roll.count} done</span>{/if}
                 <span class="dg-count">{roll.count} job{roll.count === 1 ? '' : 's'}</span>
-                <span class="dg-total" class:dim={isPast || dayClosed}>{money(roll.total)}</span>
+                <!-- A one-job day: the row under this header carries the same
+                     figure, so the header doesn't say it a second time. -->
+                {#if roll.count > 1}<span class="dg-total" class:dim={isPast || dayClosed}>{money(roll.total)}</span>{/if}
               </span>
             </li>
           {/if}
