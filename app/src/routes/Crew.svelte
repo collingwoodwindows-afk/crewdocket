@@ -835,7 +835,9 @@
         {#if !crewHasHistory}
           {crewLoading ? 'Loading crew pay…' : 'Cuts, cash and settle-ups land here as the first jobs get done.'}
         {:else}
-          {crewKpis.totalOwed > 0 ? 'Owed to the crew now' : 'All square with the crew'}{#if crewKpis.totalCash > 0} · <span class="nw">{money(crewKpis.totalCash)} cash in crew hands</span>{/if} · <span class="nw">{money(heroValue)} {heroLabel.toLowerCase()}</span>
+          <!-- "All square" is a settling's result; with nothing ever paid out
+               it was claiming one that never happened. -->
+          {crewKpis.totalOwed > 0 ? 'Owed to the crew now' : crewKpis.totalPaidOut > 0 ? 'All square with the crew' : 'Nothing owed to the crew yet'}{#if crewKpis.totalCash > 0} · <span class="nw">{money(crewKpis.totalCash)} cash in crew hands</span>{/if} · <span class="nw">{money(heroValue)} {heroLabel.toLowerCase()}</span>
         {/if}
       </p>
     </div>

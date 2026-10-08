@@ -164,6 +164,7 @@
               </div>
             {/if}
             <TextField label="Mobile (optional)" bind:value={phone} kind="phone"
+              placeholder="(705) 555-0100"
               hint="Lets you text them the link in one tap." />
           {/if}
           {#if error}<p class="inv-error" role="alert">{error}</p>{/if}
