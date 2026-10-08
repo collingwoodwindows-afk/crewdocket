@@ -438,6 +438,55 @@ export function reconcileSeries(series, jobs, todayIso = null) {
   return { jobs: mine, upcoming, lastBooked, target, flags, booked: new Set(mine.map(x => x.date)) };
 }
 
+// ─── Booked by hand ──────────────────────────────────────────────
+// A visit the owner put straight on the calendar (New job, not the plan's
+// Book button) carries no recurringSeriesId, so the plan never saw it: it
+// kept saying "due today" over a job sitting on that very day, one tap from
+// a double booking. A job for the same client — same service, unless the
+// plan names none — not cancelled, within half a cycle of the due date IS
+// that visit. Pure reads; the stored plan is untouched.
+export function coveringJob(series, jobs) {
+  const next = normISO(series?.nextDate);
+  if (!series || !next || series.clientId == null) return null;
+  const half = Math.max(1, Math.floor(freqDays(series.frequency) / 2));
+  const lo = addDays(next, -half);
+  const hi = addDays(next, half);
+  const svc = String(series.service || '').trim().toLowerCase();
+  // The visit the plan already counted (its lastServiced) is history, not
+  // the next one: on a quarterly plan, September's clean sits inside the
+  // window around October's due date.
+  const last = normISO(series.lastServiced);
+  for (const j of (jobs || [])) {
+    if (!j || String(j.clientId) !== String(series.clientId)) continue;
+    if (String(j.status || '') === 'cancelled') continue;
+    // Another plan's visit is that plan's business.
+    if (j.recurringSeriesId != null && j.recurringSeriesId !== series.id) continue;
+    if (svc && String(j.service || '').trim().toLowerCase() !== svc) continue;
+    const d = normISO(j.date);
+    if (last && d && d <= last) continue;
+    if (d && d >= lo && d <= hi) return j;
+  }
+  return null;
+}
+
+// The plan as the calendar actually has it: each covered occurrence moves
+// the next due date one cycle past the job that covered it. `coveredBy` is
+// the last such job (null when nothing covered it). Bounded, and every step
+// must move forward, so a malformed plan can't loop.
+export function effectiveSeries(series, jobs) {
+  let s = series;
+  let coveredBy = null;
+  for (let i = 0; i < 6 && s; i++) {
+    const cover = coveringJob(s, jobs);
+    if (!cover) break;
+    const next = computeNextDate(s, normISO(cover.date));
+    if (!next || next <= normISO(s.nextDate)) break;
+    coveredBy = cover;
+    s = { ...s, nextDate: next, lastServiced: normISO(cover.date) };
+  }
+  return coveredBy ? { ...s, coveredBy } : series;
+}
+
 // ─── Seeding a new plan from history ─────────────────────────────
 // Their observed cadence becomes the frequency, their usual route day the
 // preferred weekday, and their last crew + service + price pre-fill. (The

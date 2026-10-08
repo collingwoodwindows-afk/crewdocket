@@ -19,7 +19,7 @@
   import {
     FREQUENCIES, freqLabel, seriesStatus, suggestSeries, firstOccurrence,
     nextNOccurrences, computeNextDate, annualValue, standingValue, bookTarget,
-    cadenceHealth, reconcileSeries, freqDays, todayISO, normISO
+    cadenceHealth, reconcileSeries, freqDays, todayISO, normISO, effectiveSeries
   } from './recurring.js';
   import { avgGapDays, isJobDone } from './pay.js';
   import { openJob } from './drills.svelte.js';
@@ -75,7 +75,11 @@
       .sort();
 
     return series.map(s => {
-      const status = seriesStatus(s, 14, today);
+      // The plan as the calendar has it: a visit booked by hand (New job,
+      // not this panel's Book) counts, so Book offers the visit AFTER it
+      // instead of a second job on the same day.
+      const eff = effectiveSeries(s, clientJobs);
+      const status = seriesStatus(eff, 14, today);
       const recon = reconcileSeries(s, clientJobs, today);
       const doneOnPlan = recon.jobs.filter(x => isJobDone(x.job)).map(x => x.date);
       const gap = avgGapDays(doneOnPlan.length >= 2 ? doneOnPlan : clientDone);
@@ -83,9 +87,9 @@
       // Project from wherever the plan will actually resume — an overdue
       // plan's stored nextDate is in the past, and running the projection
       // off it printed a "coming up" strip full of dates that already went by.
-      const projFrom = status.days != null && status.days < 0 ? firstOccurrence(s, today) : status.next;
+      const projFrom = status.days != null && status.days < 0 ? firstOccurrence(eff, today) : status.next;
       const proj = s.active
-        ? nextNOccurrences(s, 6, projFrom).filter(d => d > today && d !== status.next).slice(0, 3)
+        ? nextNOccurrences(eff, 6, projFrom).filter(d => d > today && d !== status.next).slice(0, 3)
         : [];
       // ── What the plan has actually DELIVERED ──────────────────────
       // The panel projected forward and remembered nothing. A standing plan
@@ -109,12 +113,13 @@
         firstServed: past.length ? past[past.length - 1].date : '',
         cadence: cadenceHealth(s, gap),
         annual: annualValue(s),
-        bookAt: bookTarget(s, today),
+        bookAt: bookTarget(eff, today),
+        coveredBy: eff.coveredBy && eff.coveredBy.recurringSeriesId !== s.id ? eff.coveredBy : null,
         // "Overdue" is normal — a week late on a monthly plan is life. A plan
         // more than a full interval past due has genuinely stalled, and
         // stepping it one cycle at a time would never catch it up.
         stalled: status.days != null && status.days < -interval,
-        catchUpTo: firstOccurrence(s, today)
+        catchUpTo: firstOccurrence(eff, today)
       };
     }).sort((a, b) => {
       if (a.s.active !== b.s.active) return a.s.active ? -1 : 1;
@@ -508,6 +513,13 @@
               </p>
             {/if}
 
+            {#if r.coveredBy}
+              <p class="plan-note">
+                <span class="dot" data-tone="ok"></span>
+                <span class="nt">Booked by hand for {relativeDay(r.coveredBy.date)} — counted as this plan's visit.</span>
+                <button class="lnk" type="button" onclick={() => openJob(r.coveredBy.id)}>Open job</button>
+              </p>
+            {/if}
             {#each r.recon.flags as f (f.key)}
               <p class="plan-note">
                 <span class="dot" data-tone={f.key === 'duplicate' ? 'warn' : 'bad'}></span>

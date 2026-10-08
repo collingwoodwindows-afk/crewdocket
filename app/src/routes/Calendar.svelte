@@ -10,7 +10,7 @@
   import { drills, lastOpened, openJob, openClient, openWeek, openMonth } from '../lib/drills.svelte.js';
   import { recall, rememberAll } from '../lib/viewMemory.js';
   import JobDots from '../lib/JobDots.svelte';
-  import { freqLabel } from '../lib/recurring.js';
+  import { freqLabel, effectiveSeries } from '../lib/recurring.js';
   import { isJobDone, isJobPaid, isJobCash } from '../lib/pay.js';
   import { weather, weatherFor, loadWeather } from '../lib/weather.svelte.js';
   import CashBadge from '../lib/CashBadge.svelte';
@@ -439,8 +439,12 @@
   // ─── Recurring: what is DUE to be booked ──────────────────────────────
   // A series is a standing plan, not a job. Nothing auto-books — these render
   // as GHOSTS (dashed, ink-3) on the day they're due, and one tap accepts.
+  // As the calendar has them (recurring.js effectiveSeries): a plan whose
+  // visit was booked by hand ghosts on its NEXT date, not on top of the job.
   const activeSeries = $derived(
-    canManage() ? (store.recurringSeries || []).filter(s => s?.active && s.nextDate) : []
+    canManage()
+      ? (store.recurringSeries || []).filter(s => s?.active && s.nextDate).map(s => effectiveSeries(s, store.jobs || []))
+      : []
   );
   const seriesByDate = $derived.by(() => {
     const m = new Map();

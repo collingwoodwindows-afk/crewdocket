@@ -40,7 +40,7 @@
     // the only next-step a conversation could not start.
     createClient, createLead, createQuote, cleanerOptions
   } from '../store.svelte.js';
-  import { seriesStatus, freqLabel } from '../recurring.js';
+  import { seriesStatus, freqLabel, effectiveSeries } from '../recurring.js';
   // The price book knows how long a service takes. `dur: 2` was a literal in
   // the one-tap booking below, so a gutter clean and a single storm window
   // both blocked two hours on the calendar.
@@ -322,7 +322,7 @@
     const today = todayIso();
     return (store.recurringSeries || [])
       .filter(s => s.clientId === ctxClient.id)
-      .map(s => ({ s, st: seriesStatus(s, 14, today) }))
+      .map(s => ({ s, st: seriesStatus(effectiveSeries(s, store.jobs || []), 14, today) }))
       .sort((a, b) => (a.st.days ?? 9999) - (b.st.days ?? 9999));
   });
   // Active plans due (or overdue) for the open client. Kept as its own

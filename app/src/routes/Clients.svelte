@@ -28,7 +28,7 @@
   import { searchRecords } from '../lib/search.js';
   // todayISO is NOT imported from here: format.js already supplies it above
   // and recurring.js's copy is the same ISO-local day. One rule, one place.
-  import { seriesStatus, freqLabel, annualValue } from '../lib/recurring.js';
+  import { seriesStatus, freqLabel, annualValue, effectiveSeries } from '../lib/recurring.js';
   import { recall, rememberAll } from '../lib/viewMemory.js';
   import ClientImport from '../lib/ClientImport.svelte';
   // Bring the list you already have (a spreadsheet, Jobber, Housecall Pro…).
@@ -288,7 +288,8 @@
         // A plan that has come due is a reason to open the card today; a plan
         // that is simply running is the standing fact worth naming. Either way
         // it never outranks money owed or a lapsed rhythm above it.
-        const ps = seriesStatus(plan, 14, today);
+        // As the calendar has it: a visit booked by hand counts.
+        const ps = seriesStatus(effectiveSeries(plan, store.jobs || []), 14, today);
         reason = (ps.key === 'overdue' || ps.key === 'due')
           ? { tone: 'amber', text: 'Plan due · ' + freqLabel(plan.frequency) }
           : { tone: 'gray', text: freqLabel(plan.frequency) + ' plan · ' + money(annualValue(plan)) + '/yr' };

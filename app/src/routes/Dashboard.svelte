@@ -53,7 +53,7 @@
   });
   function holdRow(job, client) { ctxHold = { job, client }; ctxMenu?.show(); }
   import { threadInsight } from '../lib/comms/smartParse.js';
-  import { dueSeries } from '../lib/recurring.js';
+  import { dueSeries, effectiveSeries } from '../lib/recurring.js';
   import DaySheet from '../lib/DaySheet.svelte';
   import ChaseQueue from '../lib/ChaseQueue.svelte';
   import NightBoard from '../lib/NightBoard.svelte';
@@ -272,8 +272,10 @@
   });
 
   // Recurring plans due within 2 weeks — the standing revenue to book.
+  // Read through effectiveSeries: a visit booked by hand counts, so a plan
+  // whose client is already on the calendar doesn't ask to be booked again.
   const recurringDue = $derived.by(() =>
-    isAdmin ? dueSeries(store.recurringSeries, 14) : []);
+    isAdmin ? dueSeries((store.recurringSeries || []).map((s) => effectiveSeries(s, store.jobs || [])), 14) : []);
   const recurringDueValue = $derived(recurringDue.reduce((s, x) => s + (Number(x.series.total) || 0), 0));
 
   // Done-but-unpaid jobs >7 days old — money sitting on the table because
