@@ -600,6 +600,21 @@
     return { date, count: day.length, total: day.reduce((s, j) => s + (Number(j.total) || 0), 0) };
   });
 
+  // WORK LEFT BEHIND. A job on an earlier day (two weeks back, the strip's
+  // horizon) that was never marked done or called off. A crew phone with
+  // nothing today read "Day off" above a week card saying "1 to go" — the
+  // job had simply fallen off the front of the board. For the owner it is
+  // unrecorded work: no invoice, no pay. One tap opens the latest.
+  const leftBehind = $derived.by(() => {
+    const back = new Date(today + 'T12:00:00');
+    back.setDate(back.getDate() - 14);
+    const from = back.getFullYear() + '-' + String(back.getMonth() + 1).padStart(2, '0') + '-' + String(back.getDate()).padStart(2, '0');
+    return jobs
+      .filter((j) => j.date && j.date < today && j.date >= from && !isJobDone(j)
+        && !['cancelled', 'canceled', 'skipped'].includes(String(j.status || '').toLowerCase()))
+      .sort((a, b) => b.date.localeCompare(a.date));
+  });
+
   // Next job still ahead today (not yet done) — surfaces "up next" in the
   // hero when nothing is actively happening. Reads the sorted day list.
   const nextJob = $derived.by(() => {
@@ -1162,6 +1177,15 @@
            row and the % ring duplicated the DONE TODAY KPI. One focal point
            now: the money. Live state survives as a quiet inline signal. -->
       <p class="cb-sub">
+        {#if leftBehind.length && !dataLoading}
+          {@const lb = leftBehind[0]}
+          <button class="sub-live sub-behind" type="button" onclick={() => openJob(lb.id)} title="Open {lb.clientName || 'the job'} from {relativeDay(lb.date)}">
+            <span class="behind-dot" aria-hidden="true"></span>{leftBehind.length === 1
+              ? `${relativeDay(lb.date)}'s ${lb.service || 'job'} isn't marked done`
+              : `${leftBehind.length} earlier jobs aren't marked done`}
+          </button>
+          <span class="sub-sep">·</span>
+        {/if}
         {#if nextWorkDay && !dataLoading}
           {@const nd = nextWorkDay}
           <button class="sub-live" type="button" onclick={() => pickedDay = nd.date} title="Show {relativeDay(nd.date)} in the schedule">
@@ -2402,6 +2426,13 @@
   @media (max-width: 720px) {
     .sub-sep { display: none; }
     .sub-pulse { display: flex; width: fit-content; margin-top: 6px; }
+    .sub-behind { display: flex; width: fit-content; margin-bottom: 6px; text-align: left; }
+  }
+  /* Work left behind: amber dot, ink words — a state to clear, not an alarm. */
+  .sub-live .behind-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--amber);
+    flex: none;
   }
   /* Same cobalt as the timeline's "now" dot — one vocabulary for "this is
      where you are right now", flat (no halo). */
