@@ -39,6 +39,7 @@
   import { haptic, HAPTIC } from './haptics.js';
   import DrillShell from './DrillShell.svelte';
   import PhotoStrip from './PhotoStrip.svelte';
+  import JobChecklist from './JobChecklist.svelte';
   import InlineEdit from './InlineEdit.svelte';
   import AnimatedNumber from './AnimatedNumber.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
@@ -1263,6 +1264,10 @@
                  offline upload queue and lightbox — no wrapper, no Panel.
                  The gate stays: an empty photo band on next Tuesday's booking
                  is noise, so the strip appears once someone is on site. -->
+            <!-- What "done" means for this service, ticked off by whoever
+                 is there. Steps live on the service in the price book. -->
+            <JobChecklist {job} />
+
             {#if hasArrived || hasStarted || isDone}
               <PhotoStrip jobId={job.id} canDelete={canEdit} />
             {/if}
