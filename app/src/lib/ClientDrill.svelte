@@ -1368,7 +1368,7 @@
                 {/if}
 
                 <h4 class="mt">Notes</h4>
-                <InlineEdit type="textarea" value={client.notes || ''} onsave={saveNotes} placeholder="Click to add notes" />
+                <InlineEdit type="textarea" value={client.notes || ''} onsave={saveNotes} placeholder="Add notes" />
               </section>
 
               <section class="block">

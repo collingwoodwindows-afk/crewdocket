@@ -555,7 +555,10 @@
   const todayVsAvg = $derived.by(() => {
     const s = isAdmin ? last7DaysRevenue : last7DaysPay;
     const prior = s.slice(0, 6);
-    const avg = prior.reduce((a, b) => a + b, 0) / Math.max(prior.filter(Boolean).length, 1);
+    // "A usual day" needs a few days to be usual: one earlier job made every
+    // new crew member's second day "+100% vs a usual day".
+    if (prior.filter(Boolean).length < 3) return null;
+    const avg = prior.reduce((a, b) => a + b, 0) / prior.filter(Boolean).length;
     const curr = s[6];
     if (!avg) return null;
     // Whole percent: "+112.2%" beside a 58px figure is precision nobody acts on.

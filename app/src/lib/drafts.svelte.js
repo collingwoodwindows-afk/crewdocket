@@ -32,6 +32,7 @@ import { store, patchData } from './store.svelte.js';
 import { sendSMS, threadForPhone, normalizePhone } from './comms.svelte.js';
 import { replyTally } from './campaigns.svelte.js';
 import { answerFor } from './serviceFacts.js';
+import { greetName } from './format.js';
 
 const nowISO = () => new Date().toISOString();
 const rid = () => 'dft-' + Math.random().toString(36).slice(2, 10);
@@ -99,25 +100,8 @@ export function measure(body) {
   };
 }
 
-/** How to greet this person, from whatever the record actually holds. */
-export function firstName(name) {
-  const s = String(name || '').trim();
-  if (!s || s.includes('@')) return 'there';
-  const parts = s.split(/\s+/);
-  const t = parts[0].replace(/[,.]+$/, '');
-  // "Mrs. McCrae" — the first token is a title, not a name. Greeting her as
-  // "Hi Mrs" is worse than the broken mail merge it looks like, so a titled
-  // record keeps the title AND the surname: "Hi Mrs. McCrae".
-  if (/^(mr|mrs|ms|miss|mx|dr|prof|rev|sir|fr|capt|sgt)$/i.test(t)) {
-    const rest = parts.slice(1).join(' ').replace(/[,.]+$/, '');
-    return rest ? parts[0].replace(/,+$/, '') + ' ' + rest : 'there';
-  }
-  // Address-shaped records ("141 Craigleith Road") and percentage-suffixed
-  // names ("Karen Donahue 30%") are real rows in this book. A greeting built
-  // from one reads as a mail merge that broke, which is worse than 'there'.
-  if (!t || /^\d/.test(t) || t.length < 2) return 'there';
-  return t;
-}
+/** How to greet this person — one rule app-wide, kept in format.js. */
+export const firstName = greetName;
 
 // ─── THE BODIES ───────────────────────────────────────────────────────────
 // Written to be answers, not pitches. Everyone in this list already put their

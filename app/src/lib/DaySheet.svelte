@@ -35,7 +35,7 @@
   import { weather, weatherFor, weatherWindow, loadWeather } from './weather.svelte.js';
   import {
     sendSMS, handoffSentence, normalizePhone, formatPhone, getTemplates, renderTemplate,
-    startThreadsSubscription, threadForClient, inAppTexting
+    startThreadsSubscription, threadForClient, inAppTexting, signAs
   } from './comms.svelte.js';
   import { parseMessage } from './comms/smartParse.js';
   // What a text actually costs, and the ASCII transliteration that keeps this
@@ -46,7 +46,7 @@
   import { sortRun, runWarnings, mapsRunUrl, MAPS_MAX_STOPS } from './route.js';
   import { resolvePrefix, listPhotos, uploadPhotos, onPhotoQueueChange } from './photos.js';
   import { isOnline, onNetChange, actionFailed } from './firestore.js';
-  import { money, moneyCents, fmtTime, todayISO, relativeDay, displayCleaner, invoiceBalance, clockTime } from './format.js';
+  import { money, moneyCents, fmtTime, todayISO, relativeDay, displayCleaner, invoiceBalance, clockTime, greetName, greetClient } from './format.js';
   import { isJobDone, isInvoicePaid, normCleaner, jobCut } from './pay.js';
   import { toast } from './toast.svelte.js';
 
@@ -806,7 +806,8 @@
 
   function smsCtx(j, c) {
     return {
-      name:    c?.name || j.clientName || '',
+      // "Hi Hal," — not "Hi Hal Whitmore," and never "Hi Harbour,".
+      name:    greetClient(c, j.clientName),
       date:    relativeDay(j.date),
       time:    fmtTime(j.time) || '',
       service: j.service || c?.service || '',
@@ -817,7 +818,9 @@
     };
   }
   function templateBody(key) {
-    return (getTemplates() || []).find(t => t.key === key)?.body || '';
+    const body = (getTemplates() || []).find(t => t.key === key)?.body || '';
+    // On a crew device the person texting is the crew member, not the owner.
+    return crewView ? signAs(body, greetName(viewerName())) : body;
   }
   function stampTime(iso) {
     const d = new Date(iso);
@@ -831,9 +834,32 @@
       const eta = j.omwEta && j.omwEta !== 'now' ? ' · ETA ' + j.omwEta : '';
       return 'On the way' + stampTime(j.omwAt) + eta;
     }
-    // Before the first rung: say what hasn't happened, not the booking status
-    // again — "Confirmed" sat right above a line that read "Scheduled".
-    return 'Not started';
+    // Before the first rung the buttons below ARE the state — a "Not started"
+    // line over every waiting stop was a row of nothing. It earns its place
+    // once the stop's time has come and gone with no step taken.
+    return isLate(j) ? 'Not started' : '';
+  }
+  // Today's stop whose booked time passed with nothing stamped. Read at
+  // render, so it can lag a minute or two on an open sheet — good enough for
+  // a word, never used for anything that writes.
+  function isLate(j) {
+    if (!isToday || !j?.time || isJobDone(j) || j.omwAt || j.arrivedAt || j.startedAt) return false;
+    const [h, m] = String(j.time).split(':').map(Number);
+    if (!Number.isFinite(h)) return false;
+    const due = new Date();
+    due.setHours(h, Number.isFinite(m) ? m : 0, 0, 0);
+    return Date.now() > due.getTime() + 15 * 60 * 1000;
+  }
+  // The one step a cleaner is most likely to tap next wears the fill; the
+  // others stay ghost. Three equal buttons made them read the row every time.
+  // One fill per sheet: the first stop of the run that isn't done — a run is
+  // driven in order, and a blue button on every stop is no signal at all.
+  const nextStopId = $derived(view.find(({ j }) => j.id != null && !isJobDone(j))?.j.id ?? null);
+  function nextStep(j, phone) {
+    if (j.id !== nextStopId) return null;
+    if (!j.omwAt && !j.startedAt && phone) return 'omw';
+    if (!j.startedAt) return 'start';
+    return 'done';
   }
 
   function openEta(jobId) {
@@ -1270,7 +1296,12 @@
                   {#each rowCrew(j).filter((w) => !crewView || normCleaner(w) !== normCleaner(viewerName())) as who (who)}
                     <span class="stop-cleaner">{displayCleaner(who)}</span>
                   {/each}
-                  <StatusPill label={sm.label} tone={sm.tone} />
+                  <!-- A finished stop on today's sheet already reads "Done 8:08pm"
+                       on the ladder line below; a "Done" pill above it said
+                       it twice. -->
+                  {#if !(isToday && !ordering && j.id != null && isJobDone(j))}
+                    <StatusPill label={sm.label} tone={sm.tone} />
+                  {/if}
                 </div>
               </div>
 
@@ -1299,6 +1330,8 @@
                      quiet action row for whatever steps remain. -->
                 {@const phone = normalizePhone(c?.phone || '')}
                 {@const jobDone = isJobDone(j)}
+                {@const stage = stageText(j)}
+                {@const next = nextStep(j, phone)}
                 <div class="stop-run">
                   <!-- No role="status" here: it makes every stop on the run an
                        aria-live region, so one store update announces the whole
@@ -1308,10 +1341,12 @@
                        done, nothing while it waits. It was a three-dot, two-rail
                        progress strip in cobalt — a progress bar by another name
                        (G3), in front of a word that already says the stage. -->
-                  <div class="lad">
-                    <span class="lad-dot" class:on={!jobDone && (!!j.omwAt || !!j.arrivedAt || !!j.startedAt)} class:done={jobDone} aria-hidden="true"></span>
-                    <span class="lad-text">{stageText(j)}</span>
-                  </div>
+                  {#if stage}
+                    <div class="lad">
+                      <span class="lad-dot" class:on={!jobDone && (!!j.omwAt || !!j.arrivedAt || !!j.startedAt)} class:done={jobDone} class:late={isLate(j)} aria-hidden="true"></span>
+                      <span class="lad-text">{stage}</span>
+                    </div>
+                  {/if}
 
                   {#if etaFor === j.id}
                     <div class="eta-row">
@@ -1341,9 +1376,12 @@
                          a surface a cleaner drives one-handed from a ladder.
                          The disabled state now matches the guard. -->
                     <div class="stop-acts">
-                      {#if !j.omwAt}
+                      <!-- On my way is a promise about the drive; once the
+                           crew is on site it has nothing left to say. -->
+                      {#if !j.omwAt && !j.arrivedAt && !j.startedAt}
                         <button
                           class="act"
+                          class:act-next={next === 'omw'}
                           type="button"
                           disabled={!phone || !!stopBusy}
                           title={phone ? "Text the client you're on the way" : (c ? 'No phone on file for this client' : 'This stop has no client record to text')}
@@ -1357,6 +1395,7 @@
                       {#if !j.startedAt}
                         <button
                           class="act"
+                          class:act-next={next === 'start'}
                           type="button"
                           disabled={!!stopBusy}
                           onclick={() => doStart(j)}
@@ -1364,6 +1403,7 @@
                       {/if}
                       <button
                         class="act"
+                        class:act-next={next === 'done'}
                         type="button"
                         disabled={!!stopBusy}
                         onclick={() => doDone(j, c)}
@@ -1421,7 +1461,10 @@
             {/each}
           </ul>
         </section>
-      {:else}
+      {:else if !crewView}
+        <!-- The crew sheet has no flags section at all: it never checks
+             confirmations or debts, so "Every stop confirmed." over two
+             unconfirmed stops was a claim it hadn't looked at. -->
         <!-- The considered version of "no flags": silence here is a RESULT
              the crew earned, so say it once, quietly, instead of leaving a
              hole where a section was. -->
@@ -1432,10 +1475,7 @@
           </header>
           <p class="ds-clear">
             <span class="flag-dot green" aria-hidden="true"></span>
-            <!-- The crew sheet never checks the route's debts, so it must not
-                 claim there are none. Same fact, only what was actually
-                 looked at. -->
-            {crewView ? 'Every stop confirmed.' : 'Every stop confirmed, nobody on the route owes money.'}
+            Every stop confirmed, nobody on the route owes money.
           </p>
         </section>
       {/if}
@@ -1913,7 +1953,8 @@
   }
   .lad-dot.on { background: var(--accent); }
   .lad-dot.done { background: var(--green); }
-  .lad-dot:not(.on):not(.done) { display: none; }
+  .lad-dot.late { background: var(--amber); }
+  .lad-dot:not(.on):not(.done):not(.late) { display: none; }
   .lad-text {
     margin-left: 1px;
     font-size: var(--t-xs);
@@ -1961,6 +2002,16 @@
     color: var(--ink-0);
   }
   .act:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* --accent-solid, not the brand cobalt: white on cobalt is ~3.5:1. */
+  .act.act-next:not(:disabled) {
+    background: var(--accent-solid);
+    border-color: transparent;
+    color: #fff;
+  }
+  @media (hover: hover) {
+    .act.act-next:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 86%, white); border-color: transparent; color: #fff; }
+  }
+  .act.act-next:active:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 86%, white); border-color: transparent; color: #fff; }
   .act-hint {
     font-size: var(--t-xs);
     color: var(--ink-3);
@@ -2302,6 +2353,10 @@
     /* Owner controls clear the touch floor on a phone too. */
     .ord-toggle { min-height: 44px; }
     .ds-foot-hint { flex-basis: 100%; margin-right: 0; }
+    /* The footer buttons span the sheet's width on a phone — right-aligned
+       they started a thumb's width in from the content edge above them. */
+    .ds-foot-actions { flex: 1 1 100%; }
+    .ds-foot-actions > .ds-btn { flex: 1 1 auto; justify-content: center; }
     /* The one tappable thing in the hint block clears the touch floor. */
     .ds-link { display: inline-flex; align-items: center; min-height: 44px; }
     .wx-chip { order: 3; }

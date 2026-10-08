@@ -871,7 +871,7 @@
               </section>
               <section class="block grid-span-2">
                 <h4>Notes</h4>
-                <InlineEdit type="textarea" value={lead.notes} onsave={saveNotes} placeholder="Click to add notes" />
+                <InlineEdit type="textarea" value={lead.notes} onsave={saveNotes} placeholder="Add notes" />
                 {#if currentStage === 'lost'}
                   <h4 class="mt">Lost reason</h4>
                   <InlineEdit value={lead.lostReason} onsave={saveLost} placeholder="(none)" />

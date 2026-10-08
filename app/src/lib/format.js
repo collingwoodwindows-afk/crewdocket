@@ -626,6 +626,34 @@ export function toUtcDateString(val) {
   return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '';
 }
 
+/** How to greet this person, from whatever the record actually holds:
+ *  "Hal Whitmore" → "Hal". Texts open "Hi {name}," and a full name there
+ *  reads as a mail merge. */
+export function greetName(name) {
+  const s = String(name || '').trim();
+  if (!s || s.includes('@')) return 'there';
+  const parts = s.split(/\s+/);
+  const t = parts[0].replace(/[,.]+$/, '');
+  // "Mrs. McCrae" — the first token is a title, not a name. Greeting her as
+  // "Hi Mrs" is worse than the broken mail merge it looks like, so a titled
+  // record keeps the title AND the surname: "Hi Mrs. McCrae".
+  if (/^(mr|mrs|ms|miss|mx|dr|prof|rev|sir|fr|capt|sgt)$/i.test(t)) {
+    const rest = parts.slice(1).join(' ').replace(/[,.]+$/, '');
+    return rest ? parts[0].replace(/,+$/, '') + ' ' + rest : 'there';
+  }
+  // Address-shaped records ("141 Craigleith Road") and percentage-suffixed
+  // names ("Karen Donahue 30%") are real rows in this book. A greeting built
+  // from one reads as a mail merge that broke, which is worse than 'there'.
+  if (!t || /^\d/.test(t) || t.length < 2) return 'there';
+  return t;
+}
+
+/** The greeting for a client record: a company is "there", never "Hi Harbour". */
+export function greetClient(c, fallbackName = '') {
+  if (c?.type === 'commercial') return 'there';
+  return greetName(c?.name || fallbackName);
+}
+
 export function relativeDay(input) {
   const ds = toDateString(input);
   if (!ds) return '';

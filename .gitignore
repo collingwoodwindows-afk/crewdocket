@@ -11,3 +11,5 @@ tests/node_modules/
 # `emulators:export --force` replaces that whole folder.
 .emulator-local/
 functions/.secret.local
+# Half-written emulator exports a crash leaves behind.
+firebase-export-*/

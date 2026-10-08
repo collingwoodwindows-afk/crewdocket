@@ -11,7 +11,7 @@
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
-  import { money, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel } from './format.js';
+  import { money, moneyCents, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
   // settings, today's compiled literals as fallback). No operator identity
@@ -25,7 +25,7 @@
   // hand-rolled events array is what stops this drill telling one story while
   // the dashboard and the client's history tell another.
   import { auditForJob, sortEvents, summarize, actorOf, sameWrite, UNKNOWN_ACTOR } from './audit.js';
-  import { formatPhone, normalizePhone, renderTemplate, getTemplates, threadForPhone, inAppTexting } from './comms.svelte.js';
+  import { formatPhone, normalizePhone, renderTemplate, getTemplates, threadForPhone, inAppTexting, signAs } from './comms.svelte.js';
   // CONSENT, BEFORE THE TAP. consent.js is the one reader of the STOP state
   // (thread flag and record flag reconciled). The in-app composer already
   // refuses a blocked number; the native sms: routes leave the app and can
@@ -360,8 +360,10 @@
     // refused.
     if (smsBlocked) { toast.error(consentSentence(consent)); return; }
     const tpl = (getTemplates() || []).find(t => t.key === 'omw');
-    const body = tpl ? renderTemplate(tpl.body, {
-      name:    c?.name || '',
+    // Crew sign their own on-my-way: it goes out from their phone.
+    const tplBody = tpl ? (canManage() ? tpl.body : signAs(tpl.body, greetName(viewerName()))) : '';
+    const body = tpl ? renderTemplate(tplBody, {
+      name:    greetClient(c, job.clientName),
       date:    relativeDay(job.date),
       time:    fmtTime(job.time) || '',
       service: job.service || c?.service || '',
@@ -833,6 +835,11 @@
   const businessKeeps = $derived(
     Math.round(((Number(job?.total) || 0) - crewShare - saleCutDollars) * 100) / 100
   );
+  // The split row has to add up to the total on the line above it. Whole
+  // dollars rounded $16.50 + $38.50 to $17 + $39 on a $55 job — so the moment
+  // any part has cents, every part shows them.
+  const splitCents = $derived([crewShare, saleCutDollars, businessKeeps].some((v) => Math.round(v * 100) % 100 !== 0));
+  const splitMoney = (v) => (splitCents ? moneyCents(v) : money(v));
   // A completed job with no invoice is a hole in the money trail: markJobDone
   // creates one, so its absence means that write half-landed (or the job was
   // completed by the legacy tool). Nothing else in the app says so.
@@ -1161,7 +1168,10 @@
                with its label cut off. Here they get full width and a 44px
                target, directly under the hero, on every tab — the same reach
                the hero row gives them on desktop. -->
-          {#if sheetPhone && (!isDone || (!isPaid && linkedInvoice && c?.phone && canEdit))}
+          <!-- Not on the Actions tab: it has the full Status and Payment rows,
+               and the quick row above them put every button on the screen
+               twice. -->
+          {#if sheetPhone && tab !== 'actions' && (!isDone || (!isPaid && linkedInvoice && c?.phone && canEdit))}
             <div class="sheet-peers">
               {@render jobPeers()}
               {#if !isDone}{@render jobPay()}{/if}
@@ -1311,7 +1321,7 @@
                   </dd>
                   {#if !canEdit && myPct > 0}
                     <dt>My pay</dt>
-                    <dd class="mono num"><span class="my-pay">{money(myCut)}</span> <span class="dim nowrap">· {myPct}% of total</span></dd>
+                    <dd class="mono num"><span class="my-pay">{moneyCents(myCut)}</span> <span class="dim nowrap">· {myPct}% of total</span></dd>
                   {/if}
                   {#if canEdit && (Number(job.total) || 0) > 0 && (crewPaid || saleCutDollars > 0)}
                     <!-- What this job actually DOES. The gross is the least
@@ -1325,18 +1335,18 @@
                         {#if crewPaid}
                         <span class="split-part">
                           <span class="split-k">crew · {displayCleaner(job.cleaner)}</span>
-                          <span class="split-v mono num">{money(myCut)}</span>
+                          <span class="split-v mono num">{splitMoney(myCut)}</span>
                         </span>
                         {/if}
                         {#if saleCutDollars > 0}
                           <span class="split-part">
                             <span class="split-k">sales</span>
-                            <span class="split-v mono num">{money(saleCutDollars)}</span>
+                            <span class="split-v mono num">{splitMoney(saleCutDollars)}</span>
                           </span>
                         {/if}
                         <span class="split-part split-keep">
                           <span class="split-k">business keeps</span>
-                          <span class="split-v mono num">{money(businessKeeps)}</span>
+                          <span class="split-v mono num">{splitMoney(businessKeeps)}</span>
                         </span>
                       </span>
                     </dd>
@@ -1398,7 +1408,7 @@
                       disabled={busy === 'reassign'}
                       onclick={async () => { editCleaner = ''; await doReassign(); }}
                       type="button"
-                    >— unassign</button>
+                    >Unassign</button>
                   </div>
                   {/if}
                   <h4 class="mt">Contact</h4>
@@ -1424,7 +1434,7 @@
 
                 <h4 class="mt">{canEdit ? 'Notes' : 'Job notes'}</h4>
                 {#if canEdit}
-                  <InlineEdit type="textarea" value={job.notes} onsave={saveNotes} placeholder="Click to add notes" />
+                  <InlineEdit type="textarea" value={job.notes} onsave={saveNotes} placeholder="Add notes" />
                 {:else if job.notes}
                   <p class="cleaner-notes">{job.notes}</p>
                 {:else}
@@ -1449,7 +1459,7 @@
                 {/if}
 
                 {#if canEdit}
-                  <h4 class="mt">Sales + audit</h4>
+                  <h4 class="mt">Pay &amp; record</h4>
                   <dl class="kv">
                     <!-- Only when there is someone to credit: with no salespeople
                          on commission every job is in-house, and one chip that
@@ -1498,17 +1508,17 @@
                         <div class="payout-row">
                           <span class="mono num">
                             {#if hourly > 0}
-                              {money(jobCut(job))}
+                              {moneyCents(jobCut(job))}
                               <span class="dim">{' · '}{Number(job.cleanerHoursApplied) || jobHours(job)} h × {money(hourly)}/h{isDone ? '' : ' as booked'}</span>
                               {#if isDone && canEdit && !hoursEditing}
                                 <button class="hours-link" type="button" onclick={editHours}>Change hours</button>
                               {/if}
                             {:else}
-                              {money(job.cleanerPayout || (Number(job.total) * (Number(job.cleanerPctApplied) || currentPct)))}
+                              {moneyCents(job.cleanerPayout || (Number(job.total) * (Number(job.cleanerPctApplied) || currentPct)))}
                               {#if job.cleanerPctApplied}
-                                <span class="dim">{' · '}{Math.round(Number(job.cleanerPctApplied) * 100)}% snapshot</span>
+                                <span class="dim">{' · '}{Math.round(Number(job.cleanerPctApplied) * 100)}%, set when done</span>
                               {:else}
-                                <span class="dim">{' · '}{Math.round(currentPct * 100)}% live</span>
+                                <span class="dim">{' · '}{Math.round(currentPct * 100)}% of the total</span>
                               {/if}
                             {/if}
                           </span>
@@ -2405,6 +2415,8 @@
      and the snapshot updates to the current cleaner rate. Sam uses this
      to repair legacy Windfall jobs that paid Duk the wrong percentage. */
   .payout-row { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+  /* The figure is mono; the words after it are a sentence, not a readout. */
+  .payout-row .dim { font-family: var(--font-sans); }
   .hours-link { appearance: none; background: none; border: 0; padding: 2px 4px; margin-left: 6px; font: inherit; font-family: var(--font-sans); font-size: var(--t-xs, 12px); color: var(--ink-2); text-decoration: underline; cursor: pointer; }
   .hours-link:hover { color: var(--ink-0); }
   .hours-edit { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-2); }

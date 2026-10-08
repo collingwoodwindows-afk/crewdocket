@@ -194,8 +194,15 @@
 
   /* Phones: the confirm pill is the last gate before money moves or a text
      goes out — its buttons must not be 26px tall. */
+  /* The question on its own line, then two equal buttons — Cancel on the
+     left, the commit on the right, the order every phone sheet uses. Wrapped
+     inline, the commit sat beside the question and Cancel fell to a line of
+     its own. */
   @media (max-width: 720px) {
-    .ci { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
-    .ci-btn { padding: 10px 16px; min-height: 44px; }
+    .ci { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; width: 100%; box-sizing: border-box; }
+    .ci-label { flex: 1 1 100%; padding: 2px 2px 0; }
+    .ci-btn { flex: 1 1 0; padding: 10px 16px; min-height: 44px; }
+    .ci-cancel { order: 1; }
+    .ci-btn:not(.ci-cancel) { order: 2; }
   }
 </style>

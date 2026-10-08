@@ -1283,10 +1283,10 @@
                 </dl>
                 <h4 class="mt">Notes</h4>
                 <p class="note-scope note-scope-public">The customer reads this on their invoice.</p>
-                <InlineEdit type="textarea" value={inv.notes} onsave={saveNotes} placeholder="Click to add notes for the customer" />
+                <InlineEdit type="textarea" value={inv.notes} onsave={saveNotes} placeholder="Add a note for the customer" />
                 <h4 class="mt">Internal notes</h4>
                 <p class="note-scope">Only your team sees this. Never printed, never shared.</p>
-                <InlineEdit type="textarea" value={inv.internalNotes} onsave={saveInternalNotes} placeholder="Click to add a private note" />
+                <InlineEdit type="textarea" value={inv.internalNotes} onsave={saveInternalNotes} placeholder="Add a private note" />
               </section>
 
               <section class="block">

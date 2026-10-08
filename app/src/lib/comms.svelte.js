@@ -659,6 +659,20 @@ export function getTemplates() {
 // migrate to getTemplates() for reactivity.
 export const TEMPLATES = DEFAULT_TEMPLATES;
 
+/** A template a CREW member sends is signed by them: the person on the way
+ *  is Jules, so "it's {owner}" must not read "it's Dana" — least of all from
+ *  Jules's own phone, which is where a Messages hand-off sends it. "{owner}"
+ *  becomes "Jules from <business>" (just "Jules" when the body already names
+ *  the business). Callers pass a first name only on a crew device. */
+export function signAs(body, first) {
+  const s = String(body || '');
+  const me = String(first || '').trim();
+  if (!me || me === 'there') return s;
+  const biz = businessName();
+  const who = biz && !/\{business\}/.test(s) ? `${me} from ${biz}` : me;
+  return s.replace(/\{owner\}/g, who);
+}
+
 export function renderTemplate(body, ctx) {
   // IDENTITY pass first — {business}, {owner}, {etransfer}, {phone},
   // {website}, {review} resolve through business.js (owner's saved settings,
