@@ -1,7 +1,7 @@
 ﻿<script>
   import { untrack } from 'svelte';
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
-  import { money, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
+  import { money, moneyExact, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
            colorFor, initials, payMethodLabel, dayLabel } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
@@ -439,8 +439,8 @@
       // Same figure, named for what it is: the balance left on the one they
       // already part-paid.
       partPaid
-        ? `Hi ${firstName}, here's the balance on your invoice from ${businessName()}, ${money(due)} of ${money(billed)}:`
-        : `Hi ${firstName}, here's your invoice from ${businessName()} for ${money(due)}:`,
+        ? `Hi ${firstName}, here's the balance on your invoice from ${businessName()}, ${moneyExact(due)} of ${moneyExact(billed)}:`
+        : `Hi ${firstName}, here's your invoice from ${businessName()} for ${moneyExact(due)}:`,
       url,
       ``,
       // paymentLine() is THE payment instruction — one sentence, one address,
@@ -465,7 +465,7 @@
     const num = inv.num ?? inv.id;
     const sign = ownerFirstName() || businessName();
     return [
-      `Hi ${firstName}, thanks - your payment of ${money(billed)} for invoice #${num} is received.`,
+      `Hi ${firstName}, thanks - your payment of ${moneyExact(billed)} for invoice #${num} is received.`,
       url ? `Your receipt: ${url}` : '',
       sign ? `- ${sign}` : ''
     ].filter(Boolean).join('\n');
@@ -1414,7 +1414,7 @@
               <SendComposer
                 toPhone={c.phone}
                 toName={c.name}
-                context={{ name: c.name || '', total: money(due) }}
+                context={{ name: c.name || '', total: moneyExact(due) }}
                 clientId={c.id}
                 invoiceId={inv.id}
                 initialBody={paid ? receiptBody : smsBody}

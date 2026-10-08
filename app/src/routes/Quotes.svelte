@@ -397,7 +397,6 @@
     busy = true;
     try {
       const num = await createQuote();
-      toast.success('Quote #' + num + ' created — opening editor');
       openQuote(num);
     } catch (e) {
       toast.error(actionFailed('start a new quote', e));
@@ -439,6 +438,12 @@
     { value: 'declined', label: 'Declined',  count: kpis.declined },
     ...(canManage() && kpis.reviewNeeded > 0 ? [{ value: 'review', label: 'Pick channel', count: kpis.reviewNeeded, warn: true }] : [])
   ]);
+  // A chip earns its place by showing a DIFFERENT list. "Declined 0" shows
+  // nothing; "Open 1" beside "All 1" shows the same one quote. Warn chips
+  // stay (they say something needs doing), and so does the selected one. A
+  // lone "All" is not a choice — the row goes.
+  const shownFilters = $derived(statusFilters.filter((f) =>
+    f.value === 'all' || f.value === filter || (f.count > 0 && (f.warn || f.count !== kpis.total))));
 
   // ─── Footer aggregate + split empty state (cockpit vocabulary) ──────────
   // What the list currently on screen is worth. The list proves the number
@@ -532,11 +537,9 @@
           enterkeyhint="search"
         />
       </label>
+      {#if shownFilters.length > 1}
       <div class="pills" role="group" aria-label="Filter by status">
-        <!-- A chip that would show nothing ("Declined 0") is not a choice;
-             it arrives with its first quote. All and Open always stay, and so
-             does whichever one is selected. -->
-        {#each statusFilters.filter((f) => f.count > 0 || f.value === 'all' || f.value === 'open' || f.value === filter) as f (f.value)}
+        {#each shownFilters as f (f.value)}
           <button
             class="pill"
             type="button"
@@ -549,6 +552,7 @@
           </button>
         {/each}
       </div>
+      {/if}
     </div>
     </section>
 
@@ -762,7 +766,10 @@
           {@const total  = t.amt}
           {@const s      = t.status}
           {@const meta   = statusMeta(s)}
-          {@const name   = quote.clientName || quote.contactName || 'Unnamed'}
+          <!-- Same words the open quote uses ("For: No client yet") — and no
+               "U" avatar standing in for a person who doesn't exist yet. -->
+          {@const named  = !!(quote.clientName || quote.contactName)}
+          {@const name   = quote.clientName || quote.contactName || 'No client yet'}
           {@const lines  = (Array.isArray(quote.items) ? quote.items : []).filter(it => it && it.description && it.kind !== 'discount')}
           {@const svc    = quote.service || quote.title
                            || (lines.length ? lines[0].description + (lines.length > 1 ? ` + ${lines.length - 1} more` : '') : 'Nothing on it yet')}
@@ -796,7 +803,7 @@
               </div>
             {/if}
             <button class="qrow-btn" type="button" aria-current={held ? 'true' : undefined} onclick={() => openQuote(rowKey)} title="Open quote #{quote.num ?? quote.id}">
-              <span class="q-avatar" style="background: {avatarColor(name)}" aria-hidden="true">{initials(name)}</span>
+              <span class="q-avatar" class:q-avatar-blank={!named} style={named ? `background: ${avatarColor(name)}` : ''} aria-hidden="true">{named ? initials(name) : ''}</span>
 
               <span class="r-main">
                 <span class="r-line">
@@ -860,13 +867,17 @@
       </ul>
 
       <!-- The list proves its own total: the active tab's pipeline value sits
-           under the amount column, and says "Filtered" when it's partial. -->
+           under the amount column, and says "Filtered" when it's partial.
+           Only on a list long enough to scroll the panel header (same count,
+           same total) out of view — on a short one it said it twice. -->
+      {#if filtered.length > 5}
       <div class="list-foot">
         <span class="foot-label">
           {isNarrowed ? 'Filtered · ' : ''}{filtered.length} quote{filtered.length === 1 ? '' : 's'}{filtered.length > QUOTE_CAP ? ' · showing first ' + QUOTE_CAP : ''}
         </span>
         <span class="foot-sum">{money(filteredTotal)}</span>
       </div>
+      {/if}
     {/if}
   </Panel>
 
@@ -1472,6 +1483,8 @@
   }
   .qrow-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-md); }
 
+  /* A quote with nobody on it yet: an empty dashed tile, not a person. */
+  .q-avatar.q-avatar-blank { background: transparent; border: 1px dashed var(--line-3); box-shadow: none; }
   .q-avatar {
     width: 38px;
     height: 38px;

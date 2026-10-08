@@ -24,13 +24,13 @@ function ok(cond, name, detail = '') {
 
 ok(/initialBody=\{paid \? receiptBody : smsBody\}/.test(src), 'a paid invoice pre-fills the receipt');
 const block = src.slice(src.indexOf('const receiptBody'), src.indexOf('// Review request body'));
-ok(/money\(billed\)/.test(block) && !/money\(due\)/.test(block), 'the receipt quotes what was paid (billed), never the $0 balance');
+ok(/moneyExact\(billed\)/.test(block) && !/money(Exact)?\(due\)/.test(block), 'the receipt quotes what was paid (billed, to the cent), never the $0 balance');
 ok(/Your receipt: \$\{url\}/.test(block), 'it carries the customer link');
 
 // Render the template with realistic values and check its encoding.
 const tpl = (block.match(/`Hi \$\{firstName\}[^`]*`/) || [''])[0];
 const body = [
-  tpl.slice(1, -1).replace('${firstName}', 'Casey').replace('${money(billed)}', '$420.00').replace('${num}', '1001'),
+  tpl.slice(1, -1).replace('${firstName}', 'Casey').replace('${moneyExact(billed)}', '$420.15').replace('${num}', '1001'),
   'Your receipt: https://crewdocket.com/?share=inv_1001_k3n8vq2p9xrt',
   '- Robin'
 ].join('\n');

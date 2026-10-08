@@ -89,6 +89,7 @@ import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isM
 // there is no cycle.
 import { serviceTitleLabel, serviceNoun, defaultJobHours, defaultService as tradeDefaultService } from './trades.js';
 import { publicBusinessSnapshot } from './business.js';
+import { isEmptyDraft } from './quoteDraft.js';
 import { SvelteMap } from 'svelte/reactivity';
 
 // The service name stamped on NEW rows (jobs, plans, invoice lines) when the
@@ -950,6 +951,25 @@ export async function setQuoteStatus(id, status) {
  *   fresh server state, so the snapshot is the row the transaction actually
  *   deleted — not a stale local copy from before the write.
  */
+/**
+ * Throw away an untouched draft (lib/quoteDraft.js isEmptyDraft) — the
+ * builder's close does this for a New quote left blank. Re-checked INSIDE the
+ * write, so a line another device added in the meantime keeps the quote. Its
+ * number is not handed out again: the quote counter only moves forward, so a
+ * number is never on two quotes.
+ */
+export async function discardEmptyQuote(id) {
+  let gone = false;
+  await patchQuotes((raw) => {
+    const rows = raw.quotes || [];
+    const row = rows.find(q => (q.id ?? q.num) === id);
+    if (!row || !isEmptyDraft(row)) return {};
+    gone = true;
+    return { quotes: rows.filter(q => (q.id ?? q.num) !== id) };
+  });
+  return gone;
+}
+
 export async function deleteQuote(id) {
   let removed = null;
   await patchQuotes((raw) => {

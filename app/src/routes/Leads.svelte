@@ -1280,12 +1280,15 @@
 
         <!-- The list proves its own total: quoted value sits under the amount
              column, and says "Filtered" when the view is narrowed. -->
+        <!-- Long lists only: the panel header states the same count and total. -->
+        {#if visible.length > 5}
         <div class="list-foot">
           <span class="foot-label">
             {isNarrowed ? 'Filtered · ' : ''}{visible.length} lead{visible.length === 1 ? '' : 's'}
           </span>
           <span class="foot-sum">{money(visibleTotal)}</span>
         </div>
+        {/if}
       {/if}
     </Panel>
   {/if}

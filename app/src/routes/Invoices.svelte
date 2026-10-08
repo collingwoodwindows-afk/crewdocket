@@ -4,7 +4,7 @@
   import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel } from '../lib/format.js';
+  import { money, moneyExact, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel } from '../lib/format.js';
   import { isInvoicePaid, documentHstRate, refundOwed, isOwner } from '../lib/pay.js';
   import { sendSMS, phoneMatches, normalizePhone, inAppTexting, handoffSentence } from '../lib/comms.svelte.js';
   import { searchRecords } from '../lib/search.js';
@@ -572,7 +572,7 @@
       // the GSM alphabet, so every one of these reminders left as UCS-2 - 70
       // characters a segment instead of 160, which split most of them in two
       // and billed double. A colon carries the same beat and encodes clean.
-      const body = `Hi ${name}, friendly reminder: your ${noun} for ${money(totalOwed)} ${invoices.length === 1 ? 'is' : 'are'} still outstanding. Let me know if you have any questions. Thanks!`;
+      const body = `Hi ${name}, friendly reminder: your ${noun} for ${moneyExact(totalOwed)} ${invoices.length === 1 ? 'is' : 'are'} still outstanding. Let me know if you have any questions. Thanks!`;
       try {
         const r = await sendSMS({ toPhone: phone, body, clientId: client?.id ?? null, invoiceId: invoices[0].id, sender: 'v2-bulk-reminder', handoff });
         if (r?.handedOff) {
@@ -1238,7 +1238,8 @@
          HONEST COUNT: this used to append "· showing first 120" over a table
          that renders every matching row — the cap only ever applied to
          select-all. The footer now states exactly what is on screen. -->
-    {#if filtered.length > 0}
+    <!-- Long lists only: the panel header states the same count and total. -->
+    {#if filtered.length > 5}
       <div class="list-foot">
         <span class="foot-label">
           {footerFiltered ? 'Filtered · ' : ''}{filtered.length} invoice{filtered.length === 1 ? '' : 's'}

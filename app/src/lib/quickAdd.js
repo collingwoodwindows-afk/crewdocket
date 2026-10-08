@@ -58,8 +58,9 @@ async function createVia(evName, run) {
 }
 
 async function newQuote() {
+  // No toast: the quote sheet opening IS the answer, and a toast landed on
+  // top of its close button.
   const num = await createQuote();
-  toast.success('Quote #' + num + ' created — opening editor');
   openQuote(num);
 }
 async function newInvoice() {

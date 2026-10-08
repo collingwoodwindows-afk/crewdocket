@@ -14,6 +14,14 @@ const CAD_CENTS = new Intl.NumberFormat('en-CA', {
 
 export const money       = (n) => CAD.format(Number(n) || 0);
 export const moneyCents  = (n) => CAD_CENTS.format(Number(n) || 0);
+// CUSTOMER BOUNDARY. Words a customer reads — a text, an email line — state
+// the amount they will be asked to pay: "$203.40", and "$180" when it is whole.
+// money() rounds to dollars for in-app density, so a quote text said "$203"
+// for the $203.40 the customer's page then showed.
+export const moneyExact  = (n) => {
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return Number.isInteger(v) ? CAD.format(v) : CAD_CENTS.format(v);
+};
 
 // ─── HST — the compiled default rate ───────────────────────────────────────
 // Ontario HST, 13%. This is the DEFAULT, not the only possible value: the

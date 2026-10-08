@@ -1,11 +1,12 @@
 ﻿<script>
-  import { store, updateQuote, setQuoteStatus, deleteQuote, restoreQuote, patchData, mintQuoteShare, mintInvoiceShare, convertLeadToClient, createQuote, createClient, shareIdForQuote, isAdminView } from './store.svelte.js';
+  import { store, updateQuote, setQuoteStatus, deleteQuote, restoreQuote, patchData, mintQuoteShare, mintInvoiceShare, convertLeadToClient, createQuote, createClient, shareIdForQuote, isAdminView, discardEmptyQuote } from './store.svelte.js';
+  import { isEmptyDraft } from './quoteDraft.js';
   import { openQuote } from './drills.svelte.js';
   import QuickScheduleModal from './QuickScheduleModal.svelte';
   // Reads the same quotes the legacy app writes (cwc/quotes doc). Updates are
   // routed through updateQuote() which writes back to cwc/quotes so legacy
   // and v2 stay in sync.
-  import { money, relativeDay, todayISO, colorFor, initials, daysSince,
+  import { money, moneyExact, relativeDay, todayISO, colorFor, initials, daysSince,
            lineAmountOf, discountValueOf, invoiceTotals, dayLabel } from './format.js';
   import { documentHstRate } from './pay.js';
   import { gmailCompose, EMAIL_TEMPLATES } from './emailTemplates.js';
@@ -54,11 +55,29 @@
   let { quoteId = $bindable(null), onClient = null } = $props();
 
   const open = $derived(quoteId !== null);
+
+  // The business's own trade's "What's included" list — the example under an
+  // empty bullet box, and one tap to start from it. It was a pressure-washing
+  // example on every business ("Hot water pressure wash…" on a lawn quote).
+  // Loaded when a quote opens: the kits are every trade's copy, too heavy
+  // for this chunk to carry up front.
+  let tradeScope = $state([]);
+  let tradeScopeLoaded = false;
+  $effect(() => {
+    if (!open || tradeScopeLoaded) return;
+    tradeScopeLoaded = true;
+    import('./starterKits.js')
+      .then((m) => { tradeScope = [...(m.starterKit(tradeKey())?.scope?.bullets || [])]; })
+      .catch(() => { tradeScopeLoaded = false; });
+  });
+  const bulletsExample = $derived(tradeScope.length
+    ? tradeScope.slice(0, 3).map((b) => '• ' + b).join('\n')
+    : '• What the job covers\n• What you bring and set up\n• How you leave the place');
   const q    = $derived(quoteId !== null ? store.quotes.find(x => x.id === quoteId) : null);
 
   // Service catalog — shared with the invoice builder (lib/catalog.js).
   import { livePriceBook } from './catalog.js';
-  import { serviceTitleLabel, jobNoun } from './trades.js';
+  import { serviceTitleLabel, jobNoun, tradeKey } from './trades.js';
 
   // Quotes may reference a client or a lead, depending on legacy data
   const c = $derived(q ? store.clients.find(x => x.id === q.clientId) : null);
@@ -188,7 +207,9 @@
     const id = q?.id;
     if (id == null || id === openedFor) return;
     openedFor = id;
-    if (items.length === 0) {
+    // …and so does a draft still at $0 — a line waiting for its price is
+    // work, and the preview of a $0 quote is nothing to look at.
+    if (items.length === 0 || (currentStage === 'draft' && !(Number(total) > 0))) {
       tab = 'items';
       if (!c && !l) clientPickerOpen = true;
     }
@@ -244,7 +265,16 @@
   // exceeded loop — each updateQuote re-derived q, which re-fired this
   // effect, which fired another updateQuote, etc.)
 
-  function close() { quoteId = null; }
+  // A New quote closed with nothing on it is thrown away (quoteDraft.js) —
+  // it used to sit in the list for good as "Unnamed · $0". Quietly: nothing
+  // the person made is lost, so there's nothing to tell them.
+  function close() {
+    const leaving = q;
+    quoteId = null;
+    if (leaving && isEmptyDraft(leaving, { shareId: shareIdForQuote(leaving) })) {
+      discardEmptyQuote(leaving.id ?? leaving.num).catch(() => {});
+    }
+  }
 
   // Inline savers
   const saveTitle    = (v) => updateQuote(quoteId, { title: v });
@@ -522,7 +552,7 @@
     const url = shareUrl();
     const hasChoices = hasTiers || optionCount > 0;
     return [
-      `Hi ${firstName}, here's your quote from ${businessName()} for ${money(total)}:`,
+      `Hi ${firstName}, here's your quote from ${businessName()} for ${moneyExact(total)}:`,
       url,
       ``,
       hasChoices
@@ -1133,6 +1163,10 @@
 <!-- Declared once, rendered in ONE place at a time — hero on desktop, body
      row on a phone. Two copies would be two "Text now" buttons. -->
 {#snippet quoteComms()}
+  <!-- A draft with no priced line has nothing to send yet: "Text now" on a $0
+       quote opened Messages with a link to an empty page. Once it's out, the
+       row stays for re-sends. -->
+  {#if currentStage !== 'draft' || (items.length > 0 && Number(total) > 0)}
   <span class="comms-actions">
     {#if contactPhone}
       {#if !primaryTexts}
@@ -1169,6 +1203,7 @@
       </Button>
     {/if}
   </span>
+  {/if}
 {/snippet}
 
 <Modal bind:open={() => open, (v) => { if (!v) close(); }} title="" size="xl" onclose={close}>
@@ -1179,7 +1214,7 @@
         avatarText={initials(contactName || 'Quote')}
         avatarColor={colorFor(contactName || 'Quote')}
         eyebrow={'Quote #' + (q.id || '—')}
-        title={q.title || ((c?.name || l?.name || q?.contactName) ? contactName + (q.scope ? ' — ' + q.scope : ` — ${serviceTitleLabel()} quote`) : `New ${serviceTitleLabel().toLowerCase()} quote`)}
+        title={q.title || ((c?.name || l?.name || q?.contactName) ? contactName + (q.scope ? ' — ' + q.scope : ` — ${serviceTitleLabel().toLowerCase()} quote`) : `New ${serviceTitleLabel().toLowerCase()} quote`)}
         amount={money(total)}
         amountSub={depositAmt > 0 ? 'incl. ' + money(depositAmt) + ' deposit' : 'total'}
         bind:active={tab}
@@ -1254,10 +1289,14 @@
                  the primary button texts the link (which marks it sent).
                  "Mark as sent" is only for one that went out some other way. -->
             {#if contactPhone && !smsBlocked}
-              <Button variant="primary" size="md" onclick={textQuoteNative}>
-                {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
-                {#snippet children()}Text quote{/snippet}
-              </Button>
+              <!-- On the Send tab the composer's own button sends this same
+                   text; two blue buttons for one send was one too many. -->
+              {#if tab !== 'message'}
+                <Button variant="primary" size="md" onclick={textQuoteNative}>
+                  {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+                  {#snippet children()}Text quote{/snippet}
+                </Button>
+              {/if}
             {:else}
               <Button variant="primary" size="md" loading={busy === 'status'} onclick={() => changeStatus('sent')}>
                 {#snippet icon()}<Icon name="send" size={14} />{/snippet}
@@ -1659,9 +1698,20 @@
                       const lines = String(v || '').split('\n').map(l => l.trim()).filter(Boolean);
                       updateQuote(quoteId, { bullets: lines });
                     }}
-                    placeholder={'• Hot water pressure wash across full paved surface\n• Degreaser pre-treatment on oil stains\n• Drainage points cleared'}
+                    placeholder={bulletsExample}
                   />
                 </label>
+                {#if tradeScope.length > 0 && !(Array.isArray(q.bullets) && q.bullets.length > 0)}
+                  <!-- Fills the box with the trade's usual list for this
+                       business to edit. Only on a tap: it's printed on the
+                       customer's copy, so nothing lands there unseen. -->
+                  <div class="bf-use">
+                    <Button variant="secondary" size="sm" onclick={() => updateQuote(quoteId, { bullets: [...tradeScope] })}>
+                      {#snippet children()}Start from the usual list{/snippet}
+                    </Button>
+                    <span class="dim">{tradeScope.length} lines — edit them after</span>
+                  </div>
+                {/if}
               </div>
             </section>
           {/if}
@@ -1716,7 +1766,7 @@
               <SendComposer
                 toPhone={contactPhone}
                 toName={contactName}
-                context={{ name: contactName, total: money(total) }}
+                context={{ name: contactName, total: moneyExact(total) }}
                 clientId={c?.id}
                 leadId={l?.id}
                 initialBody={smsBody}
@@ -2111,6 +2161,8 @@
     align-items: center;
   }
   .bf-row.bf-textarea { align-items: flex-start; }
+  .bf-use { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; padding-left: calc(120px + var(--s-3)); }
+  @media (max-width: 720px) { .bf-use { padding-left: 0; } }
   .bf-label {
     font-size: var(--t-label);
     font-weight: 600;

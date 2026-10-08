@@ -49,7 +49,7 @@
   import EmailDeck from '../lib/comms/EmailDeck.svelte';
   import { route, navigate } from '../lib/router.svelte.js';
   import { store, canManage, patchData } from '../lib/store.svelte.js';
-  import { money, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor } from '../lib/format.js';
+  import { money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor } from '../lib/format.js';
   import { isInvoicePaid, isJobDone } from '../lib/pay.js';
   // ONE phone key in the app (forms.js owns the rule). A thread is matched to
   // a campaign roster on the NUMBER, never on the card id: a STOP, a blast and
@@ -665,7 +665,7 @@
       out.push({
         key: 'pay-reminder',
         label: 'Payment reminder',
-        body: `Hi ${(c.name || '').split(' ')[0] || 'there'}, friendly reminder that your invoice${unpaid.length > 1 ? 's' : ''} for ${money(total)} is outstanding. Let me know if you have any questions. Thanks!`,
+        body: `Hi ${(c.name || '').split(' ')[0] || 'there'}, friendly reminder that your invoice${unpaid.length > 1 ? 's' : ''} for ${moneyExact(total)} is outstanding. Let me know if you have any questions. Thanks!`,
         tone: 'amber'
       });
     }

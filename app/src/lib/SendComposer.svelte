@@ -13,7 +13,7 @@
    * If a real scheduler ever ships, this is the file that gets to change its
    * language — not before.
    */
-  import { sendSMS, handoffSentence, getTemplates, renderTemplate, formatPhone, threadForPhone, reminderLabel } from './comms.svelte.js';
+  import { sendSMS, handoffSentence, getTemplates, renderTemplate, formatPhone, threadForPhone, reminderLabel, inAppTexting } from './comms.svelte.js';
   import { smsSegments } from './campaigns.svelte.js';
   // CONSENT, BEFORE THE KEYSTROKE. consent.js is the one reader of the STOP
   // stamp — the thread doc first (a cold number that replied STOP has no CRM
@@ -76,6 +76,11 @@
   const seg = $derived(smsSegments(body));
 
   const isReminder = $derived(!!scheduleAt);
+  // Without a business texting number this composer hands the text to the
+  // phone's Messages app. Then a reminder can't be saved (sendSMS refuses it —
+  // the button only ever led to an error), segments aren't billed to anyone,
+  // and the button says where the text goes.
+  const appTexting = $derived(inAppTexting());
   const remindMs = $derived(scheduleAt ? new Date(scheduleAt).getTime() : null);
   const remindIsPast = $derived(Number.isFinite(remindMs) && remindMs !== null && remindMs < Date.now());
 
@@ -239,7 +244,7 @@
 
   <div class="editor">
     <TextArea bind:value={body} placeholder="Write a message…" maxLength={1600} onkeydown={onKey} />
-    {#if body}
+    {#if body && appTexting}
       <div class="seg-row">
         <span class="seg-info" class:warn={seg.segments > 2}>
           {seg.chars} chars · {seg.segments} SMS segment{seg.segments === 1 ? '' : 's'}{#if seg.unicode}{' · '}emoji/unicode — costs more{/if}
@@ -288,6 +293,7 @@
         {/if}
       </div>
 
+      {#if appTexting}
       <div class="sched" bind:this={remindEl}>
         <Button variant="ghost" size="sm" onclick={() => { remindOpen = !remindOpen; pickerOpen = false; }}>
           {#snippet icon()}<Icon name="clock" size={14} />{/snippet}
@@ -325,6 +331,7 @@
           </div>
         {/if}
       </div>
+      {/if}
     </div>
 
     <div class="row-right">
@@ -342,7 +349,7 @@
         onclick={doSend}
       >
         {#snippet icon()}<Icon name={isReminder ? 'clock' : 'send'} size={14} />{/snippet}
-        {#snippet children()}{isReminder ? 'Save reminder' : 'Send now'}{/snippet}
+        {#snippet children()}{isReminder ? 'Save reminder' : appTexting ? 'Send now' : 'Text from my phone'}{/snippet}
       </Button>
     </div>
   </div>

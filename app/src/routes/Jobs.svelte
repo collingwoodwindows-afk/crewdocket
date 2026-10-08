@@ -1212,13 +1212,16 @@
       </ol>
 
       <!-- The board proves its own total: the sum sits under the amount
-           column, and says so out loud when the filters have narrowed it. -->
+           column, and says so out loud when the filters have narrowed it.
+           Long lists only: the panel header states the same count and total. -->
+      {#if filtered.length > 5}
       <div class="list-foot">
         <span class="foot-label">
           {footerFiltered ? 'Filtered · ' : ''}{filtered.length} job{filtered.length === 1 ? '' : 's'}{filtered.length > 120 ? ' · showing first 120' : ''}
         </span>
         <span class="foot-sum">{money(totalRevenue)}</span>
       </div>
+      {/if}
     {/if}
   </Panel>
 

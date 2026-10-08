@@ -1,0 +1,64 @@
+// A New quote closed with nothing on it is thrown away; anything a person
+// put on it keeps it.
+//
+// Every tap of New quote writes a quote, so an abandoned one used to sit in
+// the list for good: "Unnamed #1002 · Nothing on it yet · $0".
+//
+//   node scripts/quote-draft.test.mjs
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { isEmptyDraft } from '../src/lib/quoteDraft.js';
+
+const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+const read = (rel) => readFileSync(join(SRC, rel), 'utf8');
+
+let pass = 0;
+const failures = [];
+const ok = (cond, name) => { if (cond) pass++; else failures.push(name); };
+
+// What createQuote writes, untouched.
+const fresh = () => ({
+  num: 1002, id: 1002, clientId: null, clientName: '', clientPhone: '', clientEmail: '', clientAddress: '',
+  service: '', lines: [], items: [], subtotal: 0, hst: 0, grand: 0, deposit: 0, depositPct: 0, balance: 0,
+  hstRate: 0.13, includeHst: true, date: '2026-10-07', expires: '2026-11-06', notes: '', status: 'draft',
+  createdAt: 1, updatedAt: 1, createdBy: 'Dana Northfield'
+});
+
+ok(isEmptyDraft(fresh()) === true, 'a quote exactly as New quote made it is an empty draft');
+ok(isEmptyDraft({ ...fresh(), lastEditedBy: 'Dana', lastEditedAt: 'x', expires: '2026-12-01' }) === true, 'moving the expiry alone is not content');
+
+const keeps = [
+  ['a linked client', { clientId: 'c1' }],
+  ['a lead', { leadId: 'l1' }],
+  ['a typed name', { clientName: 'Owen Pratt' }],
+  ['a line', { items: [{ desc: 'Mow', qty: 1, rate: 50 }] }],
+  ['a legacy line', { lines: [{ desc: 'Mow', price: 50 }] }],
+  ['a price', { grand: 56.5 }],
+  ['a deposit', { depositPct: 25 }],
+  ['customer notes', { notes: 'Gate code 1234' }],
+  ['internal notes', { internalNotes: 'hold the price' }],
+  ['terms', { terms: 'Due on completion' }],
+  ['bullets', { bullets: ['Beds edged'] }],
+  ['a service', { service: 'Spring cleanup' }],
+  ['being sent', { status: 'sent' }],
+  ['a minted link', { shareId: 'q_abc' }]
+];
+for (const [what, patch] of keeps) ok(isEmptyDraft({ ...fresh(), ...patch }) === false, `${what} keeps the quote`);
+ok(isEmptyDraft(fresh(), { shareId: 'q_session' }) === false, 'a link minted this session keeps the quote');
+ok(isEmptyDraft(null) === false, 'no quote is nothing to throw away');
+
+// Wiring: the builder's close discards through the store, which re-checks
+// inside the write.
+const qd = read('lib/QuoteDrill.svelte');
+ok(/isEmptyDraft\(leaving, \{ shareId: shareIdForQuote\(leaving\) \}\)[\s\S]{0,120}discardEmptyQuote\(/.test(qd), 'closing the builder discards an empty draft');
+const store = read('lib/store.svelte.js');
+const fn = store.slice(store.indexOf('export async function discardEmptyQuote('), store.indexOf('export async function deleteQuote('));
+ok(/if \(!row \|\| !isEmptyDraft\(row\)\) return \{\};/.test(fn), 'the store re-checks inside the write (another device may have added a line)');
+ok(!/nextQuoteNum/.test(fn), 'the counter is left alone — a quote number is never reused');
+
+console.log(`quote draft: ${pass} passed, ${failures.length} failed`);
+if (failures.length) {
+  for (const f of failures) console.log('  ✗ ' + f);
+  process.exit(1);
+}

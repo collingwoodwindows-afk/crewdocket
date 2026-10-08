@@ -11,7 +11,7 @@
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
-  import { money, moneyCents, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient } from './format.js';
+  import { money, moneyExact, moneyCents, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
   // settings, today's compiled literals as fallback). No operator identity
@@ -142,7 +142,7 @@
     const grand = Number(linkedInvoice.grand) || Number(linkedInvoice.total) || 0;
     const url = invShareUrl(linkedInvoice);
     return [
-      `Hi ${firstName}, here's your invoice from ${businessName()} for ${money(grand)}:`,
+      `Hi ${firstName}, here's your invoice from ${businessName()} for ${moneyExact(grand)}:`,
       url,
       ``,
       // paymentLine() is THE payment instruction — one sentence, one address,
@@ -367,7 +367,7 @@
       date:    relativeDay(job.date),
       time:    fmtTime(job.time) || '',
       service: job.service || c?.service || '',
-      total:   money(job.total)
+      total:   moneyExact(job.total)
     }) : '';
     // iOS prefers ?body=, Android also supports ?body= and &body=.
     window.location.href = 'sms:' + normalizePhone(c.phone) + (body ? '?body=' + encodeURIComponent(body) : '');
@@ -1743,7 +1743,7 @@
                   date: job.date || '',
                   time: fmtTime(job.time) || '',
                   service: job.service || c.service || '',
-                  total: money(job.total || 0)
+                  total: moneyExact(job.total || 0)
                 }}
                 clientId={c.id}
                 jobId={job.id}

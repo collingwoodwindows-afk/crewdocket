@@ -82,8 +82,11 @@
     let s = t.message;
     if (t.count > 1) s += ` (${t.count} times)`;
     if (t.overflow > 0) s += `, and ${t.overflow} more`;
-    if (t.action && t.actionLabel) s += `. ${t.actionLabel} available.`;
-    else if (t.onclick) s += '. Activate to open.';
+    // A message that already ends a sentence ("Keep $180 as your price?")
+    // must not get a second stop: it was read out as "price?. Save price".
+    const stop = /[.?!…]$/.test(s.trim()) ? ' ' : '. ';
+    if (t.action && t.actionLabel) s += `${stop}${t.actionLabel} available.`;
+    else if (t.onclick) s += `${stop}Activate to open.`;
     return s;
   }
 
