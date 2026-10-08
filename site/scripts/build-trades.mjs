@@ -59,7 +59,7 @@ export const TRADES = [
       ['Weekly and bi-weekly plans', 'A client on a plan comes up when they’re due. Booking the next visit is one tap.'],
       ['Seasonal contracts', 'Per-season pricing sits next to per-visit and hourly work in the same price list.'],
       ['Your crew’s day on their phone', 'Each person signs in on their own phone and sees where to be, what the job is, and what they’ve earned.'],
-      ['Profit by week', 'What came in, what the crew earned and what’s left, week by week and month by month.']
+      ['Profit by week', 'What came in, what the crew earned, what you spent on fuel, mulch and dump fees, and what’s left — week by week and job by job.']
     ],
     faq: [
       ['Can I run a mowing route every week?', 'Yes. Put each client on a plan; they come up on the day they’re due and you book them in a tap. Nothing books itself without you.'],
