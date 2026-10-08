@@ -892,7 +892,7 @@
          and it is the half that makes the skip actually work: focus has to
          MOVE, or the next Tab press resumes in the sidebar the user just
          asked to skip. -->
-    <main id="main" tabindex="-1" class="main" class:bleed={isFullBleed} class:page-enter={pageEnter} class:fab-clear={canManage() && route.pathname !== '/settings'} class:guide-clear={guide.present && !guide.open}>
+    <main id="main" tabindex="-1" class="main" class:bleed={isFullBleed} class:page-enter={pageEnter} class:fab-clear={canManage() && route.pathname !== '/settings'} class:guide-clear={guide.present && !guide.open && !guide.hush}>
       {@render children?.()}
     </main>
 
@@ -2037,7 +2037,10 @@
     .main.fab-clear:not(.bleed) { padding-bottom: 96px; }
     /* The folded guide pill floats a row above the disc: the runway grows by
        its height so the last thing on a short page (an empty state's own
-       button) can always be scrolled clear of it. */
+       button) can always be scrolled clear of it. Not while the pill has
+       stepped aside for a page's Save bar (guide.hush): that runway is what
+       a sticky Save bar measures from, and it parked the bar 130px above the
+       tab bar with the list showing underneath. */
     .main.guide-clear:not(.bleed) { padding-bottom: 160px; }
     .bottom-nav { display: flex; }
     /* Keyboard up (an editable holds focus): the tab bar yields. On a
