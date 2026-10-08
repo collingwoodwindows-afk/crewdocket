@@ -14,7 +14,7 @@
   import { isJobDone, isJobPaid, isJobCash, jobCut } from '../lib/pay.js';
   import { weather, weatherFor, loadWeather } from '../lib/weather.svelte.js';
   import CashBadge from '../lib/CashBadge.svelte';
-  import { money, moneyCents, compactNum, fmtTime, todayISO, colorFor, initials, displayCleaner, relativeDay } from '../lib/format.js';
+  import { money, moneyCents, moneyExact, compactNum, fmtTime, todayISO, colorFor, initials, displayCleaner, relativeDay } from '../lib/format.js';
   import { phoneMatches } from '../lib/comms.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { haptic, HAPTIC } from '../lib/haptics.js';
@@ -557,14 +557,17 @@
     const base = parseDay(today);
     const start = new Date(base);
     start.setDate(base.getDate() - base.getDay()); // Sunday of the current week
-    let count = 0, total = 0;
+    let count = 0, total = 0, cut = 0;
     for (let i = 0; i < 7; i++) {
       const d = new Date(start);
       d.setDate(start.getDate() + i);
-      for (const j of jobsByDate.get(isoOf(d)) || []) { count++; total += Number(j.total) || 0; }
+      for (const j of jobsByDate.get(isoOf(d)) || []) { count++; total += Number(j.total) || 0; cut += jobCut(j); }
     }
-    return { count, total };
+    return { count, total, cut };
   });
+  // A crew member's money is what the jobs pay THEM. The header read the
+  // board's takings ("$110 on the board", "Oct booked $165") on their phone.
+  const todayCut = $derived((jobsByDate.get(today) || []).reduce((s, j) => s + jobCut(j), 0));
   // Month stat follows the cursor, not today — page to October and the band
   // shows what October has booked, so the nav + stat read as one instrument.
   // Months from this one to the month the board is showing — MonthDrill's anchor.
@@ -574,17 +577,19 @@
   });
   const monthStats = $derived.by(() => {
     const prefix = cursor.y + '-' + String(cursor.m + 1).padStart(2, '0');
-    let count = 0, total = 0;
+    let count = 0, total = 0, cut = 0;
     for (const [iso, arr] of jobsByDate) {
       if (!iso.startsWith(prefix)) continue;
-      for (const j of arr) { count++; total += Number(j.total) || 0; }
+      for (const j of arr) { count++; total += Number(j.total) || 0; cut += jobCut(j); }
     }
-    return { count, total };
+    return { count, total, cut };
   });
   const monthShort = $derived(new Date(cursor.y, cursor.m, 1).toLocaleDateString('en-CA', { month: 'short' }));
   const heroSub = $derived.by(() => {
     if (todayStats.count > 0) {
-      return `${todayStats.count} job${todayStats.count === 1 ? '' : 's'} today · ${money(todayStats.total)} on the board`;
+      return isAdmin
+        ? `${todayStats.count} job${todayStats.count === 1 ? '' : 's'} today · ${money(todayStats.total)} on the board`
+        : `${todayStats.count} job${todayStats.count === 1 ? '' : 's'} today · ${moneyExact(todayCut)} to you`;
     }
     const next = [...jobsByDate.keys()].filter(iso => iso > today).sort()[0];
     if (next) {
@@ -1396,7 +1401,7 @@
     <div class="cb-side cal-side">
       {#if !crewNoJobs}
       <div class="cal-stats" aria-label="Schedule pulse">
-        <div class="cs"><Metric label="Today" value={String(todayStats.count)} sub={money(todayStats.total)} /></div>
+        <div class="cs"><Metric label="Today" value={String(todayStats.count)} sub={isAdmin ? money(todayStats.total) : moneyExact(todayCut) + ' to you'} /></div>
         <!-- The week and month readings open their reports. WeekDrill and
              MonthDrill existed with no way in but a hand-typed ?week= link;
              these two figures are the questions they answer. Owner only —
@@ -1409,8 +1414,8 @@
             <Metric label="{monthShort} booked" value={money(monthStats.total)} sub="{monthStats.count} job{monthStats.count === 1 ? '' : 's'}" />
           </button>
         {:else}
-          <div class="cs"><Metric label="This week" value={String(weekStats.count)} sub={money(weekStats.total)} /></div>
-          <div class="cs"><Metric label="{monthShort} booked" value={money(monthStats.total)} sub="{monthStats.count} job{monthStats.count === 1 ? '' : 's'}" /></div>
+          <div class="cs"><Metric label="This week" value={String(weekStats.count)} sub={moneyExact(weekStats.cut) + ' to you'} /></div>
+          <div class="cs"><Metric label="{monthShort}" value={moneyExact(monthStats.cut)} sub="{monthStats.count} job{monthStats.count === 1 ? '' : 's'} · your pay" /></div>
         {/if}
       </div>
       {/if}
@@ -1875,7 +1880,7 @@
           <div class="sum"><Metric label="Revenue" value={money(selectedTotal)} /></div>
           <div class="sum"><Metric label="Confirmed" value={String(selectedConfirmed)} /></div>
         {:else}
-          <div class="sum"><Metric label="Your pay" value={moneyCents(selectedJobs.reduce((s, j) => s + jobCut(j), 0))} /></div>
+          <div class="sum"><Metric label="Your pay" value={moneyExact(selectedJobs.reduce((s, j) => s + jobCut(j), 0))} /></div>
         {/if}
         <!-- "Everything on this day is done" used to be a green NUMBER. Tone
              is a dot on the label, never the figure. -->
