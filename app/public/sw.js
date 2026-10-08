@@ -47,7 +47,7 @@
 //                index.html's sync shim redirects them to /legacy/ before
 //                we would ever see them again.
 
-const VERSION = 'cwc-2026-10-07-229';
+const VERSION = 'cwc-2026-10-08-230';
 const CACHE = VERSION;
 
 // How long a shell request waits on the wire before we answer from cache
