@@ -67,7 +67,7 @@
   import {
     consentOf, consentSentence, campaignsForPhone, stampMs, gapLabel
   } from './ConversationPane.svelte';
-  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName } from '../format.js';
+  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName, shortDate } from '../format.js';
   import { isJobDone, isJobPaid, isInvoicePaid } from '../pay.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the welcome
   // SMS signs with the owner's saved first name and trading name, and the
@@ -1175,7 +1175,7 @@
               <li class="led">
                 <button class="led-row" type="button" onclick={() => openInvoice(inv.id)}>
                   <span class="led-num mono">#{inv.id || '—'}</span>
-                  <span class="led-main">{inv.date}</span>
+                  <span class="led-main">{shortDate(inv.date)}</span>
                   <span class="led-amt">{money(invoiceDue(inv))}</span>
                 </button>
                 <div class="led-acts">
@@ -1327,7 +1327,7 @@
               {@const dn = isJobDone(j)}
               <li>
                 <button class="ctx-row" type="button" onclick={() => openJob(j.id)}>
-                  <span class="ctx-row-date mono">{j.date}</span>
+                  <span class="ctx-row-date num">{shortDate(j.date)}</span>
                   <span class="ctx-row-main">{j.service || 'Job'}</span>
                   <span class="row-mini-dot" data-tone={dn ? 'green' : 'amber'} aria-hidden="true"></span>
                   <span class="ctx-row-amt">{money(j.total)}</span>

@@ -18,7 +18,7 @@
   import { onMount, untrack } from 'svelte';
   import { store, isAdminView, isCrewKey } from '../lib/store.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, todayISO, invoiceDue, colorFor, initials, timeAgo } from '../lib/format.js';
+  import { money, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
   import { workerNoun } from '../lib/trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -1306,7 +1306,7 @@
             <button class="ar-row" type="button" onclick={() => openInvoice(inv.id)} aria-label="Open invoice {inv.num ?? inv.id} for {inv._client}">
               <span class="ar-rail" data-tone={inv._age > 14 ? 'late' : null} aria-hidden="true"></span>
               <span class="ar-num mono">#{inv.num ?? inv.id ?? '—'}</span>
-              <span class="ar-date mono">{inv.date}</span>
+              <span class="ar-date num">{shortDate(inv.date)}</span>
               <span class="ar-client">{inv._client}</span>
               <span class="ar-age" class:late={inv._age > 14}>{inv._age}d</span>
               <span class="ar-amt num mono">{money(inv._amt)}</span>

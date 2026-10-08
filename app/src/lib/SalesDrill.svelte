@@ -11,7 +11,7 @@
   import { store } from './store.svelte.js';
   import { openJob, openClient } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
-  import { money, todayISO, relativeDay, colorFor } from './format.js';
+  import { money, todayISO, relativeDay, colorFor, shortDate } from './format.js';
   import { salesAttribution, salesCut, salesPctFor, isSalesPerson, ownerRevenue, jobCut, normCleaner, isJobDone, isJobPaid, computeSalesStats, isDataLossExtra, dataLossExtraFor, isOwner } from './pay.js';
   import { rollupByService, rollupByClient } from './jobcost.js';
   import {
@@ -931,7 +931,7 @@
                 {@const paid = isJobPaid(j)}
                 <li>
                   <button class="row" type="button" onclick={() => { close(); openJob(j.id); }}>
-                    <span class="row-date mono">{j.date}</span>
+                    <span class="row-date num">{shortDate(j.date)}</span>
                     <span class="row-main">
                       <span class="row-name">{c?.name || 'Client'}</span>
                       {#if j.service}<span class="row-meta">{j.service}</span>{/if}
@@ -1075,7 +1075,7 @@
                   {@const paid = isJobPaid(j)}
                   <li>
                     <button class="row" type="button" onclick={() => { close(); openJob(j.id); }}>
-                      <span class="row-date mono">{j.date}</span>
+                      <span class="row-date num">{shortDate(j.date)}</span>
                       <span class="row-main">
                         <span class="row-name">{c?.name || 'Client'}</span>
                         {#if j.service}<span class="row-meta">{j.service}</span>{/if}
@@ -1331,7 +1331,7 @@
                   {@const c = clientById.get(j.clientId)}
                   <li>
                     <button class="row row-slim" type="button" onclick={() => { close(); openJob(j.id); }}>
-                      <span class="row-date mono">{j.date}</span>
+                      <span class="row-date num">{shortDate(j.date)}</span>
                       <span class="row-main">{c?.name || 'Unknown'} · {j.service || ''}</span>
                       <span class="row-side">
                         <span class="row-amt mono num">{money(j.total)}</span>

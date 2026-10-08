@@ -730,6 +730,17 @@ export function dayLabel(iso) {
   return d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/** A ledger row's day: "Oct 6", or "Oct 6, 2025" outside this year. The rows
+ *  that listed jobs and invoices by date printed "2026-10-06" in mono. */
+export function shortDate(iso) {
+  const s = String(iso || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return iso ? String(iso) : '';
+  const d = new Date(s + 'T12:00:00');
+  if (isNaN(d.getTime())) return s;
+  const otherYear = d.getFullYear() !== new Date().getFullYear();
+  return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', ...(otherYear ? { year: 'numeric' } : {}) });
+}
+
 /** A span of days in words: "Jan 1 – Oct 7, 2026", "Dec 1, 2025 – Jan 31,
  *  2026", "From Jan 1, 2026", "Up to Oct 7, 2026". A pay statement printed
  *  "2026-01-01 → 2026-10-07". Either end may be blank (an open end). */

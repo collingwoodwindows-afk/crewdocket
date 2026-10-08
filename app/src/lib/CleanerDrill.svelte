@@ -3,7 +3,7 @@
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
   import { openJob } from './drills.svelte.js';
-  import { money, fmtTime, todayISO, relativeDay, colorFor, initials, displayCleaner, payMethodLabel } from './format.js';
+  import { money, fmtTime, todayISO, relativeDay, colorFor, initials, displayCleaner, payMethodLabel, shortDate } from './format.js';
   import { workerNoun, serviceTitleLabel } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -1318,7 +1318,7 @@
                     {@const c = clientById.get(j.clientId)}
                     <li>
                       <button class="row" type="button" onclick={() => { close(); openJob(j.id); }}>
-                        <span class="row-date mono">{j.date}</span>
+                        <span class="row-date num">{shortDate(j.date)}</span>
                         <span class="row-main">
                           <span class="row-name">{c?.name || 'Unknown'}</span>
                           {#if j.service}<span class="row-meta">{j.service}</span>{/if}

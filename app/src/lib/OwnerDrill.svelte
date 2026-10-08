@@ -3,7 +3,7 @@
   import { openInvoice, openCleaner, openClient } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
-  import { money, todayISO, daysSince, invoiceDue, displayCleaner, toDateString } from './format.js';
+  import { money, todayISO, daysSince, invoiceDue, displayCleaner, toDateString, shortDate } from './format.js';
   import { workerNoun } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -1051,7 +1051,7 @@
                     <button class="ar-row" type="button" onclick={() => { close(); openInvoice(inv.id); }}>
                       <span class="ar-rail" data-tone={inv._age > 30 ? 'red' : inv._age > 14 ? 'amber' : 'green'} aria-hidden="true"></span>
                       <span class="ar-num mono">#{inv.id || '—'}</span>
-                      <span class="ar-date mono">{inv.date}</span>
+                      <span class="ar-date num">{shortDate(inv.date)}</span>
                       <span class="ar-client">{inv._clientName}</span>
                       <span class="ar-cleaner">
                         {#if inv._cleaner}<span class="ar-cdot" aria-hidden="true"></span>{displayCleaner(inv._cleaner)}{:else}<span class="ar-un">unassigned</span>{/if}

@@ -3,7 +3,7 @@
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
   import { money, moneyExact, moneyCents, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
-           colorFor, initials, payMethodLabel, dayLabel, greetClient, greetName } from './format.js';
+           colorFor, initials, payMethodLabel, dayLabel, greetClient, greetName, shortDate } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes, the review link, how the owner signs — resolves
@@ -1328,7 +1328,7 @@
                     {#each jobsLinked as j, i (j.id ?? 'j' + i)}
                       <li>
                         <button class="row" type="button" onclick={() => { close(); onJob?.(j.id); }}>
-                          <span class="row-date mono">{j.date}</span>
+                          <span class="row-date num">{shortDate(j.date)}</span>
                           <span class="row-main">{j.service || 'Job'}</span>
                           <span class="row-amt mono num">{moneyExact(j.total)}</span>
                           <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
