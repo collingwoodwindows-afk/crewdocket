@@ -660,6 +660,17 @@ export function pricingFromServices(services, opts = {}) {
     const icon = CATALOG_ICONS.includes(src.icon) ? src.icon : null;
     if (icon && icon !== known?.icon) entry.icon = icon;
 
+    // What "done" means for the service — a starter kit ships a few plain
+    // steps for its core services; the owner edits them on a job. Inlined
+    // rather than imported: this file is on the boot path, and importing
+    // checklist.js pulled the whole module into it. The limits are
+    // checklist.js MAX_STEPS / MAX_STEP_LEN (scripts/checklist.test.mjs
+    // holds the two together).
+    if (Array.isArray(src.checklist)) {
+      const steps = src.checklist.filter((t) => typeof t === 'string' && t.trim()).slice(0, 12).map((t) => t.trim().slice(0, 80));
+      if (steps.length) entry.checklist = steps;
+    }
+
     const rate = seedableRate(src.rate);
     if (rate != null) entry.rate = rate;
     else if (src.rate != null) skipped.push({ key, why: 'unusable-rate' });

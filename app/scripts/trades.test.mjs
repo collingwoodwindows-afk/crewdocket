@@ -131,8 +131,9 @@ for (const k of TRADE_KEYS) {
   for (const [sk, entry] of Object.entries(p.catalog)) {
     ok(!('rate' in entry), `${k}.${sk} carries a rate in the pack — packs ship no prices`, 'packs');
     for (const field of Object.keys(entry)) {
-      ok(['label', 'unit', 'icon', 'custom', 'hidden'].includes(field),
-        `${k}.${sk} writes "${field}", which priceBook() does not read`, 'packs');
+      // `checklist` is read by checklist.js (the job's steps), not priceBook().
+      ok(['label', 'unit', 'icon', 'custom', 'hidden', 'checklist'].includes(field),
+        `${k}.${sk} writes "${field}", which neither priceBook() nor checklist.js reads`, 'packs');
     }
   }
   const order = p.order || [];

@@ -161,7 +161,7 @@ export const ANCHOR_GAPS = Object.freeze({
  *  rate. They are the trade's starter-kit services. */
 function seedRows(profile) {
   const kit = starterKit(profile.key);
-  return (kit ? kit.services : []).map(r => ({ key: r.key, label: r.label, unit: r.unit, icon: r.icon }));
+  return (kit ? kit.services : []).map(r => ({ key: r.key, label: r.label, unit: r.unit, icon: r.icon, checklist: r.checklist }));
 }
 
 /** Deep-freeze the two levels of a pricing node so a consumer cannot mutate
@@ -200,7 +200,8 @@ const SERVICES_BY_TRADE = Object.freeze(Object.fromEntries(
       rate: null,
       unit: s.unit,
       icon: s.icon,
-      addOn: s.addOn === true
+      addOn: s.addOn === true,
+      ...(Array.isArray(s.checklist) ? { checklist: Object.freeze(s.checklist.slice()) } : {})
     })))];
   })
 ));
@@ -312,6 +313,7 @@ export function pricingWithAnchors(key) {
     label: s.label,
     unit: s.unit,
     icon: s.icon,
+    checklist: s.checklist,
     // ONLY an anchor is ever written; everything else arrives unpriced.
     ...(typeof anchors[s.key] === 'number' ? { rate: anchors[s.key] } : {})
   }));

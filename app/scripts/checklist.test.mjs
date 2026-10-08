@@ -59,7 +59,26 @@ eq('without touching the original', before, { a: { by: 'x', at: '1' } });
 eq('unticks', withCheck(after, 'a', false), { b: { by: 'Sam', at: '2' } });
 eq('no key: unchanged', withCheck(before, '', true), before);
 
-// ─── 5. Wiring ───────────────────────────────────────────────────────────
+// ─── 5. Starter kits and the compiler ────────────────────────────────────
+const { pricingFromServices } = await import('../src/lib/catalog.js');
+const { starterKit } = await import('../src/lib/starterKits.js');
+const { tradePricing } = await import('../src/lib/tradePacks.js');
+const long = Array.from({ length: 20 }, (_, i) => 'Step ' + i + ' ' + 'x'.repeat(100));
+const compiled = pricingFromServices([{ key: 'mow', label: 'Mow', checklist: long }]).pricing.catalog.mow.checklist;
+eq('the compiler keeps the same step limits as checklist.js', [compiled.length, compiled[0].length], [MAX_STEPS, MAX_STEP_LEN]);
+eq('a service without steps compiles without a checklist', 'checklist' in pricingFromServices([{ key: 'x', label: 'X' }]).pricing.catalog.x, false);
+for (const id of ['window-cleaning', 'pressure-washing', 'gutters', 'landscaping', 'snow-removal', 'holiday-lighting', 'painting', 'pools', 'property-maintenance', 'general']) {
+  const kit = starterKit(id);
+  const withSteps = kit.services.filter((s) => Array.isArray(s.checklist));
+  ok(withSteps.length > 0, `${id}: its core services ship with a starter checklist`);
+  for (const s of withSteps) ok(JSON.stringify(cleanSteps(s.checklist)) === JSON.stringify(s.checklist), `${id}.${s.key}: its steps are already clean`);
+  const node = tradePricing(id).catalog;
+  ok(withSteps.every((s) => Array.isArray(node[s.key]?.checklist)), `${id}: a new business is born with them`);
+}
+const mowJob = jobChecklist({ service: 'Mow · standard lot' }, tradePricing('landscaping').catalog);
+ok(mowJob.total >= 4, "a new lawn business's first mow shows its checklist", String(mowJob.total));
+
+// ─── 6. Wiring ───────────────────────────────────────────────────────────
 const store = read('lib/store.svelte.js');
 ok(!/function setJobStep\(/.test(store), 'the writers stay off the boot path (not in the store)');
 const writes = read('lib/jobChecks.js');

@@ -10,42 +10,94 @@
             "label": "Window cleaning · interior",
             "unit": "per window",
             "icon": "eye",
+            "checklist": [
+              "Shoes off or covers on",
+              "Furniture and blinds moved clear",
+              "Glass cleaned edge to edge",
+              "Sills and frames wiped",
+              "Furniture put back",
+              "Walk-through with the customer"
+            ],
             "custom": true
           },
           "wc-ext": {
             "label": "Window cleaning · exterior",
             "unit": "per window",
             "icon": "eye",
+            "checklist": [
+              "Screens off and set aside",
+              "Glass cleaned and detailed",
+              "Frames and sills wiped",
+              "Screens back in",
+              "Drips and ladder marks checked"
+            ],
             "custom": true
           },
           "wc-both": {
             "label": "Window cleaning · both sides",
             "unit": "per window",
             "icon": "eye",
+            "checklist": [
+              "Screens off and set aside",
+              "Outside glass cleaned and detailed",
+              "Inside glass cleaned, shoes off",
+              "Sills and frames wiped",
+              "Screens back in",
+              "Walk-through with the customer"
+            ],
             "custom": true
           },
           "gutters": {
             "label": "Gutter cleaning",
             "unit": "flat",
             "icon": "home",
+            "checklist": [
+              "Gutters cleared by hand",
+              "Downspouts flushed and running",
+              "Debris bagged and taken away",
+              "Roof edge and walkways blown off",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "eaves": {
             "label": "Eavestrough cleaning",
             "unit": "flat",
             "icon": "home",
+            "checklist": [
+              "Gutters cleared by hand",
+              "Downspouts flushed and running",
+              "Debris bagged and taken away",
+              "Roof edge and walkways blown off",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "pressure": {
             "label": "Pressure washing",
             "unit": "per hour",
             "icon": "sparkle",
+            "checklist": [
+              "Windows and doors closed",
+              "Plants and outlets covered",
+              "Surface washed",
+              "Area rinsed and tidied",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "softwash": {
             "label": "Soft wash",
             "unit": "flat",
             "icon": "sparkle",
+            "checklist": [
+              "Windows and doors closed",
+              "Plants wetted and outlets covered",
+              "Soft wash applied, top down",
+              "Rinsed thoroughly",
+              "Plants rinsed again",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "screens": {
@@ -70,12 +122,26 @@
             "label": "Post-construction Clean",
             "unit": "per hour",
             "icon": "building",
+            "checklist": [
+              "Stickers and labels removed",
+              "Paint and debris scraped safely",
+              "Glass, frames and tracks cleaned",
+              "Sills wiped",
+              "Walk-through with the site contact"
+            ],
             "custom": true
           },
           "commercial": {
             "label": "Commercial window cleaning",
             "unit": "per hour",
             "icon": "building",
+            "checklist": [
+              "Signed in with the site contact",
+              "Glass cleaned as quoted",
+              "Entrances and doors detailed",
+              "Area left clean",
+              "Signed out"
+            ],
             "custom": true
           },
           "minimum-visit": {
@@ -110,24 +176,53 @@
             "label": "House wash · soft wash",
             "unit": "per sq ft",
             "icon": "home",
+            "checklist": [
+              "Windows and doors closed",
+              "Plants wetted and outlets covered",
+              "Soft wash applied, top down",
+              "Rinsed thoroughly",
+              "Plants rinsed again",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "driveway-wash": {
             "label": "Driveway and flatwork",
             "unit": "per sq ft",
             "icon": "sparkle",
+            "checklist": [
+              "Cars and items moved off",
+              "Surface cleaned",
+              "Edges and corners detailed",
+              "Rinsed clear",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "patio-walkway": {
             "label": "Patio and walkways",
             "unit": "per sq ft",
             "icon": "sparkle",
+            "checklist": [
+              "Furniture and pots moved",
+              "Surface cleaned",
+              "Edges and steps detailed",
+              "Furniture put back",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "deck-wash": {
             "label": "Deck cleaning",
             "unit": "per sq ft",
             "icon": "sparkle",
+            "checklist": [
+              "Furniture and pots moved",
+              "Boards cleaned with the grain",
+              "Rails and stairs done",
+              "Rinsed and left to dry",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "deck-seal": {
@@ -140,12 +235,25 @@
             "label": "Fence washing",
             "unit": "per linear foot",
             "icon": "menu",
+            "checklist": [
+              "Gates and plants protected",
+              "Sides washed as quoted",
+              "Rinsed",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "roof-soft-wash": {
             "label": "Roof soft wash",
             "unit": "per sq ft",
             "icon": "home",
+            "checklist": [
+              "Gutters checked clear",
+              "Plants wetted and protected",
+              "Roof treated, no high pressure",
+              "Gutters and siding rinsed",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "gutter-brighten": {
@@ -170,6 +278,13 @@
             "label": "Commercial flatwork",
             "unit": "per hour",
             "icon": "building",
+            "checklist": [
+              "Area coned off",
+              "Gum and stains treated",
+              "Surface cleaned",
+              "Water directed as required",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "minimum-visit": {
@@ -203,12 +318,26 @@
             "label": "Gutter cleaning · per foot",
             "unit": "per linear foot",
             "icon": "home",
+            "checklist": [
+              "Gutters cleared by hand",
+              "Downspouts flushed and running",
+              "Debris bagged and taken away",
+              "Roof edge and walkways blown off",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "gutter-clean-flat": {
             "label": "Gutter cleaning · standard home",
             "unit": "flat",
             "icon": "home",
+            "checklist": [
+              "Gutters cleared by hand",
+              "Downspouts flushed and running",
+              "Debris bagged and taken away",
+              "Roof edge and walkways blown off",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "downspout-clear": {
@@ -221,6 +350,13 @@
             "label": "Gutter guard supply and install",
             "unit": "per linear foot",
             "icon": "star",
+            "checklist": [
+              "Gutters cleaned first",
+              "Guards fitted and fastened",
+              "Downspouts tested",
+              "Debris taken away",
+              "Photos of the finished runs"
+            ],
             "custom": true
           },
           "gutter-whiten": {
@@ -233,12 +369,25 @@
             "label": "Seam and corner resealing",
             "unit": "each",
             "icon": "menu",
+            "checklist": [
+              "Seams cleaned and dried",
+              "Sealant applied",
+              "Water test",
+              "Photos"
+            ],
             "custom": true
           },
           "gutter-rehang": {
             "label": "Rehang and re-pitch",
             "unit": "per linear foot",
             "icon": "menu",
+            "checklist": [
+              "Old hangers removed",
+              "Pitch set toward the downspouts",
+              "New hangers fastened",
+              "Water test",
+              "Photos"
+            ],
             "custom": true
           },
           "gutter-repair": {
@@ -257,6 +406,12 @@
             "label": "Inspection and photo report",
             "unit": "flat",
             "icon": "star",
+            "checklist": [
+              "Every run checked",
+              "Downspouts tested",
+              "Photos of problems",
+              "Notes left for the customer"
+            ],
             "custom": true
           },
           "minimum-visit": {
@@ -289,12 +444,26 @@
             "label": "Mow · standard lot",
             "unit": "per visit",
             "icon": "sun",
+            "checklist": [
+              "Sticks and toys picked up first",
+              "Mowed",
+              "Edges trimmed along beds and walks",
+              "Driveway, walks and patio blown off",
+              "Gate closed"
+            ],
             "custom": true
           },
           "mow-large": {
             "label": "Mow · large or acreage",
             "unit": "per visit",
             "icon": "sun",
+            "checklist": [
+              "Sticks and toys picked up first",
+              "Mowed",
+              "Edges trimmed along beds and walks",
+              "Driveway, walks and patio blown off",
+              "Gate closed"
+            ],
             "custom": true
           },
           "season-contract": {
@@ -307,36 +476,76 @@
             "label": "Spring cleanup",
             "unit": "per hour",
             "icon": "sun",
+            "checklist": [
+              "Leaves and debris raked from lawn and beds",
+              "Beds edged",
+              "Dead growth cut back",
+              "Debris bagged or hauled",
+              "Hard surfaces blown off",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "fall-cleanup": {
             "label": "Fall cleanup",
             "unit": "per hour",
             "icon": "cloud",
+            "checklist": [
+              "Leaves cleared from lawn and beds",
+              "Perennials cut back as agreed",
+              "Final mow",
+              "Debris bagged or hauled",
+              "Hard surfaces blown off",
+              "Before and after photos"
+            ],
             "custom": true
           },
           "bed-maintenance": {
             "label": "Garden bed maintenance",
             "unit": "per hour",
             "icon": "sun",
+            "checklist": [
+              "Weeds pulled",
+              "Edges tidied",
+              "Spent growth trimmed",
+              "Debris removed"
+            ],
             "custom": true
           },
           "mulch-install": {
             "label": "Mulch supply and spread",
             "unit": "per yard",
             "icon": "menu",
+            "checklist": [
+              "Beds weeded",
+              "Edges cut",
+              "Mulch spread evenly, off stems and siding",
+              "Walks blown off",
+              "Photos"
+            ],
             "custom": true
           },
           "hedge-trim": {
             "label": "Hedge and shrub trimming",
             "unit": "per hour",
             "icon": "sun",
+            "checklist": [
+              "Shape agreed with the customer",
+              "Trimmed",
+              "Clippings raked from beds and lawn",
+              "Debris removed"
+            ],
             "custom": true
           },
           "aeration": {
             "label": "Core aeration",
             "unit": "per visit",
             "icon": "sun",
+            "checklist": [
+              "Sprinkler heads and lines marked",
+              "Lawn aerated",
+              "Walks blown off"
+            ],
             "custom": true
           },
           "overseed": {
@@ -349,12 +558,25 @@
             "label": "Fertiliser application",
             "unit": "per visit",
             "icon": "sun",
+            "checklist": [
+              "Product and rate recorded",
+              "Applied evenly",
+              "Granules blown off hard surfaces",
+              "Customer told when to water"
+            ],
             "custom": true
           },
           "sod-install": {
             "label": "Sod supply and install",
             "unit": "per sq ft",
             "icon": "menu",
+            "checklist": [
+              "Ground graded and prepared",
+              "Sod laid tight, seams staggered",
+              "Rolled",
+              "Watered in",
+              "Watering instructions given"
+            ],
             "custom": true
           },
           "haul-away": {
@@ -389,12 +611,24 @@
             "label": "Residential season contract",
             "unit": "per season",
             "icon": "cloud",
+            "checklist": [
+              "Driveway cleared edge to edge",
+              "Windrow at the end of the drive cleared",
+              "Walk and steps cleared if included",
+              "Photo of the finished drive"
+            ],
             "custom": true
           },
           "push-residential": {
             "label": "Driveway clear · per visit",
             "unit": "per visit",
             "icon": "cloud",
+            "checklist": [
+              "Driveway cleared edge to edge",
+              "Windrow at the end of the drive cleared",
+              "Walk and steps cleared if included",
+              "Photo of the finished drive"
+            ],
             "custom": true
           },
           "walkway-steps": {
@@ -413,12 +647,26 @@
             "label": "Commercial lot plowing",
             "unit": "per hour",
             "icon": "building",
+            "checklist": [
+              "Lot plowed",
+              "Snow piled in the agreed spots",
+              "Entrances and sidewalks cleared",
+              "Salt down as agreed",
+              "Time and photos recorded"
+            ],
             "custom": true
           },
           "season-commercial": {
             "label": "Commercial season contract",
             "unit": "per season",
             "icon": "building",
+            "checklist": [
+              "Lot plowed",
+              "Snow piled in the agreed spots",
+              "Entrances and sidewalks cleared",
+              "Salt down as agreed",
+              "Time and photos recorded"
+            ],
             "custom": true
           },
           "snow-haul": {
@@ -431,12 +679,24 @@
             "label": "Roof snow removal",
             "unit": "per hour",
             "icon": "home",
+            "checklist": [
+              "Area below roped off",
+              "Snow pulled from the roof edge",
+              "Vents and gutters checked",
+              "Walkways below cleared"
+            ],
             "custom": true
           },
           "ice-dam": {
             "label": "Ice dam removal",
             "unit": "per hour",
             "icon": "home",
+            "checklist": [
+              "Area below roped off",
+              "Channels steamed through the ice",
+              "Gutters and downspouts opened",
+              "Photos"
+            ],
             "custom": true
           },
           "minimum-visit": {
@@ -468,6 +728,13 @@
             "label": "Roofline lights · install",
             "unit": "per linear foot",
             "icon": "star",
+            "checklist": [
+              "Design confirmed with the customer",
+              "Lights clipped straight and evenly spaced",
+              "Every strand tested",
+              "Timer set",
+              "Photo of the display lit"
+            ],
             "custom": true
           },
           "lights-supplied": {
@@ -480,6 +747,11 @@
             "label": "Tree and trunk wraps",
             "unit": "each",
             "icon": "star",
+            "checklist": [
+              "Wraps evenly spaced",
+              "Every strand tested",
+              "Cords tucked and secured"
+            ],
             "custom": true
           },
           "shrub-lights": {
@@ -504,12 +776,23 @@
             "label": "Timers and power setup",
             "unit": "flat",
             "icon": "menu",
+            "checklist": [
+              "Outlets tested",
+              "Timer set to the agreed hours",
+              "Cords secured, out of walkways"
+            ],
             "custom": true
           },
           "takedown": {
             "label": "Takedown",
             "unit": "flat",
             "icon": "menu",
+            "checklist": [
+              "All lights and clips removed",
+              "Strands labelled by area",
+              "Packed for storage",
+              "Nothing left on the roof or lawn"
+            ],
             "custom": true
           },
           "storage": {
@@ -522,6 +805,11 @@
             "label": "Mid-season service call",
             "unit": "flat",
             "icon": "menu",
+            "checklist": [
+              "Problem found",
+              "Fixed and tested",
+              "Customer told what happened"
+            ],
             "custom": true
           },
           "minimum-visit": {
@@ -554,12 +842,28 @@
             "label": "Interior repaint · per room",
             "unit": "per room",
             "icon": "home",
+            "checklist": [
+              "Furniture moved and covered",
+              "Floors covered",
+              "Holes patched and sanded",
+              "Edges cut in",
+              "Coats applied as quoted",
+              "Cleaned up and walked through with the customer"
+            ],
             "custom": true
           },
           "interior-walls": {
             "label": "Interior walls · per sq ft",
             "unit": "per sq ft",
             "icon": "home",
+            "checklist": [
+              "Furniture moved and covered",
+              "Floors covered",
+              "Holes patched and sanded",
+              "Edges cut in",
+              "Coats applied as quoted",
+              "Cleaned up and walked through with the customer"
+            ],
             "custom": true
           },
           "ceilings": {
@@ -578,6 +882,14 @@
             "label": "Exterior · siding and body",
             "unit": "per sq ft",
             "icon": "building",
+            "checklist": [
+              "Surfaces washed and scraped",
+              "Plants and walkways covered",
+              "Repairs and caulking done",
+              "Primer where needed",
+              "Coats applied as quoted",
+              "Cleaned up and walked through with the customer"
+            ],
             "custom": true
           },
           "exterior-trim": {
@@ -590,12 +902,25 @@
             "label": "Deck and fence staining",
             "unit": "per sq ft",
             "icon": "sparkle",
+            "checklist": [
+              "Surface clean and dry",
+              "Plants and siding protected",
+              "Stain applied evenly",
+              "Cleaned up and photos taken"
+            ],
             "custom": true
           },
           "cabinet-refinish": {
             "label": "Cabinet refinishing",
             "unit": "each",
             "icon": "star",
+            "checklist": [
+              "Doors and hardware removed and labelled",
+              "Cleaned and degreased",
+              "Sanded and primed",
+              "Coats applied",
+              "Reinstalled and adjusted"
+            ],
             "custom": true
           },
           "prep-repair": {
@@ -640,12 +965,28 @@
             "label": "Weekly service visit",
             "unit": "per visit",
             "icon": "cloud",
+            "checklist": [
+              "Skimmed and brushed",
+              "Vacuumed",
+              "Baskets emptied",
+              "Water tested",
+              "Chemicals adjusted and recorded",
+              "Equipment checked and running"
+            ],
             "custom": true
           },
           "monthly-service": {
             "label": "Monthly service plan",
             "unit": "per month",
             "icon": "star",
+            "checklist": [
+              "Skimmed and brushed",
+              "Vacuumed",
+              "Baskets emptied",
+              "Water tested",
+              "Chemicals adjusted and recorded",
+              "Equipment checked and running"
+            ],
             "custom": true
           },
           "chemicals": {
@@ -658,24 +999,50 @@
             "label": "Pool opening",
             "unit": "flat",
             "icon": "sun",
+            "checklist": [
+              "Cover removed, cleaned and stored",
+              "Equipment reconnected",
+              "Filled to level",
+              "Started up and checked for leaks",
+              "Water tested and balanced"
+            ],
             "custom": true
           },
           "pool-closing": {
             "label": "Pool closing",
             "unit": "flat",
             "icon": "cloud",
+            "checklist": [
+              "Water balanced",
+              "Water lowered",
+              "Lines blown out and plugged",
+              "Equipment drained and winterized",
+              "Cover on and secured"
+            ],
             "custom": true
           },
           "green-recovery": {
             "label": "Green pool recovery",
             "unit": "flat",
             "icon": "sparkle",
+            "checklist": [
+              "Debris removed",
+              "Shocked",
+              "Filter cleaned",
+              "Brushed and vacuumed",
+              "Follow-up visit booked"
+            ],
             "custom": true
           },
           "filter-clean": {
             "label": "Filter clean or cartridge service",
             "unit": "flat",
             "icon": "menu",
+            "checklist": [
+              "System off",
+              "Filter cleaned or cartridge swapped",
+              "Pressure checked after restart"
+            ],
             "custom": true
           },
           "equipment-repair": {
@@ -694,6 +1061,11 @@
             "label": "Hot tub service",
             "unit": "per visit",
             "icon": "cloud",
+            "checklist": [
+              "Filter cleaned",
+              "Water tested and balanced",
+              "Cover checked"
+            ],
             "custom": true
           },
           "leak-detection": {
@@ -726,12 +1098,26 @@
             "label": "Monthly site contract",
             "unit": "per month",
             "icon": "building",
+            "checklist": [
+              "Signed in with the site contact",
+              "Property walked",
+              "Everything on the list done",
+              "Photos of anything that needs attention",
+              "Notes left for the manager"
+            ],
             "custom": true
           },
           "site-visit": {
             "label": "Scheduled site visit",
             "unit": "per visit",
             "icon": "building",
+            "checklist": [
+              "Signed in with the site contact",
+              "Property walked",
+              "Everything on the list done",
+              "Photos of anything that needs attention",
+              "Notes left for the manager"
+            ],
             "custom": true
           },
           "handyman-labour": {
@@ -744,6 +1130,12 @@
             "label": "Common area cleaning",
             "unit": "per visit",
             "icon": "sparkle",
+            "checklist": [
+              "Floors swept and mopped",
+              "Garbage and recycling emptied",
+              "Glass and handles wiped",
+              "Lights checked"
+            ],
             "custom": true
           },
           "snow-clearing": {
@@ -768,6 +1160,11 @@
             "label": "Grounds upkeep",
             "unit": "per visit",
             "icon": "sun",
+            "checklist": [
+              "Litter picked up",
+              "Lawn and beds tidied",
+              "Walkways blown off"
+            ],
             "custom": true
           },
           "filter-bulb-swap": {
@@ -792,6 +1189,11 @@
             "label": "Inspection and photo report",
             "unit": "flat",
             "icon": "star",
+            "checklist": [
+              "Every area on the list checked",
+              "Photos of issues",
+              "Report sent to the manager"
+            ],
             "custom": true
           }
         },
@@ -819,6 +1221,12 @@
             "label": "Service call",
             "unit": "flat",
             "icon": "menu",
+            "checklist": [
+              "Problem confirmed with the customer",
+              "Work done",
+              "Area cleaned up",
+              "Customer shown the finished work"
+            ],
             "custom": true
           },
           "labour": {
