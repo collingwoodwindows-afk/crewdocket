@@ -13,6 +13,7 @@
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
   import { initials } from './format.js';
   import Icon from './Icon.svelte';
+  import { LEAD_TIMINGS } from './leadTiming.js';
 
   // onbusiness — PublicApp's hook: it installs the form's letterhead as
   // business.js's reader, so the resolvers below name THIS business.
@@ -33,6 +34,7 @@
   let email = $state('');
   let address = $state('');
   let message = $state('');
+  let timing = $state('');       // LEAD_TIMINGS key, or '' for no answer
   let website_ = $state('');     // the field no person sees
   let openedAt = 0;
 
@@ -86,7 +88,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           form: formId, name, phone, email, address, message,
-          services: picked, website: website_, elapsedMs: openedAt ? Date.now() - openedAt : null
+          services: picked, timing, website: website_, elapsedMs: openedAt ? Date.now() - openedAt : null
         })
       });
       let out = null;
@@ -138,9 +140,10 @@
           <p class="lf-lead">{doneMsg}</p>
           <!-- What they sent, back to them: the one thing a person wonders the
                second after tapping Send is whether it went through right. -->
-          {#if picked.length || address.trim()}
+          {#if picked.length || address.trim() || timing}
             <dl class="lf-recap">
               {#if picked.length}<div><dt>You asked about</dt><dd>{picked.join(' · ')}</dd></div>{/if}
+              {#if timing}<div><dt>When</dt><dd>{LEAD_TIMINGS.find((t) => t.key === timing)?.label}</dd></div>{/if}
               {#if address.trim()}<div><dt>Where</dt><dd>{address.trim()}</dd></div>{/if}
             </dl>
           {/if}
@@ -165,6 +168,18 @@
               </div>
             </fieldset>
           {/if}
+
+          <fieldset class="lf-set">
+            <legend class="lf-label">When would you like it done? <span class="lf-opt">optional</span></legend>
+            <div class="lf-chips" role="radiogroup">
+              {#each LEAD_TIMINGS as t (t.key)}
+                <button type="button" class="lf-chip" role="radio" class:on={timing === t.key} aria-checked={timing === t.key}
+                  onclick={() => (timing = timing === t.key ? '' : t.key)}>
+                  {#if timing === t.key}<Icon name="check" size={13} />{/if}{t.label}
+                </button>
+              {/each}
+            </div>
+          </fieldset>
 
           <label class="lf-field" for="lf-name">
             <span class="lf-label">Your name</span>

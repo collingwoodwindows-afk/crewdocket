@@ -23,6 +23,7 @@
   import LeadImport from '../lib/LeadImport.svelte';
   import LeadFormPanel from '../lib/LeadFormPanel.svelte';
   import { formHasDelivered } from '../lib/leadForm.js';
+  import { timingShort, timingUrgent } from '../lib/leadTiming.js';
   import { toast } from '../lib/toast.svelte.js';
   import { recall, rememberAll } from '../lib/viewMemory.js';
 
@@ -837,7 +838,7 @@
               <span class="u-dot u-untouched" aria-hidden="true"></span>
               <span class="cn-wait num">{Number.isFinite(age) ? (age === 0 ? 'today' : age + 'd') : '—'}</span>
               <span class="cn-name">{whoLabel(l)}</span>
-              <span class="cn-fact">{sourceLabel(l)}{l.service ? ' · ' + l.service : ''}</span>
+              <span class="cn-fact">{sourceLabel(l)}{l.service ? ' · ' + l.service : ''}{timingShort(l.timing) ? ' · ' + timingShort(l.timing) : ''}</span>
               {#if l.total > 0}<span class="cn-amt num">{money(l.total)}</span>{/if}
             </button>
             <!-- Call, text, email — no map pin. This list is "who do I reply to
@@ -1021,6 +1022,7 @@
                   {#if urg}<span class="u-dot u-{urg.key}" aria-hidden="true"></span>{/if}
                   {#if l.service}<span class="cm-svc">{l.service}</span>{/if}
                   <span class="cm-fact">{#if l.service}{'· '}{/if}{sourceLabel(l)}</span>
+                  {#if timingShort(l.timing)}<span class="cm-fact" class:cm-soon={timingUrgent(l.timing)}>· {timingShort(l.timing)}</span>{/if}
                   {#if urg && urg.key === 'untouched'}
                     <span class="cm-fact cm-wait">· {Number.isFinite(age) && age > 0 ? age + 'd no reply' : 'no reply yet'}</span>
                   {:else}
@@ -1240,6 +1242,7 @@
                   {#if urg}<span class="u-dot u-{urg.key}" aria-hidden="true" title={urg.label}></span>{/if}
                   <span class="row-stage">{stage.label}</span>
                   {#if l.service}<span class="rm-it rm-svc">· {l.service}</span>{/if}
+                  {#if timingShort(l.timing)}<span class="rm-it" class:rm-soon={timingUrgent(l.timing)}>· {timingShort(l.timing)}</span>{/if}
                   {#if l.phone}<span class="rm-it rm-phone">· {formatPhone(l.phone)}</span>{/if}
                   <span class="rm-it">· {sourceLabel(l)}</span>
                   <!-- Age is the last fact on every row. On an unanswered lead
@@ -1921,6 +1924,8 @@
   /* An unanswered lead spends its last meta slot on the wait, in ink instead
      of grey. Weight and ink carry the alarm; the dot carries the colour. */
   .cm-wait { color: var(--ink-1); font-weight: 600; }
+  /* "ASAP" / "This week" read in ink, like the wait — a state, not a colour. */
+  .cm-soon { color: var(--ink-1); font-weight: 600; }
 
   /* ───────── Tags — only the two that carry an action or an owner survive.
      Source and temperature moved into the meta line as muted text/dot, which
@@ -2154,6 +2159,7 @@
      service fact alone may be long — it truncates on its own line instead
      of stacking three lines or overflowing the row. */
   .rm-it { white-space: nowrap; }
+  .rm-soon { color: var(--ink-1); font-weight: 600; }
   .rm-svc { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* Same rule as the card: the wait on an unanswered lead is stated in ink.
      Tabular figures come from the global `.num` on the span, not from here. */

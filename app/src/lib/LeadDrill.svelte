@@ -38,6 +38,7 @@
   import SendComposer from './SendComposer.svelte';
   import QuickScheduleModal from './QuickScheduleModal.svelte';
   import { toast } from './toast.svelte.js';
+  import { timingShort } from './leadTiming.js';
   // ONE ERROR VOICE. firestore.js turns whatever was thrown into one sentence
   // naming the action and the reason; nothing here prints raw exception text.
   //
@@ -560,7 +561,7 @@
           // four answers that decide whether to chase this lead today. "Last
           // touch" speaks the same language as the board: an unanswered lead
           // says how long it has been waiting, not just "Never".
-          { label: 'Source',     value: sourceLabel },
+          { label: 'Source',     value: sourceLabel + (timingShort(lead.timing) ? ' · ' + timingShort(lead.timing) : '') },
           { label: 'Age',        value: leadAge },
           { label: 'Last touch', value: lastTouchFact },
           { label: 'Phone',      value: lead.phone ? formatPhone(lead.phone) : '—' }

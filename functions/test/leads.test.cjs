@@ -86,5 +86,21 @@ eq(L.thanks('', ''), 'Thanks! We will be in touch.', '…and reads right with no
 }
 ok(L.FORM_ID_RE.test('abcdefghijkl2345') && !L.FORM_ID_RE.test('ABC') && !L.FORM_ID_RE.test('../x'), 'form ids are long lower-case tokens');
 
+// ─── when they'd like it done ────────────────────────────────────────────
+{
+  const v = L.validateRequest({ ...good, timing: 'this-week' }, form).value;
+  eq(v.timing, 'this-week', 'a timing from the list is kept');
+  eq(L.validateRequest({ ...good, timing: 'tomorrow at 3' }, form).value.timing, '', 'anything else is dropped, never stored');
+  eq(L.validateRequest({ ...good, timing: '__proto__' }, form).value.timing, '', 'prototype names are not timings');
+  eq(L.validateRequest(good, form).value.timing, '', 'no answer is fine');
+  const lead = L.newLead(9, v, '2026-10-08T12:00:00Z', 'f');
+  eq(lead.timing, 'this-week', 'the lead carries it');
+  ok(lead.notes.includes('When: This week.'), 'and says it in the notes', lead.notes);
+  ok(!('timing' in L.newLead(9, L.validateRequest(good, form).value, '2026-10-08T12:00:00Z', 'f')), 'no answer, no field');
+  ok(L.pushText(v).body.includes('This week'), 'the office push says when', L.pushText(v).body);
+  ok(!L.pushText(L.validateRequest({ ...good, timing: 'pricing' }, form).value).body.includes('price'), '"just getting a price" is left out of the push');
+  eq(L.mergePatch({ notes: '' }, L.validateRequest({ ...good, timing: 'asap' }, form).value, '2026-10-09T12:00:00Z').patch.timing, 'asap', 'asking again updates when');
+}
+
 console.log(`\nleads: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
