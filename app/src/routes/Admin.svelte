@@ -16,9 +16,10 @@
   // current quarter, current month, last 12 weeks).
 
   import { onMount, untrack } from 'svelte';
-  import { store, isAdminView, isCrewKey } from '../lib/store.svelte.js';
+  import { store, isAdminView, isCrewKey, deleteExpense, restoreExpense } from '../lib/store.svelte.js';
+  import { sumExpenses, byCategory, categoryLabel, expenseAmount } from '../lib/expenses.js';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
+  import { money, moneyExact, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
   import { workerNoun } from '../lib/trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -39,6 +40,7 @@
   // rendered sentences are unchanged for the current business.
   import { ownerFirstName, taxLabel } from '../lib/business.js';
   import { toast } from '../lib/toast.svelte.js';
+  import { actionFailed } from '../lib/firestore.js';
   import Panel from '../lib/Panel.svelte';
   import Metric from '../lib/Metric.svelte';
   import AnimatedNumber from '../lib/AnimatedNumber.svelte';
@@ -191,6 +193,15 @@
   const scopedJobs     = $derived(store.jobs.filter(j => inPeriod(j.date)));
   const scopedInvoices = $derived(store.invoices.filter(i => inPeriod(i.date)));
   const scopedExtras   = $derived((store.cleanerExtras || []).filter(e => inPeriod(e.date)));
+  // Money out that isn't crew pay, dated in the window (expenses.js). Until
+  // this existed nothing but the crew came off profit, so a business that
+  // spent $400 on mulch read "100% margin".
+  const scopedExpenses = $derived((store.expenses || []).filter(e => inPeriod(e.date)));
+  const expensesTotal  = $derived(sumExpenses(scopedExpenses));
+  const expenseCats    = $derived(byCategory(scopedExpenses));
+  const recentExpenses = $derived([...scopedExpenses]
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.id) - Number(a.id)))
+    .slice(0, 8));
 
   // O(1) client lookups — shared by top clients + open AR (was a
   // store.clients.find() per row).
@@ -249,7 +260,7 @@
   // commissions − net bonuses. This is the cash Sam keeps after paying
   // everyone for completed+paid work.
   const profitCollected = $derived(
-    Math.round((revenueCollected - cleanerPayoutsCollected - salesCommissionsCollected - bonusesNet) * 100) / 100
+    Math.round((revenueCollected - cleanerPayoutsCollected - salesCommissionsCollected - bonusesNet - expensesTotal) * 100) / 100
   );
   const profitMargin = $derived(revenueCollected > 0 ? Math.round((profitCollected / revenueCollected) * 100) : 0);
 
@@ -267,7 +278,8 @@
       .filter(e => inPrior(e.date))
       .filter(e => !isOwner(extraCleanerOf(e)))
       .reduce((s, e) => s + extraSignedAmount(e), 0);
-    const profit = Math.round((revenue - cleaners - sales - bonus) * 100) / 100;
+    const spent = sumExpenses((store.expenses || []).filter(e => inPrior(e.date)));
+    const profit = Math.round((revenue - cleaners - sales - bonus - spent) * 100) / 100;
     return {
       revenue: Math.round(revenue * 100) / 100,
       profit,
@@ -407,9 +419,21 @@
   // weeklyOwnerProfit exactly: owner revenue − cleaner cut (Sam's own labour
   // excluded, it stays in the company) − sales commission. Charging Sam's own
   // cut here made the trend line sit below the hero number it sits under.
+  // Spends come off the week they were spent in, same as the headline.
+  const weeklyExpenses = $derived.by(() => {
+    const out = new Array(12).fill(0);
+    for (const e of scopedExpenses) {
+      const d = e.date ? new Date(String(e.date).slice(0, 10) + 'T12:00:00') : null;
+      if (!d || isNaN(d.getTime())) continue;
+      const dayDiff = Math.max(0, Math.floor((todayDate.getTime() - d.getTime()) / 86_400_000));
+      const idx = 11 - Math.floor(dayDiff / 7);
+      if (idx >= 0 && idx < 12) out[idx] += expenseAmount(e);
+    }
+    return out;
+  });
   const weeklyProfit  = $derived(weeklyBucketsForJobs(paidJobs, j =>
     ownerRevenue(j) - (isSamCleaner(j) ? 0 : jobCut(j)) - salesCut(j)
-  ));
+  ).map((v, i) => Math.round((v - weeklyExpenses[i]) * 100) / 100));
   // ─── Presentational trend helper ───
   // Compares the most-recent 4 weeks against the prior 4 weeks of a 12-week
   // bucket array → a signed % delta chip. Purely a visualization of the
@@ -715,6 +739,10 @@
     if (bonusesNet !== 0) {
       L.push(pad(bonusesNet > 0 ? 'Crew bonuses paid' : 'Crew bonuses recovered') + (bonusesNet > 0 ? '− ' : '+ ') + money(Math.abs(bonusesNet)));
     }
+    if (expensesTotal > 0) {
+      L.push(pad('Expenses') + '− ' + money(expensesTotal));
+      for (const c of expenseCats) L.push(pad('  ' + c.label) + money(c.total));
+    }
     L.push(pad('Net kept') + money(profitCollected) + `  (${profitMargin}% margin)`);
     L.push('');
     if (priorStats) {
@@ -814,7 +842,7 @@
     <div class="hero">
       <span class="hero-label">Net profit kept · {periodPhrase}</span>
       <div class="hero-row">
-        <span class="hero-num"><AnimatedNumber value={profitDisplayed ?? profitCollected} format={money} duration={400} /></span>
+        <span class="hero-num"><AnimatedNumber value={profitDisplayed ?? profitCollected} format={moneyExact} duration={400} /></span>
         {#if heroDelta}
           <span class="hero-delta" class:up={heroDelta.pct > 0} class:down={heroDelta.pct < 0}>
             {(Math.round(heroDelta.pct) > 0 ? '+' : '') + Math.round(heroDelta.pct)}%
@@ -838,29 +866,36 @@
       <dl class="pl">
         <div class="pl-line">
           <dt>Revenue collected</dt>
-          <dd class="pl-amt num mono">{money(revenueCollected)}</dd>
+          <dd class="pl-amt num mono">{moneyExact(revenueCollected)}</dd>
           <dd class="pl-share num mono" aria-hidden="true"></dd>
         </div>
         <div class="pl-line">
           <dt>{Worker} payouts</dt>
-          <dd class="pl-amt num mono">− {money(cleanerPayoutsCollected)}</dd>
+          <dd class="pl-amt num mono">− {moneyExact(cleanerPayoutsCollected)}</dd>
           <dd class="pl-share num mono">{shareOfRevenue(cleanerPayoutsCollected)}</dd>
         </div>
         <div class="pl-line">
           <dt>Sales commissions</dt>
-          <dd class="pl-amt num mono">− {money(salesCommissionsCollected)}</dd>
+          <dd class="pl-amt num mono">− {moneyExact(salesCommissionsCollected)}</dd>
           <dd class="pl-share num mono">{shareOfRevenue(salesCommissionsCollected)}</dd>
         </div>
         {#if bonusesNet !== 0}
           <div class="pl-line">
             <dt>Crew bonuses {bonusesNet > 0 ? 'paid' : 'recovered'}</dt>
-            <dd class="pl-amt num mono">{bonusesNet > 0 ? '− ' : '+ '}{money(Math.abs(bonusesNet))}</dd>
+            <dd class="pl-amt num mono">{bonusesNet > 0 ? '− ' : '+ '}{moneyExact(Math.abs(bonusesNet))}</dd>
             <dd class="pl-share num mono">{shareOfRevenue(bonusesNet)}</dd>
+          </div>
+        {/if}
+        {#if expensesTotal > 0}
+          <div class="pl-line">
+            <dt>Expenses</dt>
+            <dd class="pl-amt num mono">− {moneyExact(expensesTotal)}</dd>
+            <dd class="pl-share num mono">{shareOfRevenue(expensesTotal)}</dd>
           </div>
         {/if}
         <div class="pl-line pl-foot">
           <dt>Net kept</dt>
-          <dd class="pl-amt num mono">{money(profitCollected)}</dd>
+          <dd class="pl-amt num mono">{moneyExact(profitCollected)}</dd>
           <dd class="pl-share num mono">{profitCollected > 0 ? 'keeps ' + shareOfRevenue(profitCollected) : ''}</dd>
         </div>
       </dl>
@@ -925,6 +960,57 @@
       <strong class="num mono">{money(profitIfArClears)}</strong>
       <span class="ic-sub">{money(arPending)} still to come in, less {money(cleanerPayoutsPipeline + salesCommissionsPipeline)} {salesCommissionsPipeline > 0 ? 'in crew pay and commission' : 'in crew pay'}</span>
     </p>
+  </Panel>
+
+  <!-- ───────── Money out · expenses ─────────
+       Materials, fuel, dump fees: what the crew line can't account for. By
+       category, then the latest spends, each removable with an Undo. The
+       Log button opens the same sheet as the + menu and a job's "Add a cost". -->
+  <Panel span={12}>
+    {#snippet header()}
+      <div class="phead">
+        <span class="eyebrow">Money out</span>
+        <h2 class="phead-title">Expenses{expensesTotal > 0 ? ' · ' + moneyExact(expensesTotal) : ''}</h2>
+      </div>
+      <button type="button" class="xp-log" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:expense'))}>
+        <Icon name="plus" size={13} /> Log expense
+      </button>
+    {/snippet}
+    {#if scopedExpenses.length === 0}
+      <p class="empty-line">
+        Nothing logged in {periodPhrase}.
+        <span class="empty-sub">Materials, fuel and dump fees logged here come off profit — log one from the + button in the truck, or as a cost on a job.</span>
+      </p>
+    {:else}
+      <ul class="xp-cats">
+        {#each expenseCats as c (c.key)}
+          <li class="xp-cat-row">
+            <span class="xp-cat-name">{c.label}</span>
+            <span class="xp-cat-n num">{c.count} {c.count === 1 ? 'spend' : 'spends'}</span>
+            <span class="xp-cat-amt num">{moneyExact(c.total)}</span>
+          </li>
+        {/each}
+      </ul>
+      <ul class="xp-list" aria-label="Latest expenses">
+        {#each recentExpenses as e (e.id)}
+          <li class="xp-item">
+            <span class="xp-when num">{shortDate(e.date)}</span>
+            <span class="xp-what">{e.note || categoryLabel(e.category)}{#if e.note}<span class="xp-what-cat">{' · ' + categoryLabel(e.category)}</span>{/if}</span>
+            <span class="xp-amt num">{moneyExact(expenseAmount(e))}</span>
+            <button type="button" class="xp-del" aria-label="Remove this expense"
+              onclick={async () => {
+                try {
+                  const gone = await deleteExpense(e.id);
+                  toast.info('Expense removed', { actionLabel: 'Undo', action: () => restoreExpense(gone) });
+                } catch (err) { toast.error(actionFailed('remove that expense', err)); }
+              }}><Icon name="close" size={12} /></button>
+          </li>
+        {/each}
+      </ul>
+      {#if scopedExpenses.length > recentExpenses.length}
+        <p class="xp-more">{scopedExpenses.length - recentExpenses.length} earlier in {periodPhrase} — all included above.</p>
+      {/if}
+    {/if}
   </Panel>
 
   <!-- ───────── (4) Trend · 12-week revenue vs profit ─────────
@@ -1325,6 +1411,35 @@
      Panel's neutral mode draws the hairline rule under each header; we only
      style the type inside. Sentence case, 600 max — no uppercase chrome. */
   .phead { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  /* Expenses */
+  .xp-log {
+    appearance: none; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-md);
+    background: transparent; border: 1px solid var(--line-2); color: var(--ink-1);
+    font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer;
+  }
+  .xp-cats, .xp-list { list-style: none; margin: 0; padding: 0; }
+  .xp-cat-row, .xp-item {
+    display: grid; align-items: center; gap: var(--s-3);
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .xp-cat-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .xp-cat-name { font-weight: 600; color: var(--ink-1); }
+  .xp-cat-n { font-size: var(--t-xs); color: var(--ink-3); }
+  .xp-cat-amt, .xp-amt { font-weight: 600; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+  .xp-list { margin-top: var(--s-4); }
+  .xp-item { grid-template-columns: 56px minmax(0, 1fr) auto 32px; font-size: var(--t-sm); }
+  .xp-when { color: var(--ink-3); font-size: var(--t-xs); font-weight: 600; }
+  .xp-what { color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .xp-what-cat { color: var(--ink-3); }
+  .xp-del {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: var(--r-sm); background: none; border: 0;
+    color: var(--ink-3); cursor: pointer;
+  }
+  .xp-del:hover { color: var(--ink-0); background: var(--fill-hover); }
+  .xp-more { margin: var(--s-3) 0 0; font-size: var(--t-xs); color: var(--ink-3); }
+  @media (hover: none), (any-pointer: coarse) { .xp-del { width: 44px; height: 44px; } .xp-item { grid-template-columns: 52px minmax(0, 1fr) auto 44px; } .xp-log { min-height: 44px; } }
   .page-title {
     font-family: var(--font-display);
     font-size: var(--t-xl);

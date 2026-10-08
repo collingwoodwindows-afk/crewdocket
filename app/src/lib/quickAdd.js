@@ -81,6 +81,7 @@ export const QUICK_ITEMS = {
   invoice:  { key: 'invoice',  label: 'New invoice',  hint: 'Bill without a job',      icon: 'invoices', onclick: () => createVia('quickadd:invoice', newInvoice) },
   lead:     { key: 'lead',     label: 'New lead',     hint: 'Capture an enquiry',      icon: 'leads',    onclick: () => createVia('quickadd:lead', newLead) },
   campaign: { key: 'campaign', label: 'New campaign', hint: 'Templated mass text',     icon: 'send',     onclick: () => fire('bulksms:open') },
+  expense:  { key: 'expense',  label: 'Log expense',  hint: 'Materials, fuel, dump fees', icon: 'dollar', onclick: () => fire('quickadd:expense') },
   daysheet: { key: 'daysheet', label: 'Day sheet',    hint: 'Route · weather · flags', icon: 'sun',      onclick: () => brainSheet('open:daysheet') },
   chase:    { key: 'chase',    label: 'Chase queue',  hint: 'Money · quotes · leads',  icon: 'bell',     onclick: () => brainSheet('open:chasequeue') },
   assistant:{ key: 'assistant', label: 'Ask the assistant', hint: 'Numbers, lookups, drafts', icon: 'sparkle', onclick: () => fire('assistant:open') }
@@ -89,6 +90,7 @@ export const QUICK_ITEMS = {
 // The route's own noun rises to the top of the list: on /quotes the first row
 // is New quote.
 const CONTEXT = {
+  '/admin':    'expense',
   '/quotes':   'quote',
   '/invoices': 'invoice',
   '/leads':    'lead',
@@ -101,7 +103,9 @@ const CONTEXT = {
  * on a phone.
  */
 export function discItems(pathname, withAssistant) {
-  const base = sendable([QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase]);
+  // Log expense rides the disc: a receipt is spent from the truck, and the
+  // disc is what a manager has in their thumb there.
+  const base = sendable([QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.expense, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase]);
   if (withAssistant) base.push(QUICK_ITEMS.assistant);
   return promote(base, pathname);
 }
@@ -112,7 +116,7 @@ export function discItems(pathname, withAssistant) {
  * here so the menu is complete on its own.)
  */
 export function toolbarItems(pathname) {
-  const creates = sendable([QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.quote, QUICK_ITEMS.invoice, QUICK_ITEMS.lead, QUICK_ITEMS.campaign]);
+  const creates = sendable([QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.quote, QUICK_ITEMS.invoice, QUICK_ITEMS.lead, QUICK_ITEMS.expense, QUICK_ITEMS.campaign]);
   return [
     ...promote(creates, pathname),
     { key: 'sep-sheets', sep: true },

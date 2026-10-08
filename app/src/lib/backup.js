@@ -99,6 +99,7 @@ export const BACKUP_COLLECTIONS = [
   { key: 'crewRoster',        label: 'Team',               source: 'data',   kind: 'array' },
   { key: 'cleanerExtras',     label: 'Crew adjustments',   source: 'data',   kind: 'array' },
   { key: 'payoutRecords',     label: 'Payouts',            source: 'data',   kind: 'array' },
+  { key: 'expenses',          label: 'Expenses',           source: 'data',   kind: 'array' },
   { key: 'templates',         label: 'Message templates',  source: 'data',   kind: 'array' },
   { key: 'photoTombstones',   label: 'Deleted photos log', source: 'data',   kind: 'array' },
   { key: 'settings',          label: 'Settings',           source: 'data',   kind: 'map'   }

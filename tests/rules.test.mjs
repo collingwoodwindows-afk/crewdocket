@@ -50,6 +50,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(db, 'orgs', o, 'payouts', 'p1'), { id: 'p1', crewMember: 'Marcus', _who: 'marcus', amount: 100 });
     await setDoc(doc(db, 'orgs', o, 'payouts', 'p2'), { id: 'p2', crewMember: 'Priya', _who: 'priya', amount: 120 });
     await setDoc(doc(db, 'orgs', o, 'crewExtras', 'e1'), { id: 'e1', cleanerName: 'Priya', _who: 'priya', amount: 20 });
+    await setDoc(doc(db, 'orgs', o, 'expenses', 'x1'), { id: 'x1', amount: 42.5, category: 'materials', date: '2026-10-01' });
     await setDoc(doc(db, 'orgs', o, 'members', `crew${o}`), { key: 'marcus', role: 'cleaner' });
     await setDoc(doc(db, 'orgs', o, 'members', `other${o}`), { key: 'priya', role: 'cleaner' });
     await setDoc(doc(db, 'orgs', o, 'threads', 't1'), { name: 'Ann' });
@@ -149,10 +150,15 @@ await mustNot('crew lists every payout', getDocs(collection(crewA, 'orgs/A/payou
 await mustNot("crew queries a colleague's payouts", getDocs(query(collection(crewA, 'orgs/A/payouts'), where('_who', '==', 'priya'))));
 await mustNot('crew writes a payout', setDoc(doc(crewA, 'orgs/A/payouts/p3'), { _who: 'marcus', amount: 9999 }));
 await mustNot("crew reads a colleague's adjustment", getDoc(doc(crewA, 'orgs/A/crewExtras/e1')));
+await mustNot("crew reads the business's expenses", getDoc(doc(crewA, 'orgs/A/expenses/x1')));
+await mustNot('crew lists expenses', getDocs(collection(crewA, 'orgs/A/expenses')));
+await mustNot('crew logs an expense', setDoc(doc(crewA, 'orgs/A/expenses/x2'), { amount: 1 }));
 await must('crew texts a customer', setDoc(doc(crewA, 'orgs/A/threads/t1/messages/m2'), { org: 'A', body: 'on my way' }));
 
 // ─── 4 · sales runs the book, not payroll ──────────────────────────────────
 await must('sales reads leads', getDocs(collection(salesA, 'orgs/A/leads')));
+await must('sales reads expenses', getDocs(collection(salesA, 'orgs/A/expenses')));
+await must('sales logs an expense', setDoc(doc(salesA, 'orgs/A/expenses/x3'), { id: 'x3', amount: 12, category: 'fuel', date: '2026-10-02' }));
 await must('sales writes a lead', setDoc(doc(salesA, 'orgs/A/leads/2'), { id: 2 }));
 await must('sales reads payouts', getDocs(collection(salesA, 'orgs/A/payouts')));
 await mustNot('sales writes a payout', setDoc(doc(salesA, 'orgs/A/payouts/p9'), { amount: 1 }));

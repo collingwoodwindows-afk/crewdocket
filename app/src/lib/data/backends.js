@@ -21,7 +21,7 @@ import { forStorage } from './storage.js';
 export const MANAGER_ROLES = new Set(['owner', 'admin', 'sales']);
 export const OWNER_ROLES = new Set(['owner', 'admin']);
 
-const CREW_HIDDEN = new Set(['leads', 'payments', 'campaigns', 'smsDrafts']);
+const CREW_HIDDEN = new Set(['leads', 'payments', 'campaigns', 'smsDrafts', 'expenses']);
 const CREW_OWN = new Set(['payoutRecords', 'cleanerExtras']);
 
 // Pay rates live in a document only owners can read. The app still reads them

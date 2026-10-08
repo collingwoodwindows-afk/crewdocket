@@ -25,7 +25,9 @@ export const COLLECTIONS = Object.freeze({
   smsDrafts: 'smsDrafts',
   recurringSeries: 'recurring',
   cleanerExtras: 'crewExtras',
-  payoutRecords: 'payouts'
+  payoutRecords: 'payouts',
+  // Money out that isn't crew pay — materials, fuel, dump fees (expenses.js).
+  expenses: 'expenses'
 });
 
 export const COLLECTION_KEYS = Object.freeze(Object.keys(COLLECTIONS));

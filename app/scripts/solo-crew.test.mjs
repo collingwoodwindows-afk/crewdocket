@@ -28,7 +28,7 @@ ok(/\{#if cleaners\.length > 0\}\s*<div>\s*<p class="micro">Crew<\/p>/.test(read
 
 const job = read('JobDrill.svelte');
 ok(/const crewPaid = \$derived\(!!job\?\.cleaner && !isOwner\(job\.cleaner\)\);/.test(job) && /const crewShare = \$derived\(crewPaid \? myCut : 0\);/.test(job), "no crew cut on an unassigned job or the owner's own");
-ok(/\(crewPaid \|\| saleCutDollars > 0\)\}/.test(job), 'no split row when there is nothing to split');
+ok(/\(crewPaid \|\| saleCutDollars > 0 \|\| jobCostTotal > 0\)\}/.test(job), 'no split row when there is nothing to split (a job cost counts as something)');
 ok(/\{#if cleaners\.length === 0 && \(!job\.cleaner \|\| isOwner\(job\.cleaner\)\)\}\s*<!--[\s\S]*?-->\s*<p class="crew-none">Just you for now\./.test(job), '"Just you for now" instead of a lone unassign chip');
 ok(/\? 'Just you' : job\.cleaner \? displayCleaner\(job\.cleaner\) : 'Unassigned'/.test(job), 'the facts strip says Just you');
 ok(/noCrew = \$derived\(!String\(job\?\.cleaner \|\| ''\)\.trim\(\) && cleaners\.length > 0\)/.test(job), 'no "nobody is assigned" warning without a crew');

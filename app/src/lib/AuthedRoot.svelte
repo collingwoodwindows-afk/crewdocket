@@ -24,6 +24,7 @@
   import DrillsHost from './DrillsHost.svelte';
   import CommandPalette from './CommandPalette.svelte';
   import QuickAdds from './QuickAdds.svelte';
+  import ExpenseSheet from './ExpenseSheet.svelte';
   import Onboarding from './Onboarding.svelte';
   import QuickAddFab from './QuickAddFab.svelte';
 
@@ -227,6 +228,8 @@
 
 <DrillsHost />
 <QuickAdds />
+<!-- Log a spend (quickadd:expense) — managers only; it checks canManage. -->
+<ExpenseSheet />
 <!-- First-run guide. Self-placing and non-blocking. "first-run" opens it on
      a genuinely empty business AND once for a crew member who has never
      dismissed it — the new hire who just tapped an invite link joins a

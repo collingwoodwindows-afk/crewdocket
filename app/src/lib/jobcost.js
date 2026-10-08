@@ -81,18 +81,22 @@ export function jobMinutes(j) {
  *   `crewCost` is what that pay costs the BUSINESS — 0 on owner-run jobs.
  *   `margin` is a 0..1 fraction of revenue, null when revenue is $0.
  */
-export function jobEconomics(j) {
+export function jobEconomics(j, costs = 0) {
   const revenue = ownerRevenue(j);
   const ownerRun = isOwner(j?.cleaner);
   const crewPay = jobCut(j);
   const crewCost = ownerRun ? 0 : crewPay;
   const salesCost = salesCut(j);
-  const grossProfit = round2(revenue - crewCost - salesCost);
+  // The job's own spends (expenses.js jobExpenses) — materials bought for it,
+  // the dump fee after it. The subtraction the header above promised.
+  const jobCosts = round2(Math.max(0, Number(costs) || 0));
+  const grossProfit = round2(revenue - crewCost - salesCost - jobCosts);
   return {
     revenue,
     crewPay,
     crewCost,
     salesCost,
+    costs: jobCosts,
     grossProfit,
     margin: revenue > 0 ? grossProfit / revenue : null,
     ownerRun,

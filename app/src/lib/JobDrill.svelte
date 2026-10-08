@@ -11,6 +11,7 @@
   // What the business KEPT on this job. jobcost.js already computed it for
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
+  import { jobExpenses, sumExpenses, expenseAmount, categoryLabel } from './expenses.js';
   import { money, moneyExact, moneyCents, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
@@ -805,7 +806,11 @@
   // rollups while the job itself stayed silent. Owner-side only: a crew
   // member sees their own cut on the payout line, never the margin.
   // Done jobs only — gross profit on a scheduled job is a forecast.
-  const econ = $derived(job && canManage() && isJobDone(job) ? jobEconomics(job) : null);
+  // This job's own spends — materials bought for it, the dump fee after it
+  // (expenses.js). They come off what the job kept.
+  const jobCosts = $derived(job && canManage() ? jobExpenses(store.expenses, job.id) : []);
+  const jobCostTotal = $derived(sumExpenses(jobCosts));
+  const econ = $derived(job && canManage() && isJobDone(job) ? jobEconomics(job, jobCostTotal) : null);
 
   const skipped   = $derived(lifecycle.filter(s => s.state === 'skipped'));
   const unstamped = $derived(lifecycle.filter(s => s.state === 'unstamped'));
@@ -833,12 +838,12 @@
   const crewPaid = $derived(!!job?.cleaner && !isOwner(job.cleaner));
   const crewShare = $derived(crewPaid ? myCut : 0);
   const businessKeeps = $derived(
-    Math.round(((Number(job?.total) || 0) - crewShare - saleCutDollars) * 100) / 100
+    Math.round(((Number(job?.total) || 0) - crewShare - saleCutDollars - jobCostTotal) * 100) / 100
   );
   // The split row has to add up to the total on the line above it. Whole
   // dollars rounded $16.50 + $38.50 to $17 + $39 on a $55 job — so the moment
   // any part has cents, every part shows them.
-  const splitCents = $derived([crewShare, saleCutDollars, businessKeeps].some((v) => Math.round(v * 100) % 100 !== 0));
+  const splitCents = $derived([crewShare, saleCutDollars, jobCostTotal, businessKeeps].some((v) => Math.round(v * 100) % 100 !== 0));
   const splitMoney = (v) => (splitCents ? moneyCents(v) : money(v));
   // A completed job with no invoice is a hole in the money trail: markJobDone
   // creates one, so its absence means that write half-landed (or the job was
@@ -1323,7 +1328,7 @@
                     <dt>My pay</dt>
                     <dd class="mono num"><span class="my-pay">{moneyCents(myCut)}</span> <span class="dim nowrap">· {myPct}% of total</span></dd>
                   {/if}
-                  {#if canEdit && (Number(job.total) || 0) > 0 && (crewPaid || saleCutDollars > 0)}
+                  {#if canEdit && (Number(job.total) || 0) > 0 && (crewPaid || saleCutDollars > 0 || jobCostTotal > 0)}
                     <!-- What this job actually DOES. The gross is the least
                          interesting number on the record; the split is the one
                          that gets read. Runs on the same jobCut / salesCut
@@ -1344,11 +1349,32 @@
                             <span class="split-v mono num">{splitMoney(saleCutDollars)}</span>
                           </span>
                         {/if}
+                        {#if jobCostTotal > 0}
+                          <span class="split-part">
+                            <span class="split-k">costs</span>
+                            <span class="split-v mono num">{splitMoney(jobCostTotal)}</span>
+                          </span>
+                        {/if}
                         <span class="split-part split-keep">
                           <span class="split-k">business keeps</span>
                           <span class="split-v mono num">{splitMoney(businessKeeps)}</span>
                         </span>
                       </span>
+                    </dd>
+                  {/if}
+                  {#if canEdit}
+                    <!-- What this job cost beyond the crew: materials, the dump
+                         fee. One tap to add one, from the driveway. -->
+                    <dt>Costs</dt>
+                    <dd class="kv-wide">
+                      {#if jobCosts.length > 0}
+                        <ul class="jc-list">
+                          {#each jobCosts as e (e.id)}
+                            <li class="jc-row"><span class="jc-what">{e.note || categoryLabel(e.category)}</span><span class="jc-amt num">{moneyExact(expenseAmount(e))}</span></li>
+                          {/each}
+                        </ul>
+                      {/if}
+                      <button class="link jc-add" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:expense', { detail: { jobId: job.id } }))}>+ Add a cost</button>
                     </dd>
                   {/if}
                   {#if canEdit}
@@ -2543,4 +2569,10 @@
     .lc-when { grid-column: 2; grid-row: 1; text-align: right; font-size: var(--t-xs); }
     .lc-who { grid-column: 1 / -1; font-size: var(--t-xs); }
   }
+  /* Job costs */
+  .jc-list { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .jc-row { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--t-sm); }
+  .jc-what { color: var(--ink-1); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jc-amt { color: var(--ink-0); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .jc-add { min-height: 32px; }
 </style>

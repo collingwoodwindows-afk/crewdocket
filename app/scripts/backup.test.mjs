@@ -109,6 +109,7 @@ const FIXTURE_DATA = {
   crewRoster: rows(6, 'crew'),
   cleanerExtras: rows(23, 'extra'),
   payoutRecords: rows(41, 'payout'),
+  expenses: rows(7, 'spend'),
   templates: rows(9, 'tpl'),
   // The stale empty legacy field. applyData stopped reading it; the real
   // quotes arrive on the separate doc. It must survive verbatim AND must not
@@ -125,10 +126,10 @@ const EXPECTED_COUNTS = {
   clients: 36, jobs: 812, invoices: 214, quotes: 48, leads: 27,
   payments: 19, recurringSeries: 5, smsDrafts: 4, photoTombstones: 2,
   campaigns: 11, crewRoster: 6, cleanerExtras: 23, payoutRecords: 41,
-  templates: 9, settings: 4
+  expenses: 7, templates: 9, settings: 4
 };
 // Every array collection, settings excluded (it is a map, not records).
-const EXPECTED_TOTAL_ROWS = 36 + 812 + 214 + 48 + 27 + 19 + 5 + 4 + 2 + 11 + 6 + 23 + 41 + 9;
+const EXPECTED_TOTAL_ROWS = 36 + 812 + 214 + 48 + 27 + 19 + 5 + 4 + 2 + 11 + 6 + 23 + 41 + 7 + 9;
 
 const backup = buildBackup(SOURCE, { now: AT });
 

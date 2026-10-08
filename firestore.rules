@@ -126,6 +126,8 @@ service cloud.firestore {
       match /campaigns/{id} { allow read, write: if manager(o); }
       match /smsDrafts/{id} { allow read, write: if manager(o); }
       match /emails/{id}    { allow read, write: if manager(o); }
+      // Money out (materials, fuel, dump fees): the office's books.
+      match /expenses/{id} { allow read, write: if manager(o); }
 
       // Crew pay: each person reads their own rows (stamped `_who` by the
       // data layer); only the owner writes them.
