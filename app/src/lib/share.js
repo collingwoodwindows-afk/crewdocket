@@ -24,6 +24,8 @@
 import { mintBundleShare } from './store.svelte.js';
 import { appOrigin, shareLink } from './env.js';
 import { toast } from './toast.svelte.js';
+import { callFunction } from './firestore.js';
+import { DEMO } from './demo.js';
 
 /** True when the device has no hover — a phone or tablet, where the native
  *  share sheet is the better landing than a clipboard nobody can see. */
@@ -91,6 +93,34 @@ export async function copyBundleLink(clientId, count) {
   if (isTouchDevice() && await shareUrl(url, `Your ${what}`)) return url;
   await clipboardOrOffer(url, `Link copied · ${what}`);
   return url;
+}
+
+/**
+ * The customer's own page — their visits, bills and quotes on one link
+ * (functions/hub-fns.js clientHubLink). Made on first use and the same link
+ * after that; the server keeps it up to date, so it never needs re-sending.
+ * Delivered like every other customer link: share sheet, clipboard, or an
+ * on-screen Copy.
+ *
+ * @param {number|string} clientId
+ * @returns {Promise<string>} the page's URL ('' in the demo)
+ * @throws when the server refuses or is unreachable
+ */
+export async function shareClientPage(clientId) {
+  if (DEMO) { toast.info('The demo can’t make customer links.'); return ''; }
+  const res = await callFunction('clientHubLink', { clientId: Number(clientId) });
+  const url = shareLink(res?.token);
+  if (!url) throw new Error('No link came back');
+  if (isTouchDevice() && await shareUrl(url, 'Your page')) return url;
+  await clipboardOrOffer(url, 'Customer page link copied');
+  return url;
+}
+
+/** Stop a customer's page: the link stops working for good. */
+export async function stopClientPage(clientId) {
+  if (DEMO) return;
+  await callFunction('clientHubLink', { clientId: Number(clientId), stop: true });
+  toast.success('Their page is switched off. The old link no longer opens.');
 }
 
 /**

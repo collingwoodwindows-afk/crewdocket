@@ -50,6 +50,12 @@ eq(P.tokenFromPath('/s/inv_0042_k3n8vq2p9xrt/'), 'inv_0042_k3n8vq2p9xrt', 'a tra
 eq(P.tokenFromPath('/s/..%2Fsecrets'), '', 'anything that is not a token: nothing');
 eq(P.tokenFromPath('/x/quote_1001_ab'), '', 'another path: nothing');
 
+// ── The customer page ───────────────────────────────────────────────────────
+eq(P.previewFor('hub_7_k3n8vq2p9xrtab12', { kind: 'hub', business: { name: 'Northside Lawn Care' }, totalDue: 124.3, upcoming: [{ date: '2026-10-09' }] }),
+   { siteName: 'Northside Lawn Care', title: 'Your page with Northside Lawn Care', description: 'Your visits, bills and quotes in one place.' },
+   'a customer page previews without amounts or dates');
+eq(P.previewFor('hub_7_k3n8vq2p9xrtab12', { kind: 'retired', retired: true }), null, 'a stopped customer page has no preview');
+
 // ── The request form: /r/<id> ───────────────────────────────────────────────
 const form = { business: { name: 'Northside Lawn Care' }, services: ['Mow', 'Spring cleanup', 'Fall cleanup', 'Aeration'], active: true };
 eq(P.formIdFromPath('/r/k3n8vq2p9xrtab12'), 'k3n8vq2p9xrtab12', '/r/<id>');

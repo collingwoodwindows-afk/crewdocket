@@ -64,13 +64,31 @@
   // The bundle link, minted and delivered by the one function that knows how
   // a link reaches a device: share sheet on touch, clipboard on desktop, an
   // on-screen Copy action when the clipboard refuses.
-  import { copyBundleLink } from './share.js';
+  import { copyBundleLink, shareClientPage, stopClientPage } from './share.js';
   import { serviceTitleLabel, serviceLineLabel, jobNoun, jobCount, jobNounWithArticle } from './trades.js';
 
   let quickScheduleOpen = $state(false);
   let confirmDelete    = $state(false);
   let busy             = $state(null); // 'delete' | null
   let bundleBusy       = $state(false); // mint + copy in-flight
+  let pageBusy         = $state(false); // customer page link in-flight
+
+  // The customer's own page: visits, bills and quotes on one link that the
+  // server keeps current (functions/hub-fns.js). Same link every time.
+  async function sharePage() {
+    if (!client || pageBusy) return;
+    pageBusy = true;
+    try { await shareClientPage(client.id); }
+    catch (e) { if (!e?.toasted) toast.error(actionFailed('make their page link', e)); }
+    finally { pageBusy = false; }
+  }
+  async function stopPage() {
+    if (!client || pageBusy) return;
+    pageBusy = true;
+    try { await stopClientPage(client.id); }
+    catch (e) { if (!e?.toasted) toast.error(actionFailed('switch their page off', e)); }
+    finally { pageBusy = false; }
+  }
 
   // Generate (or refresh) a bundle share link that contains EVERY active
   // proposal for this client and get it onto this device. Customer opens the
@@ -1021,6 +1039,10 @@
       {#snippet children()}{sheetPhone ? `Send ${activeQuotes.length === 2 ? 'both quotes' : `all ${activeQuotes.length} quotes`} as one link` : `Send ${activeQuotes.length} proposals as one link`}{/snippet}
     </Button>
   {/if}
+  <Button variant="secondary" size="md" loading={pageBusy} onclick={sharePage} title="One link for {client?.name || 'this client'}: their visits, bills and quotes, kept up to date">
+    {#snippet icon()}<Icon name="link" size={14} />{/snippet}
+    {#snippet children()}Their page{/snippet}
+  </Button>
   {#if client?.phone}
     <!-- On a phone the number is already in the facts rail right above (and in
          the conversation block below), so the button says what it does. -->
@@ -1062,6 +1084,7 @@
           { key: 'email',  label: 'Email client', icon: 'mail',    onclick: () => { if (client.email) gmailCompose({ to: client.email, subject: '', body: 'Hi ' + greetClient(client) + ',\n\n' }); } },
           { key: 'map',    label: 'View on map',  icon: 'map-pin', onclick: () => { if (client.address) window.open(mapsUrl(client.address), '_blank', 'noopener'); } },
           { key: 'stmt',   label: 'Export statement', icon: 'external', onclick: exportStatement },
+          ...(client.hubShareId ? [{ key: 'hub-off', label: 'Switch off their page', icon: 'link', onclick: stopPage }] : []),
           { key: 'delete', label: 'Delete client', icon: 'trash',  danger: true, onclick: () => { confirmDelete = true; tab = 'overview'; } }
         ]}
       >

@@ -16,7 +16,7 @@ const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const money = (n) => '$' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const TOKEN_RE = /^(quote|inv|bundle)_\w{1,120}$/i;
+const TOKEN_RE = /^(quote|inv|bundle|hub)_\w{1,120}$/i;
 
 function niceDate(iso) {
   const s = String(iso || '').slice(0, 10);
@@ -35,6 +35,15 @@ function previewFor(token, share) {
   const biz = String((share.business && share.business.name) || '').trim();
   const from = biz ? ` from ${biz}` : '';
   const t = String(token).toLowerCase();
+  // The customer page: no amounts or dates in the preview — it shows on a
+  // lock screen and in whatever chat the link is forwarded to.
+  if (share.kind === 'hub' || t.startsWith('hub_')) {
+    return {
+      siteName: biz,
+      title: biz ? `Your page with ${biz}` : 'Your page',
+      description: 'Your visits, bills and quotes in one place.'
+    };
+  }
   if (share.kind === 'bundle' || t.startsWith('bundle_')) {
     const n = Array.isArray(share.quotes) ? share.quotes.length : 0;
     return {

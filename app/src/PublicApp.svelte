@@ -8,6 +8,7 @@
   //   bundle_<id>[_suffix]  → BundlePublic (multi-quote proposal page)
   //   quote_<num>[_suffix]  → QuotePublic  (single quote document)
   //   inv_<num>[_suffix]    → InvoicePublic (single invoice document)
+  //   hub_<clientId>_<suffix> → ClientHubPublic (the customer's own page)
   //
   // Each single-doc page reads one publicShares/* doc via a one-shot
   // unauthenticated getDoc — no auth, no live subscription. Firebase
@@ -24,6 +25,7 @@
   // the doc carried. Never a blank page, never a redirect: every path on this
   // host serves this same page, so a redirect is a reload loop.
   import BundlePublic from './lib/BundlePublic.svelte';
+  import ClientHubPublic from './lib/ClientHubPublic.svelte';
   import LeadFormPublic from './lib/LeadFormPublic.svelte';
   import InvoicePublic from './lib/InvoicePublic.svelte';
   import QuotePublic, { computeQuoteTotals } from './lib/QuotePublic.svelte';
@@ -57,6 +59,7 @@
     hasForm ? 'form' :
     /^quote_/i.test(token) ? 'quote' :
     /^inv_/i.test(token)   ? 'invoice' :
+    /^hub_/i.test(token)   ? 'hub' :
     'bundle';
   // The document number baked into the token — the fallback identity when a
   // doc predates the `num` field. `inv_0042_k3n8vq2p9xrt` → 42.
@@ -80,7 +83,7 @@
 
   // ─── Single-doc fetch ──────────────────────────────────────────────────
   let shareDoc = $state(null);
-  let loading  = $state(kind !== 'bundle' && kind !== 'form');
+  let loading  = $state(kind !== 'bundle' && kind !== 'form' && kind !== 'hub');
   let loadFailed = $state(null);  // null | 'missing' | 'error'
 
   // Can the components honestly render this doc's money? Any line rows or any
@@ -121,7 +124,7 @@
       loading = false;
     }
   }
-  if (kind !== 'bundle' && kind !== 'form') load();
+  if (kind !== 'bundle' && kind !== 'form' && kind !== 'hub') load();
 
   // "They opened it." One quiet ping to shareViewed (functions/view-fns.js),
   // which stamps viewedAt on the quote/invoice and moves a sent quote to its
@@ -224,8 +227,8 @@
     if (typeof document === 'undefined' || kind === 'bundle' || kind === 'form') return;
     const prev = document.title;
     const num = shareDoc?.num ?? tokenNum;
-    const label = kind === 'invoice' ? 'Invoice' : 'Quote';
-    document.title = label + (num != null ? ' #' + num : '') + (BIZ.name ? ' — ' + BIZ.name : '');
+    const label = kind === 'hub' ? 'Your page' : kind === 'invoice' ? 'Invoice' : 'Quote';
+    document.title = label + (num != null && kind !== 'hub' ? ' #' + num : '') + (BIZ.name ? ' — ' + BIZ.name : '');
     return () => { document.title = prev; };
   });
 
@@ -301,6 +304,9 @@
 
 {#if kind === 'form'}
   <LeadFormPublic {formId} onbusiness={(b) => { business = b || null; }} />
+  {@render madeWith()}
+{:else if kind === 'hub'}
+  <ClientHubPublic {token} onbusiness={(b) => { business = b || null; }} />
   {@render madeWith()}
 {:else if kind === 'bundle'}
   <!-- Always render BundlePublic, token or not. A mangled link — one that a

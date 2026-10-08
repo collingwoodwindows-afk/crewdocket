@@ -283,3 +283,9 @@ exports.platformTexting = require('./platform-fns.js').platformTexting;
 
 // ─── A customer link, served with its link preview (/s/<token>) ──────────
 exports.sharePage = require('./share-page-fns.js').sharePage;
+
+// ─── The customer page: one link per customer, kept fresh by triggers ────
+exports.clientHubLink = require('./hub-fns.js').clientHubLink;
+exports.hubOnJob = require('./hub-fns.js').hubOnJob;
+exports.hubOnInvoice = require('./hub-fns.js').hubOnInvoice;
+exports.hubOnQuote = require('./hub-fns.js').hubOnQuote;
