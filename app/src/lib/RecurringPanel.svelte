@@ -569,7 +569,7 @@
             {:else if r.s.active}
               <p class="plan-hist">
                 <span class="lab">Served</span>
-                <span class="nt">Nothing booked off this plan yet — the first Book makes it real.</span>
+                <span class="nt">Nothing booked from this plan yet. Book puts the next visit on the calendar.</span>
               </p>
             {/if}
           </div>

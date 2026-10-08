@@ -25,7 +25,7 @@
   import OptOutChip from './OptOutChip.svelte';
   import ThreadIntel from './ThreadIntel.svelte';
   import RecurringPanel from './RecurringPanel.svelte';
-  import { money, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger } from './format.js';
+  import { money, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays } from './format.js';
   import { isInvoicePaid, isJobPaid, isJobDone, isJobCash, avgGapDays, isClientOverdue, salesAttribution } from './pay.js';
   import { displayName } from './people.js';
   // THE AUDIT TRAIL. audit.js reconstructs the relationship arc from stamps
@@ -1014,9 +1014,11 @@
     {#snippet children()}New quote{/snippet}
   </Button>
   {#if activeQuotes.length >= 2}
-    <Button variant="secondary" size="md" loading={bundleBusy} onclick={sendBundle} title="Copy a single share link that shows all {activeQuotes.length} active proposals on one page">
+    <!-- Its own full row on a phone: in a third of the width its label ran
+         across the New quote button beside it. -->
+    <Button variant="secondary" size="md" loading={bundleBusy} onclick={sendBundle} data-wide="1" title="Copy a single share link that shows all {activeQuotes.length} active proposals on one page">
       {#snippet icon()}<Icon name="invoices" size={14} />{/snippet}
-      {#snippet children()}Send {activeQuotes.length} proposals as one link{/snippet}
+      {#snippet children()}{sheetPhone ? `Send ${activeQuotes.length === 2 ? 'both quotes' : `all ${activeQuotes.length} quotes`} as one link` : `Send ${activeQuotes.length} proposals as one link`}{/snippet}
     </Button>
   {/if}
   {#if client?.phone}
@@ -1050,7 +1052,7 @@
         bind:active={tab}
         tabs={tabsDef}
         facts={[
-          { label: 'Last ' + jobNoun(), value: daysSinceLastClean != null ? daysSinceLastClean + 'd ago' : '—' },
+          { label: 'Last ' + jobNoun(), value: daysSinceLastClean != null ? daysAgo(daysSinceLastClean) : '—' },
           { label: 'Next',       value: nextVisit ? relativeDay(nextVisit.date) : '—' },
           { label: 'Balance',    value: money(unpaid) },
           { label: 'Phone',      value: client.phone ? formatPhone(client.phone) : '—' }
@@ -1331,7 +1333,7 @@
                       type="number"
                       value={client.cadence ?? ''}
                       onsave={saveCadence}
-                      format={(v) => v ? `${v} days between ${jobNoun({ plural: true })}` : (avgCadenceDays ? `~${avgCadenceDays}d observed` : '—')}
+                      format={(v) => v ? `${v} days between ${jobNoun({ plural: true })}` : (avgCadenceDays ? `About every ${avgCadenceDays === 1 ? 'day' : avgCadenceDays + ' days'}, so far` : '—')}
                       placeholder="auto"
                     />
                   </dd>
@@ -1339,7 +1341,7 @@
                     <dt>Last {jobNoun()}</dt>
                     <!-- "0d till due" read as a bug when they were already past
                          cadence — flip the phrasing once the gap goes negative. -->
-                    <dd>{daysSinceLastClean}d ago{effectiveCadence ? (daysSinceLastClean > effectiveCadence ? ` · ${daysSinceLastClean - effectiveCadence}d past cadence` : ` · ${effectiveCadence - daysSinceLastClean}d till due`) : ''}</dd>
+                    <dd>{daysAgo(daysSinceLastClean)}{effectiveCadence ? (daysSinceLastClean > effectiveCadence ? ` · ${inDays(daysSinceLastClean - effectiveCadence)} overdue` : daysSinceLastClean === effectiveCadence ? ' · due today' : ` · due in ${inDays(effectiveCadence - daysSinceLastClean)}`) : ''}</dd>
                   {/if}
                 </dl>
 
@@ -2095,7 +2097,11 @@
      ragged wrap of a button, a phone-number capsule and an email capsule. */
   .sheet-peers {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    /* 120px: "New quote" with its icon fits whole; at 96px a phone made three
+       columns and clipped it to "New quo". Dense, so a full-width button
+       below never strands Call on a row of its own. */
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-auto-flow: dense;
     align-items: stretch;
     gap: var(--s-2);
     padding-bottom: var(--s-3);
@@ -2103,7 +2109,9 @@
   }
   .sheet-peers :global(button) { min-height: 44px; }
   .sheet-peers .contact { min-height: 44px; justify-content: center; border-radius: var(--r-md); background: var(--bg-2); }
-  .sheet-peers :global(.btn) { width: 100%; justify-content: center; }
+  .sheet-peers :global(.btn) { width: 100%; justify-content: center; min-width: 0; }
+  .sheet-peers :global(.btn[data-wide]) { grid-column: 1 / -1; order: 1; }
+  .sheet-peers :global(.btn-label) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .contact {
     display: inline-flex; align-items: center; gap: 6px;

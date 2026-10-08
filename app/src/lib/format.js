@@ -634,6 +634,18 @@ export function toUtcDateString(val) {
   return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '';
 }
 
+/** A whole-day gap in words: 0 → "Today", 1 → "Yesterday", 5 → "5 days ago".
+ *  "0d ago" on a client seen this morning read as a glitch. */
+export function daysAgo(n) {
+  const d = Math.max(0, Math.round(Number(n) || 0));
+  return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : `${d} days ago`;
+}
+/** "1 day" / "4 days". */
+export function inDays(n) {
+  const d = Math.max(0, Math.round(Number(n) || 0));
+  return d === 1 ? '1 day' : `${d} days`;
+}
+
 /** How to greet this person, from whatever the record actually holds:
  *  "Hal Whitmore" → "Hal". Texts open "Hi {name}," and a full name there
  *  reads as a mail merge. */

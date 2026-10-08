@@ -612,6 +612,10 @@
            the sort row — the control that decides what the top of the book IS
            — was the one group in this file that didn't, so which ordering was
            active was a colour-only fact. Same grammar, all three groups. -->
+      <!-- Sorting a book you can see all of at once is not a choice: the row
+           arrives with the sixth client (or stays while a non-default order
+           is in force, so it can be turned back). -->
+      {#if enriched.length > 5 || sortKey !== 'name'}
       <div class="cmd-sort" role="group" aria-label="Sort clients">
         {#each sortOptions as opt (opt.value)}
           <button
@@ -624,6 +628,7 @@
           >{opt.label}</button>
         {/each}
       </div>
+      {/if}
     </div>
 
     <!-- ───────── Focus ─────────
