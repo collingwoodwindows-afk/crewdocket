@@ -190,7 +190,22 @@ function hubRelevantChange(before, after) {
   return HUB_FIELDS.some((k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(after[k] ?? null));
 }
 
+/** Did a settings write change what every customer page shows (letterhead, request form)? */
+function letterheadChanged(beforeSettings, afterSettings) {
+  const pick = (s) => JSON.stringify({ b: businessSnapshot(s || {}), f: (s && s.leadForm && s.leadForm.id) || '' });
+  return pick(beforeSettings) !== pick(afterSettings);
+}
+
+/** What a client write means for their page: 'rebuild', 'retire' or null. */
+function clientHubAction(before, after) {
+  const token = (d) => (d && typeof d.hubShareId === 'string' && HUB_TOKEN_RE.test(d.hubShareId) ? d.hubShareId : '');
+  if (before && !after) return token(before) ? 'retire' : null;
+  if (!token(after)) return null;
+  if (!before || token(before) !== token(after)) return null;   // made by clientHubLink, which builds it itself
+  return greetingName(before) !== greetingName(after) ? 'rebuild' : null;
+}
+
 module.exports = {
   PUBLIC_BUSINESS_KEYS, businessSnapshot, todayIn, hubDoc, greetingName, newHubToken, HUB_TOKEN_RE,
-  touchedClients, hubRelevantChange, quoteAmount
+  touchedClients, hubRelevantChange, quoteAmount, letterheadChanged, clientHubAction
 };

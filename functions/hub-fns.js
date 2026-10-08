@@ -98,6 +98,39 @@ function onRecord(collection) {
   });
 }
 
+// The customer renamed (the greeting) or deleted — a deleted customer's page
+// stops working rather than staying readable with what it last showed.
+exports.hubOnClient = onDocumentWritten('orgs/{org}/clients/{id}', async (event) => {
+  const before = event.data?.before?.exists ? event.data.before.data() : null;
+  const after = event.data?.after?.exists ? event.data.after.data() : null;
+  const action = H.clientHubAction(before, after);
+  if (!action) return;
+  const org = event.params.org;
+  try {
+    if (action === 'retire') {
+      await db().doc(`publicShares/${before.hubShareId}`).set({ kind: 'retired', retired: true, org, retiredAt: Date.now() }, { merge: false });
+    } else {
+      await rebuildHub(org, Number(after.id ?? event.params.id));
+    }
+  } catch (e) { logger.error('hub client update failed', { org, action, err: e.message }); }
+});
+
+// The business changed its name, phone, email or request form: every page
+// it has out carries the letterhead, so each is rebuilt. Settings writes that
+// don't touch the letterhead (templates, the crew roster) are skipped.
+exports.hubOnSettings = onDocumentWritten('orgs/{org}/meta/shared', async (event) => {
+  const before = event.data?.before?.exists ? event.data.before.data() : null;
+  const after = event.data?.after?.exists ? event.data.after.data() : null;
+  if (!after || !H.letterheadChanged(before && before.settings, after.settings)) return;
+  const org = event.params.org;
+  const snap = await db().collection('orgs').doc(org).collection('clients').where('hubShareId', '>', '').select('id').get();
+  for (const d of snap.docs) {
+    try { await rebuildHub(org, Number(d.data().id ?? d.id)); }
+    catch (e) { logger.error('hub letterhead rebuild failed', { org, client: d.id, err: e.message }); }
+  }
+  logger.info('hub letterhead rebuild', { org, pages: snap.size });
+});
+
 exports.hubOnJob = onRecord('jobs');
 exports.hubOnInvoice = onRecord('invoices');
 exports.hubOnQuote = onRecord('quotes');

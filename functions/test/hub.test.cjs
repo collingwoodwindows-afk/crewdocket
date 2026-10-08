@@ -116,5 +116,17 @@ ok(!H.hubRelevantChange({ clientId: 7, date: 'a', viewCount: 1 }, { clientId: 7,
 ok(H.hubRelevantChange({ clientId: 7, paid: false }, { clientId: 7, paid: true }), 'getting paid does');
 ok(H.hubRelevantChange(null, { clientId: 7 }), 'a new record does');
 
+// ── Letterhead and customer changes ────────────────────────────────────
+ok(!H.letterheadChanged({ business: { name: 'A' }, templates: { x: 1 } }, { business: { name: 'A' }, templates: { x: 2 } }), 'a template edit does not rebuild every page');
+ok(H.letterheadChanged({ business: { name: 'A' } }, { business: { name: 'B' } }), 'a new business name does');
+ok(H.letterheadChanged({ business: { name: 'A' } }, { business: { name: 'A' }, leadForm: { id: 'k3n8vq2p9xrtab12' } }), 'a new request form does');
+ok(!H.letterheadChanged({ business: { name: 'A', secret: 1 } }, { business: { name: 'A', secret: 2 } }), 'a non-public field does not');
+const tk = 'hub_7_k3n8vq2p9xrtab12';
+eq(H.clientHubAction({ hubShareId: tk, name: 'Hal W' }, null), 'retire', 'a deleted customer: their page stops working');
+eq(H.clientHubAction({ name: 'Hal W' }, null), null, 'deleted without a page: nothing to do');
+eq(H.clientHubAction({ hubShareId: tk, name: 'Hal W' }, { hubShareId: tk, name: 'Harold W' }), 'rebuild', 'renamed: the greeting is rebuilt');
+eq(H.clientHubAction({ hubShareId: tk, name: 'Hal W', phone: '1' }, { hubShareId: tk, name: 'Hal Whitmore', phone: '2' }), null, 'a surname or phone change shows nowhere on the page');
+eq(H.clientHubAction({ name: 'Hal' }, { hubShareId: tk, name: 'Hal' }), null, 'a page being made is built by clientHubLink, not here');
+
 console.log(`hub: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

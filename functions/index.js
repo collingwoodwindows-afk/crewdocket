@@ -289,3 +289,5 @@ exports.clientHubLink = require('./hub-fns.js').clientHubLink;
 exports.hubOnJob = require('./hub-fns.js').hubOnJob;
 exports.hubOnInvoice = require('./hub-fns.js').hubOnInvoice;
 exports.hubOnQuote = require('./hub-fns.js').hubOnQuote;
+exports.hubOnClient = require('./hub-fns.js').hubOnClient;
+exports.hubOnSettings = require('./hub-fns.js').hubOnSettings;
