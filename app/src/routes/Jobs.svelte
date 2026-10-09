@@ -53,7 +53,15 @@
   $effect(() => { rememberAll('jobs', { q, filter, cleanerFilter }); });
 
   // Pick up ?filter=orphans (linked from Crew callout) on mount + hash change.
-  const FILTER_KEYS = ['upcoming', 'today', 'inflight', 'done', 'unpaid', 'orphans', 'review', 'all'];
+  const FILTER_KEYS = ['upcoming', 'today', 'inflight', 'notdone', 'done', 'unpaid', 'orphans', 'review', 'all'];
+  // A job on an earlier day (the last 30) that was never marked done or
+  // called off: unrecorded work — no invoice, no pay. Upcoming hides it
+  // (it isn't ahead), Done hides it (it isn't done), so it had nowhere to be.
+  function notMarkedDone(j) {
+    const d = j.date || '';
+    if (!d || d >= today || d < notDoneFrom || isJobDone(j)) return false;
+    return !['cancelled', 'canceled', 'skipped'].includes(String(j.status || '').toLowerCase());
+  }
   function applyHashFilter() {
     const hash = (typeof location !== 'undefined' ? location.hash : '') || '';
     const qs = hash.split('?')[1] || '';
@@ -99,6 +107,11 @@
   });
 
   const today = $derived(todayISO());
+  const notDoneFrom = $derived.by(() => {
+    const d = new Date(today + 'T12:00:00');
+    d.setDate(d.getDate() - 30);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  });
 
   // Crew filter pills — normalize so 'Duk'/'duk'/'DUK' all collapse into the
   // canonical name (the first capitalized form we see for each key). Without
@@ -407,6 +420,7 @@
     if (filter === 'upcoming') arr = arr.filter(j => (j.date || '') >= today && !isJobDone(j));
     if (filter === 'today')    arr = arr.filter(j => j.date === today);
     if (filter === 'inflight') arr = arr.filter(j => !!jobStage(j));
+    if (filter === 'notdone')  arr = arr.filter(notMarkedDone);
     if (filter === 'done')     arr = arr.filter(isJobDone);
     if (filter === 'unpaid')   arr = arr.filter(j => isJobDone(j) && !isJobPaid(j));
     if (filter === 'orphans')  arr = arr.filter(j => !String(j.cleaner || '').trim());
@@ -494,7 +508,7 @@
     let upcoming = 0, upcomingTotal = 0;
     let done = 0, doneTotal = 0;
     let unpaid = 0, unpaidTotal = 0;
-    let orphans = 0;
+    let orphans = 0, notDone = 0;
     let live = 0, stuck = 0, stuckTotal = 0;
     const crew = new Set();
     const outNow = new Set();
@@ -518,13 +532,14 @@
         if (!isJobPaid(j)) { unpaid++; unpaidTotal += total; }
       }
       if (!String(j.cleaner || '').trim()) orphans++;
+      if (notMarkedDone(j)) notDone++;
     }
     return {
       todays, todaysTotal, todaysDone, crewToday: crew.size,
       upcoming, upcomingTotal,
       done, doneTotal,
       unpaid, unpaidTotal,
-      orphans,
+      orphans, notDone,
       live, outNow: outNow.size, stuck, stuckTotal
     };
   });
@@ -698,6 +713,7 @@
     // "Today 2" and "Unpaid 2" was the one chip you had to tap to size.
     { k: 'done',     l: 'Done',     n: kpis.done, warn: false },
     { k: 'unpaid',   l: 'Unpaid',   n: kpis.unpaid, warn: true },
+    ...(kpis.notDone > 0 ? [{ k: 'notdone', l: 'Not marked done', n: kpis.notDone, warn: true }] : []),
     // Only with a crew to assign: on a one-person business every job is the
     // owner's, and "Missing cleaner 1" was an alarm about nobody.
     ...(cleanerNames.length > 0 ? [{ k: 'orphans', l: 'Nobody assigned', n: kpis.orphans, warn: true }] : []),
@@ -708,7 +724,7 @@
   // Active-filter label for the list panel header (what the dispatch board is
   // currently showing). Pure display string off the existing `filter` state.
   const filterLabel = $derived(
-    ({ upcoming: 'Upcoming', today: 'Today', inflight: 'In progress', done: 'Completed', unpaid: 'Unpaid', orphans: 'Nobody assigned', review: 'Needs review', all: 'All jobs' })[filter] || 'Jobs'
+    ({ upcoming: 'Upcoming', today: 'Today', inflight: 'In progress', notdone: 'Not marked done', done: 'Completed', unpaid: 'Unpaid', orphans: 'Nobody assigned', review: 'Needs review', all: 'All jobs' })[filter] || 'Jobs'
   );
 
   // Is the board narrowed by anything the user chose? Drives the split empty
@@ -992,11 +1008,13 @@
           kind="waiting"
           icon="jobs"
           title="Nothing coming up"
-          hint="Everything on the books is done. Book the next one, or look back at what's finished."
+          hint={kpis.notDone > 0
+            ? `Nothing booked ahead — but ${kpis.notDone === 1 ? 'an earlier job isn’t' : kpis.notDone + ' earlier jobs aren’t'} marked done yet.`
+            : "Everything on the books is done. Book the next one, or look back at what's finished."}
           actionLabel="New job"
           onaction={() => window.dispatchEvent(new CustomEvent('quickadd:job', { detail: {} }))}
-          secondaryLabel="Show done jobs"
-          onsecondary={() => { filter = 'done'; }}
+          secondaryLabel={kpis.notDone > 0 ? (kpis.notDone === 1 ? 'Show it' : 'Show them') : 'Show done jobs'}
+          onsecondary={() => { filter = kpis.notDone > 0 ? 'notdone' : 'done'; }}
         />
       {:else if isNarrowed && store.jobs.length > 0}
         <!-- A filter can only hide jobs that exist. -->
