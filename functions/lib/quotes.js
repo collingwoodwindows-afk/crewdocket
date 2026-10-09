@@ -402,7 +402,24 @@ function acceptMessages(profile) {
   };
 }
 
+// When the customer would like the work done, picked as they accept, and
+// anything the crew should know. Keep in step with app/src/lib/acceptTiming.js.
+const ACCEPT_TIMINGS = Object.freeze({
+  asap: 'As soon as possible',
+  'this-week': 'This week',
+  'next-weeks': 'In the next couple of weeks',
+  flexible: 'Any time that suits you'
+});
+/** The accept's optional extras, cleaned: { timing, note }. */
+function acceptExtras(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const timing = typeof b.when === 'string' && Object.prototype.hasOwnProperty.call(ACCEPT_TIMINGS, b.when) ? b.when : '';
+  const note = typeof b.acceptNote === 'string' ? b.acceptNote.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+  return { timing, note };
+}
+
 module.exports = {
+  ACCEPT_TIMINGS, acceptExtras,
   r2, quoteHstRate, quoteSubtotalParts, quoteTaxTotals, QUOTE_TIER_KEYS,
   isQuoteOptionLine, isQuoteTierLine, quoteMenuRate, quoteTierKeysOf, activeQuoteTier,
   optionalLineKey, activeQuoteRows, computeQuoteMoney, validateSelection,

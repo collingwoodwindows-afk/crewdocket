@@ -13,6 +13,8 @@
 //             what the customer ticked, validated against the quote's own
 //             packages and optional lines (lib/quotes.js validateSelection)
 //   reason / note        decline only
+//   when / acceptNote    accept only, optional: when they'd like it done
+//                        (lib/quotes.js ACCEPT_TIMINGS) and anything to know
 //
 // Answers { ok, status, already, num, total?, deposit?, balance?,
 // depositUrl, message } or { ok: false, code, message }. `message` is shown
@@ -123,6 +125,7 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
     }
     const declineReason = DECLINE_REASONS.has(body.reason) ? body.reason : '';
     const declineNote = clamp(body.note, 300);
+    const extras = decision === 'accept' ? Q.acceptExtras(body) : { timing: '', note: '' };
 
     // ── 1. The token must name a live share doc, which names the business ──
     const shareRef = db().doc(`publicShares/${token}`);
@@ -228,6 +231,8 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
           ...(sel.tier ? { acceptedTier: sel.tier } : {}),
           acceptedTotal: figures.total,
           ...(figures.hasLadder ? { depositDue: figures.deposit } : {}),
+          ...(extras.timing ? { acceptedTiming: extras.timing } : {}),
+          ...(extras.note ? { acceptedNote: extras.note } : {}),
           ...stamp
         });
       } else {
@@ -278,7 +283,9 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
       await sendPush(org, 'quote', `Quote ${num} accepted by ${name}`,
         `Total ${money(figures.total)}` +
         (figures.hasLadder ? `, deposit ${money(figures.deposit)} to collect` : '') +
-        packageNote(sel) + '.',
+        packageNote(sel) + '.' +
+        (extras.timing ? ` Wants it: ${Q.ACCEPT_TIMINGS[extras.timing].toLowerCase()}.` : '') +
+        (extras.note ? ` “${extras.note.slice(0, 80)}”` : ''),
         pushData);
       logger.info('quoteAccept: accepted', { org, num, total: figures.total, deposit: figures.deposit });
       return res.json({

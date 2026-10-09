@@ -25,6 +25,7 @@
   import Modal, { isSheetViewport, watchSheetViewport } from './Modal.svelte';
   import Button from './Button.svelte';
   import Icon from './Icon.svelte';
+  import { wantsItLine } from './acceptTiming.js';
   import { autofocus } from './actions.js';
   import DrillShell from './DrillShell.svelte';
   import InlineEdit from './InlineEdit.svelte';
@@ -1266,6 +1267,13 @@
               <span class="pill" data-tone={s.tone}><i class="pd"></i>{s.label}</span>
             {/if}
           {/each}
+          <!-- What the customer said as they accepted (quote-fns.js). -->
+          {#if currentStage === 'accepted' && wantsItLine(q.acceptedTiming)}
+            <span class="pill" data-tone={q.acceptedTiming === 'asap' || q.acceptedTiming === 'this-week' ? 'amber' : 'neutral'}><i class="pd"></i>{wantsItLine(q.acceptedTiming)}</span>
+          {/if}
+          {#if currentStage === 'accepted' && q.acceptedNote}
+            <span class="pill" title={q.acceptedNote}>“{q.acceptedNote.length > 60 ? q.acceptedNote.slice(0, 58) + '…' : q.acceptedNote}”</span>
+          {/if}
           {#if expiryLive && expiresInDays != null}
             {#if expiresInDays < 0}
               <span class="pill" data-tone="red" title="Past its valid-until date — re-send or extend it"><i class="pd"></i>Lapsed · {Math.abs(expiresInDays)}d ago</span>

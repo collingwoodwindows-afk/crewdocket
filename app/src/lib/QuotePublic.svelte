@@ -208,6 +208,7 @@
   import { letterhead, ownerFirstName, taxLabel, website, websiteUrl } from './business.js';
   import { fnUrl, shareTokenFromLocation } from './env.js';
   import Icon from './Icon.svelte';
+  import { ACCEPT_TIMINGS } from './acceptTiming.js';
   import { FEATURES } from './features.js';
 
   // `onselection` — fired on mount and on every tick/package change with
@@ -261,6 +262,10 @@
   let flow = $state('idle');
   let sending = $state(false);
   let typedName = $state('');
+  // Optional, asked as they accept: when they'd like it done, and anything
+  // the crew should know. Saves the office a "when suits you?" text.
+  let acceptWhen = $state('');
+  let acceptNote = $state('');
   let nameErr = $state(false);
   let nameEl = $state(null);
   let declineReason = $state('');
@@ -642,6 +647,9 @@
         optionKeys: [...selOpts],
         subtotal: netSubtotal, hst, grand: total
       };
+      if (acceptWhen) body.when = acceptWhen;
+      const extra = acceptNote.trim().slice(0, 300);
+      if (extra) body.acceptNote = extra;
     } else {
       if (declineReason) body.reason = declineReason;
       const note = declineNote.trim().slice(0, 300);
@@ -1091,6 +1099,20 @@
             onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit('accept'); } }}
           />
           <span class="dacc-hint">Typing your name here is your signature on this quote.</span>
+        </label>
+        <div class="dacc-field">
+          <span class="dacc-field-label">When would you like it done? <span class="dacc-optional">(optional)</span></span>
+          <div class="dacc-reasons" role="radiogroup" aria-label="When you'd like it done">
+            {#each ACCEPT_TIMINGS as t (t.key)}
+              <button type="button" class="dacc-reason" class:sel={acceptWhen === t.key} role="radio" aria-checked={acceptWhen === t.key}
+                disabled={sending} onclick={() => (acceptWhen = acceptWhen === t.key ? '' : t.key)}>{t.label}</button>
+            {/each}
+          </div>
+        </div>
+        <label class="dacc-field">
+          <span class="dacc-field-label">Anything we should know? <span class="dacc-optional">(optional)</span></span>
+          <input class="dacc-input" type="text" bind:value={acceptNote} maxlength="300" autocomplete="off"
+            placeholder="Gate code, best days, a dog in the yard…" disabled={sending} />
         </label>
         {#if nameErr && !failMsg}<p class="dacc-err" role="alert">Please add your name so we know who this is from.</p>{/if}
         {#if failMsg}<p class="dacc-err" role="alert">{failMsg}</p>{/if}

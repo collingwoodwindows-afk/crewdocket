@@ -59,6 +59,7 @@
   import NightBoard from '../lib/NightBoard.svelte';
   import { guide } from '../lib/guideState.svelte.js';
   import { businessName } from '../lib/business.js';
+  import { wantsItLine } from '../lib/acceptTiming.js';
   import { onMount } from 'svelte';
 
   // Conversation intelligence feeds the dashboard: threads whose last text
@@ -997,7 +998,8 @@
         fact: [
           railSeg(cn?.name || top.clientName || top.contactName || 'Quote #' + (top.num ?? top.id)),
           railSeg(money(Number(top.acceptedTotal) || quoteValue(top))),
-          railSeg(top.acceptedAt ? `accepted ${relativeDay(top.acceptedAt)}` : 'accepted', 'dim')
+          railSeg(top.acceptedAt ? `accepted ${relativeDay(top.acceptedAt)}` : 'accepted', 'dim'),
+          ...(wantsItLine(top.acceptedTiming) ? [railSeg(wantsItLine(top.acceptedTiming).toLowerCase().replace(/^wants it asap$/, 'wants it ASAP'))] : [])
         ],
         count: acceptedToBook.length,
         aria: 'Open the accepted quote to book it',
