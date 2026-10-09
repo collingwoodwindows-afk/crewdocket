@@ -9,8 +9,14 @@
   import Icon from './Icon.svelte';
   import { copyText } from './share.js';
   import { store } from './store.svelte.js';
-  import { publishLeadForm, leadFormUrl, formServices } from './leadForm.js';
-  import { businessName } from './business.js';
+  import { publishLeadForm, leadFormUrl, formServices, formShowsPrices } from './leadForm.js';
+  import { businessName, taxLabel } from './business.js';
+  import { saveSettings } from './settings.svelte.js';
+  import { livePriceBook } from './catalog.js';
+  import { buildFormPricing } from './leadEstimate.js';
+  import { isAdminView } from './store.svelte.js';
+  import { toast } from './toast.svelte.js';
+  import { actionFailed } from './firestore.js';
 
   let { open = $bindable(false), onimport = null } = $props();
 
@@ -38,6 +44,24 @@
 
   async function copy() {
     if (url) await copyText(url, 'Form link');
+  }
+
+  // Instant estimates: the form shows prices from the price book as the
+  // customer picks, and the lead arrives priced (lib/leadEstimate.js; the
+  // server recomputes every estimate from the published prices).
+  const showPrices = $derived(formShowsPrices());
+  const pricedCount = $derived(open ? Object.keys(buildFormPricing(livePriceBook()).services).length : 0);
+  let pricesBusy = $state(false);
+  async function setShowPrices(on) {
+    if (pricesBusy) return;
+    pricesBusy = true;
+    try {
+      await saveSettings([{ path: 'leadForm.showPrices', value: on, label: 'Request form · show prices' }], { reason: 'Request form' });
+      await publishLeadForm();
+      toast.success(on ? 'Your form now shows prices' : 'Prices are off your form');
+    } catch (e) {
+      toast.error(actionFailed('change that', e));
+    } finally { pricesBusy = false; }
   }
 
   // A business with its own website pastes a button instead of wiring up a
@@ -87,6 +111,20 @@
       <p class="lfp-quiet" aria-busy="true">Setting up your form…</p>
     {/if}
     {#if problem}<p class="lfp-problem">{problem}</p>{/if}
+
+    {#if url && isAdminView()}
+      <div class="lfp-prices">
+        <label class="lfp-switch">
+          <input type="checkbox" checked={showPrices} disabled={pricesBusy || (!showPrices && pricedCount === 0)}
+            onchange={(e) => setShowPrices(e.currentTarget.checked)} />
+          <span><b>Show prices — instant estimates</b>
+            <small>{pricedCount === 0
+              ? 'Put prices in your price book first.'
+              : `Customers see an estimate from your price book as they pick (before ${taxLabel()}), and the request arrives priced, ready to quote. ${pricedCount} service${pricedCount === 1 ? '' : 's'} have prices; hourly ones show the rate only.`}</small>
+          </span>
+        </label>
+      </div>
+    {/if}
 
     {#if url}
       <details class="lfp-site">
@@ -138,6 +176,12 @@
   .lfp-primary:hover { background: var(--accent-solid-hover); color: #fff; }
   .lfp-quiet { margin: 0; color: var(--ink-3); font-size: var(--t-sm); }
   .lfp-problem { margin: 0; color: var(--warn, #f5a524); font-size: var(--t-sm); }
+  .lfp-prices { border-top: 1px solid var(--line-1, var(--line-2)); padding-top: var(--s-3); }
+  .lfp-switch { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .lfp-switch input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-solid); flex-shrink: 0; }
+  .lfp-switch span { display: grid; gap: 3px; }
+  .lfp-switch b { font-size: var(--t-sm); color: var(--ink-0); font-weight: 600; }
+  .lfp-switch small { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
   .lfp-site { border-top: 1px solid var(--line-1, var(--line-2)); padding-top: var(--s-3); }
   .lfp-site summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); min-height: 32px; display: flex; align-items: center; }
   .lfp-site[open] { display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start; }

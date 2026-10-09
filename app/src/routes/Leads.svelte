@@ -1023,6 +1023,7 @@
                   {#if l.service}<span class="cm-svc">{l.service}</span>{/if}
                   <span class="cm-fact">{#if l.service}{'· '}{/if}{sourceLabel(l)}</span>
                   {#if timingShort(l.timing)}<span class="cm-fact" class:cm-soon={timingUrgent(l.timing)}>· {timingShort(l.timing)}</span>{/if}
+                  {#if l.estimate?.total > 0}<span class="cm-fact">· est. {money(l.estimate.total)}</span>{/if}
                   {#if urg && urg.key === 'untouched'}
                     <span class="cm-fact cm-wait">· {Number.isFinite(age) && age > 0 ? age + 'd no reply' : 'no reply yet'}</span>
                   {:else}
@@ -1243,6 +1244,7 @@
                   <span class="row-stage">{stage.label}</span>
                   {#if l.service}<span class="rm-it rm-svc">· {l.service}</span>{/if}
                   {#if timingShort(l.timing)}<span class="rm-it" class:rm-soon={timingUrgent(l.timing)}>· {timingShort(l.timing)}</span>{/if}
+                  {#if l.estimate?.total > 0}<span class="rm-it">· est. {money(l.estimate.total)}</span>{/if}
                   {#if l.phone}<span class="rm-it rm-phone">· {formatPhone(l.phone)}</span>{/if}
                   <span class="rm-it">· {sourceLabel(l)}</span>
                   <!-- Age is the last fact on every row. On an unanswered lead

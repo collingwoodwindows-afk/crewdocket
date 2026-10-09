@@ -39,6 +39,9 @@
   import QuickScheduleModal from './QuickScheduleModal.svelte';
   import { toast } from './toast.svelte.js';
   import { timingShort } from './leadTiming.js';
+  import { estimateItems } from './leadEstimate.js';
+  import { newDocumentTax } from './pay.js';
+  import { invoiceTotals, moneyCents } from './format.js';
   // ONE ERROR VOICE. firestore.js turns whatever was thrown into one sentence
   // naming the action and the reason; nothing here prints raw exception text.
   //
@@ -247,7 +250,18 @@
     if (!lead || busy) return;
     busy = 'quote';
     try {
+      // An instant estimate from the request form starts the quote: the
+      // lines the customer saw, totals worked out at this business's tax.
+      const items = estimateItems(lead.estimate);
+      let priced = {};
+      if (items.length) {
+        const tax = newDocumentTax();
+        const sub = Math.round(items.reduce((s, it) => s + (Number(it.amount) || 0), 0) * 100) / 100;
+        const t = invoiceTotals(sub, tax.includeHst, tax.hstRate);
+        priced = { items, subtotal: sub, hst: t.hst, grand: t.grand, balance: t.grand, ...tax };
+      }
       const newNum = await createQuote({
+        ...priced,
         leadId: lead.id,
         clientName: lead.name || '',
         contactName: lead.name || '',
@@ -776,6 +790,17 @@
                   <dd><InlineEdit value={lead.address} onsave={saveAddress} placeholder="(none)" /></dd>
                   <dt>Service</dt>
                   <dd><InlineEdit value={lead.service} onsave={saveService} placeholder="(none)" /></dd>
+                  {#if lead.estimate && Array.isArray(lead.estimate.lines) && lead.estimate.lines.length}
+                    <!-- What the request form showed them (server-computed). -->
+                    <dt>Estimate shown</dt>
+                    <dd>
+                      <span class="est-total">{moneyCents(lead.estimate.total)}</span>
+                      <span class="dim"> before {lead.estimate.taxLabel || 'tax'}{lead.estimate.minimumApplied ? ' · minimum charge' : ''}</span>
+                      {#each lead.estimate.lines as l (l.key)}
+                        <span class="est-line">{l.service}{l.variant ? ' · ' + l.variant : ''}{l.qty !== 1 ? ' · ' + l.qty + ' × ' + moneyCents(l.rate) : ''} — {moneyCents(l.amount)}</span>
+                      {/each}
+                    </dd>
+                  {/if}
                   {#if lead.lastContacted}
                     <dt>Last touch</dt>
                     <dd class="dim">{timeSince(lead.lastContacted)} · {relativeDay(lead.lastContacted)}</dd>
@@ -1374,6 +1399,8 @@
   }
   .ld-sugg:hover { color: var(--ink-0); border-color: var(--line-2); }
   .dim { color: var(--ink-3); font-size: var(--t-sm); }
+  .est-total { font-weight: 650; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+  .est-line { display: block; font-size: var(--t-xs); color: var(--ink-2); margin-top: 2px; }
   .dim strong { color: var(--ink-0); font-weight: 600; }
 
   /* ONE pill vocabulary — flat, hairline-edged, sentence case. Tone is the

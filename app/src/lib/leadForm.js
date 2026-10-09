@@ -17,6 +17,7 @@ import { rawOverride, saveSettings } from './settings.svelte.js';
 import { publicBusinessSnapshot } from './business.js';
 import { livePriceBook } from './catalog.js';
 import { formServicesFrom } from './leadFormServices.js';
+import { buildFormPricing } from './leadEstimate.js';
 import { appOrigin } from './env.js';
 import { DEMO } from './demo.js';
 
@@ -32,6 +33,22 @@ export function leadFormId() {
 /** The link a customer opens, or '' before the form exists. */
 export function leadFormUrl(id = leadFormId()) {
   return id ? `${appOrigin()}/r/${id}` : '';
+}
+
+/** Does the form show prices from the price book (instant estimates)? Off unless the owner turns it on. */
+export function formShowsPrices() {
+  return rawOverride('leadForm.showPrices') === true;
+}
+
+/** Everything the public copy carries, as one comparable value. */
+export function formPayload(book = livePriceBook()) {
+  const showPrices = formShowsPrices();
+  return {
+    business: publicBusinessSnapshot(),
+    services: formServicesFrom(book),
+    showPrices,
+    pricing: showPrices ? buildFormPricing(book) : null
+  };
 }
 
 /** What the form offers: the price book's services, as a customer names them. */
@@ -59,8 +76,7 @@ export async function publishLeadForm() {
   }
   await setDoc(doc(db, 'publicForms', id), {
     org,
-    business: publicBusinessSnapshot(),
-    services: formServices(),
+    ...formPayload(),
     active: true,
     updatedAt: Date.now()
   }, { merge: true });

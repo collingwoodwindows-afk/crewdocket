@@ -16,6 +16,8 @@ const NOTES_MAX = 8000;
 const MIN_FILL_MS = 1500;          // faster than a person can fill the form in
 const DAILY_CAP = 200;             // new leads per form per day, whatever the IP
 
+const EST = require('./estimate.js');
+
 const LIMITS = Object.freeze({ name: 80, phone: 30, email: 120, address: 200, message: 1000, service: 80, services: 8 });
 // When the customer would like it done — one tap on the form, so the office
 // can see "as soon as possible" from "just getting a price" at a glance.
@@ -77,7 +79,17 @@ function validateRequest(body, form = {}) {
   if (!phone && !email) return { error: 'contact', field: 'phone' };
   if (phone && !phoneOk(phone)) return { error: 'phone', field: 'phone' };
   if (email && !emailOk(email)) return { error: 'email', field: 'email' };
-  return { value: { name, phone, email, address, services, message, timing } };
+  // An instant estimate the form showed: recomputed here from the form's own
+  // published prices (lib/estimate.js) — the customer's figures are never kept.
+  let estimate = null;
+  if (form.showPrices === true && form.pricing && Array.isArray(b.estimate)) {
+    const est = EST.computeEstimate(form.pricing, b.estimate);
+    if (est.lines.length) {
+      const taxLabel = String((form.business && form.business.taxLabel) || 'tax').slice(0, 20);
+      estimate = { lines: est.lines, subtotal: est.subtotal, total: est.total, minimumApplied: est.minimumApplied, taxLabel };
+    }
+  }
+  return { value: { name, phone, email, address, services, message, timing, estimate } };
 }
 
 /** The line a submission adds to a lead's notes. */
@@ -85,6 +97,7 @@ function noteLine(value, nowIso) {
   const parts = [];
   if (value.services.length) parts.push(`Asked about: ${value.services.join(', ')}.`);
   if (value.timing && TIMINGS[value.timing]) parts.push(`When: ${TIMINGS[value.timing]}.`);
+  if (value.estimate) parts.push(EST.estimateNote(value.estimate, value.estimate.taxLabel));
   if (value.message) parts.push(value.message);
   return parts.length ? `[${String(nowIso).slice(0, 10)}] ${parts.join(' ')}` : '';
 }
@@ -130,6 +143,7 @@ function mergePatch(prev, value, nowIso) {
   if (!prev.service && value.services.length) patch.service = value.services.join(', ');
   // The latest answer wins: "just a price" last month, "this week" today.
   if (value.timing) patch.timing = value.timing;
+  if (value.estimate) patch.estimate = value.estimate;
   if (line && !already) patch.notes = clampTail([prev.notes, line].filter(Boolean).join('\n'));
   return { patch, appended: Boolean(line) && !already };
 }
@@ -144,6 +158,7 @@ function newLead(id, value, nowIso, formId) {
     address: value.address,
     service: value.services.join(', '),
     ...(value.timing ? { timing: value.timing } : {}),
+    ...(value.estimate ? { estimate: value.estimate } : {}),
     notes: noteLine(value, nowIso),
     status: 'new',
     source: 'web',
@@ -180,7 +195,8 @@ function pushText(value, { merged = false } = {}) {
   const title = merged ? `${value.name} asked again` : `New request: ${value.name}`;
   const what = value.services.length ? value.services.join(', ') : (value.message ? value.message.slice(0, 60) : 'A quote');
   const reach = value.phone || value.email;
-  const when = value.timing && value.timing !== 'pricing' && TIMINGS[value.timing] ? ' · ' + TIMINGS[value.timing] : '';
+  const when = (value.timing && value.timing !== 'pricing' && TIMINGS[value.timing] ? ' · ' + TIMINGS[value.timing] : '')
+    + (value.estimate ? ' · est. $' + Math.round(value.estimate.total).toLocaleString('en-CA') : '');
   return { title, body: `${what}${when}${reach ? ' · ' + reach : ''}${value.address ? ' · ' + value.address : ''}` };
 }
 

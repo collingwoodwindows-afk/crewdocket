@@ -14,6 +14,8 @@
   import { initials } from './format.js';
   import Icon from './Icon.svelte';
   import { LEAD_TIMINGS } from './leadTiming.js';
+  import { computeEstimate, unitKind, unitNoun } from './leadEstimate.js';
+  import { taxLabel } from './business.js';
 
   // onbusiness — PublicApp's hook: it installs the form's letterhead as
   // business.js's reader, so the resolvers below name THIS business.
@@ -68,6 +70,24 @@
     picked = picked.includes(s) ? picked.filter((x) => x !== s) : [...picked, s];
   }
 
+  // ── Instant estimate (when the business shows prices) ─────────────────
+  // Each picked service with prices gets its options and, for a counted unit,
+  // a "how many". The arithmetic is lib/leadEstimate.js; the server redoes it
+  // from the published prices, so nothing here can talk a price down.
+  const pricing = $derived(form?.showPrices === true && form?.pricing && typeof form.pricing === 'object' ? form.pricing : null);
+  const priceRows = (s) => (pricing && Array.isArray(pricing.services?.[s]) ? pricing.services[s] : []);
+  let estKey = $state({});   // service → chosen price row key
+  let estQty = $state({});   // service → typed quantity
+  const keyFor = (s) => estKey[s] || priceRows(s)[0]?.key || '';
+  const picks = $derived(picked.filter((s) => priceRows(s).length).map((s) => ({ service: s, key: keyFor(s), qty: Number(String(estQty[s] || '').replace(/[^\d.]/g, '')) })));
+  const estimate = $derived(pricing ? computeEstimate(pricing, picks) : null);
+  const lineFor = (s) => estimate?.lines.find((l) => l.service === s) || null;
+  const rateFor = (s) => estimate?.rateOnly.find((l) => l.service === s) || null;
+  const money = (n) => '$' + Number(n || 0).toLocaleString('en-CA', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const cap1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+  const variantName = (r) => cap1(r.variant || (unitKind(r.unit) === 'fixed' ? 'Standard' : r.unit));
+  const priceTag = (r) => unitKind(r.unit) === 'fixed' ? money(r.rate) : `${money(r.rate)} ${String(r.unit || '').replace(/^per\s+/i, '/ ')}`;
+
   $effect(() => {
     if (typeof document === 'undefined') return;
     const prev = document.title;
@@ -88,7 +108,8 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           form: formId, name, phone, email, address, message,
-          services: picked, timing, website: website_, elapsedMs: openedAt ? Date.now() - openedAt : null
+          services: picked, timing, website: website_, elapsedMs: openedAt ? Date.now() - openedAt : null,
+          ...(estimate && estimate.lines.length ? { estimate: picks } : {})
         })
       });
       let out = null;
@@ -169,6 +190,51 @@
             </fieldset>
           {/if}
 
+          {#if pricing && picked.some((s) => priceRows(s).length)}
+            <section class="lf-est" aria-label="Your estimate">
+              {#each picked.filter((s) => priceRows(s).length) as s (s)}
+                {@const rows = priceRows(s)}
+                {@const row = rows.find((r) => r.key === keyFor(s)) || rows[0]}
+                {@const line = lineFor(s)}
+                <div class="lf-est-svc">
+                  <div class="lf-est-top">
+                    <b>{s}</b>
+                    <span class="lf-est-amt">{line ? money(line.amount) : rateFor(s) ? priceTag(row) : unitKind(row.unit) === 'count' ? '—' : ''}</span>
+                  </div>
+                  {#if rows.length > 1}
+                    <div class="lf-est-opts" role="radiogroup" aria-label="{s} options">
+                      {#each rows as r (r.key)}
+                        <button type="button" class="lf-est-opt" class:on={keyFor(s) === r.key} role="radio" aria-checked={keyFor(s) === r.key}
+                          onclick={() => (estKey = { ...estKey, [s]: r.key })}>
+                          {variantName(r)} <small>{priceTag(r)}</small>
+                        </button>
+                      {/each}
+                    </div>
+                  {:else if unitKind(row.unit) !== 'rate'}
+                    <p class="lf-est-unit">{row.variant ? cap1(row.variant) + ' · ' : ''}{priceTag(row)}</p>
+                  {/if}
+                  {#if unitKind(row.unit) === 'count'}
+                    <label class="lf-est-qty">
+                      <span>How many {unitNoun(row.unit)}?</span>
+                      <input class="lf-in lf-est-in" type="text" inputmode="decimal" autocomplete="off" maxlength="7"
+                        value={estQty[s] || ''} oninput={(e) => (estQty = { ...estQty, [s]: e.currentTarget.value })} placeholder="e.g. 12" />
+                    </label>
+                  {:else if unitKind(row.unit) === 'rate'}
+                    <p class="lf-est-note">Charged by the {String(row.unit).replace(/^per\s+/i, '')} — the total depends on the job.</p>
+                  {/if}
+                </div>
+              {/each}
+              {#if estimate && estimate.lines.length}
+                <div class="lf-est-total" role="status">
+                  <span>Estimate</span>
+                  <b>{money(estimate.total)}</b>
+                  <small>before {taxLabel() || 'tax'}{estimate.minimumApplied ? ` · minimum visit ${money(estimate.minimum)}` : ''}</small>
+                </div>
+              {/if}
+              <p class="lf-est-fine">An estimate from {BIZ.name ? BIZ.name + '’s' : 'the'} price list. {firstName} confirms the final price before anything is booked.</p>
+            </section>
+          {/if}
+
           <fieldset class="lf-set">
             <legend class="lf-label">When would you like it done? <span class="lf-opt">optional</span></legend>
             <div class="lf-chips" role="radiogroup">
@@ -243,6 +309,24 @@
   .lf-lead { margin: 8px 0 0; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
   .lf-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-5); }
   .lf-set { border: 0; margin: 0; padding: 0; }
+  .lf-est { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255,255,255,0.02); }
+  .lf-est-svc { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .lf-est-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .lf-est-top b { font-size: var(--t-sm); color: var(--ink-0); }
+  .lf-est-amt { font-weight: 650; color: var(--ink-0); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lf-est-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lf-est-opt { appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600; min-height: 40px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: transparent; color: var(--ink-1); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .lf-est-opt small { font-weight: 500; color: var(--ink-3); }
+  .lf-est-opt.on { border-color: var(--accent-edge, var(--accent-solid)); background: color-mix(in srgb, var(--accent-solid) 14%, transparent); color: var(--ink-0); }
+  .lf-est-unit, .lf-est-note { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
+  .lf-est-qty { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); color: var(--ink-2); }
+  .lf-est-in { max-width: 120px; font-size: 16px; }
+  .lf-est-total { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+  .lf-est-total span { font-size: var(--t-sm); color: var(--ink-2); font-weight: 600; }
+  .lf-est-total b { font-size: 24px; font-weight: 700; color: var(--ink-0); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .lf-est-total small { grid-column: 1 / -1; text-align: right; font-size: var(--t-xs); color: var(--ink-3); }
+  .lf-est-fine { margin: 0; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
   .lf-label { display: block; font-size: var(--t-xs, 12px); font-weight: 600; color: var(--ink-2); margin-bottom: 6px; letter-spacing: 0.01em; }
   .lf-opt { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
   .lf-chips { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -77,7 +77,7 @@ ok(formServicesFrom([{ label: 'Hand-washed screens' }])[0] === 'Hand-washed scre
   const panel = read('lib/LeadFormPanel.svelte');
   ok(/publishLeadForm\(\)/.test(panel), 'opening the panel makes or refreshes the form');
   const lf = read('lib/leadForm.js');
-  ok(/business: publicBusinessSnapshot\(\)/.test(lf) && /services: formServices\(\)/.test(lf) && /active: true/.test(lf), 'the published form carries the letterhead and the services');
+  ok(/business: publicBusinessSnapshot\(\)/.test(lf) && /services: formServicesFrom\(book\)/.test(lf) && /\.\.\.formPayload\(\)/.test(lf) && /active: true/.test(lf), 'the published form carries the letterhead and the services');
 }
 
 console.log(`lead form: ${pass} passed, ${failures.length} failed`);
