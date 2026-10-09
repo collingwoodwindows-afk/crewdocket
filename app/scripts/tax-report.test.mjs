@@ -52,6 +52,14 @@ eq('credits add to the cent', X.sumExpenseTax([{ amount: 113, tax: 13 }, { amoun
 const writes = read('lib/expenseWrites.js');
 ok(/tax:\s+Math\.min\(Math\.max\(0,/.test(writes), 'the writer clamps the receipt tax between 0 and the spend');
 
+const { expensesCsv } = await import('../src/lib/taxReport.js');
+const xcsv = expensesCsv([
+  { id: 2, date: '2026-09-02', category: 'fuel', note: 'Gas, truck', amount: 60, tax: 6.9, jobId: 4 },
+  { id: 1, date: '2026-09-01', category: 'materials', note: '', amount: 113, tax: 13 },
+  { id: 3, date: '2026-09-03', category: 'other', amount: 0 }
+], { categoryLabel: (k) => ({ fuel: 'Fuel', materials: 'Materials & supplies' })[k] || 'Other', taxLabel: 'HST', jobLabel: (id) => 'Hal · Mow · ' + id }).trim().split('\r\n');
+eq('expenses CSV: header, then oldest first, nothing empty', xcsv, ['Date,Category,Note,Amount,HST on receipt,Job', '2026-09-01,Materials & supplies,,113.00,13.00,', '2026-09-02,Fuel,"Gas, truck",60.00,6.90,Hal · Mow · 4']);
+
 const admin = read('routes/Admin.svelte');
 ok(/sumExpenseTax\(scopedExpenses\)/.test(admin) && /taxPeriod\.tax - taxCredits/.test(admin), 'the page nets expense tax off what is reported');
 ok(!/not owed until they pay/.test(admin), 'the page no longer says unpaid tax is not owed');

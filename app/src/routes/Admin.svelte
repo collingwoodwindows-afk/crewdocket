@@ -40,7 +40,7 @@
   // resolves; it is not typed. Empty settings → the compiled literal, so the
   // rendered sentences are unchanged for the current business.
   import { ownerFirstName, taxLabel, businessName } from '../lib/business.js';
-  import { taxSummary, invoicesCsv } from '../lib/taxReport.js';
+  import { taxSummary, invoicesCsv, expensesCsv } from '../lib/taxReport.js';
   import { downloadCsv } from '../lib/crewStatement.js';
   import { toast } from '../lib/toast.svelte.js';
   import { actionFailed } from '../lib/firestore.js';
@@ -409,6 +409,17 @@
     const span = periodRange ? `${isoOf(periodRange.start)}-to-${isoOf(periodRange.end)}` : 'all';
     if (!downloadCsv(`${slug}-invoices-${span}.csv`, csv)) toast.error('Could not download — try on a computer');
     else toast.success(`${taxPeriod.count} invoice${taxPeriod.count === 1 ? '' : 's'} downloaded`);
+  }
+  function downloadExpenses() {
+    const jobById = new Map((store.jobs || []).map((j) => [String(j.id), j]));
+    const csv = expensesCsv(scopedExpenses, {
+      categoryLabel, taxLabel: tax,
+      jobLabel: (id) => { const j = jobById.get(String(id)); return j ? [j.clientName, j.service, j.date].filter(Boolean).join(' · ') : ''; }
+    });
+    const slug = (businessName() || 'business').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'business';
+    const span = periodRange ? `${isoOf(periodRange.start)}-to-${isoOf(periodRange.end)}` : 'all';
+    if (!downloadCsv(`${slug}-expenses-${span}.csv`, csv)) toast.error('Could not download — try on a computer');
+    else toast.success(`${scopedExpenses.length} expense${scopedExpenses.length === 1 ? '' : 's'} downloaded`);
   }
 
   // ─── 12-week trends ───
@@ -1000,9 +1011,16 @@
         <span class="eyebrow">Money out</span>
         <h2 class="phead-title">Expenses{expensesTotal > 0 ? ' · ' + moneyExact(expensesTotal) : ''}</h2>
       </div>
-      <button type="button" class="xp-log" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:expense'))}>
-        <Icon name="plus" size={13} /> Log expense
-      </button>
+      <div class="xp-acts">
+        {#if scopedExpenses.length > 0}
+          <button type="button" class="xp-log" onclick={downloadExpenses} title="This period's expenses as a spreadsheet, for your accountant">
+            <Icon name="invoices" size={13} /> CSV
+          </button>
+        {/if}
+        <button type="button" class="xp-log" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:expense'))}>
+          <Icon name="plus" size={13} /> Log expense
+        </button>
+      </div>
     {/snippet}
     {#if scopedExpenses.length === 0}
       <p class="empty-line">
@@ -1453,6 +1471,7 @@
      style the type inside. Sentence case, 600 max — no uppercase chrome. */
   .phead { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
   /* Expenses */
+  .xp-acts { display: flex; gap: 8px; align-items: center; }
   .xp-log {
     appearance: none; display: inline-flex; align-items: center; gap: 6px;
     min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-md);

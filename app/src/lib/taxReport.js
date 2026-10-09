@@ -62,3 +62,23 @@ export function invoicesCsv(invoices, { taxOf, isPaid, clientName, taxLabel = 'T
   }
   return rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
+
+/**
+ * The period's expenses as CSV, oldest first: date, category, note,
+ * amount, tax on the receipt, the job it was a cost of.
+ * @param {object[]} expenses
+ * @param {{ categoryLabel: Function, taxLabel?: string, jobLabel?: (id) => string }} opts
+ */
+export function expensesCsv(expenses, { categoryLabel, taxLabel = 'Tax', jobLabel = () => '' }) {
+  const rows = [['Date', 'Category', 'Note', 'Amount', taxLabel + ' on receipt', 'Job']];
+  const list = (Array.isArray(expenses) ? expenses : [])
+    .filter((e) => e && Number(e.amount) > 0)
+    .slice()
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (Number(a.id) - Number(b.id)));
+  for (const e of list) {
+    const amt = Math.round(Number(e.amount) * 100) / 100;
+    const t = Math.min(Math.max(0, Number(e.tax) || 0), amt);
+    rows.push([String(e.date || '').slice(0, 10), categoryLabel(e.category), e.note || '', amt.toFixed(2), t.toFixed(2), e.jobId != null ? jobLabel(e.jobId) : '']);
+  }
+  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
