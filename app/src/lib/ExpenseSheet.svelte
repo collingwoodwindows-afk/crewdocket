@@ -9,7 +9,9 @@
   import Icon from './Icon.svelte';
   import { store, canManage } from './store.svelte.js';
   import { createExpense, deleteExpense, restoreExpense } from './expenseWrites.js';
-  import { EXPENSE_CATEGORIES, categoryLabel, parseAmount, expenseProblem } from './expenses.js';
+  import { EXPENSE_CATEGORIES, categoryLabel, parseAmount, expenseProblem, taxInside } from './expenses.js';
+  import { taxLabel } from './business.js';
+  import { hstRate } from './settings.svelte.js';
   import { moneyExact, todayISO, relativeDay, dayLabel } from './format.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
@@ -18,7 +20,10 @@
   let amount = $state('');
   let category = $state('materials');
   let note = $state('');
+  let taxAmt = $state('');       // the tax printed on the receipt, optional
   let date = $state(todayISO());
+  const rate = $derived(hstRate());
+  const estimate = $derived(taxInside(parseAmount(amount), rate));
   let jobId = $state(null);
   let busy = $state(false);
   let error = $state('');
@@ -31,6 +36,7 @@
       if (!canManage()) return;
       amount = '';
       note = '';
+      taxAmt = '';
       error = '';
       date = todayISO();
       jobId = e?.detail?.jobId ?? null;
@@ -49,10 +55,13 @@
     const amt = parseAmount(amount);
     const problem = expenseProblem({ amount: amt, date, category });
     if (problem) { error = problem; return; }
+    const t = taxAmt.trim() ? parseAmount(taxAmt) : 0;
+    if (!Number.isFinite(t) || t < 0) { error = `Check the ${taxLabel()} amount.`; return; }
+    if (t > amt) { error = `The ${taxLabel()} can't be more than what it cost.`; return; }
     busy = true;
     error = '';
     try {
-      const rec = await createExpense({ amount: amt, category, note, date, jobId });
+      const rec = await createExpense({ amount: amt, category, note, date, jobId, tax: t });
       open = false;
       toast.success(`Logged ${moneyExact(rec.amount)} · ${categoryLabel(rec.category)}`, {
         actionLabel: 'Undo',
@@ -84,6 +93,16 @@
               onclick={() => category = c.key}>{c.label}</button>
           {/each}
         </div>
+      </div>
+
+      <div class="xp-row">
+        <TextField label="{taxLabel()} on the receipt (optional)" bind:value={taxAmt} kind="money" placeholder="0.00" />
+        {#if estimate > 0 && !taxAmt}
+          <button type="button" class="xp-est" onclick={() => (taxAmt = estimate.toFixed(2))}>
+            Use {moneyExact(estimate)} — {Math.round(rate * 1000) / 10}% included in the price
+          </button>
+        {/if}
+        <span class="xp-hint">The GST/HST on the receipt is claimed back on your return. (PST in BC, Saskatchewan and Manitoba isn't — leave it out.)</span>
       </div>
 
       <TextField label="Note (optional)" bind:value={note} placeholder="e.g. 20 bags of mulch" />
@@ -127,6 +146,12 @@
   }
   .xp-cat.on { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent-edge); color: var(--ink-0); }
   .xp-date { display: flex; align-items: center; gap: var(--s-3); }
+  .xp-est {
+    align-self: flex-start; appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600;
+    min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-pill);
+    background: transparent; border: 1px dashed var(--line-2); color: var(--ink-1); cursor: pointer;
+  }
+  .xp-hint { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.45; }
   .xp-date-in {
     font: inherit; font-size: 16px; min-height: 44px; padding: 0 var(--s-3);
     background: var(--bg-2); color: var(--ink-0); border: 1px solid var(--line-2); border-radius: var(--r-md);

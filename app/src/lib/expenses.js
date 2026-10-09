@@ -33,6 +33,30 @@ export function expenseAmount(e) {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
 }
 
+/**
+ * The sales tax printed on the receipt — what the business can claim back
+ * (an input tax credit). Never more than the spend itself; 0 when not given.
+ */
+export function expenseTax(e) {
+  const n = Number(e?.tax);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n * 100) / 100, expenseAmount(e));
+}
+
+/** Tax on a list of spends, to the cent. */
+export function sumExpenseTax(list) {
+  let cents = 0;
+  for (const e of list || []) cents += Math.round(expenseTax(e) * 100);
+  return cents / 100;
+}
+
+/** The tax inside a tax-included amount at a rate: 113 at 13% → 13. */
+export function taxInside(amount, rate) {
+  const a = Number(amount), r = Number(rate);
+  if (!Number.isFinite(a) || a <= 0 || !Number.isFinite(r) || r <= 0 || r > 0.5) return 0;
+  return Math.round((a - a / (1 + r)) * 100) / 100;
+}
+
 /** Sum of a list of spends, to the cent. */
 export function sumExpenses(list) {
   let cents = 0;

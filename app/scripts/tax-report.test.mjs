@@ -42,7 +42,18 @@ eq('a paid invoice row', lines[1], '1001,2026-07-03,Hal Whitmore,100.00,13.00,11
 eq('commas and quotes in a name are escaped', lines[2], '1002,2026-08-10,"Ann, ""Annie"" Ruiz",200.00,26.00,226.00,no,');
 ok(lines[3].includes(`"'=HYPERLINK(""x"")"`), 'a name that looks like a formula is kept as text', lines[3]);
 
+const X = await import('../src/lib/expenses.js');
+eq('tax inside a tax-included price', X.taxInside(113, 0.13), 13);
+eq('…at 5%', X.taxInside(52.5, 0.05), 2.5);
+eq('no rate or amount, no tax', [X.taxInside(0, 0.13), X.taxInside(100, 0), X.taxInside(100, 2)], [0, 0, 0]);
+eq('receipt tax is never more than the spend', X.expenseTax({ amount: 10, tax: 50 }), 10);
+eq('no tax given reads as none', X.expenseTax({ amount: 10 }), 0);
+eq('credits add to the cent', X.sumExpenseTax([{ amount: 113, tax: 13 }, { amount: 10.1, tax: 1.16 }, { amount: 5 }]), 14.16);
+const writes = read('lib/expenseWrites.js');
+ok(/tax:\s+Math\.min\(Math\.max\(0,/.test(writes), 'the writer clamps the receipt tax between 0 and the spend');
+
 const admin = read('routes/Admin.svelte');
+ok(/sumExpenseTax\(scopedExpenses\)/.test(admin) && /taxPeriod\.tax - taxCredits/.test(admin), 'the page nets expense tax off what is reported');
 ok(!/not owed until they pay/.test(admin), 'the page no longer says unpaid tax is not owed');
 ok(!/materials and fuel are not tracked/.test(admin), 'the copied P&L no longer says expenses are not tracked');
 ok(/taxSummary\(scopedInvoices, hstOf, isInvoicePaid\)/.test(admin), 'the Profit page reports tax with its own per-invoice rule');

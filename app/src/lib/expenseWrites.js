@@ -12,7 +12,7 @@ import { todayISO } from './format.js';
  * jobId ties it to that job's cost.
  * @throws with a sentence when the spend can't be saved.
  */
-export async function createExpense({ amount, category = 'other', note = '', date = null, jobId = null } = {}) {
+export async function createExpense({ amount, category = 'other', note = '', date = null, jobId = null, tax = 0 } = {}) {
   const amt = Math.round(Number(amount) * 100) / 100;
   const day = date || todayISO();
   if (!Number.isFinite(amt) || amt <= 0) throw new Error('Put in what it cost.');
@@ -22,6 +22,8 @@ export async function createExpense({ amount, category = 'other', note = '', dat
     id:        (Date.now() * 100) + Math.floor(Math.random() * 100),
     date:      day,
     amount:    amt,
+    // The tax on the receipt (an input tax credit), never more than the spend.
+    tax:       Math.min(Math.max(0, Math.round((Number(tax) || 0) * 100) / 100), amt),
     category:  String(category || 'other'),
     note:      String(note || '').trim().slice(0, 200),
     jobId:     jobId == null || jobId === '' ? null : jobId,

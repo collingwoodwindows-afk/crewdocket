@@ -18,7 +18,7 @@
   import { onMount, untrack } from 'svelte';
   import { store, isAdminView, isCrewKey } from '../lib/store.svelte.js';
   import { deleteExpense, restoreExpense } from '../lib/expenseWrites.js';
-  import { sumExpenses, byCategory, categoryLabel, expenseAmount } from '../lib/expenses.js';
+  import { sumExpenses, byCategory, categoryLabel, expenseAmount, sumExpenseTax } from '../lib/expenses.js';
   import { navigate } from '../lib/router.svelte.js';
   import { money, moneyExact, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
   import { workerNoun } from '../lib/trades.js';
@@ -396,6 +396,10 @@
   // What goes on the return for this window: tax on every invoice DATED in
   // it, paid or not, and sales before tax (lib/taxReport.js).
   const taxPeriod = $derived(taxSummary(scopedInvoices, hstOf, isInvoicePaid));
+  // The tax on receipts logged as expenses in the window — claimed back
+  // (input tax credits), so what is actually sent is the difference.
+  const taxCredits = $derived(sumExpenseTax(scopedExpenses));
+  const taxNet = $derived(Math.round((taxPeriod.tax - taxCredits) * 100) / 100);
   function downloadInvoices() {
     const csv = invoicesCsv(scopedInvoices, {
       taxOf: hstOf, isPaid: isInvoicePaid, taxLabel: tax,
@@ -774,6 +778,10 @@
     L.push(pad(`${tax} to report`) + money(taxPeriod.tax));
     L.push(pad('  collected') + money(taxPeriod.taxPaid));
     if (taxPeriod.taxUnpaid > 0) L.push(pad('  not paid yet') + money(taxPeriod.taxUnpaid));
+    if (taxCredits > 0) {
+      L.push(pad(`${tax} paid on expenses`) + '− ' + money(taxCredits));
+      L.push(pad(`${tax} to send (about)`) + money(taxNet));
+    }
     L.push('');
     L.push(`Revenue counts when a job is paid; ${tax} counts on the invoice date, as CRA does.`);
     try {
@@ -1135,6 +1143,14 @@
         <span class="rl-dot rl-dot-amber" aria-hidden="true"></span>
         <strong class="num mono">{money(hstOnAr)}</strong>
         <span class="rl-sub">of that {tax} is on invoices clients haven't paid yet · CRA counts it when you invoice, so set it aside now</span>
+      </p>
+    {/if}
+
+    {#if taxCredits > 0}
+      <p class="recurring-line">
+        <span class="rl-dot" aria-hidden="true"></span>
+        <strong class="num mono">{money(taxCredits)}</strong>
+        <span class="rl-sub">{tax} paid on expenses comes back as a credit · about {money(taxNet)} to send{taxNet < 0 ? ' — a refund' : ''}</span>
       </p>
     {/if}
 
