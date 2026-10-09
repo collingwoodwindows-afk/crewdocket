@@ -1209,7 +1209,6 @@
               ? `${relativeDay(lb.date)}'s ${lb.service || 'job'} isn't marked done`
               : `${leftBehind.length} earlier jobs aren't marked done`}
           </button>
-          <span class="sub-sep">·</span>
         {/if}
         {#if nextWorkDay && !dataLoading}
           {@const nd = nextWorkDay}
@@ -2453,8 +2452,9 @@
   @media (max-width: 720px) {
     .sub-sep { display: none; }
     .sub-pulse { display: flex; width: fit-content; margin-top: 6px; }
-    .sub-behind { display: flex; width: fit-content; margin-bottom: 6px; text-align: left; }
   }
+  /* Its own row at every width: a state to clear, not part of the day line. */
+  .sub-behind { display: flex; width: fit-content; margin-bottom: 6px; text-align: left; }
   /* Work left behind: amber dot, ink words — a state to clear, not an alarm. */
   .sub-live .behind-dot {
     width: 6px; height: 6px; border-radius: 50%;
