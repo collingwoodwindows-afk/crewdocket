@@ -39,7 +39,9 @@
   // WHITE-LABEL: this page narrates the owner by name in four places. The name
   // resolves; it is not typed. Empty settings → the compiled literal, so the
   // rendered sentences are unchanged for the current business.
-  import { ownerFirstName, taxLabel } from '../lib/business.js';
+  import { ownerFirstName, taxLabel, businessName } from '../lib/business.js';
+  import { taxSummary, invoicesCsv } from '../lib/taxReport.js';
+  import { downloadCsv } from '../lib/crewStatement.js';
   import { toast } from '../lib/toast.svelte.js';
   import { actionFailed } from '../lib/firestore.js';
   import Panel from '../lib/Panel.svelte';
@@ -378,9 +380,10 @@
     return Math.round(total * 100) / 100;
   });
   // The other half of the tax picture, and the half that ambushes people: tax
-  // billed on invoices the client has NOT paid. It is not remittable yet and it
-  // is deliberately kept out of `hstOwed`, but an owner setting money aside
-  // needs to know it is coming. Same hstOf() rule, unpaid side of the book.
+  // billed on invoices the client has NOT paid. CRA counts GST/HST when it is
+  // invoiced (or paid, if sooner) — so this is reportable for the period just
+  // the same, out of money the owner may not have yet. Same hstOf() rule,
+  // unpaid side of the book.
   const hstOnAr = $derived.by(() => {
     let total = 0;
     for (const i of scopedInvoices) {
@@ -389,6 +392,20 @@
     }
     return Math.round(total * 100) / 100;
   });
+
+  // What goes on the return for this window: tax on every invoice DATED in
+  // it, paid or not, and sales before tax (lib/taxReport.js).
+  const taxPeriod = $derived(taxSummary(scopedInvoices, hstOf, isInvoicePaid));
+  function downloadInvoices() {
+    const csv = invoicesCsv(scopedInvoices, {
+      taxOf: hstOf, isPaid: isInvoicePaid, taxLabel: tax,
+      clientName: (i) => clientById.get(i.clientId)?.name || i.clientName || ''
+    });
+    const slug = (businessName() || 'business').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'business';
+    const span = periodRange ? `${isoOf(periodRange.start)}-to-${isoOf(periodRange.end)}` : 'all';
+    if (!downloadCsv(`${slug}-invoices-${span}.csv`, csv)) toast.error('Could not download — try on a computer');
+    else toast.success(`${taxPeriod.count} invoice${taxPeriod.count === 1 ? '' : 's'} downloaded`);
+  }
 
   // ─── 12-week trends ───
   // Bucket index 11 = this week, 0 = 11 weeks ago.
@@ -753,10 +770,12 @@
     }
     L.push(pad('AR pending') + money(arPending) + `  (${unpaidJobs.length} done, unpaid)`);
     L.push(pad('If all AR clears') + money(profitIfArClears));
-    L.push(pad('HST collected') + money(hstOwed));
-    if (hstOnAr > 0) L.push(pad('HST on unpaid invoices') + money(hstOnAr));
+    L.push(pad(`Sales before ${tax}`) + money(taxPeriod.salesBeforeTax) + `  (${taxPeriod.count} invoice${taxPeriod.count === 1 ? '' : 's'})`);
+    L.push(pad(`${tax} to report`) + money(taxPeriod.tax));
+    L.push(pad('  collected') + money(taxPeriod.taxPaid));
+    if (taxPeriod.taxUnpaid > 0) L.push(pad('  not paid yet') + money(taxPeriod.taxUnpaid));
     L.push('');
-    L.push('Gross figures only — materials and fuel are not tracked in this app.');
+    L.push(`Revenue counts when a job is paid; ${tax} counts on the invoice date, as CRA does.`);
     try {
       await navigator.clipboard.writeText(L.join('\n'));
       toast.success('P&L copied');
@@ -1085,6 +1104,11 @@
         <h2 class="phead-title">Pipeline + tax</h2>
       </div>
       <span class="phead-meta">{periodPhrase}</span>
+      {#if taxPeriod.count > 0}
+        <button type="button" class="copy-pl" onclick={downloadInvoices} title="This period's invoices as a spreadsheet, for your accountant">
+          <Icon name="invoices" size={14} /> Invoices CSV
+        </button>
+      {/if}
     {/snippet}
 
     <div class="stat-row">
@@ -1092,7 +1116,8 @@
         <Metric label="Waiting on clients" value={money(arPending)} sub={unpaidJobs.length + ' done · client unpaid'} tone={arPending > 0 ? 'negative' : 'neutral'} />
       </div>
       <div class="stat-cell">
-        <Metric label={tax + ' owed'} value={money(hstOwed)} sub="collected from clients · owed to CRA" tone="cobalt" />
+        <Metric label={tax + ' to report'} value={money(taxPeriod.tax)}
+          sub={taxPeriod.taxUnpaid > 0 ? `${money(taxPeriod.taxPaid)} collected · ${money(taxPeriod.taxUnpaid)} not paid yet` : 'on invoices dated in this period'} tone="cobalt" />
       </div>
       <div class="stat-cell">
         <Metric label="Revenue collected" value={money(revenueCollected)} sub={paidJobs.length + (paidJobs.length === 1 ? ' job paid' : ' jobs paid')} tone="gold" delta={revenueDelta} />
@@ -1108,9 +1133,8 @@
     {#if hstOnAr > 0}
       <p class="recurring-line">
         <span class="rl-dot rl-dot-amber" aria-hidden="true"></span>
-        Another
         <strong class="num mono">{money(hstOnAr)}</strong>
-        <span class="rl-sub">of {tax} is sitting in unpaid invoices · not owed until they pay, but set it aside</span>
+        <span class="rl-sub">of that {tax} is on invoices clients haven't paid yet · CRA counts it when you invoice, so set it aside now</span>
       </p>
     {/if}
 
