@@ -775,7 +775,9 @@
       { key: 'confirmed', label: 'Confirmed', at: job.confirmedAt || null, by: job.confirmedBy || '', hit: !!job.confirmedAt || isConf, needsActor: true, optional: true },
       { key: 'omw',       label: 'On my way', at: job.omwAt || null,       by: job.omwBy || '',       hit: !!job.omwAt, needsActor: true, optional: !c?.phone,
         sub: job.omwEta && job.omwEta !== 'now' ? 'ETA ' + job.omwEta : '' },
-      { key: 'arrived',   label: 'Arrived',   at: job.arrivedAt || null,   by: job.arrivedBy || '',   hit: !!job.arrivedAt, needsActor: true },
+      // Arrived proves the crew was on site — unless nobody is on the job ("Just
+      // you"): the owner who did it and marked it done has no one to answer to.
+      { key: 'arrived',   label: 'Arrived',   at: job.arrivedAt || null,   by: job.arrivedBy || '',   hit: !!job.arrivedAt, needsActor: true, optional: !String(job.cleaner || '').trim() },
       { key: 'started',   label: 'Started',   at: job.startedAt || null,   by: job.startedBy || '',   hit: !!job.startedAt, needsActor: true, optional: true },
       { key: 'done',      label: 'Done',      at: job.completedAt || null, by: job.completedBy || '', hit: isDone, needsActor: true },
       { key: 'invoiced',  label: inv ? 'Invoiced #' + (inv.num ?? inv.id) : 'Invoiced',
