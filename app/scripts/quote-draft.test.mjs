@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { isEmptyDraft } from '../src/lib/quoteDraft.js';
+import { isEmptyDraft, staleEmptyDrafts, STALE_DRAFT_MS } from '../src/lib/quoteDraft.js';
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const read = (rel) => readFileSync(join(SRC, rel), 'utf8');
@@ -62,6 +62,30 @@ ok(!/nextQuoteNum/.test(fn), 'the counter is left alone — a quote number is ne
 // override) switched off package choice and extras for the customer.
 ok(/totalOverride: q\.totalOverride !== undefined\s+\? q\.totalOverride\s+: \(!Array\.isArray\(q\.items\) && typeof q\.grand === 'number' \? q\.grand : null\)/.test(store),
   'only a legacy row (no items) reads its grand as an override');
+
+
+// A blank draft left behind by a reload: tidied from the list once it's half
+// an hour old and not open; anything with something on it, or still young,
+// or open, stays.
+{
+  const now = Date.parse('2026-10-13T20:00:00Z');
+  const old = now - STALE_DRAFT_MS - 1000;
+  const rows = [
+    { id: 1001, status: 'draft', createdAt: old },
+    { id: 1002, status: 'draft', createdAt: old, clientId: 7 },
+    { id: 1003, status: 'draft', createdAt: now - 60 * 1000 },
+    { id: 1004, status: 'draft', createdAt: old },
+    { id: 1005, status: 'draft', createdAt: new Date(old).toISOString() },
+    { id: 1006, status: 'draft' },
+    { id: 1007, status: 'draft', createdAt: old, items: [{ desc: 'x' }] },
+    { id: 1008, status: 'sent', createdAt: old }
+  ];
+  const got = staleEmptyDrafts(rows, { now, openId: 1004 });
+  ok(JSON.stringify(got) === JSON.stringify([1001, 1005]), 'stale blank drafts: old, empty, not open (ISO dates too); no age, no tidy', JSON.stringify(got));
+  ok(staleEmptyDrafts(rows, { now, shareIdFor: (q) => (q.id === 1001 ? 'quote_1001_abc' : '') }).includes(1001) === false, 'a draft with a link minted stays');
+  const qs = read('routes/Quotes.svelte');
+  ok(/staleEmptyDrafts\(store\.quotes, \{ openId: drills\.quoteId, shareIdFor: shareIdForQuote \}\)/.test(qs) && /discardEmptyQuote\(id\)/.test(qs), 'the Quotes list tidies them through the store (which re-checks in the write)');
+}
 
 console.log(`quote draft: ${pass} passed, ${failures.length} failed`);
 if (failures.length) {

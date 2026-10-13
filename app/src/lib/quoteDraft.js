@@ -20,3 +20,20 @@ export function isEmptyDraft(q, { shareId = '' } = {}) {
   if (q.shareId || shareId || q.sentAt || q.viewedAt || q.acceptedAt) return false;
   return true;
 }
+
+// A New quote left blank when the app closed or reloaded — the sheet's close,
+// which throws it away, never ran — is the same untouched draft, found later.
+// The Quotes list tidies these away once they're half an hour old and not
+// open, so "Nothing on it yet · $0" doesn't sit in the list for good.
+export const STALE_DRAFT_MS = 30 * 60 * 1000;
+export function staleEmptyDrafts(quotes, { now = Date.now(), openId = null, shareIdFor = () => '' } = {}) {
+  const out = [];
+  for (const q of quotes || []) {
+    const id = q && (q.id ?? q.num);
+    if (id == null || String(id) === String(openId ?? '')) continue;
+    const made = typeof q.createdAt === 'number' ? q.createdAt : Date.parse(q.createdAt || '');
+    if (!Number.isFinite(made) || now - made < STALE_DRAFT_MS) continue;
+    if (isEmptyDraft(q, { shareId: shareIdFor(q) })) out.push(id);
+  }
+  return out;
+}

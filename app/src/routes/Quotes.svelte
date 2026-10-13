@@ -43,7 +43,8 @@
     } catch (_) {}
     return () => { try { mq?.removeEventListener('change', onChange); } catch (_) {} };
   });
-  import { store, createQuote, canManage, shareIdForQuote } from '../lib/store.svelte.js';
+  import { store, createQuote, canManage, shareIdForQuote, discardEmptyQuote } from '../lib/store.svelte.js';
+  import { staleEmptyDrafts } from '../lib/quoteDraft.js';
   import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
@@ -81,6 +82,21 @@
   // operators here; a cleaner goes to the board that is theirs.
   onMount(() => {
     if (!canManage()) navigate('/dashboard');
+  });
+
+  // A New quote left blank when the app closed or reloaded never got the
+  // builder's close, which throws it away. The same rule runs here, as the
+  // quotes arrive, for any that are half an hour old and not open
+  // (lib/quoteDraft.js); the store re-checks each inside its write. Each is
+  // tried once per visit.
+  const draftsTried = new Set();
+  $effect(() => {
+    if (store.loadState !== 'ready' || !canManage()) return;
+    for (const id of staleEmptyDrafts(store.quotes, { openId: drills.quoteId, shareIdFor: shareIdForQuote })) {
+      if (draftsTried.has(id)) continue;
+      draftsTried.add(id);
+      discardEmptyQuote(id).catch(() => {});
+    }
   });
 
   // ── VIEW MEMORY ───────────────────────────────────────────────────────
