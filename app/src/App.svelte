@@ -26,7 +26,7 @@
   import Toaster from './lib/Toaster.svelte';
   import LoginScreen from './lib/LoginScreen.svelte';
   import NotFound from './routes/NotFound.svelte';
-  import SignedInDoor from './lib/SignedInDoor.svelte';
+
 
   // ─── The auth boundary ───
   // This file is what a signed-OUT visitor downloads: the auth state machine,
@@ -365,8 +365,11 @@
      renders it inside Shell. -->
 {#snippet page()}
   {#if route.pathname === '/join' || route.pathname === '/signup'}
-    <!-- A join/signup link opened on a phone that is already signed in. -->
-    <SignedInDoor which={route.pathname} />
+    <!-- A join/signup link opened on a phone that is already signed in.
+         Rare, so it loads when it's needed rather than before sign-in. -->
+    {#await import('./lib/SignedInDoor.svelte') then m}
+      <m.default which={route.pathname} />
+    {/await}
   {:else if store.loadState === 'loading'}
     <DashboardSkeleton />
   {:else if store.loadState === 'no-org'}

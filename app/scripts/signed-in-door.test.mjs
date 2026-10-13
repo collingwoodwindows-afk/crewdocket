@@ -21,7 +21,9 @@ function ok(cond, name) { if (cond) pass++; else failures.push(name); }
 
 const app = read('App.svelte');
 const page = app.slice(app.indexOf('{#snippet page()}'));
-ok(/\{#if route\.pathname === '\/join' \|\| route\.pathname === '\/signup'\}\s*<!--[^>]*-->\s*<SignedInDoor which=\{route\.pathname\} \/>/.test(page), 'the signed-in app answers /join and /signup before anything else');
+// Loaded on demand (it's rare, and not worth carrying before sign-in), but
+// still the first thing the signed-in page answers for those two paths.
+ok(/\{#if route\.pathname === '\/join' \|\| route\.pathname === '\/signup'\}\s*<!--[^>]*-->\s*\{#await import\('\.\/lib\/SignedInDoor\.svelte'\) then m\}\s*<m\.default which=\{route\.pathname\} \/>/.test(page), 'the signed-in app answers /join and /signup before anything else');
 const door = read('lib/SignedInDoor.svelte');
 ok(/await signOut\(\);/.test(door) && !/navigate\('\/join'\)|location\.hash\s*=/.test(door.slice(door.indexOf('async function signOutAndGo'), door.indexOf('</script>'))), 'signing out leaves the URL (and its invite) where it is');
 ok(/navigate\('\/dashboard'\)/.test(door), 'staying goes back to the business they are in');

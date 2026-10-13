@@ -85,6 +85,25 @@
   const rateFor = (s) => estimate?.rateOnly.find((l) => l.service === s) || null;
   const money = (n) => '$' + Number(n || 0).toLocaleString('en-CA', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
   const cap1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+  // ── The business's page: what the link shows above the form ──────────
+  // Owner-written about line and service area, the services with a "from"
+  // price when the business shows prices, and its reviews — the one link a
+  // small crew can put on Google, Facebook and the truck as its website.
+  const bizRaw = $derived(form?.business && typeof form.business === 'object' ? form.business : {});
+  const about = $derived(String(bizRaw.about || '').trim());
+  const area = $derived(String(bizRaw.serviceArea || [bizRaw.city, bizRaw.region].filter(Boolean).join(', ') || '').trim());
+  const reviewHref = $derived(/^https?:\/\//i.test(String(bizRaw.reviewUrl || '')) ? bizRaw.reviewUrl : '');
+  const fromPrices = $derived(pricing ? services.map((s) => {
+    const rows = priceRows(s);
+    if (!rows.length) return { s, tag: '' };
+    const low = rows.reduce((m, r) => (Number(r.rate) < Number(m.rate) ? r : m), rows[0]);
+    return { s, tag: (rows.length > 1 ? 'from ' : '') + priceTag(low) };
+  }) : services.map((s) => ({ s, tag: '' })));
+  const smsHref = $derived(BIZ.smsNum ? `sms:${BIZ.smsNum}` : '');
+  function toForm() {
+    document.getElementById('lf-ask')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   const variantName = (r) => cap1(r.variant || (unitKind(r.unit) === 'fixed' ? 'Standard' : r.unit));
   const priceTag = (r) => unitKind(r.unit) === 'fixed' ? money(r.rate) : `${money(r.rate)} ${String(r.unit || '').replace(/^per\s+/i, '/ ')}`;
 
@@ -171,7 +190,28 @@
           {#if BIZ.tel}<a class="lf-call" href={BIZ.tel}><Icon name="phone" size={14} /> In a hurry? Call {firstName} — {BIZ.phone}</a>{/if}
         </div>
       {:else}
-        <h1 class="lf-title">Ask for a quote</h1>
+        {#if about || area || reviewHref || (pricing && services.length)}
+          <section class="lf-site" aria-label="About {BIZ.name || 'us'}">
+            {#if BIZ.tag}<p class="lf-site-tag">{BIZ.tag}</p>{/if}
+            {#if area}<p class="lf-site-area"><Icon name="map-pin" size={13} /> Serving {area}</p>{/if}
+            {#if about}<p class="lf-site-about">{about}</p>{/if}
+            {#if services.length}
+              <ul class="lf-site-svcs" aria-label="Services">
+                {#each fromPrices as p (p.s)}
+                  <li><span>{p.s}</span>{#if p.tag}<b>{p.tag}</b>{/if}</li>
+                {/each}
+              </ul>
+              {#if pricing}<p class="lf-site-fine">Prices before {taxLabel() || 'tax'}. Pick what you need below for an instant estimate.</p>{/if}
+            {/if}
+            <div class="lf-site-acts">
+              <button type="button" class="lf-site-btn primary" onclick={toForm}>{pricing ? 'Get an instant estimate' : 'Ask for a quote'}</button>
+              {#if BIZ.tel}<a class="lf-site-btn" href={BIZ.tel}><Icon name="phone" size={14} /> Call</a>{/if}
+              {#if smsHref}<a class="lf-site-btn" href={smsHref}><Icon name="messages" size={14} /> Text</a>{/if}
+              {#if reviewHref}<a class="lf-site-btn" href={reviewHref} target="_blank" rel="noopener"><Icon name="star" size={14} /> Reviews</a>{/if}
+            </div>
+          </section>
+        {/if}
+        <h1 class="lf-title" id="lf-ask">Ask for a quote</h1>
         <!-- No promised response time: "usually gets back to you the same day"
              was a claim made on the business's behalf that nobody made. -->
         <p class="lf-lead">Tell us what you need and {ownerFirstName() || 'we'} will get back to you. Nothing is booked until you agree on a price.</p>
@@ -308,6 +348,21 @@
   .lf-title { margin: 0; font-family: var(--font-display); font-size: var(--t-xl, 22px); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; }
   .lf-lead { margin: 8px 0 0; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
   .lf-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-5); }
+  .lf-site { display: grid; gap: 12px; padding: 4px 0 20px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .lf-site-tag { margin: 0; font-size: var(--t-md, 17px); font-weight: 600; color: var(--ink-0); line-height: 1.35; }
+  .lf-site-area { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }
+  .lf-site-about { margin: 0; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.6; }
+  .lf-site-svcs { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .lf-site-svcs li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: var(--t-sm); color: var(--ink-1); }
+  .lf-site-svcs li + li { border-top: 1px solid var(--line); }
+  .lf-site-svcs b { font-weight: 650; color: var(--ink-0); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lf-site-fine { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
+  .lf-site-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lf-site-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px;
+    border: 1px solid var(--line-2); background: rgba(255,255,255,0.04); color: var(--ink-0); font: inherit; font-size: var(--t-sm); font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .lf-site-btn.primary { background: var(--accent-solid); border-color: transparent; color: #fff; flex: 1 1 100%; }
   .lf-set { border: 0; margin: 0; padding: 0; }
   .lf-est { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255,255,255,0.02); }
   .lf-est-svc { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }

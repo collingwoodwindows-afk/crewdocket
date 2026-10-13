@@ -94,5 +94,12 @@ ok(/<LeadFormSync \/>/.test(read('lib/AuthedRoot.svelte')), 'a price-book change
 ok(/estimate: picks/.test(read('lib/LeadFormPublic.svelte')), 'the form sends its picks, not its figures');
 ok(/estimateItems\(lead\.estimate\)/.test(read('lib/LeadDrill.svelte')), 'Quote it starts from the estimate');
 
+// ── The business page above the form ─────────────────────────────────────
+const pub = read('lib/LeadFormPublic.svelte');
+ok(/class="lf-site"/.test(pub) && /Serving \{area\}/.test(pub), 'the form link opens as the business page: about, area, services, reviews');
+const biz = await import('../src/lib/business.js');
+ok(biz.PUBLIC_BUSINESS_KEYS.includes('about') && biz.PUBLIC_BUSINESS_KEYS.includes('serviceArea'), 'the about line and service area are published with the form');
+ok(biz.BUSINESS_SETTINGS_SPECS.some((s) => s.path === 'business.about') && biz.BUSINESS_SETTINGS_SPECS.some((s) => s.path === 'business.serviceArea'), 'the owner can write both in Settings');
+
 console.log(`lead estimate: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

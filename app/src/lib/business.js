@@ -179,6 +179,8 @@ export const REGIONAL_DEFAULTS = Object.freeze({
  */
 export const BUSINESS_DEFAULTS = Object.freeze({
   ...PRODUCT_DEFAULTS,
+  // A line or two for the business's website page (the request-form link).
+  about: '',
   ...Object.fromEntries(Object.entries(TENANT_REQUIRED).map(([k, e]) => [k, e.value])),
   ...REGIONAL_DEFAULTS
 });
@@ -682,7 +684,7 @@ export function reviewUrl() {
 export const PUBLIC_BUSINESS_KEYS = Object.freeze([
   'name', 'legalName', 'shortName', 'tagline', 'ownerName', 'ownerFirstName', 'signoff',
   'phone', 'phoneE164', 'email', 'etransferEmail', 'website', 'websiteUrl',
-  'city', 'region', 'regionCode', 'country', 'serviceArea',
+  'city', 'region', 'regionCode', 'country', 'serviceArea', 'about',
   'businessNumber', 'taxLabel', 'currency', 'locale', 'timeZone'
 ]);
 
@@ -990,6 +992,8 @@ export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   spec('email', 'Business email', 'Where customers reply — printed on your quotes and invoices.', 'text', { needsKind: 'email' }),
   spec('etransferEmail', 'E-transfer address', 'Where customers send money. Usually the same as your business email.', 'text', { needsKind: 'email' }),
   spec('website', 'Website', 'Printed in the footer of every customer document.', 'text'),
+  spec('serviceArea', 'Where you work', 'Towns you cover. Blank: your town.', 'text'),
+  spec('about', 'About your business', 'A line or two about you.', 'text'),
   spec('city', 'Town', "Map links land in the right place, and the crew's weather forecast is for here.", 'text'),
   spec('region', 'Province', 'Spelled out, e.g. Ontario.', 'text'),
   spec('latitude', 'Forecast latitude', 'Only to pin the weather somewhere other than your town — it is worked out from the town otherwise.', 'text', { needsKind: 'geo' }),

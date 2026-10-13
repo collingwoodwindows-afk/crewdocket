@@ -151,6 +151,12 @@
       paths: ['business.phone', 'business.email', 'business.etransferEmail', 'business.website', 'business.reviewUrl']
     },
     {
+      key: 'web',
+      label: 'Your website page',
+      help: 'What customers see at your request-form link: a page with your services, prices if you show them, and a way to ask for a quote.',
+      paths: ['business.about', 'business.serviceArea']
+    },
+    {
       key: 'place',
       label: 'Place',
       help: 'Keeps map links landing in the right town and the weather strip on your sky.',

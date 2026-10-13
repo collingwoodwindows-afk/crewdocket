@@ -16,7 +16,7 @@ const crypto = require('crypto');
 const PUBLIC_BUSINESS_KEYS = Object.freeze([
   'name', 'legalName', 'shortName', 'tagline', 'ownerName', 'ownerFirstName', 'signoff',
   'phone', 'phoneE164', 'email', 'etransferEmail', 'website', 'websiteUrl',
-  'city', 'region', 'regionCode', 'country', 'serviceArea',
+  'city', 'region', 'regionCode', 'country', 'serviceArea', 'about',
   'businessNumber', 'taxLabel', 'currency', 'locale', 'timeZone'
 ]);
 
