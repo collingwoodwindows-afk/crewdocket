@@ -23,8 +23,7 @@ Shipped this program: AI quote writer · move the day · job photos on
 invoices · customer page asks (change day, book again) · quote templates ·
 raise prices · calendar sync. Next:
 
-1. **Referral program** — customers' "send a friend" link, referred requests
-   tagged, thank-you credit off the referrer's next bill. *(in flight)*
+1. **Referral program** — shipped 2026-10-13.
 2. **Customer sign-off** — the customer signs on the crew's phone when the
    job's done; the signature rides on the invoice.
 3. **Photos on the customer page** — done jobs show their before/after.
@@ -95,3 +94,6 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 - 2026-10-12 AI quote writer — shipped, hidden until keyed.
 - 2026-10-13 Move the day · photos on invoices · customer asks · templates ·
   raise prices · calendar sync — shipped. Program written.
+- 2026-10-13 Referral program — shipped (A1).
+- 2026-10-13 AI gateway (B0: caps, metering, kill switch) + Ask CrewDocket
+  (B1: app-run tools, Confirm cards) — shipped, hidden until keyed.
