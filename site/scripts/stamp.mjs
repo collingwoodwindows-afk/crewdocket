@@ -30,7 +30,12 @@ function stampUrl(url) {
 }
 
 let stale = 0;
-for (const page of readdirSync(SITE).filter((f) => f.endsWith('.html') && !f.endsWith('.source.html'))) {
+// Top-level pages, and the help guides in help/.
+const PAGES = [
+  ...readdirSync(SITE).filter((f) => f.endsWith('.html') && !f.endsWith('.source.html')),
+  ...(existsSync(join(SITE, 'help')) ? readdirSync(join(SITE, 'help')).filter((f) => f.endsWith('.html')).map((f) => 'help/' + f) : [])
+];
+for (const page of PAGES) {
   const before = readFileSync(join(SITE, page), 'utf8');
   const after = before
     .replace(/(\s(?:href|src)=")([^"]+)(")/g, (m, a, url, z) => a + stampUrl(url) + z)

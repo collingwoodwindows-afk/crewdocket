@@ -19,7 +19,11 @@ const SIGNUP = 'https://app.crewdocket.com/#/signup';
 const fails = [];
 const fail = (m) => fails.push(m);
 
-const pages = readdirSync(SITE).filter((f) => f.endsWith('.html') && !f.endsWith('.source.html'));
+// Top-level pages, and the help guides in help/ (scripts/build-help.mjs).
+const pages = [
+  ...readdirSync(SITE).filter((f) => f.endsWith('.html') && !f.endsWith('.source.html')),
+  ...(existsSync(join(SITE, 'help')) ? readdirSync(join(SITE, 'help')).filter((f) => f.endsWith('.html')).map((f) => 'help/' + f) : [])
+];
 
 function localTarget(url) {
   const [path] = url.split(/[?#]/);

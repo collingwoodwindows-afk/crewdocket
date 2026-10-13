@@ -724,6 +724,11 @@
           <span>Settings</span>
         </a>
       {/if}
+      <!-- Help — the how-to guides, in a sheet over whatever you're on. -->
+      <button type="button" class="foot-link foot-btn" onclick={() => window.dispatchEvent(new CustomEvent('help:open'))}>
+        <Icon name="help" size={14} />
+        <span>Help</span>
+      </button>
 
       <!-- Brand mark — small wordmark above the legacy link. Anchors the
            sidebar visually. Operator's wordmark + product badge, resolved:
@@ -1013,6 +1018,10 @@
           </nav>
         {/if}
 
+        <button class="vm-item" onclick={() => { closeMore(); window.dispatchEvent(new CustomEvent('help:open')); }} type="button">
+          <span class="vm-mark vm-mark-help"><Icon name="help" size={13} /></span>
+          <span class="vm-label-text">Help</span>
+        </button>
         <button class="vm-item vm-signout" onclick={() => { closeMore(); doSignOut(); }} type="button">
           <span class="vm-mark vm-mark-out"><Icon name="arrow-left" size={12} /></span>
           <span class="vm-label-text">Sign out</span>
@@ -1188,6 +1197,7 @@
   }
   .vm-mark[data-role="admin"]   { background: var(--cwc-cobalt); }
   .vm-mark[data-role="cleaner"] { background: rgba(255,255,255,0.10); color: var(--ink-1); }
+  .vm-mark.vm-mark-help { background: rgba(255,255,255,0.06); color: var(--ink-1); border: 1px solid var(--line-2); }
   .vm-mark.vm-mark-out { background: rgba(248,113,113,0.18); color: var(--negative); border: 1px solid rgba(248,113,113,0.40); }
   .vm-label-text { flex: 1; font-weight: 600; }
   .vm-signout { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--negative); }
@@ -1324,6 +1334,7 @@
   }
   /* Settings — a chassis link, not a nav destination. Quieter than a
      .nav-link (no badge slot, no 3px rail), louder than .back-link. */
+  .foot-btn { appearance: none; background: none; border: 0; font: inherit; cursor: pointer; text-align: left; }
   .foot-link {
     display: inline-flex;
     align-items: center;

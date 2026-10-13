@@ -109,6 +109,18 @@
     return () => window.removeEventListener('moveday:open', on);
   });
 
+  // The help guides — 'help:open' with { slug?, q? }, from search, the menu
+  // under your initials and the sidebar. Same fetch-then-latch contract.
+  let helpSheet = $state(null);
+  $effect(() => {
+    const on = async (e) => {
+      try { await import('./HelpSheet.svelte'); } catch { return; }
+      helpSheet = { slug: String(e?.detail?.slug || ''), q: String(e?.detail?.q || ''), n: (helpSheet?.n || 0) + 1 };
+    };
+    window.addEventListener('help:open', on);
+    return () => window.removeEventListener('help:open', on);
+  });
+
   // Same fetch-then-latch contract as the assistant above.
   async function toggleHelp() {
     if (helpOpen) { helpOpen = false; return; }
@@ -257,6 +269,12 @@
 {#if moveDay}
   {#await import('./MoveDaySheet.svelte') then M}
     <M.default request={moveDay} />
+  {/await}
+{/if}
+
+{#if helpSheet}
+  {#await import('./HelpSheet.svelte') then M}
+    <M.default request={helpSheet} />
   {/await}
 {/if}
 

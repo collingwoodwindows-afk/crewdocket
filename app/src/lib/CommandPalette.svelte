@@ -138,7 +138,8 @@
       // The first-run guide, on the same event rail as quickadd:* above. It is
       // in BOTH lists on purpose: the crew track is the half of the guide with
       // no other door, since /settings is owner-only.
-      { key: 'a:onboarding', kind: 'action', icon: 'sparkle', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } }
+      { key: 'a:onboarding', kind: 'action', icon: 'sparkle', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } },
+      { key: 'a:help',       kind: 'action', icon: 'help', label: 'Help',             hint: 'How-to guides for every screen', onclick: () => { window.dispatchEvent(new CustomEvent('help:open')); } }
     ];
     if (!isManager) return baseActions;
     return [
@@ -153,7 +154,8 @@
       { key: 'a:reports',    kind: 'action', icon: 'trending-up', label: 'Open reports',     hint: 'Owner P&L · period filters · CSV export', onclick: () => { openReports(); } },
       { key: 'a:owner',      kind: 'action', icon: 'dollar', label: 'Profit & loss',    hint: 'Money · P&L · AR · activity', onclick: () => { openOwner(); } },
       { key: 'a:templates',  kind: 'action', icon: 'messages', label: 'Manage templates', hint: 'Edit SMS templates',         onclick: () => { navigate('/comms'); setTimeout(() => window.dispatchEvent(new CustomEvent('templates:open')), 300); } },
-      { key: 'a:onboarding', kind: 'action', icon: 'sparkle', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } }
+      { key: 'a:onboarding', kind: 'action', icon: 'sparkle', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } },
+      { key: 'a:help',       kind: 'action', icon: 'help', label: 'Help',             hint: 'How-to guides for every screen', onclick: () => { window.dispatchEvent(new CustomEvent('help:open')); } }
     ];
   });
 
@@ -633,6 +635,22 @@
     return null;
   }
 
+  // The help guides, fetched the first time something is typed (they're not
+  // needed to open the palette). A match shows under "Help" and opens the
+  // guide in the help sheet.
+  let helpMod = $state(null);
+  $effect(() => {
+    if (!open || helpMod || !q.trim()) return;
+    import('./help/articles.js').then((m) => { helpMod = m; }).catch(() => {});
+  });
+  function helpRows(term) {
+    if (!helpMod) return [];
+    return helpMod.searchHelp(term, 3)
+      .filter((a) => isManager || a.crew)
+      .map((a) => ({ key: 'h:' + a.slug, kind: 'action', icon: 'help', label: a.title, hint: a.summary, group: 'Help',
+        onclick: () => window.dispatchEvent(new CustomEvent('help:open', { detail: { slug: a.slug } })) }));
+  }
+
   const results = $derived.by(() => {
     const term = q.trim();
     if (!term) {
@@ -687,7 +705,9 @@
     // No matches on a real query → offer to CREATE, prefilled with the term.
     // Managers only (cleaners shouldn't mint clients/jobs from a typo). This
     // turns a dead end into an action: type a new name, press Enter, book it.
+    const help = helpRows(term);
     if (items.length === 0 && answers.length === 0) {
+      if (help.length) return help;
       if (!isManager) return [];
       return [
         { key: 'new:client', kind: 'action', label: `Create client “${term}”`, hint: 'Add to your book — name prefilled',
@@ -702,7 +722,7 @@
     // The answer block owns the top; ranked matches get one divider so it
     // reads as a second section rather than more of the same answer.
     if (answers.length && ranked.length) ranked[0] = { ...ranked[0], group: 'Matches' };
-    return [...answers, ...ranked];
+    return [...answers, ...ranked, ...help];
   });
 
   $effect(() => {

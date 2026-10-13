@@ -366,6 +366,7 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#questions">Questions</a></li>
           <li><a href="/moving-from-jobber">Moving from Jobber</a></li>
+          <li><a href="/help">Help</a></li>
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Company">
