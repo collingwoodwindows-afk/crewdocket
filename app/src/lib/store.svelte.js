@@ -1586,6 +1586,12 @@ export async function mintInvoiceShare(num) {
     // (functions/share-photos-fns.js reads these two).
     jobId: inv.jobId ?? null,
     showPhotos: inv.jobId != null && inv.jobId !== '' && inv.hidePhotos !== true,
+    // The customer's sign-off on the job, when there is one (lib/signoff.js
+    // shareSignoff — inlined: the store is on the boot path).
+    signoff: (() => {
+      const s = inv.jobId != null ? store.jobs.find((x) => x.id === inv.jobId)?.signoff : null;
+      return s && s.name && s.at ? { name: s.name, at: s.at, statement: s.statement || '', ...(s.url ? { url: s.url } : {}) } : null;
+    })(),
     // ...and whether that link is still live. The webhook retires a spent
     // link on the INVOICE row (stripeLinkActive:false, so nothing offers a
     // link Stripe has already closed) but merges only `amountPaid` onto this

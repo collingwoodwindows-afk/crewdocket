@@ -1384,3 +1384,18 @@ export function photoSize(bytes) {
   if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+// ─── Sign-off ─────────────────────────────────────────────────────────────
+// The customer's signature when the job's done (SignOff.svelte). A small PNG
+// under photos/signoffs/<jobId>/, kept apart from the job's photo strip so it
+// never shows up as a "photo from the job".
+/** Upload a sign-off signature → { path, url }. */
+export async function uploadSignoff(jobId, blob) {
+  if (DEMO) return { path: '', url: '' };
+  if (!blob || !/^image\/png$/.test(blob.type || '')) throw new Error('The signature couldn\'t be saved — try again.');
+  const prefix = photoPrefix('signoffs', jobId);
+  const name = `signoff-${Date.now()}.png`;
+  const r = fileRef(`${prefix}/${name}`);
+  await uploadBytesResumable(r, blob, { contentType: 'image/png', customMetadata: { kind: 'signoff', uploadedBy: String(viewerName() || '').slice(0, 60), uploadedAt: new Date().toISOString() } });
+  return { path: `${prefix}/${name}`, url: await getDownloadURL(r) };
+}

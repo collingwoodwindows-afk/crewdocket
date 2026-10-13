@@ -42,6 +42,7 @@
   import JobChecklist from './JobChecklist.svelte';
   import DayAsk from './DayAsk.svelte';
   import SpottedWork from './SpottedWork.svelte';
+  import SignOff from './SignOff.svelte';
   import InlineEdit from './InlineEdit.svelte';
   import AnimatedNumber from './AnimatedNumber.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
@@ -1276,6 +1277,12 @@
                  and the office quotes it in a tap. -->
             {#if hasArrived || hasStarted || isDone || canEdit || job.spotted}
               <SpottedWork {job} client={c} />
+            {/if}
+
+            <!-- The customer signs on the crew's phone when it's done; it
+                 shows on the invoice they open. -->
+            {#if hasStarted || isDone || job.signoff}
+              <SignOff {job} client={c} />
             {/if}
 
             {#if hasArrived || hasStarted || isDone}
