@@ -10,6 +10,7 @@
     "test": "node test/orgs.test.cjs && node test/texting.test.cjs && node test/media-rehost.test.cjs && node test/http.test.cjs && node test/leads.test.cjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0",
     "firebase-admin": "^13.0.0",
     "firebase-functions": "^6.0.0",
     "web-push": "^3.6.7"

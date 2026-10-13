@@ -282,6 +282,9 @@ exports.platformOverview = require('./platform-fns.js').platformOverview;
 exports.platformTexting = require('./platform-fns.js').platformTexting;
 exports.platformErrors = require('./platform-fns.js').platformErrors;
 
+// ─── The AI quote writer: a description in, price-book lines out ─────────
+exports.aiQuoteDraft = require('./ai-fns.js').aiQuoteDraft;
+
 // ─── Online booking: the days a customer may pick on a quote ─────────────
 exports.bookingDays = require('./booking-fns.js').bookingDays;
 

@@ -26,6 +26,8 @@
   import Button from './Button.svelte';
   import Icon from './Icon.svelte';
   import { wantsItLine } from './acceptTiming.js';
+  import AiQuoteDraft from './AiQuoteDraft.svelte';
+  import { draftItems, leadSeed } from './aiDraft.js';
   import { autofocus } from './actions.js';
   import DrillShell from './DrillShell.svelte';
   import InlineEdit from './InlineEdit.svelte';
@@ -454,6 +456,21 @@
       serviceKey: svc.key
     }];
     await saveItems(next, svc.priced ? 'Added: ' + svc.label : 'Added: ' + svc.label + ' — put in your price on the line');
+  }
+  // The AI writer's lines, onto the end of the quote — one undo takes them
+  // all back off.
+  async function addDraftLines(lines) {
+    const added = draftItems(lines, serviceBook, newItemKey);
+    if (!added.length) return false;
+    if (!(await saveItems([...items, ...added]))) return false;
+    const keys = new Set(added.map((a) => a._key));
+    const unpriced = added.filter((a) => !a.rate).length;
+    toast.undo(
+      `Added ${added.length} line${added.length === 1 ? '' : 's'}` + (unpriced ? ` — ${unpriced} need${unpriced === 1 ? 's' : ''} a price` : ''),
+      () => saveItems(items.filter((it) => !keys.has(it._key))),
+      { undoVerb: 'take those lines off' }
+    );
+    return true;
   }
   async function addDiscount(percent = false) {
     const next = [...items, {
@@ -1477,6 +1494,9 @@
 
               <!-- Line items table -->
               <h4>Line items <span class="dim">· {items.length}</span></h4>
+              {#key quoteId}
+                <AiQuoteDraft book={serviceBook} seed={items.length === 0 ? leadSeed(l) : ''} expanded={items.length === 0} ondraft={addDraftLines} />
+              {/key}
               {#if items.length === 0}
                 <p class="empty-inline">No lines yet — add a service below, or a blank line. The customer preview stays empty until this quote has at least one line.</p>
               {:else}
