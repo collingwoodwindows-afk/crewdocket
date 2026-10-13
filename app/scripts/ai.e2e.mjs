@@ -43,7 +43,7 @@ try {
   const me = await signIn(owners[1]);
   const org = me.org;
   console.log('ai quote e2e');
-  await fetch(`${FS}/orgs/${org}/usage/ai-${today()}`, { method: 'DELETE', headers: ADMIN });
+  await fetch(`${FS}/orgs/${org}/usage/ai-day-${today()}`, { method: 'DELETE', headers: ADMIN });
 
   const probe = await callable(me.token, { probe: true });
   ok(probe.ok && probe.configured === true, 'probe: the key is set', JSON.stringify(probe));
@@ -78,23 +78,25 @@ try {
   ok(shown.includes('Kowalski'), 'it is shown the job');
   ok(!('thinking' in body) && !('temperature' in body), 'no stale sampling or thinking params');
 
-  const usage = await (await fetch(`${FS}/orgs/${org}/usage/ai-${today()}`, { headers: ADMIN })).json();
-  ok(Number(usage.fields?.drafts?.integerValue) === 1, 'the day\'s count went up', JSON.stringify(usage.fields));
+  const usage = await (await fetch(`${FS}/orgs/${org}/usage/ai-day-${today()}`, { headers: ADMIN })).json();
+  ok(Number(usage.fields?.calls?.mapValue?.fields?.quote?.integerValue) === 1, "the day's count went up", JSON.stringify(usage.fields));
+  const month = await (await fetch(`${FS}/orgs/${org}/usage/ai-${today().slice(0, 7)}`, { headers: ADMIN })).json();
+  ok(Number(month.fields?.inputTokens?.integerValue) >= 100 && Number(month.fields?.features?.mapValue?.fields?.quote?.mapValue?.fields?.calls?.integerValue) >= 1, 'the month is metered: tokens, by feature', JSON.stringify(month.fields).slice(0, 200));
 
   const declined = await callable(me.token, { text: 'refuse-me please' });
   ok(declined.ok && declined.lines.length === 0 && declined.questions.length === 1, 'a declined answer: no lines, one plain note', JSON.stringify(declined));
 
-  await fetch(`${FS}/orgs/${org}/usage/ai-${today()}?updateMask.fieldPaths=drafts`, { method: 'PATCH', headers: ADMIN, body: JSON.stringify({ fields: { drafts: { integerValue: '100' } } }) });
+  await fetch(`${FS}/orgs/${org}/usage/ai-day-${today()}?updateMask.fieldPaths=calls`, { method: 'PATCH', headers: ADMIN, body: JSON.stringify({ fields: { calls: { mapValue: { fields: { quote: { integerValue: '100' } } } } } }) });
   const before = fake.state.calls.length;
   const capped = await callable(me.token, { text: 'mow the lawn' });
   ok(capped.status === 'RESOURCE_EXHAUSTED' && capped.error === 'daily-cap', 'the daily cap holds', JSON.stringify(capped));
   ok(fake.state.calls.length === before, '…before the model is called');
-  await fetch(`${FS}/orgs/${org}/usage/ai-${today()}`, { method: 'DELETE', headers: ADMIN });
+  await fetch(`${FS}/orgs/${org}/usage/ai-day-${today()}`, { method: 'DELETE', headers: ADMIN });
 
   fake.close();
   const dead = await callable(me.token, { text: 'mow the lawn' });
   ok(dead.status === 'UNAVAILABLE' && dead.error === 'ai-failed', 'the API down: a plain failure, no crash', JSON.stringify(dead));
-  await fetch(`${FS}/orgs/${org}/usage/ai-${today()}`, { method: 'DELETE', headers: ADMIN });
+  await fetch(`${FS}/orgs/${org}/usage/ai-day-${today()}`, { method: 'DELETE', headers: ADMIN });
 } finally {
   fake.close();
 }

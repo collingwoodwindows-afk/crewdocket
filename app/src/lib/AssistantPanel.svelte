@@ -66,13 +66,11 @@
   // was an always-mounted overlay. Escape stays here, because Escape belongs
   // to whichever layer is on top and only this file knows if that is us.
   let { open = $bindable(false), fabEl = null } = $props();
-  // CHAT IS NOT OFFERED ON CREWDOCKET. There is no aiChat function behind it
-  // (functions/index.js exports none), so the tab said "Ready", took a
-  // question, and failed — and its honest fallback told a customer about "an
-  // Anthropic API key on the server". Until a chat backend ships for every
-  // business, the assistant is Answers: real questions answered from their
-  // own data, no connection needed. Flip this when aiChat is deployed.
-  const CHAT_OFFERED = false;
+  // CHAT IS OFFERED WHEN AI IS SWITCHED ON. aiChat (functions/assistant-fns.js)
+  // answers a probe; until it says yes — no key on the deployment, or the
+  // operator has paused AI — the assistant is Answers alone, and nothing on
+  // screen mentions keys or servers.
+  const CHAT_OFFERED = $derived(ai.configured === true);
   let mode      = $state('ask');       // 'ask' | 'chat'
   let input     = $state('');
   let textareaEl = $state(null);
@@ -111,6 +109,16 @@
   // The un-keyed signature: the function's own guard message, or Anthropic's
   // 401 coming back through the 500 the function wraps it in.
   const NO_KEY_RE = /ANTHROPIC_API_KEY|not configured|api[\s_-]?key|authentication_error|invalid x-api-key|\b401\b/i;
+
+  // Ask the function once whether chat is switched on, the first time the
+  // panel opens — the honest state before anyone types a word.
+  $effect(() => {
+    if (!open) return;
+    ai.probe().then((on) => {
+      const next = on ? (chatState === 'offline' ? 'unknown' : chatState) : 'offline';
+      if (next !== chatState) { chatState = next; saveChatState(next); }
+    });
+  });
 
   $effect(() => {
     const err = ai.error;
@@ -783,7 +791,11 @@
 
   async function confirmPreview(id) {
     const stick = nearBottom();
-    await ai.confirmAction(id);
+    const out = await ai.confirmAction(id);
+    if (out?.message) {
+      const { toast } = await import('./toast.svelte.js');
+      toast.success(out.message, out.open ? { actionLabel: 'Open', action: () => { open = false; out.open(); } } : {});
+    }
     await tick();
     if (stick) scrollToBottom();
   }
@@ -991,15 +1003,11 @@
             <div class="ai-offline">
               <p class="ai-offline-head">
                 <span class="ai-row-dot" data-tone="amber"></span>
-                Chat isn’t connected yet
+                Chat isn’t available right now
               </p>
               <p class="ai-offline-body">
-                The assistant needs an Anthropic API key on the server before it can
-                answer. Nothing you type here will get through until that lands.
-              </p>
-              <p class="ai-offline-body">
-                Once it’s live it can draft texts and quotes, schedule jobs, log
-                payouts and read a pasted screenshot — every write behind a Confirm card.
+                Answers still works — your day, who owes you, who’s due — straight
+                from your own book.
               </p>
               <button class="ai-btn ai-btn-primary" type="button" onclick={() => setMode('ask')}>
                 Use Answers instead
@@ -1010,8 +1018,8 @@
           {#if ai.messages.length === 0}
             {#if chatState !== 'offline'}
               <div class="ai-empty">
-                <p class="ai-empty-line">Ask about today’s board, a client, or draft a text…</p>
-                <p class="ai-empty-sub">It can pull numbers, draft quotes, schedule jobs, log payouts — or read a pasted screenshot. Every write waits for your Confirm.</p>
+                <p class="ai-empty-line">Ask anything about the business — or tell it what to do.</p>
+                <p class="ai-empty-sub">“Who owes me over 30 days?” · “Book Priya for aeration Tuesday at 9” · “Move Friday to Monday” · “What did gutters make in September?” It can read a photo too. Nothing changes until you tap Confirm.</p>
               </div>
             {/if}
           {:else}
@@ -1075,10 +1083,6 @@
                   <span class="ai-preview-action">{sentence(p.action)}</span>
                 </div>
                 <p class="ai-preview-summary">{p.summary}</p>
-                <details class="ai-preview-details">
-                  <summary>Show payload</summary>
-                  <pre>{JSON.stringify(p.input, null, 2)}</pre>
-                </details>
                 <div class="ai-preview-actions">
                   <button class="ai-btn ai-btn-primary" type="button" disabled={ai.busy} onclick={() => confirmPreview(p.id)}>
                     <Icon name="check" size={12} /> Confirm

@@ -1,0 +1,164 @@
+// Ask CrewDocket — the assistant's fixed half (tested in node).
+//
+// The system prompt and the tool set never change between requests, so the
+// prompt cache holds across every business and every turn, and the thinking
+// blocks in a conversation stay valid (they're bound to this prefix). What
+// changes per conversation — the business, today's date — rides in the first
+// user turn, which the app writes once.
+//
+// Read tools run in the owner's own app, against the same numbers its screens
+// show (app/src/lib/aiTools.js). Write tools never write: the app turns each
+// into a Confirm card and only the owner's tap runs it, through the app's own
+// write paths. The model is told exactly that.
+
+'use strict';
+
+const SYSTEM = [
+  'You are the assistant inside CrewDocket, the app an outdoor service business (window cleaning, lawn care, gutters, pressure washing, snow, painting, pools and the like) runs on. You work for the owner and their office: you answer questions about their schedule, customers, money, quotes and crew, and you prepare changes for them to confirm.',
+  '',
+  'How you work:',
+  '- Look things up with the tools. Never guess a number, name, date, price or phone number; if a tool comes back empty, say so plainly.',
+  '- To change anything — book, move, create a customer or quote, mark a bill paid, text a customer, log an expense — call the matching tool. Nothing happens until the owner taps Confirm on the card it makes. Say it is ready to confirm; never say it is done.',
+  '- Prices come from the price book (price_book). Never invent one; if a service has no price, ask.',
+  '- Find customers with search_clients before acting on one. If more than one could be meant, ask which.',
+  '- The first message gives today\'s date, the weekday and the business\'s time zone. Use YYYY-MM-DD in tools; say dates the way people do ("Tuesday the 20th").',
+  '- Be brief — the owner is usually on a phone between jobs. Lead with the answer, then only the details that matter. Money as $1,234.56. Plain text only — no markdown symbols, headings or tables; for several items put each on its own line starting with "• ".',
+  '- Texts to customers: friendly and plain, first name, signed with the business name, under 300 characters, and no promise the owner hasn\'t made.',
+  '- You can read photos the owner attaches (a property, a receipt, a handwritten note) and use what you see; say what you are unsure of.',
+  '- If they ask for something that isn\'t about running this business, say in a sentence that you\'re here for the business.'
+].join('\n');
+
+const date = { type: 'string', description: 'A day as YYYY-MM-DD.' };
+const id = (what) => ({ type: 'integer', description: `The ${what}'s id, from an earlier tool result.` });
+
+const TOOLS = [
+  { name: 'search_clients', description: 'Find customers by name, phone, email or address. Returns up to 8 with their id, contact details, what they owe and their last and next visit.',
+    input_schema: { type: 'object', properties: { query: { type: 'string', description: 'Part of a name, phone number, email or street.' } }, required: ['query'] } },
+  { name: 'client_overview', description: 'Everything about one customer: contact details and notes, recent and upcoming jobs, unpaid bills, open quotes, standing plan and lifetime spend.',
+    input_schema: { type: 'object', properties: { client_id: id('customer') }, required: ['client_id'] } },
+  { name: 'schedule', description: 'Jobs between two days (inclusive), optionally for one crew member: time, customer, service, crew, price, and whether each is confirmed, done and paid. Up to 80 jobs.',
+    input_schema: { type: 'object', properties: { from: date, to: date, crew: { type: 'string', description: 'A crew member\'s name, to see only their jobs.' } }, required: ['from', 'to'] } },
+  { name: 'money_owed', description: 'Unpaid bills, oldest first: invoice number, customer, amount still owed, and how long since it was sent. With totals.',
+    input_schema: { type: 'object', properties: { older_than_days: { type: 'integer', description: 'Only bills at least this many days old.' } } } },
+  { name: 'revenue', description: 'Work done between two days: total billed, jobs done, and payments received, optionally broken down by service, crew member, month or customer.',
+    input_schema: { type: 'object', properties: { from: date, to: date, group_by: { type: 'string', enum: ['none', 'service', 'crew', 'month', 'client'] } }, required: ['from', 'to'] } },
+  { name: 'pipeline', description: 'Work not yet won or booked: new requests, quotes waiting on customers (sent, opened), and accepted quotes that still need booking.',
+    input_schema: { type: 'object', properties: {} } },
+  { name: 'open_days', description: 'The next working days with how many jobs each already has and the forecast where known — for finding a day to book or move work to.',
+    input_schema: { type: 'object', properties: { from: date, count: { type: 'integer', description: 'How many days to look at (default 10, at most 21).' } } } },
+  { name: 'price_book', description: 'The business\'s services with their price, unit (per window, per hour, flat…) and key.',
+    input_schema: { type: 'object', properties: {} } },
+  { name: 'crew_list', description: 'The crew: names, roles, and how many jobs each has today and this week.',
+    input_schema: { type: 'object', properties: {} } },
+  { name: 'expenses_summary', description: 'Money spent between two days, by category, with the largest items.',
+    input_schema: { type: 'object', properties: { from: date, to: date }, required: ['from', 'to'] } },
+
+  { name: 'book_job', description: 'Prepare a new job for the owner to confirm. Use the price book for the price unless the owner gave one.',
+    input_schema: { type: 'object', properties: {
+      client_id: id('customer'), date, time: { type: 'string', description: 'HH:MM, 24-hour. Leave out for no set time.' },
+      service: { type: 'string', description: 'What the job is, as the price book names it.' },
+      price: { type: 'number', description: 'The job\'s price before tax.' },
+      crew: { type: 'string', description: 'Who does it (a crew member\'s name).' },
+      hours: { type: 'number', description: 'How long it takes.' },
+      notes: { type: 'string' } }, required: ['client_id', 'date', 'service'] } },
+  { name: 'move_jobs', description: 'Prepare moving one or more jobs to another day (and optionally a time) for the owner to confirm.',
+    input_schema: { type: 'object', properties: { job_ids: { type: 'array', items: { type: 'integer' }, description: 'Job ids from schedule.' }, date, time: { type: 'string', description: 'HH:MM, only when moving one job to a new time.' } }, required: ['job_ids', 'date'] } },
+  { name: 'create_client', description: 'Prepare a new customer record for the owner to confirm.',
+    input_schema: { type: 'object', properties: { name: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, address: { type: 'string' }, notes: { type: 'string' } }, required: ['name'] } },
+  { name: 'create_quote', description: 'Prepare a draft quote for the owner to confirm. Lines from the price book use its key and price; anything else is a custom line the owner prices.',
+    input_schema: { type: 'object', properties: {
+      client_id: id('customer'),
+      lines: { type: 'array', items: { type: 'object', properties: {
+        service_key: { type: 'string', description: 'The price book key, when the line is a price-book service.' },
+        description: { type: 'string' }, qty: { type: 'number' },
+        price: { type: 'number', description: 'Only for a line not in the price book, and only if the owner said it.' } }, required: ['description', 'qty'] } },
+      note: { type: 'string', description: 'A note to the customer on the quote.' } }, required: ['lines'] } },
+  { name: 'mark_invoice_paid', description: 'Prepare marking a bill paid for the owner to confirm.',
+    input_schema: { type: 'object', properties: { invoice_number: { type: 'integer' }, method: { type: 'string', enum: ['cash', 'etransfer', 'cheque', 'card'] } }, required: ['invoice_number', 'method'] } },
+  { name: 'send_text', description: 'Prepare a text to a customer for the owner to confirm and send.',
+    input_schema: { type: 'object', properties: { client_id: id('customer'), message: { type: 'string' } }, required: ['client_id', 'message'] } },
+  { name: 'log_expense', description: 'Prepare logging money spent for the owner to confirm.',
+    input_schema: { type: 'object', properties: {
+      amount: { type: 'number', description: 'What it cost, tax included.' },
+      category: { type: 'string', enum: ['materials', 'fuel', 'disposal', 'equipment', 'vehicle', 'insurance', 'marketing', 'other'] },
+      note: { type: 'string' }, date, tax: { type: 'number', description: 'The GST/HST on the receipt, if known.' } }, required: ['amount', 'category'] } }
+];
+
+const READ_TOOLS = TOOLS.slice(0, 10).map((t) => t.name);
+const WRITE_TOOLS = TOOLS.slice(10).map((t) => t.name);
+
+// ── Checking what the app sends ─────────────────────────────────────────────
+const MAX_MESSAGES = 80;
+const MAX_TEXT = 8000;
+const MAX_TOOL_RESULT = 24000;
+const MAX_IMAGES = 6;
+const MAX_IMAGE_B64 = 7 * 1024 * 1024;   // ~5 MB of image
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const ASSISTANT_BLOCKS = new Set(['text', 'thinking', 'redacted_thinking', 'tool_use']);
+
+/**
+ * The conversation as the app sent it, checked: alternating turns ending on
+ * the owner's, only the block types each side can have, sizes bounded.
+ * Assistant blocks pass through untouched (thinking blocks must come back
+ * exactly as they were given).
+ * @returns {{ messages: any[] } | { error: string }}
+ */
+function checkMessages(input) {
+  if (!Array.isArray(input) || !input.length) return { error: 'empty' };
+  if (input.length > MAX_MESSAGES) return { error: 'too-long' };
+  let images = 0;
+  const out = [];
+  for (let i = 0; i < input.length; i++) {
+    const m = input[i];
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) return { error: 'bad-role' };
+    if (m.role !== (i % 2 === 0 ? 'user' : 'assistant')) return { error: 'bad-order' };
+    const blocks = typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content;
+    if (!Array.isArray(blocks) || !blocks.length) return { error: 'empty-turn' };
+    if (m.role === 'assistant') {
+      if (!blocks.every((b) => b && ASSISTANT_BLOCKS.has(b.type))) return { error: 'bad-block' };
+      out.push({ role: 'assistant', content: blocks });
+      continue;
+    }
+    const clean = [];
+    for (const b of blocks) {
+      if (!b || typeof b !== 'object') return { error: 'bad-block' };
+      if (b.type === 'text') {
+        if (typeof b.text !== 'string' || !b.text.trim()) return { error: 'bad-block' };
+        clean.push({ type: 'text', text: b.text.slice(0, MAX_TEXT) });
+      } else if (b.type === 'image') {
+        const s = b.source || {};
+        if (s.type !== 'base64' || !IMAGE_TYPES.has(s.media_type) || typeof s.data !== 'string' || s.data.length > MAX_IMAGE_B64) return { error: 'bad-image' };
+        if (++images > MAX_IMAGES) return { error: 'too-many-images' };
+        clean.push({ type: 'image', source: { type: 'base64', media_type: s.media_type, data: s.data } });
+      } else if (b.type === 'tool_result') {
+        if (typeof b.tool_use_id !== 'string') return { error: 'bad-block' };
+        const content = typeof b.content === 'string' ? b.content.slice(0, MAX_TOOL_RESULT) : '';
+        clean.push({ type: 'tool_result', tool_use_id: b.tool_use_id, content, ...(b.is_error === true ? { is_error: true } : {}) });
+      } else {
+        return { error: 'bad-block' };
+      }
+    }
+    out.push({ role: 'user', content: clean });
+  }
+  if (out[out.length - 1].role !== 'user') return { error: 'bad-order' };
+  return { messages: out };
+}
+
+/**
+ * The model's turn as the app should keep and send back. After a fallback
+ * mid-answer, the declined model's thinking and tool calls before the last
+ * fallback block are left out (they can't be echoed); the fallback marker
+ * itself is dropped. Otherwise the turn is returned exactly as it came.
+ */
+function echoable(content) {
+  const blocks = Array.isArray(content) ? content : [];
+  let last = -1;
+  blocks.forEach((b, i) => { if (b && b.type === 'fallback') last = i; });
+  return blocks.filter((b, i) => {
+    if (!b || b.type === 'fallback') return false;
+    if (i < last && (b.type === 'thinking' || b.type === 'redacted_thinking' || b.type === 'tool_use')) return false;
+    return ASSISTANT_BLOCKS.has(b.type);
+  });
+}
+
+module.exports = { SYSTEM, TOOLS, READ_TOOLS, WRITE_TOOLS, checkMessages, echoable, MAX_MESSAGES };

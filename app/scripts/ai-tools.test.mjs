@@ -1,0 +1,152 @@
+// Ask CrewDocket, the app's tools: lookups answer from the app's own data
+// with the screens' own math; write tools are checked and worded as Confirm
+// cards and never write.
+//
+//   node scripts/ai-tools.test.mjs
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import * as T from '../src/lib/aiTools.js';
+
+const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+const read = (rel) => readFileSync(join(SRC, rel), 'utf8');
+let pass = 0;
+const failures = [];
+const ok = (c, n, d = '') => { if (c) pass++; else failures.push(n + (d ? ' — ' + d : '')); };
+const eq = (n, g, w) => ok(JSON.stringify(g) === JSON.stringify(w), n, `got ${JSON.stringify(g)}, want ${JSON.stringify(w)}`);
+
+const today = '2026-10-13';
+const ctx = {
+  today,
+  clients: [
+    { id: 1, name: 'Hal Whitmore', phone: '(705) 555-0123', address: '14 Birch Lane', email: 'hal@x.ca', notes: 'Side gate sticks', access: ['Gate code 1234'] },
+    { id: 2, name: 'Priya Nand', phone: '(705) 555-0181', address: '22 Orchard Cres' },
+    { id: 3, name: 'Theo Brandt', phone: '(705) 555-0192', address: '9 Mill St' },
+    { id: 4, name: 'Pat Priya-Smith', phone: '' },
+    { id: 9, name: 'Lead Person', type: 'lead' }
+  ],
+  jobs: [
+    { id: 1, clientId: 1, date: '2026-10-06', time: '10:00', service: 'Mow · standard lot', total: 55, cleaner: 'Jules', status: 'done', completedAt: 'x', paid: true },
+    { id: 2, clientId: 1, date: '2026-10-09', service: 'Mow · standard lot', total: 55, cleaner: 'Jules', status: 'done', completedAt: 'x' },
+    { id: 5, clientId: 2, date: '2026-10-16', time: '08:30', service: 'Mow · standard lot', total: 55, cleaner: 'Jules', status: 'confirmed' },
+    { id: 6, clientId: 3, date: '2026-10-16', time: '10:00', service: 'Core aeration', total: 90, cleaner: 'Marcus', status: 'scheduled' },
+    { id: 7, clientId: 2, date: '2026-10-16', time: '15:30', service: 'Mulch', total: 170, cleaner: 'Jules', status: 'scheduled' },
+    { id: 8, clientId: 3, date: '2026-10-17', service: 'Spring cleanup', total: 180, status: 'cancelled' },
+    { id: 9, clientId: 3, date: '2026-09-20', service: 'Core aeration', total: 90, cleaner: 'Marcus', status: 'done', completedAt: 'x' }
+  ],
+  invoices: [
+    { id: 1001, num: 1001, clientId: 1, date: '2026-10-06', grand: 62.15, paid: true, paidAt: '2026-10-07' },
+    { id: 1002, num: 1002, clientId: 1, date: '2026-08-20', sentAt: '2026-08-20', grand: 62.15 },
+    { id: 1003, num: 1003, clientId: 3, date: '2026-10-01', grand: 101.7, amountPaid: 50 },
+    { id: 1004, num: 1004, clientId: 2, date: '2026-10-10', grand: 10, void: true }
+  ],
+  quotes: [
+    { num: 2001, clientId: 2, status: 'sent', grand: 310, sentAt: '2026-10-08' },
+    { num: 2002, clientId: 3, status: 'viewed', grand: 120, viewedAt: '2026-10-12', sentAt: '2026-10-11' },
+    { num: 2003, clientId: 1, status: 'accepted', grand: 200, requestedDate: '2026-10-21' },
+    { num: 2004, clientId: 1, status: 'declined', grand: 99 }
+  ],
+  leads: [{ id: 1, name: 'Wren Okafor', service: 'Fall cleanup', status: 'new', createdAt: '2026-10-12T10:00:00Z', referredBy: { name: 'Priya Nand' } }, { id: 2, name: 'Old', status: 'lost' }],
+  expenses: [{ date: '2026-10-02', amount: 80, category: 'fuel', note: 'Truck' }, { date: '2026-10-05', amount: 240, category: 'materials', note: 'Mulch' }, { date: '2026-09-01', amount: 999, category: 'equipment' }],
+  series: [{ clientId: 1, active: true, service: 'Mow · standard lot', total: 55, frequency: 'weekly', nextDate: '2026-10-20' }],
+  book: [
+    { key: 'mow-standard', label: 'Mow · standard lot', rate: 55, unit: 'per visit', priced: true },
+    { key: 'sod-install', label: 'Sod supply and install', rate: 2.25, unit: 'per sq ft', priced: true },
+    { key: 'spring-cleanup', label: 'Spring cleanup', rate: 60, unit: 'per hour', priced: true },
+    { key: 'overseed', label: 'Overseeding', rate: 0, unit: 'per sq ft', priced: false },
+    { key: 'old', label: 'Old', rate: 5, unit: 'flat', hidden: true }
+  ],
+  crew: [{ name: 'Jules', role: 'crew' }, { name: 'Marcus', role: 'crew' }],
+  weatherFor: (d) => (d === '2026-10-14' ? { label: 'Rain', why: 'rain likely' } : null),
+  workdays: [1, 2, 3, 4, 5],
+  blocked: (c) => c.id === 3
+};
+const run = (n, i) => T.runTool(n, i, ctx);
+
+// ── Lookups ────────────────────────────────────────────────────────────────
+const s = run('search_clients', { query: 'priya' });
+eq('search: best match first, leads left out', s.matches.map((m) => m.name), ['Priya Nand', 'Pat Priya-Smith']);
+eq('…with what they owe and their next visit', [s.matches[0].owing, s.matches[0].next_visit], [0, '2026-10-16']);
+eq('search by phone digits', run('search_clients', { query: '555-0192' }).matches.map((m) => m.id), [3]);
+ok(/No customer matches/.test(run('search_clients', { query: 'zzz' }).note), 'nothing found says so');
+
+const o = run('client_overview', { client_id: 1 });
+eq('overview: lifetime, owing (paid and void bills left out), plan, access notes', [o.lifetime_billed, o.jobs_done, o.owing, o.unpaid_bills.map((b) => b.number), o.standing_plan.every, o.access],
+  [110, 2, 62.15, [1002], 'weekly', ['Gate code 1234']]);
+eq('…open quotes exclude declined', o.open_quotes.map((q) => q.number), [2003]);
+ok(/No customer/.test(run('client_overview', { client_id: 77 }).error), 'an unknown customer is an error the model can act on');
+
+const sch = run('schedule', { from: '2026-10-16', to: '2026-10-17' });
+eq('schedule: in time order, cancelled left out, with addresses', sch.jobs.map((j) => [j.id, j.time, j.client]), [[5, '08:30', 'Priya Nand'], [6, '10:00', 'Theo Brandt'], [7, '15:30', 'Priya Nand']]);
+eq('…and the day\'s total', [sch.count, sch.total], [3, 315]);
+eq('one crew member\'s day', run('schedule', { from: '2026-10-16', to: '2026-10-16', crew: 'jules' }).jobs.map((j) => j.id), [5, 7]);
+ok(/YYYY-MM-DD/.test(run('schedule', { from: 'friday', to: 'x' }).error), 'bad days are an error');
+
+const m = run('money_owed', {});
+eq('owed: oldest first, part-paid counts what\'s left, void and paid left out', m.bills.map((b) => [b.number, b.owing, b.days]), [[1002, 62.15, 54], [1003, 51.7, 12]]);
+eq('…totals and aging', [m.total, m.over_30_days, m.over_60_days], [113.85, 62.15, 0]);
+eq('only old bills', run('money_owed', { older_than_days: 30 }).bills.map((b) => b.number), [1002]);
+
+const rev = run('revenue', { from: '2026-10-01', to: '2026-10-31', group_by: 'crew' });
+eq('revenue: done work billed, payments received', [rev.jobs_done, rev.billed_before_tax, rev.payments_received], [2, 110, 62.15]);
+eq('…by crew', rev.by, [{ name: 'Jules', jobs: 2, billed: 110 }]);
+eq('by month, in order', run('revenue', { from: '2026-09-01', to: '2026-10-31', group_by: 'month' }).by.map((b) => b.name), ['2026-09', '2026-10']);
+
+const p = run('pipeline', {});
+eq('pipeline: new requests (with who referred them), quotes waiting, accepted to book', [p.new_requests, p.requests[0].referred_by, p.quotes_waiting, p.waiting_total, p.accepted_to_book.map((q) => [q.number, q.day_they_picked])],
+  [1, 'Priya Nand', 2, 430, [[2003, '2026-10-21']]]);
+
+const d = run('open_days', { from: '2026-10-14', count: 4 });
+eq('open days: working days only, with load and forecast', d.days.map((x) => [x.date, x.jobs, x.forecast || '']), [['2026-10-14', 0, 'Rain, rain likely'], ['2026-10-15', 0, ''], ['2026-10-16', 3, ''], ['2026-10-19', 0, '']]);
+eq('price book: hidden left out, unpriced has no price', run('price_book', {}).services.map((x) => [x.key, x.price]), [['mow-standard', 55], ['sod-install', 2.25], ['spring-cleanup', 60], ['overseed', null]]);
+eq('crew', run('crew_list', {}).crew.map((c) => [c.name, c.jobs_next_7_days]), [['Jules', 2], ['Marcus', 1]]);
+const ex = run('expenses_summary', { from: '2026-10-01', to: '2026-10-31' });
+eq('expenses: by category, largest first', [ex.total, ex.by_category.map((c) => c.category)], [320, ['materials', 'fuel']]);
+ok(/Unknown tool/.test(run('drop_tables', {}).error), 'an unknown tool is an error, not a crash');
+
+// ── Confirm cards ──────────────────────────────────────────────────────────
+const pv = (n, i) => T.previewFor(n, i, ctx);
+const b = pv('book_job', { client_id: 2, date: '2026-10-20', time: '9:00', service: 'mow · standard lot', crew: 'jules' });
+eq('book: the price-book name and price, the crew as written on the roster', [b.ok, b.input.service, b.input.total, b.input.cleaner, b.input.time], [true, 'Mow · standard lot', 55, 'Jules', '09:00']);
+eq('…worded for the card', b.summary, 'Book Mow · standard lot for Priya Nand — Tue, Oct 20 at 9am · $55.00 · Jules');
+eq('an hourly service isn\'t given a flat price', pv('book_job', { client_id: 2, date: '2026-10-20', service: 'Spring cleanup' }).input.total, 0);
+eq('the owner\'s own price wins', pv('book_job', { client_id: 2, date: '2026-10-20', service: 'Spring cleanup', price: 240 }).input.total, 240);
+ok(/search_clients first/.test(pv('book_job', { client_id: 99, date: '2026-10-20', service: 'x' }).error), 'book: an unknown customer');
+ok(/passed/.test(pv('book_job', { client_id: 2, date: '2026-10-01', service: 'x' }).error), 'book: not in the past');
+ok(/No one on the crew is called Bob/.test(pv('book_job', { client_id: 2, date: '2026-10-20', service: 'x', crew: 'Bob' }).error), 'book: an unknown crew member, with the real names');
+
+const mv = pv('move_jobs', { job_ids: [5, 7], date: '2026-10-19' });
+eq('move: several jobs', [mv.ok, mv.input.jobIds, mv.summary], [true, [5, 7], 'Move 2 jobs (Priya Nand, Priya Nand) to Mon, Oct 19']);
+ok(/already done/.test(pv('move_jobs', { job_ids: [1], date: '2026-10-19' }).error), 'move: not a finished job');
+ok(/one job at a time/.test(pv('move_jobs', { job_ids: [5, 7], date: '2026-10-19', time: '10:00' }).error), 'move: a new time only for one job');
+
+ok(/Already a customer: Hal Whitmore/.test(pv('create_client', { name: 'H Whitmore', phone: '705 555 0123' }).error), 'new customer: the duplicate is named');
+eq('new customer', pv('create_client', { name: 'Alex Moreau', phone: '613-555-0142' }).summary, 'Add Alex Moreau as a customer · 613-555-0142');
+
+const q = pv('create_quote', { client_id: 2, lines: [{ service_key: 'sod-install', description: 'Sod out back', qty: 400 }, { service_key: 'overseed', description: 'Overseed', qty: 300 }, { description: 'Remove wasp nest', qty: 1 }] });
+eq('quote: price-book prices only, unpriced and custom lines to price', q.input.items.map((x) => [x.description, x.rate, x.amount, x.serviceKey || null]), [['Sod out back', 2.25, 900, 'sod-install'], ['Overseed', 0, 0, 'overseed'], ['Remove wasp nest', 0, 0, null]]);
+ok(/\$900\.00 before tax \(2 lines to price\)/.test(q.summary), 'quote: worded with what\'s left to price', q.summary);
+ok(/No price-book service with key/.test(pv('create_quote', { lines: [{ service_key: 'gold', description: 'x', qty: 1 }] }).error), 'quote: a made-up key');
+
+eq('paid', pv('mark_invoice_paid', { invoice_number: 1003, method: 'etransfer' }).summary, 'Mark bill #1003 (Theo Brandt) paid — $51.70 by e-transfer');
+ok(/already paid/.test(pv('mark_invoice_paid', { invoice_number: 1001, method: 'cash' }).error), 'paid: not twice');
+ok(/No bill #1004/.test(pv('mark_invoice_paid', { invoice_number: 1004, method: 'cash' }).error), 'paid: not a void bill');
+ok(/opted out/.test(pv('send_text', { client_id: 3, message: 'hi' }).error), 'text: never to someone who opted out');
+ok(/no mobile number/.test(pv('send_text', { client_id: 4, message: 'hi' }).error), 'text: needs a number');
+eq('text', pv('send_text', { client_id: 2, message: 'See you Friday!' }).summary, 'Text Priya Nand: “See you Friday!”');
+eq('expense', pv('log_expense', { amount: 84.5, category: 'fuel', note: 'Truck', tax: 9.72 }).summary, 'Log $84.50 for fuel — Truck (Tue, Oct 13) · $9.72 tax');
+ok(/future/.test(pv('log_expense', { amount: 5, category: 'fuel', date: '2026-12-01' }).error), 'expense: not in the future');
+
+ok(/Today is Tuesday 2026-10-13 \(America\/Toronto\)/.test(T.contextLine({ business: 'Northfield Lawn', today, timeZone: 'America/Toronto', crew: ['Jules'] })), 'the conversation\'s first line: business, today, zone, crew');
+
+// ── Wiring ───────────────────────────────────────────────────────────────
+const eng = read('lib/ai.svelte.js');
+ok(/callFunction\('aiChat', \{ messages: api \}\)/.test(eng), 'the engine sends the whole history to aiChat');
+ok(/READ_TOOLS\.includes\(call\.name\)/.test(eng) && /previewFor\(call\.name/.test(eng), 'reads run here; writes become Confirm cards');
+ok(!/api\.splice|api\.shift|api = api\.slice/.test(eng), 'the history is append-only (thinking blocks stay valid)');
+ok(/import\('\.\/aiActions\.js'\)/.test(eng), 'only a Confirm tap loads the writer');
+const act = read('lib/aiActions.js');
+ok(/createJob\(/.test(act) && /moveJobs\(/.test(act) && /markInvoicePaid\(/.test(act) && /handoff: true/.test(act), 'confirmed actions go through the app\'s own write paths');
+
+console.log(`ai tools: ${pass} passed, ${failures.length} failed`);
+if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

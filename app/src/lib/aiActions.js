@@ -1,0 +1,68 @@
+// Ask CrewDocket — what a Confirm tap runs. Each action goes through the
+// app's own write path (the same one the screens use), so audit stamps, pay,
+// invoice links, customer pages and opt-outs behave exactly as if the owner
+// had done it by hand. The model never writes; only this file does, and only
+// on the owner's tap. Loaded on first Confirm.
+
+import { store, createJob, createClient, createQuote, markInvoicePaid } from './store.svelte.js';
+import { moveJobs } from './moveDayWrites.js';
+import { createExpense } from './expenseWrites.js';
+import { sendSMS, handoffSentence } from './comms.svelte.js';
+import { newDocumentTax } from './pay.js';
+import { invoiceTotals } from './format.js';
+import { openJob, openClient, openQuote } from './drills.svelte.js';
+
+const newKey = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : 'k' + Date.now() + Math.random());
+
+/**
+ * Run a confirmed action. Returns { message, open? } — `open` takes the owner
+ * to what was made. Throws (with the store's own sentence) when the write fails.
+ */
+export async function execute(action, input) {
+  switch (action) {
+    case 'book_job': {
+      const id = await createJob({ ...input }, { source: 'assistant' });
+      return { message: 'Booked', open: () => openJob(id) };
+    }
+    case 'move_jobs': {
+      const moves = await moveJobs(store.jobs, input.jobIds, input.date, 'other');
+      if (input.time && input.jobIds.length === 1) {
+        const { rescheduleJob } = await import('./store.svelte.js');
+        await rescheduleJob(input.jobIds[0], { time: input.time });
+      }
+      return { message: moves.length === 1 ? 'Moved' : `Moved ${moves.length} jobs`, open: moves.length === 1 ? () => openJob(moves[0].id) : null };
+    }
+    case 'create_client': {
+      const id = await createClient({ ...input });
+      return { message: 'Customer added', open: () => openClient(id) };
+    }
+    case 'create_quote': {
+      const c = input.clientId != null ? (store.clients || []).find((x) => String(x.id) === String(input.clientId)) : null;
+      const items = input.items.map((it) => ({ _key: newKey(), ...it }));
+      const tax = newDocumentTax();
+      const sub = Math.round(items.reduce((s, it) => s + (Number(it.amount) || 0), 0) * 100) / 100;
+      const t = invoiceTotals(sub, tax.includeHst, tax.hstRate);
+      const num = await createQuote({
+        ...tax, items, subtotal: sub, hst: t.hst, grand: t.grand, balance: t.grand,
+        clientId: c ? c.id : null, clientName: c?.name || '', clientPhone: c?.phone || '', clientEmail: c?.email || '', clientAddress: c?.address || '',
+        service: items.map((it) => it.description).join(', ').slice(0, 120),
+        notes: input.notes || ''
+      });
+      return { message: `Quote #${num} drafted`, open: () => openQuote(num) };
+    }
+    case 'mark_invoice_paid': {
+      await markInvoicePaid(input.invoiceId, input.method);
+      return { message: `Bill #${input.num} marked paid` };
+    }
+    case 'send_text': {
+      const res = await sendSMS({ toPhone: input.phone, body: input.body, clientId: input.clientId, handoff: true });
+      return { message: res?.handedOff ? handoffSentence(res, input.phone) : 'Text sent' };
+    }
+    case 'log_expense': {
+      await createExpense({ ...input });
+      return { message: 'Expense logged' };
+    }
+    default:
+      throw new Error('That action isn\'t one the assistant can do.');
+  }
+}

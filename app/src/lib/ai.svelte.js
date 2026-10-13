@@ -1,171 +1,204 @@
-// AI client — talks to the aiChat / aiConfirm cloud functions.
-// Maintains an in-memory conversation per browser tab (sessionStorage-
-// persisted) so refreshes don't lose context.
+// Ask CrewDocket — the conversation engine (the assistant panel's Chat).
+//
+// One turn: the owner's words (and photos) go to aiChat with the whole
+// conversation; the model answers or asks for tools. Read tools run right
+// here against the app's own data (aiTools.js — the same numbers the screens
+// show); write tools become Confirm cards; the results go back, and so on
+// until the model has answered. Nothing is written until the owner taps
+// Confirm (aiActions.js).
+//
+// THE HISTORY IS APPEND-ONLY. The model's turns come back carrying thinking
+// blocks bound to everything before them, so nothing earlier is ever edited
+// or removed — notes about what the owner confirmed ride on their NEXT
+// message, and the business context is written once, in the first one.
 
-import { getAuth } from "firebase/auth";
-import { fnUrl } from "./env.js";
+import { callFunction } from './firestore.js';
+import { store, viewerName } from './store.svelte.js';
+import { livePriceBook } from './catalog.js';
+import { todayISO } from './format.js';
+import { weatherFor } from './weather.svelte.js';
+import { reachOf } from './consent.js';
+import { businessName } from './business.js';
+import { tradeName } from './trades.js';
+import { READ_TOOLS, WRITE_TOOLS, runTool, previewFor, contextLine } from './aiTools.js';
 
-// Two endpoints. The project and region used to be spelled out here as a
-// PROJECT/REGION pair; both now come from env.js, whose compiled fallbacks are
-// the same "cwc-pro-34d0f" / "us-central1" values, so these two URLs resolve to
-// the identical strings they always did.
-const URL_CHAT    = fnUrl('aiChat');
-const URL_CONFIRM = fnUrl('aiConfirm');
+const STORAGE_KEY = 'cd_ai_thread_v2';
+const MAX_STEPS = 8;
+const MAX_HISTORY = 76;   // the function takes 80; a new conversation starts before that
 
-const STORAGE_KEY = "cwc_ai_thread_v1";
-
-function loadThread() {
+function load() {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (_) { return []; }
-}
-function saveThread(thread) {
-  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(thread.slice(-40))); } catch (_) {}
+    const raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+    if (raw && Array.isArray(raw.api) && Array.isArray(raw.ui)) return raw;
+  } catch (_) { /* fresh */ }
+  return { api: [], ui: [], notes: [] };
 }
 
-// Reactive state — Svelte 5 $state under the hood, wrapped so consumers can
-// import a single object and bind freely.
+const SAY = {
+  'not-configured': "The assistant isn't switched on for this account yet.",
+  'ai-paused': 'The assistant is paused for a moment — try again shortly.',
+  'daily-cap': "That's today's limit for the assistant — it resets tomorrow.",
+  busy: 'The assistant is busy right now — try again in a minute.',
+  'too-long': 'This conversation is long — start a new one with the ↺ button.',
+  'too-many-images': 'That\'s a lot of photos for one conversation — start a new one with ↺.',
+  'bad-image': 'That photo couldn\'t be read — try a JPEG or PNG.'
+};
+function sentence(e) {
+  const reason = e?.details?.reason || String(e?.message || '').trim();
+  return SAY[reason] || (/permission/i.test(String(e?.code)) ? 'The assistant is for the office.' : 'Couldn\'t reach the assistant — check your connection and try again.');
+}
+
+function context() {
+  const settings = store.settings || {};
+  const days = settings.booking && Array.isArray(settings.booking.days) ? settings.booking.days.map(Number) : null;
+  return {
+    clients: store.clients || [], jobs: store.jobs || [], invoices: store.invoices || [], quotes: store.quotes || [],
+    leads: store.leads || [], expenses: store.expenses || [], series: store.recurringSeries || [],
+    book: livePriceBook(), crew: (store.cleaners || []).map((c) => ({ name: c.name, role: c.role || 'crew' })),
+    today: todayISO(), weatherFor, workdays: days,
+    blocked: (c) => reachOf({ record: c, clients: store.clients || [], leads: store.leads || [] }).blocked
+  };
+}
+
 function createAi() {
-  let messages = $state(loadThread());
+  const saved = load();
+  let api = saved.api;                       // what the model sees (append-only)
+  let notes = saved.notes || [];             // outcomes to tell the model with the next message
+  let messages = $state(saved.ui);           // what the panel shows
   let busy = $state(false);
   let error = $state(null);
-  let pendingPreviews = $state([]); // [{ id, action, input, summary }]
+  let pendingPreviews = $state([]);
+  let configured = $state(/** @type {boolean|null} */ (null));
 
-  function _clearError() { error = null; }
-
-  async function getAuthToken() {
-    const u = getAuth().currentUser;
-    if (!u) throw new Error("Not signed in");
-    return await u.getIdToken();
+  function save() {
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ api, ui: messages, notes })); }
+    catch (_) {
+      // Photos can outgrow session storage: keep the words, drop the pictures from the saved copy.
+      try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ api: [], ui: messages.map((m) => ({ ...m, content: (m.content || []).filter((b) => b.type !== 'image') })), notes: [] })); } catch (_) { /* nothing */ }
+    }
   }
 
-  // Add a user message (text + optional images) and call aiChat.
-  // The server's response includes the assistant text + any toolEvents.
-  // toolEvents with `preview: true` become pendingPreviews — the UI shows
-  // a Confirm card and the user taps to execute (commit) the action.
-  async function send(text, images = []) {
-    if (!text && (!images || images.length === 0)) return;
-    if (busy) return;
-    error = null;
-    const userContent = [];
-    for (const img of (images || [])) {
-      // img can be a data URL or { base64, media_type } pair
-      const dataUrl = typeof img === "string" ? img : img?.dataUrl;
-      if (!dataUrl) continue;
-      const m = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
-      if (!m) continue;
-      userContent.push({
-        type: "image",
-        source: { type: "base64", media_type: m[1], data: m[2] }
-      });
-    }
-    if (text) userContent.push({ type: "text", text });
+  /** The owner's blocks onto the history — merged into a trailing user turn (tool results) so turns always alternate. */
+  function pushUser(blocks) {
+    const last = api[api.length - 1];
+    if (last && last.role === 'user') last.content = [...last.content, ...blocks];
+    else api.push({ role: 'user', content: blocks });
+  }
 
-    const userMsg = { role: "user", content: userContent };
-    messages.push(userMsg);
-    // Also push a UI-only mirror so the chat renders the user bubble immediately.
-    saveThread(messages);
+  async function probe() {
+    if (configured !== null) return configured;
+    try { configured = (await callFunction('aiChat', { probe: true }))?.configured === true; }
+    catch (_) { configured = false; }
+    return configured;
+  }
+
+  async function send(text, images = []) {
+    text = String(text || '').trim();
+    if ((!text && !images?.length) || busy) return;
+    if (api.length >= MAX_HISTORY) { error = SAY['too-long']; return; }
+    error = null;
+
+    const imgBlocks = [];
+    for (const img of images || []) {
+      const dataUrl = typeof img === 'string' ? img : img?.dataUrl;
+      const m = /^data:([^;]+);base64,(.+)$/.exec(dataUrl || '');
+      if (m) imgBlocks.push({ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } });
+    }
+    const lead = [];
+    if (!api.length) {
+      const b = store.settings?.business || {};
+      lead.push({ type: 'text', text: contextLine({ business: businessName(), trade: tradeName(), today: todayISO(), timeZone: b.timeZone, crew: (store.cleaners || []).map((c) => c.name), role: store.currentUser?.role === 'owner' ? 'owner' : (viewerName() || 'office') }) });
+    }
+    if (notes.length) { lead.push({ type: 'text', text: `[Since my last message: ${notes.join(' ')}]` }); notes = []; }
+    pushUser([...lead, ...imgBlocks, { type: 'text', text: text || 'What do you see in this?' }]);
+    messages.push({ role: 'user', content: [...imgBlocks, ...(text ? [{ type: 'text', text }] : [])] });
+    messages.push({ role: 'assistant', content: [], toolEvents: [] });
+    const ui = messages[messages.length - 1];
     busy = true;
+    save();
+
     try {
-      const token = await getAuthToken();
-      // Build the API payload — only role+content needed by Anthropic.
-      const payload = { messages: messages.map(m => ({ role: m.role, content: m.content })) };
-      const r = await fetch(URL_CHAT, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "authorization": "Bearer " + token
-        },
-        body: JSON.stringify(payload)
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        throw new Error(data?.error || ("Request failed: " + r.status));
-      }
-      // Mirror an assistant message into our local thread for display.
-      // We DON'T include the raw tool_use blocks — the server already
-      // looped through them. Just the final text + any preview events.
-      const assistantUi = {
-        role: "assistant",
-        content: data.text ? [{ type: "text", text: data.text }] : [],
-        toolEvents: data.toolEvents || [],
-        usage: data.usage || null
-      };
-      messages.push(assistantUi);
-      saveThread(messages);
-      // Surface previews
-      const previews = (data.toolEvents || [])
-        .filter(e => e.result && e.result.preview)
-        .map((e, idx) => ({
-          id: `${Date.now()}-${idx}`,
-          action: e.result.action,
-          input: e.result.input,
-          summary: e.result.summary || (e.name + ": " + JSON.stringify(e.input).slice(0, 80))
-        }));
-      if (previews.length > 0) {
-        pendingPreviews.push(...previews);
+      for (let step = 0; step < MAX_STEPS; step++) {
+        const res = await callFunction('aiChat', { messages: api });
+        configured = true;
+        const content = Array.isArray(res?.content) ? res.content : [];
+        api.push({ role: 'assistant', content });
+        const said = content.filter((b) => b.type === 'text' && b.text).map((b) => b.text).join('\n\n').trim();
+        if (said) ui.content = [{ type: 'text', text: [ui.content[0]?.text, said].filter(Boolean).join('\n\n') }];
+        const calls = content.filter((b) => b.type === 'tool_use');
+        if (res?.stop !== 'tool_use' || !calls.length) break;
+
+        const ctx = context();
+        const results = [];
+        for (const call of calls) {
+          if (READ_TOOLS.includes(call.name)) {
+            const out = runTool(call.name, call.input, ctx);
+            ui.toolEvents.push({ name: call.name, input: call.input, result: out.error ? { error: out.error } : {} });
+            results.push({ type: 'tool_result', tool_use_id: call.id, content: JSON.stringify(out), ...(out.error ? { is_error: true } : {}) });
+          } else if (WRITE_TOOLS.includes(call.name)) {
+            const p = previewFor(call.name, call.input, ctx);
+            if (p.ok) {
+              pendingPreviews.push({ id: `${Date.now()}-${call.id}`, action: call.name, input: p.input, summary: p.summary });
+              ui.toolEvents.push({ name: call.name, input: call.input, result: { preview: true } });
+              results.push({ type: 'tool_result', tool_use_id: call.id, content: JSON.stringify({ status: 'waiting_for_owner', card: p.summary, note: 'Not done yet: the owner sees this as a Confirm card. Tell them it is ready to confirm.' }) });
+            } else {
+              ui.toolEvents.push({ name: call.name, input: call.input, result: { error: p.error } });
+              results.push({ type: 'tool_result', tool_use_id: call.id, content: JSON.stringify({ error: p.error }), is_error: true });
+            }
+          } else {
+            results.push({ type: 'tool_result', tool_use_id: call.id, content: JSON.stringify({ error: 'Unknown tool.' }), is_error: true });
+          }
+        }
+        api.push({ role: 'user', content: results });
+        save();
+        if (step === MAX_STEPS - 1) ui.content = [{ type: 'text', text: [ui.content[0]?.text, 'That took more steps than I can take at once — ask me again more specifically.'].filter(Boolean).join('\n\n') }];
       }
     } catch (e) {
-      error = String(e?.message || e);
+      if (e?.details?.reason === 'not-configured') configured = false;
+      error = sentence(e);
+      if (!ui.content.length && !ui.toolEvents.length) messages.pop();
     } finally {
       busy = false;
+      save();
     }
   }
 
   async function confirmAction(previewId) {
-    const idx = pendingPreviews.findIndex(p => p.id === previewId);
-    if (idx === -1) return;
+    const idx = pendingPreviews.findIndex((p) => p.id === previewId);
+    if (idx === -1 || busy) return;
     const p = pendingPreviews[idx];
     busy = true;
     try {
-      const token = await getAuthToken();
-      const r = await fetch(URL_CONFIRM, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "authorization": "Bearer " + token
-        },
-        body: JSON.stringify({ action: p.action, input: p.input })
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || !data.ok) throw new Error(data?.error || ("Failed: " + r.status));
-      // Remove from pending + log into thread as a system note.
+      const { execute } = await import('./aiActions.js');
+      const out = await execute(p.action, p.input);
       pendingPreviews.splice(idx, 1);
-      messages.push({
-        role: "assistant",
-        content: [{ type: "text", text: `✓ ${p.summary}` }],
-        confirmedAction: { action: p.action, result: data.result }
-      });
-      saveThread(messages);
-      return data.result;
+      messages.push({ role: 'assistant', content: [{ type: 'text', text: `✓ ${p.summary}` }], confirmedAction: { action: p.action, message: out?.message || 'Done' } });
+      notes.push(`I confirmed: ${p.summary}.`);
+      save();
+      return out;
     } catch (e) {
-      error = String(e?.message || e);
+      error = String(e?.message || 'That didn\'t go through — try again.');
     } finally {
       busy = false;
     }
   }
 
   function cancelPreview(previewId) {
-    const idx = pendingPreviews.findIndex(p => p.id === previewId);
+    const idx = pendingPreviews.findIndex((p) => p.id === previewId);
     if (idx === -1) return;
     const p = pendingPreviews[idx];
     pendingPreviews.splice(idx, 1);
-    messages.push({
-      role: "assistant",
-      content: [{ type: "text", text: `✗ Cancelled: ${p.summary}` }],
-      cancelled: true
-    });
-    saveThread(messages);
+    messages.push({ role: 'assistant', content: [{ type: 'text', text: `✗ Cancelled: ${p.summary}` }], cancelled: true });
+    notes.push(`I cancelled: ${p.summary}.`);
+    save();
   }
 
   function reset() {
+    api = []; notes = [];
     messages.splice(0, messages.length);
     pendingPreviews.splice(0, pendingPreviews.length);
     error = null;
-    saveThread(messages);
+    save();
   }
 
   return {
@@ -173,11 +206,9 @@ function createAi() {
     get busy() { return busy; },
     get error() { return error; },
     get pendingPreviews() { return pendingPreviews; },
-    send,
-    confirmAction,
-    cancelPreview,
-    reset,
-    clearError: _clearError
+    get configured() { return configured; },
+    send, confirmAction, cancelPreview, reset, probe,
+    clearError() { error = null; }
   };
 }
 
