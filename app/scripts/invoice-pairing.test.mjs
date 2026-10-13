@@ -233,7 +233,7 @@ section('findInvoiceForJob');
 section('ensureInvoiceForJob (two same-day same-total jobs)');
 {
   const env = sandbox(
-    ['invoiceIsUnclaimed', 'findInvoiceForJob', 'nextInvoiceId', 'ensureInvoiceForJob'],
+    ['invoiceIsUnclaimed', 'findInvoiceForJob', 'nextInvoiceId', 'jobLine', 'ensureInvoiceForJob'],
     {
       computeInvoiceTotals: invoiceTotals,       // the REAL 13% ladder
       documentHstRate,                           // the REAL clamped resolver
