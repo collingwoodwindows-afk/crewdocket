@@ -284,6 +284,7 @@ exports.platformErrors = require('./platform-fns.js').platformErrors;
 
 // ─── The AI quote writer: a description in, price-book lines out ─────────
 exports.aiQuoteDraft = require('./ai-fns.js').aiQuoteDraft;
+exports.aiReceipt = require('./ai-fns.js').aiReceipt;
 
 // ─── Ask CrewDocket: the assistant (the app runs the tools) ──────────────
 exports.aiChat = require('./assistant-fns.js').aiChat;

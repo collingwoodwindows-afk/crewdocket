@@ -93,6 +93,21 @@ try {
   ok(snapCall.messages[0].content.filter((b) => b.type === 'image').length === 2 && snapCall.output_config.effort === 'medium', 'the photos reach the model, at more effort than words');
   ok((await callable(me.token, { text: 'x', images: [{ media_type: 'image/svg+xml', data: 'AAAA' }] })).error === 'bad-photo', "a file that isn't a photo is refused");
 
+  // Receipt scan.
+  const rc = async (token, data) => {
+    const r = await fetch(`${FN}/aiReceipt`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ data }) });
+    const j = await r.json();
+    return j.result !== undefined ? j.result : { error: j.error && j.error.message, status: j.error && j.error.status };
+  };
+  ok((await rc(me.token, { probe: true })).configured === true, 'receipt scan: switched on');
+  ok((await rc(crewToken(org), { image: { media_type: 'image/png', data: PNG } })).status === 'PERMISSION_DENIED', 'receipt scan is the owner\'s');
+  const receipt = await rc(me.token, { image: { media_type: 'image/png', data: PNG } });
+  ok(receipt.isReceipt && receipt.total === 84.75 && receipt.tax === 9.75 && receipt.date === '2026-10-10' && receipt.category === 'materials' && /Home Hardware/.test(receipt.note), 'a receipt fills the sheet: total, tax, day, category, vendor', JSON.stringify(receipt));
+  const rcCall = fake.state.calls[fake.state.calls.length - 1].body;
+  ok(rcCall.output_config.format.type === 'json_schema' && rcCall.messages[0].content.some((b) => b.type === 'image'), 'the photo reaches the model with a strict schema');
+  ok((await rc(me.token, { image: { media_type: 'image/webp', data: PNG } })).isReceipt === false, 'something that isn\'t a receipt says so');
+  ok((await rc(me.token, { image: { media_type: 'image/gif', data: PNG } })).error === 'bad-photo', 'only real photos');
+
   const declined = await callable(me.token, { text: 'refuse-me please' });
   ok(declined.ok && declined.lines.length === 0 && declined.questions.length === 1, 'a declined answer: no lines, one plain note', JSON.stringify(declined));
 

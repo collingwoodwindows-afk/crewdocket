@@ -71,6 +71,13 @@ export function startFakeAnthropic({ port = 8767, log = false } = {}) {
         return reply([think(), { type: 'text', text: 'Ask me about your jobs, customers or money.' }]);
       }
 
+      // The receipt reader: a fixed receipt, or "not a receipt" for a webp photo.
+      if (/You read receipts/.test(String(p.system || ''))) {
+        const img = (p.messages?.[0]?.content || []).find((b) => b.type === 'image');
+        if (img && img.source.media_type === 'image/webp') return reply([{ type: 'text', text: JSON.stringify({ is_receipt: false, vendor: null, date: null, total: null, tax: null, category: 'other', note: null }) }]);
+        return reply([{ type: 'text', text: JSON.stringify({ is_receipt: true, vendor: 'Home Hardware', date: '2026-10-10', total: 84.75, tax: 9.75, category: 'materials', note: 'Squeegee rubbers and soap' }) }]);
+      }
+
       // The quote writer.
       const first = p.messages?.[0]?.content;
       const user = typeof first === 'string' ? first : (first || []).filter((b) => b.type === 'text').map((b) => b.text).join('');

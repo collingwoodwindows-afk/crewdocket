@@ -84,3 +84,51 @@ exports.aiQuoteDraft = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds:
   logger.info('aiQuoteDraft', { org: me.org, lines: draft.lines.length, questions: draft.questions.length, model: response.model });
   return { ok: true, ...draft };
 });
+
+// ─── aiReceipt — a photo of a receipt → the expense sheet, filled in ──────
+//
+//   callable { image: { media_type, data } } → { ok, isReceipt, vendor, date, total, tax, category, note }
+//   callable { probe: true }                  → { ok, configured }
+//
+// Managers only (expenses are theirs). lib/aireceipt.js checks what was read
+// and drops what doesn't hold up; the owner sees the sheet and taps Log.
+const AR = require('./lib/aireceipt.js');
+const { todayIn } = require('./lib/hub.js');
+const RECEIPT_CAP = 200;
+
+exports.aiReceipt = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds: 90, memory: '256MiB' }, async (request) => {
+  const me = requireMember(request);
+  if (!['owner', 'admin'].includes(me.role)) throw new HttpsError('permission-denied', 'Expenses are the owner\'s.');
+  if (request.data?.probe === true) return { ok: true, configured: AI.configured() && !(await AI.platformOff()) };
+  const photo = AQ.photoBlocks(request.data?.image ? [request.data.image] : null);
+  if (photo.error || !photo.blocks.length) throw new HttpsError('invalid-argument', 'bad-photo', { reason: 'bad-photo' });
+
+  await AI.guard(me.org, 'receipt', RECEIPT_CAP);
+  const shared = (await db().doc(`orgs/${me.org}/meta/shared`).get()).data() || {};
+  const today = todayIn(shared.settings && shared.settings.business && shared.settings.business.timeZone);
+
+  let response;
+  try {
+    response = await AI.client({ timeout: 80000 }).beta.messages.create({
+      model: AI.model(),
+      max_tokens: 4000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      system: AR.SYSTEM,
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: AR.SCHEMA } },
+      messages: [{ role: 'user', content: [...photo.blocks, { type: 'text', text: `Today is ${today}. Read this receipt.` }] }]
+    });
+  } catch (e) {
+    throw AI.aiHttpsError(e, 'aiReceipt', me.org);
+  }
+  await AI.meter(me.org, 'receipt', response.usage);
+  if (response.stop_reason === 'refusal') return { ok: true, isReceipt: false };
+  let raw = null;
+  for (const block of response.content || []) {
+    if (block.type === 'text' && block.text) { try { raw = JSON.parse(block.text); } catch (_) { raw = null; } }
+  }
+  if (!raw) throw new HttpsError('unavailable', 'ai-failed', { reason: 'ai-failed' });
+  const out = AR.cleanReceipt(raw, today);
+  logger.info('aiReceipt', { org: me.org, receipt: out.isReceipt, total: out.total != null, tax: out.tax != null });
+  return { ok: true, ...out };
+});

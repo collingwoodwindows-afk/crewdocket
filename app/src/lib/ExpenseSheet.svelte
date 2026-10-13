@@ -14,7 +14,46 @@
   import { hstRate } from './settings.svelte.js';
   import { moneyExact, todayISO, relativeDay, dayLabel } from './format.js';
   import { toast } from './toast.svelte.js';
-  import { actionFailed } from './firestore.js';
+  import { actionFailed, callFunction } from './firestore.js';
+  import { DEMO } from './demo.js';
+
+  // Receipt scan (functions/ai-fns.js aiReceipt): offered only where AI is on.
+  let scanOn = $state(false);
+  let scanProbed = false;
+  let scanning = $state(false);
+  let scanNote = $state('');
+  let scanEl = $state(null);
+  async function probeScan() {
+    if (scanProbed || DEMO) return;
+    scanProbed = true;
+    try { scanOn = (await callFunction('aiReceipt', { probe: true }))?.configured === true; } catch { scanOn = false; }
+  }
+  async function scanReceipt(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file || scanning) return;
+    scanning = true;
+    scanNote = '';
+    error = '';
+    try {
+      const { shrinkImage } = await import('./shrinkImage.js');
+      const img = await shrinkImage(file);
+      const r = await callFunction('aiReceipt', { image: { media_type: img.media_type, data: img.data } });
+      if (!r?.isReceipt) { scanNote = 'That doesn\'t look like a receipt — fill it in by hand.'; return; }
+      if (r.total != null) amount = r.total.toFixed(2);
+      if (r.tax != null) taxAmt = r.tax.toFixed(2);
+      if (r.date) date = r.date;
+      if (r.category) category = r.category;
+      if (r.note) note = r.note;
+      const missed = [r.total == null && 'the total', r.date == null && 'the date'].filter(Boolean);
+      scanNote = missed.length ? `Filled in what it could read — add ${missed.join(' and ')}, then log it.` : 'Filled in from the receipt — check it, then log it.';
+    } catch (err) {
+      const reason = err?.details?.reason;
+      scanNote = reason === 'daily-cap' ? 'That\'s today\'s limit for receipt scans — fill it in by hand.' : (err?.message && !/internal|functions\/|^[a-z-]+$/i.test(err.message) ? err.message : 'Couldn\'t read that receipt — fill it in by hand.');
+    } finally {
+      scanning = false;
+    }
+  }
 
   let open = $state(false);
   let amount = $state('');
@@ -43,7 +82,9 @@
       // A spend against a job is nearly always materials; from the + menu
       // the last pick is the better guess.
       category = jobId != null ? 'materials' : (category || 'materials');
+      scanNote = '';
       open = true;
+      probeScan();
     };
     window.addEventListener('quickadd:expense', onOpen);
     return () => window.removeEventListener('quickadd:expense', onOpen);
@@ -82,6 +123,15 @@
 <Modal bind:open title="Log an expense" size="sm" onclose={close}>
   {#snippet children()}
     <form class="xp" onsubmit={save} novalidate>
+      {#if scanOn}
+        <div class="xp-scan">
+          <button type="button" class="xp-scan-btn" onclick={() => scanEl?.click()} disabled={scanning}>
+            <Icon name="image" size={15} /> {scanning ? 'Reading the receipt…' : 'Scan a receipt'}
+          </button>
+          <input bind:this={scanEl} class="xp-scan-in" type="file" accept="image/jpeg,image/png,image/webp" onchange={scanReceipt} />
+          {#if scanNote}<span class="xp-scan-note" role="status">{scanNote}</span>{/if}
+        </div>
+      {/if}
       <TextField label="What it cost" bind:value={amount} kind="money" placeholder="0.00" autofocus />
 
       <div class="xp-row">
@@ -146,6 +196,15 @@
   }
   .xp-cat.on { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent-edge); color: var(--ink-0); }
   .xp-date { display: flex; align-items: center; gap: var(--s-3); }
+  .xp-scan { display: flex; flex-direction: column; gap: 6px; }
+  .xp-scan-btn {
+    align-self: flex-start; appearance: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+    font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); cursor: pointer;
+    border-radius: var(--r-md); border: 1px dashed var(--line-2); background: var(--bg-1);
+  }
+  .xp-scan-btn:hover { border-color: var(--ink-3); }
+  .xp-scan-in { display: none; }
+  .xp-scan-note { font-size: var(--t-xs); color: var(--ink-2); line-height: 1.45; }
   .xp-est {
     align-self: flex-start; appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600;
     min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-pill);
