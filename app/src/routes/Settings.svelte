@@ -76,6 +76,7 @@
   // one pick (the province is guessed from the phone at signup).
   import { TAX_REGIONS, TAX_REGION_CODES, taxSummary, regionMatching } from '../lib/tax.js';
   import { guide } from '../lib/guideState.svelte.js';
+  import PriceRaise from '../lib/PriceRaise.svelte';
 
   // ─── Admin gate ───
   // Same shape as routes/Admin.svelte: redirect on mount for anyone who
@@ -550,6 +551,14 @@
 
   // ── Row edits (local only) ──
   function editRow(row, patch) { Object.assign(row, patch); }
+
+  // "Raise prices": the new rates land in the draft like hand edits, so the
+  // usual review shows every one before Save.
+  let raiseOpen = $state(false);
+  function applyRaise(changes) {
+    const byId = new Map(changes.map((c) => [c.id, c.to]));
+    for (const row of pbRows) if (byId.has(row.id)) editRow(row, { rate: rateInput(byId.get(row.id)) });
+  }
 
   // A price list fills as type → Enter → type: Enter moves to the next
   // service's price (contents selected, so a number overtypes it).
@@ -1351,6 +1360,9 @@
       </div>
       <div class="pb-head-acts">
         <span class="phead-meta">{pbVisibleCount} service{pbVisibleCount === 1 ? '' : 's'}</span>
+        {#if allowed && !raiseOpen}
+          <button class="btn btn-quiet" type="button" onclick={() => raiseOpen = true}>Raise prices</button>
+        {/if}
         {#if bookOverridden}
           <button class="btn btn-quiet" type="button" onclick={() => resetConfirmOpen = true}>Start over</button>
         {/if}
@@ -1367,6 +1379,10 @@
         {unpricedCount === 1 ? '1 service has' : `${unpricedCount} services have`} no price yet.
         Put in what you charge, or remove the ones you don't sell.
       </p>
+    {/if}
+
+    {#if raiseOpen}
+      <PriceRaise rows={pbRows} onraise={applyRaise} onclose={() => raiseOpen = false} />
     {/if}
 
     <ul class="pb-list">
