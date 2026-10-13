@@ -114,9 +114,10 @@ function hubDoc({ client, jobs = [], invoices = [], quotes = [], settings = {}, 
       : isoDay(j.completedAt) || (j.completedAt && typeof j.completedAt.toMillis === 'function' ? todayIn(business.timeZone, j.completedAt.toMillis()) : '');
     return at && at <= today ? at : today;
   };
+  const hidden = new Set(invoices.filter((i) => i && i.hidePhotos === true && i.jobId != null).map((i) => String(i.jobId)));
   const done = jobs
     .filter((j) => j && jobDone(j) && !jobOff(j) && isoDay(j.date))
-    .map((j) => ({ date: doneDay(j), service: str(j.service) }))
+    .map((j) => ({ id: String(j.id ?? ''), date: doneDay(j), service: str(j.service), photos: !hidden.has(String(j.id)) }))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, MAX_DONE);
 
@@ -197,7 +198,7 @@ function touchedClients(before, after) {
 }
 
 /** Does this write change anything the customer page shows? (Skips view stamps and edits by the crew to notes.) */
-const HUB_FIELDS = ['clientId', 'date', 'time', 'service', 'title', 'status', 'completedAt', 'cancelled', 'paid', 'payStatus',
+const HUB_FIELDS = ['clientId', 'date', 'time', 'service', 'title', 'status', 'completedAt', 'cancelled', 'paid', 'payStatus', 'hidePhotos',
   'paidAt', 'grand', 'total', 'totalOverride', 'shareId', 'expires', 'num', 'convertedJobId', 'void', 'deleted', 'changeAsk'];
 function hubRelevantChange(before, after) {
   if (!before || !after) return true;

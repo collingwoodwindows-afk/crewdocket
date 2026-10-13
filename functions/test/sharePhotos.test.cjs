@@ -43,6 +43,19 @@ eq(SP.pickPhotos(Array.from({ length: 30 }, (_, i) => ({ name: pre + i + '.jpg',
 eq(SP.viewUrl('b.appspot.com', pre + 'a b.jpg', 'tok-1'), 'https://firebasestorage.googleapis.com/v0/b/b.appspot.com/o/orgs%2FOrgAbc123%2Fphotos%2Fjobs%2F42%2Fa%20b.jpg?alt=media&token=tok-1', 'the same link getDownloadURL hands out');
 ok(SP.viewUrl('b', 'n', 't', '127.0.0.1:9199').startsWith('http://127.0.0.1:9199/v0/b/b/o/n'), 'the emulator\'s link locally');
 
+// ── The customer page: one of its own finished visits ──────────────────────
+const HT = 'hub_7_abcdef123456';
+const hub = { kind: 'hub', org: 'OrgAbc123', done: [{ id: '42', photos: true }, { id: '43', photos: false }] };
+eq(SP.hubPhotoPrefix(HT, hub, '42'), 'orgs/OrgAbc123/photos/jobs/42/', 'a visit on their page: its folder');
+eq(SP.hubPhotoPrefix(HT, hub, '43'), null, 'not one whose photos the office hid');
+eq(SP.hubPhotoPrefix(HT, hub, '99'), null, 'not a job that isn\'t on their page');
+eq(SP.hubPhotoPrefix(HT, hub, '../42'), null, 'not a path');
+eq(SP.hubPhotoPrefix(HT, { ...hub, retired: true }, '42'), null, 'not a retired page');
+eq(SP.hubPhotoPrefix('inv_1_abcdef123456', hub, '42'), null, 'only a customer-page link');
+const H = require('../lib/hub.js');
+const hd = H.hubDoc({ client: { id: 7, name: 'Hal' }, jobs: [{ id: 42, clientId: 7, date: '2026-10-09', status: 'done', service: 'Mow' }, { id: 43, clientId: 7, date: '2026-10-08', status: 'done', service: 'Mow' }], invoices: [{ num: 1, clientId: 7, jobId: 43, hidePhotos: true }] });
+eq(hd.done.map((d) => [d.id, d.photos]), [['42', true], ['43', false]], 'the page knows which visits may show photos');
+
 // ── Wiring ────────────────────────────────────────────────────────────────
 const read = (rel) => fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
 const store = read('app/src/lib/store.svelte.js');

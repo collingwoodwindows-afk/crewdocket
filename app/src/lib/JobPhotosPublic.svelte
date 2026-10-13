@@ -1,26 +1,32 @@
 <script>
-  // "Photos from the job" on the customer's invoice page: the crew's
-  // before-and-after shots, fetched through sharePhotos with the page's own
-  // link (functions/share-photos-fns.js). Renders nothing until there are
-  // photos — the office preview, a hidden set and an empty job all stay quiet.
+  // "Photos from the job" on the customer's invoice page — and, given `job`,
+  // for one finished visit on their customer page: the crew's before-and-after
+  // shots, fetched through sharePhotos with the page's own link
+  // (functions/share-photos-fns.js). Renders nothing until there are photos —
+  // the office preview, a hidden set and an empty job all stay quiet, except
+  // that a visit opened on purpose says when it has none (`onempty`).
   import { onMount } from 'svelte';
   import { fnUrl, shareTokenFromLocation } from './env.js';
   import Icon from './Icon.svelte';
 
-  /** @type {{ enabled?: boolean }} */
-  let { enabled = false } = $props();
+  /** @type {{ enabled?: boolean, job?: string|null, label?: string, onempty?: (() => void) | null }} */
+  let { enabled = false, job = null, label = 'Photos from the job', onempty = null } = $props();
 
   let photos = $state(/** @type {Array<{url: string, w: number, h: number, caption: string}>} */ ([]));
   let open = $state(-1);
 
   onMount(() => {
     const token = shareTokenFromLocation();
-    if (!enabled || !/^inv_/.test(token)) return;
+    if (!enabled || !(job == null ? /^inv_/ : /^hub_/).test(token)) return;
     let gone = false;
-    fetch(fnUrl('sharePhotos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
+    fetch(fnUrl('sharePhotos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(job == null ? { token } : { token, job }) })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { if (!gone && j && Array.isArray(j.photos)) photos = j.photos.filter((p) => p && typeof p.url === 'string' && /^https?:\/\//.test(p.url)); })
-      .catch(() => {});
+      .then((j) => {
+        if (gone) return;
+        photos = j && Array.isArray(j.photos) ? j.photos.filter((p) => p && typeof p.url === 'string' && /^https?:\/\//.test(p.url)) : [];
+        if (!photos.length && onempty) onempty();
+      })
+      .catch(() => { if (!gone && onempty) onempty(); });
     return () => { gone = true; };
   });
 
@@ -35,8 +41,8 @@
 <svelte:window onkeydown={onkey} />
 
 {#if photos.length}
-  <section class="jp" aria-label="Photos from the job">
-    <p class="jp-label">Photos from the job <span class="jp-n">{photos.length}</span></p>
+  <section class="jp" aria-label={label}>
+    <p class="jp-label">{label} <span class="jp-n">{photos.length}</span></p>
     <div class="jp-grid">
       {#each photos as p, i (p.url)}
         <button type="button" class="jp-tile" onclick={() => (open = i)} aria-label="Open photo {i + 1} of {photos.length}{p.caption ? ': ' + p.caption : ''}">

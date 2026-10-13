@@ -11,7 +11,24 @@
 
 const MAX_SHOWN = 12;
 const TOKEN_RE = /^inv_[0-9]+_[a-z0-9]{12,40}$/;
+const HUB_RE = /^hub_[0-9]+_[a-z0-9]{12,40}$/;
 const JOB_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * The storage folder for a customer page's visit: only a visit on that
+ * page's "done lately" list whose photos aren't hidden.
+ */
+function hubPhotoPrefix(token, hub, jobId) {
+  if (!HUB_RE.test(String(token || ''))) return null;
+  if (!hub || hub.kind !== 'hub' || hub.retired === true || !hub.org) return null;
+  const job = String(jobId == null ? '' : jobId);
+  if (!JOB_ID_RE.test(job)) return null;
+  const visit = (Array.isArray(hub.done) ? hub.done : []).find((d) => d && String(d.id) === job);
+  if (!visit || visit.photos === false) return null;
+  const org = String(hub.org);
+  if (!/^[A-Za-z0-9]{6,64}$/.test(org)) return null;
+  return `orgs/${org}/photos/jobs/${job}/`;
+}
 
 /** The storage folder of the job a share bills, or null when it may not show photos. */
 function photoPrefix(token, share) {
@@ -56,4 +73,4 @@ function viewUrl(bucket, name, token, emulatorHost) {
   return `${origin}/v0/b/${bucket}/o/${encodeURIComponent(name)}?alt=media&token=${encodeURIComponent(token)}`;
 }
 
-module.exports = { MAX_SHOWN, TOKEN_RE, photoPrefix, pickPhotos, viewUrl };
+module.exports = { MAX_SHOWN, TOKEN_RE, HUB_RE, photoPrefix, hubPhotoPrefix, pickPhotos, viewUrl };

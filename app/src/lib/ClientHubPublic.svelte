@@ -13,6 +13,7 @@
   import { moneyCents as money, relativeDay, fmtTime, initials } from './format.js';
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
   import { fnUrl } from './env.js';
+  import JobPhotosPublic from './JobPhotosPublic.svelte';
   import Icon from './Icon.svelte';
 
   let { token = '', onbusiness = null } = $props();
@@ -102,6 +103,10 @@
     catch (e) { askErr = e.message; }
     finally { asking = ''; }
   }
+  // ── Photos from a finished visit (opened on request) ───────────────────────
+  let shown = $state(/** @type {Record<string, 'open'|'none'>} */ ({}));
+  const togglePhotos = (id) => { shown = { ...shown, [id]: shown[id] === 'open' ? undefined : 'open' }; };
+
   // ── Send a friend (the referral program) ─────────────────────────────────
   const refer = $derived(hub?.referral && /^\/r\/[a-z0-9]{12,40}\?ref=[a-z0-9]{8}$/.test(String(hub.referral.link || '')) ? hub.referral : null);
   let referCopied = $state(false);
@@ -275,7 +280,23 @@
         <h2 id="h-done">Done lately</h2>
         <ul class="rows quiet">
           {#each done as d, i (d.date + i)}
-            <li class="row static"><span class="row-main"><b>{d.service || 'Visit'}</b><small>{dateLine(d.date)}</small></span><span class="tick" aria-label="Done"><Icon name="check" size={13} /></span></li>
+            <li>
+              <div class="row static">
+                <span class="row-main"><b>{d.service || 'Visit'}</b><small>{dateLine(d.date)}</small></span>
+                {#if d.id && d.photos !== false && shown[d.id] !== 'none'}
+                  <button type="button" class="row-go" aria-expanded={shown[d.id] === 'open'} onclick={() => togglePhotos(d.id)}><Icon name="image" size={13} /> {shown[d.id] === 'open' ? 'Hide photos' : 'Photos'}</button>
+                {:else if shown[d.id] === 'none'}
+                  <span class="no-photos">No photos from this visit</span>
+                {:else}
+                  <span class="tick" aria-label="Done"><Icon name="check" size={13} /></span>
+                {/if}
+              </div>
+              {#if shown[d.id] === 'open'}
+                <div class="visit-photos">
+                  <JobPhotosPublic enabled job={d.id} label="From this visit" onempty={() => { shown = { ...shown, [d.id]: 'none' }; }} />
+                </div>
+              {/if}
+            </li>
           {/each}
           {#each paid as p (p.num)}
             <li>
@@ -384,6 +405,9 @@
   }
   .pd-day.on { border-color: var(--cwc-cobalt-2, #5e9bff); color: var(--ink-0); background: color-mix(in srgb, var(--cwc-cobalt-2, #5e9bff) 16%, transparent); }
   .pd-go:disabled, .again .btn:disabled { opacity: 0.55; cursor: default; }
+  .visit-photos { padding: 0 16px 14px; }
+  .no-photos { grid-area: go; justify-self: end; font-size: var(--t-xs); color: var(--ink-3); }
+  .visit-photos :global(.jp) { margin-top: 0; padding-top: 0; border-top: 0; }
   .refer { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2-fill, rgba(255,255,255,0.02)); }
   .refer-line { margin: 0; font-size: var(--t-sm); color: var(--ink-1); }
   .refer-url { margin: 0; font-size: var(--t-xs); color: var(--ink-3); overflow-wrap: anywhere; user-select: all; }

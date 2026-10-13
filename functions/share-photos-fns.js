@@ -1,6 +1,7 @@
 // sharePhotos — the job's photos on the customer's invoice page.
 //
-//   POST { token }   the inv_… token off the customer's own link
+//   POST { token }        the inv_… token off the customer's own invoice link
+//   POST { token, job }   a hub_… customer-page token and one of its done visits
 //   → { ok, photos: [{ url, w, h, caption }] }
 //
 // Public (the customer isn't signed in): the share token is the credential.
@@ -38,9 +39,10 @@ exports.sharePhotos = onRequest({ invoker: 'public', maxInstances: 10 }, async (
   try {
     if (limited('ip:' + callerIp(req))) return res.status(429).json({ ok: false, code: 'rate-limited' });
     const token = String((req.body && req.body.token) || '').trim();
-    if (!SP.TOKEN_RE.test(token)) return res.status(404).json({ ok: false, code: 'bad-link' });
+    if (!SP.TOKEN_RE.test(token) && !SP.HUB_RE.test(token)) return res.status(404).json({ ok: false, code: 'bad-link' });
     const share = await db().doc(`publicShares/${token}`).get();
-    const prefix = SP.photoPrefix(token, share.exists ? share.data() : null);
+    const doc = share.exists ? share.data() : null;
+    const prefix = SP.HUB_RE.test(token) ? SP.hubPhotoPrefix(token, doc, req.body && req.body.job) : SP.photoPrefix(token, doc);
     if (!prefix) return res.json({ ok: true, photos: [] });
 
     const bucket = admin.storage().bucket();
