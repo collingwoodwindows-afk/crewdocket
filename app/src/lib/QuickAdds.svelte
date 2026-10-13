@@ -8,7 +8,7 @@
   //   quickadd:client { name, phone, email, address }
   // Everything stays editable — a prefill is a starting point, never a lock.
 
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { examplePhone } from './business.js';
   import { store, patchData, createJob, viewerName } from './store.svelte.js';
   import { phoneMatches } from './comms.svelte.js';
@@ -467,16 +467,42 @@
   });
 
   // The price book, one tap from the Service box. A service sold per visit,
-  // per season or flat fills the total too; one sold per window or per foot
-  // only names the service, because its total depends on a count.
+  // per season or flat fills the total too. One sold per window or per foot
+  // asks "How many?" and works the total out — it used to only name the
+  // service, and a job booked from "$6" per window saved as $0, no charge.
   const WHOLE_JOB_UNITS = new Set(['flat', 'each', 'per visit', 'per season', 'per month']);
+  const unitWord = (u) => String(u || '').replace(/^per\s+/i, '');
+  const unitPlural = (u) => {
+    const w = unitWord(u);
+    if (/(^|\s)(sq ft|ft)$/.test(w)) return w;
+    if (/foot$/.test(w)) return w.replace(/foot$/, 'feet');
+    return /s$/.test(w) ? w : w + 's';
+  };
+  let njPer = $state(null);    // the per-unit service picked, while it is the service
+  let njQty = $state('');
+  const njQtyN = $derived(parseFloat(String(njQty).replace(/,/g, '')));
+  const njQtyTotal = $derived(njPer && njQtyN > 0 ? Math.round(njQtyN * Number(njPer.rate) * 100) / 100 : null);
+  // The count sets the total; a total typed by hand afterwards stands.
+  $effect(() => {
+    const t = njQtyTotal;
+    if (t == null) return;
+    untrack(() => { nj.total = t; njAutoTotal = t; });
+  });
+  // Typing another service by hand drops the count.
+  $effect(() => { if (njPer && nj.service !== njPer.label) { njPer = null; njQty = ''; } });
   const serviceChoices = $derived(
     livePriceBook().filter((r) => !r.hidden).sort((a, b) => Number(!!b.priced) - Number(!!a.priced)).slice(0, 10)
   );
   function pickService(r) {
     nj.service = r.label;
-    if (r.priced && WHOLE_JOB_UNITS.has(r.unit)) { nj.total = r.rate; njAutoTotal = Number(r.rate); }
-    else if (njAutoTotal != null && parseMoney(nj.total).value === njAutoTotal) { nj.total = ''; njAutoTotal = null; }
+    njPer = null; njQty = '';
+    if (r.priced && WHOLE_JOB_UNITS.has(r.unit)) { nj.total = r.rate; njAutoTotal = Number(r.rate); return; }
+    if (njAutoTotal != null && parseMoney(nj.total).value === njAutoTotal) { nj.total = ''; njAutoTotal = null; }
+    if (r.priced) {
+      njPer = r;
+      // Sold by the hour: the hours already on the job are the count.
+      if (/hour/i.test(String(r.unit)) && Number(nj.dur) > 0) njQty = String(nj.dur);
+    }
   }
 </script>
 
@@ -499,7 +525,7 @@
         />
         {#if !nj.clientId || nj.clientQuery !== (njClient?.name || '')}
           <div class="qa-candidates">
-            {#if !nj.clientQuery.trim() && njCandidates.length}<span class="qa-cand-head">Recently booked</span>{/if}
+            {#if !nj.clientQuery.trim() && njCandidates.length}<span class="qa-cand-head">{njCandidates.some((c) => jobsByClient.get(c.id)) ? 'Recently booked' : 'Your clients'}</span>{/if}
             {#each njCandidates as c (c.id)}
               <button class="qa-cand" type="button" onclick={() => pickNJClient(c)}>
                 <span class="qa-cand-name">{c.name}</span>
@@ -558,10 +584,16 @@
         <div class="svc-chips" role="group" aria-label="Services from your price book">
           {#each serviceChoices as r (r.key)}
             <button type="button" class="cn-pill" class:active={nj.service === r.label} onclick={() => pickService(r)}>
-              {r.label}{#if r.priced}<span class="svc-rate"> · {money(r.rate)}</span>{/if}
+              {r.label}{#if r.priced}<span class="svc-rate"> · {money(r.rate)}{WHOLE_JOB_UNITS.has(r.unit) || !r.unit ? '' : ' / ' + unitWord(r.unit)}</span>{/if}
             </button>
           {/each}
         </div>
+        {#if njPer}
+          <div class="svc-qty">
+            <TextField label="How many {unitPlural(njPer.unit)}?" kind="number" bind:value={njQty} placeholder="0" />
+            <span class="svc-qty-sum">× {money(njPer.rate)}{njQtyTotal != null ? ' = ' + money(njQtyTotal) : ''}</span>
+          </div>
+        {/if}
       {/if}
 
       <!-- Only with a crew to choose from (see QuickScheduleModal). -->
@@ -839,4 +871,6 @@
     .qa-dupe-open { min-height: 44px; padding: 0 12px; }
     .qa-none-cta { min-height: 44px; padding: 10px 18px; }
   }
+  .svc-qty { display: grid; grid-template-columns: minmax(0, 160px) auto; gap: 12px; align-items: end; }
+  .svc-qty-sum { padding-bottom: 12px; font-size: var(--t-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 </style>
