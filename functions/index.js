@@ -288,6 +288,9 @@ exports.aiQuoteDraft = require('./ai-fns.js').aiQuoteDraft;
 // ─── Online booking: the days a customer may pick on a quote ─────────────
 exports.bookingDays = require('./booking-fns.js').bookingDays;
 
+// ─── Job photos on the customer's invoice page ──────────────────────────
+exports.sharePhotos = require('./share-photos-fns.js').sharePhotos;
+
 // ─── Card payments: Stripe Connect, one account per business ─────────────
 exports.stripeConnect = require('./stripe-fns.js').stripeConnect;
 exports.stripeCreatePaymentLink = require('./stripe-fns.js').stripeCreatePaymentLink;

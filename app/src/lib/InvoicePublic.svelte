@@ -24,6 +24,7 @@
   import { isInvoicePaid, isCardLinkLive } from './pay.js';
   import { letterhead, etransferEmail, ownerFirstName, website, websiteUrl, taxLabel, reviewUrl } from './business.js';
   import Icon from './Icon.svelte';
+  import JobPhotosPublic from './JobPhotosPublic.svelte';
 
   let { invoice, client = null, items: itemsProp, hostUrl = '' } = $props();
 
@@ -500,6 +501,10 @@
       </div>
     {/if}
   </section>
+
+  <!-- The crew's photos of the job — proof of the work, right under what it
+       cost. Only on the customer's own page (it fetches with the link). -->
+  <JobPhotosPublic enabled={inv?.showPhotos === true && inv?.jobId != null} />
 
   <!-- Payment options for unpaid invoices. Sits directly under the money so
        a customer reading on a phone hits "how to pay" immediately after the

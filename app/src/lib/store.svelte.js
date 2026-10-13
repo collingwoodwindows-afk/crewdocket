@@ -1582,6 +1582,10 @@ export async function mintInvoiceShare(num) {
     // Card-payment link (Stripe) — present only when Sam enabled it for
     // this invoice; share/public renderers may show a "Pay by card" CTA.
     stripeUrl: inv.stripeUrl || '',
+    // The job's photos show on their page unless the office hid them
+    // (functions/share-photos-fns.js reads these two).
+    jobId: inv.jobId ?? null,
+    showPhotos: inv.jobId != null && inv.jobId !== '' && inv.hidePhotos !== true,
     // ...and whether that link is still live. The webhook retires a spent
     // link on the INVOICE row (stripeLinkActive:false, so nothing offers a
     // link Stripe has already closed) but merges only `amountPaid` onto this

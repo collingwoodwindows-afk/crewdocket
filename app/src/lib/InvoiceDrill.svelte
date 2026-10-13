@@ -342,6 +342,17 @@
   // Moving existing content is an owner decision — see the wave report.
   const saveNotes = (v) => updateInvoice(invoiceId, { notes: v });
   const saveInternalNotes = (v) => updateInvoice(invoiceId, { internalNotes: v });
+  // The job's photos ride on their invoice page by default; this hides them
+  // (or brings them back) for this one invoice.
+  async function togglePhotos() {
+    const hide = inv?.hidePhotos !== true;
+    try {
+      await updateInvoice(invoiceId, { hidePhotos: hide });
+      toast.success(hide ? 'Job photos hidden from their invoice' : 'Job photos back on their invoice');
+    } catch (e) {
+      toast.error(actionFailed('change that', e));
+    }
+  }
 
   let ccpOpen = $state(false);
   let pendingPayMethod = $state(null);
@@ -895,6 +906,7 @@
           { key: 'open-client', label: 'Open client',      icon: 'client', onclick: () => { if (c) { const to = c.id; close(); onClient?.(to); } } },
           ...(inv.quoteId ? [{ key: 'open-quote', label: 'Open source quote', icon: 'quote', onclick: () => { const to = inv.quoteId; close(); openQuote(to); } }] : []),
           ...(inv.jobId   ? [{ key: 'open-job',   label: 'Open linked job',   icon: 'jobs',  onclick: () => { const to = inv.jobId; close(); onJob?.(to); } }] : []),
+          ...(inv.jobId != null ? [{ key: 'photos', label: inv.hidePhotos === true ? 'Show job photos on their invoice' : 'Hide job photos from their invoice', icon: 'image', onclick: togglePhotos }] : []),
           { key: 'copy-link',   label: 'Copy share link',  icon: 'link',   onclick: copyShareLink },
           ...(!paid ? [{ key: 'email-reminder', label: 'Email · payment reminder', icon: 'mail', onclick: emailReminder }] : []),
           ...(paid  ? [{ key: 'email-receipt',  label: 'Email · receipt + review ask', icon: 'mail', onclick: emailReceipt }] : []),
