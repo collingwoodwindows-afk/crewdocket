@@ -20,6 +20,7 @@
   import { weather, loadWeather } from './weather.svelte.js';
   import JobDots from './JobDots.svelte';
   import Icon from './Icon.svelte';
+  import { canManage } from './store.svelte.js';
 
   // `selected` is bindable so the page can move the strip too — the
   // Dashboard's "Next up Tuesday" line picks Tuesday here as well as below.
@@ -115,6 +116,7 @@
       const nums = wxNumbers(picked);
       return {
         rate: picked.rating,
+        date: picked.date,
         text: `${dowOf(picked.date)} · ${sentence(picked.why)}`
           + (nums ? ` · ${nums}` : '')
           + (picked.rating === 'poor' ? ' — plan interiors' : '')
@@ -126,7 +128,7 @@
     const bad = list.find(d => d.rating === 'poor');
     if (bad) {
       const when = bad.date === list[0].date ? 'today' : dowOf(bad.date);
-      return { rate: 'poor', text: `${sentence(bad.why)} ${when} — plan interiors` };
+      return { rate: 'poor', date: bad.date, text: `${sentence(bad.why)} ${when} — plan interiors` };
     }
     const good = list.filter(d => d.rating === 'good').length;
     if (good === list.length) return { rate: 'good', text: 'Clear week — good for exteriors' };
@@ -135,6 +137,14 @@
     if (good === 0) return { rate: 'fair', text: `No clear day this week — ${fair.why} throughout` };
     return { rate: 'fair', text: `${good} clear day${good === 1 ? '' : 's'} — ${fair.why} ${fairWhen}` };
   });
+
+  // A bad day with work on it gets the way out: move the day.
+  const toMove = $derived.by(() => {
+    if (wxLine?.rate !== 'poor' || !wxLine.date || !canManage()) return 0;
+    return jobs.filter((j) => j && j.date === wxLine.date && !j.completedAt && !j.contractorId
+      && !/^(done|completed|cancell?ed|skipped)$/i.test(String(j.status || ''))).length;
+  });
+  const moveDay = () => window.dispatchEvent(new CustomEvent('moveday:open', { detail: { date: wxLine.date } }));
 
   // The cell is a button with no sentence in it: day, number, forecast and
   // dollars are separate glyph runs. One spoken label carries the reading.
@@ -193,6 +203,9 @@
     <p class="wx-line" role="status">
       <span class="wx-dot" data-rate={wxLine.rate} aria-hidden="true"></span>
       <span class="wx-text">{wxLine.text}</span>
+      {#if toMove}
+        <button type="button" class="wx-move" onclick={moveDay}>Move {toMove === 1 ? 'the job' : `the ${toMove} jobs`}</button>
+      {/if}
     </p>
   {/if}
 </div>
@@ -321,6 +334,11 @@
   .wx-dot[data-rate="fair"] { background: var(--amber); }
   .wx-dot[data-rate="poor"] { background: var(--red); }
   .wx-text { min-width: 0; }
+  .wx-move {
+    appearance: none; background: none; border: 0; padding: 0; margin-left: auto; flex: none;
+    font: inherit; font-weight: 600; color: var(--cwc-cobalt-2); cursor: pointer; white-space: nowrap;
+  }
+  .wx-move:hover { text-decoration: underline; }
 
   @media (max-width: 720px) {
     /* On phones the strip scrolls: each cell holds a comfortable 56px instead

@@ -1918,6 +1918,12 @@
           {:else if weather.status === 'error'}
             <span class="dv-wx" data-rating="none">Forecast unavailable</span>
           {/if}
+          {#if isAdmin && selectedJobs.some((j) => !isJobDone(j) && !/^(cancell?ed|skipped)$/i.test(String(j.status || '')))}
+            <button type="button" class="dv-move" class:urgent={selectedWx?.rating === 'poor'}
+              onclick={() => window.dispatchEvent(new CustomEvent('moveday:open', { detail: { date: selectedDay } }))}>
+              <Icon name="calendar" size={12} /> Move day
+            </button>
+          {/if}
         </div>
       {/if}
 
@@ -2999,6 +3005,13 @@
   .dv-wx[data-rating="poor"]::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex: none; }
   .dv-wx[data-rating="fair"]::before { background: var(--amber); }
   .dv-wx[data-rating="poor"]::before { background: var(--red); }
+  .dv-move {
+    appearance: none; flex: none; display: inline-flex; align-items: center; gap: 5px;
+    min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: none; color: var(--ink-2); font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer;
+  }
+  .dv-move:hover { color: var(--ink-0); border-color: var(--ink-3); }
+  .dv-move.urgent { color: var(--ink-0); border-color: color-mix(in srgb, var(--red) 55%, var(--line-2)); }
 
   .dp-body {
     overflow-y: auto;

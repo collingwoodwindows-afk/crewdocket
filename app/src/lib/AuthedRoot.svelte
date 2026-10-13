@@ -97,6 +97,18 @@
   let helpEverOpened = $state(false);
   let helpLoading = false;
 
+  // Move the day (the rain day) — 'moveday:open' with { date }. Same
+  // fetch-then-latch contract: the sheet's chunk arrives on the first ask.
+  let moveDay = $state(null);
+  $effect(() => {
+    const on = async (e) => {
+      try { await import('./MoveDaySheet.svelte'); } catch { return; }
+      moveDay = { date: String(e?.detail?.date || ''), n: (moveDay?.n || 0) + 1 };
+    };
+    window.addEventListener('moveday:open', on);
+    return () => window.removeEventListener('moveday:open', on);
+  });
+
   // Same fetch-then-latch contract as the assistant above.
   async function toggleHelp() {
     if (helpOpen) { helpOpen = false; return; }
@@ -241,6 +253,12 @@
      with window.dispatchEvent(new CustomEvent('onboarding:open')). -->
 <Onboarding autoOpen="first-run" />
 <CommandPalette />
+
+{#if moveDay}
+  {#await import('./MoveDaySheet.svelte') then M}
+    <M.default request={moveDay} />
+  {/await}
+{/if}
 
 {#if helpEverOpened}
   {#await import('./KeyboardHelp.svelte') then M}
