@@ -182,7 +182,10 @@
         clientName: njClient?.name || '',
         date: nj.date, time: nj.time, dur: Number(nj.dur) || defaultJobHours(nj.service),
         cleaner: nj.cleaner, service: nj.service, total: tot.value,
-        notes: nj.notes
+        notes: nj.notes,
+        // Booked by the count (and the total still is that count): the
+        // invoice bills it as "20 × $6.00".
+        ...(njPer && njQtyTotal != null && tot.value === njQtyTotal ? { qty: parseFloat(String(njQty).replace(/,/g, '')), unitRate: Number(njPer.rate) } : {})
       }, { source: 'v2-quickadd' });
       njRemember();
       toast.success('Job created · ' + (njClient?.name || ''));

@@ -201,7 +201,10 @@
         service,
         soldBy,
         notes: note,
-        campaignId
+        campaignId,
+        // Booked by the count (and the total still is that count): the
+        // invoice bills it as "20 × $6.00".
+        ...(perSvc && countSum != null && Number(total) === countSum ? { qty: parseFloat(String(count).replace(/,/g, '')), unitRate: Number(perSvc.rate) } : {})
       });
       toast.success('Scheduled · opening job');
       open = false;

@@ -2312,6 +2312,16 @@ const computeInvoiceTotals = invoiceTotals;
 //     isn't cash (the old collector is no longer relevant)
 //   - HST + grand are recomputed if job.total has changed since the
 //     invoice was first auto-created (Sam edits the total inline)
+// A job booked by the count ("20 windows at $6", lib/unitPrice.js) bills as
+// that count — the customer's invoice reads "20 × $6.00". Any other job, or
+// one whose total was changed since, bills as one line at its total.
+function jobLine(job, total, description) {
+  const q = Number(job?.qty), r = Number(job?.unitRate);
+  return q > 0 && r > 0 && Math.abs(Math.round(q * r * 100) / 100 - total) < 0.005
+    ? { description, qty: q, rate: r, amount: total }
+    : { description, qty: 1, rate: total, amount: total };
+}
+
 function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCollector = null } = {}) {
   const invoices = raw.invoices || [];
   const existing = findInvoiceForJob(invoices, job);
@@ -2372,12 +2382,7 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
     const existingItems = Array.isArray(existing.items) ? existing.items : [];
     const isAutoSingleLine = existingItems.length <= 1;
     const refreshedItems = (needsRecompute && isAutoSingleLine)
-      ? [{
-          description: (existingItems[0]?.description) || job.service || svcDefault,
-          qty: 1,
-          rate: totals.total,
-          amount: totals.total
-        }]
+      ? [jobLine(job, totals.total, (existingItems[0]?.description) || job.service || svcDefault)]
       : existingItems;
     const patched = {
       ...existing,
@@ -2432,12 +2437,7 @@ function ensureInvoiceForJob(raw, job, { paid = false, payMethod = null, cashCol
     grand:    totals.grand,
     includeHst,
     hstRate,
-    items:    [{
-      description: job.service || svcDefault,
-      qty: 1,
-      rate: totals.total,
-      amount: totals.total
-    }],
+    items:    [jobLine(job, totals.total, job.service || svcDefault)],
     notes:    job.service ? job.service : '',
     paid:     paid,
     ...(paid ? {
@@ -3575,7 +3575,7 @@ export async function omwJob(id, etaLabel = '') {
  * @throws if clientId or date is missing — a job with no date is invisible
  *         on every surface in the app.
  */
-export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2, cleaner = '', total = 0, service = '', soldBy = null, notes = '', quoteId = null, campaignId = null }) {
+export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2, cleaner = '', total = 0, service = '', soldBy = null, notes = '', quoteId = null, campaignId = null, qty = null, unitRate = null }) {
   if (!clientId || !date) throw new Error('quickScheduleJob: clientId + date required');
   const nowIso = new Date().toISOString();
   const who    = viewerName();
@@ -3620,6 +3620,8 @@ export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2
       // It is a short string ('cmp-<base36>-<4>'), so a stamped row costs
       // about 33 bytes and only the rows a blast actually produced pay it.
       ...(campaignId != null && campaignId !== '' ? { campaignId: String(campaignId) } : {}),
+      // Booked by the count: kept so the invoice can say "20 × $6.00".
+      ...(Number(qty) > 0 && Number(unitRate) > 0 ? { qty: Number(qty), unitRate: Number(unitRate) } : {}),
       createdAt:    nowIso,
       createdBy:    who,
       lastEditedAt: nowIso,
