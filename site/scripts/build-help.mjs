@@ -119,6 +119,29 @@ ${d.items.map((u) => `          <li class="glass"><h3>${esc(u.title)}</h3><p>${e
   </section>`;
 }
 
+// The home page's "What's new" strip: the newest ship day's features, each
+// linking to its guide — written between markers in index.html so the home
+// page shows the product moving without anyone remembering to update it.
+export function homeNews() {
+  const day = byDay()[0];
+  const items = day.items.filter((u) => u.help).slice(0, 3);
+  return `  <!-- whats-new:start -->
+  <section class="section tight-top home-news" aria-labelledby="home-news-h">
+    <div class="wrap">
+      <div class="glass news-strip">
+        <div class="news-strip-head">
+          <span class="kicker" id="home-news-h">What&rsquo;s new &middot; <time datetime="${day.date}">${esc(dayLabel(day.date).replace(/^[A-Za-z]+, /, ''))}</time></span>
+          <a class="news-strip-all" href="/whats-new">Everything that&rsquo;s shipped ${ARROW}</a>
+        </div>
+        <ul class="news-strip-list">
+${items.map((u) => `          <li><a href="/help/${u.help}"><b>${esc(u.title)}</b><span>${esc(u.body)}</span></a></li>`).join('\n')}
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- whats-new:end -->`;
+}
+
 const crumbsLd = (a) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
@@ -155,6 +178,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const keep = new Set(ARTICLES.map((a) => a.slug + '.html'));
   for (const f of existsSync(dir) ? readdirSync(dir) : []) if (f.endsWith('.html') && !keep.has(f)) unlinkSync(join(dir, f));
   for (const p of HELP_PAGES) writeFileSync(join(SITE, p.file), shell(p));
+  // The home page's strip.
+  const homePath = join(SITE, 'index.html');
+  const home = readFileSync(homePath, 'utf8');
+  const nl = home.includes('\r\n') ? '\r\n' : '\n';
+  const filled = home.replace(/  <!-- whats-new:start -->[\s\S]*?<!-- whats-new:end -->/, homeNews().split('\n').join(nl));
+  if (!/whats-new:start/.test(filled)) throw new Error('index.html has no whats-new markers');
+  writeFileSync(homePath, filled);
   // The sitemap lists exactly the help pages there are.
   const smPath = join(SITE, 'sitemap.xml');
   const sm = readFileSync(smPath, 'utf8').replace(/  <url><loc>https:\/\/crewdocket\.com\/(?:help|whats-new)[^<]*<\/loc>.*<\/url>\n/g, '');

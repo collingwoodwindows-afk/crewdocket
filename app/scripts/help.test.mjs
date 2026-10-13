@@ -119,6 +119,9 @@ for (const p of HELP_PAGES) {
   ok(existsSync(f), `site/${p.file} exists`);
   if (existsSync(f)) ok(unstamp(read(f)) === unstamp(page(p)), `site/${p.file} is current — run node site/scripts/build-help.mjs`);
 }
+const { homeNews } = await import('../../site/scripts/build-help.mjs');
+const home = unstamp(read(join(ROOT, 'site', 'index.html'))).split('\r\n').join('\n');
+ok(home.includes(unstamp(homeNews())), 'the home page shows the newest updates — run node site/scripts/build-help.mjs');
 const sitemap = read(join(ROOT, 'site', 'sitemap.xml'));
 for (const p of HELP_PAGES) ok(sitemap.includes(`<loc>https://crewdocket.com/${p.slug}</loc>`), `sitemap lists /${p.slug}`);
 
