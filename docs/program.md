@@ -24,9 +24,8 @@ invoices · customer page asks (change day, book again) · quote templates ·
 raise prices · calendar sync. Next:
 
 1. **Referral program** — shipped 2026-10-13.
-2. **Customer sign-off** — the customer signs on the crew's phone when the
-   job's done; the signature rides on the invoice.
-3. **Photos on the customer page** — done jobs show their before/after.
+2. **Customer sign-off** — shipped 2026-10-13 (job sheet → invoice page).
+3. **Photos on the customer page** — shipped 2026-10-13.
 4. **Help in place** — a "?" on each screen opening the help article for it.
 5. **What's new** — in-app changelog so owners see the product moving.
 
@@ -100,3 +99,6 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 - 2026-10-13 Site: Moving from Jobber guide (C1); trade pages' feature list refreshed.
 - 2026-10-13 Snap to quote (B2) · receipt scan (B3) · speed to lead (B4: plain reply for
   everyone, AI draft on arrival with a price guard) — shipped.
+- 2026-10-13 Photos on the customer page (A3) · customer sign-off (A2: finger
+  signature on the crew's phone, on the job and the invoice) — shipped; site
+  crew list says so.
