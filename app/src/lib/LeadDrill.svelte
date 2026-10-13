@@ -41,6 +41,7 @@
   import { timingShort } from './leadTiming.js';
   import { estimateItems } from './leadEstimate.js';
   import ReferralBlock from './ReferralBlock.svelte';
+  import LeadReply from './LeadReply.svelte';
   import { newDocumentTax } from './pay.js';
   import { invoiceTotals, moneyCents } from './format.js';
   // ONE ERROR VOICE. firestore.js turns whatever was thrown into one sentence
@@ -662,6 +663,9 @@
             <!-- The brain, pipeline-aware: their last text parsed — "thursday
                  at 9" on a lead is a convert-and-book signal. -->
             <ThreadIntel leadId={lead.id} context="general" phone={lead.phone} />
+
+            <!-- Speed to lead: the first reply, written before they opened it. -->
+            <LeadReply {lead} />
 
             <!-- Sent by a customer's referral link: who, and the thank-you. -->
             <ReferralBlock {lead} onclient={(id) => { close(); onClient?.(id); }} />

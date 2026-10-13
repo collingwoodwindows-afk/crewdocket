@@ -71,6 +71,16 @@ export function startFakeAnthropic({ port = 8767, log = false } = {}) {
         return reply([think(), { type: 'text', text: 'Ask me about your jobs, customers or money.' }]);
       }
 
+      // The first-reply writer: a plain reply, or one that names a price the customer was never shown ("price-trap").
+      if (/first reply to a new customer request/.test(String(p.system || ''))) {
+        const u = String(p.messages?.[0]?.content || '');
+        const name = (/Request from: ([^ .]+)/.exec(u) || [])[1] || 'there';
+        const draft = /price-trap/.test(u)
+          ? `Hi ${name}, we can do it for $999 flat. — Dana`
+          : `Hi ${name}, thanks for reaching out! I could come by Tuesday or Wednesday — would either work? — Dana, Northfield Lawn & Garden`;
+        return reply([{ type: 'text', text: JSON.stringify({ reply: draft }) }]);
+      }
+
       // The receipt reader: a fixed receipt, or "not a receipt" for a webp photo.
       if (/You read receipts/.test(String(p.system || ''))) {
         const img = (p.messages?.[0]?.content || []).find((b) => b.type === 'image');

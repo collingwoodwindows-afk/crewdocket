@@ -129,3 +129,4 @@ exports.hubAsk = onRequest({ invoker: 'public', maxInstances: 10 }, async (req, 
     return fail(res, 500, 'error');
   }
 });
+exports.openDays = openDays;
