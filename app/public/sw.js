@@ -47,7 +47,7 @@
 //                index.html's sync shim redirects them to /legacy/ before
 //                we would ever see them again.
 
-const VERSION = 'cwc-2026-10-08-230';
+const VERSION = 'cwc-2026-10-13-231';
 const CACHE = VERSION;
 
 // How long a shell request waits on the wire before we answer from cache
@@ -615,8 +615,9 @@ self.addEventListener('fetch', (event) => {
   if (url.search.includes('share=')) return;
   // Customer links (/s/<token>) and request forms (/r/<id>) are served by the
   // sharePage function with their own preview tags — never the cached shell,
-  // and never cached AS it.
-  if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/r/')) return;
+  // and never cached AS it. Calendar feeds (/cal/<token>.ics) are the
+  // calendarFeed function's.
+  if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/r/') || url.pathname.startsWith('/cal/')) return;
 
   if (isAssetPath(url.pathname) || isFontPath(url.pathname)) {
     // Fonts take the asset path, not the shell path: network-first on a

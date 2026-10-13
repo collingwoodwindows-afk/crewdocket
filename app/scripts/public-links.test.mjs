@@ -110,7 +110,7 @@ function eq(got, want, name) {
      "a device someone from the business signed in on never counts as the customer opening the link");
   ok(/href=\{shareUrl\(true\)\}/.test(src('lib/QuoteDrill.svelte')) && /href=\{shareUrl\(true\)\}/.test(src('lib/InvoiceDrill.svelte')), "the office's own look is marked preview");
   ok(/\/\^\\\/\[sr\]\\\/\/\.test\(location\.pathname\)/.test(fs.readFileSync(path.resolve(SRC, '..', 'index.html'), 'utf8')), 'the boot placeholder stays off customer links and request forms');
-  ok(/if \(url\.pathname\.startsWith\('\/s\/'\) \|\| url\.pathname\.startsWith\('\/r\/'\)\) return;/.test(fs.readFileSync(path.resolve(SRC, '..', 'public', 'sw.js'), 'utf8')), 'the service worker never answers a /s/ or /r/ link with the cached shell');
+  ok(/if \(url\.pathname\.startsWith\('\/s\/'\) \|\| url\.pathname\.startsWith\('\/r\/'\)[^)]*\)*\) return;/.test(fs.readFileSync(path.resolve(SRC, '..', 'public', 'sw.js'), 'utf8')), 'the service worker never answers a /s/ or /r/ link with the cached shell');
   // The request form: /r/<id>, and /?form=<id> links already handed out.
   const fid = (pathname, search = '') => env.formIdFromLocation({ pathname, search });
   ok(fid('/r/k3n8vq2p9xrtab12') === 'k3n8vq2p9xrtab12' && fid('/r/K3N8VQ2P9XRTAB12/') === 'k3n8vq2p9xrtab12', '/r/<id> is read (any case, trailing slash)');

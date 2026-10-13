@@ -294,6 +294,10 @@ exports.sharePhotos = require('./share-photos-fns.js').sharePhotos;
 // ─── The customer page's asks: another day, the same again ──────────────
 exports.hubAsk = require('./hub-ask-fns.js').hubAsk;
 
+// ─── Calendar sync: the schedule in each person's phone calendar ─────────
+exports.calendarLink = require('./calendar-fns.js').calendarLink;
+exports.calendarFeed = require('./calendar-fns.js').calendarFeed;
+
 // ─── Card payments: Stripe Connect, one account per business ─────────────
 exports.stripeConnect = require('./stripe-fns.js').stripeConnect;
 exports.stripeCreatePaymentLink = require('./stripe-fns.js').stripeCreatePaymentLink;

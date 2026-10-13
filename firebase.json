@@ -7,6 +7,7 @@
       "rewrites": [
         { "source": "/s/**", "function": { "functionId": "sharePage", "region": "us-central1" } },
         { "source": "/r/**", "function": { "functionId": "sharePage", "region": "us-central1" } },
+        { "source": "/cal/**", "function": { "functionId": "calendarFeed", "region": "us-central1" } },
         { "source": "**", "destination": "/index.html" }
       ],
       "headers": [

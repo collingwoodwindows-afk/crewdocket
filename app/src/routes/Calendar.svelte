@@ -12,6 +12,7 @@
   import JobDots from '../lib/JobDots.svelte';
   import { freqLabel, effectiveSeries } from '../lib/recurring.js';
   import { isJobDone, isJobPaid, isJobCash, jobCut } from '../lib/pay.js';
+  import CalendarSubscribe from '../lib/CalendarSubscribe.svelte';
   import { weather, weatherFor, loadWeather } from '../lib/weather.svelte.js';
   import CashBadge from '../lib/CashBadge.svelte';
   import { money, moneyCents, moneyExact, compactNum, fmtTime, todayISO, colorFor, initials, displayCleaner, relativeDay } from '../lib/format.js';
@@ -1423,6 +1424,7 @@
         <button class="nav-btn" type="button" onclick={() => shift(-1)} aria-label="Previous month"><Icon name="arrow-left" size={15} /></button>
         <button class="today-btn" type="button" onclick={goToday}>Today</button>
         <button class="nav-btn" type="button" onclick={() => shift(1)} aria-label="Next month"><Icon name="arrow-right" size={15} /></button>
+        <CalendarSubscribe />
       </div>
     </div>
   </header>
