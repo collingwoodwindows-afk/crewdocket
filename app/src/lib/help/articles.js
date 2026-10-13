@@ -176,6 +176,19 @@ export const ARTICLES = [
     tips: ['When someone leaves, remove them and they can’t sign back in.']
   },
   {
+    slug: 'home-screen', group: 'Your crew', crew: true,
+    title: 'Put it on your home screen',
+    summary: 'CrewDocket opens full-screen from an icon, like any other app — nothing to download from a store.',
+    keywords: ['install', 'home screen', 'app', 'iphone', 'android', 'download', 'icon', 'alerts', 'notifications', 'store'],
+    open: { label: 'Open Home', path: '/dashboard' },
+    steps: [
+      'On an iPhone, open CrewDocket in Safari, tap **Share**, then **Add to Home Screen**.',
+      'On Android, open it in Chrome, tap the ⋮ menu, then “Install app” or “Add to Home screen”.',
+      'From then on, tap the icon. It opens full-screen, stays signed in, and on an iPhone it’s what lets CrewDocket send you alerts.'
+    ],
+    tips: ['Everyone on the crew does this once, on their own phone.']
+  },
+  {
     slug: 'calendar-sync', group: 'Your crew', crew: true,
     title: 'Jobs in your phone’s calendar',
     summary: 'Every job in Google, Apple or Outlook Calendar — each crew member sees just theirs.',
