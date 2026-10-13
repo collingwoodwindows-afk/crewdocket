@@ -1,31 +1,48 @@
-// The New job sheet: a service from the price book fills the total — a whole
-// job price at once, a per-unit price ("$6 / window") after "How many?".
-// It used to only name a per-unit service, and the job saved at $0.
+// Booking a job from the price book: a whole-job price fills the total, a
+// per-unit price ("$6 / window") asks "How many?" and fills count × rate.
+// It used to only name a per-unit service, and the job saved at $0. Both
+// sheets that book a job (New job, and Book from a client or campaign).
 //   node app/scripts/job-sheet.test.mjs
 import { readFileSync } from 'node:fs';
+import { isWholeJob, unitWord, unitPlural, perLabel, countTotal } from '../src/lib/unitPrice.js';
+
 let pass = 0, fail = 0;
 const failures = [];
 const ok = (c, name) => { if (c) pass++; else { fail++; failures.push(name); } };
-const s = readFileSync(new URL('../src/lib/QuickAdds.svelte', import.meta.url), 'utf8');
+const eq = (got, want, name) => ok(JSON.stringify(got) === JSON.stringify(want), `${name} (want ${JSON.stringify(want)}, got ${JSON.stringify(got)})`);
 
-ok(/if \(r\.priced && WHOLE_JOB_UNITS\.has\(r\.unit\)\) \{ nj\.total = r\.rate; njAutoTotal = Number\(r\.rate\); return; \}/.test(s), 'a flat or per-visit price fills the total');
-ok(/if \(r\.priced\) \{\s*njPer = r;/.test(s), 'a per-unit price asks for a count');
-ok(/const njQtyTotal = \$derived\(njPer && njQtyN > 0 \? Math\.round\(njQtyN \* Number\(njPer\.rate\) \* 100\) \/ 100 : null\)/.test(s), 'count × rate, to the cent');
-ok(/untrack\(\(\) => \{ nj\.total = t; njAutoTotal = t; \}\)/.test(s), 'the count sets the total without looping on it');
-ok(/label="How many \{unitPlural\(njPer\.unit\)\}\?" kind="number" bind:value=\{njQty\}/.test(s), '"How many windows?" with the number keypad');
-ok(/' \/ ' \+ unitWord\(r\.unit\)/.test(s), 'the chip says what the price is per');
-ok(/if \(\/hour\/i\.test\(String\(r\.unit\)\) && Number\(nj\.dur\) > 0\) njQty = String\(nj\.dur\);/.test(s), 'by the hour: the job’s hours are the count');
-ok(/if \(njPer && nj\.service !== njPer\.label\) \{ njPer = null; njQty = ''; \}/.test(s), 'typing another service drops the count');
-ok(/njCandidates\.some\(\(c\) => jobsByClient\.get\(c\.id\)\) \? 'Recently booked' : 'Your clients'/.test(s), '"Recently booked" only over clients who have been');
+// ── The rules ─────────────────────────────────────────────────────────────
+for (const u of ['flat', 'each', 'per visit', 'per season', 'per month', '', undefined, 'Flat']) ok(isWholeJob(u), `${u}: a whole-job price`);
+for (const u of ['per window', 'per sq ft', 'per hour', 'per linear foot']) ok(!isWholeJob(u), `${u}: needs a count`);
+eq(unitWord('per window'), 'window', 'unit word');
+for (const [u, want] of [['per window', 'windows'], ['per sq ft', 'sq ft'], ['per linear foot', 'linear feet'], ['per hour', 'hours'], ['per screen', 'screens'], ['per unit', 'units'], ['per yard', 'yards'], ['per glass', 'glass']]) eq(unitPlural(u), want, `${u} plural`);
+eq(perLabel('per window'), ' / window', 'chip: per window');
+eq(perLabel('flat'), '', 'chip: flat says nothing more');
+eq(countTotal('20', 6), 120, '20 × $6');
+eq(countTotal('2.5', 0.25), 0.63, 'to the cent');
+eq(countTotal('1,200', 0.25), 300, 'a count with a comma');
+eq(countTotal('', 6), null, 'no count yet');
+eq(countTotal('0', 6), null, 'zero is not a count');
+eq(countTotal('abc', 6), null, 'not a number');
 
-// The plural rule, run.
-const m = /const unitWord = [\s\S]*?const unitPlural = \(u\) => \{[\s\S]*?\n  \};/.exec(s);
-ok(!!m, 'unit words are defined');
-if (m) {
-  const { unitPlural } = new Function(m[0] + '; return { unitPlural };')();
-  const cases = [['per window', 'windows'], ['per sq ft', 'sq ft'], ['per linear foot', 'linear feet'], ['per hour', 'hours'], ['per screen', 'screens'], ['per unit', 'units'], ['per yard', 'yards']];
-  for (const [u, want] of cases) ok(unitPlural(u) === want, `${u} → ${want} (got ${unitPlural(u)})`);
-}
+// ── New job (QuickAdds) ───────────────────────────────────────────────────
+const qa = readFileSync(new URL('../src/lib/QuickAdds.svelte', import.meta.url), 'utf8');
+ok(/import \{ isWholeJob, unitPlural, perLabel, countTotal \} from '\.\/unitPrice\.js'/.test(qa), 'New job uses the shared rules');
+ok(/if \(r\.priced && isWholeJob\(r\.unit\)\) \{ nj\.total = r\.rate; njAutoTotal = Number\(r\.rate\); return; \}/.test(qa), 'New job: a whole-job price fills the total');
+ok(/if \(r\.priced\) \{\s*njPer = r;/.test(qa), 'New job: a per-unit price asks for a count');
+ok(/const njQtyTotal = \$derived\(njPer \? countTotal\(njQty, njPer\.rate\) : null\)/.test(qa) && /untrack\(\(\) => \{ nj\.total = t; njAutoTotal = t; \}\)/.test(qa), 'New job: the count fills the total');
+ok(/label="How many \{unitPlural\(njPer\.unit\)\}\?" kind="number" bind:value=\{njQty\}/.test(qa), 'New job: "How many windows?" on the number keypad');
+ok(/\{money\(r\.rate\)\}\{perLabel\(r\.unit\)\}/.test(qa), 'New job: the chip says what the price is per');
+ok(/if \(njPer && nj\.service !== njPer\.label\) \{ njPer = null; njQty = ''; \}/.test(qa), 'New job: typing another service drops the count');
+ok(/njCandidates\.some\(\(c\) => jobsByClient\.get\(c\.id\)\) \? 'Recently booked' : 'Your clients'/.test(qa), '"Recently booked" only over clients who have been');
+
+// ── Book (QuickScheduleModal) ─────────────────────────────────────────────
+const qs = readFileSync(new URL('../src/lib/QuickScheduleModal.svelte', import.meta.url), 'utf8');
+ok(/import \{ isWholeJob, unitPlural, perLabel, countTotal \} from '\.\/unitPrice\.js'/.test(qs), 'Book uses the shared rules');
+ok(/if \(svc\.priced && Number\(svc\.rate\) > 0 && !flat && \(Number\(total\) === 0 \|\| chipSeededTotal\)\) \{\s*perSvc = svc;/.test(qs), 'Book: a per-unit price asks for a count — never over a total someone typed or brought from the quote');
+ok(/const countSum = \$derived\(perSvc \? countTotal\(count, perSvc\.rate\) : null\)/.test(qs) && /untrack\(\(\) => \{ total = t; chipSeededTotal = true; \}\)/.test(qs), 'Book: the count fills the total');
+ok(/How many \{unitPlural\(perSvc\.unit\)\}\?/.test(qs) && /inputmode="decimal"[^>]*bind:value=\{count\}/.test(qs), 'Book: "How many windows?" on the number keypad');
+ok(/\{money\(svc\.rate\)\}\{perLabel\(svc\.unit\)\}/.test(qs), 'Book: the chip says what the price is per');
 
 console.log(`job sheet: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

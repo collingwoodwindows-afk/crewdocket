@@ -9,6 +9,7 @@
   // Everything stays editable — a prefill is a starting point, never a lock.
 
   import { onMount, untrack } from 'svelte';
+  import { isWholeJob, unitPlural, perLabel, countTotal } from './unitPrice.js';
   import { examplePhone } from './business.js';
   import { store, patchData, createJob, viewerName } from './store.svelte.js';
   import { phoneMatches } from './comms.svelte.js';
@@ -470,18 +471,9 @@
   // per season or flat fills the total too. One sold per window or per foot
   // asks "How many?" and works the total out — it used to only name the
   // service, and a job booked from "$6" per window saved as $0, no charge.
-  const WHOLE_JOB_UNITS = new Set(['flat', 'each', 'per visit', 'per season', 'per month']);
-  const unitWord = (u) => String(u || '').replace(/^per\s+/i, '');
-  const unitPlural = (u) => {
-    const w = unitWord(u);
-    if (/(^|\s)(sq ft|ft)$/.test(w)) return w;
-    if (/foot$/.test(w)) return w.replace(/foot$/, 'feet');
-    return /s$/.test(w) ? w : w + 's';
-  };
   let njPer = $state(null);    // the per-unit service picked, while it is the service
   let njQty = $state('');
-  const njQtyN = $derived(parseFloat(String(njQty).replace(/,/g, '')));
-  const njQtyTotal = $derived(njPer && njQtyN > 0 ? Math.round(njQtyN * Number(njPer.rate) * 100) / 100 : null);
+  const njQtyTotal = $derived(njPer ? countTotal(njQty, njPer.rate) : null);
   // The count sets the total; a total typed by hand afterwards stands.
   $effect(() => {
     const t = njQtyTotal;
@@ -496,7 +488,7 @@
   function pickService(r) {
     nj.service = r.label;
     njPer = null; njQty = '';
-    if (r.priced && WHOLE_JOB_UNITS.has(r.unit)) { nj.total = r.rate; njAutoTotal = Number(r.rate); return; }
+    if (r.priced && isWholeJob(r.unit)) { nj.total = r.rate; njAutoTotal = Number(r.rate); return; }
     if (njAutoTotal != null && parseMoney(nj.total).value === njAutoTotal) { nj.total = ''; njAutoTotal = null; }
     if (r.priced) {
       njPer = r;
@@ -584,7 +576,7 @@
         <div class="svc-chips" role="group" aria-label="Services from your price book">
           {#each serviceChoices as r (r.key)}
             <button type="button" class="cn-pill" class:active={nj.service === r.label} onclick={() => pickService(r)}>
-              {r.label}{#if r.priced}<span class="svc-rate"> · {money(r.rate)}{WHOLE_JOB_UNITS.has(r.unit) || !r.unit ? '' : ' / ' + unitWord(r.unit)}</span>{/if}
+              {r.label}{#if r.priced}<span class="svc-rate"> · {money(r.rate)}{perLabel(r.unit)}</span>{/if}
             </button>
           {/each}
         </div>

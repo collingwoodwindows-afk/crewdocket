@@ -17,6 +17,7 @@
   // price overrides at render time. An owner who re-priced gutters in
   // Settings sees the new rate here without a redeploy.
   import { livePriceBook } from './catalog.js';
+  import { isWholeJob, unitPlural, perLabel, countTotal } from './unitPrice.js';
   import { todayISO, money, fmtTime } from './format.js';
   import { workerNoun, jobNoun, defaultJobHours } from './trades.js';
 
@@ -148,14 +149,29 @@
   // (or a suggestedTotal from the quote/client) is money and is never
   // overwritten by a chip.
   const book = $derived(livePriceBook());
-  const FLAT_UNITS = ['flat', 'each', 'per visit'];
   let chipSeededTotal = $state(false);
   let durSeeded = null;
+  // A per-unit price ("$6 / window") asks how many and fills the total from
+  // the count (lib/unitPrice.js) — the chip used to name the service only.
+  let perSvc = $state(null);
+  let count = $state('');
+  const countSum = $derived(perSvc ? countTotal(count, perSvc.rate) : null);
+  $effect(() => {
+    const t = countSum;
+    if (t == null) return;
+    untrack(() => { total = t; chipSeededTotal = true; });
+  });
+  $effect(() => { if (perSvc && service !== perSvc.label) { perSvc = null; count = ''; } });
   function pickService(svc) {
     service = svc.label;
+    perSvc = null; count = '';
     // A service with its own length re-seeds the duration — unless it was typed.
     if (svc.key && dur === durSeeded) { dur = defaultJobHours(svc.key); durSeeded = dur; }
-    const flat = FLAT_UNITS.includes(String(svc.unit || '').toLowerCase());
+    const flat = isWholeJob(svc.unit);
+    if (svc.priced && Number(svc.rate) > 0 && !flat && (Number(total) === 0 || chipSeededTotal)) {
+      perSvc = svc;
+      if (/hour/i.test(String(svc.unit)) && Number(dur) > 0) count = String(dur);
+    }
     if (flat) {
       if (Number(total) === 0 || chipSeededTotal) {
         total = Number(svc.rate) || 0;
@@ -329,9 +345,18 @@
                 class:active={service === svc.label}
                 onclick={() => pickService(svc)}
                 title={svc.priced && Number(svc.rate) > 0 ? `${money(svc.rate)} ${svc.unit}` : 'No price set yet'}
-              >{svc.label}{#if svc.priced && Number(svc.rate) > 0}<span class="chip-rate num">{money(svc.rate)}</span>{:else}<span class="chip-rate none">no price</span>{/if}</button>
+              >{svc.label}{#if svc.priced && Number(svc.rate) > 0}<span class="chip-rate num">{money(svc.rate)}{perLabel(svc.unit)}</span>{:else}<span class="chip-rate none">no price</span>{/if}</button>
             {/each}
           </div>
+          {#if perSvc}
+            <div class="row-2 count-row">
+              <label class="field">
+                <span class="field-label">How many {unitPlural(perSvc.unit)}?</span>
+                <input class="text-input mono num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" bind:value={count} />
+              </label>
+              <span class="count-sum num">× {money(perSvc.rate)}{countSum != null ? ' = ' + money(countSum) : ''}</span>
+            </div>
+          {/if}
           <input class="text-input" type="text" bind:value={service} placeholder="Or type a custom service" />
         </div>
 
@@ -742,4 +767,6 @@
       background: rgba(255,255,255,0.36);
     }
   }
+  .count-row { align-items: end; }
+  .count-sum { padding-bottom: 12px; font-size: var(--t-sm); color: var(--ink-2); }
 </style>
