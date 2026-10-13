@@ -70,5 +70,17 @@ ok(d.questions[1].length === 160, 'a long question is clipped');
 eq(Q.priceDraft(null, cat), { lines: [], questions: [] }, 'nothing back, nothing drafted');
 eq([Q.kindOf('per window'), Q.kindOf('flat'), Q.kindOf('per visit'), Q.kindOf('per hour')], ['count', 'fixed', 'fixed', 'rate'], 'unit kinds');
 
+// Photos of the property.
+const jpg = { media_type: 'image/jpeg', data: 'AAAA' };
+eq(Q.photoBlocks(undefined), { blocks: [] }, 'no photos is fine');
+eq(Q.photoBlocks([jpg]).blocks[0], { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } }, 'a photo becomes an image block');
+eq(Q.photoBlocks([jpg, jpg, jpg, jpg, jpg]).error, 'too-many-photos', 'four at most');
+eq(Q.photoBlocks([{ media_type: 'image/svg+xml', data: 'AAAA' }]).error, 'bad-photo', 'only real photo formats');
+eq(Q.photoBlocks([{ media_type: 'image/jpeg', data: 'x'.repeat(4 * 1024 * 1024) }]).error, 'bad-photo', 'not huge');
+eq(Q.photoBlocks([{ media_type: 'image/jpeg', data: '<script>' }]).error, 'bad-photo', 'base64 only');
+ok(/Photos of the property: 2/.test(Q.userPrompt(cat, '', { photos: 2 })) && /Quote what you see in the photos\./.test(Q.userPrompt(cat, '', { photos: 2 })), 'photos only: the model is told to quote what it sees');
+ok(/Never count what you can't see as if you saw it/.test(Q.systemPrompt('window cleaning')), "and to ask about what the photos don't show");
+ok(Q.systemPrompt('x') === Q.systemPrompt('x'), 'the system prompt is stable (cacheable)');
+
 console.log(`ai quote: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

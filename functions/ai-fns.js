@@ -1,6 +1,7 @@
 // aiQuoteDraft — the AI quote writer.
 //
-//   callable { text, book }  → { ok, lines: [{key, description, qty, rate, amount, priced}], questions }
+//   callable { text, book, images? } → { ok, lines: [{key, description, qty, rate, amount, priced}], questions }
+//     images: up to 4 photos of the property ({ media_type, data }) — what to count, never what to charge
 //   callable { probe: true } → { ok, configured }
 //
 // The owner describes the job in a sentence; Claude picks the matching
@@ -32,7 +33,9 @@ exports.aiQuoteDraft = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds:
   if (request.data?.probe === true) return { ok: true, configured: AI.configured() && !(await AI.platformOff()) };
 
   const text = String(request.data?.text || '').trim();
-  if (text.length < 3) throw new HttpsError('invalid-argument', 'Say what the job is.');
+  const photos = AQ.photoBlocks(request.data?.images);
+  if (photos.error) throw new HttpsError('invalid-argument', photos.error, { reason: photos.error });
+  if (text.length < 3 && !photos.blocks.length) throw new HttpsError('invalid-argument', 'Say what the job is.');
 
   const shared = (await db().doc(`orgs/${me.org}/meta/shared`).get()).data() || {};
   const settings = shared.settings || {};
@@ -46,14 +49,17 @@ exports.aiQuoteDraft = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds:
   const tradeName = String((settings.trade && settings.trade.key) || '').replace(/-/g, ' ');
   let response;
   try {
-    response = await AI.client({ timeout: 45000 }).beta.messages.create({
+    response = await AI.client({ timeout: 80000 }).beta.messages.create({
       model: AI.model(),
       max_tokens: 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       system: AQ.systemPrompt(tradeName),
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: AQ.draftSchema(catalog.map((c) => c.key)) } },
-      messages: [{ role: 'user', content: AQ.userPrompt(catalog, text) }]
+      // Counting from photos needs more care than matching words.
+      output_config: { effort: photos.blocks.length ? 'medium' : 'low', format: { type: 'json_schema', schema: AQ.draftSchema(catalog.map((c) => c.key)) } },
+      messages: [{ role: 'user', content: photos.blocks.length
+        ? [...photos.blocks, { type: 'text', text: AQ.userPrompt(catalog, text, { photos: photos.blocks.length }) }]
+        : AQ.userPrompt(catalog, text) }]
     });
   } catch (e) {
     throw AI.aiHttpsError(e, 'aiQuoteDraft', me.org);

@@ -89,14 +89,31 @@ function systemPrompt(tradeName) {
     'Use the business\'s price book, given as JSON. For each part of the job, pick the matching service by its key and give the quantity in that service\'s unit (for "per window", the number of windows; for a flat or per-visit service, 1).',
     'Only use quantities the description states or clearly implies. If something needed for a quantity is missing, leave that line out and ask for it in questions instead of guessing.',
     'If part of the job matches nothing in the price book, add a line with key "custom" and a short description; the owner will price it.',
-    'description: a short line for the customer, e.g. "Windows, both sides — 22". Never include prices. Keep questions short and only ask what changes the quote.'
+    'description: a short line for the customer, e.g. "Windows, both sides — 22". Never include prices. Keep questions short and only ask what changes the quote.',
+    'If photos of the property are attached, count what the price book\'s units need from them — windows on each side you can see, storeys, screens, the length of gutter runs from the width of the house, the area of a driveway or deck — and say what you counted in the line description ("Windows, both sides — 22, counted from the photos"). Where a side isn\'t shown or a count is uncertain, give your best count and ask the owner to confirm it in questions. Never count what you can\'t see as if you saw it.'
   ].join('\n');
 }
 
 /** The user turn: the price book, then the job. */
-function userPrompt(catalog, text) {
+function userPrompt(catalog, text, { photos = 0 } = {}) {
   const book = catalog.map((c) => ({ key: c.key, service: c.label, unit: c.unit }));
-  return `Price book:\n${JSON.stringify(book)}\n\nThe job:\n${String(text || '').slice(0, MAX_TEXT)}`;
+  const job = String(text || '').slice(0, MAX_TEXT).trim() || (photos ? 'Quote what you see in the photos.' : '');
+  return `Price book:\n${JSON.stringify(book)}\n\n${photos ? `Photos of the property: ${photos}, attached above.\n\n` : ''}The job:\n${job}`;
+}
+
+const MAX_PHOTOS = 4;
+const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_PHOTO_B64 = 3 * 1024 * 1024;
+/** Photos the app sent, as image blocks — or an error word. */
+function photoBlocks(images) {
+  if (images == null) return { blocks: [] };
+  if (!Array.isArray(images) || images.length > MAX_PHOTOS) return { error: 'too-many-photos' };
+  const blocks = [];
+  for (const im of images) {
+    if (!im || !PHOTO_TYPES.has(im.media_type) || typeof im.data !== 'string' || !im.data || im.data.length > MAX_PHOTO_B64 || !/^[A-Za-z0-9+/=]+$/.test(im.data.slice(0, 200))) return { error: 'bad-photo' };
+    blocks.push({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } });
+  }
+  return { blocks };
 }
 
 const kindOf = (unit) => (FIXED.test(String(unit || 'flat').trim()) || !String(unit || '').trim() ? 'fixed' : RATE_ONLY.test(String(unit).trim()) ? 'rate' : 'count');
@@ -130,4 +147,4 @@ function priceDraft(raw, catalog) {
   return { lines, questions };
 }
 
-module.exports = { MAX_TEXT, MAX_LINES, catalogForAi, catalogFromBook, draftSchema, systemPrompt, userPrompt, priceDraft, kindOf };
+module.exports = { MAX_TEXT, MAX_LINES, MAX_PHOTOS, photoBlocks, catalogForAi, catalogFromBook, draftSchema, systemPrompt, userPrompt, priceDraft, kindOf };

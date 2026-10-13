@@ -72,7 +72,10 @@ export function startFakeAnthropic({ port = 8767, log = false } = {}) {
       }
 
       // The quote writer.
-      const user = String(p.messages?.[0]?.content || '');
+      const first = p.messages?.[0]?.content;
+      const user = typeof first === 'string' ? first : (first || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+      const photos = Array.isArray(first) ? first.filter((b) => b.type === 'image').length : 0;
+      state.lastPhotos = photos;
       const bookList = JSON.parse((user.match(/Price book:\n(\[.*\])/) || [])[1] || '[]');
       const job = (user.split('The job:\n')[1] || '').toLowerCase();
       const lines = [];
@@ -83,6 +86,12 @@ export function startFakeAnthropic({ port = 8767, log = false } = {}) {
         const qty = (job.match(new RegExp('(\\d+)\\s+' + word)) || [])[1];
         if (/^per\s/.test(b.unit) && !/visit|season|job|month/.test(b.unit) && !qty) { questions.push(`How many for ${b.service}?`); continue; }
         lines.push({ key: b.key, qty: qty ? Number(qty) : 1, description: b.service + (qty ? ' — ' + qty : '') });
+      }
+      if (photos) {
+        // "Counts" from the photos: the first per-window (or per-unit) service, 18 of them, and a question about the side not shown.
+        const countable = bookList.find((b) => /^per\s/.test(b.unit) && !/hour|visit|season|job|month/.test(b.unit));
+        if (countable && !lines.some((l) => l.key === countable.key)) lines.push({ key: countable.key, qty: 18, description: `${countable.service} — 18, counted from the photos` });
+        questions.push("The back of the house isn't in the photos — how many windows are on that side?");
       }
       if (/nest|odd job|extra/.test(job)) lines.push({ key: 'custom', qty: 1, description: 'Extra work as described' });
       if (/refuse-me/.test(job)) return reply([], 'refusal', { stop_details: { type: 'refusal', category: null, explanation: 'fake' } });

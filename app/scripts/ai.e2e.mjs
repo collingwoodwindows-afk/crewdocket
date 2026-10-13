@@ -83,6 +83,16 @@ try {
   const month = await (await fetch(`${FS}/orgs/${org}/usage/ai-${today().slice(0, 7)}`, { headers: ADMIN })).json();
   ok(Number(month.fields?.inputTokens?.integerValue) >= 100 && Number(month.fields?.features?.mapValue?.fields?.quote?.mapValue?.fields?.calls?.integerValue) >= 1, 'the month is metered: tokens, by feature', JSON.stringify(month.fields).slice(0, 200));
 
+  // From photos.
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const snap = await callable(me.token, { book: [{ key: 'sod-install', label: 'Sod supply and install', unit: 'per sq ft', rate: 2.25, priced: true }, { key: 'aeration', label: 'Core aeration', unit: 'per visit', rate: 90, priced: true }], images: [{ media_type: 'image/png', data: PNG }, { media_type: 'image/png', data: PNG }] });
+  const counted = (snap.lines || []).find((l) => /counted from the photos/.test(l.description));
+  ok(counted && counted.key === 'sod-install' && counted.qty === 18 && counted.amount === 40.5, 'photos alone: it counts, priced from the price book', JSON.stringify(snap));
+  ok((snap.questions || []).some((q) => /back of the house/.test(q)), "…and asks about what the photos don't show");
+  const snapCall = fake.state.calls[fake.state.calls.length - 1].body;
+  ok(snapCall.messages[0].content.filter((b) => b.type === 'image').length === 2 && snapCall.output_config.effort === 'medium', 'the photos reach the model, at more effort than words');
+  ok((await callable(me.token, { text: 'x', images: [{ media_type: 'image/svg+xml', data: 'AAAA' }] })).error === 'bad-photo', "a file that isn't a photo is refused");
+
   const declined = await callable(me.token, { text: 'refuse-me please' });
   ok(declined.ok && declined.lines.length === 0 && declined.questions.length === 1, 'a declined answer: no lines, one plain note', JSON.stringify(declined));
 

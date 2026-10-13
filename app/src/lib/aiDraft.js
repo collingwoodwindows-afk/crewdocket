@@ -50,7 +50,10 @@ const SAY = {
   'not-configured': "The AI writer isn't switched on for this account yet.",
   'daily-cap': "That's today's limit of AI drafts — it resets tomorrow.",
   busy: 'The AI is busy right now — try again in a minute.',
-  'no-price-book': 'Add your services to the price book first — drafts use your prices.'
+  'no-price-book': 'Add your services to the price book first — drafts use your prices.',
+  'too-many-photos': 'Four photos at a time is the most it reads.',
+  'bad-photo': "One of those photos couldn't be read — try another.",
+  'ai-paused': 'The AI writer is paused for a moment — try again shortly.'
 };
 /** The sentence for a failed draft. */
 export function aiErrorText(err) {
