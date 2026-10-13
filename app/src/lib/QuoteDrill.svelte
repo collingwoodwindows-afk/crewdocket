@@ -27,6 +27,8 @@
   import Icon from './Icon.svelte';
   import { wantsItLine } from './acceptTiming.js';
   import AiQuoteDraft from './AiQuoteDraft.svelte';
+  import QuoteTemplates from './QuoteTemplates.svelte';
+  import { applyTemplate } from './quoteTemplates.js';
   import { draftItems, leadSeed } from './aiDraft.js';
   import { autofocus } from './actions.js';
   import DrillShell from './DrillShell.svelte';
@@ -303,11 +305,11 @@
   //     last tier line goes, defaulted when the first arrives).
   //   • when a depositPct is stamped, deposit/balance dollars are re-derived
   //     from the new grand so the ladder can't go stale against its own total.
-  function itemsPatch(nextItems, tierOverride) {
+  function itemsPatch(nextItems, tierOverride, pctOverride) {
     const tier = tierOverride !== undefined ? tierOverride : activeTierOf(q, nextItems);
     const stamped = applyQuoteSelection(nextItems, tier);
     const patch = { selectedTier: tier, items: stamped };
-    const pct = Number(q?.depositPct) || 0;
+    const pct = Number(pctOverride ?? q?.depositPct) || 0;
     if (pct > 0) {
       const t = computeQuoteTotals({ ...q, selectedTier: tier }, stamped, {});
       const dep = Math.round(t.grand * pct) / 100;
@@ -470,6 +472,28 @@
       () => saveItems(items.filter((it) => !keys.has(it._key))),
       { undoVerb: 'take those lines off' }
     );
+    return true;
+  }
+  // A saved template onto this quote: its lines added; on an empty quote,
+  // its included-list, notes, terms, deposit and package too. One undo puts
+  // the quote back as it was.
+  async function useTemplate(t) {
+    if (!q) return false;
+    const { patch, added } = applyTemplate(t, items, newItemKey);
+    if (!added) return false;
+    const { items: nextItems, selectedTier, ...rest } = patch;
+    const before = items.slice();
+    const prev = {};
+    for (const k of Object.keys(rest)) prev[k] = q[k] ?? null;
+    try {
+      await updateQuote(quoteId, { ...rest, ...itemsPatch(nextItems, selectedTier ?? undefined, rest.depositPct) });
+    } catch (e) {
+      toast.error(actionFailed('use that template', e));
+      return false;
+    }
+    toast.undo(`Added "${t.name}" — ${added} line${added === 1 ? '' : 's'}`,
+      () => updateQuote(quoteId, { ...prev, ...itemsPatch(before, undefined, prev.depositPct ?? undefined) }),
+      { undoVerb: 'take the template off' });
     return true;
   }
   async function addDiscount(percent = false) {
@@ -1495,6 +1519,7 @@
               <!-- Line items table -->
               <h4>Line items <span class="dim">· {items.length}</span></h4>
               {#key quoteId}
+                <QuoteTemplates {q} {items} onuse={useTemplate} />
                 <AiQuoteDraft book={serviceBook} seed={items.length === 0 ? leadSeed(l) : ''} expanded={items.length === 0} ondraft={addDraftLines} />
               {/key}
               {#if items.length === 0}
