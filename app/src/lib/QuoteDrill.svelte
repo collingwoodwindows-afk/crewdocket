@@ -1268,6 +1268,9 @@
             {/if}
           {/each}
           <!-- What the customer said as they accepted (quote-fns.js). -->
+          {#if currentStage === 'accepted' && q.requestedDate && q.convertedJobId == null}
+            <span class="pill" data-tone="amber" title="Picked online when they accepted"><i class="pd"></i>Picked {relativeDay(q.requestedDate)}</span>
+          {/if}
           {#if currentStage === 'accepted' && wantsItLine(q.acceptedTiming)}
             <span class="pill" data-tone={q.acceptedTiming === 'asap' || q.acceptedTiming === 'this-week' ? 'amber' : 'neutral'}><i class="pd"></i>{wantsItLine(q.acceptedTiming)}</span>
           {/if}
@@ -1896,6 +1899,7 @@
   suggestedTotal={scheduleSeed.total}
   suggestedService={scheduleSeed.service}
   suggestedSoldBy={scheduleSeed.soldBy}
+  suggestedDate={q?.convertedJobId == null && q?.requestedDate ? q.requestedDate : ''}
   title={q?.convertedJobId != null ? 'Book another ' + jobNoun() : 'Book the ' + jobNoun()}
   subtitle="From quote #{q?.id}"
   onscheduled={async ({ jobId } = {}) => {

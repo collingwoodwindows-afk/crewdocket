@@ -999,7 +999,8 @@
           railSeg(cn?.name || top.clientName || top.contactName || 'Quote #' + (top.num ?? top.id)),
           railSeg(money(Number(top.acceptedTotal) || quoteValue(top))),
           railSeg(top.acceptedAt ? `accepted ${relativeDay(top.acceptedAt)}` : 'accepted', 'dim'),
-          ...(wantsItLine(top.acceptedTiming) ? [railSeg(wantsItLine(top.acceptedTiming).toLowerCase().replace(/^wants it asap$/, 'wants it ASAP'))] : [])
+          ...(top.requestedDate ? [railSeg('picked ' + relativeDay(top.requestedDate).toLowerCase())]
+            : wantsItLine(top.acceptedTiming) ? [railSeg(wantsItLine(top.acceptedTiming).toLowerCase().replace(/^wants it asap$/, 'wants it ASAP'))] : [])
         ],
         count: acceptedToBook.length,
         aria: 'Open the accepted quote to book it',

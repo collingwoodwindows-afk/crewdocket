@@ -15,6 +15,9 @@
 //   reason / note        decline only
 //   when / acceptNote    accept only, optional: when they'd like it done
 //                        (lib/quotes.js ACCEPT_TIMINGS) and anything to know
+//   bookDate             accept only, optional: the day they picked, kept only
+//                        if the business takes online booking and that day
+//                        still has room (booking-fns.js daysForOrg)
 //
 // Answers { ok, status, already, num, total?, deposit?, balance?,
 // depositUrl, message } or { ok: false, code, message }. `message` is shown
@@ -34,6 +37,7 @@ const admin = require('firebase-admin');
 const Q = require('./lib/quotes.js');
 const { cors, callerIp } = require('./lib/http.js');
 const { sendPush, PUSH_SECRETS } = require('./push-fns.js');
+const { daysForOrg } = require('./booking-fns.js');
 
 const db = () => admin.firestore();
 
@@ -180,6 +184,16 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
 
     const sel = Q.validateSelection(preQ, body);
     const figures = Q.computeQuoteMoney(preQ, sel);
+    // A day picked from the business's open days — re-checked here, so a
+    // page left open overnight can't ask for a day that has since filled.
+    let requestedDate = '';
+    if (decision === 'accept' && typeof body.bookDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.bookDate)) {
+      try {
+        const sharedSnap = await db().doc(`orgs/${org}/meta/shared`).get();
+        const open = await daysForOrg(org, (sharedSnap.exists && sharedSnap.data().settings) || {});
+        if (open.days.some((d) => d.date === body.bookDate)) requestedDate = body.bookDate;
+      } catch (e) { logger.warn('quoteAccept: booking check failed', { org, err: e.message }); }
+    }
     const nowIso = new Date().toISOString();
     const pushData = { id: 'quote:' + num, url: '/#/quotes?id=' + encodeURIComponent(String(num)) };
 
@@ -233,6 +247,7 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
           ...(figures.hasLadder ? { depositDue: figures.deposit } : {}),
           ...(extras.timing ? { acceptedTiming: extras.timing } : {}),
           ...(extras.note ? { acceptedNote: extras.note } : {}),
+          ...(requestedDate ? { requestedDate, requestedAt: nowIso } : {}),
           ...stamp
         });
       } else {
@@ -284,6 +299,7 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
         `Total ${money(figures.total)}` +
         (figures.hasLadder ? `, deposit ${money(figures.deposit)} to collect` : '') +
         packageNote(sel) + '.' +
+        (requestedDate ? ` Picked ${new Date(requestedDate + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}.` : '') +
         (extras.timing ? ` Wants it: ${Q.ACCEPT_TIMINGS[extras.timing].toLowerCase()}.` : '') +
         (extras.note ? ` “${extras.note.slice(0, 80)}”` : ''),
         pushData);
@@ -292,6 +308,7 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
         ok: true, status: 'accepted', already: false, num,
         total: figures.total, deposit: figures.deposit, balance: figures.balance,
         depositUrl: null,
+        requestedDate: requestedDate || null,
         message: MSG.acceptedThanks
       });
     }

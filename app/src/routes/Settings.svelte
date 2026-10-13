@@ -46,6 +46,7 @@
   import AutomationSettings from '../lib/AutomationSettings.svelte';
   import TextingNumberSettings from '../lib/TextingNumberSettings.svelte';
   import CardPaymentsSettings from '../lib/CardPaymentsSettings.svelte';
+  import BookingSettings from '../lib/BookingSettings.svelte';
   import AlertSettings from '../lib/AlertSettings.svelte';
   import PushSettings from '../lib/PushSettings.svelte';
   import PaySettings from '../lib/PaySettings.svelte';
@@ -893,6 +894,7 @@
       { id: 'set-trade',     label: 'Your trade' },
       { id: 'set-tax',       label: 'Tax' },
       { id: 'set-payments',  label: 'Card payments' },
+      { id: 'set-booking',   label: 'Online booking' },
       { id: 'set-pricebook', label: 'Price book' },
       { id: 'set-pay',       label: 'Pay rates' }
     ] },
@@ -936,6 +938,7 @@
         : (services ? `${services} service${services === 1 ? '' : 's'}` : ''),
       'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up',
       'set-payments': store.settings?.payments?.card?.enabled === true ? 'On' : store.settings?.payments?.card?.connected ? 'Setting up' : 'Off',
+      'set-booking': store.settings?.booking?.enabled === true ? 'On' : 'Off',
       'set-alerts': alertsOn ? 'On' : 'Off'
     };
   });
@@ -1320,6 +1323,17 @@
       </div>
     {/snippet}
     <CardPaymentsSettings />
+  </Panel>
+
+  <!-- ───────── Online booking ───────── -->
+  <Panel span={12} class={sectCls('set-booking')}>
+    {#snippet header()}
+      <div class="phead" id="set-booking">
+        <span class="eyebrow">Booking</span>
+        <h2 class="phead-title">Online booking</h2>
+      </div>
+    {/snippet}
+    <BookingSettings />
   </Panel>
 
   <!-- ───────── Price book ───────── -->

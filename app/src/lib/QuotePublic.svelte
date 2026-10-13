@@ -571,7 +571,30 @@
     if (!typedName && contactName) typedName = contactName;
     nameErr = false; failMsg = '';
     flow = 'accept';
+    loadBookingDays();
   }
+
+  // ── Online booking: the days this business has room on (bookingDays). ──
+  // Asked once, when the customer starts accepting. Nothing shows if the
+  // business doesn't take online booking or the call fails — accepting never
+  // waits on it.
+  let bookDays = $state([]);
+  let bookDate = $state('');
+  let bookAsked = false;
+  async function loadBookingDays() {
+    if (bookAsked || !shareToken || !/^quote_/.test(shareToken)) return;
+    bookAsked = true;
+    try {
+      const res = await fetch(fnUrl('bookingDays'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: shareToken }) });
+      const out = await res.json().catch(() => null);
+      if (out && out.ok && out.enabled && Array.isArray(out.days)) bookDays = out.days.slice(0, 12);
+    } catch { /* booking is optional */ }
+  }
+  const dayChip = (iso) => {
+    const d = new Date(iso + 'T12:00:00');
+    return { wd: d.toLocaleDateString('en-CA', { weekday: 'short' }), md: d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) };
+  };
+  const longDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
   function openDecline() {
     if (!typedName && contactName) typedName = contactName;
     failMsg = '';
@@ -648,6 +671,7 @@
         subtotal: netSubtotal, hst, grand: total
       };
       if (acceptWhen) body.when = acceptWhen;
+      if (bookDate) body.bookDate = bookDate;
       const extra = acceptNote.trim().slice(0, 300);
       if (extra) body.acceptNote = extra;
     } else {
@@ -1013,6 +1037,11 @@
             {#if !outcome.already && typedName.trim()}
               <div class="dacc-recap-row dim"><span>Accepted by</span><span class="wrapv">{typedName.trim()} · {longDate(todayISO())}</span></div>
             {/if}
+            {#if outcome.requestedDate}
+              <div class="dacc-recap-row"><span>Day you picked</span><span class="wrapv">{longDay(outcome.requestedDate)} · {firstName} will confirm</span></div>
+            {:else if bookDate && !outcome.already}
+              <div class="dacc-recap-row dim"><span>Day you picked</span><span class="wrapv">That day just filled up — {firstName} will be in touch to find another.</span></div>
+            {/if}
           </div>
           {#if totalsDiverge}
             <p class="dacc-diverge">
@@ -1100,8 +1129,23 @@
           />
           <span class="dacc-hint">Typing your name here is your signature on this quote.</span>
         </label>
-        <div class="dacc-field">
-          <span class="dacc-field-label">When would you like it done? <span class="dacc-optional">(optional)</span></span>
+        {#if bookDays.length}
+          <div class="dacc-field">
+            <span class="dacc-field-label">Pick a day that suits you <span class="dacc-optional">(optional)</span></span>
+            <div class="dacc-days" role="radiogroup" aria-label="Pick a day">
+              {#each bookDays as d (d.date)}
+                {@const c = dayChip(d.date)}
+                <button type="button" class="dacc-day" class:sel={bookDate === d.date} role="radio" aria-checked={bookDate === d.date}
+                  disabled={sending} onclick={() => (bookDate = bookDate === d.date ? '' : d.date)}>
+                  <span class="dd-wd">{c.wd}</span><span class="dd-md">{c.md}</span>
+                </button>
+              {/each}
+            </div>
+            <span class="dacc-hint">Days {firstName} has room on. {firstName} confirms the time with you.</span>
+          </div>
+        {/if}
+        <div class="dacc-field" class:dacc-hidden={!!bookDate}>
+          <span class="dacc-field-label">{bookDays.length ? 'Or tell us roughly when' : 'When would you like it done?'} <span class="dacc-optional">(optional)</span></span>
           <div class="dacc-reasons" role="radiogroup" aria-label="When you'd like it done">
             {#each ACCEPT_TIMINGS as t (t.key)}
               <button type="button" class="dacc-reason" class:sel={acceptWhen === t.key} role="radio" aria-checked={acceptWhen === t.key}
@@ -1971,6 +2015,16 @@
   .dacc-fine { margin: var(--s-3) 0 0; font-size: var(--t-label); color: var(--ink-3); line-height: 1.5; text-align: center; }
 
   /* Decline — reason chips + quiet send. */
+  .dacc-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--s-2); margin-bottom: 4px; }
+  .dacc-day {
+    appearance: none; font: inherit; display: grid; gap: 1px; justify-items: center; padding: 8px 4px; min-height: 52px;
+    border-radius: var(--r-md, 10px); border: 1px solid var(--line-2); background: transparent; color: var(--ink-1); cursor: pointer;
+  }
+  .dacc-day .dd-wd { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; }
+  .dacc-day .dd-md { font-size: var(--t-sm); font-weight: 650; }
+  .dacc-day.sel { border-color: var(--accent); background: var(--accent-fill); color: var(--ink-0); }
+  .dacc-day.sel .dd-wd { color: var(--ink-1); }
+  .dacc-hidden { display: none; }
   .dacc-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-bottom: var(--s-3); }
   .dacc-reason {
     appearance: none;

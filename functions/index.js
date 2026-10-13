@@ -282,6 +282,9 @@ exports.platformOverview = require('./platform-fns.js').platformOverview;
 exports.platformTexting = require('./platform-fns.js').platformTexting;
 exports.platformErrors = require('./platform-fns.js').platformErrors;
 
+// ─── Online booking: the days a customer may pick on a quote ─────────────
+exports.bookingDays = require('./booking-fns.js').bookingDays;
+
 // ─── Card payments: Stripe Connect, one account per business ─────────────
 exports.stripeConnect = require('./stripe-fns.js').stripeConnect;
 exports.stripeCreatePaymentLink = require('./stripe-fns.js').stripeCreatePaymentLink;
