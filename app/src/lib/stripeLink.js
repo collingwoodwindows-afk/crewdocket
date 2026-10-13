@@ -93,7 +93,9 @@ export async function ensurePaymentLink(inv, { due, clientName = '' } = {}) {
   const who = viewerName();
   await patchData((data) => ({
     invoices: (data.invoices || []).map(i => i.id === inv.id
-      ? { ...i, stripeUrl: json.url, stripeLinkId: json.linkId, lastEditedAt: nowIso, lastEditedBy: who }
+      // A fresh link is a live one: an earlier link's "spent" stamp must not
+      // make the new one read as used.
+      ? { ...i, stripeUrl: json.url, stripeLinkId: json.linkId, stripeLinkActive: true, stripeLinkSettledAt: null, lastEditedAt: nowIso, lastEditedBy: who }
       : i)
   }));
   // The share page prints the Pay-by-card button off the invoice row, so it

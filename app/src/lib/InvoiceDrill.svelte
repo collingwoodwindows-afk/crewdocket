@@ -51,7 +51,7 @@
   import { toast } from './toast.svelte.js';
   import { openQuote } from './drills.svelte.js';
   import { serviceTitleLabel } from './trades.js';
-  import { FEATURES } from './features.js';
+  import { invoiceCardLinks } from './features.js';
 
   let { invoiceId = $bindable(null), onClient = null, onJob = null } = $props();
 
@@ -523,6 +523,12 @@
   function noteSent(via) {
     if (!inv || paid) return;
     markInvoiceSent(inv.id, via).catch((e) => console.warn('[invoice] sent stamp failed', e));
+    // A business taking cards: the invoice it just sent carries a card link,
+    // so the customer's page offers "Pay by card" without anyone asking.
+    if (invoiceCardLinks(store.settings) && !inv.stripeUrl) {
+      ensurePaymentLink(inv, { due, clientName: c?.name || inv.billToName || '' })
+        .catch((e) => console.warn('[stripeLink] card link on send failed', e));
+    }
   }
   // Curated templates → Gmail compose under the business account. One voice
   // for every send; drafts open in the browser so Sam reviews + fires.
@@ -1376,9 +1382,9 @@
                   </p>
                 {/if}
 
-                <!-- Not until card payments exist for this business: "Enable
-                     card payment" called a function CrewDocket doesn't run. -->
-                {#if !paid && (FEATURES.cardPayments || inv.stripeUrl)}
+                <!-- Once the business has connected Stripe (Settings → Card
+                     payments); before that the button could only fail. -->
+                {#if !paid && (invoiceCardLinks(store.settings) || inv.stripeUrl)}
                   <h4 class="mt">Card payment <span class="card-sub">Stripe · per-invoice, your call</span></h4>
                   {#if cardLinkLive}
                     <p class="dim card-on">

@@ -59,7 +59,7 @@
   import { reachOf, reachAt } from './consent.js';
   import { actionFailed, sendFailed } from './firestore.js';
   import { ensurePaymentLink } from './stripeLink.js';
-  import { FEATURES } from './features.js';
+  import { invoiceCardLinks } from './features.js';
 
   let { open = $bindable(false) } = $props();
 
@@ -1063,7 +1063,7 @@
       // it is a bonus rather than a precondition: if it throws or the sandbox
       // declines it, the body goes out exactly as it was drafted.
       let body = row.sms;
-      if (FEATURES.cardPayments && row.kind === 'invoice' && row.rung >= 1) {
+      if (invoiceCardLinks(store.settings) && row.kind === 'invoice' && row.rung >= 1) {
         const inv = (store.invoices || []).find(i => String(i.id) === String(row.id));
         if (inv && !inv.stripeUrl) {
           try {

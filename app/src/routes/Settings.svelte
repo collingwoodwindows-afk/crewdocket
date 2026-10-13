@@ -45,6 +45,7 @@
   import ActionMenu from '../lib/ActionMenu.svelte';
   import AutomationSettings from '../lib/AutomationSettings.svelte';
   import TextingNumberSettings from '../lib/TextingNumberSettings.svelte';
+  import CardPaymentsSettings from '../lib/CardPaymentsSettings.svelte';
   import AlertSettings from '../lib/AlertSettings.svelte';
   import PushSettings from '../lib/PushSettings.svelte';
   import PaySettings from '../lib/PaySettings.svelte';
@@ -891,6 +892,7 @@
       { id: 'set-business',  label: 'Business details' },
       { id: 'set-trade',     label: 'Your trade' },
       { id: 'set-tax',       label: 'Tax' },
+      { id: 'set-payments',  label: 'Card payments' },
       { id: 'set-pricebook', label: 'Price book' },
       { id: 'set-pay',       label: 'Pay rates' }
     ] },
@@ -933,6 +935,7 @@
         ? (unpricedCount === 1 ? '1 needs a price' : `${unpricedCount} need a price`)
         : (services ? `${services} service${services === 1 ? '' : 's'}` : ''),
       'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up',
+      'set-payments': store.settings?.payments?.card?.enabled === true ? 'On' : store.settings?.payments?.card?.connected ? 'Setting up' : 'Off',
       'set-alerts': alertsOn ? 'On' : 'Off'
     };
   });
@@ -1306,6 +1309,17 @@
         {@render field(spec)}
       {/each}
     </div>
+  </Panel>
+
+  <!-- ───────── Card payments (Stripe Connect) ───────── -->
+  <Panel span={12} class={sectCls('set-payments')}>
+    {#snippet header()}
+      <div class="phead" id="set-payments">
+        <span class="eyebrow">Getting paid</span>
+        <h2 class="phead-title">Card payments</h2>
+      </div>
+    {/snippet}
+    <CardPaymentsSettings />
   </Panel>
 
   <!-- ───────── Price book ───────── -->

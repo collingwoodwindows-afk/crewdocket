@@ -282,6 +282,11 @@ exports.platformOverview = require('./platform-fns.js').platformOverview;
 exports.platformTexting = require('./platform-fns.js').platformTexting;
 exports.platformErrors = require('./platform-fns.js').platformErrors;
 
+// ─── Card payments: Stripe Connect, one account per business ─────────────
+exports.stripeConnect = require('./stripe-fns.js').stripeConnect;
+exports.stripeCreatePaymentLink = require('./stripe-fns.js').stripeCreatePaymentLink;
+exports.stripeWebhook = require('./stripe-fns.js').stripeWebhook;
+
 // ─── Crash reports from phones (shown in the platform console) ───────────
 exports.clientError = require('./error-fns.js').clientError;
 

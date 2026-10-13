@@ -13,7 +13,8 @@
   // single system.
   import Icon from './Icon.svelte';
   import { toast } from './toast.svelte.js';
-  import { FEATURES } from './features.js';
+  import { invoiceCardLinks } from './features.js';
+  import { store } from './store.svelte.js';
   import { inAppTexting } from './comms.svelte.js';
   import {
     pushState, enablePush, disablePush, updatePushPrefs, pushFailed,
@@ -145,7 +146,7 @@
   <!-- Only switches for things that can happen: "a customer texted the
        business line" with no business line, and card payments with no card
        payments, were toggles for events that never fire. -->
-  {#each PUSH_CATEGORIES.filter((c) => (c.key !== 'sms' || inAppTexting()) && (c.key !== 'money' || FEATURES.cardPayments)) as c (c.key)}
+  {#each PUSH_CATEGORIES.filter((c) => (c.key !== 'sms' || inAppTexting()) && (c.key !== 'money' || invoiceCardLinks(store.settings))) as c (c.key)}
     <div class="row" class:dim={!subscribed}>
       <button
         type="button"
