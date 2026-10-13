@@ -272,6 +272,15 @@
       .sort((a, b) => String(a.changeAsk.at || '').localeCompare(String(b.changeAsk.at || '')));
   });
 
+  // A referred friend's first job is done and the customer who sent them
+  // hasn't been thanked (lib/referrals.js pendingThanks — inlined: boot path).
+  const referralThanks = $derived.by(() => {
+    if (!isAdmin) return [];
+    const doneFor = new Set((store.jobs || []).filter(isJobDone).map(j => String(j.clientId)));
+    return (store.leads || []).filter(l => l && l.referredBy && !l.referralThankedAt && !l.deletedAt
+      && (l._convertedTo ?? l.clientId) != null && doneFor.has(String(l._convertedTo ?? l.clientId)));
+  });
+
   // Asked this week and nobody has answered: requests from the web form (and
   // any new lead) before they go cold. Older ones are already "Leads cooling".
   const newRequests = $derived.by(() => {
@@ -1013,6 +1022,19 @@
         count: dayAsks.length,
         aria: 'Open the job they asked to move',
         go: () => openJob(top.id)
+      });
+    }
+
+    if (referralThanks.length > 0) {
+      const top = referralThanks[0];
+      rows.push({
+        key: 'referral-thanks',
+        tone: 'green',
+        label: 'Thank a referral',
+        fact: [railSeg(top.referredBy.name || 'A customer'), railSeg(`sent ${top.name || 'a friend'}`, 'dim')],
+        count: referralThanks.length,
+        aria: 'Open the referral to thank them',
+        go: () => openLead(top.id)
       });
     }
 

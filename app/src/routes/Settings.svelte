@@ -47,6 +47,7 @@
   import TextingNumberSettings from '../lib/TextingNumberSettings.svelte';
   import CardPaymentsSettings from '../lib/CardPaymentsSettings.svelte';
   import BookingSettings from '../lib/BookingSettings.svelte';
+  import ReferralSettings from '../lib/ReferralSettings.svelte';
   import AlertSettings from '../lib/AlertSettings.svelte';
   import PushSettings from '../lib/PushSettings.svelte';
   import PaySettings from '../lib/PaySettings.svelte';
@@ -910,6 +911,7 @@
       { id: 'set-tax',       label: 'Tax' },
       { id: 'set-payments',  label: 'Card payments' },
       { id: 'set-booking',   label: 'Online booking' },
+      { id: 'set-referrals', label: 'Referrals' },
       { id: 'set-pricebook', label: 'Price book' },
       { id: 'set-pay',       label: 'Pay rates' }
     ] },
@@ -954,6 +956,7 @@
       'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up',
       'set-payments': store.settings?.payments?.card?.enabled === true ? 'On' : store.settings?.payments?.card?.connected ? 'Setting up' : 'Off',
       'set-booking': store.settings?.booking?.enabled === true ? 'On' : 'Off',
+      'set-referrals': store.settings?.referrals?.on === true ? 'On' : 'Off',
       'set-alerts': alertsOn ? 'On' : 'Off'
     };
   });
@@ -1349,6 +1352,17 @@
       </div>
     {/snippet}
     <BookingSettings />
+  </Panel>
+
+  <!-- ───────── Referrals ───────── -->
+  <Panel span={12} class={sectCls('set-referrals')}>
+    {#snippet header()}
+      <div class="phead" id="set-referrals">
+        <span class="eyebrow">Referrals</span>
+        <h2 class="phead-title">Customers who send you work</h2>
+      </div>
+    {/snippet}
+    <ReferralSettings />
   </Panel>
 
   <!-- ───────── Price book ───────── -->

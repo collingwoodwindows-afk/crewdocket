@@ -20,7 +20,9 @@ const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { onDocumentWritten } = require('firebase-functions/v2/firestore');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
+const crypto = require('crypto');
 const H = require('./lib/hub.js');
+const REF = require('./lib/referrals.js');
 const { requireMember } = require('./lib/http.js');
 
 const db = () => admin.firestore();
@@ -51,6 +53,11 @@ async function rebuildHub(org, clientId) {
     forClient(org, 'quotes', clientId, QUOTE_FIELDS)
   ]);
   const settings = (shared.exists && shared.data().settings) || {};
+  // The referral program is on and this customer has no code yet: give them one.
+  if (REF.referralConfig(settings).on && !REF.REF_RE.test(String(client.refCode || ''))) {
+    client.refCode = REF.newRefCode(crypto.randomBytes);
+    await clientRef.update({ refCode: client.refCode });
+  }
   const doc = H.hubDoc({ client: { ...client, id: client.id ?? clientId }, jobs, invoices, quotes, settings });
   await db().doc(`publicShares/${token}`).set({ ...doc, org }, { merge: false });
   return token;

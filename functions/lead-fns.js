@@ -91,6 +91,18 @@ exports.leadSubmit = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, asy
     }
     const value = checked.value;
     const nowIso = new Date().toISOString();
+
+    // Sent by a customer's referral link: who sent them, if the program is on
+    // (the form publishes `referral` only then). A customer can't refer themselves.
+    if (value.ref && form.referral) {
+      const hit = await db().collection(`orgs/${org}/clients`).where('refCode', '==', value.ref).limit(1).get();
+      const c = hit.empty ? null : hit.docs[0].data();
+      if (c && L.phoneKey(c.phone) !== L.phoneKey(value.phone)) {
+        const gift = Math.max(0, Math.min(500, Math.round(Number(form.referral.friendReward) || 0)));
+        value.referredBy = { clientId: Number(c.id ?? hit.docs[0].id), name: String(c.name || '').slice(0, 80), ...(gift ? { friendReward: gift } : {}) };
+      }
+    }
+    delete value.ref;
     const day = nowIso.slice(0, 10);
 
     // ── Someone already in the pipeline? (read outside the transaction; the

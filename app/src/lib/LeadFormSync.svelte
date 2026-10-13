@@ -11,7 +11,7 @@
   let timer = null;
   $effect(() => {
     // Read what the payload depends on, so the effect re-runs on any change.
-    void store.settings?.pricing; void store.settings?.business; void store.settings?.leadForm;
+    void store.settings?.pricing; void store.settings?.business; void store.settings?.leadForm; void store.settings?.referrals;
     if (!isAdminView() || !leadFormId()) return;
     let sig;
     try { sig = JSON.stringify(formPayload()); } catch { return; }

@@ -39,6 +39,10 @@
   let timing = $state('');       // LEAD_TIMINGS key, or '' for no answer
   let website_ = $state('');     // the field no person sees
   let openedAt = 0;
+  // A customer's "send a friend" link (?ref=<code>) — passed through; the
+  // server looks up who sent them.
+  const ref = (() => { try { const r = new URLSearchParams(location.search).get('ref') || ''; return /^[a-z0-9]{8}$/.test(r) ? r : ''; } catch { return ''; } })();
+  const friendGift = $derived(ref && form?.referral && Number(form.referral.friendReward) > 0 ? Math.round(Number(form.referral.friendReward)) : 0);
 
   let sending = $state(false);
   let errorField = $state('');
@@ -128,6 +132,7 @@
         body: JSON.stringify({
           form: formId, name, phone, email, address, message,
           services: picked, timing, website: website_, elapsedMs: openedAt ? Date.now() - openedAt : null,
+          ...(ref ? { ref } : {}),
           ...(estimate && estimate.lines.length ? { estimate: picks } : {})
         })
       });
@@ -190,6 +195,9 @@
           {#if BIZ.tel}<a class="lf-call" href={BIZ.tel}><Icon name="phone" size={14} /> In a hurry? Call {firstName} — {BIZ.phone}</a>{/if}
         </div>
       {:else}
+        {#if friendGift}
+          <p class="lf-friend"><Icon name="star" size={14} /><span>A friend sent you — <b>${friendGift} off your first visit</b>. It's on your request automatically.</span></p>
+        {/if}
         {#if about || area || reviewHref || (pricing && services.length)}
           <section class="lf-site" aria-label="About {BIZ.name || 'us'}">
             {#if BIZ.tag}<p class="lf-site-tag">{BIZ.tag}</p>{/if}
@@ -348,6 +356,8 @@
   .lf-title { margin: 0; font-family: var(--font-display); font-size: var(--t-xl, 22px); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; }
   .lf-lead { margin: 8px 0 0; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
   .lf-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-5); }
+  .lf-friend { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255,255,255,0.03); font-size: var(--t-sm); color: var(--ink-1); display: flex; gap: 8px; align-items: baseline; }
+  .lf-friend b { color: var(--ink-0); }
   .lf-site { display: grid; gap: 12px; padding: 4px 0 20px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
   .lf-site-tag { margin: 0; font-size: var(--t-md, 17px); font-weight: 600; color: var(--ink-0); line-height: 1.35; }
   .lf-site-area { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }

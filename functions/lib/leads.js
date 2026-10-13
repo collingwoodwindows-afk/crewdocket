@@ -17,6 +17,7 @@ const MIN_FILL_MS = 1500;          // faster than a person can fill the form in
 const DAILY_CAP = 200;             // new leads per form per day, whatever the IP
 
 const EST = require('./estimate.js');
+const REF = require('./referrals.js');
 
 const LIMITS = Object.freeze({ name: 80, phone: 30, email: 120, address: 200, message: 1000, service: 80, services: 8 });
 // When the customer would like it done — one tap on the form, so the office
@@ -89,7 +90,9 @@ function validateRequest(body, form = {}) {
       estimate = { lines: est.lines, subtotal: est.subtotal, total: est.total, minimumApplied: est.minimumApplied, taxLabel };
     }
   }
-  return { value: { name, phone, email, address, services, message, timing, estimate } };
+  // A friend's referral code off the link (?ref=); lead-fns.js looks it up.
+  const ref = REF.readRef(b.ref);
+  return { value: { name, phone, email, address, services, message, timing, estimate, ref } };
 }
 
 /** The line a submission adds to a lead's notes. */
@@ -99,6 +102,9 @@ function noteLine(value, nowIso) {
   if (value.timing && TIMINGS[value.timing]) parts.push(`When: ${TIMINGS[value.timing]}.`);
   if (value.estimate) parts.push(EST.estimateNote(value.estimate, value.estimate.taxLabel));
   if (value.message) parts.push(value.message);
+  if (value.referredBy && value.referredBy.name) {
+    parts.push(`Referred by ${value.referredBy.name}.` + (value.referredBy.friendReward ? ` Promised $${value.referredBy.friendReward} off their first visit.` : ''));
+  }
   return parts.length ? `[${String(nowIso).slice(0, 10)}] ${parts.join(' ')}` : '';
 }
 
@@ -159,6 +165,7 @@ function newLead(id, value, nowIso, formId) {
     service: value.services.join(', '),
     ...(value.timing ? { timing: value.timing } : {}),
     ...(value.estimate ? { estimate: value.estimate } : {}),
+    ...(value.referredBy ? { referredBy: value.referredBy } : {}),
     notes: noteLine(value, nowIso),
     status: 'new',
     source: 'web',
@@ -197,7 +204,8 @@ function pushText(value, { merged = false } = {}) {
   const reach = value.phone || value.email;
   const when = (value.timing && value.timing !== 'pricing' && TIMINGS[value.timing] ? ' · ' + TIMINGS[value.timing] : '')
     + (value.estimate ? ' · est. $' + Math.round(value.estimate.total).toLocaleString('en-CA') : '');
-  return { title, body: `${what}${when}${reach ? ' · ' + reach : ''}${value.address ? ' · ' + value.address : ''}` };
+  const ref = value.referredBy && value.referredBy.name ? ` · referred by ${value.referredBy.name}` : '';
+  return { title, body: `${what}${when}${ref}${reach ? ' · ' + reach : ''}${value.address ? ' · ' + value.address : ''}` };
 }
 
 module.exports = {

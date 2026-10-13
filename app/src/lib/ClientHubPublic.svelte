@@ -102,6 +102,18 @@
     catch (e) { askErr = e.message; }
     finally { asking = ''; }
   }
+  // ── Send a friend (the referral program) ─────────────────────────────────
+  const refer = $derived(hub?.referral && /^\/r\/[a-z0-9]{12,40}\?ref=[a-z0-9]{8}$/.test(String(hub.referral.link || '')) ? hub.referral : null);
+  let referCopied = $state(false);
+  async function sendFriend() {
+    if (!refer) return;
+    const url = location.origin + refer.link;
+    const text = `I use ${BIZ.name || 'these folks'} — here's their link if you need the same:`;
+    try {
+      if (navigator.share) { await navigator.share({ title: BIZ.name || 'Request a quote', text, url }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); referCopied = true; setTimeout(() => (referCopied = false), 4000); } catch { /* shown below as text */ }
+  }
   const short = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
   // One "Book again" per service, newest first.
   const againServices = $derived([...new Set(done.map((d) => String(d.service || '').trim()).filter(Boolean))].slice(0, 3));
@@ -247,6 +259,17 @@
       </div>
     </section>
 
+    {#if refer}
+      <section class="block" aria-labelledby="h-ref">
+        <h2 id="h-ref">Send a friend</h2>
+        <div class="refer">
+          <p class="refer-line">Know someone who needs the same? Send them your link{refer.reward > 0 ? ` — when they book, you get $${refer.reward} off your next visit` : ''}{refer.friendReward > 0 ? `, and they get $${refer.friendReward} off their first` : ''}.</p>
+          <button type="button" class="btn" onclick={sendFriend}><Icon name="share" size={14} /> {referCopied ? 'Link copied' : 'Send my link'}</button>
+          <p class="refer-url">{location.origin}{refer.link}</p>
+        </div>
+      </section>
+    {/if}
+
     {#if done.length || paid.length}
       <section class="block" aria-labelledby="h-done">
         <h2 id="h-done">Done lately</h2>
@@ -361,6 +384,9 @@
   }
   .pd-day.on { border-color: var(--cwc-cobalt-2, #5e9bff); color: var(--ink-0); background: color-mix(in srgb, var(--cwc-cobalt-2, #5e9bff) 16%, transparent); }
   .pd-go:disabled, .again .btn:disabled { opacity: 0.55; cursor: default; }
+  .refer { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2-fill, rgba(255,255,255,0.02)); }
+  .refer-line { margin: 0; font-size: var(--t-sm); color: var(--ink-1); }
+  .refer-url { margin: 0; font-size: var(--t-xs); color: var(--ink-3); overflow-wrap: anywhere; user-select: all; }
   .again { display: grid; gap: 8px; margin-top: 12px; }
   .again-done { margin: 0; display: flex; gap: 8px; align-items: center; font-size: var(--t-sm); color: var(--ink-1); }
   .review { margin: 12px 0 0; font-size: var(--t-sm); color: var(--ink-2); }

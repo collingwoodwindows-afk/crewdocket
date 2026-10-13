@@ -1,6 +1,7 @@
 ﻿<script>
   import { untrack } from 'svelte';
-  import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent } from './store.svelte.js';
+  import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent, updateClient } from './store.svelte.js';
+  import { creditOf, creditLine } from './referrals.js';
   import { money, moneyExact, moneyCents, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
            colorFor, initials, payMethodLabel, dayLabel, greetClient, greetName, shortDate } from './format.js';
@@ -229,8 +230,10 @@
     try {
       await recomputeAndSave(next);
       if (okMsg) toast.success(okMsg);
+      return true;
     } catch (e) {
       toast.error(actionFailed('save that line', e));
+      return false;
     }
   }
   const addBuildItem = () => saveBuildItems([...realItems, { kind: 'item', description: '', qty: 1, rate: 0, amount: 0 }]);
@@ -342,6 +345,23 @@
   // Moving existing content is an owner decision — see the wave report.
   const saveNotes = (v) => updateInvoice(invoiceId, { notes: v });
   const saveInternalNotes = (v) => updateInvoice(invoiceId, { internalNotes: v });
+  // A referral thank-you owed to this customer comes off this bill in one tap.
+  const credit = $derived(creditOf(c));
+  let creditBusy = $state(false);
+  async function applyCredit() {
+    if (!c || !credit || paid || creditBusy) return;
+    creditBusy = true;
+    const amount = credit;
+    try {
+      if (!(await saveBuildItems([...realItems, creditLine(amount)]))) return;
+      await updateClient(c.id, { referralCredit: 0 });
+      toast.success(`$${amount} referral thank-you taken off`);
+    } catch (e) {
+      toast.error(actionFailed('apply the thank-you', e));
+    } finally {
+      creditBusy = false;
+    }
+  }
   // The job's photos ride on their invoice page by default; this hides them
   // (or brings them back) for this one invoice.
   async function togglePhotos() {
@@ -1287,6 +1307,14 @@
           {/if}
 
           {#if tab === 'overview'}
+            {#if credit > 0 && !paid}
+              <div class="credit-row">
+                <span><i class="pd" data-tone="amber"></i> {c?.name || 'This customer'} has a <b>${credit} referral thank-you</b> owed.</span>
+                <Button size="sm" onclick={applyCredit} loading={creditBusy}>
+                  {#snippet children()}Take it off this bill{/snippet}
+                </Button>
+              </div>
+            {/if}
             <!-- The brain, money-aware: "e-transfer coming thursday" in their
                  last text becomes a logged payment promise on this invoice. -->
             {#if c && !paid}
@@ -1554,6 +1582,8 @@
   .pd[data-tone="amber"]  { background: var(--amber); }
   .pd[data-tone="cobalt"] { background: var(--cwc-cobalt-2); }
   .comms-actions { display: contents; }
+  .credit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-1); font-size: var(--t-sm); color: var(--ink-1); }
+  .credit-row b { color: var(--ink-0); font-weight: 600; }
   .sheet-comms :global(.btn) { width: 100%; justify-content: center; }
   /* The send routes as a body row — phones only (the block that renders it
      is gated on the same sheet signal). Open, hairline-ruled, no fill. */

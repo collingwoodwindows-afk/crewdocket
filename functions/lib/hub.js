@@ -11,6 +11,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const REF = require('./referrals.js');
 
 /** The customer-facing letterhead keys (app/src/lib/business.js PUBLIC_BUSINESS_KEYS). */
 const PUBLIC_BUSINESS_KEYS = Object.freeze([
@@ -152,12 +153,18 @@ function hubDoc({ client, jobs = [], invoices = [], quotes = [], settings = {}, 
   const formId = settings && settings.leadForm && typeof settings.leadForm.id === 'string' && /^[a-z0-9]{12,40}$/.test(settings.leadForm.id)
     ? settings.leadForm.id : '';
 
+  // Their "send a friend" link, while the referral program is on.
+  const ref = REF.referralConfig(settings);
+  const refLink = ref.on ? REF.refLink(formId, client.refCode) : '';
+  const referral = refLink ? { link: refLink, reward: ref.reward, friendReward: ref.friendReward } : null;
+
   return {
     kind: 'hub',
     clientId: Number(client.id),
     firstName: greetingName(client),
     business,
     formId,
+    referral,
     upcoming,
     done,
     due,
@@ -199,7 +206,7 @@ function hubRelevantChange(before, after) {
 
 /** Did a settings write change what every customer page shows (letterhead, request form)? */
 function letterheadChanged(beforeSettings, afterSettings) {
-  const pick = (s) => JSON.stringify({ b: businessSnapshot(s || {}), f: (s && s.leadForm && s.leadForm.id) || '' });
+  const pick = (s) => JSON.stringify({ b: businessSnapshot(s || {}), f: (s && s.leadForm && s.leadForm.id) || '', r: REF.referralConfig(s || {}) });
   return pick(beforeSettings) !== pick(afterSettings);
 }
 

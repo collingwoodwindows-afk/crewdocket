@@ -40,6 +40,7 @@
   import { toast } from './toast.svelte.js';
   import { timingShort } from './leadTiming.js';
   import { estimateItems } from './leadEstimate.js';
+  import ReferralBlock from './ReferralBlock.svelte';
   import { newDocumentTax } from './pay.js';
   import { invoiceTotals, moneyCents } from './format.js';
   // ONE ERROR VOICE. firestore.js turns whatever was thrown into one sentence
@@ -661,6 +662,9 @@
             <!-- The brain, pipeline-aware: their last text parsed — "thursday
                  at 9" on a lead is a convert-and-book signal. -->
             <ThreadIntel leadId={lead.id} context="general" phone={lead.phone} />
+
+            <!-- Sent by a customer's referral link: who, and the thank-you. -->
+            <ReferralBlock {lead} onclient={(id) => { close(); onClient?.(id); }} />
 
             {#if isConverted}
               <!-- The end of the funnel, stated once, at the top, with the

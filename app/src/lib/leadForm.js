@@ -20,6 +20,7 @@ import { formServicesFrom } from './leadFormServices.js';
 import { buildFormPricing } from './leadEstimate.js';
 import { appOrigin } from './env.js';
 import { DEMO } from './demo.js';
+import { referralConfig } from './referrals.js';
 
 const ID_RE = /^[a-z0-9]{12,40}$/;
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -41,13 +42,20 @@ export function formShowsPrices() {
 }
 
 /** Everything the public copy carries, as one comparable value. */
+/** The referral program as the public form publishes it: on, and what a friend gets — or null. */
+function referralOn() {
+  const cfg = referralConfig(store.settings || {});
+  return cfg.on ? { friendReward: cfg.friendReward } : null;
+}
+
 export function formPayload(book = livePriceBook()) {
   const showPrices = formShowsPrices();
   return {
     business: publicBusinessSnapshot(),
     services: formServicesFrom(book),
     showPrices,
-    pricing: showPrices ? buildFormPricing(book) : null
+    pricing: showPrices ? buildFormPricing(book) : null,
+    referral: referralOn()
   };
 }
 
