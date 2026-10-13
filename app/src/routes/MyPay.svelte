@@ -283,11 +283,18 @@
   // Each figure gets exactly ONE home: "still coming" lives in the pay-math
   // ledger, "owed now" (sales) lives in the Commission-status section —
   // neither repeats here.
+  // The trend in words under the figure — a bare "0%" chip beside $17 said
+  // nothing about what it was measured against.
+  function trendWords(d, against) {
+    if (d == null || !Number.isFinite(d)) return '';
+    const n = Math.round(Math.abs(d));
+    return n < 1 ? ` · same as ${against}` : ` · ${d > 0 ? 'up' : 'down'} ${n}% on ${against}`;
+  }
   const cleanerMetrics = $derived(myStats ? [
     { label: 'This week',  value: money(weekEarned),  tone: 'positive',
-      sub: weekDoneJobs.length + ' done · 7d',  delta: weekTrend },
+      sub: weekDoneJobs.length + ' done' + trendWords(weekTrend, 'last week'),  delta: null },
     { label: 'This month', value: money(monthEarned), tone: 'positive',
-      sub: monthDoneJobs.length + ' done · 30d', delta: monthTrend },
+      sub: monthDoneJobs.length + ' done' + trendWords(monthTrend, 'last month'), delta: null },
     { label: 'Cash kept', value: money(myStats.cashCollected),
       tone: myStats.cashCollected > 0 ? 'gold' : 'neutral',
       sub: myStats.cashCollected > 0 ? 'comes off your pay' : 'none in pocket', delta: null }

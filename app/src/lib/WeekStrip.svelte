@@ -151,7 +151,7 @@
   function cellLabel(d, w) {
     const load = d.count === 0
       ? 'nothing booked'
-      : d.count + ' job' + (d.count === 1 ? '' : 's') + ', ' + money(d.total);
+      : d.count + ' job' + (d.count === 1 ? '' : 's') + (canManage() ? ', ' + money(d.total) : '');
     const sky = w
       ? `, ${w.label}${w.tmax == null ? '' : ' ' + w.tmax + '°'}, ${w.why}`
       : '';
@@ -192,7 +192,8 @@
         </span>
         <JobDots count={d.count} />
         {#if d.count > 0}
-          <span class="cell-total mono num" aria-hidden="true">{compactNum(d.total)}</span>
+          <!-- The office sees the day's takings; the crew, how many jobs. -->
+          <span class="cell-total mono num" aria-hidden="true">{canManage() ? compactNum(d.total) : d.count + (d.count === 1 ? ' job' : ' jobs')}</span>
         {:else}
           <span class="cell-empty" aria-hidden="true">open</span>
         {/if}
