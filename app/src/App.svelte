@@ -3,7 +3,22 @@
   import * as storeMod from './lib/store.svelte.js';
   const { store, startSubscription, stopSubscription, setCurrentUser } = storeMod;
   import { startThreadsSubscription, stopThreadsSubscription, startEmailSubscription } from './lib/comms.svelte.js';
-  import { startInboundNotifier, stopInboundNotifier } from './lib/inboundNotifier.svelte.js';
+  // The inbound notifier (sounds, alerts, badge) only ever runs for a
+  // signed-in business, so it loads then — not before the sign-in screen
+  // (scripts/mobile-standard.test.mjs boot-budget). Start/stop calls are
+  // queued on the one load in the order they were made.
+  let notifierWanted = false;
+  let notifierP = null;
+  const loadNotifier = () => (notifierP ||= import('./lib/inboundNotifier.svelte.js'));
+  function startInboundNotifier() {
+    notifierWanted = true;
+    loadNotifier().then((m) => { if (notifierWanted) m.startInboundNotifier(); })
+      .catch((e) => console.warn('[app] notifier failed to load', e));
+  }
+  function stopInboundNotifier() {
+    notifierWanted = false;
+    if (notifierP) notifierP.then((m) => m.stopInboundNotifier()).catch(() => {});
+  }
   import { watchAuth, isOnline, refreshMembership, signOut as fbSignOut } from './lib/firestore.js';
   import { DEMO, DEMO_USER } from './lib/demo.js';
   import { route } from './lib/router.svelte.js';

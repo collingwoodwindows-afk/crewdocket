@@ -365,8 +365,8 @@ console.log(JSON.stringify(counts, null, 2));
 //                       to <body> and lifts by the visual-viewport inset.
 //                       Toaster rides boot because sign-in errors are
 //                       toasts; the fix belongs with it. Measured 289430.
-const BOOT_BUDGET_GZ = 289494;
-const BOOT_BUDGET_DATE = '2026-09-15, toaster above sheets and the keyboard, +64 B hash-noise allowance';
+const BOOT_BUDGET_GZ = 272247;
+const BOOT_BUDGET_DATE = '2026-10-12, inbound notifier loads after sign-in (−17.3 KB), +64 B hash-noise allowance';
 const BOOT_BUDGET_SLACK = 0.95;
 const CUSTOMER_BRANCH = ['PublicApp', 'QuotePublic', 'InvoicePublic'];
 const BUILT = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');
