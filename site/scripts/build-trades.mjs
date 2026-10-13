@@ -294,11 +294,15 @@ ${services.map((s) => `        <div class="ps-row"><span>${esc(s.label)}</span><
       <span class="kicker">The whole office</span>
       <h2 class="h2 lit" id="also-h">Everything else comes with it.</h2>
       <ul class="checks two-col">
-        <li>${CHECK}<span><b>Quotes customers accept from their phone,</b> with packages and extras, and an alert when they open it.</span></li>
-        <li>${CHECK}<span><b>A request form</b> for your website; every request lands as a lead.</span></li>
-        <li>${CHECK}<span><b>Sales tax for your province</b> on every quote and invoice.</span></li>
-        <li>${CHECK}<span><b>Invoices from the finished job,</b> paid by e-transfer, cash or cheque.</span></li>
-        <li>${CHECK}<span><b>Import your clients</b> from Jobber, Housecall Pro, QuickBooks or a spreadsheet.</span></li>
+        <li>${CHECK}<span><b>Quotes customers accept from their phone,</b> with packages, extras and the day they want &mdash; and an alert when they open it.</span></li>
+        <li>${CHECK}<span><b>Templates</b> for the jobs you quote every week, and an instant estimate on your request form.</span></li>
+        <li>${CHECK}<span><b>A page for every customer:</b> visits, bills and quotes, where they can pick another day or book again.</span></li>
+        <li>${CHECK}<span><b>Rain day? Move the whole day</b> &mdash; every customer&rsquo;s text already written.</span></li>
+        <li>${CHECK}<span><b>Photos on the bill:</b> the crew&rsquo;s before-and-after shots under the total.</span></li>
+        <li>${CHECK}<span><b>Referrals:</b> customers send friends; you&rsquo;re reminded to thank them.</span></li>
+        <li>${CHECK}<span><b>Every job in your phone&rsquo;s calendar,</b> each crew member just theirs.</span></li>
+        <li>${CHECK}<span><b>Sales tax for your province</b> on every quote and invoice, and the report at filing time.</span></li>
+        <li>${CHECK}<span><b>Import your clients</b> from Jobber, Housecall Pro, QuickBooks or a spreadsheet &mdash; <a href="/moving-from-jobber">how the move works</a>.</span></li>
         <li>${CHECK}<span><b>Your data, any time:</b> one button downloads a copy of your whole business.</span></li>
       </ul>
       <p class="sub small-note">Not live yet: texting from a business number inside CrewDocket, and card payments on invoices. Today every Text button opens the message on your own phone.</p>
@@ -361,6 +365,7 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
           <li><a href="/#more">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#questions">Questions</a></li>
+          <li><a href="/moving-from-jobber">Moving from Jobber</a></li>
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Company">
