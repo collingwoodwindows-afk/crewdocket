@@ -11,6 +11,10 @@
 export const UPDATES = [
   { date: '2026-10-13', title: 'Help, in the app and on the web',
     body: 'Short guides for every screen. Tap Help under your initials or in the sidebar — or just search for what you’re stuck on.' },
+  { date: '2026-10-13', title: 'Book by the count', help: 'book-a-job',
+    body: 'Pick a service priced per window or per square foot and you’re asked how many; the total works itself out, and the invoice reads “12 × $6.00”.' },
+  { date: '2026-10-13', title: 'Add a customer from the quote', help: 'send-a-quote',
+    body: 'Type a name you don’t have yet into a quote or invoice and add them right there — no trip to Clients first.' },
   { date: '2026-10-13', title: 'Customer sign-off', help: 'photos-and-sign-off',
     body: 'When the job’s done, hand the customer the phone. Their name and signature go on the job and on the invoice they open.' },
   { date: '2026-10-13', title: 'Photos on the customer’s page', help: 'customer-page',

@@ -83,7 +83,7 @@ export const ARTICLES = [
     open: { label: 'Open Calendar', path: '/calendar' },
     steps: [
       'Tap **Quick add** → **New job**, or pick a day on the **Calendar** and tap **Book**.',
-      'Choose the customer, the service and the time. Prices come from your price book.',
+      'Choose the customer, the service and the time. Prices come from your price book — a service priced per window or per square foot asks **How many** and works out the total.',
       'Pick who’s doing it. It shows on their phone under **My Today**.',
       'On the day, the job steps through **On my way**, **I’m here**, **Start** and **Mark done** — marking it done makes the invoice.'
     ],
