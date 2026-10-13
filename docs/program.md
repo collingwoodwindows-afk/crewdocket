@@ -27,7 +27,7 @@ raise prices · calendar sync. Next:
 2. **Customer sign-off** — shipped 2026-10-13 (job sheet → invoice page).
 3. **Photos on the customer page** — shipped 2026-10-13.
 4. **Help in place** — shipped 2026-10-13: help sheet opens on the screen's guides; in search too.
-5. **What's new** — in-app changelog so owners see the product moving.
+5. **What's new** — shipped 2026-10-13 (top of Help, dot until seen; /whats-new).
 
 ## Track B — AI that does the office work
 
@@ -61,9 +61,9 @@ customer-facing AI only states what the business published.
 2. **Free tools** — a window-cleaning price calculator, an HST/GST calculator
    for contractors: useful on their own, findable, each ending at "try it".
 3. **Help centre** — shipped 2026-10-13: 18 guides, /help, one source with the app.
-4. **What's new** page from the real ship log.
-5. **Security & privacy** page — what's actually done (isolation per business,
-   encryption, backups, export, PIPEDA), nothing more.
+4. **What's new** page — shipped 2026-10-13, one source with the app.
+5. **Security & privacy** page — folded into the privacy page's "How it is
+   protected" (already factual); a separate page would only duplicate it.
 6. **Sharper home page** — the strongest features (rain day, photos on bills,
    customer page, calendar sync) shown, not listed; mobile first.
 7. **Search basics** — structured data per page, sitemap, internal links.
@@ -86,6 +86,9 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 - Real `ANTHROPIC_API_KEY` (AI hidden until then); AI pricing decision.
 - Twilio master account; Stripe platform + Connect webhook; CrewDocket's own
   price; PITR on the crewdocket database; www certificate.
+- Firestore delete protection is OFF on the crewdocket database (nam5):
+  `npx firebase firestore:databases:update "(default)" --delete-protection ENABLED
+  --project crewdocket` — free, and stops the database itself being deleted.
 
 ## Log
 
@@ -103,3 +106,9 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
   crew list says so.
 - 2026-10-13 Help centre (C3) + help in place (A4): 18 task guides, one source for
   the app sheet and crewdocket.com/help; a test proves every named button exists.
+- 2026-10-13 What's new (A5/C4): ship log in Help + /whats-new, dot until seen.
+- 2026-10-13 First ten minutes (D1) walked as a new window cleaner on a phone:
+  New quote on the phone's Quick add; quote/invoice client box adds a new
+  customer by name (Enter works, lower case capitalised); Raise prices hidden
+  on an unpriced book; blank drafts left by a reload tidied; three help guides
+  corrected from the walk.
