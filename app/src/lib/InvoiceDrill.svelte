@@ -1509,11 +1509,9 @@
               <!-- Not a dead end: no phone ≠ no way to send. Offer the email
                    path inline, or the client record to fix the missing number. -->
               <div class="empty">
-                <p>No phone for this customer yet. Copy the {paid ? 'receipt' : 'invoice'} link and send it any way you like.</p>
-                <Button variant="secondary" size="md" onclick={copyShareLink}>
-                  {#snippet icon()}<Icon name="link" size={14} />{/snippet}
-                  {#snippet children()}Copy the {paid ? 'receipt' : 'invoice'} link{/snippet}
-                </Button>
+                <!-- The send row above already has Copy link; a second one here
+                     read as two different links. -->
+                <p>No phone for this customer yet. Copy the {paid ? 'receipt' : 'invoice'} link above and send it any way you like.</p>
                 {#if !paid && (c?.email || inv.billToEmail)}
                   <Button variant="ghost" size="md" onclick={emailInvoice}>
                     {#snippet icon()}<Icon name="mail" size={14} />{/snippet}
