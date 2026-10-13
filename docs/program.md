@@ -97,3 +97,6 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 - 2026-10-13 Referral program — shipped (A1).
 - 2026-10-13 AI gateway (B0: caps, metering, kill switch) + Ask CrewDocket
   (B1: app-run tools, Confirm cards) — shipped, hidden until keyed.
+- 2026-10-13 Site: Moving from Jobber guide (C1); trade pages' feature list refreshed.
+- 2026-10-13 Snap to quote (B2) · receipt scan (B3) · speed to lead (B4: plain reply for
+  everyone, AI draft on arrival with a price guard) — shipped.
