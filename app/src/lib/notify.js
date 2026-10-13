@@ -478,6 +478,8 @@ export function hashForPushId(id) {
   // sitting idle long enough for its handler to have aged out.
   const base = key === 'thread' ? '#/comms?t='
     : key === 'lead' ? '#/leads?id='
+    : key === 'ask' || key === 'job' ? '#/jobs?id='
+    : key === 'quote-view' ? '#/quotes?id='
     : key === 'invoice' ? '#/invoices?id='
     : key === 'quote' ? '#/quotes?id='
     : key === 'email' ? '#/comms?f=email&e='

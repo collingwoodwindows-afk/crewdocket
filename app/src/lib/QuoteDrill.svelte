@@ -1518,9 +1518,13 @@
 
               <!-- Line items table -->
               <h4>Line items <span class="dim">· {items.length}</span></h4>
+              {#if q?.spottedNote}
+                <!-- Started from what the crew saw on a job: their words stay in view. -->
+                <p class="spotted-note"><Icon name="eye" size={13} /><span><b>The crew spotted:</b> {q.spottedNote}</span></p>
+              {/if}
               {#key quoteId}
                 <QuoteTemplates {q} {items} onuse={useTemplate} />
-                <AiQuoteDraft book={serviceBook} seed={items.length === 0 ? leadSeed(l) : ''} expanded={items.length === 0} ondraft={addDraftLines} />
+                <AiQuoteDraft book={serviceBook} seed={q?.spottedNote ? (items.length ? '' : q.spottedNote) : (items.length === 0 ? leadSeed(l) : '')} expanded={items.length === 0} ondraft={addDraftLines} />
               {/key}
               {#if items.length === 0}
                 <p class="empty-inline">No lines yet — add a service below, or a blank line. The customer preview stays empty until this quote has at least one line.</p>
@@ -2678,4 +2682,6 @@
     cursor: pointer;
   }
   .cp-cancel:hover { background: var(--bg-3); color: var(--ink-0); }
+  .spotted-note { margin: 0 0 var(--s-3); display: flex; gap: 8px; align-items: baseline; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.5; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-1); }
+  .spotted-note b { color: var(--ink-0); font-weight: 600; }
 </style>

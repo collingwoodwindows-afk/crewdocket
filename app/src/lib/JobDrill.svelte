@@ -41,6 +41,7 @@
   import PhotoStrip from './PhotoStrip.svelte';
   import JobChecklist from './JobChecklist.svelte';
   import DayAsk from './DayAsk.svelte';
+  import SpottedWork from './SpottedWork.svelte';
   import InlineEdit from './InlineEdit.svelte';
   import AnimatedNumber from './AnimatedNumber.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
@@ -1270,6 +1271,12 @@
             <!-- What "done" means for this service, ticked off by whoever
                  is there. Steps live on the service in the price book. -->
             <JobChecklist {job} />
+
+            <!-- The crew saw more work while they were there: one line here,
+                 and the office quotes it in a tap. -->
+            {#if hasArrived || hasStarted || isDone || canEdit || job.spotted}
+              <SpottedWork {job} client={c} />
+            {/if}
 
             {#if hasArrived || hasStarted || isDone}
               <PhotoStrip jobId={job.id} canDelete={canEdit} />

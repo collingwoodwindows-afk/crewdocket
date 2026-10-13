@@ -150,7 +150,7 @@
   function stripDrillParams() {
     const next = { ...route.query };
     let dirty = false;
-    for (const k of ['job', 'client', 'invoice', 'lead', 'quote', 'cleaner', 'sales', 'owner', 'reports', 'week', 'month', 'campaign']) {
+    for (const k of ['job', 'client', 'invoice', 'lead', 'quote', 'cleaner', 'sales', 'owner', 'reports', 'week', 'month', 'campaign', ...(ID_ROUTES[route.pathname] ? ['id'] : [])]) {
       if (k in next) { delete next[k]; dirty = true; }
     }
     if (!dirty) return;
@@ -170,9 +170,17 @@
     route.query = next;
   }
 
+  // `?id=` on a list's own route opens that record — the shape push
+  // notifications, the calendar feed and the in-app alerts all link with
+  // (#/jobs?id=42, #/leads?id=7, #/quotes?id=1004 …).
+  const ID_ROUTES = { '/jobs': 'job', '/leads': 'lead', '/quotes': 'quote', '/invoices': 'invoice', '/clients': 'client' };
+
   $effect(() => {
-    const q = route.query;
-    if (!q) return;
+    const q0 = route.query;
+    if (!q0) return;
+    const q = q0.id != null && q0.id !== '' && ID_ROUTES[route.pathname] && q0[ID_ROUTES[route.pathname]] == null
+      ? { ...q0, [ID_ROUTES[route.pathname]]: q0.id }
+      : q0;
     const asNum = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
     const ops = [
       ['job',        (v) => { const n = asNum(v); if (n != null) openJob(n); }],

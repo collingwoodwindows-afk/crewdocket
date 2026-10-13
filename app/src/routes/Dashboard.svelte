@@ -1,5 +1,5 @@
 <script>
-  import { money, fmtTime, todayISO, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel } from '../lib/format.js';
+  import { money, fmtTime, todayISO, isoOffsetDays, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel } from '../lib/format.js';
   import { jobNoun } from '../lib/trades.js';
   import {
     isInvoicePaid, isJobDone, isJobPaid, jobCut,
@@ -270,6 +270,14 @@
       .filter(j => j && !j.deletedAt && !isJobDone(j) && j.changeAsk && /^\d{4}-\d{2}-\d{2}$/.test(String(j.changeAsk.date || ''))
         && String(j.changeAsk.from || '') === String(j.date || '').slice(0, 10))
       .sort((a, b) => String(a.changeAsk.at || '').localeCompare(String(b.changeAsk.at || '')));
+  });
+
+  // The crew noted more work at a job (lib/spotted.js openSpotted — inlined: boot path).
+  const crewSpotted = $derived.by(() => {
+    if (!isAdmin) return [];
+    const since = isoOffsetDays(todayISO(), -45);
+    return (store.jobs || []).filter(j => j && !j.deletedAt && j.spotted?.text && j.spotted.quoteNum == null && !j.spotted.dismissed && String(j.spotted.at || '').slice(0, 10) >= since)
+      .sort((a, b) => String(b.spotted.at).localeCompare(String(a.spotted.at)));
   });
 
   // A referred friend's first job is done and the customer who sent them
@@ -1021,6 +1029,20 @@
         ],
         count: dayAsks.length,
         aria: 'Open the job they asked to move',
+        go: () => openJob(top.id)
+      });
+    }
+
+    if (crewSpotted.length > 0) {
+      const top = crewSpotted[0];
+      const cn  = clientById.get(top.clientId);
+      rows.push({
+        key: 'crew-spotted',
+        tone: 'green',
+        label: 'Crew spotted work',
+        fact: [railSeg(cn?.name || top.clientName || 'A customer'), railSeg(top.spotted.text.length > 48 ? top.spotted.text.slice(0, 46) + '…' : top.spotted.text, 'dim')],
+        count: crewSpotted.length,
+        aria: 'Open the job to quote what the crew spotted',
         go: () => openJob(top.id)
       });
     }
