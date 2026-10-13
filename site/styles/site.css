@@ -643,3 +643,13 @@ p { margin: 0; }
   .help-steps li { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 18px; }
   .help-steps p { font-size: 15.5px; }
 }
+/* What's new (/whats-new): one block per ship day. */
+.news-day + .news-day { margin-top: 64px; }
+.news-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.news-list li { padding: 22px 22px 20px; display: flex; flex-direction: column; }
+.news-list h3 { font-size: 18px; letter-spacing: -0.025em; }
+.news-list p { margin-top: 8px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.news-list a { margin-top: 12px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--sky); font-size: 14px; font-weight: 500; text-decoration: none; }
+.news-list a svg { width: 14px; height: 14px; }
+.news-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .news-list { grid-template-columns: 1fr; } }

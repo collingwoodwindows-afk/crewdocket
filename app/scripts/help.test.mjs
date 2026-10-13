@@ -122,5 +122,30 @@ for (const p of HELP_PAGES) {
 const sitemap = read(join(ROOT, 'site', 'sitemap.xml'));
 for (const p of HELP_PAGES) ok(sitemap.includes(`<loc>https://crewdocket.com/${p.slug}</loc>`), `sitemap lists /${p.slug}`);
 
+// ── What's new ────────────────────────────────────────────────────────────
+const { UPDATES, LATEST, byDay, dayLabel } = await import('../src/lib/help/whatsNew.js');
+const today = new Date().toISOString().slice(0, 10);
+ok(UPDATES.length >= 10, 'a real ship log');
+for (const [i, u] of UPDATES.entries()) {
+  ok(/^\d{4}-\d{2}-\d{2}$/.test(u.date) && !Number.isNaN(Date.parse(u.date)), `update "${u.title}": a real date`, u.date);
+  ok(u.date <= today, `update "${u.title}": not dated in the future`);
+  if (i) ok(u.date <= UPDATES[i - 1].date, `update "${u.title}": newest first`);
+  ok(typeof u.title === 'string' && u.title.length >= 5 && u.title.length <= 48, `update "${u.title}": a short title`);
+  ok(typeof u.body === 'string' && u.body.length >= 30 && u.body.length <= 220, `update "${u.title}": one or two sentences`, String(u.body.length));
+  if (u.help) ok(!!article(u.help), `update "${u.title}": its guide exists`, u.help);
+}
+ok(new Set(UPDATES.map((u) => u.title)).size === UPDATES.length, 'no update listed twice');
+const news = UPDATES.map((u) => u.title + ' ' + u.body).join(' ');
+ok(!/\bAI\b|assistant|scan (a|the) receipt|snap to quote|business number|card payment|pay by card|Stripe/i.test(news), 'only what is live for everyone: no AI, card payments or business numbers');
+eq(LATEST, UPDATES[0].date, 'LATEST is the newest');
+eq(byDay([{ date: 'b', title: 1 }, { date: 'b', title: 2 }, { date: 'a', title: 3 }]).map((d) => [d.date, d.items.length]), [['b', 2], ['a', 1]], 'grouped by day, in order');
+ok(/^Tuesday, October 13/.test(dayLabel('2026-10-13')), 'a day in words, no time-zone slip', dayLabel('2026-10-13'));
+const shellNews = /const NEWS = '(\d{4}-\d{2}-\d{2})';/.exec(shell);
+ok(shellNews && shellNews[1] === LATEST, 'the dot on Help knows the newest update — set Shell.svelte NEWS to ' + LATEST, shellNews && shellNews[1]);
+ok(/newsDot/.test(shell) && /help:news-seen/.test(shell), 'the dot clears when the update is seen');
+const sheet = read(join(SRC, 'lib', 'HelpSheet.svelte'));
+ok(/view === 'news'/.test(sheet) && /localStorage\.setItem\(NEWS_KEY, LATEST\)/.test(sheet) && /'help:news-seen'/.test(sheet), 'the sheet shows the updates and marks them seen');
+ok(/key: 'a:news'/.test(pal) && (pal.match(/key: 'a:news'/g) || []).length === 1, 'What’s new in search, for the office');
+
 console.log(`help: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

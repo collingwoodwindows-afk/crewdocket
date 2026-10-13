@@ -26,7 +26,7 @@ raise prices · calendar sync. Next:
 1. **Referral program** — shipped 2026-10-13.
 2. **Customer sign-off** — shipped 2026-10-13 (job sheet → invoice page).
 3. **Photos on the customer page** — shipped 2026-10-13.
-4. **Help in place** — a "?" on each screen opening the help article for it.
+4. **Help in place** — shipped 2026-10-13: help sheet opens on the screen's guides; in search too.
 5. **What's new** — in-app changelog so owners see the product moving.
 
 ## Track B — AI that does the office work
@@ -60,8 +60,7 @@ customer-facing AI only states what the business published.
    different, how long it takes. Factual; no claims about them we can't back.
 2. **Free tools** — a window-cleaning price calculator, an HST/GST calculator
    for contractors: useful on their own, findable, each ending at "try it".
-3. **Help centre** — short task articles (send your first quote, take card
-   payments, add your crew, move a rain day…), linked from the app.
+3. **Help centre** — shipped 2026-10-13: 18 guides, /help, one source with the app.
 4. **What's new** page from the real ship log.
 5. **Security & privacy** page — what's actually done (isolation per business,
    encryption, backups, export, PIPEDA), nothing more.
@@ -102,3 +101,5 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 - 2026-10-13 Photos on the customer page (A3) · customer sign-off (A2: finger
   signature on the crew's phone, on the job and the invoice) — shipped; site
   crew list says so.
+- 2026-10-13 Help centre (C3) + help in place (A4): 18 task guides, one source for
+  the app sheet and crewdocket.com/help; a test proves every named button exists.

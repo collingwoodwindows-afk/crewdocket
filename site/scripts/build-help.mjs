@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// The help centre — /help and /help/<guide> — built from the same guides the
-// app opens in its help sheet (app/src/lib/help/articles.js), so the two can
-// never say different things.
+// The help centre — /help and /help/<guide> — and /whats-new, built from the
+// same guides and ship log the app opens in its help sheet
+// (app/src/lib/help/articles.js, whatsNew.js), so the two can never say
+// different things.
 //   node site/scripts/build-help.mjs     then stamp.mjs and check.mjs
 import { writeFileSync, readFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { shell, ARROW } from './build-pages.mjs';
 import { ARTICLES, GROUPS, FINDING, richText } from '../../app/src/lib/help/articles.js';
+import { byDay, dayLabel } from '../../app/src/lib/help/whatsNew.js';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const APP = 'https://app.crewdocket.com/#';
@@ -85,6 +87,38 @@ ${related.map(card).join('\n')}
   </section>`;
 }
 
+function newsMain(signup) {
+  return `  <section class="hero trade-hero help-hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <span class="eyebrow"><b>What&rsquo;s new</b><span class="long">Every change that&rsquo;s live, newest first</span></span>
+      <h1 id="hero-h" class="lit">What&rsquo;s new in CrewDocket</h1>
+      <p class="lede">What changed and when. Only what&rsquo;s live for every business is here &mdash; nothing announced before it works.</p>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-label="Updates">
+    <div class="wrap">
+${byDay().map((d) => `      <div class="news-day">
+        <h2 class="kicker"><time datetime="${d.date}">${esc(dayLabel(d.date))}</time></h2>
+        <ul class="news-list">
+${d.items.map((u) => `          <li class="glass"><h3>${esc(u.title)}</h3><p>${esc(u.body)}</p>${u.help ? `<a href="/help/${u.help}">How it works ${ARROW}</a>` : ''}</li>`).join('\n')}
+        </ul>
+      </div>`).join('\n')}
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div>
+      <h2 class="h2 lit" id="final-h">Try what&rsquo;s new.</h2>
+      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
+        <a class="btn btn-glass" href="/help">Read the guides</a>
+      </div>
+    </div>
+  </section>`;
+}
+
 const crumbsLd = (a) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
@@ -102,6 +136,10 @@ export const HELP_PAGES = [
     title: 'Help — CrewDocket guides',
     desc: 'Short how-to guides for CrewDocket: send a quote, book a job, move a rain day, add your crew, get paid, sales tax and more.',
     main: indexMain },
+  { slug: 'whats-new', ref: 'site-whats-new', file: 'whats-new.html',
+    title: 'What’s new in CrewDocket',
+    desc: 'Every change to CrewDocket that’s live for every business, newest first: customer sign-off, a help centre, referrals, calendar sync, rain days and more.',
+    main: newsMain },
   ...ARTICLES.map((a) => ({
     slug: `help/${a.slug}`, ref: 'site-help', file: `help/${a.slug}.html`,
     title: `${a.title} — CrewDocket help`,
@@ -119,8 +157,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   for (const p of HELP_PAGES) writeFileSync(join(SITE, p.file), shell(p));
   // The sitemap lists exactly the help pages there are.
   const smPath = join(SITE, 'sitemap.xml');
-  const sm = readFileSync(smPath, 'utf8').replace(/  <url><loc>https:\/\/crewdocket\.com\/help[^<]*<\/loc>.*<\/url>\n/g, '');
-  const lines = HELP_PAGES.map((p) => `  <url><loc>https://crewdocket.com/${p.slug}</loc><changefreq>monthly</changefreq><priority>${p.slug === 'help' ? '0.7' : '0.6'}</priority></url>\n`).join('');
+  const sm = readFileSync(smPath, 'utf8').replace(/  <url><loc>https:\/\/crewdocket\.com\/(?:help|whats-new)[^<]*<\/loc>.*<\/url>\n/g, '');
+  const lines = HELP_PAGES.map((p) => `  <url><loc>https://crewdocket.com/${p.slug}</loc><changefreq>${p.slug === 'whats-new' ? 'weekly' : 'monthly'}</changefreq><priority>${p.slug.includes('/') ? '0.6' : '0.7'}</priority></url>\n`).join('');
   writeFileSync(smPath, sm.replace('</urlset>', lines + '</urlset>'));
   console.log(`wrote help.html + ${ARTICLES.length} guides; sitemap updated`);
 }

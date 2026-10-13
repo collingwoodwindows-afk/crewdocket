@@ -164,6 +164,21 @@
 
   let viewerOpen = $state(false);
 
+  // ─── What's new ───────────────────────────────────────────────────────
+  // A dot on Help until the office has looked at the newest update. NEWS is
+  // the newest date in lib/help/whatsNew.js (help.test keeps them equal),
+  // inlined so the updates themselves stay off the boot path. The help sheet
+  // stamps the date and says so with 'help:news-seen'.
+  const NEWS = '2026-10-13';
+  const readSeen = () => { try { return localStorage.getItem('crewdocket.newsSeen') || ''; } catch { return ''; } };
+  let newsSeen = $state(readSeen());
+  $effect(() => {
+    const on = () => { newsSeen = readSeen(); };
+    window.addEventListener('help:news-seen', on);
+    return () => window.removeEventListener('help:news-seen', on);
+  });
+  const newsDot = $derived(canManage() && newsSeen < NEWS);
+
   // ─── More-sheet ───────────────────────────────────────────────────────
   // The ≤960 replacement for the desktop-sidebar-as-left-drawer (the
   // canonical squeezed-desktop pattern). Trigger: the viewer avatar on the
@@ -728,6 +743,7 @@
       <button type="button" class="foot-link foot-btn" onclick={() => window.dispatchEvent(new CustomEvent('help:open'))}>
         <Icon name="help" size={14} />
         <span>Help</span>
+        {#if newsDot}<span class="news-dot" title="Something new"></span>{/if}
       </button>
 
       <!-- Brand mark — small wordmark above the legacy link. Anchors the
@@ -1021,6 +1037,7 @@
         <button class="vm-item" onclick={() => { closeMore(); window.dispatchEvent(new CustomEvent('help:open')); }} type="button">
           <span class="vm-mark vm-mark-help"><Icon name="help" size={13} /></span>
           <span class="vm-label-text">Help</span>
+          {#if newsDot}<span class="news-dot" title="Something new"></span>{/if}
         </button>
         <button class="vm-item vm-signout" onclick={() => { closeMore(); doSignOut(); }} type="button">
           <span class="vm-mark vm-mark-out"><Icon name="arrow-left" size={12} /></span>
@@ -1335,6 +1352,7 @@
   /* Settings — a chassis link, not a nav destination. Quieter than a
      .nav-link (no badge slot, no 3px rail), louder than .back-link. */
   .foot-btn { appearance: none; background: none; border: 0; font: inherit; cursor: pointer; text-align: left; }
+  .news-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cwc-cobalt-2); margin-left: auto; flex: none; }
   .foot-link {
     display: inline-flex;
     align-items: center;

@@ -115,7 +115,7 @@
   $effect(() => {
     const on = async (e) => {
       try { await import('./HelpSheet.svelte'); } catch { return; }
-      helpSheet = { slug: String(e?.detail?.slug || ''), q: String(e?.detail?.q || ''), n: (helpSheet?.n || 0) + 1 };
+      helpSheet = { slug: String(e?.detail?.slug || ''), q: String(e?.detail?.q || ''), view: String(e?.detail?.view || ''), n: (helpSheet?.n || 0) + 1 };
     };
     window.addEventListener('help:open', on);
     return () => window.removeEventListener('help:open', on);
