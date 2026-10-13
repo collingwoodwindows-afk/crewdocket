@@ -26,7 +26,7 @@ const { requireMember } = require('./lib/http.js');
 const db = () => admin.firestore();
 const OFFICE = ['owner', 'admin', 'sales'];
 
-const JOB_FIELDS = ['clientId', 'date', 'time', 'service', 'status', 'completedAt', 'cancelled'];
+const JOB_FIELDS = ['clientId', 'date', 'time', 'service', 'status', 'completedAt', 'cancelled', 'changeAsk'];
 const INVOICE_FIELDS = ['clientId', 'num', 'id', 'date', 'grand', 'total', 'paid', 'payStatus', 'paidAt', 'shareId', 'status', 'void', 'deleted'];
 const QUOTE_FIELDS = ['clientId', 'num', 'id', 'service', 'title', 'grand', 'totalOverride', 'status', 'expires', 'shareId', 'convertedJobId'];
 

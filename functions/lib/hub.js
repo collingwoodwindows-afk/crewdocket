@@ -95,7 +95,14 @@ function hubDoc({ client, jobs = [], invoices = [], quotes = [], settings = {}, 
     .filter((j) => j && !jobDone(j) && !jobOff(j) && isoDay(j.date) && isoDay(j.date) >= today)
     .sort((a, b) => (isoDay(a.date) + str(a.time, 5)).localeCompare(isoDay(b.date) + str(b.time, 5)))
     .slice(0, MAX_UPCOMING)
-    .map((j) => ({ date: isoDay(j.date), time: /^\d{1,2}:\d{2}$/.test(str(j.time, 5)) ? str(j.time, 5) : '', service: str(j.service) }));
+    .map((j) => ({
+      id: String(j.id ?? ''),
+      date: isoDay(j.date),
+      time: /^\d{1,2}:\d{2}$/.test(str(j.time, 5)) ? str(j.time, 5) : '',
+      service: str(j.service),
+      // A day they asked for that the office hasn't answered yet.
+      asked: j.changeAsk && isoDay(j.changeAsk.date) && isoDay(j.changeAsk.from) === isoDay(j.date) ? isoDay(j.changeAsk.date) : ''
+    }));
 
   // Done early (a visit booked for tomorrow, finished today) reads as the
   // day it was done, never as "Tomorrow" under "Done lately".
@@ -184,7 +191,7 @@ function touchedClients(before, after) {
 
 /** Does this write change anything the customer page shows? (Skips view stamps and edits by the crew to notes.) */
 const HUB_FIELDS = ['clientId', 'date', 'time', 'service', 'title', 'status', 'completedAt', 'cancelled', 'paid', 'payStatus',
-  'paidAt', 'grand', 'total', 'totalOverride', 'shareId', 'expires', 'num', 'convertedJobId', 'void', 'deleted'];
+  'paidAt', 'grand', 'total', 'totalOverride', 'shareId', 'expires', 'num', 'convertedJobId', 'void', 'deleted', 'changeAsk'];
 function hubRelevantChange(before, after) {
   if (!before || !after) return true;
   return HUB_FIELDS.some((k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(after[k] ?? null));

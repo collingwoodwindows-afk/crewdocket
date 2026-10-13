@@ -262,6 +262,16 @@
       .sort((a, b) => String(a.acceptedAt || a.date || '').localeCompare(String(b.acceptedAt || b.date || '')));
   });
 
+  // A customer asked, from their page, for another day (lib/dayAsk.js has
+  // the same test — inlined here, the dashboard is on the boot path).
+  const dayAsks = $derived.by(() => {
+    if (!isAdmin) return [];
+    return (store.jobs || [])
+      .filter(j => j && !j.deletedAt && !isJobDone(j) && j.changeAsk && /^\d{4}-\d{2}-\d{2}$/.test(String(j.changeAsk.date || ''))
+        && String(j.changeAsk.from || '') === String(j.date || '').slice(0, 10))
+      .sort((a, b) => String(a.changeAsk.at || '').localeCompare(String(b.changeAsk.at || '')));
+  });
+
   // Asked this week and nobody has answered: requests from the web form (and
   // any new lead) before they go cold. Older ones are already "Leads cooling".
   const newRequests = $derived.by(() => {
@@ -987,6 +997,24 @@
   const bookingRail = $derived.by(() => {
     if (!isAdmin) return [];
     const rows = [];
+
+    if (dayAsks.length > 0) {
+      const top = dayAsks[0];
+      const cn  = clientById.get(top.clientId);
+      rows.push({
+        key: 'day-asks',
+        tone: 'amber',
+        label: 'Asked for another day',
+        fact: [
+          railSeg(cn?.name || top.clientName || 'A customer'),
+          railSeg(`${relativeDay(top.date)} → ${relativeDay(top.changeAsk.date)}`),
+          ...(top.changeAsk.at ? [railSeg(`asked ${relativeDay(top.changeAsk.at).toLowerCase()}`, 'dim')] : [])
+        ],
+        count: dayAsks.length,
+        aria: 'Open the job they asked to move',
+        go: () => openJob(top.id)
+      });
+    }
 
     if (acceptedToBook.length > 0) {
       const top = acceptedToBook[0];

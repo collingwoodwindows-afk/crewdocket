@@ -12,6 +12,7 @@
   import { db } from './firestore.js';
   import { moneyCents as money, relativeDay, fmtTime, initials } from './format.js';
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
+  import { fnUrl } from './env.js';
   import Icon from './Icon.svelte';
 
   let { token = '', onbusiness = null } = $props();
@@ -62,6 +63,48 @@
   const generalSms = $derived(smsTo(`${hello} — `));
   const mailHref = $derived(BIZ.email ? `mailto:${BIZ.email}?subject=${encodeURIComponent(who ? 'From ' + who : 'A question')}` : '');
   const dateLine = (iso) => { const r = relativeDay(iso); return r || iso; };
+
+  // ── Asking from the page (functions/hub-ask-fns.js) ──────────────────────
+  // Another day for a visit, or the same again — both requests the business
+  // answers; nothing here changes the schedule by itself.
+  let picking = $state('');          // the visit id whose days are open
+  let days = $state(/** @type {string[] | null} */ (null));
+  let pick = $state('');
+  let asking = $state('');
+  let askErr = $state('');
+  let asked = $state(/** @type {Record<string, string>} */ ({}));   // visit id → day asked (this visit to the page)
+  let again = $state(/** @type {Record<string, boolean>} */ ({})); // service → asked
+  async function post(body) {
+    const r = await fetch(fnUrl('hubAsk'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, ...body }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.ok) throw new Error((j && j.message) || 'Something went wrong — try again, or text us instead.');
+    return j;
+  }
+  async function openDays(u) {
+    askErr = ''; pick = '';
+    if (picking === u.id) { picking = ''; return; }
+    picking = u.id;
+    if (days) return;
+    try { days = ((await post({ kind: 'days' })).days || []).map((d) => d.date).filter((d) => d !== u.date); }
+    catch (e) { askErr = e.message; days = []; }
+  }
+  async function askMove(u) {
+    if (!pick || asking) return;
+    asking = u.id; askErr = '';
+    try { await post({ kind: 'move', job: u.id, date: pick }); asked = { ...asked, [u.id]: pick }; picking = ''; }
+    catch (e) { askErr = e.message; }
+    finally { asking = ''; }
+  }
+  async function askAgain(service) {
+    if (asking) return;
+    asking = 'again:' + service; askErr = '';
+    try { await post({ kind: 'again', service }); again = { ...again, [service]: true }; }
+    catch (e) { askErr = e.message; }
+    finally { asking = ''; }
+  }
+  const short = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+  // One "Book again" per service, newest first.
+  const againServices = $derived([...new Set(done.map((d) => String(d.service || '').trim()).filter(Boolean))].slice(0, 3));
 </script>
 
 <div class="hub">
@@ -149,13 +192,41 @@
       {#if upcoming.length}
         <ul class="rows">
           {#each upcoming as u, i (u.date + u.time + i)}
-            <li class="row static">
-              <span class="row-main">
-                <b>{dateLine(u.date)}{u.time ? ' · ' + fmtTime(u.time) : ''}</b>
-                <small>{u.service || 'Visit'}</small>
-              </span>
-              {#if aboutVisit(u)}
-                <a class="row-go" href={aboutVisit(u)}><Icon name="messages" size={13} /> Text about this</a>
+            {@const askedDay = asked[u.id] || u.asked}
+            <li>
+              <div class="row static">
+                <span class="row-main">
+                  <b>{dateLine(u.date)}{u.time ? ' · ' + fmtTime(u.time) : ''}</b>
+                  <small>{u.service || 'Visit'}{askedDay ? ` · you asked for ${short(askedDay)} — waiting to hear back` : ''}</small>
+                </span>
+                <span class="row-acts">
+                  {#if u.id && !askedDay}
+                    <button type="button" class="row-go" aria-expanded={picking === u.id} onclick={() => openDays(u)}><Icon name="calendar" size={13} /> Change day</button>
+                  {/if}
+                  {#if aboutVisit(u)}
+                    <a class="row-go" href={aboutVisit(u)}><Icon name="messages" size={13} /> Text</a>
+                  {/if}
+                </span>
+              </div>
+              {#if picking === u.id}
+                <div class="pickday">
+                  {#if days === null}
+                    <p class="pd-msg">Finding open days…</p>
+                  {:else if days.length}
+                    <p class="pd-msg">Days with room — {BIZ.name || 'we'} will confirm:</p>
+                    <div class="pd-days" role="radiogroup" aria-label="Pick a day">
+                      {#each days as d (d)}
+                        <button type="button" class="pd-day" class:on={pick === d} role="radio" aria-checked={pick === d} onclick={() => (pick = d)}>{short(d)}</button>
+                      {/each}
+                    </div>
+                    <button type="button" class="btn primary pd-go" disabled={!pick || asking === u.id} onclick={() => askMove(u)}>
+                      {asking === u.id ? 'Asking…' : pick ? `Ask for ${short(pick)}` : 'Pick a day'}
+                    </button>
+                  {:else}
+                    <p class="pd-msg">No open days showing right now — text {bizFirst} and we'll find one.</p>
+                  {/if}
+                  {#if askErr}<p class="pd-err" role="alert">{askErr}</p>{/if}
+                </div>
               {/if}
             </li>
           {/each}
@@ -193,6 +264,18 @@
             </li>
           {/each}
         </ul>
+        {#if againServices.length}
+          <div class="again">
+            {#each againServices as s (s)}
+              {#if again[s]}
+                <p class="again-done"><Icon name="check" size={13} /> Asked for {s} again — {bizFirst} will be in touch.</p>
+              {:else}
+                <button type="button" class="btn" disabled={asking === 'again:' + s} onclick={() => askAgain(s)}><Icon name="refresh" size={14} /> Book {s} again</button>
+              {/if}
+            {/each}
+            {#if askErr && !picking}<p class="pd-err" role="alert">{askErr}</p>{/if}
+          </div>
+        {/if}
         {#if reviewHref}
           <p class="review">Happy with the work? <a href={reviewHref} target="_blank" rel="noopener">Leave {BIZ.name || 'us'} a review</a></p>
         {/if}
@@ -266,6 +349,20 @@
   .btn:hover { border-color: var(--line-3); }
   .btn.primary { background: var(--accent-solid); border-color: transparent; color: #fff; }
   .btn.primary:hover { background: var(--accent-solid-hover); }
+  .row-acts { grid-area: go; justify-self: end; display: inline-flex; gap: 14px; align-items: center; }
+  button.row-go { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+  .pickday { padding: 0 16px 16px; display: grid; gap: 10px; }
+  .pd-msg { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+  .pd-err { margin: 0; font-size: var(--t-sm); color: var(--ink-1); }
+  .pd-days { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pd-day {
+    appearance: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: none; color: var(--ink-1); font: inherit; font-size: var(--t-sm); cursor: pointer;
+  }
+  .pd-day.on { border-color: var(--cwc-cobalt-2, #5e9bff); color: var(--ink-0); background: color-mix(in srgb, var(--cwc-cobalt-2, #5e9bff) 16%, transparent); }
+  .pd-go:disabled, .again .btn:disabled { opacity: 0.55; cursor: default; }
+  .again { display: grid; gap: 8px; margin-top: 12px; }
+  .again-done { margin: 0; display: flex; gap: 8px; align-items: center; font-size: var(--t-sm); color: var(--ink-1); }
   .review { margin: 12px 0 0; font-size: var(--t-sm); color: var(--ink-2); }
   .review a { color: var(--cwc-cobalt-2, #5e9bff); font-weight: 600; }
 

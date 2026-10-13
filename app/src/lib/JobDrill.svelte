@@ -40,6 +40,7 @@
   import DrillShell from './DrillShell.svelte';
   import PhotoStrip from './PhotoStrip.svelte';
   import JobChecklist from './JobChecklist.svelte';
+  import DayAsk from './DayAsk.svelte';
   import InlineEdit from './InlineEdit.svelte';
   import AnimatedNumber from './AnimatedNumber.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
@@ -1186,6 +1187,8 @@
           {/if}
 
           {#if tab === 'overview'}
+            <!-- The customer asked for another day from their page. -->
+            <DayAsk {job} client={c} />
             <!-- The brain, job-aware: "sounds like a yes" → Confirm this job;
                  "can we do friday instead" → Move job to Fri, one tap. -->
             {#if c}

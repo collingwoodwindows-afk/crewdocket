@@ -291,6 +291,9 @@ exports.bookingDays = require('./booking-fns.js').bookingDays;
 // ─── Job photos on the customer's invoice page ──────────────────────────
 exports.sharePhotos = require('./share-photos-fns.js').sharePhotos;
 
+// ─── The customer page's asks: another day, the same again ──────────────
+exports.hubAsk = require('./hub-ask-fns.js').hubAsk;
+
 // ─── Card payments: Stripe Connect, one account per business ─────────────
 exports.stripeConnect = require('./stripe-fns.js').stripeConnect;
 exports.stripeCreatePaymentLink = require('./stripe-fns.js').stripeCreatePaymentLink;
