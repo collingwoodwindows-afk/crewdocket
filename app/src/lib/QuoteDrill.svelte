@@ -53,6 +53,7 @@
   // ONE failure voice: the action in the operator's words, then the reason in
   // plain English. Raw exception text never reaches a toast.
   import { actionFailed } from './firestore.js';
+  import { tidyName } from './names.js';
   // Bundle links: mint, share sheet on touch, clipboard on desktop, an
   // on-screen Copy action when the clipboard refuses. Never window.prompt.
   import { copyBundleLink, copyText } from './share.js';
@@ -258,7 +259,7 @@
     const name = clientPickerQuery.trim();
     if (!name) return;
     try {
-      const id = await createClient({ name });
+      const id = await createClient({ name: tidyName(name) });
       await linkToClient(id);
     } catch (e) { toast.error(actionFailed('create that client', e)); }
   }
@@ -1479,9 +1480,19 @@
                   <input
                     type="text"
                     class="cp-search"
-                    placeholder="Search client name, phone, email…"
+                    placeholder={store.clients.length ? 'Search client name, phone, email…' : 'Customer’s name'}
+                    aria-label={store.clients.length ? 'Search clients' : 'Customer’s name'}
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="search"
                     bind:value={clientPickerQuery}
-                    onkeydown={(e) => { if (e.key === 'Escape') { clientPickerOpen = false; clientPickerQuery = ''; bookAfterLink = false; } }}
+                    onkeydown={(e) => {
+                      if (e.key === 'Escape') { clientPickerOpen = false; clientPickerQuery = ''; bookAfterLink = false; }
+                      // Enter on a name nobody has yet adds them — the same as the button below.
+                      else if (e.key === 'Enter' && clientPickerQuery.trim() && clientPickerMatches.length === 0) { e.preventDefault(); createAndLink(); }
+                    }}
                     use:autofocus
                   />
                   <ul class="cp-list">
@@ -1498,11 +1509,15 @@
                     {/each}
                     {#if clientPickerMatches.length === 0}
                       <li class="cp-empty">
-                        <span>No clients match "{clientPickerQuery}".</span>
                         {#if clientPickerQuery.trim()}
+                          <span>Nobody called “{clientPickerQuery.trim()}” yet.</span>
                           <button type="button" class="cp-create" onclick={createAndLink}>
-                            <Icon name="plus" size={12} /> Create "{clientPickerQuery.trim()}" + link
+                            <Icon name="plus" size={12} /> Add “{clientPickerQuery.trim()}” as a new client
                           </button>
+                        {:else if !store.clients.length}
+                          <span>No clients yet — type their name to add them.</span>
+                        {:else}
+                          <span>Type a name, phone or email.</span>
                         {/if}
                       </li>
                     {/if}

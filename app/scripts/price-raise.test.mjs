@@ -49,7 +49,7 @@ ok(P.applyPlans(series, plans)[1] === series[1], 'untouched plans are the same o
 const settings = read('routes/Settings.svelte');
 ok(/<PriceRaise rows=\{pbRows\} onraise=\{applyRaise\}/.test(settings), 'the price book has Raise prices');
 ok(/editRow\(row, \{ rate: rateInput\(/.test(settings), 'the raise lands in the draft (the usual review and Save)');
-ok(/\{#if allowed && !raiseOpen\}/.test(settings), 'owner only');
+ok(/\{#if allowed && !raiseOpen && unpricedCount < pbVisibleCount\}/.test(settings), 'owner only, and only once something has a price');
 ok(/toast\.undo\(/.test(read('lib/PriceRaise.svelte')), 'raising plans can be undone');
 
 console.log(`price raise: ${pass} passed, ${failures.length} failed`);

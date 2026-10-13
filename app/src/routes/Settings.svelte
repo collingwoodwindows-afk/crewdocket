@@ -1374,7 +1374,8 @@
       </div>
       <div class="pb-head-acts">
         <span class="phead-meta">{pbVisibleCount} service{pbVisibleCount === 1 ? '' : 's'}</span>
-        {#if allowed && !raiseOpen}
+        {#if allowed && !raiseOpen && unpricedCount < pbVisibleCount}
+          <!-- Only once something has a price: a new book has nothing to raise. -->
           <button class="btn btn-quiet" type="button" onclick={() => raiseOpen = true}>Raise prices</button>
         {/if}
         {#if bookOverridden}

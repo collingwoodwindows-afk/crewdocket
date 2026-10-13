@@ -33,7 +33,7 @@ ok(/createClient\(\{\s*name:\s+q\.contactName/.test(book), '…else makes them a
 ok(/book\.find\(x => String\(x\.name \|\| ''\)\.trim\(\)\.toLowerCase\(\) === named\)/.test(book), '…and with no phone, the client already in the book by that exact name (no duplicate)');
 ok(/bookAfterLink = true;[\s\S]*clientPickerOpen = true;/.test(book), 'nobody named: the picker opens');
 ok(/if \(bookAfterLink\) \{ bookAfterLink = false; bookFirstClean\(\); \}/.test(drill), 'picking someone carries on to the booking');
-ok((drill.match(/bookAfterLink = false; \} \}\}|bookAfterLink = false; \}\}>Cancel/g) || []).length === 2, 'Escape and Cancel drop the carry-on');
+ok(/e\.key === 'Escape'\) \{ clientPickerOpen = false; clientPickerQuery = ''; bookAfterLink = false; \}/.test(drill) && /bookAfterLink = false; \}\}>Cancel/.test(drill), 'Escape and Cancel drop the carry-on');
 
 ok(/service: q\.title \|\| q\.service \|\| soldServices\(\)/.test(book), 'the job is for what they bought (the accepted lines), not blank');
 ok(/new Set\(activeQuoteItems\(q\?\.items, currentTier\)/.test(drill), '…each service named once, only the package and extras they took');

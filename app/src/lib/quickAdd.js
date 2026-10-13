@@ -104,8 +104,10 @@ const CONTEXT = {
  */
 export function discItems(pathname, withAssistant) {
   // Log expense rides the disc: a receipt is spent from the truck, and the
-  // disc is what a manager has in their thumb there.
-  const base = sendable([QUICK_ITEMS.job, QUICK_ITEMS.client, QUICK_ITEMS.expense, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase]);
+  // disc is what a manager has in their thumb there. So does New quote: the
+  // neighbour who asks "what would mine cost?" is quoted from the driveway,
+  // and on a phone this disc is the only create door there is.
+  const base = sendable([QUICK_ITEMS.job, QUICK_ITEMS.quote, QUICK_ITEMS.client, QUICK_ITEMS.expense, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase]);
   if (withAssistant) base.push(QUICK_ITEMS.assistant);
   return promote(base, pathname);
 }

@@ -21,7 +21,7 @@ export const ARTICLES = [
     open: { label: 'Open Business details', path: '/settings?s=set-business' },
     steps: [
       'Go to **Settings** → **Business details**. Put in your business name, phone, email, address and e-transfer address — what you save is what customers see on quotes, invoices and texts.',
-      'Under **Your trade**, pick what you do. It names your jobs the way your customers do and starts your price book.',
+      'Your trade was set when you signed up, and your price book started from it. Under **Your trade** you can change the words the app uses for your crew and your work — prices aren’t touched.',
       'Under **Tax**, pick **Where you work**. It sets the tax rate, what the tax is called and your time zone. Not registered for GST/HST yet? Turn off **Add tax by default**.',
       'Then set your prices (see **Set your prices**) and you’re ready to quote.'
     ],
@@ -53,7 +53,7 @@ export const ARTICLES = [
     steps: [
       'Go to **Settings** → **Price book**. It starts with your trade’s usual services.',
       'Change any price, rename a service, or add your own. Remove what you don’t sell.',
-      'Save. New quotes pick lines from this list; quotes already sent don’t change.',
+      'Tap **Save prices**. New quotes pick lines from this list; quotes already sent don’t change.',
       'Putting prices up for the season? **Raise prices** in the same section raises the book — and, if you choose, your regular customers’ plans — by the percent you set, with a preview first.'
     ],
     tips: []
@@ -64,11 +64,11 @@ export const ARTICLES = [
     slug: 'send-a-quote', group: 'Quotes and jobs',
     title: 'Send a quote',
     summary: 'Build it from your price book, send it by text or email, and see when it’s opened.',
-    keywords: ['quote', 'estimate', 'proposal', 'send', 'accept', 'template', 'usual list'],
+    keywords: ['quote', 'estimate', 'proposal', 'send', 'accept', 'template', 'templates'],
     open: { label: 'Open Quotes', path: '/quotes' },
     steps: [
-      'Tap **Quick add** → **New quote**, or open the customer in **Clients** and tap **New quote** there.',
-      'Add lines from your price book, or tap **Start from the usual list** to begin from one you’ve saved.',
+      'Tap **Quick add** → **New quote**, or open the customer in **Clients** and tap **New quote** there. New customer? Type their name in the client box and tap **Add**.',
+      'Tap services under **Add a service** — each comes in at your price. Quote the same job often? **Save as template**, and the next new quote offers it under **Start from a template**.',
       'Under **Send**, tap **Text quote** or **Email it**. Text opens the message on your phone with the link already in it; **Copy the quote link** puts it anywhere else.',
       'The customer opens a page with your quote and an **Accept** button. You see when it’s opened and when it’s accepted.',
       'If they say yes on the phone instead, tap **Mark accepted**.'

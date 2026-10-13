@@ -21,6 +21,7 @@
   // fetch TypeError, a 401, a Stripe refusal — into one sentence naming the
   // action that failed. No raw exception text reaches a toast from this drill.
   import { actionFailed } from './firestore.js';
+  import { tidyName } from './names.js';
   // CONSENT. The same leaf the conversation pane refuses on: a customer who
   // replied STOP is not textable from a drill either, native SMS app included.
   import { consentOf, consentSentence } from './consent.js';
@@ -309,7 +310,7 @@
     const name = clientPickerQuery.trim();
     if (!name) return;
     try {
-      const id = await createClient({ name });
+      const id = await createClient({ name: tidyName(name) });
       await linkToClient(id);
     } catch (e) { toast.error(actionFailed('create that client', e)); }
   }
@@ -1144,10 +1145,14 @@
                   <input
                     type="text"
                     class="cp-search"
-                    placeholder="Search client name, phone, email…"
+                    placeholder={store.clients.length ? 'Search client name, phone, email…' : 'Customer’s name'}
                     bind:value={clientPickerQuery}
-                    onkeydown={(e) => { if (e.key === 'Escape') { clientPickerOpen = false; clientPickerQuery = ''; } }}
-                    aria-label="Search clients"
+                    onkeydown={(e) => {
+                      if (e.key === 'Escape') { clientPickerOpen = false; clientPickerQuery = ''; }
+                      // Enter on a name nobody has yet adds them — the same as the button below.
+                      else if (e.key === 'Enter' && clientPickerQuery.trim() && clientPickerMatches.length === 0) { e.preventDefault(); createAndLink(); }
+                    }}
+                    aria-label={store.clients.length ? 'Search clients' : 'Customer’s name'}
                     autocomplete="off"
                     autocorrect="off"
                     autocapitalize="none"
@@ -1169,11 +1174,15 @@
                     {/each}
                     {#if clientPickerMatches.length === 0}
                       <li class="cp-empty">
-                        <span>No clients match "{clientPickerQuery}".</span>
                         {#if clientPickerQuery.trim()}
+                          <span>Nobody called “{clientPickerQuery.trim()}” yet.</span>
                           <button type="button" class="cp-create" onclick={createAndLink}>
-                            <Icon name="plus" size={12} /> Create "{clientPickerQuery.trim()}" + bill them
+                            <Icon name="plus" size={12} /> Add “{clientPickerQuery.trim()}” and bill them
                           </button>
+                        {:else if !store.clients.length}
+                          <span>No clients yet — type their name to add them.</span>
+                        {:else}
+                          <span>Type a name, phone or email.</span>
                         {/if}
                       </li>
                     {/if}
