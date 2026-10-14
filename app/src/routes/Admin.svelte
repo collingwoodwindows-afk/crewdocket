@@ -20,7 +20,7 @@
   import { deleteExpense, restoreExpense } from '../lib/expenseWrites.js';
   import { sumExpenses, byCategory, categoryLabel, expenseAmount, sumExpenseTax } from '../lib/expenses.js';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, moneyExact, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
+  import { money, moneyExact, moneyCents, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
   import { workerNoun } from '../lib/trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -396,6 +396,12 @@
   // What goes on the return for this window: tax on every invoice DATED in
   // it, paid or not, and sales before tax (lib/taxReport.js).
   const taxPeriod = $derived(taxSummary(scopedInvoices, hstOf, isInvoicePaid));
+
+  // The P&L column reads as one column: cents on every line once any line has
+  // them ("$55.00" over "$150.90"), whole dollars when none does.
+  const plCents = $derived([revenueCollected, cleanerPayoutsCollected, salesCommissionsCollected, bonusesNet, expensesTotal, profitCollected]
+    .some((v) => Math.round((Number(v) || 0) * 100) % 100 !== 0));
+  const plMoney = (n) => (plCents ? moneyCents(n) : money(n));
   // The tax on receipts logged as expenses in the window — claimed back
   // (input tax credits), so what is actually sent is the difference.
   const taxCredits = $derived(sumExpenseTax(scopedExpenses));
@@ -905,36 +911,36 @@
       <dl class="pl">
         <div class="pl-line">
           <dt>Revenue collected</dt>
-          <dd class="pl-amt num mono">{moneyExact(revenueCollected)}</dd>
+          <dd class="pl-amt num mono">{plMoney(revenueCollected)}</dd>
           <dd class="pl-share num mono" aria-hidden="true"></dd>
         </div>
         <div class="pl-line">
           <dt>{Worker} payouts</dt>
-          <dd class="pl-amt num mono">− {moneyExact(cleanerPayoutsCollected)}</dd>
+          <dd class="pl-amt num mono">− {plMoney(cleanerPayoutsCollected)}</dd>
           <dd class="pl-share num mono">{shareOfRevenue(cleanerPayoutsCollected)}</dd>
         </div>
         <div class="pl-line">
           <dt>Sales commissions</dt>
-          <dd class="pl-amt num mono">− {moneyExact(salesCommissionsCollected)}</dd>
+          <dd class="pl-amt num mono">− {plMoney(salesCommissionsCollected)}</dd>
           <dd class="pl-share num mono">{shareOfRevenue(salesCommissionsCollected)}</dd>
         </div>
         {#if bonusesNet !== 0}
           <div class="pl-line">
             <dt>Crew bonuses {bonusesNet > 0 ? 'paid' : 'recovered'}</dt>
-            <dd class="pl-amt num mono">{bonusesNet > 0 ? '− ' : '+ '}{moneyExact(Math.abs(bonusesNet))}</dd>
+            <dd class="pl-amt num mono">{bonusesNet > 0 ? '− ' : '+ '}{plMoney(Math.abs(bonusesNet))}</dd>
             <dd class="pl-share num mono">{shareOfRevenue(bonusesNet)}</dd>
           </div>
         {/if}
         {#if expensesTotal > 0}
           <div class="pl-line">
             <dt>Expenses</dt>
-            <dd class="pl-amt num mono">− {moneyExact(expensesTotal)}</dd>
+            <dd class="pl-amt num mono">− {plMoney(expensesTotal)}</dd>
             <dd class="pl-share num mono">{shareOfRevenue(expensesTotal)}</dd>
           </div>
         {/if}
         <div class="pl-line pl-foot">
           <dt>Net kept</dt>
-          <dd class="pl-amt num mono">{moneyExact(profitCollected)}</dd>
+          <dd class="pl-amt num mono">{profitCollected < 0 ? '− ' + plMoney(-profitCollected) : plMoney(profitCollected)}</dd>
           <dd class="pl-share num mono">{profitCollected > 0 ? 'keeps ' + shareOfRevenue(profitCollected) : ''}</dd>
         </div>
       </dl>
