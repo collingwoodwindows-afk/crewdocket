@@ -73,7 +73,8 @@ customer-facing AI only states what the business published.
 
 1. Sign-up → first quote sent in under two minutes, walked on a real-size
    phone every pass.
-2. Sample business to explore before entering anything real.
+2. Sample business — shipped 2026-10-13: crewdocket-demo.web.app (sandbox build,
+   invented 'demo' seed, noindex), from the home hero. `node app/scripts/build-demo.mjs`.
 3. Backups and export visible; status of integrations honest.
 
 ## Track E — craft sweeps (continuous)
@@ -87,6 +88,8 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 - Real `ANTHROPIC_API_KEY` (AI hidden until then); AI pricing decision.
 - Twilio master account; Stripe platform + Connect webhook; CrewDocket's own
   price; PITR on the crewdocket database; www certificate.
+- Optional: point demo.crewdocket.com at the crewdocket-demo hosting site
+  (Firebase console → Hosting → crewdocket-demo → Add custom domain).
 - Firestore delete protection is OFF on the crewdocket database (nam5):
   `npx firebase firestore:databases:update "(default)" --delete-protection ENABLED
   --project crewdocket` — free, and stops the database itself being deleted.
@@ -116,3 +119,4 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 - 2026-10-13 Count-based booking (per-window → 'How many?', invoice '12 × $6.00');
   crew week strip shows jobs not dollars; My Pay trend in words; home-screen
   and phone-alerts guides; home page What's new strip; Monday brief (B6) live.
+- 2026-10-13 Free tools (C2: tax + job price calculators); public sample business (D2).
