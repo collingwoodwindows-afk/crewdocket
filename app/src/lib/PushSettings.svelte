@@ -129,11 +129,11 @@
           ? 'On iPhone this needs the installed app (iOS 16.4 or later): open Share, then Add to Home Screen, and turn this on from there.'
           : 'This browser can’t receive push. The in-app alerts above still work while a window is open.'}</p>
       {:else if !configured}
-        <p class="row-what">Not set up on the server yet — the VAPID key is missing. See the runbook in functions/index.js.</p>
+        <p class="row-what">Alerts aren’t switched on for CrewDocket yet. Everything still shows in the app.</p>
       {:else if subscribed}
-        <p class="row-what">This phone gets a notification even with the app fully closed. Tap it to land on the thread.</p>
+        <p class="row-what">This phone gets a notification even with the app fully closed. Tap it to land on what it’s about.</p>
       {:else}
-        <p class="row-what">One browser prompt, then {inAppTexting() ? 'texts, leads, payments and quotes' : 'new leads and quote answers'} reach this phone with the app closed.</p>
+        <p class="row-what">One browser prompt, then {inAppTexting() ? 'texts, leads, payments, quotes' : 'new leads, quote answers'} and the Monday brief reach this phone with the app closed.</p>
       {/if}
     </div>
 
@@ -169,7 +169,7 @@
   <div class="quiet" class:dim={!subscribed}>
     <div class="quiet-id">
       <h4 class="row-name"><Icon name="snooze" size={13} /> Quiet hours</h4>
-      <p class="row-what">No push between these times (Toronto time). Everything still lands in the app for the morning.</p>
+      <p class="row-what">No push between these times, where your business is. Everything still lands in the app for the morning.</p>
     </div>
     <div class="quiet-times">
       <label class="qt">

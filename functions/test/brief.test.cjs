@@ -87,6 +87,8 @@ const fns = read('functions/brief-fns.js');
 ok(/schedule: '0 9-16 \* \* 1'/.test(fns) && /timeZone: 'Etc\/UTC'/.test(fns), 'runs hourly through Monday morning across Canada');
 ok(/briefDue\(now, tz\)/.test(fns) && /meta\.week === due\.week/.test(fns), 'once a week per business, at 7am where they are');
 ok(/sendPush\(org, 'brief'/.test(fns) && /roles: OWNER_ROLES/.test(fns), 'to the owner and admins only');
+ok(/if \(!sent && quiet\) return \{ org, skipped: 'quiet-hours' \};/.test(fns), 'an owner still in quiet hours gets it next hour, not never');
+ok(/quiet\+\+; return;/.test(read('functions/push-fns.js')) && /return \{ sent, quiet \};/.test(read('functions/push-fns.js')), 'sendPush says how many were held back by quiet hours');
 ok(/exports\.mondayBrief = require\('\.\/brief-fns\.js'\)\.mondayBrief/.test(read('functions/index.js')), 'the function is exported');
 const core = require('../lib/push-core.js');
 ok(core.PUSH_CATEGORIES.includes('brief'), 'brief is a push category');

@@ -118,11 +118,12 @@ async function sendPush(org, category, title, body, data = {}, { budgetMs = 5000
   const payload = JSON.stringify(pushCore.shapePushPayload(category, title, body, data));
   const nowMs = Date.now();
   let sent = 0;
+  let quiet = 0;   // wanted it, but it's their quiet hours — a scheduled send can try again later
   const work = Promise.all(snap.docs.map(async (doc) => {
     const d = doc.data() || {};
     if (!roles.has(d.role)) return;
     if (!pushCore.wantsCategory(d, category)) return;
-    if (pushCore.inQuietHours(nowMs, d.quiet, d.tz || tz)) return;
+    if (pushCore.inQuietHours(nowMs, d.quiet, d.tz || tz)) { quiet++; return; }
     if (!d.sub || typeof d.sub.endpoint !== 'string' || !d.sub.endpoint) return;
     try {
       // An hour: a text about a customer message is history after that.
@@ -150,7 +151,7 @@ async function sendPush(org, category, title, body, data = {}, { budgetMs = 5000
   } finally {
     if (timer) clearTimeout(timer);
   }
-  return { sent };
+  return { sent, quiet };
 }
 
 module.exports = { registerPush: exports.registerPush, sendPush, PUSH_SECRETS };

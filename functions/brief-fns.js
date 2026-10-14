@@ -40,7 +40,10 @@ async function briefFor(org, now = Date.now()) {
     await metaRef.set({ ...stamp, lines: [], sent: 0 });
     return { org, skipped: 'quiet' };
   }
-  const { sent } = await sendPush(org, 'brief', brief.title, brief.body, { url: '/dashboard', id: 'brief:' + due.week }, { roles: OWNER_ROLES });
+  const { sent = 0, quiet = 0 } = await sendPush(org, 'brief', brief.title, brief.body, { url: '/dashboard', id: 'brief:' + due.week }, { roles: OWNER_ROLES }) || {};
+  // Nobody reached only because it's still their quiet hours: try again next
+  // hour (the run goes until mid-morning in the west) instead of marking it sent.
+  if (!sent && quiet) return { org, skipped: 'quiet-hours' };
   await metaRef.set({ ...stamp, lines: brief.lines, numbers: brief.numbers, sent });
   return { org, sent, lines: brief.lines };
 }

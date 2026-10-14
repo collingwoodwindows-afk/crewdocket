@@ -11,6 +11,8 @@
 export const UPDATES = [
   { date: '2026-10-13', title: 'Help, in the app and on the web',
     body: 'Short guides for every screen. Tap Help under your initials or in the sidebar — or just search for what you’re stuck on.' },
+  { date: '2026-10-13', title: 'Monday brief', help: 'phone-alerts',
+    body: 'Monday morning, your week on your phone: last week’s jobs and money in, anything not marked done, this week’s bookings, what’s owed and quotes waiting.' },
   { date: '2026-10-13', title: 'Book by the count', help: 'book-a-job',
     body: 'Pick a service priced per window or per square foot and you’re asked how many; the total works itself out, and the invoice reads “12 × $6.00”.' },
   { date: '2026-10-13', title: 'Add a customer from the quote', help: 'send-a-quote',

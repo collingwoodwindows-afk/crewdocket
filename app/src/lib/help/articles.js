@@ -28,6 +28,20 @@ export const ARTICLES = [
     tips: ['Everything here can be changed later; past quotes and invoices keep what they were sent with.']
   },
   {
+    slug: 'phone-alerts', group: 'Getting started',
+    title: 'Alerts on your phone',
+    summary: 'New leads, quote answers and the Monday brief on your phone, even with the app closed.',
+    keywords: ['alerts', 'notifications', 'push', 'buzz', 'monday brief', 'brief', 'quiet hours', 'weekly', 'summary'],
+    open: { label: 'Open Push notifications', path: '/settings?s=set-push' },
+    steps: [
+      'Go to **Settings** → **Push notifications** and turn on **Push when the app is closed**. Your phone asks once — say yes.',
+      'Each kind of alert has its own switch — **New leads**, **Quotes**, **Monday brief** and the rest. Turn off what you don’t want.',
+      'Set **Quiet hours**. Nothing buzzes between them; it all waits in the app for the morning.',
+      'On an iPhone, put CrewDocket on your home screen first (see **Put it on your home screen**) — Apple only sends alerts to the installed app.'
+    ],
+    tips: ['The **Monday brief** comes Monday morning: last week’s jobs and money in, anything not marked done, this week’s bookings, what’s owed and the quotes waiting. A quiet week sends nothing.']
+  },
+  {
     slug: 'import-your-customers', group: 'Getting started',
     title: 'Bring your customers over',
     summary: 'Import a CSV from Jobber, Housecall Pro, QuickBooks, Google Contacts or a spreadsheet.',
