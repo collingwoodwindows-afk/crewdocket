@@ -60,6 +60,16 @@
     open = false;
     navigate(path);
   }
+  // Android Chrome's install offer, kept by main.js — one tap from the
+  // home-screen guide instead of hunting through the browser's ⋮ menu.
+  let canInstall = $state(typeof window !== 'undefined' && !!window.__cdInstall);
+  async function install() {
+    const ev = window.__cdInstall;
+    if (!ev) return;
+    try { await ev.prompt(); await ev.userChoice; } catch (_) {}
+    window.__cdInstall = null;
+    canInstall = false;
+  }
 </script>
 
 {#snippet text(s)}{#each parts(s) as p, i (i)}{#if p.b}<b>{p.t}</b>{:else}{p.t}{/if}{/each}{/snippet}
@@ -87,6 +97,9 @@
           {#each current.steps as s, i (i)}<li>{@render text(s)}</li>{/each}
         </ol>
         {#each current.tips as t, i (i)}<p class="hp-tip">{@render text(t)}</p>{/each}
+        {#if current.slug === 'home-screen' && canInstall}
+          <button type="button" class="hp-open hp-install" onclick={install}><Icon name="smartphone" size={13} /> Install CrewDocket on this phone</button>
+        {/if}
         {#if current.open && current.open.path.split('?')[0] !== route.pathname}
           <button type="button" class="hp-open" onclick={() => go(current.open.path)}>{current.open.label} <Icon name="arrow-right" size={13} /></button>
         {/if}
@@ -173,6 +186,8 @@
   .hp-tip { margin: 2px 0 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg-1); font-size: var(--t-sm); line-height: 1.55; color: var(--ink-2); }
   .hp-open { appearance: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 10px 14px; min-height: 44px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--bg-1); font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); cursor: pointer; }
   .hp-open:hover { border-color: var(--ink-3); }
+  .hp-install { background: var(--cwc-cobalt); border-color: transparent; color: #fff; }
+  .hp-install:hover { filter: brightness(1.08); border-color: transparent; }
   .hp-none, .hp-find { margin: 4px 0 0; font-size: var(--t-sm); line-height: 1.55; color: var(--ink-2); }
   .hp-contact { margin: 10px 0 0; font-size: var(--t-xs); color: var(--ink-3); }
   .hp-newsrow { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; min-height: 52px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-1); font: inherit; text-align: left; color: var(--ink-3); cursor: pointer; }

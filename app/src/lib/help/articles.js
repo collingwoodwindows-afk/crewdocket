@@ -197,7 +197,7 @@ export const ARTICLES = [
     open: { label: 'Open Home', path: '/dashboard' },
     steps: [
       'On an iPhone, open CrewDocket in Safari, tap **Share**, then **Add to Home Screen**.',
-      'On Android, open it in Chrome, tap the ⋮ menu, then “Install app” or “Add to Home screen”.',
+      'On Android, open it in Chrome. Inside CrewDocket, this guide (in Help) often has an **Install CrewDocket on this phone** button — tap it. If not, tap Chrome’s ⋮ menu, then “Install app” or “Add to Home screen”.',
       'From then on, tap the icon. It opens full-screen, stays signed in, and on an iPhone it’s what lets CrewDocket send you alerts.'
     ],
     tips: ['Everyone on the crew does this once, on their own phone.']

@@ -94,6 +94,11 @@ function harvestPlaceholderFields() {
 // a deploy that swept the old hashed chunks while this tab sat open. We only
 // claim it during boot; afterwards the router's own handler is the one that
 // knows which route failed and whether it already retried.
+// Android Chrome's install offer fires once, early; kept so the help guide
+// "Put it on your home screen" can offer a one-tap Install (HelpSheet.svelte).
+window.addEventListener('beforeinstallprompt', (e) => { window.__cdInstall = e; });
+window.addEventListener('appinstalled', () => { window.__cdInstall = null; });
+
 window.addEventListener('vite:preloadError', (event) => {
   if (booted) return;
   event.preventDefault();
