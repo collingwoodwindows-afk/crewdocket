@@ -129,7 +129,85 @@ ${FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summary>
   <script src="/js/tax-calc.js" defer></script>`;
 }
 
+// ── Job price calculator ────────────────────────────────────────────────────
+const JOB_FAQ = [
+  ['What’s the difference between markup and margin?', 'Markup is added on top of what the job costs you; margin is the share of the price that’s profit. A 25% margin means a quarter of what the customer pays is profit — which takes a 33% markup on cost. The calculator works in margin.'],
+  ['What goes in overhead?', 'What it costs to run the business that no single job pays for: insurance, the truck, fuel, gear, phones, software. Add up a year of it, divide by a year of billing, and that’s your percentage.'],
+  ['Should travel time count?', 'Yes. The crew is paid for the drive, so the job has to pay for it.'],
+  ['How does CrewDocket help with pricing?', 'Your price book holds your rates, so every quote starts priced. Profit shows what each job actually kept after crew pay and expenses — so you can see which prices are working.']
+];
+const jobFaqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: JOB_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const field = (id, label, value, hint = '') => `          <div class="calc-field">
+            <label for="${id}">${label}</label>
+            <input id="${id}" name="${id}" type="text" inputmode="decimal" autocomplete="off" value="${value}">${hint ? `\n            <span class="calc-hint">${hint}</span>` : ''}
+          </div>`;
+
+function jobMain(signup) {
+  return `  <section class="hero trade-hero help-hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <span class="eyebrow"><b>Free tool</b><span class="long">For crews that work outside</span></span>
+      <h1 id="hero-h" class="lit">Job price calculator</h1>
+      <p class="lede">What a job really costs you &mdash; crew time, the drive, materials, overhead &mdash; and what to quote for the profit you want.</p>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-label="Calculator">
+    <div class="wrap calc-wrap">
+      <form class="glass calc" id="job-calc" novalidate>
+        <p class="calc-note">Example numbers &mdash; put in yours.</p>
+        <div class="calc-grid">
+${field('jc-crew', 'People on the job', '2')}
+${field('jc-hours', 'Hours on site', '3')}
+${field('jc-travel', 'Hours driving', '0.5', 'there and back')}
+${field('jc-pay', 'Pay per person, an hour ($)', '25')}
+${field('jc-materials', 'Materials and dump fees ($)', '20')}
+${field('jc-overhead', 'Overhead (%)', '15', 'insurance, truck, fuel, gear')}
+${field('jc-margin', 'Profit you want (% of the price)', '25')}
+        </div>
+        <output class="calc-out" id="jc-out" aria-live="polite"></output>
+      </form>
+      <div class="calc-side">
+        <h2 class="h3">Know what every job kept</h2>
+        <p class="sub">In CrewDocket your rates live in your price book, so quotes start priced &mdash; and Profit shows what each job kept after crew pay and expenses.</p>
+        <div class="hero-cta left">
+          <a class="btn btn-primary" href="${signup}">Start free ${ARROW}</a>
+          <a class="btn btn-glass" href="/help/expenses-and-profit">How it works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-labelledby="faq-h">
+    <div class="wrap qa">
+      <div class="qa-side">
+        <span class="kicker">Questions</span>
+        <h2 class="h2 lit" id="faq-h">Pricing, briefly.</h2>
+        <p class="sub">Need the tax on top? The <a href="/hst-gst-calculator">HST &amp; GST calculator</a> does every province.</p>
+      </div>
+      <div class="faq">
+${JOB_FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summary>\n          <p>${esc(a)}</p>\n        </details>`).join('\n')}
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div>
+      <h2 class="h2 lit" id="final-h">Price it once. Quote it every time.</h2>
+      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
+        <a class="btn btn-glass" href="/">See everything CrewDocket does</a>
+      </div>
+    </div>
+  </section>
+  <script src="/js/job-calc.js" defer></script>`;
+}
+
 export const TOOL_PAGES = [
+  { slug: 'job-price-calculator', ref: 'site-tool-price',
+    title: 'Job price calculator for contractors — cost, margin and what to quote | CrewDocket',
+    desc: 'Work out what a job costs you — crew time, travel, materials, overhead — and what to quote for the margin you want. Free, for window cleaners, landscapers, pressure washers and every crew that works outside.',
+    main: jobMain, ld: [jobFaqLd] },
   { slug: 'hst-gst-calculator', ref: 'site-tool-tax',
     title: 'HST & GST calculator for contractors — every province | CrewDocket',
     desc: 'Add HST, GST or GST + QST to a price, or take it out of a total, for any Canadian province — with each tax shown separately the way an invoice prints it. Free, from CrewDocket.',

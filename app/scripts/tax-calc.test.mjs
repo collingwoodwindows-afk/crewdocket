@@ -36,6 +36,19 @@ eq(calc(NaN, HST13, 'add'), null, 'nor is nothing');
 const bc = calc(100, [{ name: 'GST', rate: 0.05 }, { name: 'PST', rate: 0.07 }], 'add');
 eq(bc.total, 112, 'BC with PST ticked');
 
+// ── Job price calculator ──────────────────────────────────────────────────
+const js = { window: {} };
+vm.runInNewContext(read('site/js/job-calc.js'), js);
+const job = js.window.CDJob.calc;
+eq(job({ crew: 2, hours: 3, travel: 0.5, pay: 25, materials: 20, overhead: 15, margin: 25 }),
+  { crewHours: 7, labour: 175, materials: 20, overheadAmount: 29.25, cost: 224.25, price: 299, profit: 74.75, perCrewHour: 42.71 },
+  'the example: 7 crew-hours, cost $224.25, quote $299 for a 25% margin');
+ok(Math.abs(job({ crew: 1, hours: 1, pay: 100, margin: 25 }).profit / job({ crew: 1, hours: 1, pay: 100, margin: 25 }).price - 0.25) < 0.001, 'margin is a share of the price, not a markup');
+eq(job({ crew: '1', hours: '2', pay: '$30', materials: '', overhead: '', margin: '' }).price, 60, 'typed money and blanks read sensibly');
+eq(job({ crew: 0, hours: 3, pay: 25 }), null, 'nobody on the job: no answer');
+eq(job({ crew: 2, hours: 3, pay: 25, margin: 100 }), null, 'a 100% margin is impossible');
+eq(job({ crew: 2, hours: -1, pay: 25 }), null, 'no negative hours');
+
 // ── The page ──────────────────────────────────────────────────────────────
 const { TOOL_PAGES, partsFor } = await import('../../site/scripts/build-tools.mjs');
 const { shell } = await import('../../site/scripts/build-pages.mjs');
@@ -56,6 +69,9 @@ const page = read('site/hst-gst-calculator.html');
 ok(/<script src="\/js\/tax-calc\.js(\?v=[0-9a-f]+)?" defer><\/script>/.test(page) && !/<script>[^<]/.test(page.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')), 'the page runs one script from the site, nothing inline (the CSP forbids it)');
 ok(!/onclick=|oninput=|onsubmit=/.test(page), 'no inline handlers');
 ok(/not tax advice/.test(page), 'it says it is a calculator, not advice');
+const jpage = read('site/job-price-calculator.html');
+ok(/<script src="\/js\/job-calc\.js(\?v=[0-9a-f]+)?" defer><\/script>/.test(jpage) && !/onclick=|oninput=|onsubmit=/.test(jpage), 'the job page runs its one script, nothing inline');
+ok(/Example numbers/.test(jpage), 'the starting numbers say they are examples');
 
 console.log(`tax calculator: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

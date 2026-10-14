@@ -369,6 +369,7 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
           <li><a href="/help">Help</a></li>
           <li><a href="/whats-new">What&rsquo;s new</a></li>
           <li><a href="/hst-gst-calculator">HST &amp; GST calculator</a></li>
+          <li><a href="/job-price-calculator">Job price calculator</a></li>
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Company">
