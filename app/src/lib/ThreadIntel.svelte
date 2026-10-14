@@ -69,7 +69,10 @@
     phone = null,
     context = 'general',    // general | job | invoice | quote
     job = null,             // the drill's job (context 'job')
-    invoice = null          // the drill's invoice (context 'invoice')
+    invoice = null,         // the drill's invoice (context 'invoice')
+    // A sheet that already offers call / text up top (the job sheet's reach
+    // strip) asks for nothing until there is a conversation to show.
+    quietWhenEmpty = false
   } = $props();
 
   // Live threads — idempotent; sandbox builds seeded conversations.
@@ -343,7 +346,7 @@
   // renders whenever there is a NUMBER to start from — previously job /
   // invoice / quote drills showed nothing, so "text them about this" had no
   // affordance anywhere on the record it concerned.
-  const hasContent = $derived(!!thread || context === 'general' || !!subjectE164);
+  const hasContent = $derived(!!thread || (!quietWhenEmpty && (context === 'general' || !!subjectE164)));
 </script>
 
 {#if hasContent}

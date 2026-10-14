@@ -33,7 +33,7 @@ ok(/\{#if cleaners\.length === 0 && \(!job\.cleaner \|\| isOwner\(job\.cleaner\)
 ok(/\? 'Just you' : job\.cleaner \? displayCleaner\(job\.cleaner\) : 'Unassigned'/.test(job), 'the facts strip says Just you');
 ok(/noCrew = \$derived\(!String\(job\?\.cleaner \|\| ''\)\.trim\(\) && cleaners\.length > 0\)/.test(job), 'no "nobody is assigned" warning without a crew');
 
-ok(/\{#if skipped\.length > 0 && cleaners\.length > 0\}/.test(job), 'no "moved past on my way, arrived, started" scolding without a crew');
+ok(/\{#if skipped\.length > 0 && cleaners\.length > 0 && canEdit\}/.test(job), 'no "moved past on my way, arrived, started" scolding without a crew (and only to the office)');
 const jobsPage = fs.readFileSync(path.join(LIB, '..', 'routes', 'Jobs.svelte'), 'utf8');
 ok(/\.\.\.\(cleanerNames\.length > 0 \? \[\{ k: 'orphans', l: 'Nobody assigned'/.test(jobsPage), 'Jobs: no "Missing cleaner" alarm without a crew');
 const statement = read('crewStatement.js');

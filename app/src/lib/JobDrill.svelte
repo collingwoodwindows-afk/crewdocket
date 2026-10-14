@@ -12,7 +12,7 @@
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
   import { jobExpenses, sumExpenses, expenseAmount, categoryLabel } from './expenses.js';
-  import { money, moneyExact, moneyCents, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient } from './format.js';
+  import { money, moneyExact, moneyCents, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient, initials, colorFor } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
   // settings, today's compiled literals as fallback). No operator identity
@@ -773,11 +773,12 @@
     const steps = [
       { key: 'scheduled', label: 'Scheduled', at: job._createdAt || job.createdAt || null, by: job.createdBy || '', hit: true, needsActor: true },
       { key: 'confirmed', label: 'Confirmed', at: job.confirmedAt || null, by: job.confirmedBy || '', hit: !!job.confirmedAt || isConf, needsActor: true, optional: true },
-      { key: 'omw',       label: 'On my way', at: job.omwAt || null,       by: job.omwBy || '',       hit: !!job.omwAt, needsActor: true, optional: !c?.phone,
+      { key: 'omw',       label: 'On my way', at: job.omwAt || null,       by: job.omwBy || '',       hit: !!job.omwAt, needsActor: true, optional: !c?.phone || !String(job.cleaner || '').trim() || isOwner(job.cleaner),
         sub: job.omwEta && job.omwEta !== 'now' ? 'ETA ' + job.omwEta : '' },
-      // Arrived proves the crew was on site — unless nobody is on the job ("Just
-      // you"): the owner who did it and marked it done has no one to answer to.
-      { key: 'arrived',   label: 'Arrived',   at: job.arrivedAt || null,   by: job.arrivedBy || '',   hit: !!job.arrivedAt, needsActor: true, optional: !String(job.cleaner || '').trim() },
+      // Arrived proves the crew was on site — unless the owner is the crew
+      // (nobody assigned, or the owner assigned themselves): whoever did it and
+      // marked it done has no one to answer to.
+      { key: 'arrived',   label: 'Arrived',   at: job.arrivedAt || null,   by: job.arrivedBy || '',   hit: !!job.arrivedAt, needsActor: true, optional: !String(job.cleaner || '').trim() || isOwner(job.cleaner) },
       { key: 'started',   label: 'Started',   at: job.startedAt || null,   by: job.startedBy || '',   hit: !!job.startedAt, needsActor: true, optional: true },
       { key: 'done',      label: 'Done',      at: job.completedAt || null, by: job.completedBy || '', hit: isDone, needsActor: true },
       { key: 'invoiced',  label: inv ? 'Invoiced #' + (inv.num ?? inv.id) : 'Invoiced',
@@ -926,7 +927,10 @@
      performed. Admin keeps the full row — they take deposits ahead of the
      visit on purpose. -->
 {#snippet jobPay()}
-  {#if !isPaid && (canEdit || isDone || hasArrived)}
+  <!-- Not on a visit that hasn't come yet: three payment buttons on next
+       Friday's booking are noise on every look at it. A deposit taken ahead
+       of the visit is still one tap away on the Actions tab. -->
+  {#if !isPaid && (canEdit || isDone || hasArrived) && (isDone || hasArrived || !isFutureDated)}
     <span class="quick-pay" aria-label="Quick pay">
       <span class="qp-label">{canEdit ? 'Mark paid' : 'Cash collected?'}</span>
       <button class="qp-btn" type="button" disabled={!!busy} onclick={() => doMarkPaid('cash')}>Cash</button>
@@ -973,24 +977,22 @@
     {#if job}
       <DrillShell
         accent={isDone ? 'green' : isConf ? 'indigo' : 'amber'}
-        eyebrow={(c ? c.name + ' · ' : '') + (job.service || 'Job')}
-        title={dayWithYear(job.date) + (job.time ? ' · ' + fmtTime(job.time) : '')}
+        eyebrow={dayWithYear(job.date) + (job.time ? ' · ' + fmtTime(job.time) : '')}
+        title={c ? c.name : (job.service || 'Job')}
+        avatarText={c ? initials(c.name) : null}
+        avatarColor={c ? colorFor(c.name) : null}
         amount={moneyExact(headlineAmount)}
         amountSub={headlineAmount === 0 ? 'no charge' : (isPaid ? 'paid' : (linkedInvoice ? 'owing · invoice #' + (linkedInvoice.num ?? linkedInvoice.id) : 'unpaid'))}
         bind:active={tab}
         tabs={tabsDef}
         facts={[
-          // NOT the client's name: the eyebrow 40px above already says it, and
-          // a rail that repeats the hero is four cells nobody reads. The phone
-          // number is what you actually want standing on their driveway, and
-          // it used to live two scrolls down the right-hand column.
-          { label: 'Phone',    value: c?.phone ? formatPhone(c.phone) : '—' },
+          // WHO is the title and WHEN the eyebrow — the same identity block the
+          // quote and invoice sheets open with. Phone and address are not facts
+          // here any more: the reach strip under the hero makes them things you
+          // tap (call, text, directions) instead of a fourth copy to read.
+          { label: 'Service',  value: job.service || '—', wrap: true },
           { label: 'Crew',     value: (cleaners.length === 0 && (!job.cleaner || isOwner(job.cleaner))) ? 'Just you' : job.cleaner ? displayCleaner(job.cleaner) : 'Unassigned' },
-          { label: 'Duration', value: job.dur ? job.dur + 'h' : '—' },
-          // wrap: an address is a sentence, not a figure. On a phone it takes
-          // two lines rather than clipping at "142 Hurontario S…", where the
-          // crew has no hover and no other copy of it on the screen.
-          { label: 'Address',  value: jobAddress || '—', wrap: true }
+          { label: 'Duration', value: job.dur ? job.dur + 'h' : '—' }
         ]}
         menuItems={canEdit ? [
           { key: 'open-client', label: 'Open client',    icon: 'client', onclick: () => { if (c) { const to = c.id; close(); onClient?.(to); } } },
@@ -1174,6 +1176,34 @@
             </div>
           {/if}
 
+          <!-- ═══ WHO AND WHERE, ONCE ════════════════════════════════════
+               The address you tap for directions and the three ways to reach
+               them, right under the hero. It replaces four copies of the
+               phone number and three of the address that were spread down
+               the sheet (facts rail, conversation panel, contact chips). -->
+          {#if tab === 'overview' && (jobAddress || c?.phone || (c?.email && canEdit))}
+            <div class="reach">
+              {#if jobAddress}
+                <a class="reach-addr" href={mapsUrl(jobAddress)} target="_blank" rel="noopener">
+                  <Icon name="map-pin" size={15} />
+                  <span class="reach-addr-text">{jobAddress}</span>
+                  <Icon name="chevron-right" size={14} />
+                </a>
+              {/if}
+              {#if c?.phone || (c?.email && canEdit)}
+                <div class="reach-acts">
+                  {#if c?.phone}
+                    <a class="reach-btn reach-call" href={'tel:' + c.phone}><Icon name="phone" size={15} /><span>{formatPhone(c.phone)}</span></a>
+                    <a class="reach-btn" href={'sms:' + c.phone}><Icon name="messages" size={15} /><span>Text</span></a>
+                  {/if}
+                  {#if c?.email && canEdit}
+                    <a class="reach-btn" href={'mailto:' + c.email} title={c.email}><Icon name="mail" size={15} /><span>Email</span></a>
+                  {/if}
+                </div>
+              {/if}
+            </div>
+          {/if}
+
           <!-- The ladder's peers, on a phone. The commit bar downstairs is one
                row of equal shares, so a seventh control there is a 42px sliver
                with its label cut off. Here they get full width and a 44px
@@ -1194,9 +1224,25 @@
             <!-- The customer asked for another day from their page. -->
             <DayAsk {job} client={c} />
             <!-- The brain, job-aware: "sounds like a yes" → Confirm this job;
-                 "can we do friday instead" → Move job to Fri, one tap. -->
+                 "can we do friday instead" → Move job to Fri, one tap. Quiet
+                 when there's no conversation yet — the reach strip above is
+                 the way to start one. -->
             {#if c}
-              <ThreadIntel clientId={c.id} context="job" {job} />
+              <ThreadIntel clientId={c.id} context="job" {job} quietWhenEmpty={true} />
+            {/if}
+
+            <!-- THE WORK FIRST. What "done" means, what else was seen, the
+                 customer's signature and the photos are what a crew opens this
+                 for on site; the record of how the job went sits under them. -->
+            <JobChecklist {job} />
+            {#if hasArrived || hasStarted || isDone || canEdit || job.spotted}
+              <SpottedWork {job} client={c} />
+            {/if}
+            {#if hasStarted || isDone || job.signoff}
+              <SignOff {job} client={c} />
+            {/if}
+            {#if hasArrived || hasStarted || isDone}
+              <PhotoStrip jobId={job.id} canDelete={canEdit} />
             {/if}
 
             <!-- ═══ THE STORY ═══════════════════════════════════════════════
@@ -1229,22 +1275,21 @@
                    rungs it is talking about, so the line is checkable. -->
               <!-- (With no crew, going straight to Done is how a one-person
                    business works — not a hole in anyone's record.) -->
-              {#if skipped.length > 0 && cleaners.length > 0}
+              {#if skipped.length > 0 && cleaners.length > 0 && canEdit}
                 <p class="lc-note">
                   <i class="pd" data-tone="amber"></i>The job moved past
                   <strong>{skipped.map(s => s.label.toLowerCase()).join(', ')}</strong>
                   without ever recording {skipped.length === 1 ? 'it' : 'them'}.
                 </p>
               {/if}
-              {#if unstamped.length > 0}
+              {#if unstamped.length > 0 && canEdit}
                 <p class="lc-note">
                   <i class="pd" data-tone="amber"></i>The record says
                   <strong>{unstamped.map(s => s.label.toLowerCase()).join(', ')}</strong>
-                  {unstamped.length === 1 ? 'happened' : 'happened'}, but never says when — no timestamp was written.
-                  Jobs closed through the old admin tool all read like this.
+                  happened, but never says when — no time was written down.
                 </p>
               {/if}
-              {#if unnamed.length > 0}
+              {#if unnamed.length > 0 && canEdit}
                 <p class="lc-note">
                   <i class="pd" data-tone="amber"></i>Nobody is stamped on
                   <strong>{unnamed.map(s => s.label.toLowerCase()).join(', ')}</strong>.
@@ -1264,37 +1309,14 @@
               {/if}
             </section>
 
-            <!-- ═══ PHOTOS — the before/after strip. This is the part the
-                 customer argues about: pre-existing damage, proof of
-                 completion for commercial invoices, remote QC of the crew.
-                 PhotoStrip brings its own hairline-ruled header, empty state,
-                 offline upload queue and lightbox — no wrapper, no Panel.
-                 The gate stays: an empty photo band on next Tuesday's booking
-                 is noise, so the strip appears once someone is on site. -->
-            <!-- What "done" means for this service, ticked off by whoever
-                 is there. Steps live on the service in the price book. -->
-            <JobChecklist {job} />
-
-            <!-- The crew saw more work while they were there: one line here,
-                 and the office quotes it in a tap. -->
-            {#if hasArrived || hasStarted || isDone || canEdit || job.spotted}
-              <SpottedWork {job} client={c} />
-            {/if}
-
-            <!-- The customer signs on the crew's phone when it's done; it
-                 shows on the invoice they open. -->
-            {#if hasStarted || isDone || job.signoff}
-              <SignOff {job} client={c} />
-            {/if}
-
-            {#if hasArrived || hasStarted || isDone}
-              <PhotoStrip jobId={job.id} canDelete={canEdit} />
-            {/if}
-
             <div class="grid-2">
               <section class="block">
-                <h4>Schedule</h4>
+                <!-- For the crew, the hero and facts already say who, when, how
+                     long and what; their block is the money. The office keeps
+                     the editable schedule. -->
+                <h4>{canEdit ? 'Schedule' : 'Your pay'}</h4>
                 <dl class="kv">
+                  {#if canEdit}
                   <dt>Client</dt>
                   <dd>
                     {#if c}
@@ -1340,17 +1362,18 @@
                       <span>{job.service || '—'}</span>
                     {/if}
                   </dd>
+                  {/if}
                   <dt>Total</dt>
                   <dd>
                     {#if canEdit}
                       <InlineEdit type="number" value={job.total} onsave={saveTotal} format={(v) => moneyExact(v)} />
                     {:else}
-                      <span class="mono num">{moneyExact(job.total)}</span>
+                      <span class="num">{moneyExact(job.total)}</span>
                     {/if}
                   </dd>
                   {#if !canEdit && myPct > 0}
                     <dt>My pay</dt>
-                    <dd class="mono num"><span class="my-pay">{moneyCents(myCut)}</span> <span class="dim nowrap">· {myPct}% of total</span></dd>
+                    <dd class="num"><span class="my-pay">{moneyCents(myCut)}</span> <span class="dim nowrap">· {myPct}% of the total</span></dd>
                   {/if}
                   {#if canEdit && (Number(job.total) || 0) > 0 && (crewPaid || saleCutDollars > 0 || jobCostTotal > 0)}
                     <!-- What this job actually DOES. The gross is the least
@@ -1364,24 +1387,24 @@
                         {#if crewPaid}
                         <span class="split-part">
                           <span class="split-k">crew · {displayCleaner(job.cleaner)}</span>
-                          <span class="split-v mono num">{splitMoney(myCut)}</span>
+                          <span class="split-v num">{splitMoney(myCut)}</span>
                         </span>
                         {/if}
                         {#if saleCutDollars > 0}
                           <span class="split-part">
                             <span class="split-k">sales</span>
-                            <span class="split-v mono num">{splitMoney(saleCutDollars)}</span>
+                            <span class="split-v num">{splitMoney(saleCutDollars)}</span>
                           </span>
                         {/if}
                         {#if jobCostTotal > 0}
                           <span class="split-part">
                             <span class="split-k">costs</span>
-                            <span class="split-v mono num">{splitMoney(jobCostTotal)}</span>
+                            <span class="split-v num">{splitMoney(jobCostTotal)}</span>
                           </span>
                         {/if}
                         <span class="split-part split-keep">
                           <span class="split-k">business keeps</span>
-                          <span class="split-v mono num">{splitMoney(businessKeeps)}</span>
+                          <span class="split-v num">{splitMoney(businessKeeps)}</span>
                         </span>
                       </span>
                     </dd>
@@ -1461,28 +1484,9 @@
                     >Unassign</button>
                   </div>
                   {/if}
-                  <h4 class="mt">Contact</h4>
-                {:else}
-                  <h4>Contact</h4>
-                {/if}
-                {#if c?.phone || c?.email || c?.address}
-                  <div class="contact-row">
-                    {#if c.phone}
-                      <a class="contact" href={'tel:' + c.phone}><Icon name="phone" size={12} /> <span class="contact-txt">{formatPhone(c.phone)}</span></a>
-                      <a class="contact" href={'sms:' + c.phone}><Icon name="messages" size={12} /> Text</a>
-                    {/if}
-                    {#if c.email && canEdit}
-                      <a class="contact" href={'mailto:' + c.email}><Icon name="mail" size={12} /> <span class="contact-txt">{c.email}</span></a>
-                    {/if}
-                    {#if c.address}
-                      <a class="contact" href={mapsUrl(c.address)} target="_blank" rel="noopener"><Icon name="map-pin" size={12} /> <span class="contact-txt">{c.address}</span></a>
-                    {/if}
-                  </div>
-                {:else}
-                  <p class="dim">No contact info on file.</p>
                 {/if}
 
-                <h4 class="mt">{canEdit ? 'Notes' : 'Job notes'}</h4>
+                <h4 class:mt={canEdit}>{canEdit ? 'Notes' : 'Job notes'}</h4>
                 {#if canEdit}
                   <InlineEdit type="textarea" value={job.notes} onsave={saveNotes} placeholder="Add notes" />
                 {:else if job.notes}
@@ -1556,7 +1560,7 @@
                       <dt>Crew payout</dt>
                       <dd class="kv-wide">
                         <div class="payout-row">
-                          <span class="mono num">
+                          <span class="num">
                             {#if hourly > 0}
                               {moneyCents(jobCut(job))}
                               <span class="dim">{' · '}{Number(job.cleanerHoursApplied) || jobHours(job)} h × {moneyExact(hourly)}/h{isDone ? '' : ' as booked'}</span>
@@ -2045,18 +2049,24 @@
   /* ── KV ledger rows — label left ink-3, value right ink-0 tabular, one
      hairline between pairs. Reads like a statement, not a form. ── */
   .kv { display: grid; grid-template-columns: minmax(78px, auto) minmax(0, 1fr); column-gap: var(--s-4); row-gap: 0; margin: 0; }
-  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: center; min-width: 0; }
+  /* One hairline per row: label and value stretch to the same height and
+     the value cell runs to the edge, so the rule under "Date" and the rule
+     under "Fri, Oct 16" are the same line (they used to sit at two heights,
+     each only as wide as its own text). */
+  .kv { column-gap: 0; }
+  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: stretch; min-width: 0; display: flex; align-items: center; }
+  .kv dt { padding-right: var(--s-4); }
   .kv dt:nth-of-type(1), .kv dd:nth-of-type(1) { border-top: none; padding-top: 0; }
   .kv dt { font-size: var(--t-label); font-weight: 600; color: var(--ink-3); text-transform: none; letter-spacing: 0.01em; white-space: nowrap; }
   .kv dd {
     margin: 0; font-size: var(--t-sm); color: var(--ink-0); font-weight: 500;
-    text-align: right; justify-self: end; max-width: 100%;
+    text-align: right; justify-self: stretch; justify-content: flex-end; flex-wrap: wrap; gap: 4px 6px; max-width: 100%;
     overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
   }
   /* Rows whose value is a control block (segmented switcher, payout repair
      card) take the full track and stay left-aligned — right-aligning a
      multi-line control is how ledgers stop reading like ledgers. */
-  .kv dd.kv-wide { justify-self: stretch; text-align: left; }
+  .kv dd.kv-wide { justify-self: stretch; text-align: left; display: block; }
   /* Ink-first numbers — the dt labels these; no tinted display figures. */
   .my-pay {
     color: var(--ink-0);
@@ -2343,25 +2353,35 @@
     border-color: var(--accent-edge);
   }
 
-  .contact-row { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-  .contact {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 12px;
-    border-radius: var(--r-pill);
-    background: transparent;
-    border: 1px solid var(--line-2);
-    color: var(--ink-1);
-    text-decoration: none;
-    font-size: var(--t-xs);
-    font-weight: 600;
-    transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
-    /* Long addresses/emails clip inside the chip instead of pushing the
-       sheet past 100vw. */
-    max-width: 100%;
-    min-width: 0;
+  /* The reach strip: the address you tap for directions, then call / text /
+     email as equal buttons — one row, thumb-sized, nothing to read twice. */
+  .reach { display: flex; flex-direction: column; gap: var(--s-2); margin: var(--s-3) 0 var(--s-4); }
+  .reach-addr {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 10px 14px;
+    border: 1px solid var(--line-2); border-radius: var(--r-md);
+    background: var(--bg-1); color: var(--ink-0); text-decoration: none;
+    font-size: var(--t-sm); font-weight: 500; line-height: 1.35;
+    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .contact-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .contact:hover { color: var(--ink-0); background: var(--bg-3); }
+  .reach-addr :global(svg:first-child) { color: var(--cwc-cobalt-2); flex: none; }
+  .reach-addr :global(svg:last-child) { color: var(--ink-3); flex: none; margin-left: auto; }
+  .reach-addr-text { min-width: 0; overflow-wrap: anywhere; }
+  .reach-addr:hover { background: var(--bg-2, var(--bg-1)); border-color: var(--ink-4, var(--line-2)); }
+  .reach-acts { display: flex; gap: var(--s-2); }
+  .reach-btn {
+    flex: 1 1 0; min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--line-2); border-radius: var(--r-md);
+    background: transparent; color: var(--ink-1); text-decoration: none;
+    font-size: var(--t-sm); font-weight: 600; white-space: nowrap;
+    transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
+  }
+  .reach-btn span { overflow: hidden; text-overflow: ellipsis; }
+  .reach-call { flex-grow: 1.7; }
+  .reach-btn:hover { background: var(--bg-1); color: var(--ink-0); }
+  .reach-addr:focus-visible, .reach-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .quick-text-inv { display: inline-flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 
   .empty {
@@ -2557,7 +2577,6 @@
     .cn-pill { padding: 7px 14px; min-height: 44px; }
     /* Thumb targets — every small tap surface in this drill reaches 44px. */
     .omw-btn { min-height: 44px; }
-    .contact { min-height: 44px; padding: 8px 14px; }
     .sb-switcher { display: flex; width: 100%; }
     .sb-seg { min-height: 44px; flex: 1 1 auto; justify-content: center; }
     .star-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
@@ -2569,10 +2588,14 @@
        375px sheet; stacked pairs give the sold-by switcher / payout-fix the
        whole row to breathe. Values return to the left edge here: a value
        right-aligned under its own label reads as a typo, not a ledger. */
-    .kv { grid-template-columns: 1fr; row-gap: 0; }
-    .kv dt { padding: 10px 0 0; border-top: 1px solid var(--line); }
-    .kv dd { padding: 2px 0 10px; border-top: none; text-align: left; justify-self: stretch; }
-    .kv dt:nth-of-type(1) { border-top: none; padding-top: 0; }
+    /* A ledger at every width: label left, value right, one hairline row
+       each — stacking every pair made Date, Time, Duration and Service four
+       tall cards. Only a row whose value is a control block (the sold-by
+       switcher, the payout card, the costs list) takes the full width, with
+       its label on the line above. */
+    .kv { grid-template-columns: auto minmax(0, 1fr); }
+    .kv dt:has(+ dd.kv-wide) { grid-column: 1 / -1; padding-bottom: 2px; }
+    .kv dd.kv-wide { grid-column: 1 / -1; border-top: none; padding-top: 2px; }
     /* 375px: two rungs per row is the point where "On my way" and a timestamp
        both survive intact. Four rows of two beats eight columns of ellipsis. */
     /* A phone reads the ladder as a LIST: one rung per hairline row — mark,
