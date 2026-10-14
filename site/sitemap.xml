@@ -67,4 +67,5 @@
   <url><loc>https://crewdocket.com/help/expenses-and-profit</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://crewdocket.com/help/sales-tax</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://crewdocket.com/help/keep-a-copy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://crewdocket.com/hst-gst-calculator</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

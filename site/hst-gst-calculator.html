@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HST &amp; GST calculator for contractors — every province | CrewDocket</title>
+  <meta name="description" content="Add HST, GST or GST + QST to a price, or take it out of a total, for any Canadian province — with each tax shown separately the way an invoice prints it. Free, from CrewDocket.">
+  <link rel="canonical" href="https://crewdocket.com/hst-gst-calculator">
+  <meta name="theme-color" content="#050506">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CrewDocket">
+  <meta property="og:url" content="https://crewdocket.com/hst-gst-calculator">
+  <meta property="og:title" content="HST &amp; GST calculator for contractors — every province | CrewDocket">
+  <meta property="og:description" content="Add HST, GST or GST + QST to a price, or take it out of a total, for any Canadian province — with each tax shown separately the way an invoice prints it. Free, from CrewDocket.">
+  <meta property="og:image" content="https://crewdocket.com/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles/site.css?v=3fc7ef5f10">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which province’s rate do I charge?","acceptedAnswer":{"@type":"Answer","text":"Generally the province where the work is done. For work on a customer’s home or property, that’s the province the property is in — so a crew based in Ottawa working in Gatineau charges GST and QST, not HST."}},{"@type":"Question","name":"Do I have to charge GST or HST?","acceptedAnswer":{"@type":"Answer","text":"Once your taxable sales go over $30,000 in a calendar quarter, or over four consecutive quarters, you are no longer a small supplier and have to register and charge it. Under that, registering is your choice. The CRA has the details."}},{"@type":"Question","name":"What about PST in British Columbia, Saskatchewan and Manitoba?","acceptedAnswer":{"@type":"Answer","text":"Whether provincial sales tax applies depends on the service and the province. Tick it in the calculator only if your service is taxable under it — check with the province or your accountant if you’re not sure."}},{"@type":"Question","name":"How does CrewDocket handle tax?","acceptedAnswer":{"@type":"Answer","text":"Pick where you work once and every quote and invoice adds the right tax. At filing time, Profit shows the tax you charged, the tax you paid on expenses, and a CSV for your accountant."}}]}</script>
+  <script src="/js/site.js?v=bff2985a6b" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="CrewDocket home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg><span>CrewDocket</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/#how">How it works</a>
+      <a href="/#more">Features</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#questions">Questions</a>
+    </nav>
+    <div class="head-cta">
+      <a class="signin" href="https://app.crewdocket.com/">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="https://app.crewdocket.com/#/signup?ref=site-tool-tax">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero trade-hero help-hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <span class="eyebrow"><b>Free tool</b><span class="long">For contractors and crews across Canada</span></span>
+      <h1 id="hero-h" class="lit">HST &amp; GST calculator</h1>
+      <p class="lede">Add tax to a price or take it back out of a total, for any province &mdash; with GST and QST shown separately, the way an invoice prints them.</p>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-label="Calculator">
+    <div class="wrap calc-wrap">
+      <form class="glass calc" id="tax-calc" novalidate>
+        <div class="calc-field">
+          <label for="tc-prov">Where the work is</label>
+          <select id="tc-prov" name="tc-prov">
+            <option value="ON" selected data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.13}]">Ontario — HST 13%</option>
+            <option value="QC" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05},{&quot;name&quot;:&quot;QST&quot;,&quot;rate&quot;:0.09975}]">Quebec — GST + QST 14.975%</option>
+            <option value="BC" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]" data-pst="PST" data-pst-rate="0.07">British Columbia — GST 5%</option>
+            <option value="AB" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Alberta — GST 5%</option>
+            <option value="MB" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]" data-pst="RST" data-pst-rate="0.07">Manitoba — GST 5%</option>
+            <option value="SK" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]" data-pst="PST" data-pst-rate="0.06">Saskatchewan — GST 5%</option>
+            <option value="NS" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.14}]">Nova Scotia — HST 14%</option>
+            <option value="NB" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">New Brunswick — HST 15%</option>
+            <option value="NL" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">Newfoundland and Labrador — HST 15%</option>
+            <option value="PE" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">Prince Edward Island — HST 15%</option>
+            <option value="YT" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Yukon — GST 5%</option>
+            <option value="NT" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Northwest Territories — GST 5%</option>
+            <option value="NU" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Nunavut — GST 5%</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="tc-amt">Amount</label>
+          <input id="tc-amt" name="tc-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="250.00">
+        </div>
+        <fieldset class="calc-mode">
+          <legend>The amount is</legend>
+          <label><input type="radio" name="tc-mode" value="add" checked> the price before tax</label>
+          <label><input type="radio" name="tc-mode" value="remove"> the total, tax included</label>
+        </fieldset>
+        <label class="calc-pst" id="tc-pst-row" hidden><input type="checkbox" id="tc-pst"> Add <span id="tc-pst-name">PST</span> &mdash; only if your service is taxable under it</label>
+        <output class="calc-out" id="tc-out" for="tc-prov tc-amt" aria-live="polite"></output>
+      </form>
+      <div class="calc-side">
+        <h2 class="h3">Tax on every quote, done for you</h2>
+        <p class="sub">In CrewDocket you pick where you work once. Every quote and invoice adds the right tax, and Profit totals what you charged and what you paid at filing time.</p>
+        <div class="hero-cta left">
+          <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-tool-tax">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-glass" href="/help/sales-tax">How it works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-labelledby="rates-h">
+    <div class="wrap">
+      <span class="kicker">Rates by province</span>
+      <h2 class="h2 lit" id="rates-h">What each province charges.</h2>
+      <div class="rates-wrap">
+        <table class="rates">
+          <thead><tr><th>Province or territory</th><th>Sales tax</th><th class="num">Total</th><th>Provincial sales tax</th></tr></thead>
+          <tbody>
+          <tr><td>Ontario</td><td>HST 13%</td><td class="num">13%</td><td>—</td></tr>
+          <tr><td>Quebec</td><td>GST 5% + QST 9.975%</td><td class="num">14.975%</td><td>—</td></tr>
+          <tr><td>British Columbia</td><td>GST 5%</td><td class="num">5%</td><td>PST 7% on taxable services</td></tr>
+          <tr><td>Alberta</td><td>GST 5%</td><td class="num">5%</td><td>—</td></tr>
+          <tr><td>Manitoba</td><td>GST 5%</td><td class="num">5%</td><td>RST 7% on taxable services</td></tr>
+          <tr><td>Saskatchewan</td><td>GST 5%</td><td class="num">5%</td><td>PST 6% on taxable services</td></tr>
+          <tr><td>Nova Scotia</td><td>HST 14%</td><td class="num">14%</td><td>—</td></tr>
+          <tr><td>New Brunswick</td><td>HST 15%</td><td class="num">15%</td><td>—</td></tr>
+          <tr><td>Newfoundland and Labrador</td><td>HST 15%</td><td class="num">15%</td><td>—</td></tr>
+          <tr><td>Prince Edward Island</td><td>HST 15%</td><td class="num">15%</td><td>—</td></tr>
+          <tr><td>Yukon</td><td>GST 5%</td><td class="num">5%</td><td>—</td></tr>
+          <tr><td>Northwest Territories</td><td>GST 5%</td><td class="num">5%</td><td>—</td></tr>
+          <tr><td>Nunavut</td><td>GST 5%</td><td class="num">5%</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub small-note">The rates CrewDocket puts on quotes and invoices. This is a calculator, not tax advice &mdash; the CRA and your accountant have the last word.</p>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-labelledby="faq-h">
+    <div class="wrap qa">
+      <div class="qa-side">
+        <span class="kicker">Questions</span>
+        <h2 class="h2 lit" id="faq-h">Sales tax, briefly.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Which province’s rate do I charge?</summary>
+          <p>Generally the province where the work is done. For work on a customer’s home or property, that’s the province the property is in — so a crew based in Ottawa working in Gatineau charges GST and QST, not HST.</p>
+        </details>
+        <details>
+          <summary>Do I have to charge GST or HST?</summary>
+          <p>Once your taxable sales go over $30,000 in a calendar quarter, or over four consecutive quarters, you are no longer a small supplier and have to register and charge it. Under that, registering is your choice. The CRA has the details.</p>
+        </details>
+        <details>
+          <summary>What about PST in British Columbia, Saskatchewan and Manitoba?</summary>
+          <p>Whether provincial sales tax applies depends on the service and the province. Tick it in the calculator only if your service is taxable under it — check with the province or your accountant if you’re not sure.</p>
+        </details>
+        <details>
+          <summary>How does CrewDocket handle tax?</summary>
+          <p>Pick where you work once and every quote and invoice adds the right tax. At filing time, Profit shows the tax you charged, the tax you paid on expenses, and a CSV for your accountant.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div>
+      <h2 class="h2 lit" id="final-h">Quote with the tax already on.</h2>
+      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="https://app.crewdocket.com/#/signup?ref=site-tool-tax">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-glass" href="/">See everything CrewDocket does</a>
+      </div>
+    </div>
+  </section>
+  <script src="/js/tax-calc.js?v=bcd3a36c52" defer></script>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="CrewDocket home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg><span>CrewDocket</span></a>
+        <p>The office for crews who work outside. Made in Collingwood, Ontario.</p>
+      </div>
+      <nav class="foot-col" aria-label="Trades">
+        <h4>Trades</h4>
+        <ul>
+          <li><a href="/window-cleaning-software">Window cleaning</a></li>
+          <li><a href="/pressure-washing-software">Pressure washing</a></li>
+          <li><a href="/gutter-cleaning-software">Gutters &amp; eavestroughs</a></li>
+          <li><a href="/lawn-care-software">Lawn care &amp; landscaping</a></li>
+          <li><a href="/snow-removal-software">Snow removal</a></li>
+          <li><a href="/holiday-lighting-software">Holiday lighting</a></li>
+          <li><a href="/painting-contractor-software">Painting</a></li>
+          <li><a href="/pool-service-software">Pools &amp; spas</a></li>
+          <li><a href="/property-maintenance-software">Property maintenance</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Product">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how">How it works</a></li>
+          <li><a href="/#more">Features</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#questions">Questions</a></li>
+          <li><a href="/moving-from-jobber">Moving from Jobber</a></li>
+          <li><a href="/help">Help</a></li>
+          <li><a href="/whats-new">What&rsquo;s new</a></li>
+          <li><a href="/hst-gst-calculator">HST &amp; GST calculator</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Company">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="https://app.crewdocket.com/#/signup?ref=site-footer">Start free</a></li>
+          <li><a href="https://app.crewdocket.com/">Sign in</a></li>
+          <li><a href="mailto:sam@crewdocket.com">Contact</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>&copy; 2026 CrewDocket</span>
+      <span>Screens show a made-up business. Its names and numbers aren&rsquo;t real.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

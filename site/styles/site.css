@@ -667,3 +667,34 @@ p { margin: 0; }
 .news-strip-list span { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
 .news-strip-list a:hover b { color: var(--sky); }
 @media (max-width: 860px) { .news-strip-list { grid-template-columns: 1fr; gap: 18px; } .home-news { padding-bottom: 90px; } }
+/* Free tools: the HST/GST calculator (scripts/build-tools.mjs, js/tax-calc.js). */
+.calc-wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; align-items: start; }
+.calc { padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.calc-field { display: flex; flex-direction: column; gap: 8px; }
+.calc label, .calc legend { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.calc select, .calc input[type="text"] { appearance: none; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--ink); font: 500 17px/1.2 var(--sans); }
+.calc select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%); background-position: calc(100% - 22px) 23px, calc(100% - 16px) 23px; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+.calc input[type="text"] { font-family: var(--mono); font-size: 20px; letter-spacing: -0.01em; }
+.calc select:focus-visible, .calc input:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 2px; }
+.calc-mode { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.calc-mode legend { margin-bottom: 10px; }
+.calc-mode label, .calc-pst { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15.5px; cursor: pointer; min-height: 32px; }
+.calc-mode input, .calc-pst input { width: 18px; height: 18px; accent-color: var(--cobalt); }
+.calc-pst[hidden] { display: none; }
+.calc-out { display: flex; flex-direction: column; border-top: 1px solid var(--line-2); padding-top: 8px; }
+.calc-line { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; color: var(--ink-2); font-size: 16px; }
+.calc-line b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.calc-total { border-top: 1px solid var(--line-2); margin-top: 4px; padding-top: 14px; font-size: 19px; color: var(--ink); }
+.calc-total b { font-weight: 600; font-size: 24px; letter-spacing: -0.02em; }
+.calc-empty { color: var(--ink-3); font-size: 15px; padding: 10px 0; }
+.calc-side .h3 { margin-top: 0; }
+.rates-wrap { margin-top: 36px; overflow-x: auto; border-radius: 18px; border: 1px solid var(--line-2); }
+.rates { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+.rates th, .rates td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.rates th { font: 500 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); background: rgba(255, 255, 255, 0.02); }
+.rates td { color: var(--ink-2); }
+.rates td:first-child { color: var(--ink); font-weight: 500; }
+.rates .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rates tr:last-child td { border-bottom: 0; }
+@media (max-width: 860px) { .calc-wrap { grid-template-columns: 1fr; gap: 36px; } .calc { padding: 22px 18px; } }
+@media (max-width: 640px) { .rates { min-width: 0; font-size: 14px; } .rates th:nth-child(3), .rates td:nth-child(3) { display: none; } .rates th, .rates td { padding: 12px 12px; } }
