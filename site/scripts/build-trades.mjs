@@ -253,7 +253,10 @@ function page(t) {
       <p class="lede">${prose(t.lede)}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="${signup}">Start free ${ARROW}</a>
-        <a class="btn btn-glass" href="/#how">See how it works</a>
+        ${t.key === 'window-cleaning'
+          // The public sample is a window-cleaning company — the one trade it matches exactly.
+          ? '<a class="btn btn-glass" href="https://crewdocket-demo.web.app/">Try a sample business</a>'
+          : '<a class="btn btn-glass" href="/#how">See how it works</a>'}
       </div>
       <p class="hero-note">
         <span>${CHECK}Free right now</span>
