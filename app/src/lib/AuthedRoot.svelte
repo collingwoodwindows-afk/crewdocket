@@ -272,6 +272,13 @@
   {/await}
 {/if}
 
+{#if demo}
+  <!-- The public sample: what it is, and the way into a real workspace. -->
+  {#await import('./DemoWelcome.svelte') then M}
+    <M.default />
+  {/await}
+{/if}
+
 {#if helpSheet}
   {#await import('./HelpSheet.svelte') then M}
     <M.default request={helpSheet} />

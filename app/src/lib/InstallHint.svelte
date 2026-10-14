@@ -7,6 +7,7 @@
   // This is the one sentence that tells them the two taps that fix all of
   // it. iPhone-in-Safari only, once, and it stands down for good on ×.
   import { iosNeedsInstall } from './push.js';
+  import { DEMO } from './demo.js';
   import { guide } from './guideState.svelte.js';
   import Icon from './Icon.svelte';
 
@@ -16,7 +17,8 @@
     try {
       const forced = localStorage.getItem('cwc.installHint.force') === '1';   // a debug hand
       const dismissed = localStorage.getItem(KEY) === '1';
-      show = (forced || iosNeedsInstall()) && !dismissed;
+      // Not in the sample business: nobody installs a demo.
+      show = !DEMO && (forced || iosNeedsInstall()) && !dismissed;
     } catch (_) { show = false; }
   });
   function dismiss() {

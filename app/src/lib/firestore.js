@@ -677,6 +677,9 @@ export async function getIdToken() {
 // person's token for us. Rejects with the function's own message.
 let _fns = null;
 export async function callFunction(name, data = {}) {
+  // The sample business has no server behind it: say so, the way a refusal
+  // reads (actionFailed passes it through), instead of a sign-in error.
+  if (DEMO) { const e = new Error('That needs your own workspace — this is the sample business.'); e.refused = true; throw e; }
   const { getFunctions, httpsCallable, connectFunctionsEmulator } = await import('firebase/functions');
   if (!_fns) {
     _fns = getFunctions(app, FN_REGION);

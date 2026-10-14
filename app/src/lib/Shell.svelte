@@ -795,7 +795,7 @@
              its badge) is gone, so the chip rides the topbar instead of a
              fixed slab over the bottom of the screen, where it covered the
              Calendar lift bar and the Jobs bulk bar. -->
-        <span class="demo-chip" title="Sandbox — synthetic data, no login. Changes reset on reload.">Sandbox</span>
+        <button type="button" class="demo-chip" title="A sample business — nothing here is real. Tap for more." onclick={() => window.dispatchEvent(new CustomEvent('demo:about'))}>Sample</button>
       {/if}
 
       {#if updateReady}
@@ -1410,6 +1410,7 @@
      already carries a title, a status dot and an update link, and the first
      to be cut off at 375px. */
   .demo-chip {
+    appearance: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
     display: none;
     flex: none;
     gap: 6px;
