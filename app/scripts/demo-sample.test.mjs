@@ -27,7 +27,7 @@ ok(/^dist-demo\/$/m.test(read('.gitignore')), 'the build is not committed');
 
 const fs = read('app/src/lib/firestore.js');
 ok(/if \(DEMO\) \{ const e = new Error\('That needs your own workspace — this is the sample business\.'\); e\.refused = true; throw e; \}/.test(fs), 'server calls stop politely in the sample');
-ok(/if \(DEMO\) return;\s+\/\/ the sample business reports to nobody/.test(read('app/src/lib/errorReport.js')), 'no crash reports from the sample');
+ok(/if \(SAMPLE\) return;\s+\/\/ the sample business reports to nobody/.test(read('app/src/lib/errorReport.js')) && /const SAMPLE = import\.meta\.env\.VITE_DEMO === '0' \? false : \(import\.meta\.env\.VITE_DEMO === '1' \|\| !!import\.meta\.env\.DEV\);/.test(read('app/src/lib/errorReport.js')) && /import\.meta\.env\.VITE_DEMO === '0'\s*\? false\s*: \(import\.meta\.env\.VITE_DEMO === '1' \|\| !!import\.meta\.env\.DEV\)/.test(read('app/src/lib/demo.js')), 'no crash reports from the sample (same flags as demo.js)');
 ok(/!DEMO && \(forced \|\| iosNeedsInstall\(\)\)/.test(read('app/src/lib/InstallHint.svelte')), 'nobody is asked to install the sample');
 
 const root = read('app/src/lib/AuthedRoot.svelte');

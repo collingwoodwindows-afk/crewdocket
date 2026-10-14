@@ -8,7 +8,9 @@
 // here AND on the server, a customer link's path is cut to /s or /r, and no
 // business, user or record id is attached.
 import { fnUrl } from './env.js';
-import { DEMO } from './demo.js';
+// demo.js's DEMO, worked out from the same build-time flags rather than
+// imported: importing it here split demo.js into its own startup file.
+const SAMPLE = import.meta.env.VITE_DEMO === '0' ? false : (import.meta.env.VITE_DEMO === '1' || !!import.meta.env.DEV);
 
 const MAX_PER_SESSION = 6;
 const sent = new Set();
@@ -36,7 +38,7 @@ export function reportError(entry) {
   try {
     if (!entry || !entry.sig || sent.has(entry.sig) || sent.size >= MAX_PER_SESSION) return;
     if (entry.source === 'resource') return;   // a failed image is not a crash
-    if (DEMO) return;                          // the sample business reports to nobody
+    if (SAMPLE) return;                        // the sample business reports to nobody
     sent.add(entry.sig);
     const body = JSON.stringify({
       source: entry.source,
