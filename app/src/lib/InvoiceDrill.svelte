@@ -1255,15 +1255,15 @@
               <div class="builder-actions">
                 <Button variant="ghost" size="sm" onclick={addBuildItem}>
                   {#snippet icon()}<Icon name="plus" size={12} />{/snippet}
-                  {#snippet children()}Add blank line{/snippet}
+                  {#snippet children()}Blank line{/snippet}
                 </Button>
                 <Button variant="ghost" size="sm" onclick={() => addBuildDiscount(false)}>
                   {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
-                  {#snippet children()}Add $ discount{/snippet}
+                  {#snippet children()}$ discount{/snippet}
                 </Button>
                 <Button variant="ghost" size="sm" onclick={() => addBuildDiscount(true)}>
                   {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
-                  {#snippet children()}Add % discount{/snippet}
+                  {#snippet children()}% discount{/snippet}
                 </Button>
               </div>
 
@@ -1927,7 +1927,7 @@
      builder, which stopped colouring these first. */
   .num.is-neg { color: var(--ink-1); }
 
-  .builder-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--s-2); }
+  .builder-actions { display: flex; gap: 2px 4px; flex-wrap: wrap; margin-top: var(--s-1, 4px); }
   /* Totals — the ledger proves its own sum. Open rules, right rail, no card. */
   .totals-card {
     margin-top: var(--s-4);

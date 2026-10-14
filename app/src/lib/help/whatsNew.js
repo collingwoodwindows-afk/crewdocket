@@ -11,6 +11,8 @@
 export const UPDATES = [
   { date: '2026-10-13', title: 'Help, in the app and on the web',
     body: 'Short guides for every screen. Tap Help under your initials or in the sidebar — or just search for what you’re stuck on.' },
+  { date: '2026-10-13', title: 'Quotes build top to bottom', help: 'send-a-quote',
+    body: 'Add a service sits right under the lines instead of below the total, and the “What’s included” example always matches your own trade.' },
   { date: '2026-10-13', title: 'A clearer job sheet', help: 'photos-and-sign-off',
     body: 'Who it’s for leads, with one strip to call, text or get directions. The checklist, photos and sign-off come first; the schedule reads as one tidy list.' },
   { date: '2026-10-13', title: 'Monday brief', help: 'phone-alerts',

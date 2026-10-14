@@ -66,16 +66,18 @@
   // empty bullet box, and one tap to start from it. It was a pressure-washing
   // example on every business ("Hot water pressure wash…" on a lawn quote).
   // Loaded when a quote opens: the kits are every trade's copy, too heavy
-  // for this chunk to carry up front.
-  let tradeScope = $state([]);
-  let tradeScopeLoaded = false;
+  // for this chunk to carry up front. The list is DERIVED from the trade, not
+  // read once: a quote opened before the business's settings had loaded (a
+  // cold start, a link from a notification) read the default trade and kept
+  // it — window-cleaning bullets on a lawn care quote for the whole session.
+  let kitsMod = $state(null);
   $effect(() => {
-    if (!open || tradeScopeLoaded) return;
-    tradeScopeLoaded = true;
-    import('./starterKits.js')
-      .then((m) => { tradeScope = [...(m.starterKit(tradeKey())?.scope?.bullets || [])]; })
-      .catch(() => { tradeScopeLoaded = false; });
+    if (!open || kitsMod) return;
+    import('./starterKits.js').then((m) => { kitsMod = m; }).catch(() => {});
   });
+  const tradeScope = $derived(kitsMod ? [...(kitsMod.starterKit(tradeKey())?.scope?.bullets || [])] : []);
+  // The service list under the lines: open on an empty quote, a tap away after.
+  let catalogOpen = $state(false);
   const bulletsExample = $derived(tradeScope.length
     ? tradeScope.slice(0, 3).map((b) => '• ' + b).join('\n')
     : '• What the job covers\n• What you bring and set up\n• How you leave the place');
@@ -1542,7 +1544,7 @@
                 <AiQuoteDraft book={serviceBook} seed={q?.spottedNote ? (items.length ? '' : q.spottedNote) : (items.length === 0 ? leadSeed(l) : '')} expanded={items.length === 0} ondraft={addDraftLines} />
               {/key}
               {#if items.length === 0}
-                <p class="empty-inline">No lines yet — add a service below, or a blank line. The customer preview stays empty until this quote has at least one line.</p>
+                <p class="empty-inline">No lines yet — tap a service below, or add a blank line. The customer’s copy stays empty until there’s a line on it.</p>
               {:else}
                 <div class="items-table">
                   <header class="items-row items-head">
@@ -1617,27 +1619,66 @@
                            not its stored magnitude: a 10% row carries rate:10
                            and amount:0. Same two helpers the subtotal uses,
                            so the column can never disagree with the ladder. -->
-                      <span class="il-amt mono num right">{isDisc ? '−' + moneyExact(discountValueOf(it, grossSubtotal)) : moneyExact((isTier || isOpt) ? menuAmountOf(it) : lineAmountOf(it))}</span>
+                      <span class="il-amt num right">{isDisc ? '−' + moneyExact(discountValueOf(it, grossSubtotal)) : moneyExact((isTier || isOpt) ? menuAmountOf(it) : lineAmountOf(it))}</span>
                       <button class="rm-btn" type="button" onclick={() => removeItem(i)} title="Remove"><Icon name="trash" size={12} /></button>
                     </div>
                   {/each}
                 </div>
               {/if}
 
+              <!-- ADD A SERVICE, RIGHT UNDER THE LINES. It sat under the totals,
+                   so every line after the first meant scrolling past the total
+                   and back. Open on an empty quote; one tap to open after that. -->
+              {#if items.length > 0 && !catalogOpen}
+                <button type="button" class="add-svc" onclick={() => (catalogOpen = true)}>
+                  <Icon name="plus" size={14} /> Add a service
+                </button>
+              {:else}
+                <div class="svc-pick">
+                  <p class="svc-pick-head"><span>Add a service</span><span class="dim">at your price — change it on the line after</span></p>
+                {#if askedSvc}
+                  <!-- The service the request named, first and one tap away —
+                       it was in the list below, in among a dozen others. -->
+                  <button class="cat-chip cat-asked" type="button" onclick={() => addFromCatalog(askedSvc)}>
+                    <span class="cat-ic"><Icon name={askedSvc.icon} size={13} /></span>
+                    <span class="cat-text">
+                      <span class="cat-label">They asked for {askedSvc.label}</span>
+                      <span class="cat-rate">{#if askedSvc.priced}{moneyExact(askedSvc.rate)} · {askedSvc.unit}{:else}<span class="dim">no price yet · {askedSvc.unit}</span>{/if}</span>
+                    </span>
+                    <span class="cat-plus"><Icon name="plus" size={12} /></span>
+                  </button>
+                {/if}
+                <div class="catalog">
+                  {#each serviceBook as svc (svc.key)}
+                    <button class="cat-chip" type="button" onclick={() => addFromCatalog(svc)} title={svc.priced ? `${svc.label} · ${svc.unit} · ${moneyExact(svc.rate)}` : `${svc.label} · no price yet`}>
+                      <span class="cat-ic"><Icon name={svc.icon} size={13} /></span>
+                      <span class="cat-text">
+                        <span class="cat-label">{svc.label}</span>
+                        <!-- An unpriced service is "no price yet", never "$0". -->
+                        <span class="cat-rate num">{#if svc.priced}{moneyExact(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
+                      </span>
+                      <span class="cat-plus"><Icon name="plus" size={12} /></span>
+                    </button>
+                  {/each}
+                </div>
+                  {#if items.length > 0}<button type="button" class="svc-done" onclick={() => (catalogOpen = false)}>Done adding</button>{/if}
+                </div>
+              {/if}
+
               <div class="builder-actions">
                 <Button variant="ghost" size="sm" onclick={addItem}>
                   {#snippet icon()}<Icon name="plus" size={12} />{/snippet}
-                  {#snippet children()}Add blank line{/snippet}
+                  {#snippet children()}Blank line{/snippet}
                 </Button>
                 <!-- Discounts once there's something to take them off. -->
                 {#if items.some((x) => x.kind !== 'discount')}
                   <Button variant="ghost" size="sm" onclick={() => addDiscount(false)}>
                     {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
-                    {#snippet children()}Add $ discount{/snippet}
+                    {#snippet children()}$ discount{/snippet}
                   </Button>
                   <Button variant="ghost" size="sm" onclick={() => addDiscount(true)}>
                     {#snippet icon()}<Icon name="minus" size={12} />{/snippet}
-                    {#snippet children()}Add % discount{/snippet}
+                    {#snippet children()}% discount{/snippet}
                   </Button>
                 {/if}
               </div>
@@ -1664,7 +1705,7 @@
                       <span class="tc-head">
                         <span class="tc-pick" aria-hidden="true">{#if currentTier === k}<Icon name="check" size={10} />{/if}</span>
                         <span class="tc-name">{tierLabel(k)}</span>
-                        <span class="tc-total mono num">{moneyExact(tt.grand)}</span>
+                        <span class="tc-total num">{moneyExact(tt.grand)}</span>
                       </span>
                       <span class="tc-sub">{lineCount} line{lineCount === 1 ? '' : 's'}{currentTier === k ? ' · customer opens here' : ''}</span>
                     </button>
@@ -1678,10 +1719,10 @@
                    balance amounts here so Sam sees exactly what the customer
                    will see on the share. -->
               <div class="totals-card">
-                <div class="tot-row"><span>Subtotal</span><span class="mono num">{moneyCents(grossSubtotal)}</span></div>
-                {#if discountAmt > 0}<div class="tot-row tot-discount"><span>Discount</span><span class="mono num">−{moneyCents(discountAmt)}</span></div>{/if}
-                {#if includesHst}<div class="tot-row"><span>{hstLabel}</span><span class="mono num">{moneyCents(hst)}</span></div>{/if}
-                <div class="tot-row tot-grand"><span>Total</span><span class="mono num">{moneyCents(total)}</span></div>
+                <div class="tot-row"><span>Subtotal</span><span class="num">{moneyCents(grossSubtotal)}</span></div>
+                {#if discountAmt > 0}<div class="tot-row tot-discount"><span>Discount</span><span class="num">−{moneyCents(discountAmt)}</span></div>{/if}
+                {#if includesHst}<div class="tot-row"><span>{hstLabel}</span><span class="num">{moneyCents(hst)}</span></div>{/if}
+                <div class="tot-row tot-grand"><span>Total</span><span class="num">{moneyCents(total)}</span></div>
                 <!-- An override means the ladder above no longer explains the
                      number below it. Say so rather than printing parts that
                      don't add up to the total the customer will be shown. -->
@@ -1689,38 +1730,11 @@
                   <div class="tot-note"><i class="pd" data-tone="amber"></i>Total override in force — the lines add to {moneyExact(computed.grand)}</div>
                 {/if}
                 {#if depositAmt > 0}
-                  <div class="tot-row tot-deposit"><span>Deposit{depositPct > 0 ? ` (${depositPct}%)` : ''}</span><span class="mono num">{moneyCents(depositAmt)}</span></div>
-                  <div class="tot-row tot-balance"><span>Balance on completion</span><span class="mono num">{moneyCents(balanceAmt)}</span></div>
+                  <div class="tot-row tot-deposit"><span>Deposit{depositPct > 0 ? ` (${depositPct}%)` : ''}</span><span class="num">{moneyCents(depositAmt)}</span></div>
+                  <div class="tot-row tot-balance"><span>Balance on completion</span><span class="num">{moneyCents(balanceAmt)}</span></div>
                 {/if}
               </div>
 
-              <h4 class="mt">Add a service</h4>
-              <p class="dim">Tap a service to add it at your price. Change the amount or price on the line after.</p>
-              {#if askedSvc}
-                <!-- The service the request named, first and one tap away —
-                     it was in the list below, in among a dozen others. -->
-                <button class="cat-chip cat-asked" type="button" onclick={() => addFromCatalog(askedSvc)}>
-                  <span class="cat-ic"><Icon name={askedSvc.icon} size={13} /></span>
-                  <span class="cat-text">
-                    <span class="cat-label">They asked for {askedSvc.label}</span>
-                    <span class="cat-rate">{#if askedSvc.priced}{moneyExact(askedSvc.rate)} · {askedSvc.unit}{:else}<span class="dim">no price yet · {askedSvc.unit}</span>{/if}</span>
-                  </span>
-                  <span class="cat-plus"><Icon name="plus" size={12} /></span>
-                </button>
-              {/if}
-              <div class="catalog">
-                {#each serviceBook as svc (svc.key)}
-                  <button class="cat-chip" type="button" onclick={() => addFromCatalog(svc)} title={svc.priced ? `${svc.label} · ${svc.unit} · ${moneyExact(svc.rate)}` : `${svc.label} · no price yet`}>
-                    <span class="cat-ic"><Icon name={svc.icon} size={13} /></span>
-                    <span class="cat-text">
-                      <span class="cat-label">{svc.label}</span>
-                      <!-- An unpriced service is "no price yet", never "$0". -->
-                      <span class="cat-rate mono">{#if svc.priced}{moneyExact(svc.rate)}{:else}<span class="dim">no price yet</span>{/if} <span class="dim">· {svc.unit}</span></span>
-                    </span>
-                    <span class="cat-plus"><Icon name="plus" size={12} /></span>
-                  </button>
-                {/each}
-              </div>
             </section>
 
             <!-- Pricing terms — deposit ladder, validity window, override.
@@ -2208,7 +2222,8 @@
      The totals stop being a card and become the ledger's own footer: a
      hairline rule above, figures on the same right rail as the line
      amounts, so the table visibly proves the hero's number. */
-  .builder-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--s-2); }
+  /* One quiet row under the service list: blank line, $ off, % off. */
+  .builder-actions { display: flex; gap: 2px 4px; flex-wrap: wrap; margin-top: var(--s-1, 4px); }
   .totals-card {
     margin-top: var(--s-4);
     /* The right rail is the AMOUNT column's edge, not the table's edge: the
@@ -2699,4 +2714,13 @@
   .cp-cancel:hover { background: var(--bg-3); color: var(--ink-0); }
   .spotted-note { margin: 0 0 var(--s-3); display: flex; gap: 8px; align-items: baseline; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.5; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-1); }
   .spotted-note b { color: var(--ink-0); font-weight: 600; }
+  /* Add a service, under the lines. */
+  .add-svc { appearance: none; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: var(--s-3) 0 var(--s-2); border: 1px dashed var(--line-2); border-radius: var(--r-md); background: transparent; color: var(--ink-1); font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer; transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
+  .add-svc:hover { background: var(--bg-1); border-color: var(--ink-4, var(--line-2)); color: var(--ink-0); }
+  .add-svc:focus-visible, .svc-done:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .svc-pick { margin: var(--s-3) 0 var(--s-2); display: flex; flex-direction: column; gap: var(--s-2); }
+  .svc-pick-head { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: var(--t-sm); }
+  .svc-pick-head > span:first-child { font-weight: 600; color: var(--ink-0); }
+  .svc-pick-head .dim { font-size: var(--t-xs); }
+  .svc-done { appearance: none; align-self: flex-end; background: none; border: 0; padding: 6px 0; min-height: 36px; font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--cwc-cobalt-2); cursor: pointer; }
 </style>
