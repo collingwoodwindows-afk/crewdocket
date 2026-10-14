@@ -49,7 +49,8 @@ customer-facing AI only states what the business published.
 3. **Receipt scan** — photo → vendor, date, total, HST, category.
 4. **Speed to lead** — each new request arrives with its first reply written.
 5. **Crew notes → upsell** — "gutters overflowing" becomes "quote it".
-6. **Monday brief** — the week in five lines, written from the numbers.
+6. **Monday brief** — shipped 2026-10-13 without AI: a Monday-7am push from the
+   books (mondayBrief, the first scheduled function). AI may later only phrase it.
 7. **Website receptionist** — the business page answers visitors from the
    business's own facts and prices, and hands the office a ready lead.
 8. **Campaign writer** — promos under 160 characters with the opt-out line.
@@ -112,3 +113,6 @@ Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
   customer by name (Enter works, lower case capitalised); Raise prices hidden
   on an unpriced book; blank drafts left by a reload tidied; three help guides
   corrected from the walk.
+- 2026-10-13 Count-based booking (per-window → 'How many?', invoice '12 × $6.00');
+  crew week strip shows jobs not dollars; My Pay trend in words; home-screen
+  and phone-alerts guides; home page What's new strip; Monday brief (B6) live.
