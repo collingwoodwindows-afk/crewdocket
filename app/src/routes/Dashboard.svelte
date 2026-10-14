@@ -704,8 +704,13 @@
   // returns intact the moment one job lands. `null` means "render the figure".
   // Loading is its own answer — before the store is ready an empty day is
   // unknown, and $0.00 would be a guess dressed as a reading.
+  // A QUIET DAY LEADS WITH THE NEXT ONE. With nothing on today and work
+  // coming, the office's hero is that day's board — "Next on the board ·
+  // Friday", its money, its jobs — instead of a 58px "Nothing booked" with
+  // the useful fact demoted to a sub-line under it.
+  const heroNext = $derived(isAdmin && !hasDay && !dataLoading && nextWorkDay ? nextWorkDay : null);
   const heroState = $derived(
-    hasDay ? null
+    hasDay || heroNext ? null
       : dataLoading ? 'Checking the board…'
       : isAdmin ? 'Nothing booked'
       : crewNoJobs ? 'Nothing yet'
@@ -1251,7 +1256,7 @@
           </button>
         {/if}
       </div>
-      <h1 class="cb-label">{isAdmin ? 'On the board today' : 'Your pay today'}</h1>
+      <h1 class="cb-label">{heroNext ? 'Next on the board · ' + relativeDay(heroNext.date) : isAdmin ? 'On the board today' : 'Your pay today'}</h1>
       <div class="cb-money-row">
         {#if heroState}
           <!-- No day, no measurement: the slot names the state (or the fact
@@ -1260,7 +1265,7 @@
           <span class="cb-money cb-money-state">{heroState}</span>
         {:else}
           <span class="cb-money">
-            <AnimatedNumber value={heroMoney} format={money} />
+            <AnimatedNumber value={heroNext ? heroNext.total : heroMoney} format={money} />
           </span>
         {/if}
         {#if todayVsAvg != null && heroMoney > 0}
@@ -1277,18 +1282,18 @@
            row and the % ring duplicated the DONE TODAY KPI. One focal point
            now: the money. Live state survives as a quiet inline signal. -->
       <p class="cb-sub">
+        {#if nextWorkDay && !dataLoading}
+          {@const nd = nextWorkDay}
+          <button class="sub-live" type="button" onclick={() => pickedDay = nd.date} title="Show {relativeDay(nd.date)} in the schedule">
+            {#if heroNext}<span class="nw">{nd.count} job{nd.count === 1 ? '' : 's'}</span> · nothing booked today{:else}{isAdmin ? 'Next up' : 'Next shift'} {relativeDay(nd.date)}{' · '}<span class="nw">{nd.count} job{nd.count === 1 ? '' : 's'}</span>{#if isAdmin && nd.total > 0}{' · '}<span class="nw">{money(nd.total)}</span>{/if}{/if}
+          </button>
+        {/if}
         {#if leftBehind.length && !dataLoading}
           {@const lb = leftBehind[0]}
           <button class="sub-live sub-behind" type="button" onclick={() => openJob(lb.id)} title="Open {lb.clientName || 'the job'} from {relativeDay(lb.date)}">
             <span class="behind-dot" aria-hidden="true"></span>{leftBehind.length === 1
               ? `${relativeDay(lb.date)}'s ${lb.service || 'job'} isn't marked done`
               : `${leftBehind.length} earlier jobs aren't marked done`}
-          </button>
-        {/if}
-        {#if nextWorkDay && !dataLoading}
-          {@const nd = nextWorkDay}
-          <button class="sub-live" type="button" onclick={() => pickedDay = nd.date} title="Show {relativeDay(nd.date)} in the schedule">
-            {isAdmin ? 'Next up' : 'Next shift'} {relativeDay(nd.date)}{' · '}<span class="nw">{nd.count} job{nd.count === 1 ? '' : 's'}</span>{#if isAdmin && nd.total > 0}{' · '}<span class="nw">{money(nd.total)}</span>{/if}
           </button>
         {/if}
         {#each heroDayParts as part, pi}{#if part}{#if pi > 0}{' · '}{/if}<span class:nw={heroDayParts.length > 1}>{part}</span>{/if}{/each}
@@ -1502,7 +1507,7 @@
           kind="filtered"
           icon="calendar"
           title="Nothing scheduled {dayPhrase(pickedDay)}"
-          hint={nextAfterPicked ? 'Next work: ' + nextDayWord + '.' : 'Nothing booked in the next two weeks either.'}
+          hint={nextAfterPicked ? '' : 'Nothing booked in the next two weeks either.'}
           actionLabel="Schedule a job"
           onaction={() => window.dispatchEvent(new CustomEvent('quickadd:job'))}
           secondaryLabel={showNextLabel || 'Open the calendar'}
@@ -1748,7 +1753,9 @@
            "status changed" the same visual cost as the money above it. -->
       <ul class="activity-feed">
         {#each activity as ev, i (`${ev.kind}-${ev.j?.id ?? ev.i?.id ?? ev.l?.id ?? i}`)}
-          <li class="activity-row" data-kind={ev.kind}>
+          <!-- Every row opens what it's about: the job, the invoice, the lead. -->
+          <li><button type="button" class="activity-row" data-kind={ev.kind}
+            onclick={() => ev.kind === 'job-done' ? openJob(ev.j.id) : ev.kind === 'inv-paid' ? openInvoice(ev.i.id) : openLead(ev.l.id)}>
             <span class="activity-icon">
               {#if ev.kind === 'job-done'}<Icon name="check-circle" size={12} />{/if}
               {#if ev.kind === 'inv-paid'}<Icon name="dollar" size={12} />{/if}
@@ -1770,12 +1777,14 @@
               {/if}
             </span>
             <!-- Always rendered, even when empty, so amounts hold one column. -->
-            <span class="activity-amount">
-              {#if ev.kind === 'job-done' && ev.j.total}{money(ev.j.total)}{/if}
-              {#if ev.kind === 'inv-paid' && ev.i.total}{money(invoiceDue(ev.i))}{/if}
+            <span class="activity-meta">
+              <span class="activity-amount">
+                {#if ev.kind === 'job-done' && ev.j.total}{money(ev.j.total)}{/if}
+                {#if ev.kind === 'inv-paid' && ev.i.total}{money(invoiceDue(ev.i))}{/if}
+              </span>
+              <span class="activity-ts">{timeAgo(ev.ts)}</span>
             </span>
-            <span class="activity-ts">{timeAgo(ev.ts)}</span>
-          </li>
+          </button></li>
         {/each}
       </ul>
     {/if}
@@ -2304,8 +2313,15 @@
     gap: var(--s-3);
     align-items: center;
     min-height: 34px;
-    padding: 3px 0;
+    padding: 3px 6px;
+    margin: 0 -6px;
+    width: calc(100% + 12px);
+    appearance: none; background: none; border: 0; border-radius: var(--r-sm);
+    font: inherit; color: inherit; text-align: left; cursor: pointer;
+    transition: background var(--d-fast) var(--ease-out);
   }
+  @media (hover: hover) { .activity-row:hover { background: rgba(255, 255, 255, 0.035); } }
+  .activity-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
   .activity-icon {
     position: relative;
     z-index: 1;
@@ -2341,6 +2357,9 @@
     text-align: right;
     min-width: 62px;
   }
+  /* Amount and time: two columns on a wide screen, one right-hand stack on
+     a phone (amount over time), so the time never costs a line of its own. */
+  .activity-meta { display: contents; }
   .activity-ts {
     font-size: var(--t-xs);
     color: var(--ink-4);
@@ -2403,12 +2422,13 @@
       grid-template-columns: 19px minmax(0, 1fr) auto;
       gap: var(--s-2);
       align-items: start;
-      padding: var(--s-2) 0;
+      padding: var(--s-2) 6px;
     }
     .activity-icon { width: 19px; height: 19px; margin-top: 1px; }
     .activity-text { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
+    .activity-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
     .activity-amount { min-width: 0; }
-    .activity-ts { grid-column: 2; min-width: 0; text-align: left; margin-top: 2px; }
+    .activity-ts { min-width: 0; }
     .timeline { --dot-y: 24px; }
 
     /* The invoice row keeps three zones on a phone; the meta does the

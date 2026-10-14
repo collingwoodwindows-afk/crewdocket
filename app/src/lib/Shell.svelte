@@ -72,7 +72,7 @@
   // OPERATE (the daily loop) · SELL (pipeline -> relationship) ·
   // MONEY (what's owed in + out) · PROJECTS (multi-day tracks).
   const adminNav = [
-    { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', group: 'Operate' },
+    { path: '/dashboard', label: 'Home',      icon: 'dashboard', group: 'Operate' },
     { path: '/calendar',  label: 'Calendar',  icon: 'calendar',  group: 'Operate' },
     { path: '/jobs',      label: 'Jobs',      icon: 'jobs',      group: 'Operate' },
     { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'Operate' },
@@ -103,7 +103,7 @@
   // gets a "Commissions" tab instead of "Crew" so they can still see
   // their own payout.
   const salesNav = [
-    { path: '/dashboard', label: 'Dashboard',  icon: 'dashboard', group: 'Operate' },
+    { path: '/dashboard', label: 'Home',       icon: 'dashboard', group: 'Operate' },
     { path: '/calendar',  label: 'Calendar',   icon: 'calendar',  group: 'Operate' },
     { path: '/jobs',      label: 'Jobs',       icon: 'jobs',      group: 'Operate' },
     { path: '/comms',     label: 'Comms',      icon: 'messages',  group: 'Operate' },

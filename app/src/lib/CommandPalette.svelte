@@ -77,7 +77,7 @@
   // Pages — always available. `path` field is used by the role-scope filter
   // below to hide manager-only routes (/leads /crew /comms) for cleaners.
   const PAGES = [
-    { key: 'p:dashboard', path: '/dashboard', kind: 'page', label: 'Dashboard',  hint: 'Jump to dashboard',  onclick: () => navigate('/dashboard') },
+    { key: 'p:dashboard', path: '/dashboard', kind: 'page', label: 'Home',       hint: 'Today, what needs you, the week',  onclick: () => navigate('/dashboard') },
     { key: 'p:calendar',  path: '/calendar',  kind: 'page', label: 'Calendar',   hint: 'Jump to calendar',   onclick: () => navigate('/calendar') },
     { key: 'p:clients',   path: '/clients',   kind: 'page', label: 'Clients',    hint: 'Jump to clients',    onclick: () => navigate('/clients') },
     { key: 'p:jobs',      path: '/jobs',      kind: 'page', label: 'Jobs',       hint: 'Jump to jobs',       onclick: () => navigate('/jobs') },
