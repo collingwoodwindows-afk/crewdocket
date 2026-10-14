@@ -321,3 +321,6 @@ exports.hubOnInvoice = require('./hub-fns.js').hubOnInvoice;
 exports.hubOnQuote = require('./hub-fns.js').hubOnQuote;
 exports.hubOnClient = require('./hub-fns.js').hubOnClient;
 exports.hubOnSettings = require('./hub-fns.js').hubOnSettings;
+
+// ─── The Monday brief: the week in a line, to the owner's phone ──────────
+exports.mondayBrief = require('./brief-fns.js').mondayBrief;

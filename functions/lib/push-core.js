@@ -15,10 +15,10 @@
  *                                 normalizeQuiet
  *   app/scripts/push.test.mjs     all of it
  *
- * VOCABULARY — the four categories, frozen here and nowhere else. They map
+ * VOCABULARY — the five categories, frozen here and nowhere else. They map
  * one-to-one onto the server events that fan out (twilioInbound → 'sms',
  * formspreeLead → 'lead', stripeWebhook settle or partial → 'money',
- * quoteAccept → 'quote') and onto the four toggles PushSettings.svelte
+ * quoteAccept → 'quote', mondayBrief → 'brief') and onto the five toggles PushSettings.svelte
  * renders from app/src/lib/push.js's PUSH_CATEGORIES, which
  * app/scripts/push.test.mjs pins against this list. A category added here
  * without a send point and a toggle is a lie in the Settings screen; add the
@@ -30,7 +30,7 @@
 const crypto = require("crypto");
 
 // The whole category vocabulary. Order is the Settings display order.
-const PUSH_CATEGORIES = Object.freeze(["sms", "lead", "money", "quote"]);
+const PUSH_CATEGORIES = Object.freeze(["sms", "lead", "money", "quote", "brief"]);
 
 // The default quiet window — 9pm to 7am, the operator's own night. Stored on
 // every subscription registerPush writes, enforced server-side in

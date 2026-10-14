@@ -88,6 +88,7 @@ export const PUSH_CATEGORIES = Object.freeze([
   { key: 'lead',  label: 'New leads',   what: 'Someone filled in the website form.' },
   { key: 'money', label: 'Money events', what: 'A card payment settled an invoice, or part of one.' },
   { key: 'quote', label: 'Quotes',      what: 'A customer accepted or declined a quote.' },
+  { key: 'brief', label: 'Monday brief', what: 'Last week and this week in a line, Monday morning.' },
 ]);
 
 export const DEFAULT_QUIET = Object.freeze({ start: '21:00', end: '07:00' });

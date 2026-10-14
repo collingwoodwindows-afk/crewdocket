@@ -165,11 +165,12 @@ ok('07:00 EST that morning delivers', !inQuietHours(torontoInstant(2026, 11, 1, 
 // ═══════════════════════════════════════════════════════════════════════════
 
 section('normalizeCategories — stored shape');
-eq('the vocabulary is sms/lead/money/quote, in display order', PUSH_CATEGORIES, ['sms', 'lead', 'money', 'quote']);
+eq('the vocabulary is sms/lead/money/quote/brief, in display order', PUSH_CATEGORIES, ['sms', 'lead', 'money', 'quote', 'brief']);
 eq('a real subset is kept', normalizeCategories(['sms', 'money']), ['sms', 'money']);
 eq('a single pick is kept', normalizeCategories(['lead']), ['lead']);
 eq('unknown strings are dropped', normalizeCategories(['sms', 'fax']), ['sms']);
-eq('all four stores null (default-on survives new categories)', normalizeCategories(['sms', 'lead', 'money', 'quote']), null);
+eq('all five stores null (default-on survives new categories)', normalizeCategories(['sms', 'lead', 'money', 'quote', 'brief']), null);
+eq('the four from before the brief are a real list now', normalizeCategories(['sms', 'lead', 'money', 'quote']), ['sms', 'lead', 'money', 'quote']);
 // A phone that picked the three pre-quote categories explicitly stored a
 // list, and a list is a list: it does not hear 'quote' until re-saved. The
 // Settings client sends null for "everything on", so only a phone that had
