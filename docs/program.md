@@ -59,8 +59,8 @@ customer-facing AI only states what the business published.
 
 1. **Switching from Jobber** — what moves over (the CSV import), what's
    different, how long it takes. Factual; no claims about them we can't back.
-2. **Free tools** — a window-cleaning price calculator, an HST/GST calculator
-   for contractors: useful on their own, findable, each ending at "try it".
+2. **Free tools** — shipped 2026-10-13: /hst-gst-calculator (every province, from
+   the app's tax table) and /job-price-calculator (cost, margin, what to quote).
 3. **Help centre** — shipped 2026-10-13: 18 guides, /help, one source with the app.
 4. **What's new** page — shipped 2026-10-13, one source with the app.
 5. **Security & privacy** page — folded into the privacy page's "How it is
