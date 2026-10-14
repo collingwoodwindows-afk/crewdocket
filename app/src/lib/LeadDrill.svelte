@@ -824,7 +824,7 @@
                   {#each leadTags as tag (tag)}
                     <span class="ld-tag">{tag}<button class="ld-tagx" type="button" onclick={() => removeTag(tag)} aria-label="Remove"><Icon name="close" size={9} /></button></span>
                   {/each}
-                  <input class="ld-taginput" type="text" bind:value={tagInput} placeholder={leadTags.length ? '+ tag' : 'Add a tag…'}
+                  <input class="ld-taginput" type="text" aria-label="Add a tag" bind:value={tagInput} placeholder={leadTags.length ? '+ tag' : 'Add a tag…'}
                     onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }} />
                 </div>
                 {#if LEAD_SUGGESTED_TAGS.some(t => !leadTags.some(lt => lt.toLowerCase() === t.toLowerCase()))}

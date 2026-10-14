@@ -1379,6 +1379,7 @@
                   <input
                     class="tag-input"
                     type="text"
+                    aria-label="Add a tag"
                     bind:value={tagInput}
                     placeholder={clientTags.length ? '+ tag' : 'Add a tag…'}
                     onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
