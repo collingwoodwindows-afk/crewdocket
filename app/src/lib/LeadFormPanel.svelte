@@ -115,7 +115,7 @@
     {#if url && isAdminView()}
       <div class="lfp-prices">
         <label class="lfp-switch">
-          <input type="checkbox" checked={showPrices} disabled={pricesBusy || (!showPrices && pricedCount === 0)}
+          <input type="checkbox" role="switch" checked={showPrices} disabled={pricesBusy || (!showPrices && pricedCount === 0)}
             onchange={(e) => setShowPrices(e.currentTarget.checked)} />
           <span><b>Show prices — instant estimates</b>
             <small>{pricedCount === 0
@@ -177,13 +177,57 @@
   .lfp-quiet { margin: 0; color: var(--ink-3); font-size: var(--t-sm); }
   .lfp-problem { margin: 0; color: var(--warn, #f5a524); font-size: var(--t-sm); }
   .lfp-prices { border-top: 1px solid var(--line-1, var(--line-2)); padding-top: var(--s-3); }
-  .lfp-switch { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-  .lfp-switch input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-solid); flex-shrink: 0; }
+  /* The Settings switch (words, then the switch at the row's end) — this
+     was the last tick-box among them. Still a real checkbox underneath. */
+  .lfp-switch { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; cursor: pointer; }
+  .lfp-switch input {
+    order: 2;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    width: 40px; height: 23px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--bg-3);
+    border: 1px solid var(--panel-line);
+    cursor: pointer;
+    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+  }
+  .lfp-switch input::before {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    transition: transform var(--d-norm) var(--ease-out), background var(--d-fast) var(--ease-out);
+  }
+  .lfp-switch input:checked { background: var(--accent-solid); border-color: var(--accent-solid); }
+  .lfp-switch input:checked::before { transform: translateX(17px); background: #fff; }
+  .lfp-switch input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .lfp-switch input:disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { .lfp-switch input, .lfp-switch input::before { transition: none; } }
   .lfp-switch span { display: grid; gap: 3px; }
   .lfp-switch b { font-size: var(--t-sm); color: var(--ink-0); font-weight: 600; }
   .lfp-switch small { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
   .lfp-site { border-top: 1px solid var(--line-1, var(--line-2)); padding-top: var(--s-3); }
-  .lfp-site summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); min-height: 32px; display: flex; align-items: center; }
+  .lfp-site summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; }
+  /* display:flex took the browser's disclosure triangle away — the row
+     read as a heading with nothing under it. A chevron says it opens. */
+  .lfp-site summary::-webkit-details-marker { display: none; }
+  .lfp-site summary::after {
+    content: '';
+    flex: none;
+    width: 8px; height: 8px;
+    margin-right: 4px;
+    border-right: 1.5px solid var(--ink-3);
+    border-bottom: 1.5px solid var(--ink-3);
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform var(--d-fast) var(--ease-out);
+  }
+  .lfp-site[open] summary::after { transform: rotate(225deg) translate(-2px, 0); }
+  .lfp-site summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
   .lfp-site[open] { display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start; }
   .lfp-site-line { margin: 0; font-size: var(--t-sm); line-height: 1.55; color: var(--ink-2); }
   .lfp-code {
