@@ -206,7 +206,10 @@
             {#if services.length}
               <ul class="lf-site-svcs" aria-label="Services">
                 {#each fromPrices as p (p.s)}
-                  <li><span>{p.s}</span>{#if p.tag}<b>{p.tag}</b>{/if}</li>
+                  <!-- On a priced page a service with no price said nothing at
+                       all — a blank where every other row had a figure read
+                       as missing. It is priced by the job; say so. -->
+                  <li><span>{p.s}</span>{#if p.tag}<b>{p.tag}</b>{:else if pricing}<i class="lf-site-quoted">by quote</i>{/if}</li>
                 {/each}
               </ul>
               {#if pricing}<p class="lf-site-fine">Prices before {taxLabel() || 'tax'}. Pick what you need below for an instant estimate.</p>{/if}
@@ -366,6 +369,7 @@
   .lf-site-svcs li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: var(--t-sm); color: var(--ink-1); }
   .lf-site-svcs li + li { border-top: 1px solid var(--line); }
   .lf-site-svcs b { font-weight: 650; color: var(--ink-0); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lf-site-quoted { font-style: normal; color: var(--ink-3); white-space: nowrap; font-size: var(--t-xs); align-self: center; }
   .lf-site-fine { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
   .lf-site-acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .lf-site-btn {

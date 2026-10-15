@@ -255,7 +255,7 @@
 
     <section class="block act" aria-label="Get in touch">
       {#if formHref}
-        <a class="btn primary" href={formHref}><Icon name="plus" size={15} /> Ask for more work</a>
+        <a class="btn primary" href={formHref}><Icon name="plus" size={15} /> Request a visit</a>
       {/if}
       <div class="act-row">
         {#if generalSms}<a class="btn" href={generalSms}><Icon name="messages" size={14} /> Text {bizFirst}</a>{/if}
@@ -363,7 +363,8 @@
   .due-amt { font-family: var(--font-display); font-size: 26px; font-weight: 650; color: var(--ink-0); letter-spacing: -0.03em; margin-right: 4px; }
 
   .block { padding-top: 24px; }
-  .block h2 { margin: 0 0 8px; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  /* Sentence case, as every label in the product: "To pay", not "TO PAY". */
+  .block h2 { margin: 0 0 8px; font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
   .rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel-2-fill, rgba(255,255,255,0.02)); }
   .rows > li + li { border-top: 1px solid var(--line); }
   .row {
