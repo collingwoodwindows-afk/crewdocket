@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-14', title: 'New leads open on the reply', help: 'request-form',
+    body: 'A new request opens with its first reply in view — no scrolling past three Text buttons to reach it. Tap their number to call; the board says “no reply in 6 days”.' },
   { date: '2026-10-14', title: 'A client sheet that agrees with itself', help: 'regular-customers',
     body: 'A customer on a recurring plan reads “Weekly plan · 1 day overdue” everywhere on their sheet. Tap their number to call, or their next visit to open it.' },
   { date: '2026-10-14', title: 'Invoices you can read at a glance', help: 'send-an-invoice',

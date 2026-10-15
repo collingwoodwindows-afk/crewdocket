@@ -667,9 +667,10 @@
   // same slot on every card so the eye never hunts for it.
   function sourceLabel(l) {
     if (l.source === 'referral') return 'referral';
-    if (l.webLead || l.source === 'web') return 'web';
-    return 'direct';
+    if (l.webLead || l.source === 'web') return 'website';
+    return 'call / text';
   }
+  const daysWord = (n) => (n === 1 ? '1 day' : n + ' days');
 </script>
 
 <div class="bento">
@@ -1025,9 +1026,9 @@
                   {#if timingShort(l.timing)}<span class="cm-fact" class:cm-soon={timingUrgent(l.timing)}>· {timingShort(l.timing)}</span>{/if}
                   {#if l.estimate?.total > 0}<span class="cm-fact">· est. {money(l.estimate.total)}</span>{/if}
                   {#if urg && urg.key === 'untouched'}
-                    <span class="cm-fact cm-wait">· {Number.isFinite(age) && age > 0 ? age + 'd no reply' : 'no reply yet'}</span>
+                    <span class="cm-fact cm-wait">· {Number.isFinite(age) && age > 0 ? 'no reply in ' + daysWord(age) : 'no reply yet'}</span>
                   {:else}
-                    <span class="cm-fact">· {#if Number.isFinite(touch)}{touch === 0 ? 'today' : touch + 'd'}{:else if age === 0}new{:else if Number.isFinite(age)}{age}d{:else}—{/if}</span>
+                    <span class="cm-fact">· {#if Number.isFinite(touch)}{touch === 0 ? 'touched today' : touch === 1 ? 'touched yesterday' : 'touched ' + daysWord(touch) + ' ago'}{:else if age === 0}new{:else if Number.isFinite(age)}{daysWord(age)} old{:else}—{/if}</span>
                   {/if}
                 </div>
 
@@ -1250,9 +1251,9 @@
                   <!-- Age is the last fact on every row. On an unanswered lead
                        it stops being a timestamp and becomes the verdict. -->
                   {#if urg && urg.key === 'untouched'}
-                    <span class="rm-it rm-wait num">· {Number.isFinite(age) && age > 0 ? age + 'd, no reply' : 'no reply yet'}</span>
+                    <span class="rm-it rm-wait num">· {Number.isFinite(age) && age > 0 ? 'no reply in ' + daysWord(age) : 'no reply yet'}</span>
                   {:else if Number.isFinite(age)}
-                    <span class="rm-it">· {age === 0 ? 'today' : age + 'd ago'}</span>
+                    <span class="rm-it">· {age === 0 ? 'today' : age === 1 ? 'yesterday' : daysWord(age) + ' ago'}</span>
                   {/if}
                 </div>
               </div>
@@ -1828,6 +1829,13 @@
     font-size: var(--t-xs);
     font-weight: 500;
     padding: var(--s-5) 2px;
+  }
+  /* On a phone the stages stack and nothing is dragged — an empty stage is
+     its header and one quiet line, not a 96px drop zone. Three of them were
+     a screen of "No quoted leads". */
+  @media (max-width: 720px) {
+    .col-drop:has(> .col-empty) { min-height: 0; }
+    .col-empty { padding: var(--s-2) 2px; }
   }
 
   /* ───────── Lead card — the one place cards survive on this page, because

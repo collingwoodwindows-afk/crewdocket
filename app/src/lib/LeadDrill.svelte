@@ -490,6 +490,20 @@
     if (Number.isNaN(t)) return null;
     return Math.max(0, Math.floor((Date.now() - t) / 86_400_000));
   });
+  // The day it came in, in words ("Wed, Oct 7").
+  const capturedDay = $derived.by(() => {
+    const captured = lead?.createdAt || lead?._importedAt || lead?._createdAt;
+    return captured ? relativeDay(captured) : '';
+  });
+  // The first-reply card is showing (LeadReply's own rule) — its Text and
+  // Email are the ones to use, so the reach row doesn't repeat them.
+  const replyWaiting = $derived(!!lead && !lead.lastContacted && !lead._convertedTo && !['booked', 'won', 'lost'].includes(String(lead.status || 'new').toLowerCase()) && !!(lead.phone || lead.email));
+  // Tag suggestions show while the tag field has focus.
+  let tagFocus = $state(false);
+  // Older notes start "[2026-10-07] " — shown as "Oct 7, 2026 — ".
+  const NOTE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const noteWords = (v) => String(v).replace(/\[(\d{4})-(\d{2})-(\d{2})\]\s*/g, (_, y, m, d) => `${NOTE_MONTHS[Number(m) - 1] || m} ${Number(d)}, ${y} — `);
+
   const isUnanswered = $derived(
     !!lead && !lead.lastContacted && currentStage !== 'booked' && currentStage !== 'lost'
   );
@@ -542,11 +556,15 @@
 <!-- Declared once, rendered in ONE place at a time — hero on desktop, body
      row on a phone. Two copies would be two ways to stamp the same touch. -->
 {#snippet leadReach()}
+  <!-- On a phone the number in the facts rail dials, and while the first
+       reply is waiting below, its own Text and Email are the ones to use —
+       this row had Call · Text · Email over a card saying "Text Priya ·
+       Email", over an empty conversation offering "Start a conversation". -->
   {#if lead?.phone}
-    <a class="contact" href={'tel:' + normalizePhone(lead.phone)} onclick={stampTouch}><Icon name="phone" size={12} /> <span class="contact-txt">{sheetPhone ? 'Call' : formatPhone(lead.phone)}</span></a>
-    <a class="contact" href={'sms:' + normalizePhone(lead.phone)} onclick={stampTouch} title="Text"><Icon name="messages" size={12} /> Text</a>
+    {#if !sheetPhone}<a class="contact" href={'tel:' + normalizePhone(lead.phone)} onclick={stampTouch}><Icon name="phone" size={12} /> <span class="contact-txt">{formatPhone(lead.phone)}</span></a>{/if}
+    {#if !(sheetPhone && replyWaiting)}<a class="contact" href={'sms:' + normalizePhone(lead.phone)} onclick={stampTouch} title="Text"><Icon name="messages" size={12} /> Text</a>{/if}
   {/if}
-  {#if lead?.email}
+  {#if lead?.email && !(sheetPhone && replyWaiting)}
     <a class="contact" href={'mailto:' + lead.email} onclick={stampTouch}><Icon name="mail" size={12} /> <span class="contact-txt">{sheetPhone ? 'Email' : lead.email}</span></a>
   {/if}
   {#if lead?.address}
@@ -577,10 +595,17 @@
           // four answers that decide whether to chase this lead today. "Last
           // touch" speaks the same language as the board: an unanswered lead
           // says how long it has been waiting, not just "Never".
-          { label: 'Source',     value: sourceLabel + (timingShort(lead.timing) ? ' · ' + timingShort(lead.timing) : '') },
-          { label: 'Age',        value: leadAge },
-          { label: 'Last touch', value: lastTouchFact },
-          { label: 'Phone',      value: lead.phone ? formatPhone(lead.phone) : '—' }
+          // "Age · 1w ago" beside "Last touch · Not yet · waiting 7 days"
+          // under a "Never contacted · 7d" pill was one fact three ways. Now:
+          // where from, the day it came in, and the number (it dials, and
+          // stamps the touch like the Call button did). Last touch once
+          // there is one; until then the red pill says it.
+          { label: 'From',    value: sourceLabel + (timingShort(lead.timing) ? ' · ' + timingShort(lead.timing) : '') },
+          { label: 'Came in', value: capturedDay || leadAge },
+          ...(lead.phone ? [{ label: 'Phone', value: formatPhone(lead.phone), href: 'tel:' + normalizePhone(lead.phone), onclick: stampTouch }] : []),
+          ...(lead.lastContacted
+            ? [{ label: 'Last touch', value: lastTouchFact }]
+            : lead.email ? [{ label: 'Email', value: lead.email, wrap: true }] : [])
         ]}
         menuItems={[
           ...(isConverted
@@ -608,7 +633,7 @@
                  unanswered enquiry names the wait, it does not just say
                  "never". Red, because doing nothing is what loses it. -->
             <span class="pill" data-tone="red">
-              <i class="pd"></i>{waitingDays == null || waitingDays === 0 ? 'Never contacted' : `Never contacted · ${waitingDays}d`}
+              <i class="pd"></i>{waitingDays == null || waitingDays === 0 ? 'Never contacted' : `Never contacted · ${waitingDays} day${waitingDays === 1 ? '' : 's'}`}
             </span>
           {/if}
           {#if isConverted}
@@ -662,7 +687,7 @@
           {#if tab === 'overview'}
             <!-- The brain, pipeline-aware: their last text parsed — "thursday
                  at 9" on a lead is a convert-and-book signal. -->
-            <ThreadIntel leadId={lead.id} context="general" phone={lead.phone} />
+            <ThreadIntel leadId={lead.id} context="general" phone={lead.phone} quietWhenEmpty={true} />
 
             <!-- Speed to lead: the first reply, written before they opened it. -->
             <LeadReply {lead} />
@@ -825,12 +850,15 @@
                     <span class="ld-tag">{tag}<button class="ld-tagx" type="button" onclick={() => removeTag(tag)} aria-label="Remove"><Icon name="close" size={9} /></button></span>
                   {/each}
                   <input class="ld-taginput" type="text" aria-label="Add a tag" bind:value={tagInput} placeholder={leadTags.length ? '+ tag' : 'Add a tag…'}
-                    onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }} />
+                    onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
+                    onfocus={() => (tagFocus = true)}
+                    onblur={() => setTimeout(() => (tagFocus = false), 120)} />
                 </div>
-                {#if LEAD_SUGGESTED_TAGS.some(t => !leadTags.some(lt => lt.toLowerCase() === t.toLowerCase()))}
+                <!-- Suggestions while adding a tag, not five permanent buttons. -->
+                {#if tagFocus && LEAD_SUGGESTED_TAGS.some(t => !leadTags.some(lt => lt.toLowerCase() === t.toLowerCase()))}
                   <div class="ld-tagsugg">
                     {#each LEAD_SUGGESTED_TAGS.filter(t => !leadTags.some(lt => lt.toLowerCase() === t.toLowerCase())) as t (t)}
-                      <button class="ld-sugg" type="button" onclick={() => addTag(t)}>+ {t}</button>
+                      <button class="ld-sugg" type="button" onpointerdown={(e) => e.preventDefault()} onclick={() => addTag(t)}>+ {t}</button>
                     {/each}
                   </div>
                 {/if}
@@ -913,7 +941,7 @@
               </section>
               <section class="block grid-span-2">
                 <h4>Notes</h4>
-                <InlineEdit type="textarea" value={lead.notes} onsave={saveNotes} placeholder="Add notes" />
+                <InlineEdit type="textarea" value={lead.notes} onsave={saveNotes} placeholder="Add notes" format={(v) => (v ? noteWords(v) : 'Add notes')} />
                 {#if currentStage === 'lost'}
                   <h4 class="mt">Lost reason</h4>
                   <InlineEdit value={lead.lostReason} onsave={saveLost} placeholder="(none)" />
@@ -1464,18 +1492,20 @@
   /* ── KV ledger rows — label left ink-3, value right ink-0 tabular, one
      hairline between pairs. Was a gapped 80px form grid with left-aligned
      values; now it reads like the statement every other drill shows. ── */
-  .kv { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); column-gap: var(--s-4); row-gap: 0; margin: 0; }
-  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: center; min-width: 0; }
+  .kv { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); column-gap: 0; row-gap: 0; margin: 0; }
+  /* One hairline per row — label and value stretch to one height. */
+  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: stretch; min-width: 0; display: flex; align-items: center; }
+  .kv dt { padding-right: var(--s-4); }
   .kv dt:nth-of-type(1), .kv dd:nth-of-type(1) { border-top: none; padding-top: 0; }
   .kv dt { font-size: var(--t-label); font-weight: 600; color: var(--ink-3); text-transform: none; letter-spacing: 0.01em; white-space: nowrap; }
   .kv dd {
     margin: 0; font-size: var(--t-sm); color: var(--ink-0); font-weight: 500;
-    text-align: right; justify-self: end; max-width: 100%;
+    text-align: right; justify-self: stretch; justify-content: flex-end; flex-wrap: wrap; gap: 2px 6px; max-width: 100%;
     overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
   }
   /* The two <select> rows are controls, not figures — they take the whole
      track and stay left-aligned, same rule as JobDrill's .kv-wide. */
-  .kv dd:has(.src-select) { justify-self: stretch; text-align: left; }
+  .kv dd:has(.src-select) { justify-self: stretch; justify-content: flex-start; text-align: left; }
 
   /* ── Stage bar — horizontal stepper ──────────────────────────────────
      Flat, hairline-edged steps. ONE selected treatment (raised neutral fill

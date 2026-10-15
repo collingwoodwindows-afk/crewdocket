@@ -133,7 +133,7 @@
                below is the phone's, because a tooltip is not reachable with
                a thumb. -->
           {#if f.href}
-            <a class="f-value f-link" class:f-wrap={f.wrap} href={f.href} title={f.value}>{f.value}</a>
+            <a class="f-value f-link" class:f-wrap={f.wrap} href={f.href} onclick={f.onclick} title={f.value}>{f.value}</a>
           {:else if f.onclick}
             <button type="button" class="f-value f-link" class:f-wrap={f.wrap} onclick={f.onclick} title={f.value}>{f.value}<span class="f-go" aria-hidden="true">›</span></button>
           {:else}
