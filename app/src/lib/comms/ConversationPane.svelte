@@ -528,6 +528,22 @@
   let composeMode = $state('sms');         // sms | note
   let pickerOpen = $state(false);
   let scheduleAt = $state('');
+  // Remind-me-to-send choices: the moments people pick (Gmail's schedule
+  // send, Messages' send later). Recomputed when a menu opens, so
+  // "This evening" goes once it's past five.
+  const atLocal = (d) => { const p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const remindChoices = $derived.by(() => {
+    void plusOpen; void scheduleOpen;
+    const now = new Date();
+    const at = (days, h) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d; };
+    const out = [];
+    if (now.getHours() < 17) out.push({ label: 'This evening', d: at(0, 18) });
+    out.push({ label: 'Tomorrow morning', d: at(1, 8) });
+    out.push({ label: 'Tomorrow afternoon', d: at(1, 13) });
+    const toMon = ((8 - now.getDay()) % 7) || 7;
+    if (toMon > 1) out.push({ label: 'Monday morning', d: at(toMon, 8) });
+    return out.map((c) => { const v = atLocal(c.d); return { label: c.label, v, when: fmtWhen(v) }; });
+  });
   let scheduleOpen = $state(false);
   let sending = $state(false);
   let composerEl = $state(null);
@@ -2238,7 +2254,7 @@
                 {/if}
                 {#if showMeta}
                   <div class="msg-meta">
-                    {#if showTime}<span class="mm-time">{fullTs(m.ts)}</span>{/if}
+                    {#if showTime}<span class="mm-time" title={fullTs(m.ts)}>{clockOf(m.ts)}</span>{/if}
                     {#if showState}
                       <span class="mm-state" data-tone={st.tone}>{#if st.tone}<span class="mm-dot" aria-hidden="true"></span>{/if}{st.label}</span>
                     {/if}
@@ -2622,16 +2638,19 @@
               {/if}
             </div>
             <button class="tool" type="button" onclick={() => scheduleOpen = !scheduleOpen}>
-              <Icon name="clock" size={12} /> {scheduleAt ? fmtWhen(scheduleAt) : 'Send later'}
+              <Icon name="clock" size={12} /> {scheduleAt ? 'Remind me ' + fmtWhen(scheduleAt) : 'Remind me to send'}
             </button>
             {#if scheduleOpen}
               <span class="sched-pop">
-                <input type="datetime-local" bind:value={scheduleAt} class="sched-input" />
+                {#each remindChoices as c (c.label)}
+                  <button class="tool" class:on={scheduleAt === c.v} type="button" title={c.when} onclick={() => { scheduleAt = c.v; scheduleOpen = false; composerEl?.focus?.(); }}>{c.label}</button>
+                {/each}
+                <input type="datetime-local" bind:value={scheduleAt} class="sched-input" aria-label="Remind me to send at" />
                 {#if scheduleAt}
                   <button class="tool" type="button" onclick={() => { scheduleAt = ''; scheduleOpen = false; }}>Clear</button>
                 {/if}
                 <!-- Auto-send is deliberately off (no backend cron) — say so. -->
-                <span class="sched-note">Saved as a reminder — auto-send is off, you fire it yourself.</span>
+                <span class="sched-note">It comes back when it's due; nothing sends until you press send.</span>
               </span>
             {/if}
           {/if}
@@ -2808,19 +2827,31 @@
       </button>
     </div>
     {#if composeMode === 'sms'}
+      <!-- REMIND ME TO SEND. It was "Send later" over a bare date box
+           ("yyyy-mm-dd --:-- --") — and it never sent anything later: it
+           saves the text and brings it back when it's due, for a person to
+           send. So it says that, and offers the moments people pick. -->
       <div class="mm-group">
+        <p class="mm-head"><Icon name="clock" size={13} /> Remind me to send</p>
+        {#each remindChoices as c (c.label)}
+          <button class="mm-item mm-when" class:on={scheduleAt === c.v} type="button" onclick={() => { scheduleAt = c.v; plusOpen = false; composerEl?.focus?.(); }}>
+            <span class="mm-check" aria-hidden="true">{#if scheduleAt === c.v}<Icon name="check" size={13} />{/if}</span>
+            <span class="mm-label">{c.label}</span>
+            <span class="mm-sub">{c.when}</span>
+          </button>
+        {/each}
         <div class="mm-field">
-          <Icon name="clock" size={13} />
-          <span class="mm-label">Send later</span>
-          <input type="datetime-local" class="sched-input" bind:value={scheduleAt} aria-label="Schedule send for" />
+          <span aria-hidden="true"></span>
+          <span class="mm-label">Pick a day and time</span>
+          <input type="datetime-local" class="sched-input" bind:value={scheduleAt} aria-label="Remind me to send at" />
         </div>
         {#if scheduleAt}
           <button class="mm-item" type="button" onclick={() => { scheduleAt = ''; }}>
             <Icon name="close" size={13} />
-            <span class="mm-label">Clear reminder</span>
+            <span class="mm-label">No reminder — send now</span>
           </button>
         {/if}
-        <p class="mm-note">Saved as a reminder — auto-send is off, you fire it yourself.</p>
+        <p class="mm-note">It waits in Scheduled and comes back when it's due. Nothing sends until you press send.</p>
       </div>
       <div class="mm-group">
         {#each getTemplates() as t (t.key)}
@@ -4222,6 +4253,12 @@
      cannot render at all, so no desktop layout can ever see them. */
   .msg-menu.head-sheet { display: none; }
   .mm-group { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; }
+  .mm-head { margin: 0; padding: 8px var(--s-3) 2px; display: flex; align-items: center; gap: 9px; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
+  .mm-check { display: inline-flex; color: var(--cwc-cobalt-2); }
+  /* A choice and its time on one line, like a settings row. */
+  .mm-item.mm-when { grid-template-columns: 16px minmax(0, 1fr) auto; }
+  .mm-item.mm-when .mm-sub { grid-column: auto; text-align: right; }
+  .mm-item.on { color: var(--ink-0); }
   .mm-group + .mm-group { border-top: 1px solid var(--line); }
   .mm-item {
     appearance: none;
