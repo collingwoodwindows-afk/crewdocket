@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-14', title: 'Accept and pay without scrolling', help: 'send-a-quote',
+    body: 'On a phone, the quote your customer opens keeps “Accept · $56.50” at the bottom of the screen, and an unpaid invoice keeps “How to pay”. One tap from the price.' },
   { date: '2026-10-14', title: 'Your crew sees their pay, not your prices', help: 'add-your-crew',
     body: 'On Jobs and Home, a crew member sees what each job pays them — “$17”, “$149 your pay” — never what you charge. Times read in words: “a week ago”, not “1w ago”.' },
   { date: '2026-10-14', title: 'New leads open on the reply', help: 'request-form',

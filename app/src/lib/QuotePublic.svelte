@@ -195,6 +195,7 @@
 </script>
 
 <script>
+  import { tick } from 'svelte';
   // Customer-facing quote document.
   // Identical render whether shown inside the admin drill (Preview tab), at
   // /share/quote/:id, or embedded per-proposal inside BundlePublic. NO admin
@@ -215,7 +216,8 @@
   // { tier, optionKeys, subtotal, hst, grand }. The accept flow reads it to
   // know exactly what configuration the customer is saying yes to (see the
   // write-back contract in the module script above). Optional; pure callback.
-  let { quote, client, hostUrl = '', onselection = null } = $props();
+  // `sticky`: the customer's own page (PublicApp) — pin the accept action.
+  let { quote, client, hostUrl = '', onselection = null, sticky = false } = $props();
 
   const q = $derived(quote);
   const c = $derived(client);
@@ -567,6 +569,27 @@
     { key: 'other',      label: 'Something else' }
   ];
 
+  // ── The pinned accept (customer's page only) ──
+  let acceptEl = $state(null);
+  let acceptBtnEl = $state(null);
+  let acceptInView = $state(true);
+  // Watch the BUTTON, not the section: the section's eyebrow peeking over
+  // the bottom edge is not "the customer can accept from here".
+  $effect(() => {
+    const target = acceptBtnEl || acceptEl;
+    if (!sticky || !target || typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver(([e]) => { acceptInView = e.isIntersecting; }, { threshold: 0.6 });
+    io.observe(target);
+    return () => { io.disconnect(); acceptInView = true; };
+  });
+  // A plain quote starts accepting right away; one with choices goes to
+  // the choices first (the Accept there carries what they picked).
+  async function stickyAccept() {
+    if (!interactive) openAccept();
+    await tick();
+    acceptEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function openAccept() {
     if (!typedName && contactName) typedName = contactName;
     nameErr = false; failMsg = '';
@@ -792,7 +815,7 @@
     </div>
     <div class="doc-meta">
       <p class="doc-kind">Quote</p>
-      <p class="doc-num mono">#{q.id}</p>
+      <p class="doc-num num">#{q.id}</p>
       {#if q.date}<p class="doc-date">Prepared {longDate(q.date)}</p>{/if}
       <span class="doc-stamp" data-stage={shownStage}>{stageLabel}</span>
     </div>
@@ -1096,7 +1119,7 @@
       </div>
     </section>
   {:else if canAccept}
-    <section class="doc-accept">
+    <section class="doc-accept" bind:this={acceptEl}>
       {#if flow === 'accept'}
         <!-- The signature step: recap what's being agreed to, take the name,
              one confirming tap. One column, one thumb, 375px first. -->
@@ -1162,7 +1185,7 @@
         {#if failMsg}<p class="dacc-err" role="alert">{failMsg}</p>{/if}
         <button class="doc-accept-cta" type="button" onclick={() => submit('accept')} disabled={sending} aria-busy={sending}>
           <span class="dac-main">
-            {#if sending}<span class="dacc-spin" aria-hidden="true"></span> Sending your acceptance…{:else}<Icon name="check" size={15} /> Confirm — accept for {money(total)}{/if}
+            {#if sending}<span class="dacc-spin" aria-hidden="true"></span> Sending your acceptance…{:else}<Icon name="check" size={15} /> Confirm · {money(total)}{/if}
           </span>
           {#if !sending}<span class="dac-sub">Nothing is charged now{hasLadder ? ' — the deposit is a separate, secure step' : ''}</span>{/if}
         </button>
@@ -1210,8 +1233,10 @@
           Accept right here — it takes about ten seconds.
           {#if hasLadder}A {money(depositAmt)} deposit locks in your date — {firstName} will send you the details — and the balance is invoiced when the work is done.{:else}{firstName} will be in touch to confirm timing, and the invoice comes after the work is finished.{/if}
         </p>
-        <button class="doc-accept-cta" type="button" onclick={openAccept}>
-          <span class="dac-main"><Icon name="check" size={15} /> Accept quote {quoteRef} — {money(total)}</span>
+        <button class="doc-accept-cta" type="button" onclick={openAccept} bind:this={acceptBtnEl}>
+          <!-- "Accept quote #1001 — $56.50" wrapped to two lines; the number
+               is the office's, the money is the customer's. -->
+          <span class="dac-main"><Icon name="check" size={15} /> Accept · {money(total)}</span>
           {#if selectionSummary || jobLabel}<span class="dac-sub">{selectionSummary || jobLabel}</span>{/if}
         </button>
         <div class="doc-accept-alt">
@@ -1383,6 +1408,14 @@
   <p class="doc-empty">Quote not found.</p>
 {/if}
 
+{#if sticky && canAccept && flow === 'idle' && !acceptInView}
+  <div class="sticky-cta">
+    <button class="sticky-btn" type="button" onclick={stickyAccept}>
+      <Icon name="check" size={16} /> {interactive ? 'Choose and accept' : 'Accept · ' + money(total)}
+    </button>
+  </div>
+{/if}
+
 <style>
   .doc {
     max-width: 880px;
@@ -1464,9 +1497,10 @@
   .doc-meta { text-align: right; flex-shrink: 0; }
   /* Sentence case — see InvoicePublic. */
   .doc-kind  { font-size: var(--t-label); color: var(--ink-3); letter-spacing: 0.01em; font-weight: 600; margin: 0; }
+  /* The reference, not the headline: "#1001" in a 2xl code font was the
+     biggest thing on the page a customer opens to see a price. */
   .doc-num   {
-    font-family: var(--font-mono);
-    font-size: var(--t-2xl);
+    font-size: var(--t-lg);
     font-weight: 600;
     margin: 4px 0 2px;
     letter-spacing: -0.02em;
@@ -2395,4 +2429,31 @@
       break-inside: avoid;
     }
   }
+
+  /* ── The one action, under the thumb ──────────────────────────────────
+     On a phone the Accept / How to pay section sits a full scroll below the
+     price. Until it is on screen, a bar pinned to the bottom carries the
+     same action. Only on the customer's own page (`sticky`) — never inside
+     the office's preview or a multi-quote bundle — and never on paper. */
+  .sticky-cta {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--bg-0, #0b0b0d) 88%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    animation: stickyUp var(--d-base, 220ms) var(--ease-out) both;
+  }
+  .sticky-btn {
+    appearance: none; border: none; font: inherit; cursor: pointer; text-decoration: none;
+    width: 100%; max-width: 560px; margin: 0 auto; min-height: 50px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: var(--r-md); color: #fff; background: var(--accent-solid);
+    font-size: var(--t-base); font-weight: 600; font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+  }
+  .sticky-btn:hover { background: var(--accent-solid-hover); }
+  .sticky-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  @keyframes stickyUp { from { transform: translateY(100%); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .sticky-cta { animation: none; } }
+  @media print { .sticky-cta { display: none !important; } }
 </style>

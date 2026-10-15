@@ -331,9 +331,9 @@
   <svelte:boundary onerror={(e) => { console.warn('[share] render failed', e); renderFailed = true; }}>
     <main class="share-wrap">
       {#if invoiceDoc}
-        <InvoicePublic invoice={invoiceDoc} client={invoiceClient} />
+        <InvoicePublic invoice={invoiceDoc} client={invoiceClient} sticky={true} />
       {:else}
-        <QuotePublic quote={quoteDoc} client={quoteClient} />
+        <QuotePublic quote={quoteDoc} client={quoteClient} sticky={true} />
       {/if}
       {@render madeWith()}
     </main>
