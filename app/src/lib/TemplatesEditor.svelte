@@ -584,7 +584,7 @@
                     <span class="te-label">{t.label}</span>
                     {#if s.segments > 1 || s.unicode}
                       <span class="te-seg num" class:hot={s.segments > 2}>
-                        {s.segments} seg{#if s.unicode}{' · '}unicode{/if}
+                        {s.segments} texts long{#if s.unicode}{' · '}curly quote or dash{/if}
                       </span>
                     {/if}
                   </span>
