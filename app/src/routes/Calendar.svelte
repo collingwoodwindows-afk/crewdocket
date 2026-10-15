@@ -1549,7 +1549,9 @@
             <span class="eyebrow">Roster</span>
             <h2 class="sec-title">Clients</h2>
           </div>
-          <span class="sec-note">Drag or tap the grip</span>
+          <!-- "the grip" was our word for the ≡ handle; the handle itself is
+               what an owner sees, so the note shows it. -->
+          <span class="sec-note">Drag onto a day, or tap ≡ then the day</span>
         {/snippet}
         <div class="cp-search">
           <TextField bind:value={clientQ} placeholder="Search clients…">
@@ -1947,7 +1949,7 @@
               kind="day-one"
               icon="calendar"
               title="Nothing booked yet"
-              hint="Add somebody first — then drag them from the roster onto a day, or tap a grip and pick an hour."
+              hint="Add somebody first — then drag them from the roster onto a day, or tap ≡ beside them and pick an hour."
               steps={[
                 'Add a client.',
                 'Drop them on a day.',
@@ -1967,7 +1969,7 @@
               kind="filtered"
               icon="clock"
               title="Nothing scheduled"
-              hint="Book one here, or pick a client from the roster below and tap its grip."
+              hint="Book one here, or tap ≡ beside a client below, then the day."
               actionLabel={bookHereLabel}
               onaction={() => window.dispatchEvent(new CustomEvent('quickadd:job', { detail: { date: selectedDay, time: '09:00' } }))}
             />
@@ -2140,7 +2142,7 @@
              the ledger stops advertising that an hour IS a target, so a light
              day says it once in words. -->
         {#if isAdmin && selectedJobs.length > 0 && selectedJobs.length < 3}
-          <p class="hour-hint">Tap a job's grip to move it, then pick an hour.</p>
+          <p class="hour-hint">Tap ≡ on a job to move it, then pick an hour.</p>
         {/if}
       </div>
     </Panel>
