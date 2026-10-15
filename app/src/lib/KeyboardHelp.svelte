@@ -45,7 +45,7 @@
       { k: [MOD_KEY, 'K'], label: 'Command palette — search, ask, jump anywhere' },
       { k: ['/'],          label: 'Command palette — in Comms this searches threads instead' },
       { k: ['?'],          label: 'Show this list of shortcuts' },
-      { k: ['Esc'],        label: 'Close whatever is on top — drill, modal or palette' }
+      { k: ['Esc'],        label: 'Close whatever is on top — a sheet, a dialog or search' }
     ];
     // The assistant is canManage()-only — AssistantPanel returns early for
     // everyone else (including an impersonating owner), so we never

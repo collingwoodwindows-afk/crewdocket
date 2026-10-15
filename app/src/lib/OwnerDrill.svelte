@@ -902,7 +902,7 @@
               </ul>
               <p class="legend">
                 <span class="lg-key">Figures: ready (client paid) · pipeline (client hasn't paid yet) · total</span>
-                <span class="lg-hint">Click a row to open that {worker}'s full drill.</span>
+                <span class="lg-hint">Click a row to open that {worker}'s page.</span>
               </p>
               {#if samCrewRow}
                 <p class="foot-note">

@@ -399,9 +399,15 @@
     if (n < 60000) return 'under a minute';
     const min = Math.round(n / 60000);
     if (min < 60) return min + ' min';
+    // Words past the hour: "Paid $475 · 8 d ago" read as shorthand.
     const hr = Math.round(min / 60);
-    if (hr < 48) return hr + ' h';
-    return Math.round(hr / 24) + ' d';
+    if (hr < 48) return hr === 1 ? '1 hour' : hr + ' hours';
+    const d = Math.round(hr / 24);
+    if (d < 14) return d + ' days';
+    const w = Math.round(d / 7);
+    if (d < 60) return w + ' weeks';
+    const mo = Math.round(d / 30);
+    return mo < 12 ? mo + ' months' : (Math.round(d / 365) === 1 ? '1 year' : Math.round(d / 365) + ' years');
   }
 </script>
 

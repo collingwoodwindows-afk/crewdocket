@@ -1681,7 +1681,7 @@
                     <div class="cash-banner-text">
                       {#if job.cashCollector}
                         <strong>{displayCleaner(job.cashCollector)} kept {moneyExact(job.total)} cash</strong>
-                        <span class="cash-banner-sub">Offsets what we owe back · open their drill to see the running ledger</span>
+                        <span class="cash-banner-sub">Offsets what we owe back · open their page to see the running ledger</span>
                       {:else}
                         <strong>Cash collected · no collector recorded</strong>
                         <span class="cash-banner-sub">Pick who pocketed it so it offsets their next payout</span>

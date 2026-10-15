@@ -2088,7 +2088,7 @@
             {@const cf = campaignRowFacts(c)}
             {@const partial = cf.status === 'sending'}
             <div class="hist-row" class:draft={cf.status === 'draft'} class:partial>
-              <button class="hist-main" type="button" onclick={() => openRecord(c)} title="Open campaign drill — roster, replies, bookings">
+              <button class="hist-main" type="button" onclick={() => openRecord(c)} title="Open the campaign — who got it, replies, bookings">
                 <div class="hist-top">
                   <span class="hist-name">{cf.name}</span>
                   <!-- A run that never finished is NOT a send. It used to fall
@@ -2206,7 +2206,7 @@
 
           <section class="g-block">
             <h4 class="g-h"><span class="g-n">$$$</span>Replies → bookings</h4>
-            <p class="g-p">After sending, the <strong>campaign drill</strong> opens automatically (also from any History row). It shows every recipient with a live state — <em>Replied · Booked · Quiet · Failed</em> — and a <strong>Book</strong> button on each row: two taps drops a job on the calendar. The big number in the drill is revenue booked since the blast, so you know what each campaign made you.</p>
+            <p class="g-p">After sending, the <strong>campaign</strong> opens automatically (also from any History row). It shows every recipient with a live state — <em>Replied · Booked · Quiet · Failed</em> — and a <strong>Book</strong> button on each row: two taps drops a job on the calendar. The big number there is revenue booked since the blast, so you know what each campaign made you.</p>
           </section>
 
           <section class="g-block">

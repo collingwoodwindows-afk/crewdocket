@@ -493,8 +493,11 @@ function purePass(mod) {
   section('PURE · gapLabel — a shape, never a decimal');
   eq(gapLabel(20 * MIN), '20 min', 'twenty minutes');
   eq(gapLabel(30_000), 'under a minute', 'under a minute says so');
-  eq(gapLabel(3 * HOUR), '3 h', 'three hours');
-  eq(gapLabel(4 * DAY), '4 d', 'four days');
+  eq(gapLabel(3 * HOUR), '3 hours', 'three hours');
+  eq(gapLabel(HOUR), '1 hour', 'one hour');
+  eq(gapLabel(4 * DAY), '4 days', 'four days');
+  eq(gapLabel(21 * DAY), '3 weeks', 'three weeks');
+  eq(gapLabel(90 * DAY), '3 months', 'three months');
   eq(gapLabel(0), 'under a minute', 'zero is not blank');
   eq(gapLabel(-5), '', 'a negative gap says nothing rather than lying');
   eq(gapLabel(NaN), '', 'NaN says nothing');
@@ -951,7 +954,7 @@ async function renderPass(server) {
   const coldText = stripTags(cold);
   ok(hasClass(cold, 'consent-bar'), 'THE CONSENT BAR RENDERS FOR A NUMBER WITH NO CRM RECORD');
   ok(/They replied STOP/.test(coldText), 'it says what they actually sent');
-  ok(/3 d ago/.test(coldText), 'and when');
+  ok(/3 days ago/.test(coldText), 'and when');
   ok(/blocked/i.test(coldText), 'it says texts are blocked');
   ok(/Notes and calls still work/.test(coldText), 'and what still works');
   ok(/data-kind="stopped"/.test(cold), 'the header carries the Stopped mark too');
@@ -1030,7 +1033,7 @@ async function renderPass(server) {
   ok(railCText.includes('Delivered'), '...with what happened to THEIR copy');
   ok(/They replied/.test(railCText),
      '...and whether anything came back, which is the whole question');
-  ok(/4 d ago/.test(railCText), '...and when it went out');
+  ok(/4 days ago/.test(railCText), '...and when it went out');
 
   section('RENDER · "Lifetime" no longer means two things one tap apart');
   ok(railCText.includes('Collected'), 'the stat is labelled Collected');

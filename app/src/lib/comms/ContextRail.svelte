@@ -239,9 +239,10 @@
     const d = daysSince(String(iso || '').slice(0, 10));
     if (!Number.isFinite(d) || d < 0) return '';
     if (d < 30)  return 'new customer';
-    if (d < 365) return Math.max(1, Math.round(d / 30)) + ' mo customer';
+    // "customer 3 months", "customer 4 years" — words, not "3 mo customer".
+    if (d < 365) { const m = Math.max(1, Math.round(d / 30)); return 'customer ' + m + (m === 1 ? ' month' : ' months'); }
     const y = d / 365;
-    return (y < 1.9 ? '1 yr' : Math.round(y) + ' yr') + ' customer';
+    return 'customer ' + (y < 1.9 ? '1 year' : Math.round(y) + ' years');
   }
   const cadence = $derived.by(() => {
     if (!ctxClient) return null;
@@ -311,9 +312,9 @@
     if (d == null || !Number.isFinite(d)) return '';
     if (d <= 0)  return 'today';
     if (d === 1) return 'yesterday';
-    if (d < 21)  return d + 'd ago';
-    if (d < 70)  return Math.round(d / 7) + 'w ago';
-    return Math.round(d / 30) + 'mo ago';
+    if (d < 21)  return d + ' days ago';
+    if (d < 70)  return Math.round(d / 7) + ' weeks ago';
+    return Math.round(d / 30) + ' months ago';
   }
 
   // ─── Standing plans (recurring series) ───
@@ -983,7 +984,7 @@
       <div class="ctx-stats">
         <div
           class="ctxs"
-          title={'Money actually collected — done jobs, marked paid. This is the same figure the client drill shows.'
+          title={'Money actually collected — done jobs, marked paid. This is the same figure their client record shows.'
             + (ledger.booked > collected ? ' Booked across every job, including scheduled, unpaid and cancelled: ' + money(ledger.booked) + '.' : '')}
         >
           <span class="ctxs-l">Collected</span>
@@ -1263,7 +1264,7 @@
       <section class="ctx-block">
         <header class="ctxb-head">
           <span class="ctxb-title">Reach</span>
-          <button class="ctxb-open" type="button" onclick={() => openClient(c.id)}>Full drill <Icon name="arrow-right" size={10} /></button>
+          <button class="ctxb-open" type="button" onclick={() => openClient(c.id)}>Open client <Icon name="arrow-right" size={10} /></button>
         </header>
         <!-- Each <dt> is a glyph, and Icon renders aria-hidden — so every term
              in this list used to have an empty accessible name and a screen
@@ -1355,7 +1356,7 @@
           </Button>
           <Button variant="secondary" size="sm" onclick={() => openClient(c.id)}>
             {#snippet icon()}<Icon name="external" size={12} />{/snippet}
-            {#snippet children()}Full drill{/snippet}
+            {#snippet children()}Open client{/snippet}
           </Button>
         {:else}
           <div class="quickadd">
@@ -1442,7 +1443,7 @@
       <section class="ctx-block">
         <header class="ctxb-head">
           <span class="ctxb-title">Reach</span>
-          <button class="ctxb-open" type="button" onclick={() => openLead(l.id)}>Full drill <Icon name="arrow-right" size={10} /></button>
+          <button class="ctxb-open" type="button" onclick={() => openLead(l.id)}>Open lead <Icon name="arrow-right" size={10} /></button>
         </header>
         <dl class="ctx-kv">
           <dt><Icon name="client" size={11} /><span class="sr-only">Name</span></dt>
@@ -1522,7 +1523,7 @@
         </Button>
         <Button variant="secondary" size="sm" onclick={() => openLead(l.id)}>
           {#snippet icon()}<Icon name="external" size={12} />{/snippet}
-          {#snippet children()}Full drill{/snippet}
+          {#snippet children()}Open lead{/snippet}
         </Button>
       </footer>
     {:else}

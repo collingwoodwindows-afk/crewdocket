@@ -1219,7 +1219,7 @@
         {/each}
       </ul>
       {#if settlements.length > SETTLE_SHOW}
-        <p class="ledger-more">Latest {SETTLE_SHOW} of {settlements.length} — full history lives in each person's drill.</p>
+        <p class="ledger-more">Latest {SETTLE_SHOW} of {settlements.length} — full history is on each person's page.</p>
       {/if}
     {/if}
   </Panel>
