@@ -95,7 +95,7 @@
   ];
 
   const cleanerNav = [
-    { path: '/dashboard', label: 'My Today',  icon: 'dashboard' },
+    { path: '/dashboard', label: 'Today',     icon: 'dashboard' },   // "My Today" read oddly in the top bar
     { path: '/calendar',  label: 'My Calendar', icon: 'calendar' },
     { path: '/jobs',      label: 'My Jobs',   icon: 'jobs' },
     { path: '/my-pay',    label: 'My Pay',    icon: 'dollar' }

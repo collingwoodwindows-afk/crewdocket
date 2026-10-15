@@ -15,7 +15,8 @@ const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const APP = 'https://app.crewdocket.com/#';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const plain = (s) => String(s).replace(/\*\*([^*]+)\*\*/g, '$1');
-const pad = (n) => String(n).padStart(2, '0');
+// Step numbers read 1, 2, 3 — the zero-padded "01" was the template look.
+const pad = (n) => String(n);
 
 const card = (a) => `          <li><a class="glass help-card" href="/help/${a.slug}"><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></a></li>`;
 const contact = `<p class="sub">Still stuck? Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>. The person who built CrewDocket answers.</p>`;
