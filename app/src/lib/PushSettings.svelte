@@ -289,7 +289,7 @@
 
   @media (max-width: 560px) {
     .row { flex-wrap: wrap; }
-    .state { margin-left: 50px; }
+    .state { margin-left: 0; }
     .quiet-times { width: 100%; }
     .qt { flex: 1; }
   }

@@ -10,6 +10,7 @@
   // there, rendered here — so this screen can never drift from what the
   // interrupt layer actually does.
   import Icon from './Icon.svelte';
+  import Button from './Button.svelte';
   import { toast } from './toast.svelte.js';
   import {
     notifyState, setNotifyEnabled, requestNotifyPermission,
@@ -109,9 +110,9 @@
     </div>
 
     {#if ns.supported && ns.permission === 'default' && ns.enabled}
-      <button class="btn btn-primary btn-ask" type="button" disabled={asking} onclick={ask}>
-        {asking ? 'Asking…' : 'Turn on'}
-      </button>
+      <!-- The app's own button: a bare "btn btn-primary" here had no styles
+           in this component and drew as a grey block. -->
+      <span class="btn-ask"><Button variant="primary" size="sm" loading={asking} onclick={ask}>{#snippet children()}Turn on{/snippet}</Button></span>
     {:else}
       <span class="state" data-state={osState}>
         <span class="dot" aria-hidden="true"></span>{osLabel}
@@ -131,9 +132,10 @@
       Real asks — a reschedule, a cancel, a date, a price — stay inside the app as a badge and a chime.
       Thanks, praise and payment notes stay quiet. Aged money owing raises a message one step, never to a buzz.
     </p>
-    <button class="btn btn-quiet btn-sound" type="button" onclick={previewSound}>
-      <Icon name="volume-2" size={12} /> Preview the sound
-    </button>
+    <span class="btn-sound"><Button variant="ghost" size="sm" onclick={previewSound}>
+      {#snippet icon()}<Icon name="volume-2" size={12} />{/snippet}
+      {#snippet children()}Preview the sound{/snippet}
+    </Button></span>
   </div>
 </div>
 
@@ -260,7 +262,7 @@
      560/480 for cosmetics, and this row wrap is cosmetic. */
   @media (max-width: 560px) {
     .row { flex-wrap: wrap; }
-    .state, .btn-ask { margin-left: 50px; }
+    .row > .state, .btn-ask { margin-left: 0; }
     .row-spacer { display: none; }
     .row:nth-child(2) .row-id { padding-left: 0; }
   }
