@@ -261,7 +261,7 @@ export const ALL_UNITS = Object.freeze(
 //                  read through tradePacks.js tradeServices(). One list per
 //                  trade, with the pricing guidance beside it, and no rates.
 //
-// ICONS are restricted to CATALOG_ICONS names ('sparkle', 'eye', 'home',
+// ICONS are restricted to CATALOG_ICONS names ('droplet', 'jobs', 'snow', 'eye', 'home',
 // 'building', 'star', 'menu', 'sun', 'cloud'). Icon.svelte renders an unknown
 // name as nothing, which reads as a broken row, and priceBook() already drops
 // an icon outside that list. Do not add a name here without adding the glyph.

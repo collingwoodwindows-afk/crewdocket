@@ -93,8 +93,12 @@ export const CATALOG_UNITS = Object.freeze([
  * @type {ReadonlyArray<string>}
  */
 export const CATALOG_ICONS = Object.freeze([
-  'sparkle', 'eye', 'home', 'building', 'star', 'menu', 'sun', 'cloud'
+  'droplet', 'jobs', 'snow', 'eye', 'home', 'building', 'star', 'menu', 'sun', 'cloud'
 ]);
+// The sparkle is the app's AI glyph and nothing else. Books seeded before
+// 2026-10-15 stored it on washing services (and on every hand-added one);
+// they read as a water drop now, without rewriting anybody's book.
+const ICON_RENAMES = { sparkle: 'droplet' };
 
 // ───────────────────────────────────────────────────────────────────────────
 // BOOKING LENGTH
@@ -288,7 +292,7 @@ export function priceBook(pricing, rateFor, opts = {}) {
       label: label || compiled?.label || key,
       rate,
       unit:  unit  || compiled?.unit  || 'flat',
-      icon:  (CATALOG_ICONS.includes(icon) ? icon : null) || compiled?.icon || 'sparkle',
+      icon:  (CATALOG_ICONS.includes(ICON_RENAMES[icon] || icon) ? (ICON_RENAMES[icon] || icon) : null) || ICON_RENAMES[compiled?.icon] || compiled?.icon || 'jobs',
       // Scheduling hint, not money and not an override — there is no stored
       // duration, so this is always the compiled value or the 120 the six
       // hardcoded `dur: 2` sites already use. Present on the row so a picker

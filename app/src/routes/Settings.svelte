@@ -600,7 +600,7 @@
       unitMode: 'list',
       rate: '',
       priced: false,
-      icon: 'sparkle',
+      icon: 'jobs',
       known: false, custom: true, hidden: false, isNew: true,
       defaultRate: null, defaultLabel: null, defaultUnit: null, defaultIcon: null
     }];

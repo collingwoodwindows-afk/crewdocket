@@ -41,16 +41,16 @@ const ANY = 'any';
 export const CAMPAIGN_TEMPLATES = [
   // ─── Window cleaning ───────────────────────────────────────────────────
   {
-    key: 'spring-windows', label: 'Spring windows', season: 'Mar–May', icon: 'sparkle', trades: ['window-cleaning'],
+    key: 'spring-windows', label: 'Spring windows', season: 'Mar–May', icon: 'sun', trades: ['window-cleaning'],
     get body() { return `Hi {first}, ${hello()}. Spring booking is open - windows and screens done before summer, and the first spots of the season go first. Reply BOOK with a day that works. ${STOP}`; }
   },
   {
-    key: 'fall-windows', label: 'Fall windows', season: 'Sep–Nov', icon: 'sparkle', trades: ['window-cleaning'],
+    key: 'fall-windows', label: 'Fall windows', season: 'Sep–Nov', icon: 'cloud', trades: ['window-cleaning'],
     get body() { return `Hi {first}, ${hello()}. Fall spots are open - clear glass before the grey months set in. Reply BOOK with a day that works and we'll lock you in. ${STOP}`; }
   },
   // ─── Gutters ───────────────────────────────────────────────────────────
   {
-    key: 'gutters-fall', label: 'Gutter clean-out', season: 'Oct–Nov', icon: 'sparkle', trades: ['gutters', 'window-cleaning', 'property-maintenance', 'landscaping'],
+    key: 'gutters-fall', label: 'Gutter clean-out', season: 'Oct–Nov', icon: 'home', trades: ['gutters', 'window-cleaning', 'property-maintenance', 'landscaping'],
     get body() { return `Hi {first}, ${hello()}. Leaves are down - time to clear the gutters before freeze-up. We're routing your neighbourhood soon. Reply YES and we'll add you to the run. ${STOP}`; }
   },
   {
@@ -59,24 +59,24 @@ export const CAMPAIGN_TEMPLATES = [
   },
   // ─── Pressure washing ──────────────────────────────────────────────────
   {
-    key: 'wash-spring', label: 'Spring wash', season: 'Apr–Jun', icon: 'sparkle', trades: ['pressure-washing'],
+    key: 'wash-spring', label: 'Spring wash', season: 'Apr–Jun', icon: 'droplet', trades: ['pressure-washing'],
     get body() { return `Hi {first}, ${hello()}. Time to wash the winter off - driveways, walkways, siding and decks. Reply WASH and we'll price your place. ${STOP}`; }
   },
   {
-    key: 'deck-season', label: 'Deck season', season: 'May–Jul', icon: 'sparkle', trades: ['pressure-washing', 'painting'],
+    key: 'deck-season', label: 'Deck season', season: 'May–Jul', icon: 'sun', trades: ['pressure-washing', 'painting'],
     get body() { return `Hi {first}, ${hello()}. Deck season is here - a wash and a fresh seal now keeps the boards from greying out by August. Reply DECK for a price. ${STOP}`; }
   },
   // ─── Landscaping ───────────────────────────────────────────────────────
   {
-    key: 'spring-cleanup', label: 'Spring cleanup', season: 'Apr–May', icon: 'sparkle', trades: ['landscaping', 'property-maintenance'],
+    key: 'spring-cleanup', label: 'Spring cleanup', season: 'Apr–May', icon: 'sun', trades: ['landscaping', 'property-maintenance'],
     get body() { return `Hi {first}, ${hello()}. Spring cleanups are booking now - leaves, beds and the first cut, so the yard starts the season right. Reply YES and we'll get you on the list. ${STOP}`; }
   },
   {
-    key: 'lawn-signup', label: 'Weekly lawn care', season: 'Apr–Oct', icon: 'sparkle', trades: ['landscaping'],
+    key: 'lawn-signup', label: 'Weekly lawn care', season: 'Apr–Oct', icon: 'calendar', trades: ['landscaping'],
     get body() { return `Hi {first}, ${hello()}. We have room on our weekly lawn routes this season - same day each week, trimmed and blown off. Reply LAWN and we'll price your property. ${STOP}`; }
   },
   {
-    key: 'fall-cleanup', label: 'Fall cleanup', season: 'Oct–Nov', icon: 'sparkle', trades: ['landscaping', 'property-maintenance'],
+    key: 'fall-cleanup', label: 'Fall cleanup', season: 'Oct–Nov', icon: 'cloud', trades: ['landscaping', 'property-maintenance'],
     get body() { return `Hi {first}, ${hello()}. Fall cleanups are booking - leaves off the lawn and beds put to bed before the snow. Reply YES and we'll add you to the route. ${STOP}`; }
   },
   // ─── Snow ──────────────────────────────────────────────────────────────
@@ -88,11 +88,11 @@ export const CAMPAIGN_TEMPLATES = [
     get body() { return `Hi {first}, ${hello()}. Snow signup is open for this winter. Book before the first storm and your rate is set for the season. Reply SNOW for a price on your place. ${STOP}`; }
   },
   {
-    key: 'snow-commercial', label: 'Snow - commercial', season: 'Sep–Nov', icon: 'sparkle', trades: ['snow-removal'],
+    key: 'snow-commercial', label: 'Snow - commercial', season: 'Sep–Nov', icon: 'snow', trades: ['snow-removal'],
     get body() { return `Hi {first}, ${hello()}. We're taking on snow contracts this winter - lots, sidewalks and salting, cleared before your doors open. Seasonal or per storm. Reply SNOW and I'll price your property. ${STOP}`; }
   },
   {
-    key: 'snow-residential', label: 'Snow - driveways', season: 'Oct–Dec', icon: 'sparkle', trades: ['snow-removal', 'landscaping'],
+    key: 'snow-residential', label: 'Snow - driveways', season: 'Oct–Dec', icon: 'snow', trades: ['snow-removal', 'landscaping'],
     get body() { return `Hi {first}, ${hello()}. Driveway clearing this winter - done before you leave in the morning, one seasonal rate. Reply SNOW to get on the route. ${STOP}`; }
   },
   {
@@ -102,7 +102,7 @@ export const CAMPAIGN_TEMPLATES = [
   },
   // ─── Holiday lighting ──────────────────────────────────────────────────
   {
-    key: 'lights-signup', label: 'Holiday lights', season: 'Oct–Nov', icon: 'sparkle', trades: ['holiday-lighting', 'window-cleaning', 'gutters', 'landscaping'],
+    key: 'lights-signup', label: 'Holiday lights', season: 'Oct–Nov', icon: 'star', trades: ['holiday-lighting', 'window-cleaning', 'gutters', 'landscaping'],
     get body() { return `Hi {first}, ${hello()}. We hang holiday lights - supply, install and takedown in January. Spots fill fast once the cold comes. Reply LIGHTS for a quote. ${STOP}`; }
   },
   {
@@ -111,12 +111,12 @@ export const CAMPAIGN_TEMPLATES = [
   },
   // ─── Painting ──────────────────────────────────────────────────────────
   {
-    key: 'exterior-paint', label: 'Exterior painting', season: 'Apr–Jun', icon: 'sparkle', trades: ['painting'],
+    key: 'exterior-paint', label: 'Exterior painting', season: 'Apr–Jun', icon: 'home', trades: ['painting'],
     get body() { return `Hi {first}, ${hello()}. Exterior painting books up fast - we're setting the summer schedule now. Reply PAINT for a free estimate. ${STOP}`; }
   },
   // ─── Pools ─────────────────────────────────────────────────────────────
   {
-    key: 'pool-opening', label: 'Pool opening', season: 'Apr–May', icon: 'sparkle', trades: ['pools'],
+    key: 'pool-opening', label: 'Pool opening', season: 'Apr–May', icon: 'sun', trades: ['pools'],
     get body() { return `Hi {first}, ${hello()}. Pool openings are booking - cover off, water balanced and ready for the first warm weekend. Reply OPEN with a day that works. ${STOP}`; }
   },
   {
@@ -153,7 +153,7 @@ export const CAMPAIGN_TEMPLATES = [
     }
   },
   {
-    key: 'referral', label: 'Referral ask', season: 'Any', icon: 'sparkle', trades: ANY,
+    key: 'referral', label: 'Referral ask', season: 'Any', icon: 'clients', trades: ANY,
     get body() { return `Hi {first}, ${hello()}. If a neighbour or friend could use ${serviceNoun() || 'our work'}, send them our way - we'll look after them the way we look after you. Thanks! ${STOP}`; }
   },
   {

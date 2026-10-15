@@ -185,8 +185,12 @@
       // so calling the opener directly replaces this drill with the quote in
       // one frame; close() plus a timer flashed the bare screen in between and
       // lost the handoff entirely if anything opened during the wait.
+      // The name is read BEFORE the hand-off: openQuote swaps this sheet out,
+      // `client` goes null, and `client.name` threw into the catch below —
+      // a "Couldn't draft a quote" error over a quote that had just opened.
+      const who = client.name || 'client';
       openQuote(num);
-      toast.success('Quote #' + num + ' drafted for ' + (client.name || 'client'));
+      toast.success('Quote #' + num + ' drafted for ' + who);
     } catch (e) {
       if (!e?.toasted) toast.error(actionFailed('draft a quote for this client', e));
     } finally {
@@ -211,8 +215,9 @@
         service:       client.service || ''
       });
       // Same atomic handoff as addQuote — the opener swaps the slot itself.
+      const who = client.name || 'client';   // before the hand-off, as above
       openInvoice(id);
-      toast.success('Invoice #' + id + ' drafted for ' + (client.name || 'client'));
+      toast.success('Invoice #' + id + ' drafted for ' + who);
     } catch (e) {
       if (!e?.toasted) toast.error(actionFailed('draft an invoice for this client', e));
     } finally {

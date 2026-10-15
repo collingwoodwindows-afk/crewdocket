@@ -76,7 +76,7 @@
           "pressure": {
             "label": "Pressure washing",
             "unit": "per hour",
-            "icon": "sparkle",
+            "icon": "droplet",
             "checklist": [
               "Windows and doors closed",
               "Plants and outlets covered",
@@ -89,7 +89,7 @@
           "softwash": {
             "label": "Soft wash",
             "unit": "flat",
-            "icon": "sparkle",
+            "icon": "droplet",
             "checklist": [
               "Windows and doors closed",
               "Plants wetted and outlets covered",
@@ -189,7 +189,7 @@
           "driveway-wash": {
             "label": "Driveway and flatwork",
             "unit": "per sq ft",
-            "icon": "sparkle",
+            "icon": "droplet",
             "checklist": [
               "Cars and items moved off",
               "Surface cleaned",
@@ -202,7 +202,7 @@
           "patio-walkway": {
             "label": "Patio and walkways",
             "unit": "per sq ft",
-            "icon": "sparkle",
+            "icon": "droplet",
             "checklist": [
               "Furniture and pots moved",
               "Surface cleaned",
@@ -215,7 +215,7 @@
           "deck-wash": {
             "label": "Deck cleaning",
             "unit": "per sq ft",
-            "icon": "sparkle",
+            "icon": "droplet",
             "checklist": [
               "Furniture and pots moved",
               "Boards cleaned with the grain",
@@ -362,7 +362,7 @@
           "gutter-whiten": {
             "label": "Gutter face whitening",
             "unit": "per linear foot",
-            "icon": "sparkle",
+            "icon": "home",
             "custom": true
           },
           "gutter-reseal": {
@@ -640,7 +640,7 @@
           "salting": {
             "label": "Salting and de-icing",
             "unit": "per visit",
-            "icon": "sparkle",
+            "icon": "snow",
             "custom": true
           },
           "lot-plowing": {
@@ -901,7 +901,7 @@
           "deck-fence-stain": {
             "label": "Deck and fence staining",
             "unit": "per sq ft",
-            "icon": "sparkle",
+            "icon": "droplet",
             "checklist": [
               "Surface clean and dry",
               "Plants and siding protected",
@@ -1024,7 +1024,7 @@
           "green-recovery": {
             "label": "Green pool recovery",
             "unit": "flat",
-            "icon": "sparkle",
+            "icon": "droplet",
             "checklist": [
               "Debris removed",
               "Shocked",
@@ -1129,7 +1129,7 @@
           "common-area-clean": {
             "label": "Common area cleaning",
             "unit": "per visit",
-            "icon": "sparkle",
+            "icon": "building",
             "checklist": [
               "Floors swept and mopped",
               "Garbage and recycling emptied",

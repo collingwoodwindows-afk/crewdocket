@@ -57,6 +57,7 @@
        set apart from the chevrons, and the one that appears most often
        ALONE rather than in a row of its own kind. */
     'sparkle':     '<path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/>',
+    'droplet':     '<path d="M12 2.7 17.7 8.4a8 8 0 1 1-11.3 0z"/>',
     'minus':       '<line x1="5" y1="12" x2="19" y2="12"/>',
     'search':      '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
     'check':       '<polyline points="20 6 9 17 4 12"/>',
