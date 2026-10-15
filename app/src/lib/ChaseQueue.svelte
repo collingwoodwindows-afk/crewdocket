@@ -43,7 +43,7 @@
   // invoiceBalance, not invoiceDue: a card payment can land against an
   // invoice without closing it, and chasing someone for the whole figure they
   // already part-paid is the worst text this queue can send.
-  import { money, moneyCents, daysSince, invoiceBalance, todayISO, quoteValue, greetName } from './format.js';
+  import { money, moneyCents, daysSince, invoiceBalance, todayISO, quoteValue, greetName, isoOffsetDays, relativeDay } from './format.js';
   import { openInvoice, openQuote, openClient, openLead } from './drills.svelte.js';
   // ensureThreadForPhone closes the queue's oldest dead end: a draft with
   // "no thread yet for +1…" and then nothing. The thread id is deterministic,
@@ -65,6 +65,26 @@
 
   // Chase thresholds (days).
   const INVOICE_CHASE_DAYS = 7;   // unpaid past a week = worth a nudge
+  // An empty queue says when it next fills: the soonest unpaid invoice not
+  // yet a week old, and the day it turns up here. "Queue's clear" alone,
+  // over two invoices due next week, read as if nothing was owed.
+  const nextUp = $derived.by(() => {
+    let first = null, n = 0;
+    for (const inv of (store.invoices || [])) {
+      if (isInvoicePaid(inv) || invoiceBalance(inv) <= 0) continue;
+      const age = daysSince(inv.date);
+      if (!Number.isFinite(age) || age >= INVOICE_CHASE_DAYS) continue;
+      n++;
+      const on = isoOffsetDays(inv.date, INVOICE_CHASE_DAYS);
+      if (!first || on < first.on) first = { on, who: inv.billToName || inv.clientName || '' };
+    }
+    return first ? { ...first, n } : null;
+  });
+  // "tomorrow", "on Thursday", "on Thu, Oct 22" — mid-sentence.
+  function onDay(iso) {
+    const d = relativeDay(iso);
+    return d === 'Today' || d === 'Tomorrow' ? d.toLowerCase() : 'on ' + d;
+  }
   const QUOTE_CHASE_DAYS   = 7;   // sent/viewed with no decision for a week
 
   // TWO CLOCKS ON AN INVOICE, AND ONLY ONE OF THEM IS "OVERDUE".
@@ -1143,12 +1163,12 @@
            only of lapsed regulars and cooling leads carries no dollars, and
            rendering "$0" in 34px display type above six rows of real work read
            as a failure report. In that case the WORK is the headline. -->
-      {#if recoverable > 0 || queueCount === 0}
+      {#if recoverable > 0}
         <div class="cq-hero">{money(recoverable)}</div>
         <div class="cq-hero-sub">
           recoverable{#if queueCount > 0}&nbsp;· {queueCount} to chase{/if}
         </div>
-      {:else}
+      {:else if queueCount > 0}
         <div class="cq-hero">{queueCount}</div>
         <div class="cq-hero-sub">to chase&nbsp;· no money on the table</div>
       {/if}
@@ -1241,6 +1261,11 @@
         {#if snoozedCount > 0}
           <p class="cq-empty-sub">
             {snoozedCount} {snoozedCount === 1 ? 'row is' : 'rows are'} snoozed and will come back on {snoozedCount === 1 ? 'its' : 'their'} own.
+          </p>
+        {/if}
+        {#if nextUp}
+          <p class="cq-empty-sub">
+            {nextUp.n === 1 ? (nextUp.who ? nextUp.who + '’s invoice comes' : 'One invoice comes') : nextUp.n + ' invoices start coming'} up here {onDay(nextUp.on)} if still unpaid.
           </p>
         {/if}
         {#if chasedCount > 0}
