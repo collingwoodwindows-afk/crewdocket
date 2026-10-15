@@ -67,7 +67,7 @@
   import {
     consentOf, consentSentence, campaignsForPhone, stampMs, gapLabel
   } from './ConversationPane.svelte';
-  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName, shortDate, todayISO } from '../format.js';
+  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName, shortDate, todayISO, payMethodLabel } from '../format.js';
   import { isJobDone, isJobPaid, isInvoicePaid } from '../pay.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the welcome
   // SMS signs with the owner's saved first name and trading name, and the
@@ -956,7 +956,7 @@
       </span>
       <div class="ctx-headline">
         <h3 class="ctx-name">{activeThread.matchedName || formatPhone(activeThread.phone) || 'Unknown'}</h3>
-        {#if activeThread.phone}<a class="ctx-phone mono" href={'tel:' + activeThread.phone}>{formatPhone(activeThread.phone)}</a>{/if}
+        {#if activeThread.phone}<a class="ctx-phone num" href={'tel:' + activeThread.phone}>{formatPhone(activeThread.phone)}</a>{/if}
         {#if ctxClient || ctxLead}
           <!-- One chip cluster, not a chip-per-line stack: kind + tags flow
                together and wrap as a group with even gaps. -->
@@ -1108,14 +1108,14 @@
           <div class="job-mini" data-status={isDone ? 'done' : 'sched'}>
             <div class="jm-top">
               <div>
-                <div class="jm-date mono">{j.date}{j.time ? ' · ' + fmtTime(j.time) : ''}</div>
+                <div class="jm-date num">{relativeDay(j.date)}{j.time ? ' · ' + fmtTime(j.time) : ''}</div>
                 <div class="jm-svc">{j.service || 'Job'}{j.cleaner ? ' · ' + j.cleaner : ''}</div>
               </div>
               <div class="jm-amt">{money(j.total)}</div>
             </div>
             <div class="jm-pills">
               <span class="pill" data-tone={isDone ? 'green' : 'amber'}>{isDone ? 'Done' : 'Scheduled'}</span>
-              {#if isPaid}<span class="pill" data-tone="green">Paid{j.payMethod ? ' · ' + j.payMethod : ''}{j.cashCollector ? ' · ' + j.cashCollector : ''}</span>{/if}
+              {#if isPaid}<span class="pill" data-tone="green">Paid{j.payMethod ? ' · ' + payMethodLabel(j.payMethod) : ''}{j.cashCollector ? ' · ' + j.cashCollector : ''}</span>{/if}
             </div>
             {#if !isDone || !isPaid}
               <div class="jm-actions">
@@ -1126,7 +1126,7 @@
                 {/if}
                 {#if !isPaid}
                   <button class="qa-btn" type="button" data-busy={acting === 'jp:cash:' + j.id} disabled={!!acting} onclick={() => inflight('jp:cash:' + j.id, () => inlineMarkJobPaid(j.id, 'cash'))}>Cash</button>
-                  <button class="qa-btn" type="button" data-busy={acting === 'jp:etransfer:' + j.id} disabled={!!acting} onclick={() => inflight('jp:etransfer:' + j.id, () => inlineMarkJobPaid(j.id, 'etransfer'))}>E-tr</button>
+                  <button class="qa-btn" type="button" data-busy={acting === 'jp:etransfer:' + j.id} disabled={!!acting} onclick={() => inflight('jp:etransfer:' + j.id, () => inlineMarkJobPaid(j.id, 'etransfer'))}>E-transfer</button>
                   <button class="qa-btn" type="button" data-busy={acting === 'jp:card:' + j.id} disabled={!!acting} onclick={() => inflight('jp:card:' + j.id, () => inlineMarkJobPaid(j.id, 'card'))}>Card</button>
                 {/if}
               </div>
@@ -1147,7 +1147,7 @@
               {@const qm = quoteMeta(q)}
               <li class="led">
                 <button class="led-row" type="button" onclick={() => openQuote(q.id ?? q.num)} title="Open quote">
-                  <span class="led-num mono">#{q.num ?? q.id ?? '—'}</span>
+                  <span class="led-num num">#{q.num ?? q.id ?? '—'}</span>
                   <span class="led-main">{q.title || q.service || 'Quote'}</span>
                   <span class="led-amt">{money(quoteAmt(q))}</span>
                 </button>
@@ -1175,12 +1175,12 @@
             {#each ctxUnpaidInvoices.slice(0, 3) as inv (`im-${inv.id}`)}
               <li class="led">
                 <button class="led-row" type="button" onclick={() => openInvoice(inv.id)}>
-                  <span class="led-num mono">#{inv.id || '—'}</span>
+                  <span class="led-num num">#{inv.id || '—'}</span>
                   <span class="led-main">{shortDate(inv.date)}</span>
                   <span class="led-amt">{money(invoiceDue(inv))}</span>
                 </button>
                 <div class="led-acts">
-                  <button class="qa-btn" type="button" data-busy={acting === 'ip:etransfer:' + inv.id} disabled={!!acting} onclick={() => inflight('ip:etransfer:' + inv.id, () => inlineMarkInvoicePaid(inv.id, 'etransfer'))}>Mark paid · E-tr</button>
+                  <button class="qa-btn" type="button" data-busy={acting === 'ip:etransfer:' + inv.id} disabled={!!acting} onclick={() => inflight('ip:etransfer:' + inv.id, () => inlineMarkInvoicePaid(inv.id, 'etransfer'))}>Mark paid · e-transfer</button>
                   <button class="qa-btn" type="button" data-busy={acting === 'ip:cash:' + inv.id} disabled={!!acting} onclick={() => inflight('ip:cash:' + inv.id, () => inlineMarkInvoicePaid(inv.id, 'cash'))}>Cash</button>
                   <button class="qa-btn" type="button" data-busy={acting === 'ip:card:' + inv.id} disabled={!!acting} onclick={() => inflight('ip:card:' + inv.id, () => inlineMarkInvoicePaid(inv.id, 'card'))}>Card</button>
                 </div>
@@ -1273,7 +1273,7 @@
           <dt><Icon name="phone" size={11} /><span class="sr-only">Phone</span></dt>
           <dd>
             <span class="dd-row">
-              <span class="dd-val mono">{formatPhone(c.phone) || '—'}</span>
+              <span class="dd-val num">{formatPhone(c.phone) || '—'}</span>
               {#if c.phone}
                 <a class="reach" href={'tel:' + toE164(c.phone)} title={callTitle(c.name || 'client')} aria-label="Call"><Icon name="phone" size={11} /></a>
                 <button class="reach" type="button" title="Copy number" aria-label="Copy number" onclick={() => copyText(formatPhone(c.phone), 'Number')}><Icon name="copy" size={11} /></button>
@@ -1454,7 +1454,7 @@
           <dt><Icon name="phone" size={11} /><span class="sr-only">Phone</span></dt>
           <dd>
             <span class="dd-row">
-              <span class="dd-val mono">{formatPhone(l.phone || activeThread.phone) || '—'}</span>
+              <span class="dd-val num">{formatPhone(l.phone || activeThread.phone) || '—'}</span>
               {#if l.phone || activeThread.phone}
                 <a class="reach" href={'tel:' + toE164(l.phone || activeThread.phone)} title={callTitle('lead')} aria-label="Call"><Icon name="phone" size={11} /></a>
                 <button class="reach" type="button" title="Copy number" aria-label="Copy number" onclick={() => copyText(formatPhone(l.phone || activeThread.phone), 'Number')}><Icon name="copy" size={11} /></button>

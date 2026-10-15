@@ -1209,31 +1209,31 @@ export function threadInsight(thread, tuning = null) {
   if (p.intent === 'damage') {
     out = { kind: 'damage', label: 'damage', cand };
   } else if (p.intent === 'eta') {
-    out = { kind: 'eta', label: 'eta?', cand: null };
+    out = { kind: 'eta', label: 'asking when', cand: null };
   } else if (p.intent === 'complaint') {
     out = { kind: 'complaint', label: 'unhappy', cand };
   } else if (p.intent === 'reschedule' || p.intent === 'cancel') {
-    out = { kind: p.intent, label: p.intent, cand };
+    out = { kind: p.intent, label: p.intent === 'cancel' ? 'wants to cancel' : 'wants to move it', cand };
   } else if (p.intent === 'referral') {
     out = { kind: 'referral', label: 'referral', cand };
   } else if (p.intent === 'payment') {
-    out = { kind: 'payment', label: 'payment', cand };
+    out = { kind: 'payment', label: 'about payment', cand };
   } else if (p.intent === 'recurring') {
     // Checked BEFORE the bare-date branch below: "every spring, start friday"
     // is a standing plan that happens to name a start date, not a one-off.
-    out = { kind: 'recurring', label: 'regular schedule', cand };
+    out = { kind: 'recurring', label: 'wants it regular', cand };
   } else if (p.intent === 'praise') {
-    out = { kind: 'praise', label: 'happy · review?', cand: null };
+    out = { kind: 'praise', label: 'happy customer', cand: null };
   } else if (cand) {
     out = { kind: 'book', label: cand.label, cand };
   } else if (p.intent === 'book') {
-    out = { kind: 'book', label: 'wants booking', cand: null };
+    out = { kind: 'book', label: 'wants a booking', cand: null };
   } else if (p.intent === 'price') {
-    out = { kind: 'price', label: 'price ?', cand: null };
+    out = { kind: 'price', label: 'asking price', cand: null };
   } else if (p.intent === 'service') {
     // Sits with price, below the bare-date branch: a capability question that
     // also names a day is a booking lead, and the day is the actionable half.
-    out = { kind: 'service', label: 'service ?', cand: null };
+    out = { kind: 'service', label: 'asking about work', cand: null };
   }
   // Urgency + entity counts ride along so a list chip can shout when needed.
   if (out) {

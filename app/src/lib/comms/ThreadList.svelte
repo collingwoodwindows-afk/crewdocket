@@ -32,15 +32,15 @@
     damage: 'damage',
     complaint: 'unhappy',
     cancel: 'cancel',
-    reschedule: 'reschedule',
-    eta: 'eta?',
+    reschedule: 'move it',
+    eta: 'when?',
     book: 'booking',
-    price: 'price ?',
+    price: 'price?',
     referral: 'referral',
     payment: 'payment',
     recurring: 'regular',
     praise: 'happy',
-    service: 'service ?'
+    service: 'work?'
   };
   export function secondAsk(insight) {
     const k = insight && insight.secondaryKinds && insight.secondaryKinds[0];
@@ -1216,8 +1216,18 @@
                      blast behind it stays the two-line row it has always
                      been. -->
                 {@const why = oneMark ? [] : whyFor(it.reasons, insight?.label)}
-                {#if why.length > 0 || due}
+                {#if why.length > 0 || due || (insight && !oneMark)}
                   <div class="th-why">
+                    <!-- The brain read again, for a NARROW list only (see the
+                         container rule): there line 1 is the name alone and
+                         the read prints whole down here, instead of "refe…"
+                         squeezed beside it. Hidden everywhere else. -->
+                    {#if insight && !oneMark}
+                      <span class="brain brain-inline" data-kind={insight.kind} class:urgent={insight.urgent}>
+                        <span class="brain-dot" aria-hidden="true"></span>
+                        <span class="brain-txt">{insight.label}</span>
+                      </span>
+                    {/if}
                     <!-- THE STAGED TEXT THAT IS NOW DUE, first, because it is
                          the only phrase on this line that is a thing to DO
                          rather than a thing that is true. It is still only a
@@ -1515,6 +1525,9 @@
      hover fill, and a cobalt selection rail on the open row. No per-row
      card, no vertical rules, no radius fighting the separators. */
   .tl-list {
+    /* Measured by its own width, not the window's: on the three-pane desk
+       the list is ~300px inside a 1440px screen. */
+    container: tl / inline-size;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1843,6 +1856,25 @@
     flex: none;
   }
   .why-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  /* A NARROW LIST SAYS ONE THING WHOLE. On the desk the list column is
+     ~300px, and every row tried to fit two reads on line 1 and three
+     reasons under the preview — "refe…", "damag… wai… jo…", "wai… want…
+     ow…": fragments of facts, the worst of both. Under 420px the second
+     read and every reason after the first wait for a wider list, and the
+     one that stays has room to print. */
+  .brain.brain-inline { display: none; }
+  @container tl (max-width: 420px) {
+    /* Line 1 is the name; the read moves down beside the first reason, and
+       prints whole. One reason after it, which yields (ellipsis) first. */
+    .th-line1 .brain { display: none; }
+    .brain.brain-inline { display: inline-flex; max-width: none; flex: none; }
+    .th-why > .why ~ .why { display: none; }
+    /* With the read printed here, it is the line's one fact. A reason
+       squeezed in after it printed as "w…" or "waitin…" (the wait is the
+       row's toned time anyway), or repeated it: "damage · damage re…". */
+    .th-why > .brain-inline ~ .why { display: none; }
+  }
   .why[data-tone="accent"]  { --tone: var(--cwc-cobalt-2); }
   .why[data-tone="amber"]   { --tone: var(--amber); }
   /* Red raises the label as well as the dot — "opted out" and "didn't

@@ -1890,9 +1890,13 @@
            Pinned lanes above the inbox: who's waiting on us (oldest first,
            age-toned) and who went quiet with money on the table. Quiet
            editorial sections on desktop; compact chip rails on phones. -->
-      {#if needsReplyLane.length > 0 || quietLane.length > 0}
+      <!-- In "who needs you" order the list below IS the needs-reply lane,
+           ranked — five of the same names printed twice, one above the
+           other. The lane stays for the chronological orders, where it is
+           the only place the waiting are pulled together. -->
+      {#if (needsReplyLane.length > 0 && sortMode !== 'priority') || quietLane.length > 0}
         <section class="radar" aria-label="Reply radar">
-          {#if needsReplyLane.length > 0}
+          {#if needsReplyLane.length > 0 && sortMode !== 'priority'}
             <div class="lane">
               <header class="lane-head">
                 <h2 class="lane-title">Needs reply</h2>

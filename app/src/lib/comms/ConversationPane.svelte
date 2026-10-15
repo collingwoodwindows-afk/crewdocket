@@ -489,7 +489,7 @@
   import { toast } from '../toast.svelte.js';
   import { actionFailed } from '../firestore.js';
   import { fullTs, initials, dayLabel, holdFocus, senderLabel } from './ui.js';
-  import { fmtTime, fmtWhen, MOD_KEY, clockTime, greetClient } from '../format.js';
+  import { fmtTime, fmtWhen, MOD_KEY, clockTime, greetClient, relativeDay } from '../format.js';
   // reviewUrl() THROUGH THE RESOLVER, not REVIEW_URL from format.js.
   // The compiled literal is Sam's own Google Business profile, and this
   // draft is a one-tap review ask sent to a CUSTOMER. Importing the
@@ -2420,10 +2420,10 @@
           {:else if suggestion.kind === 'confirm'}
             <span class="suggest-text">Sounds like a yes —</span>
             <button class="suggest-act primary" type="button" onclick={() => confirmUpcoming(suggestion.job, suggestion.msgId)}>
-              <Icon name="check" size={11} /> Confirm {suggestion.job.date}{suggestion.job.time ? ' · ' + fmtTime(suggestion.job.time) : ''}
+              <Icon name="check" size={11} /> Confirm {relativeDay(suggestion.job.date)}{suggestion.job.time ? ' · ' + fmtTime(suggestion.job.time) : ''}
             </button>
           {:else if suggestion.kind === 'reschedule'}
-            <span class="suggest-text">They want to move {suggestion.job.date} —</span>
+            <span class="suggest-text">They want to move {relativeDay(suggestion.job.date)} —</span>
             {#if suggestion.cand}
               <!-- MOVE, not book. The primary used to open the booking modal,
                    which creates a second job and leaves the first one standing. -->
@@ -2433,7 +2433,7 @@
                 disabled={moving}
                 onclick={() => moveUpcoming(suggestion.job, suggestion.cand, suggestion.msgId)}
               >
-                <Icon name="jobs" size={11} /> {moving ? 'Moving…' : 'Move ' + suggestion.job.date + ' → ' + suggestion.cand.label}
+                <Icon name="jobs" size={11} /> {moving ? 'Moving…' : 'Move ' + relativeDay(suggestion.job.date) + ' → ' + suggestion.cand.label}
               </button>
               <button class="suggest-act" type="button" onclick={() => bookCandidate(suggestion.cand, suggestion.msgId)}>
                 <Icon name="jobs" size={11} /> Book as new
@@ -2443,7 +2443,7 @@
               <Icon name="edit" size={11} /> Open job
             </button>
           {:else if suggestion.kind === 'cancel'}
-            <span class="suggest-text">Cancel request for {suggestion.job.date} —</span>
+            <span class="suggest-text">Cancel request for {relativeDay(suggestion.job.date)} —</span>
             <button class="suggest-act" type="button" onclick={() => { openJob(suggestion.job.id); }}>
               <Icon name="edit" size={11} /> Open job
             </button>
