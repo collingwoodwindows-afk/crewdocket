@@ -147,7 +147,12 @@
     padding: var(--s-3) 0;
     border-bottom: 1px solid var(--line);
   }
-  .row-spacer { width: 40px; flex: none; }
+  /* Settings rows read words-then-switch, the switch at the row's end like
+     every other on/off in Settings; the switch already says on or off, so
+     the "● On" beside it goes. (The spacer held the old left column.) */
+  .row > .sw { order: 3; }
+  .row > .sw ~ .state { display: none; }
+  .row-spacer { display: none; }
   .row-id { flex: 1; min-width: 0; }
   .row-name {
     margin: 0 0 3px;

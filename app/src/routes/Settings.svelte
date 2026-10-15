@@ -1865,7 +1865,6 @@
         <span class="eyebrow">This device</span>
         <h2 class="phead-title">App health</h2>
       </div>
-      <span class="phead-meta">version + force update</span>
     {/snippet}
     <AppHealth />
   </Panel>
@@ -1931,8 +1930,14 @@
             <span class="log-what">
               <span class="log-label">{e.label || e.path}</span>
               <span class="log-move">
-                <span class="log-from num">{auditValue(e, 'from')}</span>
-                <Icon name="arrow-right" size={11} />
+                <!-- A first value has nothing to strike through: "Set to
+                     $0.35", not a crossed-out "default" that never existed. -->
+                {#if e.from == null && e.to != null}
+                  <span class="log-set">Set to</span>
+                {:else}
+                  <span class="log-from num">{auditValue(e, 'from')}</span>
+                  <Icon name="arrow-right" size={11} />
+                {/if}
                 <span class="log-to num">{auditValue(e, 'to')}</span>
               </span>
             </span>
@@ -2653,6 +2658,7 @@
   }
   .log-move :global(svg) { flex: none; opacity: 0.6; }
   .log-from { text-decoration: line-through; opacity: 0.7; }
+  .log-set { color: var(--ink-3); }
   .log-to { color: var(--ink-1); font-weight: 600; }
   .log-who {
     font-size: var(--t-xs);

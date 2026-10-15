@@ -195,6 +195,10 @@
     border-bottom: 1px solid var(--line);
   }
   .row.dim, .quiet.dim { opacity: 0.55; }
+  /* Words, then the switch at the row's end — the Settings way. The master
+     switch says on or off itself; the "● Off" beside it goes. */
+  .row > .sw { order: 3; }
+  .row > .sw ~ .state { display: none; }
   .row-id { flex: 1; min-width: 0; }
   .row-name {
     margin: 0 0 var(--s-1);

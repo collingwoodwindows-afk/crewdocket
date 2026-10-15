@@ -42,7 +42,7 @@
 
 <div class="bk">
   <label class="bk-switch">
-    <input type="checkbox" checked={enabled} disabled={!canEdit || busy} onchange={(e) => save('booking.enabled', e.currentTarget.checked, 'Online booking')} />
+    <input type="checkbox" role="switch" checked={enabled} disabled={!canEdit || busy} onchange={(e) => save('booking.enabled', e.currentTarget.checked, 'Online booking')} />
     <span><b>Let customers pick a day when they accept a quote</b>
       <small>They see only the days you have room on — never how busy you are. The day they pick shows on the quote; you book it with one tap.</small>
     </span>
@@ -77,8 +77,39 @@
 
 <style>
   .bk { display: flex; flex-direction: column; gap: var(--s-4); }
-  .bk-switch { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-  .bk-switch input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-solid); flex-shrink: 0; }
+  /* The same switch as every other on/off in Settings (Add tax by default):
+     a checkbox here was the one tick-box on the page. Still a real checkbox
+     underneath — role="switch", keyboard and label click for free — drawn
+     as a track and knob, sitting at the end of its row. */
+  .bk-switch { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; cursor: pointer; }
+  .bk-switch input {
+    order: 2;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    width: 40px; height: 23px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--bg-3);
+    border: 1px solid var(--panel-line);
+    cursor: pointer;
+    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+  }
+  .bk-switch input::before {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    transition: transform var(--d-norm) var(--ease-out), background var(--d-fast) var(--ease-out);
+  }
+  .bk-switch input:checked { background: var(--accent-solid); border-color: var(--accent-solid); }
+  .bk-switch input:checked::before { transform: translateX(17px); background: #fff; }
+  .bk-switch input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .bk-switch input:disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { .bk-switch input, .bk-switch input::before { transition: none; } }
   .bk-switch span { display: grid; gap: 3px; }
   .bk-switch b { font-size: var(--t-sm); color: var(--ink-0); font-weight: 600; }
   .bk-switch small { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; max-width: 60ch; }

@@ -44,7 +44,7 @@
 
 <div class="rf">
   <label class="rf-switch">
-    <input type="checkbox" checked={cfg.on} disabled={!canEdit || busy} onchange={(e) => toggle(e.currentTarget.checked)} />
+    <input type="checkbox" role="switch" checked={cfg.on} disabled={!canEdit || busy} onchange={(e) => toggle(e.currentTarget.checked)} />
     <span><b>Run a referral program</b>
       <small>Each customer's page gets their own link to your request form. Requests that come through it show who sent them, and once the friend's first job is done you're reminded to say thanks.</small>
     </span>
@@ -77,8 +77,39 @@
 
 <style>
   .rf { display: flex; flex-direction: column; gap: var(--s-4); }
-  .rf-switch { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-  .rf-switch input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-solid); flex-shrink: 0; }
+  /* The same switch as every other on/off in Settings (Add tax by default):
+     a checkbox here was the one tick-box on the page. Still a real checkbox
+     underneath — role="switch", keyboard and label click for free — drawn
+     as a track and knob, sitting at the end of its row. */
+  .rf-switch { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; cursor: pointer; }
+  .rf-switch input {
+    order: 2;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    width: 40px; height: 23px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--bg-3);
+    border: 1px solid var(--panel-line);
+    cursor: pointer;
+    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+  }
+  .rf-switch input::before {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    transition: transform var(--d-norm) var(--ease-out), background var(--d-fast) var(--ease-out);
+  }
+  .rf-switch input:checked { background: var(--accent-solid); border-color: var(--accent-solid); }
+  .rf-switch input:checked::before { transform: translateX(17px); background: #fff; }
+  .rf-switch input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .rf-switch input:disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { .rf-switch input, .rf-switch input::before { transition: none; } }
   .rf-switch span { display: grid; gap: 3px; }
   .rf-switch b { font-size: var(--t-sm); color: var(--ink-0); font-weight: 600; }
   .rf-switch small { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; max-width: 60ch; }

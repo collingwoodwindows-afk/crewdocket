@@ -78,11 +78,11 @@
   <div class="ah-rows">
     <div class="ah-row">
       <span class="ah-k">This device is running</span>
-      <span class="ah-v mono">{checking ? 'checking…' : versionLabel(running)}</span>
+      <span class="ah-v num">{checking ? 'checking…' : versionLabel(running)}</span>
     </div>
     <div class="ah-row">
       <span class="ah-k">Latest deployed</span>
-      <span class="ah-v mono">{checking ? 'checking…' : versionLabel(deployed)}</span>
+      <span class="ah-v num">{checking ? 'checking…' : versionLabel(deployed)}</span>
     </div>
     {#if stale}
       <p class="ah-warn"><Icon name="clock" size={12} /> This device is behind — tap Update to pull the current build.</p>
