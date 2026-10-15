@@ -3166,6 +3166,8 @@
        ~140px of title, vitals, search and folder rail back to the messages —
        the way every phone messaging app gives the thread its own screen. */
     .comms[data-pane="convo"] .comms-band { display: none; }
+    /* An email open on a phone owns the screen too (EmailDeck sets this). */
+    :global(body.comms-email-reader) .comms-band { display: none; }
 
     /* ── Collapsing command band ──
        On the list screen the band is a HEADER, not furniture. Two halves:

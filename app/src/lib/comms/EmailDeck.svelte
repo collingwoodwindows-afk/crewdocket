@@ -78,6 +78,14 @@
   // 900px only one pane shows — tap an email → reader, back (or an edge
   // drag) → list. On desktop both panes render side by side.
   let mobilePane = $state('list'); // 'list' | 'reader'
+  // A phone email, like a phone conversation, owns the whole screen: the
+  // app bar, tab bar and quick-add disc yield (body.comms-convo — Shell's
+  // contract) and Comms folds its folder bar (body.comms-email-reader).
+  $effect(() => {
+    if (!isPhone || mobilePane !== 'reader') return;
+    try { document.body.classList.add('comms-email-reader', 'comms-convo'); } catch (_) {}
+    return () => { try { document.body.classList.remove('comms-email-reader', 'comms-convo'); } catch (_) {} };
+  });
   let isPhone = $state(false);
 
   $effect(() => {
@@ -897,8 +905,6 @@
                   <!-- Same direction glyph the SMS row uses: who spoke last. -->
                   {#if e.repliedAt}
                     <span class="dir out" title="You replied" aria-hidden="true"><Icon name="reply" size={11} /></span>
-                  {:else}
-                    <span class="dir in" title="They sent" aria-hidden="true"><Icon name="forward" size={11} /></span>
                   {/if}
                   <span class="ed-subject" class:strong={!e.read}>{e.subject || '(no subject)'}</span>
                   {#if e.snippet}<span class="ed-snippet">{e.snippet}</span>{/if}
@@ -975,53 +981,65 @@
   <div class="ed-cell ed-cell-read" inert={(isPhone && mobilePane === 'list') || undefined}>
   <Panel span={12} class="pane ed-read-pane">
     {#if selected}
+      <!-- THE MAIL APP'S ORDER: a bar (back · tools), the subject as the
+           title, then who it's from, then the doors to their record. The
+           subject used to sit beside the tools — three lines on a phone —
+           over a stack of "· address · time · name → · Texts →". -->
       <header class="edr-head">
-        <button class="edr-back" type="button" aria-label="Back to email list" onclick={() => mobilePane = 'list'}>
-          <Icon name="arrow-left" size={16} />
-        </button>
-        <span class="edr-avatar" data-kind={selected.matchedKind || 'unknown'}>
-          {initials(selected.fromName || selected.fromEmail)}
-        </span>
-        <div class="edr-id">
-          <h3 class="edr-subject">{selected.subject || '(no subject)'}</h3>
-          <p class="edr-from">
-            <strong>{selected.fromName || selected.fromEmail}</strong>
-            {#if selected.fromName}<span class="mono dim">&lt;{selected.fromEmail}&gt;</span>{/if}
-            {#if selected.receivedAt}
-              <span class="edr-when">{fullTs(selected.receivedAt)}</span>
+        <div class="edr-bar">
+          <button class="edr-back" type="button" aria-label="Back to email list" onclick={() => mobilePane = 'list'}>
+            <Icon name="arrow-left" size={16} />
+          </button>
+          <div class="edr-acts">
+            {#if selected.gmailThreadId}
+              <button class="ic-btn" type="button" title="Open the original in Gmail" aria-label="Open the original in Gmail" onclick={() => openOriginal(selected)}>
+                <Icon name="external" size={14} />
+              </button>
             {/if}
-            {#if selected.repliedAt}
-              <span class="edr-replied"><span class="edr-dot" aria-hidden="true"></span>replied {ts(selected.repliedAt)}</span>
-            {/if}
+            <button class="ic-btn" type="button" title={selected.read ? 'Mark unread  ·  U' : 'Mark read  ·  U'} aria-label={selected.read ? 'Mark unread' : 'Mark read'} onclick={() => toggleRead(selected)}>
+              <Icon name={selected.read ? 'eye-off' : 'eye'} size={14} />
+            </button>
+            <button class="ic-btn" class:on={selected.archived} type="button" title={selected.archived ? 'Unarchive  ·  E' : 'Archive  ·  E'} aria-label={selected.archived ? 'Unarchive' : 'Archive'} onclick={() => toggleArchive(selected)}>
+              <Icon name="archive" size={14} />
+            </button>
+          </div>
+        </div>
+        <h3 class="edr-subject">{selected.subject || '(no subject)'}</h3>
+        <div class="edr-sender">
+          <span class="edr-avatar" data-kind={selected.matchedKind || 'unknown'}>
+            {initials(selected.fromName || selected.fromEmail)}
+          </span>
+          <div class="edr-id">
+            <p class="edr-name">
+              <strong>{selected.fromName || selected.fromEmail}</strong>
+              {#if selected.fromName}<span class="edr-addr">{selected.fromEmail}</span>{/if}
+            </p>
+            <p class="edr-meta">
+              {#if selected.receivedAt}<span class="edr-when">{fullTs(selected.receivedAt)}</span>{/if}
+              {#if selected.repliedAt}
+                <span class="edr-replied"><span class="edr-dot" aria-hidden="true"></span>replied {ts(selected.repliedAt)}</span>
+              {/if}
+            </p>
+          </div>
+        </div>
+        {#if selected.matchedName || selectedThread || selectedPhone}
+          <div class="edr-links">
             {#if selected.matchedName}
               <button class="edr-link" type="button" onclick={() => selected.matchedKind === 'client' ? openClient(selected.matchedId) : openLead(selected.matchedId)}>
-                {selected.matchedName} <Icon name="arrow-right" size={10} />
+                <Icon name={selected.matchedKind === 'client' ? 'client' : 'leads'} size={11} /> {selected.matchedName}
               </button>
             {/if}
             {#if selectedThread}
               <button class="edr-link" type="button" title="Open the text thread with this person" onclick={() => openThread(selectedThread.id)}>
-                Texts · {ts(selectedThread.lastMsgAt)} <Icon name="arrow-right" size={10} />
+                <Icon name="messages" size={11} /> Texts · {ts(selectedThread.lastMsgAt)}
               </button>
             {:else if selectedPhone}
               <button class="edr-link" type="button" disabled={threadBusy} title="Start a text thread with this person" onclick={openTextThread}>
-                Text them <Icon name="arrow-right" size={10} />
+                <Icon name="messages" size={11} /> Text them
               </button>
             {/if}
-          </p>
-        </div>
-        <div class="edr-acts">
-          {#if selected.gmailThreadId}
-            <button class="ic-btn" type="button" title="Open the original in Gmail" aria-label="Open the original in Gmail" onclick={() => openOriginal(selected)}>
-              <Icon name="external" size={14} />
-            </button>
-          {/if}
-          <button class="ic-btn" type="button" title={selected.read ? 'Mark unread  ·  U' : 'Mark read  ·  U'} aria-label={selected.read ? 'Mark unread' : 'Mark read'} onclick={() => toggleRead(selected)}>
-            <Icon name={selected.read ? 'eye-off' : 'eye'} size={14} />
-          </button>
-          <button class="ic-btn" class:on={selected.archived} type="button" title={selected.archived ? 'Unarchive  ·  E' : 'Archive  ·  E'} aria-label={selected.archived ? 'Unarchive' : 'Archive'} onclick={() => toggleArchive(selected)}>
-            <Icon name="archive" size={14} />
-          </button>
-        </div>
+          </div>
+        {/if}
       </header>
 
       {#if !dismissed.has(selected.id) && (deposit || suggestion || draftedReply || selected.matchedKind === 'unknown' || selectedUnpaid)}
@@ -1029,7 +1047,7 @@
              cobalt mark, the read in plain ink, actions in one chip
              vocabulary, a dismiss on the right. -->
         <div class="suggest" role="status">
-          <span class="suggest-eye"><Icon name="reply" size={11} /></span>
+          <span class="suggest-eye"><Icon name={deposit || (!suggestion && selectedUnpaid) ? 'dollar' : suggestion?.cand ? 'calendar' : (!suggestion && !draftedReply && selected.matchedKind === 'unknown') ? 'leads' : 'reply'} size={11} /></span>
           {#if deposit}
             <!-- Money leads. An e-transfer notification that also parses as a
                  payment question is still, first, a payment that arrived. -->
@@ -1045,7 +1063,7 @@
           {:else if suggestion}
             <span class="suggest-text">{suggestText}</span>
           {:else if draftedReply}
-            <span class="suggest-text">The brain wrote a reply —</span>
+            <span class="suggest-text">A reply is written —</span>
           {:else if selected.matchedKind === 'unknown'}
             <span class="suggest-text">Sender isn't in the book —</span>
           {:else if selectedUnpaid}
@@ -1618,13 +1636,25 @@
   /* ═══════════ Reader ═══════════ */
   .edr-head {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
     gap: var(--s-2);
     padding-bottom: var(--s-3);
     border-bottom: 1px solid var(--line);
     flex: none;
   }
+  .edr-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+  .edr-bar .edr-acts { margin-left: auto; }
+  .edr-sender { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
   .edr-id { min-width: 0; flex: 1; }
+  .edr-name { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: var(--t-sm); color: var(--ink-1); }
+  .edr-name strong { font-weight: 600; color: var(--ink-0); }
+  .edr-addr { font-size: var(--t-xs); color: var(--ink-3); overflow-wrap: anywhere; }
+  .edr-meta { margin: 2px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--t-xs); color: var(--ink-3); }
+  .edr-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .edr-links .edr-link {
+    min-height: 32px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid var(--line-2); color: var(--ink-1);
+  }
   /* Sender identity badge — the conversation header's avatar, same kind
      tinting, so the two readers open the same way. */
   .edr-avatar {
@@ -1663,9 +1693,6 @@
   }
   /* Identity line: atoms separated by a rendered separator, so a wrap
      happens BETWEEN facts and never inside "Jun 2 · 3:42 p.m." */
-  .edr-from { margin: 0; font-size: var(--t-label); font-weight: 500; color: var(--ink-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .edr-from > * + *::before { content: '·'; color: var(--ink-3); margin-right: 6px; }
-  .edr-from strong { color: var(--ink-1); font-weight: 600; }
   .edr-link {
     appearance: none; background: none; border: none; padding: 0;
     color: var(--ink-2); font: inherit; font-size: var(--t-label); font-weight: 500;
@@ -2002,6 +2029,24 @@
     /* No hover here — selection mode is the triage surface and the bulk bar
        rides the top of the pane so it stays in reach while scrolling. */
     .ed-acts { display: none; }
+    /* THE SMS INBOX'S PHONE TREATMENT, here too. The pane was still a card
+       inside the page (16px of padding a side), its header said "Email 2 ·
+       2 new" under a folder button already saying "Email 2", and every row
+       reserved a 22px checkbox lane that is empty outside selection mode —
+       so names read "Wendy Lat…". */
+    :global(.ed-list-pane) {
+      padding: 0 !important;
+      background: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .edl-id { display: none; }
+    .edl-tool[aria-label="Density"] { display: none; }
+    .ed-row { grid-template-columns: 36px minmax(0, 1fr) minmax(48px, max-content); padding-left: 8px; }
+    .ed-check { display: none; }
+    .ed-list.picking .ed-row { grid-template-columns: 22px 36px minmax(0, 1fr) minmax(48px, max-content); }
+    .ed-list.picking .ed-check { display: inline-flex; }
     .bulk-bar {
       position: sticky; top: 0; z-index: 3;
       row-gap: 4px;
@@ -2020,6 +2065,21 @@
     /* A long email must not push Reply off the bottom — the actions are the
        floor of the pane, the message scrolls above them. */
     .edr-note { flex-basis: 100%; margin-left: 0; }
+    /* THE READER IS A PAGE ON A PHONE. Head, strip and actions were pinned
+       and only the message scrolled — which left the email itself ~100px
+       between a tall suggestion strip and the footer. Now the whole reader
+       scrolls (subject, sender, the read, the message) and only the reply
+       row stays pinned at the bottom. Not a card inside the page, either. */
+    :global(.ed-read-pane) {
+      padding: var(--s-2) 0 0 !important;
+      background: none !important; border: none !important;
+      border-radius: 0 !important; box-shadow: none !important;
+    }
+    :global(.ed-read-pane .panel-body) { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+    .edr-body { flex: none; overflow: visible; }
+    .edr-actions { position: sticky; bottom: 0; z-index: 2; background: var(--bg-0); }
+    .edr-subject { font-size: var(--t-xl); line-height: 1.2; }
+    .edr-links .edr-link { min-height: 40px; }
     .edr-prose { font-size: var(--t-sm); }
   }
   @supports not (overflow-x: clip) {
