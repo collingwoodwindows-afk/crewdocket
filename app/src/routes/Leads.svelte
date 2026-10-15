@@ -662,6 +662,12 @@
   // "Source: All" filter over "Capture inbound leads from the web form". Until
   // the first lead, it is the day-one state: what lands here, and the form.
   const noLeadsEver = $derived(store.loadState === 'ready' && allLeads.length === 0);
+  // The page before its first lead. The subtitle already says "No leads on
+  // the board yet", so the list's own "Working pipeline · 0 leads" header and
+  // the empty state's "No leads yet" title stand down, and the header's
+  // Request form button leaves the empty state's to stand alone — it was the
+  // same thing said three times, and the same button twice.
+  const firstEmpty = $derived(isAdminUser && viewMode !== 'archive' && !isNarrowed && (dayOne || noLeadsEver) && allLeads.length === 0 && store.loadState !== 'loading');
 
   // Per-column source label for a card's meta line — one word, muted, in the
   // same slot on every card so the eye never hunts for it.
@@ -680,7 +686,7 @@
        — matches Jobs/Invoices/Quotes/Crew/Clients. Pipeline / quoted / won
        headline numbers, then search, source filters + view/layout toggles. -->
   <section class="command-band cb-stack" data-span="12">
-    <div class="cb-head-row">
+    <div class="cb-head-row" class:cb-solo={firstEmpty}>
       <div class="cmd-id">
         <span class="eyebrow">Requests and enquiries</span>
         <h1 class="cmd-title">Leads</h1>
@@ -691,10 +697,12 @@
            the control bar — a different shape, in a different place, for the
            same job on the same instrument. -->
       <div class="cmd-actions">
+        {#if !firstEmpty}
         <button class="imp-btn" type="button" onclick={() => formOpen = true} title="The link customers use to ask you for a quote">
           <Icon name="link" size={14} />
           <span>Request form</span>
         </button>
+        {/if}
         <button class="new-btn" type="button" onclick={newLead} disabled={creating}>
           <Icon name="plus" size={15} />
           <span>{creating ? 'Creating…' : 'New lead'}</span>
@@ -1091,7 +1099,7 @@
     <!-- ───────── List view ─────────
          One primary list panel. Stage filter pills live in the header; rows
          are clean solid tiles with a stage rail. -->
-    <Panel span={12} class="listpanel">
+    <Panel span={12} class={firstEmpty ? 'listpanel leads-first' : 'listpanel'}>
       {#snippet header()}
         <!-- Eyebrow (which view) → title (the honest count) → meta (the money):
              the same three parts every list panel in the cockpit carries. -->
@@ -1144,7 +1152,7 @@
           <EmptyState
             kind="day-one"
             icon="leads"
-            title="No leads yet"
+            title=""
             hint="Requests from your online form land here, and you can add callers by hand — so nobody gets forgotten."
             actionLabel="Get your request form"
             onaction={() => formOpen = true}
@@ -2300,4 +2308,8 @@
      New button would be a second primary for the same verb — same call as
      the phone block above. */
   @media (max-width: 960px) { .cmd-actions .new-btn { display: none; } }
+  :global(.leads-first .panel-head) { display: none !important; }
+  /* With no header button showing on a phone, the empty actions row still
+     wrapped to a line of its own and brought the row gap with it. */
+  .cb-solo { row-gap: 0; }
 </style>
