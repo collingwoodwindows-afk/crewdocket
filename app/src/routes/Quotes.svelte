@@ -683,9 +683,9 @@
                   <span class="radar-state">
                     <!-- Age rides here on a phone, where its own column gives
                          the next step room (same move as the Invoices radar). -->
-                    <span class="radar-age-inline">{qt._age}d ·</span>
+                    <span class="radar-age-inline">{qt._age === 1 ? '1 day' : qt._age + ' days'} ·</span>
                     {#if qt._touches > 0}
-                      <i class="rs-dot" data-tone="amber" aria-hidden="true"></i><span class="nw">chased {qt._touches}×{qt._chasedDays != null && Number.isFinite(qt._chasedDays) ? ' · ' + (qt._chasedDays === 0 ? 'today' : qt._chasedDays + 'd ago') : ''}</span>
+                      <i class="rs-dot" data-tone="amber" aria-hidden="true"></i><span class="nw">chased {qt._touches}×{qt._chasedDays != null && Number.isFinite(qt._chasedDays) ? ' · ' + (qt._chasedDays === 0 ? 'today' : qt._chasedDays === 1 ? 'yesterday' : qt._chasedDays + ' days ago') : ''}</span>
                     {:else if qt._opened}
                       <i class="rs-dot" data-tone="green" aria-hidden="true"></i><span class="nw">opened · ask for the yes</span>
                     {:else}
@@ -693,7 +693,7 @@
                     {/if}
                   </span>
                 </span>
-                <span class="radar-age">{qt._age}d</span>
+                <span class="radar-age">{qt._age === 1 ? '1 day' : qt._age + ' days'}</span>
                 <span class="radar-amt">{money(qt._amt)}</span>
               </button>
             </li>
@@ -718,7 +718,7 @@
     {#snippet header()}
       <!-- Eyebrow (which view) → title (the honest count) → meta (the money):
            the same three parts every list panel in the cockpit carries. -->
-      <div class="phead">
+      <div class="phead list-phead">
         <span class="eyebrow">{(statusFilters.find(f => f.value === filter) || { label: 'All quotes' }).label}</span>
         <h2 class="phead-title">{filtered.length} {filtered.length === 1 ? 'quote' : 'quotes'}</h2>
       </div>
@@ -863,8 +863,12 @@
                     {:else if quote.convertedJobId == null && !quote.convertedInvoiceId}
                       <span class="exp-count">not booked</span>
                     {/if}
+                  {:else if s === 'draft'}
+                    <!-- A draft hasn't gone to anyone, so "expires Thu, Nov 12"
+                         was a deadline on nothing. What it needs is sending. -->
+                    <span class="exp-quiet">not sent yet</span>
                   {:else if expDays != null && expDays > -8 && expDays <= 0 && s !== 'accepted' && s !== 'declined'}
-                    <span class="exp-count" class:exp-urgent={expSoon}>{expDays === 0 ? 'today' : (-expDays) + 'd left'}</span>
+                    <span class="exp-count" class:exp-urgent={expSoon}>{expDays === 0 ? 'expires today' : expDays === -1 ? '1 day left' : (-expDays) + ' days left'}</span>
                   {:else if quote.expires && s !== 'accepted' && s !== 'declined'}
                     <!-- An accepted or declined quote has no deadline left; its
                          old expiry date was noise on a decided row. -->
@@ -1516,7 +1520,6 @@
     box-shadow: 0 1px 0 var(--edge) inset;
   }
   .q-id {
-    font-family: var(--font-mono);
     font-size: var(--t-xs);
     font-weight: 600;
     color: var(--ink-3);
@@ -1581,6 +1584,10 @@
     .cmd-metric:nth-child(odd)::before { display: none; }
   }
   @media (max-width: 720px) {
+    /* The list's header, one quiet line — the chip above names the view. */
+    .list-phead .eyebrow { display: none; }
+    .list-phead .phead-title { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+    .list-phead { align-self: center; }
     .cmd-actions { flex-wrap: wrap; width: 100%; }
     /* One "New quote" on a phone, and it is the disc (its menu puts New quote
        first on this page) — a full-width cobalt slab under the title was a

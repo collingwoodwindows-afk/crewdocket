@@ -1280,10 +1280,15 @@
           { key: 'activity', label: 'Activity' }
         ]}
         facts={[
-          { label: 'For',         value: contactName || 'No client yet' },
+          // "For · Hal Whitmore" under the title "Hal Whitmore — lawn care
+          // quote", and "Deposit · —": two rows that said nothing new. The
+          // name stays only when there's no one on it yet (that IS news);
+          // the number dials; a deposit shows when there is one.
+          ...(!contactName ? [{ label: 'For', value: 'No client yet' }] : []),
           { label: 'Issued',      value: q.date ? dayWithYear(q.date) : '—' },
           { label: 'Valid until', value: q.expires ? dayWithYear(q.expires) : (impliedExpiry ? dayWithYear(impliedExpiry) : '—') },
-          { label: 'Deposit',     value: depositAmt > 0 ? moneyExact(depositAmt) : '—' }
+          ...(depositAmt > 0 ? [{ label: 'Deposit', value: moneyExact(depositAmt) }] : []),
+          ...(contactPhone ? [{ label: 'Phone', value: formatPhone(contactPhone), href: 'tel:' + String(contactPhone).replace(/[^\d+]/g, '') }] : [])
         ]}
         menuItems={[
           ...(c ? [{ key: 'open-client', label: 'Open client', icon: 'client', onclick: () => { const to = c.id; close(); onClient?.(to); } }] : []),
