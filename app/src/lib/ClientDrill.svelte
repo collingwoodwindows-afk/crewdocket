@@ -245,6 +245,8 @@
   // Surface), otherwise the existing individual share link is enough.
   const activeQuotes = $derived(clientQuotes.filter(q => {
     const s = String(q.status || 'draft');
+    // An empty $0 draft is not a proposal to bundle into one link.
+    if (s === 'draft' && !quoteValue(q)) return false;
     return s !== 'declined' && s !== 'expired';
   }));
   // THE CONVERSATION, FOUND TWO WAYS. `threadForClient` matches on the
