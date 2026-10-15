@@ -2593,7 +2593,7 @@
                  When that happens the meter names the character, because the
                  fix is one keystroke and only the operator can make it. -->
             <span class="ce-meter" class:warn={p.segments > 1}>
-              {p.chars} chars · {p.segments} segment{p.segments === 1 ? '' : 's'}{#if p.encoding === 'UCS-2' && p.offenders.length}<span class="ce-why">{' · '}the “{p.offenders[0].char}” cuts segments to {p.perSegment} chars{p.offenders[0].suggestion ? ` (use “${p.offenders[0].suggestion}”)` : ''}</span>{/if}
+              {p.chars} characters · {p.segments === 1 ? '1 text' : p.segments + ' texts'}{#if p.encoding === 'UCS-2' && p.offenders.length}<span class="ce-why">{' · '}the “{p.offenders[0].char}” makes it {p.perSegment} characters to a text{p.offenders[0].suggestion ? ` (use “${p.offenders[0].suggestion}”)` : ''}</span>{/if}
             </span>
           {/if}
           {#if composeMode === 'sms'}
