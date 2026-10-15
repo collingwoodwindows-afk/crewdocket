@@ -2315,10 +2315,12 @@ const computeInvoiceTotals = invoiceTotals;
 // A job booked by the count ("20 windows at $6", lib/unitPrice.js) bills as
 // that count — the customer's invoice reads "20 × $6.00". Any other job, or
 // one whose total was changed since, bills as one line at its total.
+// The unit rides along when the job kept one, so the bill reads
+// "1,800 sq ft × $0.35" rather than a bare count.
 function jobLine(job, total, description) {
   const q = Number(job?.qty), r = Number(job?.unitRate);
   return q > 0 && r > 0 && Math.abs(Math.round(q * r * 100) / 100 - total) < 0.005
-    ? { description, qty: q, rate: r, amount: total }
+    ? { description, qty: q, rate: r, amount: total, ...(job?.unit ? { unit: String(job.unit) } : {}) }
     : { description, qty: 1, rate: total, amount: total };
 }
 
@@ -3575,7 +3577,7 @@ export async function omwJob(id, etaLabel = '') {
  * @throws if clientId or date is missing — a job with no date is invisible
  *         on every surface in the app.
  */
-export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2, cleaner = '', total = 0, service = '', soldBy = null, notes = '', quoteId = null, campaignId = null, qty = null, unitRate = null }) {
+export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2, cleaner = '', total = 0, service = '', soldBy = null, notes = '', quoteId = null, campaignId = null, qty = null, unitRate = null, unit = null }) {
   if (!clientId || !date) throw new Error('quickScheduleJob: clientId + date required');
   const nowIso = new Date().toISOString();
   const who    = viewerName();
@@ -3621,7 +3623,7 @@ export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2
       // about 33 bytes and only the rows a blast actually produced pay it.
       ...(campaignId != null && campaignId !== '' ? { campaignId: String(campaignId) } : {}),
       // Booked by the count: kept so the invoice can say "20 × $6.00".
-      ...(Number(qty) > 0 && Number(unitRate) > 0 ? { qty: Number(qty), unitRate: Number(unitRate) } : {}),
+      ...(Number(qty) > 0 && Number(unitRate) > 0 ? { qty: Number(qty), unitRate: Number(unitRate), ...(unit ? { unit: String(unit).slice(0, 24) } : {}) } : {}),
       createdAt:    nowIso,
       createdBy:    who,
       lastEditedAt: nowIso,

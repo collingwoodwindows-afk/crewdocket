@@ -229,6 +229,11 @@ export function normalizeInvoiceItems(inv) {
     // byte-identical shape — mintInvoiceShare spreads these straight into the
     // customer's share doc.
     if (it?.percent) row.percent = true;
+    // A counted line's unit WORD ("per sq ft") so the customer reads "1,800
+    // sq ft × $0.35". Only a string: some legacy rows used `unit` for a unit
+    // PRICE (a number), which must never print as a word. Copied only when
+    // present, like `percent`.
+    if (typeof it?.unit === 'string' && /[a-z]/i.test(it.unit)) row.unit = it.unit.slice(0, 24);
     return row;
   }).filter(r => r.description || r.amount !== 0);
   return rows.length > 0 ? rows : null;

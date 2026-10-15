@@ -45,6 +45,7 @@
   import { haptic, HAPTIC } from './haptics.js';
   import DrillShell from './DrillShell.svelte';
   import InlineEdit from './InlineEdit.svelte';
+  import { isWholeJob, unitPlural } from './unitPrice.js';
   import ActivityFeed from './ActivityFeed.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
   import SendComposer from './SendComposer.svelte';
@@ -1249,7 +1250,8 @@
                            right-aligned "Qty" and "Rate" headings, which is the
                            one place the two builders looked like different
                            tools doing the same job. -->
-                      <span class="il-num il-qty">
+                      <!-- On a phone the count names its unit ("Sq ft 1800"), as on a quote. -->
+                      <span class="il-num il-qty" data-q={!it.unit || isWholeJob(it.unit) ? 'Qty' : (u => u.charAt(0).toUpperCase() + u.slice(1))(unitPlural(it.unit))}>
                         <InlineEdit type="number" value={it.qty ?? 1} onsave={(v) => saveBuildItem(i, 'qty', v)} format={(v) => String(v || 1)} />
                       </span>
                       <span class="il-num il-rate">
@@ -2017,7 +2019,7 @@
        itself. Amount needs no label — it's the money on the right rail. */
     .il-qty::before,
     .il-rate::before {
-      content: 'Qty';
+      content: attr(data-q);
       flex: none;
       margin-right: 6px;
       font-size: var(--t-label); font-weight: 600; color: var(--ink-3);

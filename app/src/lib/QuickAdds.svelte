@@ -187,7 +187,7 @@
         notes: nj.notes,
         // Booked by the count (and the total still is that count): the
         // invoice bills it as "20 × $6.00".
-        ...(njPer && njQtyTotal != null && tot.value === njQtyTotal ? { qty: parseFloat(String(njQty).replace(/,/g, '')), unitRate: Number(njPer.rate) } : {})
+        ...(njPer && njQtyTotal != null && tot.value === njQtyTotal ? { qty: parseFloat(String(njQty).replace(/,/g, '')), unitRate: Number(njPer.rate), unit: njPer.unit } : {})
       }, { source: 'v2-quickadd' });
       njRemember();
       toast.success('Job created · ' + (njClient?.name || ''));

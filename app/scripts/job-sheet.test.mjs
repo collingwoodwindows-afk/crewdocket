@@ -46,16 +46,17 @@ ok(/\{moneyExact\(svc\.rate\)\}\{perLabel\(svc\.unit\)\}/.test(qs), 'Book: the c
 ok(/if \(preset && !Number\(total\)\) pickService\(preset\);/.test(qs), 'Book: a service handed in prices itself the way a tap would');
 
 // ── The count reaches the invoice ─────────────────────────────────────────
-ok(/\.\.\.\(njPer && njQtyTotal != null && tot\.value === njQtyTotal \? \{ qty: parseFloat\(String\(njQty\)\.replace\(\/,\/g, ''\)\), unitRate: Number\(njPer\.rate\) \} : \{\}\)/.test(qa), 'New job keeps the count, while the total is still that count');
-ok(/\.\.\.\(perSvc && countSum != null && Number\(total\) === countSum \? \{ qty: parseFloat\(String\(count\)\.replace\(\/,\/g, ''\)\), unitRate: Number\(perSvc\.rate\) \} : \{\}\)/.test(qs), 'Book keeps the count, while the total is still that count');
+ok(/\.\.\.\(njPer && njQtyTotal != null && tot\.value === njQtyTotal \? \{ qty: parseFloat\(String\(njQty\)\.replace\(\/,\/g, ''\)\), unitRate: Number\(njPer\.rate\), unit: njPer\.unit \} : \{\}\)/.test(qa), 'New job keeps the count and its unit, while the total is still that count');
+ok(/\.\.\.\(perSvc && countSum != null && Number\(total\) === countSum \? \{ qty: parseFloat\(String\(count\)\.replace\(\/,\/g, ''\)\), unitRate: Number\(perSvc\.rate\), unit: perSvc\.unit \} : \{\}\)/.test(qs), 'Book keeps the count and its unit, while the total is still that count');
 const store = readFileSync(new URL('../src/lib/store.svelte.js', import.meta.url), 'utf8');
-ok(/\.\.\.\(Number\(qty\) > 0 && Number\(unitRate\) > 0 \? \{ qty: Number\(qty\), unitRate: Number\(unitRate\) \} : \{\}\)/.test(store), 'quickScheduleJob stores it (omitted otherwise)');
+ok(/\.\.\.\(Number\(qty\) > 0 && Number\(unitRate\) > 0 \? \{ qty: Number\(qty\), unitRate: Number\(unitRate\), \.\.\.\(unit \? \{ unit: String\(unit\)\.slice\(0, 24\) \} : \{\}\) \} : \{\}\)/.test(store), 'quickScheduleJob stores it, unit too (omitted otherwise)');
 ok((store.match(/jobLine\(job, totals\.total, /g) || []).length === 2, 'both the new auto-invoice and its refresh bill through jobLine');
 const jl = /function jobLine\(job, total, description\) \{[\s\S]*?\n\}/.exec(store);
 ok(!!jl, 'jobLine is defined');
 if (jl) {
   const jobLine = new Function(jl[0] + '; return jobLine;')();
   eq(jobLine({ qty: 20, unitRate: 6 }, 120, 'Windows'), { description: 'Windows', qty: 20, rate: 6, amount: 120 }, '20 × $6 bills as the count');
+  eq(jobLine({ qty: 1800, unitRate: 0.35, unit: 'per sq ft' }, 630, 'House wash'), { description: 'House wash', qty: 1800, rate: 0.35, amount: 630, unit: 'per sq ft' }, 'a counted job carries its unit onto the bill');
   eq(jobLine({ qty: 3, unitRate: 0.335 }, 1.01, 'x'), { description: 'x', qty: 3, rate: 0.335, amount: 1.01 }, 'rounded to the cent still counts');
   eq(jobLine({ qty: 20, unitRate: 6 }, 150, 'Windows'), { description: 'Windows', qty: 1, rate: 150, amount: 150 }, 'a total changed since bills as one line');
   eq(jobLine({}, 95, 'Mow'), { description: 'Mow', qty: 1, rate: 95, amount: 95 }, 'a job with no count is one line, as before');

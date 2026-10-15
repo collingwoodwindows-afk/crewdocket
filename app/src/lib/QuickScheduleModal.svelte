@@ -142,6 +142,15 @@
         // asks how many, a flat one fills an empty total.
         const preset = service ? book.find((s) => s.label === service) : null;
         if (preset && !Number(total)) pickService(preset);
+        else if (preset?.priced && Number(preset.rate) > 0 && !isWholeJob(preset.unit)) {
+          // A repeat visit arrives with last time's total ($630). When that is
+          // a whole count of the rate, it opens AS the count — "1800 × $0.35"
+          // — so the job (and its invoice) keep the square feet.
+          const n = Number(total) / Number(preset.rate);
+          if (Math.round(n) > 0 && Math.abs(n - Math.round(n)) < 0.001) {
+            perSvc = preset; count = String(Math.round(n)); chipSeededTotal = true;
+          }
+        }
       });
     }
     prevOpen = isOpen;
@@ -264,7 +273,7 @@
         campaignId,
         // Booked by the count (and the total still is that count): the
         // invoice bills it as "20 × $6.00".
-        ...(perSvc && countSum != null && Number(total) === countSum ? { qty: parseFloat(String(count).replace(/,/g, '')), unitRate: Number(perSvc.rate) } : {})
+        ...(perSvc && countSum != null && Number(total) === countSum ? { qty: parseFloat(String(count).replace(/,/g, '')), unitRate: Number(perSvc.rate), unit: perSvc.unit } : {})
       });
       // Say when, not what the screen is about to do ("opening job").
       toast.success(`Booked · ${relativeDay(date)}${time ? ' at ' + fmtTime(time) : ''}`);
