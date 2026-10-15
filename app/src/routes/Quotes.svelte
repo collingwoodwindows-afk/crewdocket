@@ -494,7 +494,9 @@
         <h1 class="cmd-title">Quotes</h1>
         <p class="cmd-sub">
           {#if kpis.total > 0}
-            <span class="nw">{kpis.sent + kpis.viewed + kpis.draft} open</span> · <span class="nw">{kpis.accepted} won</span> · <span class="nw">{kpis.declined} declined</span>
+            <!-- Won and declined once there are some: "0 won · 0 declined" under a
+                 new business's first two quotes read as a scorecard of nothing. -->
+            <span class="nw">{kpis.sent + kpis.viewed + kpis.draft} open</span>{#if kpis.accepted > 0}{' · '}<span class="nw">{kpis.accepted} won</span>{/if}{#if kpis.declined > 0}{' · '}<span class="nw">{kpis.declined} declined</span>{/if}
           {:else}
             Your first quote shows up here
           {/if}
