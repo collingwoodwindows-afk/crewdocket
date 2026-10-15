@@ -460,8 +460,9 @@
   import {
     comms, sendSMS, handoffSentence, addInternalNote, deleteInternalNote, renderTemplate, getTemplates,
     reminderLabel, fireStagedReminder, discardStagedReminder,
-    SMART_REPLIES, formatPhone
+    formatPhone
   } from '../comms.svelte.js';
+  import { SMART_REPLIES } from './smartReplies.js';
   // The key scheme for a per-thread draft, and the broadcast the route's
   // draft markers listen to. One module, so the pane and the inbox can never
   // disagree about which threads hold unsent text.

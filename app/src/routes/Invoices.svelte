@@ -1101,7 +1101,10 @@
             <span class="cell-chase" title="Chased {chaseTouches} time{chaseTouches === 1 ? '' : 's'}"><i class="rs-dot" data-tone="amber" aria-hidden="true"></i>chased {chaseTouches}×</span>
           {/if}
         </span>
-        <span class="cell-right cell-amt r-amt" class:amt-paid={paid}>{money(invDue(inv))}</span>
+        <!-- A row is one invoice: its amount to the cent, as the customer
+             sees it ("$711.90" — the row said "$712" over the sheet's $711.90).
+             Sums above stay in round dollars. -->
+        <span class="cell-right cell-amt r-amt" class:amt-paid={paid}>{moneyExact(invDue(inv))}</span>
       {/snippet}
 
       <!-- ───────── THE PHONE ROW ─────────
@@ -1130,7 +1133,7 @@
           <span class="prow-1">
             <span class="ava" style="background: {avatarColor(name)}" aria-hidden="true">{initials(name)}</span>
             <span class="prow-name">{name}</span>
-            <span class="prow-amt" class:amt-paid={paid}>{money(invDue(inv))}</span>
+            <span class="prow-amt" class:amt-paid={paid}>{moneyExact(invDue(inv))}</span>
           </span>
           <span class="prow-2">
             <i class="pr-dot" data-tone={bucket.tone} aria-hidden="true"></i>

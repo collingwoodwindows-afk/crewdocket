@@ -1520,7 +1520,7 @@
                   recordId={client.id}
                   title="Property photos"
                   canDelete={canManage()}
-                  emptyHint="Shots of the place itself — the gate code, the tricky spots, where things go, the damage that was already there. They stay on the record, so whoever shows up next has seen it before they arrive."
+                  emptyHint="The gate, the tricky spots, damage that was already there — whoever comes next sees it before they arrive."
                 />
 
                 <!-- Only when something is booked: "Nothing booked" is in the

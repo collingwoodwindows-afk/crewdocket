@@ -848,6 +848,12 @@
     padding: 2px var(--s-1, 4px);
   }
   .day-row::-webkit-scrollbar { display: none; }
+  /* A desk modal has room for the week on two lines; sideways scrolling
+     is a phone gesture (it cut "Tue" in half with no scrollbar to say so). */
+  @media (min-width: 721px) {
+    .day-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+    .day-row .day { min-width: 0; flex: 1 0 calc(25% - 6px); }
+  }
   .day {
     position: relative;
     flex: none;

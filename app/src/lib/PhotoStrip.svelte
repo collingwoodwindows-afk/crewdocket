@@ -44,7 +44,6 @@
   // deletes mis-shots constantly and that stays one tap.
 
   import Icon from './Icon.svelte';
-  import EmptyState from './EmptyState.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
   // The overlay kernel — one scroll-lock census, one Escape stack, one Tab
   // trap, one exit ghost. The lightbox is a layer like any other and must not
@@ -71,7 +70,7 @@
     prefix = '',
     title = 'Photos',
     /** Copy for the first-run empty. Override for a non-job surface. */
-    emptyHint = 'Before-and-after shots settle damage disputes, let the office check the work without driving out, and give an invoice its proof of completion.',
+    emptyHint = 'Before and after shots: proof on the invoice, and the answer to a damage claim.',
     /** Read-only surface (a customer-facing view, an archived record). */
     readonly = false,
     canDelete = true,
@@ -455,10 +454,11 @@
       {#if total > 0}<span class="ps-count num">{total}</span>{/if}
     </h3>
 
-    <!-- Hidden while the empty state below shows the same two buttons —
-         "Take photo · Choose" over "Take photo · Choose from library" was
-         one decision asked twice. Uploading still shows Stop here. -->
-    {#if !readonly && prefixPath && (uploading || loading || loadError || tiles.length > 0)}
+    <!-- The add buttons live here, empty or not. An empty strip was a
+         centred icon, a three-line paragraph and two full-width buttons —
+         the biggest thing on a finished job's sheet. Now it is this row and
+         one quiet line. Uploading shows Stop here. -->
+    {#if !readonly && prefixPath}
       <div class="ps-add">
         {#if uploading}
           <button class="ps-btn ps-btn-quiet" type="button" onclick={cancelUpload}>Stop</button>
@@ -532,17 +532,7 @@
     {#if readonly || !prefixPath}
       <p class="ps-note ps-note-quiet">No photos on this record.</p>
     {:else}
-      <EmptyState
-        icon="image"
-        kind="first-run"
-        {compact}
-        title="No photos here yet"
-        hint={emptyHint}
-        actionLabel={touch ? 'Take photo' : 'Add photos'}
-        onaction={touch ? openCamera : openLibrary}
-        secondaryLabel={touch ? 'Choose from library' : ''}
-        onsecondary={touch ? openLibrary : null}
-      />
+      <p class="ps-note ps-note-quiet ps-empty">{emptyHint}</p>
     {/if}
   {:else}
     <div class="ps-grid">
@@ -931,6 +921,7 @@
     overflow-wrap: anywhere;
   }
   .ps-note-quiet { color: var(--ink-3); }
+  .ps-empty { margin: 0; line-height: 1.5; }
   .ps-note-name { color: var(--ink-1); font-weight: 600; }
   /* Tone as dots, never as a wash. */
   .ps-dot {

@@ -304,8 +304,9 @@ ok('the templates bill 15 segments (the original eleven 14, not 23)', templateSe
 // SMART_REPLIES are chip labels that get dropped into the composer verbatim,
 // so every one of them is also a sent body.
 {
-  const start = commsSrc.indexOf('export const SMART_REPLIES');
-  const block = commsSrc.slice(start, commsSrc.indexOf('\n};', start));
+  const repliesSrc = src('app/src/lib/comms/smartReplies.js');
+  const start = repliesSrc.indexOf('export const SMART_REPLIES');
+  const block = repliesSrc.slice(start, repliesSrc.indexOf('\n};', start));
   const re = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
   let m, n = 0;
   while ((m = re.exec(block))) {
