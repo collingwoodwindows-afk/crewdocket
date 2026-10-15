@@ -31,6 +31,7 @@
   import { applyTemplate } from './quoteTemplates.js';
   import { draftItems, leadSeed } from './aiDraft.js';
   import { autofocus } from './actions.js';
+  import { isWholeJob, unitPlural } from './unitPrice.js';
   import DrillShell from './DrillShell.svelte';
   import InlineEdit from './InlineEdit.svelte';
   import ConfirmInline from './ConfirmInline.svelte';
@@ -448,10 +449,23 @@
   });
   // The price book is the owner's (Settings is owner-only).
   const canEditBook = $derived(isAdminView());
+  // A service sold by the square foot (or window, or hour) lands as one unit
+  // — "1 × $0.35" made a $0.40 quote. The new line asks how many right under
+  // itself, the way the booking sheet does, until a count is set.
+  let askCount = $state([]);
+  let countDraft = $state({});
+  async function commitCount(i, it) {
+    const n = parseFloat(String(countDraft[it._key] ?? '').replace(/,/g, ''));
+    if (!(n > 0)) return;
+    await saveItem(i, 'qty', n);
+    askCount = askCount.filter((k) => k !== it._key);
+  }
   async function addFromCatalog(svc) {
     const qty = svc.unit === 'flat' ? 1 : 1;
+    const key = newItemKey();
+    if (svc.priced && Number(svc.rate) > 0 && !isWholeJob(svc.unit)) askCount = [...askCount, key];
     const next = [...items, {
-      _key: newItemKey(),
+      _key: key,
       kind: 'item',
       description: svc.label,
       qty,
@@ -1609,7 +1623,9 @@
                       <!-- Editable cells are wrapped so they can be pinned to
                            the same right rail as their column headers — bare
                            InlineEdits sat flush LEFT under "Qty" and "Rate". -->
-                      <span class="il-num il-qty">
+                      <!-- On a phone the cell names itself by its unit: "Sq ft 1800",
+                           not "Qty 1800". -->
+                      <span class="il-num il-qty" data-q={!it.unit || isWholeJob(it.unit) ? 'Qty' : (u => u.charAt(0).toUpperCase() + u.slice(1))(unitPlural(it.unit))}>
                         <InlineEdit type="number" value={it.qty ?? 1} onsave={(v) => saveItem(i, 'qty', v)} format={(v) => String(v || 1)} />
                       </span>
                       <!-- Flagged lines edit their MENU price (optRate) — the
@@ -1627,6 +1643,15 @@
                       <span class="il-amt num right">{isDisc ? '−' + moneyExact(discountValueOf(it, grossSubtotal)) : moneyExact((isTier || isOpt) ? menuAmountOf(it) : lineAmountOf(it))}</span>
                       <button class="rm-btn" type="button" onclick={() => removeItem(i)} title="Remove"><Icon name="trash" size={12} /></button>
                     </div>
+                    {#if askCount.includes(it._key)}
+                      <form class="count-ask" onsubmit={(e) => { e.preventDefault(); commitCount(i, it); }}>
+                        <label class="ca-label" for="ca-{it._key}">How many {unitPlural(it.unit)}?</label>
+                        <input id="ca-{it._key}" class="ca-in num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="done"
+                          bind:value={countDraft[it._key]} use:autofocus />
+                        <span class="ca-sum num">× {moneyExact(it.rate)}{parseFloat(countDraft[it._key]) > 0 ? ' = ' + moneyExact(parseFloat(String(countDraft[it._key]).replace(/,/g, '')) * Number(it.rate)) : ''}</span>
+                        <button class="ca-ok" type="submit" disabled={!(parseFloat(countDraft[it._key]) > 0)}>Set</button>
+                      </form>
+                    {/if}
                   {/each}
                 </div>
               {/if}
@@ -1647,7 +1672,10 @@
                   <button class="cat-chip cat-asked" type="button" onclick={() => addFromCatalog(askedSvc)}>
                     <span class="cat-ic"><Icon name={askedSvc.icon} size={13} /></span>
                     <span class="cat-text">
-                      <span class="cat-label">They asked for {askedSvc.label}</span>
+                      <!-- A lead ASKED for it; a client's quote starts from what they
+                           usually have — "They asked for" over a regular's usual
+                           service put words in their mouth. -->
+                      <span class="cat-label">{l?.service && String(l.service).trim().toLowerCase() === String(askedSvc.label).trim().toLowerCase() ? 'They asked for' : 'Their usual:'} {askedSvc.label}</span>
                       <span class="cat-rate">{#if askedSvc.priced}{moneyExact(askedSvc.rate)} · {askedSvc.unit}{:else}<span class="dim">no price yet · {askedSvc.unit}</span>{/if}</span>
                     </span>
                     <span class="cat-plus"><Icon name="plus" size={12} /></span>
@@ -2115,6 +2143,42 @@
   /* ── Line items read as a ledger: hairline rules only, right-aligned
      tabular figures, no per-row card border or fill. ── */
   .items-table { display: flex; flex-direction: column; }
+  .count-ask {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 8px 0 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ca-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); }
+  @media (max-width: 720px) { .ca-label { flex-basis: 100%; } .ca-ok { margin-left: auto; } }
+  .ca-in {
+    width: 110px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--accent-edge);
+    border-radius: var(--r-md);
+    background: var(--bg-2, rgba(255,255,255,0.03));
+    color: var(--ink-0);
+    font: inherit;
+    font-size: 16px;
+  }
+  .ca-in:focus { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .ca-sum { font-size: var(--t-sm); color: var(--ink-2); }
+  .ca-ok {
+    min-height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: var(--r-pill);
+    background: var(--accent-solid);
+    color: #fff;
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ca-ok:disabled { opacity: 0.45; cursor: default; }
   .items-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 60px 100px 110px 28px;
@@ -2476,7 +2540,7 @@
        itself. Amount needs no label — it's the money on the right rail. */
     .il-qty::before,
     .il-rate::before {
-      content: 'Qty';
+      content: attr(data-q);
       flex: none;
       margin-right: 6px;
       font-size: var(--t-label); font-weight: 600; color: var(--ink-3);
@@ -2529,8 +2593,10 @@
      (8px padding + 44px delete track + 6px gap). Same rule in the invoice
      builder — the two tables are one component in two files. */
   @media (max-width: 480px) {
+    /* Equal thirds again: a count is no longer one digit ("Sq ft 1800"),
+       and the shrunken first track ran its pencil into "Rate". */
     .items-row {
-      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
       column-gap: 6px;
       padding: 10px 8px;
     }

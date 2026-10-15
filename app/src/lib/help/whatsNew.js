@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-15', title: 'Quote by the square foot', help: 'send-a-quote',
+    body: 'Add a service sold by the square foot, the window or the hour and the quote asks how many right under the line: 1,800 × $0.25 = $450. The line reads “Sq ft 1800”, not “Qty”.' },
   { date: '2026-10-15', title: 'Booking, one screen', help: 'book-a-job',
     body: 'Pick the day from a row — Today, Tomorrow, Sat — and a service priced by the square foot asks how many and works out the price. A job days away offers “Ask them to confirm”, the text already written.' },
   { date: '2026-10-15', title: 'A price book you fill in a minute', help: 'set-your-prices',

@@ -2060,7 +2060,8 @@
      share to them. Same rule in the quote builder. */
   @media (max-width: 480px) {
     .items-row {
-      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+      /* Equal thirds: a count booked by the square foot is four digits. */
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
       column-gap: 6px;
       padding: 10px 8px;
     }
