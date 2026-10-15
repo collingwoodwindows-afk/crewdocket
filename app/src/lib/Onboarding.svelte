@@ -291,6 +291,7 @@
   import { livePriceBook } from './catalog.js';
   import { route } from './router.svelte.js';
   import { guide } from './guideState.svelte.js';
+  import { openJob, openInvoice } from './drills.svelte.js';
 
   let { autoOpen = 'empty-db' } = $props();
 
@@ -479,7 +480,14 @@
       id: 'done',
       label: 'Mark it done',
       line: 'When the work is finished, open the job and mark it done. That one tap is what closes the day — it also writes the invoice, so you never bill from memory.',
-      action: { label: 'Open jobs', href: '#/jobs' },
+      // With one job on the books, the button opens THAT job — "Open jobs"
+      // was a list of one to tap through.
+      get action() {
+        const open = store.jobs.filter((j) => !isJobDone(j));
+        return open.length === 1
+          ? { label: 'Open the job', run: () => openJob(open[0].id) }
+          : { label: 'Open jobs', href: '#/jobs' };
+      },
       check: () => {
         const n = store.jobs.filter(isJobDone).length;
         return { done: n > 0, note: n === 1 ? '1 job wrapped' : `${n} jobs wrapped` };
@@ -489,7 +497,12 @@
       id: 'send',
       label: 'Send the invoice',
       line: 'The finished job already wrote the invoice. Open it and send it — the customer gets a page with the total and how to pay you.',
-      action: { label: 'Open invoices', href: '#/invoices' },
+      get action() {
+        const waiting = store.invoices.filter((i) => !isInvoicePaid(i) && !i.sentAt);
+        return waiting.length === 1
+          ? { label: 'Open the invoice', run: () => openInvoice(waiting[0].id) }
+          : { label: 'Open invoices', href: '#/invoices' };
+      },
       // No signal exists for "a link was texted" — the app doesn't record it.
       // So this one is honest about being a manual tick…
       check: null,
@@ -513,7 +526,12 @@
       id: 'paid',
       label: 'Get paid',
       line: 'When the money lands, log it on the invoice. That is the whole loop closed — the dashboard, the profit page and crew pay all read from this one mark.',
-      action: { label: 'Open invoices', href: '#/invoices' },
+      get action() {
+        const owing = store.invoices.filter((i) => !isInvoicePaid(i));
+        return owing.length === 1
+          ? { label: 'Open the invoice', run: () => openInvoice(owing[0].id) }
+          : { label: 'Open invoices', href: '#/invoices' };
+      },
       // Two signals, and the note has to match the one that actually fired.
       // It used to report the INVOICE count unconditionally, so a workspace
       // whose only evidence was a logged payment ticked the step green and
@@ -802,6 +820,9 @@
       window.dispatchEvent(new CustomEvent(step.action.event));
       // Same as a link below: the sheet it opened is the thing to look at,
       // not a second sheet stacked under it.
+      minimize();
+    } else if (step.action?.run) {
+      step.action.run();
       minimize();
     } else if (step.action?.href) {
       location.hash = step.action.href.replace(/^#/, '');

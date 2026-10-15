@@ -566,33 +566,45 @@
       </div>
     </div>
 
+    <!-- Each figure arrives when it can say something. A one-client book
+         read "$0 lifetime · VIP clients 0 · Rebook radar 0 · everyone is
+         current": four answers to questions nobody could ask yet. The top
+         10% of fewer than ten clients is nobody; a radar needs a rhythm. -->
+    {#if totalRevenue > 0 || totalUnpaid > 0 || bookCount >= 5}
     <div class="cmd-metrics">
-      <Metric
-        label="Lifetime revenue"
-        value={money(totalRevenue)}
-        sub="{filtered.length} of {bookCount} visible"
-        tone="gold"
-        delta={revTrend}
-      />
+      {#if totalRevenue > 0 || bookCount >= 5}
+        <Metric
+          label="Lifetime revenue"
+          value={money(totalRevenue)}
+          sub={filtered.length === bookCount ? `${bookCount} ${bookCount === 1 ? 'client' : 'clients'}` : `${filtered.length} of ${bookCount} shown`}
+          tone="gold"
+          delta={revTrend}
+        />
+      {/if}
       <Metric
         label="Outstanding"
         value={money(totalUnpaid)}
         sub={totalUnpaid > 0 ? 'across unpaid invoices' : 'all paid up'}
         tone={totalUnpaid > 0 ? 'negative' : 'neutral'}
       />
-      <Metric
-        label="VIP clients"
-        value={String(vipCount)}
-        sub="top 10% by revenue"
-        tone={vipCount > 0 ? 'cobalt' : 'neutral'}
-      />
-      <Metric
-        label="Rebook radar"
-        value={String(overdueCount)}
-        sub={overdueCount > 0 ? money(rebookValue) + ' of past business' : 'everyone is current'}
-        tone={overdueCount > 0 ? 'gold' : 'neutral'}
-      />
+      {#if bookCount >= 10}
+        <Metric
+          label="VIP clients"
+          value={String(vipCount)}
+          sub="top 10% by revenue"
+          tone={vipCount > 0 ? 'cobalt' : 'neutral'}
+        />
+      {/if}
+      {#if bookCount >= 5 || overdueCount > 0}
+        <Metric
+          label="Rebook radar"
+          value={String(overdueCount)}
+          sub={overdueCount > 0 ? money(rebookValue) + ' of past business' : 'everyone is current'}
+          tone={overdueCount > 0 ? 'gold' : 'neutral'}
+        />
+      {/if}
     </div>
+    {/if}
 
     <div class="cmd-controls">
       <label class="cmd-search">
@@ -897,10 +909,14 @@
                   <span class="cli-stat-val cli-rev num">{money(c._revenue)}</span>
                 {:else if c._booked > 0}
                   <span class="cli-stat-val num cli-muted" title="Booked, not done yet">{money(c._booked)}</span>
+                {:else if c._jobs > 0}
+                  <!-- Work done, nothing collected yet: "$0 collected", not a
+                       dash over "1 job" that read as missing data. -->
+                  <span class="cli-stat-val num cli-muted">{money(0)}</span>
                 {:else}
                   <span class="cli-stat-val num cli-muted">—</span>
                 {/if}
-                <span class="cli-stat-label">{c._revenue <= 0 && c._booked > 0 ? 'booked · ' : ''}{c._jobs > 0 ? c._jobs + (c._jobs === 1 ? ' job' : ' jobs') : 'no jobs'}</span>
+                <span class="cli-stat-label">{c._revenue <= 0 && c._booked > 0 ? 'booked · ' : c._revenue <= 0 && c._jobs > 0 ? 'collected · ' : ''}{c._jobs > 0 ? c._jobs + (c._jobs === 1 ? ' job' : ' jobs') : 'no jobs'}</span>
               </span>
 
               <span class="cli-stat cli-owedcell">
