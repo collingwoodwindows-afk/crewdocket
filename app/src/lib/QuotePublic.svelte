@@ -206,6 +206,14 @@
   // a customer reached the end of this document and had nothing to act on.
 
   import { moneyCents as money, daysSince, toDateString, todayISO, formatPhone, initials } from './format.js';
+  import { isWholeJob, unitWord, unitPlural } from './unitPrice.js';
+  // "1,800 sq ft × $0.25", not "1800 × $0.25" — the count in the customer's
+  // words, with its thousands comma and its unit.
+  const countWords = (it) => {
+    const n = Number(it.qty) || 0;
+    const u = it.unit && !isWholeJob(it.unit) ? ' ' + (n === 1 ? unitWord(it.unit) : unitPlural(it.unit)) : '';
+    return n.toLocaleString('en-CA') + u;
+  };
   import { letterhead, ownerFirstName, taxLabel, website, websiteUrl } from './business.js';
   import { fnUrl, shareTokenFromLocation } from './env.js';
   import Icon from './Icon.svelte';
@@ -984,7 +992,7 @@
             {#if isTierLine(it)}<span class="doc-unit">{tierLabel(it.tier)} package</span>{/if}
             {#if isOptionLine(it)}<span class="doc-unit">add-on</span>{/if}
             {#if isDisc && it.percent}<span class="doc-unit">({Number(it.rate) || 0}%)</span>{/if}
-            {#if !isDisc && (Number(it.qty) || 1) > 1 && Number(it.rate) > 0}<span class="doc-sub num">{Number(it.qty)} × {money(it.rate)}</span>{/if}
+            {#if !isDisc && (Number(it.qty) || 1) > 1 && Number(it.rate) > 0}<span class="doc-sub num">{countWords(it)} × {money(it.rate)}</span>{/if}
           </span>
           <!-- Tabular figures in the document's own face: in mono, the line
                amounts were the one column set in a different font from the
