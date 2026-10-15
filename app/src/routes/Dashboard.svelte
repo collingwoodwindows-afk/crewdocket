@@ -1300,6 +1300,9 @@
       </p>
     </div>
 
+    <!-- Not on day one: "No jobs in the last 7 days" beside "Nothing booked".
+         The week band arrives with the first booking. -->
+    {#if !(dayOne && isAdmin)}
     <div class="cb-side">
       <div class="cb-week">
         <div class="week-cap">
@@ -1348,6 +1351,7 @@
         {/if}
       </div>
     </div>
+    {/if}
   </header>
 
   <!-- iPhone in Safari, not yet installed: the two taps that fix it. Once. -->
@@ -1385,7 +1389,7 @@
        only — so a cleaner's page carried the owner's layout with a hole in it
        where the owner's content had been removed. For them this panel IS the
        page, and it gets the whole width. -->
-  <Panel span={isAdmin ? 8 : 12} class="dash-schedule">
+  <Panel span={isAdmin && !dayOne ? 8 : 12} class={dayOne && isAdmin ? 'dash-schedule dash-first' : 'dash-schedule'}>
     {#snippet header()}
       <!-- Same three parts as every list panel in the cockpit: eyebrow says
            WHICH view, the title is the honest count, the meta carries the
@@ -1442,7 +1446,7 @@
     {/snippet}
 
     <!-- One strip: the day picker carries the forecast (see WeekStrip). -->
-    <div class="schedule-week"><WeekStrip {jobs} bind:selected={pickedDay} /></div>
+    {#if !(dayOne && isAdmin)}<div class="schedule-week"><WeekStrip {jobs} bind:selected={pickedDay} /></div>{/if}
 
     {#if dataLoading && visibleDayJobs.length === 0}
       <!-- LOADING, not empty. Until the store says 'ready' an empty day is
@@ -1461,8 +1465,8 @@
         <EmptyState
           kind="day-one"
           icon="calendar"
-          title="Nothing on the board yet"
-          hint="Add somebody, book them in, and your day starts right here every morning."
+          title="Start with a customer"
+          hint="A name and a phone number is enough. Book them in, and your day starts right here every morning."
           steps={guide.present ? [] : [
             'Add a client — a name and a phone number is enough.',
             'Book them a job on the calendar.',
@@ -1549,7 +1553,9 @@
        elastic (the fact, which is also the only one that truncates), and a
        number column that now speaks one language on every line. See the
        block comment on `moneyRail` for what this replaced and why. -->
-  {#if isAdmin}
+  <!-- Not on day one: "Nothing needs you" over a book with nothing in it is
+       one of six ways the first Home said "nothing". -->
+  {#if isAdmin && !dayOne}
     <section class="insight-rail" aria-label="Needs attention">
       <header class="rail-head">
         <span class="eyebrow">Needs attention</span>
@@ -1604,7 +1610,7 @@
        legitimate version of this need — "somebody on today's route owes" — is
        already on the day sheet, scoped to today's stops, which is where a
        cleaner can actually do something with it. -->
-  {#if isAdmin}
+  {#if isAdmin && !dayOne}
     <Panel span={6} class="dash-ar">
       {#snippet header()}
         <!-- Eyebrow → count → money: the same three parts the schedule panel
@@ -1696,6 +1702,7 @@
        Full width for a cleaner — it is the second and last panel on their
        page, and a half-width panel with six empty columns beside it is the
        shape of a layout that lost something, not one that was designed. -->
+  {#if !(dayOne && isAdmin)}
   <Panel span={isAdmin ? 6 : 12} class="dash-activity">
     {#snippet header()}
       <!-- Honest count: this said "Latest 10 events" over a feed of three. -->
@@ -1783,6 +1790,7 @@
       </ul>
     {/if}
   </Panel>
+  {/if}
 
 </div>
 
@@ -2742,4 +2750,7 @@
     .cmd-metric { padding: var(--s-2) var(--s-3); }
   }
 
+  /* DAY ONE: the schedule panel is the one start on the page — its header
+     ("Today's schedule · Nothing booked") said the hero's line again. */
+  :global(.dash-first .panel-head) { display: none !important; }
 </style>
