@@ -811,14 +811,16 @@ export function describeSegment(filter) {
     if (f.seen === 'never') bits.push('never served');
     else {
       const n = Number(f.seen.slice(1)) || 0;
-      const span = n % 365 === 0 ? (n / 365) + 'y' : n + 'd';
-      bits.push(f.seen[0] === 'w' ? 'served in ' + span : 'quiet ' + span + '+');
+      // In words: "served in the last year", "quiet 90+ days".
+      const span = n === 365 ? 'the last year' : n % 365 === 0 ? 'the last ' + (n / 365) + ' years' : 'the last ' + n + ' days';
+      const quiet = n % 365 === 0 ? (n / 365 === 1 ? 'a year' : (n / 365) + ' years') : n + ' days';
+      bits.push(f.seen[0] === 'w' ? 'served in ' + span : 'quiet ' + quiet + '+');
     }
   }
   if (f.money === 'unpaid') bits.push('owing');
   else if (f.money === 'clear') bits.push('paid up');
   if (f.tag) bits.push('tagged ' + f.tag);
-  if (f.cool > 0) bits.push('not texted in ' + f.cool + 'd');
+  if (f.cool > 0) bits.push('not texted in ' + f.cool + ' days');
   return bits.join(' · ');
 }
 

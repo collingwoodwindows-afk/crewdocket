@@ -37,7 +37,7 @@
   // component never hides an event it cannot fully explain.
 
   import { groupByDay, sortEvents, toMs } from './audit.js';
-  import { money as fmtMoney, clockTime } from './format.js';
+  import { money as fmtMoney, clockTime, timeAgo } from './format.js';
 
   let {
     events = [],
@@ -71,13 +71,10 @@
     return clockTime(ms);
   }
 
+  // format.js's words ("3 hours ago"); past a week, the date itself.
   function ago(ms) {
     if (!Number.isFinite(ms)) return '';
-    const diff = (Date.now() - ms) / 1000;
-    if (diff < 60)        return Math.max(0, Math.floor(diff)) + 's ago';
-    if (diff < 3600)      return Math.floor(diff / 60) + 'm ago';
-    if (diff < 86400)     return Math.floor(diff / 3600) + 'h ago';
-    if (diff < 86400 * 7) return Math.floor(diff / 86400) + 'd ago';
+    if (Date.now() - ms < 7 * 86400000) return timeAgo(ms);
     return new Date(ms).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 

@@ -144,9 +144,10 @@
   // PAST DUE, everywhere else days of plain age. A single "Aging 30d+" tooltip
   // on both was quietly wrong on the one kind where the number is a claim
   // about somebody's account.
+  const dayWord = (n) => (n === 1 ? '1 day' : n + ' days');
   function slaTitle(row) {
     const n = row.sla === 'red' ? SLA_RED_DAYS : SLA_AMBER_DAYS;
-    return row.kind === 'invoice' ? `${n}+ days past due` : `Aging ${n}d+`;
+    return row.kind === 'invoice' ? `${n}+ days past due` : `Waiting ${n}+ days`;
   }
   // 'today' / 'yesterday' / short weekday inside a week / 'Jul 21' beyond.
   // The same day language for a thread timestamp, which arrives as a
@@ -348,7 +349,7 @@
         id: inv.id ?? inv.num,
         clientId: inv.clientId ?? null,
         name,
-        fact: `${money(due)} · ${unsent ? 'never sent · ' : ''}${late ? daysLate + 'd past due' : daysLate === 0 ? 'due today' : 'due in ' + (-daysLate) + 'd'}`,
+        fact: `${money(due)} · ${unsent ? 'never sent · ' : ''}${late ? dayWord(daysLate) + ' past due' : daysLate === 0 ? 'due today' : 'due in ' + dayWord(-daysLate)}`,
         phone: c?.phone || inv.billToPhone || '',
         sms: invoiceSMS(inv, name, due, daysLate, rung, unsent),
         unsent,
@@ -414,7 +415,7 @@
         // idea, not that the customer ignored it. Sam read "never opened" on
         // a quote a customer had read twice on the drive home. Say only what
         // is known: they haven't replied.
-        fact: `quote ${money(val)} · sent ${age}d, ${s === 'viewed' ? 'viewed — no reply' : 'no reply'}`,
+        fact: `quote ${money(val)} · sent ${dayWord(age)} ago, ${s === 'viewed' ? 'viewed — no reply' : 'no reply'}`,
         phone: q.contactPhone || q.clientPhone || c?.phone || '',
         sms: quoteSMS(name, val, rung),
         rung,
@@ -471,7 +472,7 @@
           id: c.id,
           clientId: c.id,
           name: c.name || 'Client #' + c.id,
-          fact: `${sinceLast}d since last ${jobNoun()} · ~${avgGap}d cadence`,
+          fact: `${dayWord(sinceLast)} since the last ${jobNoun()} · usually every ${dayWord(avgGap)}`,
           phone: c.phone || '',
           sms: regularSMS(c.name, sinceLast, avgGap, rung),
           rung,
@@ -512,7 +513,7 @@
         id: l.id,
         clientId: null,
         name: l.name || formatPhone(l.phone) || 'Lead',
-        fact: `${age}d since touch`,
+        fact: `${dayWord(age)} since you were in touch`,
         phone: l.phone || '',
         sms: leadSMS(l.name, rung),
         rung,

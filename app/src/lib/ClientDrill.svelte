@@ -1118,7 +1118,7 @@
                ONE pill vocabulary: flat, hairline-edged, sentence case — tone
                lives in the 6px dot, never in a filled capsule. -->
           {#if unpaid > 0}<span class="pill"><i class="pd" data-tone="gold"></i>{money(unpaid)} owed</span>{/if}
-          {#if isOverdue}<span class="pill"><i class="pd" data-tone="red"></i>Overdue · {daysSinceLastClean}d since last {jobNoun()}</span>
+          {#if isOverdue}<span class="pill"><i class="pd" data-tone="red"></i>Overdue · {inDays(daysSinceLastClean)} since the last {jobNoun()}</span>
           {:else if nextVisit}<span class="pill"><i class="pd" data-tone="green"></i>Next · {relativeDay(nextVisit.date)}{upcoming.length > 1 ? ' · +' + (upcoming.length - 1) + ' booked' : ''}</span>
           {:else if neverBooked && freshClient}<span class="pill"><i class="pd" data-tone="cobalt"></i>New client</span>
           {:else if neverBooked}<span class="pill"><i class="pd" data-tone="red"></i>Never booked</span>
@@ -1435,8 +1435,8 @@
                     <div>
                       <span class="overdue-tag"><i class="pd" data-tone="red"></i>Overdue for re-book</span>
                       <p class="overdue-msg">
-                        Last {jobNoun()} <strong>{daysSinceLastClean}d</strong> ago.
-                        {#if effectiveCadence}Typical cadence is <strong>{effectiveCadence}d</strong> — overdue by <strong>{overdueBy}d</strong>.{/if}
+                        Last {jobNoun()} <strong>{inDays(daysSinceLastClean)}</strong> ago.
+                        {#if effectiveCadence}They usually book every <strong>{inDays(effectiveCadence)}</strong> — <strong>{inDays(overdueBy)}</strong> late.{/if}
                       </p>
                     </div>
                     <Button variant="primary" size="sm" onclick={() => quickScheduleOpen = true}>
@@ -1803,7 +1803,7 @@
   suggestedTotal={Number(clientJobs[0]?.total) || 0}
   suggestedService={client?.service || ''}
   title={isOverdue ? 'Re-book ' + (client?.name || 'client') : `Schedule ${jobNounWithArticle()}`}
-  subtitle={effectiveCadence ? `Typical cadence: ${effectiveCadence}d between ${jobNoun({ plural: true })}` : ''}
+  subtitle={effectiveCadence ? `They usually book every ${inDays(effectiveCadence)}` : ''}
 />
 
 <style>

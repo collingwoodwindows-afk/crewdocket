@@ -573,7 +573,7 @@
         const c = clientById.get(x.i.clientId);
         return { ...r, key: 'ans:' + r.key, recallKey: r.key, group,
           label: money(invoiceDue(x.i)) + ' · ' + (c?.name || 'Client'),
-          hint: `#${x.i.id} · ${(() => { const l = daysPastDue(x.i.date); return l == null ? x.age + 'd old' : l > 0 ? l + 'd overdue' : 'inside terms'; })()} · ${relativeDay(x.i.date)}` };
+          hint: `#${x.i.id} · ${(() => { const l = daysPastDue(x.i.date); return l == null ? x.age + (x.age === 1 ? ' day' : ' days') + ' old' : l > 0 ? l + (l === 1 ? ' day' : ' days') + ' overdue' : 'not due yet'; })()} · ${relativeDay(x.i.date)}` };
       });
       if (hits.length > ANSWER_MAX) rows.push({ key: 'ans:all-ar', kind: 'page', group,
         label: `See all ${hits.length} in Invoices`, hint: 'Full AR list with aging',

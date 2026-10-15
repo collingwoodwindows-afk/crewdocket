@@ -487,7 +487,7 @@ try {
   }
   eq('a segment reads as a sentence',
      C.audienceLabel('seg:book=all;prop=commercial;seen=w365;cool=30'),
-     'Commercial · + leads · served in 1y · not texted in 30d');
+     'Commercial · + leads · served in the last year · not texted in 30 days');
 
   // ══════════════════════════════════════════════════════════════════════════
   section('§8 · BLAST FATIGUE — the cooldown reads the campaign history');

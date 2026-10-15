@@ -1546,7 +1546,7 @@ export const RANK_RULES = Object.freeze([
   {
     key: 'quiet', tone: 'neutral',
     weight: (s) => (!s.inbound && s.owed > 0 && s.quietMs >= 3 * DAY ? 80 : 0),
-    say: (s) => 'quiet ' + Math.floor(s.quietMs / DAY) + 'd'
+    say: (s) => { const d = Math.floor(s.quietMs / DAY); return 'quiet ' + (d === 1 ? '1 day' : d + ' days'); }
   },
   {
     key: 'campaign', tone: 'neutral',
