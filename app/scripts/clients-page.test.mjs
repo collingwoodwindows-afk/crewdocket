@@ -24,7 +24,7 @@ function ok(cond, name) { if (cond) pass++; else failures.push(name); }
 ok(/<button class="new-btn" type="button" onclick=\{\(\) => window\.dispatchEvent\(new CustomEvent\('quickadd:client'\)\)\}>/.test(src), 'the page has its own New client button');
 ok(/if \(isJobDone\(j\) && isJobPaid\(j\)\) e\.revenue \+= Number\(j\.total\) \|\| 0;/.test(src), 'revenue = done and paid, as on the client sheet');
 ok(/else if \(!isJobDone\(j\)\) e\.booked \+= Number\(j\.total\) \|\| 0;/.test(src), 'work not done yet is "booked"');
-ok(/\{money\(c\._booked\)\} booked/.test(src), 'the row says so');
+ok(/\{money\(c\._booked\)\}/.test(src) && /'booked · '/.test(src), 'the row says so (the figure, then "booked · 1 job" under it)');
 ok(/if \(!isJobDone\(j\) \|\| !isJobPaid\(j\)\) continue;/.test(src.slice(src.indexOf('const monthlyRevenue'))), 'the month trend counts the same money');
 ok(/enriched\.length <= 6 \? \[\] :/.test(src), 'no "Top relationships" strip for a short book');
 

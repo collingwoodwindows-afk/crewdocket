@@ -32,6 +32,18 @@
     children                   // snippet for active-tab content
   } = $props();
 
+  // data-more="true" while some of the tab strip is off to the right —
+  // the edge fade is for that, and only that.
+  function edgeFade(node) {
+    const set = () => { node.dataset.more = node.scrollLeft + node.clientWidth < node.scrollWidth - 2 ? 'true' : 'false'; };
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(set) : null;
+    ro?.observe(node);
+    if (node.firstElementChild) ro?.observe(node.firstElementChild);
+    node.addEventListener('scroll', set, { passive: true });
+    set();
+    return { destroy() { ro?.disconnect(); node.removeEventListener('scroll', set); } };
+  }
+
   // Auto-select first tab if none set
   $effect(() => {
     if (active == null && tabs.length > 0) active = tabs[0].key;
@@ -103,7 +115,7 @@
   </header>
 
   {#if tabs.length > 0}
-    <nav class="tab-row">
+    <nav class="tab-row" use:edgeFade>
       <SegmentedTabs bind:value={active} {tabs} />
     </nav>
   {/if}
@@ -535,6 +547,10 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
+    }
+    /* The fade says "more this way" — so only when there is more. Five tabs
+       that fit were having their last one faded to a ghost. */
+    .tab-row[data-more="true"] {
       mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent);
       -webkit-mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent);
     }

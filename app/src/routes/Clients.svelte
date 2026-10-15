@@ -763,7 +763,7 @@
        same `filtered` source. -->
   <Panel span={12} class="cli-roster">
     {#snippet header()}
-      <div class="phead">
+      <div class="phead list-phead">
         <span class="eyebrow">Client book</span>
         <h2 class="phead-title">{filtered.length} client{filtered.length === 1 ? '' : 's'}</h2>
       </div>
@@ -890,18 +890,21 @@
               </span>
 
               <span class="cli-stat">
+                <!-- The figure on top, what it is underneath — "$180 booked"
+                     on the money line made that row wider than its
+                     neighbours and the rail ragged. -->
                 {#if c._revenue > 0}
-                  <span class="cli-stat-val cli-rev mono num">{money(c._revenue)}</span>
+                  <span class="cli-stat-val cli-rev num">{money(c._revenue)}</span>
                 {:else if c._booked > 0}
-                  <span class="cli-stat-val mono num cli-muted" title="Booked, not done yet">{money(c._booked)} booked</span>
+                  <span class="cli-stat-val num cli-muted" title="Booked, not done yet">{money(c._booked)}</span>
                 {:else}
-                  <span class="cli-stat-val mono num cli-muted">—</span>
+                  <span class="cli-stat-val num cli-muted">—</span>
                 {/if}
-                <span class="cli-stat-label">{c._jobs > 0 ? c._jobs + (c._jobs === 1 ? ' job' : ' jobs') : 'no jobs'}</span>
+                <span class="cli-stat-label">{c._revenue <= 0 && c._booked > 0 ? 'booked · ' : ''}{c._jobs > 0 ? c._jobs + (c._jobs === 1 ? ' job' : ' jobs') : 'no jobs'}</span>
               </span>
 
               <span class="cli-stat cli-owedcell">
-                <span class="cli-stat-val mono num" class:cli-owed={c._unpaid > 0}>{c._unpaid > 0 ? money(c._unpaid) : '—'}</span>
+                <span class="cli-stat-val num" class:cli-owed={c._unpaid > 0}>{c._unpaid > 0 ? money(c._unpaid) : '—'}</span>
                 <span class="cli-stat-label">owed</span>
               </span>
 
@@ -1686,6 +1689,11 @@
        the radar's own title a scroll down. Same call as the other four
        cockpit pages. */
     .cmd-metrics { display: none; }
+    /* The list's header, one quiet line — the page title above already says
+       "Clients · 4 clients". */
+    .list-phead .eyebrow { display: none; }
+    .list-phead .phead-title { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+    .list-phead { align-self: center; }
     .command-band         { order: 1; }  /* identity, search, chips          */
     :global(.cli-roster)  { order: 2; }  /* THE book                         */
     :global(.cli-radar)   { order: 3; }  /* who to ask back                  */

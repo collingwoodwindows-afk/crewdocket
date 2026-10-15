@@ -25,6 +25,7 @@
   import OptOutChip from './OptOutChip.svelte';
   import ThreadIntel from './ThreadIntel.svelte';
   import RecurringPanel from './RecurringPanel.svelte';
+  import { seriesStatus, effectiveSeries, freqDays, freqLabel } from './recurring.js';
   import { money, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays, greetClient } from './format.js';
   import { isInvoicePaid, isJobPaid, isJobDone, isJobCash, avgGapDays, isClientOverdue, salesAttribution } from './pay.js';
   import { displayName } from './people.js';
@@ -434,14 +435,25 @@
   // format.js daysSince so it matches every other "days since" in the app.
   const daysSinceLastClean = $derived(lastJob ? daysSince(lastJob) : null);
   const cadenceFromField = $derived(Number(client?.cadence) || null);
-  // Effective cadence: manual field overrides observed; else use observed average.
-  const effectiveCadence = $derived(cadenceFromField || avgCadenceDays);
+  // A RECURRING PLAN IS THE RHYTHM. The header read "About every 2 days" (a
+  // guess from three visits) over a Weekly plan the owner set, and the plan
+  // panel said "1 day overdue" while the read said "due now". With a plan,
+  // its frequency and its own due state speak for this client.
+  const activePlan = $derived(client ? (store.recurringSeries || []).find((s) => s.clientId === client.id && s.active) || null : null);
+  const planStatus = $derived(activePlan ? seriesStatus(effectiveSeries(activePlan, store.jobs || []), 14) : null);
+  // Effective cadence: manual field, then the plan, then the observed average.
+  const effectiveCadence = $derived(cadenceFromField || (activePlan ? freqDays(activePlan.frequency) : null) || avgCadenceDays);
+  // With a plan, its panel carries the re-book (Book · Skip) — no second
+  // "Overdue for re-book" banner computed by a different rule.
   const isOverdue = $derived(
-    upcoming.length === 0 && isClientOverdue(daysSinceLastClean, effectiveCadence)
+    !activePlan && upcoming.length === 0 && isClientOverdue(daysSinceLastClean, effectiveCadence)
   );
   const overdueBy = $derived(
     isOverdue && effectiveCadence ? Math.max(0, (daysSinceLastClean || 0) - effectiveCadence) : 0
   );
+
+  // Tag suggestions show while the tag field has focus.
+  let tagFocus = $state(false);
 
   const saveCadence = (v) => updateClient(clientId, { cadence: Number(v) || null });
 
@@ -596,12 +608,16 @@
   // Reuses the existing isOverdue + effectiveCadence derivations verbatim.
   const cadenceRead = $derived.by(() => {
     if (nextVisit) return { tone: 'green', text: 'booked ' + relativeDay(nextVisit.date) };
-    if (isOverdue) return { tone: 'red', text: overdueBy > 0 ? overdueBy + 'd past due' : 'due now' };
+    if (planStatus) {
+      const t = planStatus.label.charAt(0).toLowerCase() + planStatus.label.slice(1);
+      return { tone: planStatus.key === 'overdue' ? 'red' : planStatus.key === 'due' ? 'amber' : 'green', text: t };
+    }
+    if (isOverdue) return { tone: 'red', text: overdueBy > 0 ? inDays(overdueBy) + ' past due' : 'due now' };
     if (effectiveCadence && daysSinceLastClean != null) {
       const left = effectiveCadence - daysSinceLastClean;
-      return left <= 0 ? { tone: 'amber', text: 'due now' } : { tone: 'green', text: 'due in ' + left + 'd' };
+      return left <= 0 ? { tone: 'amber', text: 'due now' } : { tone: 'green', text: 'due in ' + inDays(left) };
     }
-    if (daysSinceLastClean != null) return { tone: 'gray', text: `${daysSinceLastClean}d since last ${jobNoun()}` };
+    if (daysSinceLastClean != null) return { tone: 'gray', text: `${inDays(daysSinceLastClean)} since last ${jobNoun()}` };
     return { tone: 'gray', text: `no ${jobNoun({ plural: true })} yet` };
   });
 
@@ -686,6 +702,10 @@
   // cadence number — this line says what it MEANS, so the two never repeat.
   function cadencePhrase(d) {
     if (!d) return '';
+    // "About weekly" for a 2-day gap contradicted the header's "About every
+    // 2 days" on the same screen.
+    if (d <= 1)   return 'about daily';
+    if (d <= 4)   return 'about every ' + d + ' days';
     if (d <= 10)  return 'about weekly';
     if (d <= 18)  return 'about every 2 weeks';
     if (d <= 45)  return 'about monthly';
@@ -695,7 +715,7 @@
     return 'about once a year';
   }
   const rhythmLabel = $derived.by(() => {
-    const p = effectiveCadence ? cadencePhrase(effectiveCadence) : '';
+    const p = activePlan ? freqLabel(activePlan.frequency).toLowerCase() + ' plan' : effectiveCadence ? cadencePhrase(effectiveCadence) : '';
     const head = p ? p.charAt(0).toUpperCase() + p.slice(1) : '';
     const s = cadenceRead.text;
     return head && s ? head + ' · ' + s : (head || s);
@@ -1043,12 +1063,12 @@
     {#snippet icon()}<Icon name="link" size={14} />{/snippet}
     {#snippet children()}Their page{/snippet}
   </Button>
-  {#if client?.phone}
-    <!-- On a phone the number is already in the facts rail right above (and in
-         the conversation block below), so the button says what it does. -->
-    <a class="contact" href={'tel:' + client.phone} aria-label="Call {formatPhone(client.phone)}"><Icon name="phone" size={12} /> <span class="contact-txt">{sheetPhone ? 'Call' : formatPhone(client.phone)}</span></a>
+  {#if client?.phone && !sheetPhone}
+    <!-- On a phone the number in the facts rail dials (tap it), so a Call
+         button here was a fourth way to reach the same number. -->
+    <a class="contact" href={'tel:' + client.phone} aria-label="Call {formatPhone(client.phone)}"><Icon name="phone" size={12} /> <span class="contact-txt">{formatPhone(client.phone)}</span></a>
   {/if}
-  {#if client?.email}
+  {#if client?.email && !sheetPhone}
     <a class="contact" href={'mailto:' + client.email} aria-label="Email {client.email}"><Icon name="mail" size={12} /> <span class="contact-txt">{sheetPhone ? 'Email' : client.email}</span></a>
   {/if}
 {/snippet}
@@ -1074,10 +1094,14 @@
         bind:active={tab}
         tabs={tabsDef}
         facts={[
-          { label: 'Last ' + jobNoun(), value: daysSinceLastClean != null ? daysAgo(daysSinceLastClean) : '—' },
-          { label: 'Next',       value: nextVisit ? relativeDay(nextVisit.date) : '—' },
-          { label: 'Balance',    value: money(unpaid) },
-          { label: 'Phone',      value: client.phone ? formatPhone(client.phone) : '—' }
+          // "Balance" restated the "$124 owed" pill above it; "Next · —" was
+          // a dash for the one question with an answer ("nothing booked").
+          { label: 'Last ' + jobNoun(), value: daysSinceLastClean != null ? daysAgo(daysSinceLastClean) : 'Never' },
+          nextVisit
+            ? { label: 'Next', value: relativeDay(nextVisit.date), onclick: () => { const to = nextVisit.id; close(); onJob?.(to); } }
+            : { label: 'Next', value: 'Nothing booked' },
+          ...(client.phone ? [{ label: 'Phone', value: formatPhone(client.phone), href: 'tel:' + String(client.phone).replace(/[^\d+]/g, '') }] : []),
+          ...(client.email ? [{ label: 'Email', value: client.email, wrap: true }] : [])
         ]}
         menuItems={[
           { key: 'call',   label: 'Call client',  icon: 'phone',   onclick: () => { if (client.phone) location.href = 'tel:' + client.phone; } },
@@ -1098,6 +1122,7 @@
           {:else if nextVisit}<span class="pill"><i class="pd" data-tone="green"></i>Next · {relativeDay(nextVisit.date)}{upcoming.length > 1 ? ' · +' + (upcoming.length - 1) + ' booked' : ''}</span>
           {:else if neverBooked && freshClient}<span class="pill"><i class="pd" data-tone="cobalt"></i>New client</span>
           {:else if neverBooked}<span class="pill"><i class="pd" data-tone="red"></i>Never booked</span>
+          {:else if activePlan}<span class="pill"><i class="pd" data-tone={cadenceRead.tone}></i>{freqLabel(activePlan.frequency)} plan</span>
           {:else if effectiveCadence}<span class="pill">About every {effectiveCadence === 1 ? 'day' : inDays(effectiveCadence)}</span>{/if}
           {#if clientTags.length > 0}<span class="pill">{clientTags[0]}</span>{/if}
           <!-- CONSENT TRAVELS WITH THE PERSON. Every surface that shows this
@@ -1152,7 +1177,7 @@
           {#if tab === 'overview'}
             <!-- The brain: their last text, parsed, with the one action it
                  calls for (book the slot they mentioned, open the thread). -->
-            <ThreadIntel clientId={client.id} context="general" />
+            <ThreadIntel clientId={client.id} context="general" quietWhenEmpty={true} />
 
             <!-- REACH — consent, reachability and blast history in one place,
                  because they are one story. Silent on the ordinary case: a
@@ -1220,7 +1245,7 @@
                     {#each campaignRead.list.slice(0, 4) as c, ix (String(c.id ?? ix))}
                       <li>
                         <button class="row" type="button" onclick={() => openCampaign(c.id)}>
-                          <span class="row-date mono">{c.ms ? reachDay(c.ms) : '—'}</span>
+                          <span class="row-date">{c.ms ? reachDay(c.ms) : '—'}</span>
                           <span class="row-main">{c.name}</span>
                           <span class="row-status" data-tone={c.meta.reached ? 'green' : c.meta.lost ? 'red' : c.meta.awaiting ? 'amber' : 'gray'}>
                             <i class="pd"></i>{c.meta.label || 'Not sent'}
@@ -1319,12 +1344,12 @@
                           else                       onJob?.(it.id);
                         }}
                       >
-                        <span class="row-date mono">{it.label}</span>
-                        <span class="row-main">{it.sub}{Number.isFinite(it.age) && it.age > 0 ? ' · ' + it.age + 'd old' : ''}</span>
+                        <span class="row-date">{it.label}</span>
+                        <span class="row-main">{it.sub}{Number.isFinite(it.age) && it.age > 0 ? ' · ' + inDays(it.age) + ' old' : ''}</span>
                         <span class="row-status" data-tone={it.k === 'inv' ? 'amber' : it.k === 'quote' ? 'cobalt' : 'green'}>
                           <i class="pd"></i>{it.k === 'inv' ? 'Unpaid' : it.k === 'quote' ? 'Awaiting' : 'Booked'}
                         </span>
-                        <span class="row-amt mono num">{money(it.amt)}</span>
+                        <span class="row-amt num">{money(it.amt)}</span>
                         <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                       </button>
                     </li>
@@ -1343,20 +1368,20 @@
                   <dt>Name</dt>
                   <dd><InlineEdit value={client.name || ''} onsave={saveName} /></dd>
                   <dt>Phone</dt>
-                  <dd><InlineEdit type="tel"     value={client.phone || ''} onsave={savePhone} format={(v) => v ? formatPhone(v) : '—'} placeholder="(none)" /></dd>
+                  <dd><InlineEdit type="tel"     value={client.phone || ''} onsave={savePhone} format={(v) => v ? formatPhone(v) : ''} placeholder="Add a phone" /></dd>
                   <dt>Email</dt>
-                  <dd><InlineEdit type="email"   value={client.email || ''} onsave={saveEmail} placeholder="(none)" /></dd>
+                  <dd><InlineEdit type="email"   value={client.email || ''} onsave={saveEmail} placeholder="Add an email" /></dd>
                   <dt>Address</dt>
-                  <dd><InlineEdit value={client.address || ''} onsave={saveAddress} placeholder="(none)" /></dd>
+                  <dd><InlineEdit value={client.address || ''} onsave={saveAddress} placeholder="Add an address" /></dd>
                   <dt>Service</dt>
-                  <dd><InlineEdit value={client.service || ''} onsave={saveService} placeholder="(none)" /></dd>
+                  <dd><InlineEdit value={client.service || ''} onsave={saveService} placeholder="Their usual service" /></dd>
                   <dt>Cadence</dt>
                   <dd>
                     <InlineEdit
                       type="number"
                       value={client.cadence ?? ''}
                       onsave={saveCadence}
-                      format={(v) => v ? `${v} days between ${jobNoun({ plural: true })}` : (avgCadenceDays ? `About every ${avgCadenceDays === 1 ? 'day' : avgCadenceDays + ' days'}, so far` : '—')}
+                      format={(v) => v ? `${v} days between ${jobNoun({ plural: true })}` : activePlan ? `${freqLabel(activePlan.frequency)} plan` : (avgCadenceDays ? `About every ${avgCadenceDays === 1 ? 'day' : avgCadenceDays + ' days'}, so far` : '')}
                       placeholder="auto"
                     />
                   </dd>
@@ -1364,7 +1389,10 @@
                     <dt>Last {jobNoun()}</dt>
                     <!-- "0d till due" read as a bug when they were already past
                          cadence — flip the phrasing once the gap goes negative. -->
-                    <dd>{daysAgo(daysSinceLastClean)}{effectiveCadence ? (daysSinceLastClean > effectiveCadence ? ` · ${inDays(daysSinceLastClean - effectiveCadence)} overdue` : daysSinceLastClean === effectiveCadence ? ' · due today' : ` · due in ${inDays(effectiveCadence - daysSinceLastClean)}`) : ''}</dd>
+                    <!-- When, and the same due words the Rhythm line uses. This
+                         had its own rule ("3 days overdue") beside Rhythm's
+                         "due now" — two answers on one screen. -->
+                    <dd>{daysAgo(daysSinceLastClean)}{effectiveCadence && !nextVisit ? ' · ' + cadenceRead.text : ''}</dd>
                   {/if}
                 </dl>
 
@@ -1383,12 +1411,16 @@
                     bind:value={tagInput}
                     placeholder={clientTags.length ? '+ tag' : 'Add a tag…'}
                     onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
+                    onfocus={() => (tagFocus = true)}
+                    onblur={() => setTimeout(() => (tagFocus = false), 120)}
                   />
                 </div>
-                {#if SUGGESTED_TAGS.some(t => !clientTags.some(ct => ct.toLowerCase() === t.toLowerCase()))}
+                <!-- Suggestions while adding — six permanent "+ VIP" buttons
+                     under every client were the tallest thing in Profile. -->
+                {#if tagFocus && SUGGESTED_TAGS.some(t => !clientTags.some(ct => ct.toLowerCase() === t.toLowerCase()))}
                   <div class="tag-suggest">
                     {#each SUGGESTED_TAGS.filter(t => !clientTags.some(ct => ct.toLowerCase() === t.toLowerCase())) as t (t)}
-                      <button class="tag-sugg" type="button" onclick={() => addTag(t)}>+ {t}</button>
+                      <button class="tag-sugg" type="button" onpointerdown={(e) => e.preventDefault()} onclick={() => addTag(t)}>+ {t}</button>
                     {/each}
                   </div>
                 {/if}
@@ -1486,10 +1518,10 @@
                   emptyHint="Shots of the place itself — the gate code, the tricky spots, where things go, the damage that was already there. They stay on the record, so whoever shows up next has seen it before they arrive."
                 />
 
-                <h4 class="mt">Upcoming</h4>
-                {#if upcoming.length === 0}
-                  <p class="dim">No upcoming jobs — <button class="link" type="button" onclick={() => quickScheduleOpen = true}>schedule one</button></p>
-                {:else}
+                <!-- Only when something is booked: "Nothing booked" is in the
+                     facts rail and Schedule is the button at the bottom. -->
+                {#if upcoming.length > 0}
+                  <h4 class="mt">Upcoming</h4>
                   <!-- Soonest first, and never more than five. A snow account
                        carries a dozen pre-booked visits; the panel's job is to
                        answer "when are we next there", not to reprint the
@@ -1498,7 +1530,7 @@
                     {#each upcoming.slice(0, 5) as j, i (j.id ?? 'j' + i)}
                       <li>
                         <button class="row" type="button" onclick={() => { close(); onJob?.(j.id); }}>
-                          <span class="row-date mono">{relativeDay(j.date)}</span>
+                          <span class="row-date">{relativeDay(j.date)}</span>
                           <span class="row-main">{[fmtTime(j.time), j.service || 'Job'].filter(Boolean).join(' · ')}</span>
                           {#if isJobCash(j)}<CashBadge job={j} variant="inline" showAmount={false} showCollector={true} />{/if}
                           <!-- Same three-zone anatomy as every other ledger in
@@ -1508,7 +1540,7 @@
                           <span class="row-status" data-tone={j.status === 'confirmed' ? 'cobalt' : 'amber'}>
                             <i class="pd"></i>{j.status === 'confirmed' ? 'Confirmed' : 'Scheduled'}
                           </span>
-                          <span class="row-amt mono num">{money(j.total)}</span>
+                          <span class="row-amt num">{money(j.total)}</span>
                           <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                         </button>
                       </li>
@@ -1611,13 +1643,13 @@
                         <!-- The year is the header's job; the row says the day.
                              A raw "2026-01-14" in a 96px cell is a string to
                              decode, not a date to read. -->
-                        <span class="row-date mono">{relativeDay(j.date) || j.date || '—'}</span>
+                        <span class="row-date">{relativeDay(j.date) || j.date || '—'}</span>
                         <span class="row-main">{j.service || '—'}</span>
                         {#if isCash}<CashBadge job={j} variant="inline" showAmount={false} showCollector={true} />{/if}
                         <span class="row-status" data-tone={dn ? 'green' : j.status === 'confirmed' ? 'cobalt' : 'amber'}>
                           <i class="pd"></i>{dn ? 'Done' : j.status === 'confirmed' ? 'Confirmed' : 'Scheduled'}
                         </span>
-                        <span class="row-amt mono num">{money(j.total)}</span>
+                        <span class="row-amt num">{money(j.total)}</span>
                         <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                       </button>
                     </li>
@@ -1652,13 +1684,13 @@
                   {@const declined = q.status === 'declined' || q.status === 'lost'}
                   <li>
                     <button class="row" type="button" onclick={() => { close(); onQuote?.(q.id ?? q.num); }}>
-                      <span class="row-date mono">#{q.num ?? q.id ?? '—'}</span>
+                      <span class="row-date">#{q.num ?? q.id ?? '—'}</span>
                       <!-- What it's for and when, in words: it read "— · 2026-10-06". -->
                       <span class="row-main">{q.service || q.title || (Array.isArray(q.items) && q.items.find((it) => it?.description)?.description) || 'Quote'}{q.date ? ' · ' + relativeDay(q.date) : ''}</span>
                       <span class="row-status" data-tone={accepted ? 'green' : declined ? 'red' : 'amber'}>
                         <i class="pd"></i>{accepted ? 'Accepted' : declined ? 'Declined' : (q.status ? q.status[0].toUpperCase() + q.status.slice(1) : 'Draft')}
                       </span>
-                      <span class="row-amt mono num">{money(quoteValue(q))}</span>
+                      <span class="row-amt num">{money(quoteValue(q))}</span>
                       <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                     </button>
                   </li>
@@ -1707,10 +1739,10 @@
                   {@const paid = isInvoicePaid(inv)}
                   <li>
                     <button class="row" type="button" onclick={() => { close(); onInvoice?.(inv.id); }}>
-                      <span class="row-date mono">#{inv.id || '—'}</span>
+                      <span class="row-date">#{inv.id || '—'}</span>
                       <span class="row-main">{relativeDay(inv.date)}{inv.notes ? ' · ' + inv.notes : ''}</span>
                       <span class="row-status" data-tone={paid ? 'green' : 'amber'}><i class="pd"></i>{paid ? 'Paid' : 'Open'}</span>
-                      <span class="row-amt mono num">{money(invoiceDue(inv))}</span>
+                      <span class="row-amt num">{money(invoiceDue(inv))}</span>
                       <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                     </button>
                   </li>
@@ -1902,11 +1934,14 @@
   .read-kv {
     display: grid;
     grid-template-columns: 58px 1fr;
-    column-gap: var(--s-4);
+    column-gap: 0;
     row-gap: 0;
     margin: 0;
   }
-  .read-kv dt, .read-kv dd { padding: 7px 0; border-bottom: 1px solid var(--line); align-self: center; }
+  /* Label and value stretch to one height so each row has ONE rule under it
+     — they were two short rules with a gap between, at two heights. */
+  .read-kv dt, .read-kv dd { padding: 7px 0; border-bottom: 1px solid var(--line); align-self: stretch; }
+  .read-kv dt { display: flex; align-items: center; padding-right: var(--s-4); }
   .read-kv dt:nth-of-type(1), .read-kv dd:nth-of-type(1) { padding-top: 0; }
   .read-kv dt:nth-last-of-type(1), .read-kv dd:nth-last-of-type(1) { border-bottom: none; padding-bottom: 0; }
   .read-kv dt { font-size: var(--t-label); font-weight: 600; color: var(--ink-3); }
@@ -2158,13 +2193,17 @@
 
   /* ── KV ledger rows — label left ink-3, value right ink-0 tabular, one
      hairline between pairs. Reads like a statement, not a form. ── */
-  .kv { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); column-gap: var(--s-4); row-gap: 0; margin: 0; }
-  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: center; min-width: 0; }
+  .kv { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); column-gap: 0; row-gap: 0; margin: 0; }
+  /* One hairline per row: label and value stretch to one height, so the rule
+     under "Email" and the rule under its value are the same line (they were
+     two short rules at two heights). */
+  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: stretch; min-width: 0; display: flex; align-items: center; }
+  .kv dt { padding-right: var(--s-4); }
   .kv dt:nth-of-type(1), .kv dd:nth-of-type(1) { border-top: none; padding-top: 0; }
   .kv dt { font-size: var(--t-label); font-weight: 600; color: var(--ink-3); text-transform: none; letter-spacing: 0.01em; white-space: nowrap; }
   .kv dd {
     margin: 0; font-size: var(--t-sm); color: var(--ink-0); font-weight: 500;
-    text-align: right; justify-self: end; max-width: 100%;
+    text-align: right; justify-self: stretch; justify-content: flex-end; flex-wrap: wrap; gap: 2px 6px; max-width: 100%;
     overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
   }
 

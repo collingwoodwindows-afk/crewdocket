@@ -281,10 +281,14 @@ export function seriesStatus(series, horizonDays = 14, todayIso = null) {
   if (!series?.active) return { key: 'paused', label: 'Paused', days: null, next };
   const today = normISO(todayIso) || todayISO();
   const days = daysBetween(today, next);
-  if (days < 0)   return { key: 'overdue',  label: `${Math.abs(days)}d overdue`, days, next };
-  if (days === 0) return { key: 'due',      label: 'Due today',                  days, next };
-  if (days <= horizonDays) return { key: 'due-soon', label: `Due in ${days}d`,   days, next };
-  return { key: 'upcoming', label: `Next in ${days}d`, days, next };
+  // In words — "1d overdue" / "Due in 3d" were the last abbreviations on the
+  // client sheet, beside "5 days ago".
+  const dd = (n) => (n === 1 ? '1 day' : n + ' days');
+  if (days < 0)   return { key: 'overdue',  label: `${dd(Math.abs(days))} overdue`, days, next };
+  if (days === 0) return { key: 'due',      label: 'Due today',                     days, next };
+  if (days === 1) return { key: 'due-soon', label: 'Due tomorrow',                  days, next };
+  if (days <= horizonDays) return { key: 'due-soon', label: `Due in ${dd(days)}`,   days, next };
+  return { key: 'upcoming', label: `Next in ${dd(days)}`, days, next };
 }
 
 // The next N occurrences of a series from its current nextDate — the

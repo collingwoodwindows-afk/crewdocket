@@ -455,7 +455,10 @@
       {#if total > 0}<span class="ps-count num">{total}</span>{/if}
     </h3>
 
-    {#if !readonly && prefixPath}
+    <!-- Hidden while the empty state below shows the same two buttons —
+         "Take photo · Choose" over "Take photo · Choose from library" was
+         one decision asked twice. Uploading still shows Stop here. -->
+    {#if !readonly && prefixPath && (uploading || loading || loadError || tiles.length > 0)}
       <div class="ps-add">
         {#if uploading}
           <button class="ps-btn ps-btn-quiet" type="button" onclick={cancelUpload}>Stop</button>
