@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-15', title: 'A price book you fill in a minute', help: 'set-your-prices',
+    body: 'On a phone, your price book reads like a price list: each service and its unit on the left, one price box on the right. Type a price, tap Next, type the next. Tap a name to rename it.' },
   { date: '2026-10-15', title: 'Texting, tidied up',
     body: 'Start a text by typing a name or a number. Quick replies fit the moment — an apology under a complaint, “On our way” only on a job day — and “Remind me to send” offers tomorrow morning in one tap.' },
   { date: '2026-10-14', title: 'Accept and pay without scrolling', help: 'send-a-quote',

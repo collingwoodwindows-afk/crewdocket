@@ -260,8 +260,10 @@ const CHECKS = {
   // Hover-only reveal with no touch fallback: the control simply does not
   // exist on a phone. A file is COMPLIANT if it has any touch-aware
   // mechanism: an (hover: none) block/matchMedia (CSS fallback or JS
-  // long-press gate, ThreadList:318 style), or a class-based reveal
-  // (.picking/.selected — the mode toggle IS the touch path).
+  // long-press gate, ThreadList:318 style), a class-based reveal
+  // (.picking/.selected — the mode toggle IS the touch path), or a reveal
+  // that only exists inside an (hover: hover) query — a phone never gets
+  // the opacity:0 in the first place.
   'hover-reveal-no-touch-fallback': () => {
     const out = [];
     for (const f of files) {
@@ -269,7 +271,8 @@ const CHECKS = {
       const hasReveal = /opacity:\s*0\s*;[^}]*\}[^{]*:hover[^{]*\{[^}]*opacity:\s*(0\.[1-9]|1)/s.test(f.text);
       if (!hasReveal) continue;
       const touchAware = /hover:\s*none/.test(f.text)
-        || /\.(picking|selected)[^{]{0,120}\{[^}]*opacity:\s*1/s.test(f.text);
+        || /\.(picking|selected)[^{]{0,120}\{[^}]*opacity:\s*1/s.test(f.text)
+        || /@media[^{]*\(hover:\s*hover\)[^{]*\{[^@]*opacity:\s*0\s*;/s.test(f.text);
       if (!touchAware) {
         out.push({ file: f.path, detail: 'opacity-0→hover reveal with no (hover:none) block and no class-based reveal' });
       }

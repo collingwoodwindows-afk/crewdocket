@@ -223,7 +223,7 @@ const WINDOW_CLEANING = freezeKit({
     { key: 'skylights', label: 'Skylight cleaning', unit: 'each', icon: 'star',
       basis: 'Each, because access is the whole job.',
       drives: 'Roof pitch, height, whether a ladder reaches or it needs a pole or a lift.' },
-    { key: 'postcon', label: 'Post-construction Clean', unit: 'per hour', icon: 'building',
+    { key: 'postcon', label: 'Post-construction cleaning', unit: 'per hour', icon: 'building',
       checklist: ['Stickers and labels removed', 'Paint and debris scraped safely', 'Glass, frames and tracks cleaned', 'Sills wiped', 'Walk-through with the site contact'],
       basis: 'Hourly, always. Stickers, paint, silicone and stucco splatter make it unquotable per pane.',
       drives: 'Scraping required, whether the site is still dusty, protection needed on new frames.' },

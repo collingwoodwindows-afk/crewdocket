@@ -190,7 +190,7 @@ function installMinimalGlobals() {
   ok(/tradeServices\(addTrade\)/.test(src), 'the price book offers any trade\'s list to add from', S);
   ok(/function addFromTrade\([\s\S]*?isNew: true[\s\S]*?\}\];/.test(src), '...as new, unsaved rows', S);
   ok(/rate: '',\s*\n\s*priced: false/.test(src), '...that arrive with no price, never $0', S);
-  ok(/Needs a price/.test(src), 'an unpriced service says so', S);
+  ok(/still needs? a price/.test(src) && /None of these have a price yet/.test(src), 'the book says how many services still need a price', S);
   ok(/tradePricing\(tradeKey\(\)\)/.test(src), 'starting over restores the trade\'s own list, not an empty book', S);
   ok(/inputmode="decimal"/.test(src), 'the per-service price box is a decimal keypad on a phone', S);
 

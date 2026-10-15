@@ -66,7 +66,7 @@ export const ARTICLES = [
     open: { label: 'Open Price book', path: '/settings?s=set-pricebook' },
     steps: [
       'Go to **Settings** → **Price book**. It starts with your trade’s usual services.',
-      'Change any price, rename a service, or add your own. Remove what you don’t sell.',
+      'Type each price — **Next** on the keyboard moves to the next service. Tap a name to rename it, or **⋯** to move or remove it. Add your own at the bottom.',
       'Tap **Save prices**. New quotes pick lines from this list; quotes already sent don’t change.',
       'Putting prices up for the season? **Raise prices** in the same section raises the book — and, if you choose, your regular customers’ plans — by the percent you set, with a preview first.'
     ],

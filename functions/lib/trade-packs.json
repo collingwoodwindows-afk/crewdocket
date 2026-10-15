@@ -119,7 +119,7 @@
             "custom": true
           },
           "postcon": {
-            "label": "Post-construction Clean",
+            "label": "Post-construction cleaning",
             "unit": "per hour",
             "icon": "building",
             "checklist": [

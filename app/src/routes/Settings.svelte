@@ -43,6 +43,7 @@
   import Modal from '../lib/Modal.svelte';
   import Icon from '../lib/Icon.svelte';
   import ActionMenu from '../lib/ActionMenu.svelte';
+  import { autofocus } from '../lib/actions.js';
   import AutomationSettings from '../lib/AutomationSettings.svelte';
   import TextingNumberSettings from '../lib/TextingNumberSettings.svelte';
   import CardPaymentsSettings from '../lib/CardPaymentsSettings.svelte';
@@ -648,8 +649,12 @@
   };
   // A phone row's move / reset / remove, behind one ⋯ — so the name gets the
   // whole width of its line instead of being clipped at "Garden bed maintenanc".
+  // The phone row shows a service's name as text; a tap (or Rename) turns it
+  // into a box until it loses focus.
+  let renaming = $state(null);
   function rowMenu(row, i) {
     return [
+      { key: 'rename', label: 'Rename', icon: 'edit', onclick: () => { renaming = row.id; } },
       { key: 'up', label: 'Move up', icon: 'chevron-up', disabled: i === 0, onclick: () => moveRow(i, -1) },
       { key: 'down', label: 'Move down', icon: 'chevron-down', disabled: i === pbRows.length - 1, onclick: () => moveRow(i, 1) },
       ...(row.known && !rowAtDefault(row) ? [{ key: 'reset', label: 'Reset to default', icon: 'arrow-left', onclick: () => resetRow(row) }] : []),
@@ -839,6 +844,7 @@
   }
 
   const bookOverridden = $derived(liveBook.length > 0);
+  const savedPriced = $derived(liveBook.some(r => !r.hidden && r.priced));
   // Counts the rows on screen, so it goes down as prices are typed in (it read
   // the saved book and sat at 13 while you filled the list).
   const unpricedCount = $derived(pbRows.filter(r => !r.hidden && !r.priced && rateBlank(r)).length);
@@ -847,12 +853,21 @@
   // Most crews sell more than one trade — windows and lights, lawns and snow.
   // Pick a trade, tap its services, and each lands in the editor above as a
   // new row to price; nothing is saved until the owner saves the book.
+  //
+  // The owner's own trade's leftovers show as chips straight away (a service
+  // they removed, or one added to the list since). Another trade's list sits
+  // behind one quiet link — a brand-new book opened on "Pressure washing ·
+  // Everything on that list is already in your price book".
+  const ownTrade = $derived(tradeKey());
+  const otherTrades = $derived(TRADE_OPTIONS.filter(t => t.key !== ownTrade));
+  let otherOpen = $state(false);
   let addTrade = $state('');
-  $effect(() => { if (!addTrade) addTrade = tradeKey(); });
+  $effect(() => { if (!addTrade && otherTrades.length) addTrade = otherTrades[0].key; });
+  const haveLabels = $derived(new Set(pbRows.filter(r => !r.hidden).map(r => String(r.label || '').trim().toLowerCase())));
+  const ownChoices = $derived(ownTrade ? tradeServices(ownTrade).filter(s => !haveLabels.has(s.label.toLowerCase())) : []);
   const addChoices = $derived.by(() => {
     if (!addTrade) return [];
-    const have = new Set(pbRows.filter(r => !r.hidden).map(r => String(r.label || '').trim().toLowerCase()));
-    return tradeServices(addTrade).filter(s => !have.has(s.label.toLowerCase()));
+    return tradeServices(addTrade).filter(s => !haveLabels.has(s.label.toLowerCase()));
   });
   function addFromTrade(svc) {
     if (pbFull) { toast.warn(`The price book holds ${PRICE_BOOK_LIMITS.maxServices} services.`); return; }
@@ -1374,25 +1389,27 @@
       </div>
       <div class="pb-head-acts">
         <span class="phead-meta">{pbVisibleCount} service{pbVisibleCount === 1 ? '' : 's'}</span>
-        {#if allowed && !raiseOpen && unpricedCount < pbVisibleCount}
-          <!-- Only once something has a price: a new book has nothing to raise. -->
+        {#if allowed && !raiseOpen && !pbDirty && savedPriced}
+          <!-- Only over saved prices: a new book has nothing to raise, and the
+               button arriving with the first number typed read as a prompt. -->
           <button class="btn btn-quiet" type="button" onclick={() => raiseOpen = true}>Raise prices</button>
-        {/if}
-        {#if bookOverridden}
-          <button class="btn btn-quiet" type="button" onclick={() => resetConfirmOpen = true}>Start over</button>
         {/if}
       </div>
     {/snippet}
 
     <p class="sect-help">
-      The rate that fills in when you tap a service while building a quote or an
-      invoice. Every existing line keeps the rate it was written with, so
-      re-pricing here never moves a document you've already sent.
+      What fills in when you add a service to a quote or an invoice. Changing a
+      price here never changes one you've already sent.
     </p>
     {#if unpricedCount > 0}
+      <!-- One line for the whole book, not an amber tag on every row: an empty
+           price box already says that service has no price. -->
       <p class="pb-unpriced"><span class="wdot wdot-amber"></span>
-        {unpricedCount === 1 ? '1 service has' : `${unpricedCount} services have`} no price yet.
-        Put in what you charge, or remove the ones you don't sell.
+        {#if unpricedCount === pbVisibleCount}
+          None of these have a price yet. Put in what you charge, and remove what you don't sell.
+        {:else}
+          {unpricedCount === 1 ? '1 service still needs a price.' : `${unpricedCount} services still need a price.`}
+        {/if}
       </p>
     {/if}
 
@@ -1401,8 +1418,124 @@
     {/if}
 
     <ul class="pb-list">
+      <!-- The price and the unit — one of each, shared by both rows below. -->
+      {#snippet rateBox(row)}
+        <div class="in-wrap has-affix">
+          <span class="in-affix">$</span>
+          <input
+            class="in num"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            disabled={row.hidden}
+            aria-label="{row.label || 'Service'} rate"
+            placeholder="—"
+            enterkeyhint="next"
+            data-pb-rate
+            value={row.rate}
+            oninput={(e) => editRow(row, { rate: e.currentTarget.value })}
+            onkeydown={nextRateOnEnter}
+          />
+        </div>
+      {/snippet}
+      {#snippet unitBox(row)}
+        {#if row.unitMode === 'list'}
+          <select
+            class="in"
+            disabled={row.hidden}
+            aria-label="{row.label || 'Service'} unit"
+            value={row.unit}
+            onchange={(e) => {
+              const v = e.currentTarget.value;
+              if (v === '__custom') editRow(row, { unitMode: 'custom', unit: '' });
+              else editRow(row, { unit: v });
+            }}
+          >
+            {#each unitOptions as u (u)}
+              <option value={u}>{u}</option>
+            {/each}
+            <option value="__custom">Something else…</option>
+          </select>
+        {:else}
+          <input
+            class="in"
+            type="text"
+            autocomplete="off"
+            placeholder="per…"
+            maxlength={PRICE_BOOK_LIMITS.maxUnitLen}
+            disabled={row.hidden}
+            aria-label="{row.label || 'Service'} unit"
+            value={row.unit}
+            oninput={(e) => editRow(row, { unit: e.currentTarget.value })}
+          />
+        {/if}
+      {/snippet}
+
       {#each pbRows as row, i (row.id)}
         {@const issue = pbIssues[i]}
+        {@const offDefault = row.known && !row.isNew && rowRate(row) !== row.defaultRate}
+        {#if phone}
+          <!-- A PHONE ROW reads like a price list: the service and its unit on
+               the left, its price on the right, one ⋯ for the rest. The name is
+               text — it wraps instead of clipping — and turns into a box on a
+               tap; the unit is the phone's own picker behind one line of quiet
+               text. (It was a name box, an amber tag, a price box, a unit box
+               and a ⋯: thirteen services were a 3,400px scroll.) -->
+          <li class="pb-row pb-row-ph" class:is-removed={row.hidden} class:is-bad={!!issue} class:is-new={row.isNew} class:is-changed={rowChanged(row)}>
+            <div class="pbp-main">
+              {#if row.hidden}
+                <span class="pbp-name">{row.label || 'Unnamed service'}</span>
+              {:else if renaming === row.id || !String(row.label || '').trim()}
+                <input
+                  class="in pbp-name-in"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Service name"
+                  maxlength={PRICE_BOOK_LIMITS.maxLabelLen}
+                  aria-label="Service name"
+                  enterkeyhint="done"
+                  value={row.label}
+                  use:autofocus
+                  oninput={(e) => editRow(row, { label: e.currentTarget.value })}
+                  onblur={() => { if (renaming === row.id) renaming = null; }}
+                  onkeydown={(e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }}
+                />
+              {:else}
+                <button class="pbp-name" type="button" aria-label="Rename {row.label}" onclick={() => { renaming = row.id; }}>{row.label}</button>
+              {/if}
+              {#if !row.hidden}
+                <div class="pbp-sub">
+                  <span class="pbp-unit" class:is-list={row.unitMode === 'list'}>
+                    {#if row.unitMode === 'list'}
+                      <span class="pbp-unit-face" aria-hidden="true">{row.unit}<Icon name="chevron-down" size={12} /></span>
+                    {/if}
+                    {@render unitBox(row)}
+                  </span>
+                  {#if row.isNew}
+                    <span class="pbp-meta">new</span>
+                  {:else if offDefault}
+                    <span class="pbp-meta">default <span class="num">{moneyCents(row.defaultRate ?? 0)}</span></span>
+                  {/if}
+                </div>
+              {/if}
+            </div>
+            {#if row.hidden}
+              <button class="btn btn-quiet pbp-restore" type="button" onclick={() => restoreRow(row)}>Restore</button>
+            {:else}
+              <div class="pb-rate">{@render rateBox(row)}</div>
+              <div class="pb-more">
+                <ActionMenu items={rowMenu(row, i)} label="{row.label || 'Service'} options" />
+              </div>
+            {/if}
+            {#if issue}
+              <p class="pb-err" role="alert"><span class="wdot wdot-red"></span>{issue}</p>
+            {/if}
+            {#if row.hidden && !row.isNew}
+              <p class="pb-note">Won't be offered in the quote or invoice builder.</p>
+            {/if}
+          </li>
+        {:else}
         <li class="pb-row" class:is-removed={row.hidden} class:is-bad={!!issue} class:is-new={row.isNew} class:is-changed={rowChanged(row)}>
           <div class="pb-move">
             <button
@@ -1433,80 +1566,19 @@
               value={row.label}
               oninput={(e) => editRow(row, { label: e.currentTarget.value })}
             />
-            <span class="pb-meta">
-              {#if row.isNew}
-                <span class="pb-tag">New</span>
-              {:else if row.custom && !row.priced && rateBlank(row)}
-                <span class="pb-tag pb-tag-todo">Needs a price</span>
-              {:else if row.custom}
-                <span class="pb-tag">Your price</span>
-              {:else if rowRate(row) !== row.defaultRate}
-                default {moneyCents(row.defaultRate ?? 0)}
-              {:else}
-                at the default rate
-              {/if}
-            </span>
-          </div>
-
-          <div class="pb-rate">
-            <div class="in-wrap has-affix">
-              <span class="in-affix">$</span>
-              <input
-                class="in num"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                spellcheck="false"
-                disabled={row.hidden}
-                aria-label="{row.label || 'Service'} rate"
-                placeholder="—"
-                enterkeyhint="next"
-                data-pb-rate
-                value={row.rate}
-                oninput={(e) => editRow(row, { rate: e.currentTarget.value })}
-                onkeydown={nextRateOnEnter}
-              />
-            </div>
-          </div>
-
-          <div class="pb-unit">
-            {#if row.unitMode === 'list'}
-              <select
-                class="in"
-                disabled={row.hidden}
-                aria-label="{row.label || 'Service'} unit"
-                value={row.unit}
-                onchange={(e) => {
-                  const v = e.currentTarget.value;
-                  if (v === '__custom') editRow(row, { unitMode: 'custom', unit: '' });
-                  else editRow(row, { unit: v });
-                }}
-              >
-                {#each unitOptions as u (u)}
-                  <option value={u}>{u}</option>
-                {/each}
-                <option value="__custom">Something else…</option>
-              </select>
-            {:else}
-              <input
-                class="in"
-                type="text"
-                autocomplete="off"
-                placeholder="per…"
-                maxlength={PRICE_BOOK_LIMITS.maxUnitLen}
-                disabled={row.hidden}
-                aria-label="{row.label || 'Service'} unit"
-                value={row.unit}
-                oninput={(e) => editRow(row, { unit: e.currentTarget.value })}
-              />
+            <!-- Only what is worth a second look: a row not saved yet, or a
+                 known service priced off its default. ("Needs a price", "Your
+                 price" and "at the default rate" sat under every row.) -->
+            {#if row.isNew}
+              <span class="pb-meta"><span class="pb-tag">New</span></span>
+            {:else if offDefault}
+              <span class="pb-meta">default {moneyCents(row.defaultRate ?? 0)}</span>
             {/if}
           </div>
 
-          {#if phone && !row.hidden}
-            <div class="pb-more">
-              <ActionMenu items={rowMenu(row, i)} label="{row.label || 'Service'} options" />
-            </div>
-          {/if}
+          <div class="pb-rate">{@render rateBox(row)}</div>
+
+          <div class="pb-unit">{@render unitBox(row)}</div>
 
           <div class="pb-acts">
             {#if row.hidden}
@@ -1530,8 +1602,20 @@
             <p class="pb-note">Won't be offered in the quote or invoice builder.</p>
           {/if}
         </li>
+        {/if}
       {/each}
     </ul>
+
+    <div class="pb-foot">
+    {#snippet chips(list)}
+      <div class="pb-from-chips">
+        {#each list as svc (svc.key)}
+          <button class="pb-chip" type="button" disabled={pbFull} onclick={() => addFromTrade(svc)}>
+            <Icon name="plus" size={12} /> {svc.label} <span class="pb-chip-unit">{svc.unit}</span>
+          </button>
+        {/each}
+      </div>
+    {/snippet}
 
     <div class="pb-add">
       <button class="btn btn-quiet" type="button" disabled={pbFull} onclick={addRow}>
@@ -1539,30 +1623,46 @@
       </button>
       {#if pbFull}
         <span class="pb-add-note">The book holds {PRICE_BOOK_LIMITS.maxServices} services.</span>
+      {:else if !otherOpen && otherTrades.length}
+        <button class="pb-reset-btn" type="button" onclick={() => { otherOpen = true; }}>or add from another trade's list</button>
       {/if}
     </div>
 
-    <div class="pb-from">
-      <label class="pb-from-head">
-        <span>Add from a trade's list</span>
-        <select class="in" bind:value={addTrade} aria-label="Trade to add services from">
-          {#each TRADE_OPTIONS as t (t.key)}
-            <option value={t.key}>{t.name}</option>
-          {/each}
-        </select>
-      </label>
-      {#if addChoices.length === 0}
-        <p class="pb-add-note">Everything on that list is already in your price book.</p>
-      {:else}
-        <div class="pb-from-chips">
-          {#each addChoices as svc (svc.key)}
-            <button class="pb-chip" type="button" disabled={pbFull} onclick={() => addFromTrade(svc)}>
-              <Icon name="plus" size={12} /> {svc.label} <span class="pb-chip-unit">{svc.unit}</span>
-            </button>
-          {/each}
-        </div>
-      {/if}
+    {#if ownChoices.length > 0}
+      <div class="pb-from">
+        <span class="pb-from-head">From the {tradeName().toLowerCase()} list</span>
+        {@render chips(ownChoices)}
+      </div>
+    {/if}
+
+    {#if otherOpen}
+      <div class="pb-from">
+        <label class="pb-from-head">
+          <span>From another trade</span>
+          <select class="in" bind:value={addTrade} aria-label="Trade to add services from">
+            {#each otherTrades as t (t.key)}
+              <option value={t.key}>{t.name}</option>
+            {/each}
+          </select>
+        </label>
+        {#if addChoices.length === 0}
+          <p class="pb-add-note">Everything on that list is already in your price book.</p>
+        {:else}
+          {@render chips(addChoices)}
+        {/if}
+      </div>
+    {/if}
     </div>
+
+    {#if bookOverridden}
+      <!-- The whole-book reset, at the foot of the book: it was the one
+           button in the header of a brand-new, empty price book. -->
+      <div class="pb-reset">
+        <button class="pb-reset-btn" type="button" onclick={() => resetConfirmOpen = true}>
+          Start over from the {startingTrade.toLowerCase()} list
+        </button>
+      </div>
+    {/if}
 
     {#if pbDirty}
       <!-- Explicit save. Sticks to the bottom of the viewport while the price
@@ -2271,7 +2371,19 @@
 
   /* ───────── Price book ───────── */
   .pb-head-acts { display: inline-flex; align-items: center; gap: var(--s-3); flex-shrink: 0; }
-  .pb-list { list-style: none; padding: 0; margin: var(--s-2) 0 0; display: flex; flex-direction: column; }
+  /* The panel body's own gap spaces the book from the line above it. A
+     price list keeps its price near its name: the book stops at 920px
+     instead of stretching a name box across a wide screen. */
+  .pb-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+  .pb-list, .pb-foot, .pb-reset { max-width: 920px; }
+  /* With a mouse, the move arrows and the remove button come in with the
+     row under it — twelve sets of them at rest was most of the ink. */
+  @media (hover: hover) and (pointer: fine) {
+    .pb-row:not(.is-removed) .pb-move,
+    .pb-row:not(.is-removed) .pb-acts { opacity: 0; transition: opacity 120ms ease; }
+    .pb-row:hover .pb-move, .pb-row:focus-within .pb-move,
+    .pb-row:hover .pb-acts, .pb-row:focus-within .pb-acts { opacity: 1; }
+  }
   .pb-row {
     position: relative;
     display: grid;
@@ -2343,9 +2455,22 @@
   }
   .pb-add-note { font-size: var(--t-xs); color: var(--ink-3); font-weight: 500; }
 
-  .pb-tag-todo { color: var(--amber); }
+  .pb-reset { padding: var(--s-5) 0 0 10px; }
+  .pb-reset-btn {
+    min-height: 32px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink-3);
+    font: inherit;
+    font-size: var(--t-xs);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .pb-reset-btn:hover { color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; }
+  .pb-reset-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
   .pb-unpriced {
-    margin: 0 0 var(--s-3);
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2626,25 +2751,80 @@
   /* Phones — the same width `phone` watches, so the ⋯ menu and the layout
      that needs it always arrive together. */
   @media (max-width: 720px) {
-    /* The name takes its whole line — sharing it with the price clipped
-       "Garden bed maintenanc" and "Debris haul-away and d". The line below
-       is price, unit, and one ⋯ for move / reset / remove. */
-    .pb-row {
-      grid-template-columns: 112px minmax(0, 1fr) 44px;
-      gap: var(--s-2);
-      padding: var(--s-3) 0 var(--s-3) 10px;
+    /* THE PHONE ROW — a price list. Service (and its unit under it) on the
+       left, the price box on the right, one ⋯. The name is text so it wraps;
+       the price box is the one box a new book is asking for. */
+    .pb-row.pb-row-ph {
+      grid-template-columns: minmax(0, 1fr) 112px 44px;
+      gap: 0 var(--s-2);
+      padding: 10px 0 10px 10px;
       align-items: center;
     }
-    .pb-name { grid-column: 1 / -1; grid-row: 1; }
-    .pb-rate { grid-column: 1; grid-row: 2; }
-    .pb-rate .in-wrap { width: 100%; }
-    .pb-unit { grid-column: 2; grid-row: 2; }
-    .pb-unit .in { width: 100%; }
-    .pb-more { grid-column: 3; grid-row: 2; justify-self: end; }
-    .pb-move { display: none; }
-    .pb-acts { display: none; }
-    /* A removed row: just its Restore, where the unit was. */
-    .pb-row.is-removed .pb-unit { display: none; }
-    .pb-row.is-removed .pb-acts { display: flex; grid-column: 2 / -1; grid-row: 2; justify-self: end; }
+    .pb-row-ph.is-changed::before { top: 22px; }
+    .pbp-main { min-width: 0; display: flex; flex-direction: column; gap: 0; }
+    .pbp-name {
+      display: block;
+      width: 100%;
+      min-height: 0;
+      padding: 2px 0;
+      border: none;
+      background: none;
+      text-align: left;
+      color: var(--ink-0);
+      font: inherit;
+      font-size: var(--t-base);
+      font-weight: 550;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+      cursor: text;
+    }
+    .pbp-name:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+    .pb-row-ph.is-removed .pbp-name { color: var(--ink-3); text-decoration: line-through; }
+    .pbp-name-in { width: 100%; }
+    .pbp-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      min-height: 32px;
+      font-size: var(--t-sm);
+      color: var(--ink-3);
+    }
+    /* The unit: the phone's own picker, invisible, laid over a line of quiet
+       text — so it reads "per sq ft ⌄", and a tap opens the wheel. */
+    .pbp-unit { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+    .pbp-unit.is-list select.in {
+      position: absolute;
+      inset: -6px -8px;
+      width: calc(100% + 16px);
+      min-height: 0;
+      height: auto;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .pbp-unit-face {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+    .pbp-unit-face :global(svg) { flex: none; color: var(--ink-3); }
+    .pbp-unit.is-list:focus-within .pbp-unit-face { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
+    .pbp-unit:not(.is-list) .in { min-height: 36px; width: 160px; margin: 4px 0; }
+    .pbp-meta { white-space: nowrap; }
+    .pbp-meta::before { content: '·'; margin-right: 6px; color: var(--ink-4, var(--ink-3)); }
+    .pb-row-ph .pb-rate .in-wrap { width: 100%; }
+    .pb-row-ph .pb-more { justify-self: end; }
+    .pbp-restore { grid-column: 2 / -1; justify-self: end; }
+    .pb-row-ph .pb-err, .pb-row-ph .pb-note { grid-column: 1 / -1; }
+    .pb-reset-btn { min-height: 44px; font-size: var(--t-sm); }
+    /* With Raise prices beside it, the count and the button are one row
+       under the title, ends apart. */
+    .pb-head-acts:has(.btn) { width: 100%; justify-content: space-between; }
   }
 </style>
