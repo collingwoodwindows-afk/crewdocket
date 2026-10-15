@@ -552,6 +552,8 @@ export function recentPaymentFor(clientId, invoices, isPaid, now = Date.now(), w
 
 export const compactNum  = (n) => {
   const v = Number(n) || 0;
+  // Millions get their own letter: a big commercial week read "6301k".
+  if (Math.abs(v) >= 999500) return (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + 'M';
   if (Math.abs(v) >= 1000) return (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k';
   return String(v);
 };
