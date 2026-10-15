@@ -276,6 +276,8 @@
     return () => window.removeEventListener('tab:retap', onRetap);
   });
   function backToThreads(fromPop = false) {
+    // Coming back to the list is when it may re-sort (see holdOrder).
+    listEpoch++;
     // The keyboard belongs to the conversation. Popping back to the list
     // with the composer (or the in-thread search) still focused left the
     // keyboard standing over a pane that has nothing to type into — the
@@ -370,6 +372,13 @@
   // not the question the inbox is for. Priority answers "who needs me, in what
   // order" — and every row it lifts says why in words (ui.js §TRIAGE). The
   // three chronological orders stay one tap away in the pane header.
+  // The four orders, for the phone's sheet (the desk keeps the list's own menu).
+  const SORTS = [
+    { key: 'priority', label: 'Who needs you first', short: 'who needs you', icon: 'flag' },
+    { key: 'recent',   label: 'Newest first',        short: 'newest',        icon: 'clock' },
+    { key: 'unread',   label: 'Unread first',        short: 'unread',        icon: 'messages' },
+    { key: 'name',     label: 'By name',             short: 'by name',       icon: 'clients' }
+  ];
   let sortMode = $state('priority');       // priority | recent | name | unread
   let selectedIds = $state(new Set());     // bulk-select
 
@@ -391,11 +400,11 @@
   // ─────────────── Folders ───────────────
   const FOLDERS = [
     { key: 'inbox',     label: 'Inbox',     icon: 'inbox' },
-    { key: 'action',    label: 'Action',    icon: 'sparkle' },
+    { key: 'action',    label: 'Needs action', icon: 'flag' },
     { key: 'email',     label: 'Email',     icon: 'mail' },
     { key: 'unread',    label: 'Unread',    icon: 'bell' },
     { key: 'pinned',    label: 'Pinned',    icon: 'pin' },
-    { key: 'unmatched', label: 'Unknown',   icon: 'phone' },   // a number with no record — not Action's sparkle again
+    { key: 'unmatched', label: 'New numbers', icon: 'phone' },   // a number with no record yet
     { key: 'clients',   label: 'Clients',   icon: 'client' },
     { key: 'leads',     label: 'Leads',     icon: 'leads' },
     { key: 'scheduled', label: 'Scheduled', icon: 'clock' },
@@ -479,10 +488,10 @@
   // per folder so an empty Inbox reads differently from an empty Snoozed/Archive.
   const EMPTY_COPY = {
     inbox:     { icon: 'inbox',     title: 'Inbox zero',           sub: 'No conversations yet. Start one with New, or texts will land here.' },
-    action:    { icon: 'sparkle',   title: 'Nothing needs action', sub: 'Texts asking for a date, booking, reschedule or price land here — parsed automatically.' },
+    action:    { icon: 'flag',      title: 'Nothing needs action', sub: 'Texts that ask for a date, a booking, a change or a price land here.' },
     unread:    { icon: 'check-circle', title: 'All caught up',     sub: "You've read everything. Nice." },
     pinned:    { icon: 'pin',       title: 'Nothing pinned',       sub: 'Pin a conversation (P) to keep it at the top.' },
-    unmatched: { icon: 'sparkle',   title: 'No unknown numbers',   sub: 'Every texter is matched to a client or lead.' },
+    unmatched: { icon: 'phone',     title: 'No new numbers',       sub: 'Everyone who texts is already a client or a lead.' },
     clients:   { icon: 'client',    title: 'No client threads',    sub: 'Conversations matched to a client show up here.' },
     leads:     { icon: 'leads',     title: 'No lead threads',      sub: 'Conversations matched to a lead show up here.' },
     scheduled: { icon: 'clock',     title: 'Nothing staged',       sub: 'Stage a text from any conversation and it waits here as a "Reminder · you send it". Nothing on this account ever fires one on its own.' },
@@ -617,7 +626,7 @@
   const ctxUnpaid  = $derived.by(() => ctxUnpaidInvoices.reduce((s, i) => s + invoiceDue(i), 0));
   const ctxLastJob = $derived.by(() => ctxAllJobs[0] || null);
   const ctxNextJob = $derived.by(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayISO();
     return ctxAllJobs.filter(j => (j.date || '') >= today).reverse()[0] || ctxLastJob;
   });
 
@@ -626,7 +635,8 @@
     if (!ctxClient) return [];
     const c = ctxClient;
     const out = [];
-    const today = new Date().toISOString().slice(0, 10);
+    // The operator's day — a UTC slice made 8pm in Ontario "tomorrow".
+    const today = todayISO();
     const tomorrow = (() => {
       const d = new Date(); d.setDate(d.getDate() + 1);
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -680,7 +690,7 @@
     if (ctxClient) {
       const c = ctxClient;
       // Find a recent or upcoming job for context
-      const next = ctxJobs.find(j => (j.date || '') >= new Date().toISOString().slice(0, 10)) || ctxJobs[0];
+      const next = ctxJobs.find(j => (j.date || '') >= todayISO()) || ctxJobs[0];
       // Filled the way a customer reads it: first name, the day in words
       // (it was "2026-10-09"), money to the cent.
       return {
@@ -1123,8 +1133,43 @@
       const it = inboxIntel[t.id];
       if (it) rows.push({ t, sig: it.sig, rank: it.rank });
     }
-    return orderThreads(rows).map(r => r.t);
+    return holdOrder(orderThreads(rows).map(r => r.t), arr);
   });
+
+  /* ───────── ROWS DON'T MOVE UNDER YOUR THUMB ─────────
+     The ranked order re-scored on every change, including the ones you
+     make: open a thread (it is read now), and it slid down a slot while
+     you were looking at it; mark one, and the row you were aiming at next
+     was somewhere else. Mail clients settled this long ago — the list holds
+     still while you work it, and re-sorts when something NEW arrives or
+     you come back to it. So the ranked order is held, and re-taken only
+     when a text comes in, the view changes (folder, search, order, wave),
+     or the list is shown again after a conversation. A row that leaves the
+     view (archived, resolved) simply goes; nothing else shifts. */
+  let heldIds = null;
+  let heldKey = '';
+  let inboundSeen = 0;
+  function holdOrder(ranked, pool) {
+    let inbound = 0;
+    for (const t of pool) {
+      if (t.lastMsgDirection !== 'in') continue;
+      const ms = t.lastMsgAt?.toMillis?.() ?? 0;
+      if (ms > inbound) inbound = ms;
+    }
+    const key = activeFolder + '|' + q.trim() + '|' + sortMode + '|' + (waveFilter || '') + '|' + listEpoch;
+    if (!heldIds || key !== heldKey || inbound > inboundSeen) {
+      heldIds = ranked.map((t) => t.id);
+      heldKey = key;
+      inboundSeen = Math.max(inboundSeen, inbound);
+      return ranked;
+    }
+    const at = new Map(heldIds.map((id, i) => [id, i]));
+    // Anything not in the held order (rare: it arrived without a new inbound
+    // stamp) keeps its ranked place after the held rows.
+    return ranked.slice().sort((a, b) => (at.has(a.id) ? at.get(a.id) : 1e6) - (at.has(b.id) ? at.get(b.id) : 1e6));
+  }
+  // Bumped when the list is shown again (back from a conversation on a phone).
+  let listEpoch = $state(0);
 
   // ───────── Row triage — the five verbs, without opening the thread ─────────
   // Every one of these is a control a human presses. Nothing here sends,
@@ -1709,6 +1754,7 @@
       >
         <span class="folder-pick-l">{activeFolderLabel}</span>
         {#if counts[activeFolder]}<span class="folder-pick-n">{counts[activeFolder]}</span>{/if}
+        {#if sortMode !== 'priority'}<span class="folder-pick-sort">· {(SORTS.find((s) => s.key === sortMode) || SORTS[0]).short}</span>{/if}
         <Icon name="chevron-down" size={13} />
       </button>
 
@@ -1721,13 +1767,15 @@
            where the band has width to spare and the field stays open. -->
       <span class="cmd-bar-acts">
         <button
-          class="bar-icon"
+          class="bar-icon bar-search"
+          class:open={phoneSearch}
           type="button"
           aria-label="Search messages"
           aria-expanded={phoneSearch}
           onclick={() => { phoneSearch = !phoneSearch; if (phoneSearch) queueMicrotask(() => searchEl?.focus()); else q = ''; }}
         >
-          <Icon name={phoneSearch ? 'close' : 'search'} size={16} />
+          <Icon name={phoneSearch ? 'close' : 'search'} size={15} />
+          {#if !phoneSearch}<span class="bar-search-l">Search</span>{/if}
         </button>
         <button class="bar-icon bar-icon-go" type="button" aria-label="New message" onclick={() => openNewMessage()}>
           <Icon name="edit" size={16} />
@@ -1762,8 +1810,9 @@
 
   <!-- Every folder at once, with its count, one tap to switch. Phone only —
        the rail above is still the desktop control. -->
-  <Modal bind:open={folderSheet} title="Folders" size="sm">
+  <Modal bind:open={folderSheet} title="Messages" size="sm">
     {#snippet children()}
+      <p class="fsheet-h">Show</p>
       <ul class="fsheet">
         {#each FOLDERS as f (f.key)}
           <li>
@@ -1783,6 +1832,30 @@
             </button>
           </li>
         {/each}
+      </ul>
+      <!-- Order and selection: the list's own tool row on a desk, here on a
+           phone, one tap from the button that names where you are. -->
+      <p class="fsheet-h">Order</p>
+      <ul class="fsheet">
+        {#each SORTS as s (s.key)}
+          <li>
+            <button class="fsheet-row" class:on={sortMode === s.key} type="button"
+              aria-current={sortMode === s.key ? 'true' : undefined}
+              onclick={() => { sortMode = s.key; folderSheet = false; }}>
+              <Icon name={s.icon} size={15} />
+              <span class="fsheet-l">{s.label}</span>
+              {#if sortMode === s.key}<Icon name="check" size={14} />{/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
+      <ul class="fsheet fsheet-last">
+        <li>
+          <button class="fsheet-row" type="button" onclick={() => { folderSheet = false; threadListApi?.startSelecting?.(); }}>
+            <Icon name="check-circle" size={15} />
+            <span class="fsheet-l">Select conversations</span>
+          </button>
+        </li>
       </ul>
     {/snippet}
   </Modal>
@@ -2352,6 +2425,17 @@
   }
   .bar-icon:active { background: rgba(255,255,255,0.10); }
   .bar-icon-go { color: var(--cwc-cobalt-2); border-color: var(--accent-edge); background: var(--accent-fill); }
+  /* A field-shaped search: the app bar above has its own magnifier (search
+     everything), and two bare magnifiers one above the other read as one
+     control drawn twice. This one says what it searches by looking like the
+     box it opens. */
+  .bar-search { width: auto; padding: 0 14px 0 12px; gap: 7px; min-width: 104px; justify-content: flex-start; color: var(--ink-3); }
+  .bar-search.open { min-width: 44px; padding: 0; justify-content: center; }
+  .bar-search-l { font-size: var(--t-sm); font-weight: 500; }
+  .fsheet-h { margin: var(--s-3) var(--s-3) 4px; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
+  .fsheet-h:first-child { margin-top: 0; }
+  .fsheet-last { margin-top: var(--s-3); border-top: 1px solid var(--line); padding-top: var(--s-2); }
+  .folder-pick-sort { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
 
   .fsheet { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
   .fsheet-row {

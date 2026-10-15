@@ -1029,7 +1029,7 @@
              cobalt mark, the read in plain ink, actions in one chip
              vocabulary, a dismiss on the right. -->
         <div class="suggest" role="status">
-          <span class="suggest-eye"><Icon name="sparkle" size={11} /></span>
+          <span class="suggest-eye"><Icon name="reply" size={11} /></span>
           {#if deposit}
             <!-- Money leads. An e-transfer notification that also parses as a
                  payment question is still, first, a payment that arrived. -->

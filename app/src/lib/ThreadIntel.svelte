@@ -352,7 +352,7 @@
 {#if hasContent}
   <section class="ti" data-context={context}>
     <header class="ti-head">
-      <span class="ti-eye"><Icon name="sparkle" size={11} /> Conversation</span>
+      <span class="ti-eye"><Icon name="messages" size={11} /> Conversation</span>
       {#if thread}
         <button class="ti-open" type="button" onclick={openThread}>
           Open in Comms <Icon name="arrow-right" size={10} />

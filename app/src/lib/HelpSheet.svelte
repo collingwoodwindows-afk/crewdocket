@@ -137,7 +137,7 @@
         {:else}
           {#if canManage()}
             <button type="button" class="hp-newsrow" onclick={() => show('', 'news')}>
-              <Icon name="sparkle" size={14} />
+              <Icon name="bell" size={14} />
               <span class="hp-row-text"><span class="hp-t">What’s new</span><span class="hp-s">Latest: {dayLabel(LATEST)}</span></span>
               {#if newsUnseen}<span class="hp-dot" title="Something new"></span>{/if}
               <Icon name="chevron-right" size={14} />

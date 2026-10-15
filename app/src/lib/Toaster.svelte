@@ -147,7 +147,7 @@
     {:else if t.type === 'success'}<Icon name="check-circle" size={16} />
     {:else if t.type === 'error'}<Icon name="bell" size={16} />
     {:else if t.type === 'warn'}<Icon name="bell" size={16} />
-    {:else}<Icon name="sparkle" size={16} />
+    {:else}<Icon name="info" size={16} />
     {/if}
   </span>
   <span class="toast-msg">{t.message}</span>

@@ -1122,13 +1122,19 @@ export async function deleteInternalNote(threadId, msgId) {
 // drops the chip's text into the composer verbatim, so every string here is a
 // sent SMS body and an em dash in one doubles its price.
 export const SMART_REPLIES = {
+  // Each client line says WHEN it fits. They used to show on every client
+  // conversation in this order, so the first thing offered under a complaint
+  // about streaky windows was "On our way now." The pane shows only the
+  // lines the moment calls for (ConversationPane smartRepliesForActive).
+  // No apostrophes in these comments: the encoding test scans this block.
   client: [
-    "On our way now.",
-    "Running about 15 min behind - sorry.",
-    "All done for today - thanks!",
-    "Confirmed for tomorrow, see you then.",
-    "Thanks!",
-    "Sorry - can we move this to another day?"
+    { when: 'sorry',    text: "So sorry about that - we'll make it right. When can we come back?" },
+    { when: 'today',    text: "On our way now." },
+    { when: 'today',    text: "Running about 15 min behind - sorry." },
+    { when: 'done',     text: "All done for today - thanks!" },
+    { when: 'tomorrow', text: "Confirmed for tomorrow, see you then." },
+    { when: 'any',      text: "Thanks!" },
+    { when: 'booked',   text: "Sorry - can we move this to another day?" }
   ],
   lead: [
     "Thanks for reaching out - happy to help.",

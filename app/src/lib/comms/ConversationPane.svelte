@@ -472,7 +472,7 @@
   import { parseMessage, highlightSegments, draftReply } from './smartParse.js';
   import { answerFor } from '../serviceFacts.js';
   import { store, patchData, updateInvoice, addClientKnowledge, rescheduleJob } from '../store.svelte.js';
-  import { isInvoicePaid } from '../pay.js';
+  import { isInvoicePaid, isJobDone } from '../pay.js';
   import { openJob, openLead, openClient, openCampaign, openInvoice } from '../drills.svelte.js';
   // The campaign layer, READ-ONLY. `outcomeMeta` is how a surface asks what a
   // ladder character means without branching on the letter; `sidAt`/`sidBody`
@@ -1034,7 +1034,9 @@
   // light up without re-rendering the thread).
   function buildSegments(m, term) {
     const body = m.body || '';
-    const p = m.direction === 'note' ? null : parsedById.get(m.id);
+    // Their words only: "today" lit up inside your own "all wrapped up today"
+    // was a booking control on a sentence you wrote.
+    const p = m.direction === 'in' ? parsedById.get(m.id) : null;
     const base = (p && p.candidates.length)
       ? highlightSegments(body, p)
       : [{ text: body, hit: false }];
@@ -1573,10 +1575,34 @@
     return () => cancelAnimationFrame(raf);
   });
 
-  // Generic smart replies for the matched kind (client/lead/unknown).
+  // Quick replies for the matched kind — and for a client, only the lines
+  // the moment calls for: job-day lines on a job day, an apology under a
+  // complaint, "move it?" only when something is booked. The chips the
+  // route already computed (smartReplies: On the way, Thanks) win over the
+  // generic line that says the same thing.
   const smartRepliesForActive = $derived.by(() => {
     const kind = activeThread?.matchedKind || 'unknown';
-    return SMART_REPLIES[kind] || SMART_REPLIES.unknown;
+    if (kind !== 'client') return SMART_REPLIES[kind] || SMART_REPLIES.unknown;
+    const msgs = comms.activeMessages.filter((m) => m.direction !== 'note' && m.body);
+    const last = msgs[msgs.length - 1];
+    const p = last && last.direction === 'in' ? parsedById.get(last.id) : null;
+    const t = todayISO();
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    const tm = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const mine = ctxClient ? store.jobs.filter((j) => j.clientId === ctxClient.id) : [];
+    const todays = mine.find((j) => j.date === t);
+    const ctxKeys = new Set((smartReplies || []).map((r) => r.key));
+    const on = {
+      sorry: !!p && (p.intent === 'complaint' || p.intent === 'damage'),
+      today: !!todays && !isJobDone(todays),
+      done: !!todays && isJobDone(todays) && !ctxKeys.has('thanks'),
+      tomorrow: mine.some((j) => j.date === tm),
+      booked: mine.some((j) => (j.date || '') >= t && !isJobDone(j)),
+      any: true
+    };
+    return SMART_REPLIES.client
+      .filter((r) => on[r.when] && !(r.text === 'On our way now.' && ctxKeys.has('omw')))
+      .map((r) => r.text);
   });
 
   // Live template preview as user types
@@ -1921,7 +1947,7 @@
                  has, spent saying the same thing twice and pushing 'Stopped'
                  off the edge. When a name IS matched this is the only copy,
                  so it stays. -->
-            {#if activeThread.phone && activeThread.matchedName}<span class="mono">{formatPhone(activeThread.phone)}</span>{/if}
+            {#if activeThread.phone && activeThread.matchedName}<span class="num">{formatPhone(activeThread.phone)}</span>{/if}
             {#if consent.blocked}
               <!-- The single sharpest thing this header can say. Server-stamped
                    on the thread since the STOP arrived; read by nothing until
@@ -2383,7 +2409,7 @@
              the latest text actually says. Dismiss and it stays gone for
              that message. -->
         <div class="suggest" role="status">
-          <span class="suggest-eye"><Icon name="sparkle" size={11} /></span>
+          <span class="suggest-eye"><Icon name={suggestion.kind === 'confirm' ? 'check' : suggestion.kind === 'promise' ? 'dollar' : suggestion.kind === 'lead' ? 'leads' : suggestion.kind === 'cancel' ? 'close' : 'calendar'} size={11} /></span>
           {#if suggestion.kind === 'book'}
             <span class="suggest-text">{ctxClient?.name?.split(' ')[0] || 'They'} mentioned a time —</span>
             {#each suggestion.cands as c (c.dateISO + (c.time || ''))}
@@ -2455,8 +2481,8 @@
              draft taken yesterday comes back from storage on reopen with
              the mark gone, and the offer stood over its own words. -->
         <div class="suggest" role="status">
-          <span class="suggest-eye"><Icon name="sparkle" size={11} /></span>
-          <span class="suggest-text">A reply is ready —</span>
+          <span class="suggest-eye"><Icon name="reply" size={11} /></span>
+          <span class="suggest-text">A reply is written —</span>
           <button class="suggest-act primary" type="button" onclick={useDraft}>
             <Icon name="reply" size={11} /> Use the draft
           </button>
@@ -2478,7 +2504,6 @@
       {#if composeMode === 'sms' && !sendBlocked && (smartReplies.length > 0 || smartRepliesForActive.length > 0)}
         <div class="smart-replies">
           {#if smartReplies.length > 0}
-            <span class="sr-label">Smart</span>
             {#each smartReplies as r (r.key)}
               <button class="sr ctx" data-tone={r.tone} type="button" onclick={() => useSmartReply(r)}>
                 <span class="sr-dot" aria-hidden="true"></span>{r.label}
@@ -3763,14 +3788,6 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-  .sr-label {
-    font-size: var(--t-label);
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--ink-3);
-    white-space: nowrap;
-    padding-right: 2px;
   }
   .sr {
     appearance: none;

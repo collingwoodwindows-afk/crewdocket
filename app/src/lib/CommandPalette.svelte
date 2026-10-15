@@ -138,7 +138,7 @@
       // The first-run guide, on the same event rail as quickadd:* above. It is
       // in BOTH lists on purpose: the crew track is the half of the guide with
       // no other door, since /settings is owner-only.
-      { key: 'a:onboarding', kind: 'action', icon: 'sparkle', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } },
+      { key: 'a:onboarding', kind: 'action', icon: 'help', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } },
       { key: 'a:help',       kind: 'action', icon: 'help', label: 'Help',             hint: 'How-to guides for every screen', onclick: () => { window.dispatchEvent(new CustomEvent('help:open')); } }
     ];
     if (!isManager) return baseActions;
@@ -154,9 +154,9 @@
       { key: 'a:reports',    kind: 'action', icon: 'trending-up', label: 'Open reports',     hint: 'Owner P&L · period filters · CSV export', onclick: () => { openReports(); } },
       { key: 'a:owner',      kind: 'action', icon: 'dollar', label: 'Profit & loss',    hint: 'Money · P&L · AR · activity', onclick: () => { openOwner(); } },
       { key: 'a:templates',  kind: 'action', icon: 'messages', label: 'Manage templates', hint: 'Edit SMS templates',         onclick: () => { navigate('/comms'); setTimeout(() => window.dispatchEvent(new CustomEvent('templates:open')), 300); } },
-      { key: 'a:onboarding', kind: 'action', icon: 'sparkle', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } },
+      { key: 'a:onboarding', kind: 'action', icon: 'help', label: 'Show me around',   hint: 'Reopen the getting-started guide', onclick: () => { window.dispatchEvent(new CustomEvent('onboarding:open')); } },
       { key: 'a:help',       kind: 'action', icon: 'help', label: 'Help',             hint: 'How-to guides for every screen', onclick: () => { window.dispatchEvent(new CustomEvent('help:open')); } },
-      { key: 'a:news',       kind: 'action', icon: 'sparkle', label: 'What’s new',     hint: 'What changed in CrewDocket, and when', onclick: () => { window.dispatchEvent(new CustomEvent('help:open', { detail: { view: 'news' } })); } }
+      { key: 'a:news',       kind: 'action', icon: 'bell', label: 'What’s new',     hint: 'What changed in CrewDocket, and when', onclick: () => { window.dispatchEvent(new CustomEvent('help:open', { detail: { view: 'news' } })); } }
     ];
   });
 

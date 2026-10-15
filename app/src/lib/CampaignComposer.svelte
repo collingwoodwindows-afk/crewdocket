@@ -1320,7 +1320,7 @@
             {#if optedOutCount}<span class="cc-tab-n num">{optedOutCount}</span>{/if}
           </button>
           <button class="cc-tab" class:on={tab === 'guide'} role="tab" aria-selected={tab === 'guide'} onclick={() => tab = 'guide'} type="button">
-            <Icon name="sparkle" size={12} /> How it works
+            <Icon name="help" size={12} /> How it works
           </button>
         </div>
       {/if}
@@ -1812,7 +1812,7 @@
                 <button class="aud-pill build" class:active={segActive && !SEGMENT_PRESETS.some(p => p.key === audienceKey)}
                         onclick={() => { segOpen = !segOpen; if (segOpen && !segActive) setSeg('book', segFilter.book); }}
                         type="button" aria-expanded={segOpen}>
-                  <Icon name="sparkle" size={10} /> Build a segment
+                  <Icon name="clients" size={10} /> Build a segment
                 </button>
               </div>
 
@@ -1962,7 +1962,7 @@
                 {/each}
                 {#each tagAudiences as ta (ta.key)}
                   <button class="aud-pill tag" class:active={audienceKey === ta.key} onclick={() => audienceKey = ta.key} type="button">
-                    <Icon name="sparkle" size={10} /> {ta.tag}
+                    <Icon name="flag" size={10} /> {ta.tag}
                     <span class="aud-count num">{ta.n}</span>
                   </button>
                 {/each}

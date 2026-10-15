@@ -67,7 +67,7 @@
   import {
     consentOf, consentSentence, campaignsForPhone, stampMs, gapLabel
   } from './ConversationPane.svelte';
-  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName, shortDate } from '../format.js';
+  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName, shortDate, todayISO } from '../format.js';
   import { isJobDone, isJobPaid, isInvoicePaid } from '../pay.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the welcome
   // SMS signs with the owner's saved first name and trading name, and the
@@ -100,7 +100,8 @@
     onPrefillCompose
   } = $props();
 
-  const todayIso = () => new Date().toISOString().slice(0, 10);
+  // The operator's calendar day (a UTC slice is tomorrow by evening).
+  const todayIso = () => todayISO();
 
   // ═══════════════════════════════════════════════════════════════════════
   // CONSENT — one fact, three writes, and until now ONE partial read
@@ -632,7 +633,7 @@
     if (!c) return;
     qaService = c.service || serviceTitleLabel();
     qaTotal = c.total ? String(c.total) : '';
-    qaDate = new Date().toISOString().slice(0, 10);
+    qaDate = todayISO();
     qaTime = '09:00';
     qaOpen = true;
   }
@@ -1098,7 +1099,7 @@
         {@const j = ctxNextJob}
         {@const isDone = isJobDone(j)}
         {@const isPaid = isJobPaid(j)}
-        {@const future = (j.date || '') >= new Date().toISOString().slice(0, 10)}
+        {@const future = (j.date || '') >= todayISO()}
         <section class="ctx-block">
           <header class="ctxb-head">
             <span class="ctxb-title">{future ? 'Next job' : 'Last job'}</span>
@@ -1541,7 +1542,7 @@
       {@render campaignBlock()}
       {#if !onboardOpen}
         <div class="ctx-empty">
-          <div class="ctxe-icon" aria-hidden="true"><Icon name="sparkle" size={24} /></div>
+          <div class="ctxe-icon" aria-hidden="true"><Icon name="messages" size={24} /></div>
           <p class="ctxe-title">New contact</p>
           <p class="dim">This number isn't in your CRM yet. Save them right here — the thread stays open.</p>
           {#if activeThread.phone}

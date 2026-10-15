@@ -789,7 +789,7 @@ has('so the row that held them collapses', CSS, '.cmd-fold { display: none; }');
 has('opening search reveals the field alone', CSS,
     '.comms-band.searching :global(.cmd-actions > *:not(.search)) { display: none; }');
 has('the pane stops being a card', TLC, ':global(.pane-threads) {\n      padding: 0 !important;');
-has('the pane header is one 44px row', TLC, ':global(.pane-threads .panel-head) {\n      padding: 0 !important;\n      min-height: 44px;');
+has('the pane header leaves the phone (sort and select live in the folder sheet)', TLC, ':global(.pane-threads .panel-head) {\n      display: none !important;');
 has('and the row owns the gutter the card used to supply', TLC, 'padding-left: max(14px, env(safe-area-inset-left, 0px));');
 
 // Unread is one weight and one dot; the figure only speaks when it can say

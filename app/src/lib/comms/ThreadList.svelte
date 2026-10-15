@@ -397,6 +397,9 @@
      ArrowUp off row 0 goes back (see onRowKey). Exported rather than driven by
      a prop because focus is a DOM fact and the route holds the instance. */
   export function focusFirst() { focusRow(0); }
+  /** Selection mode, from outside — the phone's folder sheet carries the
+   *  control now that the list's own tool row is gone there. */
+  export function startSelecting() { if (!selectMode) toggleSelectMode(); }
 
   // ─────────── Selection ───────────
   function toggleBulk(id) {
@@ -1189,9 +1192,11 @@
                       <span class="why-l">Draft</span>
                     </span>
                   {:else if t.lastMsgDirection === 'out'}
-                    <span class="dir out" title="Waiting on them — you sent last" aria-hidden="true"><Icon name="reply" size={11} /></span>
-                  {:else if t.lastMsgDirection === 'in'}
-                    <span class="dir in" title="Waiting on you — they sent last" aria-hidden="true"><Icon name="forward" size={11} /></span>
+                    <!-- "You:" — what every messaging app says. An arrow on
+                         every row (in one way, out the other) was a glyph to
+                         decode, and on an inbox where they spoke last it was
+                         the same arrow eleven times. -->
+                    <span class="dir-you" title="You sent last — waiting on them">You:</span>
                   {/if}
                   <!-- Windowed when the search hit is in here: `matchParts`
                        cuts from the FRONT so a match 180 characters into a
@@ -1744,8 +1749,7 @@
     gap: 6px;
     min-width: 0;
   }
-  .dir { display: inline-flex; flex-shrink: 0; color: var(--ink-3); }
-  .dir.in { color: var(--ink-2); }
+  .dir-you { flex-shrink: 0; color: var(--ink-3); font-weight: 500; }
   .th-preview {
     min-width: 0;
     font-size: var(--t-label);
@@ -2333,9 +2337,13 @@
        row and the rule under it. The tools stay — selection mode and the
        sort are the two a phone operator genuinely reaches for — and they
        keep their full 44px targets. */
+    /* THE TOOL ROW LEAVES THE PHONE. Three stacked bars sat over the list —
+       the app bar, the folder bar, and this row of a select icon, a density
+       icon and a sort menu. Sort and Select now live in the folder sheet
+       (the button that already names where you are), and density is a desk
+       preference: the phone row always carries its preview. */
     :global(.pane-threads .panel-head) {
-      padding: 0 !important;
-      min-height: 44px;
+      display: none !important;
     }
     :global(.pane-threads .panel-body) { gap: 0 !important; }
 

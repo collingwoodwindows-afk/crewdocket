@@ -349,11 +349,12 @@ function wiringPass() {
   ok(/if \(!tsv\) continue;/.test(grouped),
      'the only thing groupedMessages drops is a message with no usable timestamp');
 
-  // The two &&-m.body filters that are CORRECT and must stay: they pick the
-  // newest message with text worth parsing for the suggestion bar.
+  // The three &&-m.body filters that are CORRECT and must stay: they pick the
+  // newest message with text worth parsing — for the suggestion bar, the
+  // drafted reply, and which quick replies fit the moment.
   const brainFilters = (src.match(/m\.direction !== 'note' && m\.body/g) || []).length;
-  ok(brainFilters === 2,
-     'the two smartParse brain filters are still exactly two — they read text, not photos',
+  ok(brainFilters === 3,
+     'the smartParse brain filters are still exactly three — they read text, not photos',
      `found ${brainFilters}`);
 
   // Copy/Quote on a photo-only message: an enabled control that silently

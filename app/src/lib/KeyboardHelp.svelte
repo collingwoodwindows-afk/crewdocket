@@ -150,7 +150,7 @@
   <div class="kh-overlay" onpointerdown={onScrimDown} onclick={onScrimClick} role="presentation">
     <div bind:this={panelEl} class="kh" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" tabindex="-1">
       <header class="kh-head">
-        <h2><Icon name="sparkle" size={15} /> Keyboard shortcuts</h2>
+        <h2><Icon name="help" size={15} /> Keyboard shortcuts</h2>
         <button class="kh-close" type="button" onclick={() => open = false} aria-label="Close"><Icon name="close" size={16} /></button>
       </header>
       <div class="kh-grid">
