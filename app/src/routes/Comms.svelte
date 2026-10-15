@@ -49,7 +49,7 @@
   import EmailDeck from '../lib/comms/EmailDeck.svelte';
   import { route, navigate } from '../lib/router.svelte.js';
   import { store, canManage, patchData } from '../lib/store.svelte.js';
-  import { money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor, greetClient } from '../lib/format.js';
+  import { money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor, greetClient, colorFor, initials } from '../lib/format.js';
   import { isInvoicePaid, isJobDone } from '../lib/pay.js';
   // ONE phone key in the app (forms.js owns the rule). A thread is matched to
   // a campaign roster on the NUMBER, never on the card id: a STOP, a blast and
@@ -1345,19 +1345,23 @@
 
   // ─────────────── New message (to any phone) ───────────────
   let newMsgOpen = $state(false);
-  let newMsgTo = $state('');         // phone input
-  let newMsgClientId = $state(null); // optional client picker
+  // ONE "To", like every phone: type a name or a number. It was two fields —
+  // a number box (type a name there and nothing happened) and a separate
+  // "Match to client / lead (optional)" search — so texting a customer you
+  // know meant typing them twice. A pick becomes a recipient chip.
+  let newMsgTo = $state('');         // what's typed: a name or a number
+  let newMsgPick = $state(null);     // { kind: 'client'|'lead', id, name, phone, sub }
   let newMsgBody = $state('');
   let newMsgBusy = $state(false);
-  let newMsgClientSearch = $state('');
   let nmModalEl = $state(null);
+  let nmToEl = $state(null);
   let nmLastFocused = null;
+  const newMsgClientId = $derived(newMsgPick?.kind === 'client' ? newMsgPick.id : null);
 
   function openNewMessage(preTo = '') {
     newMsgTo = preTo;
-    newMsgClientId = null;
+    newMsgPick = null;
     newMsgBody = '';
-    newMsgClientSearch = '';
     newMsgOpen = true;
   }
 
@@ -1382,35 +1386,36 @@
     return () => { document.documentElement.style.overflow = ''; };
   });
 
-  // Filter clients by search OR by phone digits as user types
-  const newMsgClientResults = $derived.by(() => {
-    const digitQuery = newMsgTo.replace(/\D/g, '');
-    const term = newMsgClientSearch.trim().toLowerCase();
-    if (!term && digitQuery.length < 3) return [];
-    return store.clients
-      .filter(c => {
-        if (!c) return false;
-        if (term && (
-          (c.name || '').toLowerCase().includes(term) ||
-          (c.address || '').toLowerCase().includes(term)
-        )) return true;
-        if (digitQuery.length >= 3) {
-          const cd = (c.phone || '').replace(/\D/g, '');
-          if (cd && cd.includes(digitQuery)) return true;
-        }
-        return false;
-      })
-      .slice(0, 6);
+  // Who the "To" could be: clients and open leads, by name, street or the
+  // digits typed so far. Letters search names; digits search numbers.
+  const newMsgMatches = $derived.by(() => {
+    if (newMsgPick) return [];
+    const raw = newMsgTo.trim();
+    const digits = raw.replace(/\D/g, '');
+    const term = /[a-z]/i.test(raw) ? raw.toLowerCase() : '';
+    if (!term && digits.length < 3) return [];
+    const hit = (name, phone, address) => term
+      ? ((name || '').toLowerCase().includes(term) || (address || '').toLowerCase().includes(term))
+      : String(phone || '').replace(/\D/g, '').includes(digits);
+    const out = [];
+    for (const c of store.clients) {
+      if (c && hit(c.name, c.phone, c.address)) out.push({ kind: 'client', id: c.id, name: c.name || 'Unnamed', phone: c.phone || '', sub: c.address || '' });
+    }
+    for (const l of store.leads) {
+      if (l && !l._convertedTo && l.status !== 'lost' && hit(l.name, l.phone, l.address)) out.push({ kind: 'lead', id: l.id, name: l.name || 'Unnamed', phone: l.phone || '', sub: l.service || '' });
+    }
+    return out.slice(0, 6);
   });
 
-  function pickNewMsgClient(c) {
-    newMsgClientId = c.id;
-    newMsgTo = c.phone || newMsgTo;
-    newMsgClientSearch = c.name || '';
+  function pickNewMsg(r) {
+    newMsgPick = r;
+    newMsgTo = r.phone ? formatPhone(r.phone) : '';
+    queueMicrotask(() => nmModalEl?.querySelector('textarea')?.focus());
   }
-  function clearNewMsgClient() {
-    newMsgClientId = null;
-    newMsgClientSearch = '';
+  function clearNewMsgPick() {
+    newMsgPick = null;
+    newMsgTo = '';
+    queueMicrotask(() => nmToEl?.focus());
   }
 
   /* THE COLD-TEXT PATH, and the two things it used to get wrong.
@@ -1429,7 +1434,8 @@
      first, so by the time the send resolves the id is real and the open is
      synchronous. */
   const newMsgRecord = $derived.by(() => {
-    if (newMsgClientId) return store.clients.find(c => c.id === newMsgClientId) || null;
+    if (newMsgPick?.kind === 'client') return store.clients.find(c => c.id === newMsgPick.id) || null;
+    if (newMsgPick?.kind === 'lead') return store.leads.find(l => l.id === newMsgPick.id) || null;
     const key = phoneKey(newMsgTo);
     if (!key) return null;
     return store.clients.find(c => phoneKey(c.phone) === key)
@@ -1449,8 +1455,12 @@
   // the hint changes as they work rather than restating the whole rule. The
   // consent refusal is last because it is the only one that is not the
   // operator's to fix by typing.
+  const newMsgDigits = $derived(newMsgTo.replace(/\D/g, ''));
   const newMsgWhy = $derived(
-    !newMsgTo.trim()   ? 'Add a number to send to.'
+    newMsgPick && !newMsgPick.phone ? `${newMsgPick.name} has no number on file.`
+    : !newMsgTo.trim()   ? 'Type a name or a number.'
+    : /[a-z]/i.test(newMsgTo) && !newMsgPick ? (newMsgMatches.length ? 'Pick who it\'s to from the list.' : 'Nobody by that name — type their number.')
+    : newMsgDigits.length < 10 ? 'That number looks short.'
     : !newMsgBody.trim() ? 'Write the message first.'
     : newMsgConsent?.blocked ? consentSentence(newMsgConsent)
     : ''
@@ -1505,6 +1515,7 @@
         toPhone: newMsgTo,
         body: newMsgBody,
         clientId: newMsgClientId,
+        leadId: newMsgPick?.kind === 'lead' ? newMsgPick.id : null,
         sender: 'v2-new-message',
         handoff: true
       });
@@ -2171,57 +2182,56 @@
     <div bind:this={nmModalEl} class="nm-modal" role="dialog" aria-modal="true" aria-label="New message" tabindex="-1">
       <header class="nm-head">
         <div>
-          <p class="nm-eyebrow">New text</p>
           <h3>New message</h3>
         </div>
         <button class="nm-close" type="button" onclick={() => newMsgOpen = false} aria-label="Close"><Icon name="close" size={14} /></button>
       </header>
 
       <div class="nm-body">
-        <label class="nm-field">
-          <span>To</span>
-          <input
-            type="tel"
-            bind:value={newMsgTo}
-            placeholder={examplePhone('0100') || 'Phone number'}
-            use:autofocus
-          />
-        </label>
-
-        {#if newMsgClientId}
-          {@const c = store.clients.find(x => x.id === newMsgClientId)}
-          <div class="nm-matched">
-            <span class="nm-matched-ic"><Icon name="client" size={12} /></span>
-            <span class="nm-matched-text">
-              <span class="nm-matched-name">{c?.name || 'Client'}</span>
-              {#if c?.address}<span class="nm-matched-sub">{c.address}</span>{/if}
+        <!-- To: one field, a name or a number. A pick is a chip; ✕ to change. -->
+        <div class="nm-to" class:picked={!!newMsgPick}>
+          <span class="nm-to-l">To</span>
+          {#if newMsgPick}
+            <span class="nm-chip">
+              <span class="nm-chip-ava" style="background:{colorFor(newMsgPick.name)}" aria-hidden="true">{initials(newMsgPick.name)}</span>
+              <span class="nm-chip-name">{newMsgPick.name}</span>
+              <span class="nm-chip-sub num">{newMsgPick.phone ? formatPhone(newMsgPick.phone) : 'no number'}</span>
+              <button class="nm-chip-x" type="button" onclick={clearNewMsgPick} aria-label="Change who it's to"><Icon name="close" size={11} /></button>
             </span>
-            <button class="nm-matched-clear" type="button" onclick={clearNewMsgClient} aria-label="Unlink"><Icon name="close" size={10} /></button>
-          </div>
-        {:else}
-          <label class="nm-field">
-            <span>Match to client / lead <span class="nm-dim">(optional)</span></span>
+          {:else}
             <input
+              bind:this={nmToEl}
               type="text"
-              bind:value={newMsgClientSearch}
-              placeholder="Search by name or phone…"
+              bind:value={newMsgTo}
+              placeholder="Name or number"
+              aria-label="To — a name or a number"
               autocomplete="off"
               autocorrect="off"
-              autocapitalize="none"
               spellcheck="false"
-              enterkeyhint="search"
+              enterkeyhint="next"
+              use:autofocus
+              onkeydown={(e) => { if (e.key === 'Enter' && newMsgMatches.length) { e.preventDefault(); if (newMsgMatches[0].phone) pickNewMsg(newMsgMatches[0]); } }}
             />
-          </label>
-          {#if newMsgClientResults.length > 0}
-            <div class="nm-results">
-              {#each newMsgClientResults as c (c.id)}
-                <button class="nm-result" type="button" onclick={() => pickNewMsgClient(c)}>
-                  <span class="nm-result-name">{c.name || 'Unnamed'}</span>
-                  {#if c.phone}<span class="nm-result-phone mono">{formatPhone(c.phone)}</span>{/if}
-                </button>
-              {/each}
-            </div>
           {/if}
+        </div>
+        {#if newMsgMatches.length > 0}
+          <ul class="nm-results">
+            {#each newMsgMatches as r (r.kind + r.id)}
+              <li>
+                <button class="nm-result" type="button" disabled={!r.phone} onclick={() => pickNewMsg(r)}>
+                  <span class="nm-result-ava" style="background:{colorFor(r.name)}" aria-hidden="true">{initials(r.name)}</span>
+                  <span class="nm-result-text">
+                    <span class="nm-result-name">{r.name}</span>
+                    <span class="nm-result-sub">{r.kind === 'lead' ? 'Lead' : 'Client'}{r.sub ? ' · ' + r.sub : ''}</span>
+                  </span>
+                  <span class="nm-result-phone num">{r.phone ? formatPhone(r.phone) : 'no number'}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {:else if !newMsgPick && newMsgRecord && newMsgDigits.length >= 10}
+          <!-- A number typed by hand that is already somebody's. -->
+          <p class="nm-known">That's {newMsgRecord.name || 'a ' + (store.clients.includes(newMsgRecord) ? 'client' : 'lead')} — the text goes on their thread.</p>
         {/if}
 
         <label class="nm-field">
@@ -2235,7 +2245,7 @@
 
         <div class="nm-quick">
           {#each getTemplates().slice(0, 4) as t (t.key)}
-            <button class="nm-quick-pill" type="button" onclick={() => newMsgBody = renderTemplate(t.body, { name: greetClient(store.clients.find(x => x.id === newMsgClientId)) })}>{t.label}</button>
+            <button class="nm-quick-pill" type="button" onclick={() => newMsgBody = renderTemplate(t.body, { name: greetClient(newMsgRecord) })}>{t.label}</button>
           {/each}
         </div>
       </div>
@@ -2254,7 +2264,7 @@
           variant="primary"
           size="md"
           loading={newMsgBusy}
-          disabled={!newMsgTo.trim() || !newMsgBody.trim() || newMsgBlocked}
+          disabled={newMsgDigits.length < 10 || !newMsgBody.trim() || (/[a-z]/i.test(newMsgTo) && !newMsgPick) || newMsgBlocked}
           title={newMsgWhy || 'Send this text'}
           onclick={sendNewMessage}
         >
@@ -2886,13 +2896,6 @@
     gap: var(--s-3);
     padding: var(--s-5) var(--s-5) var(--s-3);
   }
-  .nm-eyebrow {
-    font-size: var(--t-label);
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--ink-3);
-    margin: 0 0 3px;
-  }
   .nm-head h3 {
     font-family: var(--font-display);
     font-size: var(--t-lg);
@@ -2959,70 +2962,12 @@
   .nm-field textarea:focus:not(:focus-visible) { outline: none; }
   .nm-field input:focus-visible,
   .nm-field textarea:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
-  .nm-matched {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: var(--s-2);
-    background: var(--panel-fill);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-md);
-    padding: var(--s-2) var(--s-3);
-  }
-  .nm-matched-ic { color: var(--ink-3); display: inline-flex; }
-  .nm-matched-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .nm-matched-name {
-    font-size: var(--t-sm);
-    font-weight: 500;
-    color: var(--ink-0);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .nm-matched-sub {
-    font-size: var(--t-label);
-    color: var(--ink-3);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .nm-matched-clear {
-    appearance: none;
-    width: 24px; height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    border-radius: var(--r-sm);
-    color: var(--ink-3);
-    cursor: pointer;
-    transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
-  }
-  .nm-matched-clear:hover { color: var(--ink-0); background: rgba(255,255,255,0.06); }
-  .nm-matched-clear:active { transition-duration: 0s; color: var(--ink-0); background: rgba(255,255,255,0.13); }
   /* 24px, growing only to 36px on a phone — never the floor — on the control
      that UNLINKS the matched client inside the send-SMS modal. A near-miss
      there does not just annoy: it sends the text to an unmatched number, so
      the message lands with no record attached to it. The glyph stays small
      (the matched chip is a compact strip and a 44px × would break it); the
      halo takes the real target to 44 square. */
-  .nm-matched-clear {
-    position: relative;
-    /* app.css's touch floor is written with :where(), i.e. ZERO specificity,
-       precisely so a component can opt out — and this one has to. Without
-       this line the floor makes the button 44 TALL and 24 wide, and the
-       hover/press fill then paints as an oval. The PAINT stays 24 square;
-       the ::after below is what the finger actually hits. */
-    min-height: 24px;
-  }
-  .nm-matched-clear::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 44px; height: 44px;
-    transform: translate(-50%, -50%);
-  }
   .nm-why {
     margin-right: auto;
     font-size: var(--t-xs);
@@ -3059,6 +3004,30 @@
   .nm-result:hover { background: rgba(255,255,255,0.045); }
   .nm-result-name { font-size: var(--t-sm); font-weight: 500; color: var(--ink-0); }
   .nm-result-phone { font-size: var(--t-label); color: var(--ink-3); }
+  /* To: a field until it's somebody, then that somebody as a chip. */
+  .nm-to {
+    display: flex; align-items: center; gap: var(--s-2);
+    min-height: 48px; padding: 4px 6px 4px 13px;
+    background: var(--bg-0); border: 1px solid var(--line-2); border-radius: var(--r-md);
+  }
+  .nm-to:focus-within { border-color: var(--accent); }
+  .nm-to-l { font-size: var(--t-sm); font-weight: 500; color: var(--ink-3); flex: none; }
+  /* The app's field styling (fill, ring) is the WRAPPER's job here — the
+     input inside it is bare, or it draws a second box within the first. */
+  .nm-to input { flex: 1; min-width: 0; appearance: none; background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important; border-radius: 0; color: var(--ink-0); font: inherit; font-size: var(--t-base); padding: 8px 0; min-height: 0; }
+  .nm-to:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+  .nm-to input::placeholder { color: var(--ink-3); }
+  .nm-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 4px 4px 4px; border-radius: 999px; background: var(--accent-fill); border: 1px solid var(--accent-edge); }
+  .nm-chip-ava, .nm-result-ava { width: 26px; height: 26px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; }
+  .nm-chip-name { font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nm-chip-sub { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; }
+  .nm-chip-x { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.08); color: var(--ink-1); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .nm-result { justify-content: flex-start; width: 100%; }
+  .nm-result:disabled { opacity: 0.5; cursor: default; }
+  .nm-result-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+  .nm-result-sub { font-size: var(--t-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nm-results { list-style: none; margin: 0; padding: 0; }
+  .nm-known { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
   .nm-quick { display: flex; gap: 4px; flex-wrap: wrap; }
   .nm-quick-pill {
     appearance: none;
@@ -3642,7 +3611,6 @@
     .nm-foot :global(.btn) { flex: 1; }
     .nm-close { width: 44px; height: 44px; }
     .nm-quick-pill { min-height: 44px; padding: 8px 12px; }
-    .nm-matched-clear { width: 36px; height: 36px; }
     .nm-result { min-height: 44px; }
 
     /* Context slide-over: respect the home indicator; close reaches 44px. */

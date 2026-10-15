@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-15', title: 'Texting, tidied up',
+    body: 'Start a text by typing a name or a number. Quick replies fit the moment — an apology under a complaint, “On our way” only on a job day — and “Remind me to send” offers tomorrow morning in one tap.' },
   { date: '2026-10-14', title: 'Accept and pay without scrolling', help: 'send-a-quote',
     body: 'On a phone, the quote your customer opens keeps “Accept · $56.50” at the bottom of the screen, and an unpaid invoice keeps “How to pay”. One tap from the price.' },
   { date: '2026-10-14', title: 'Your crew sees their pay, not your prices', help: 'add-your-crew',
