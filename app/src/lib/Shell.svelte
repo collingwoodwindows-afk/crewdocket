@@ -5,6 +5,8 @@
   import { isInvoicePaid, isJobDone } from './pay.js';
   import { signOut, onNetChange } from './firestore.js';
   import { MOD_KEY, initials } from './format.js';
+  // "Owner", "Admin", "Crew" — the menu printed the raw role ("owner", "cleaner").
+  const roleWord = (r) => r === 'owner' ? 'Owner' : r === 'admin' ? 'Admin' : 'Crew';
   // Identity seam (lib/business.js — a LEAF; it imports only format.js, so this
   // edge cannot start a cycle). The chrome used to spell the operator's company
   // name into a `title` attribute on every screen of every session; it now asks
@@ -660,24 +662,24 @@
         <p class="vm-label">Signed in as</p>
         <div class="vm-current">
           <span class="vm-mark" data-role={(store.currentUser?.role === 'admin' || store.currentUser?.role === 'owner') ? 'admin' : 'cleaner'}>
-            {(store.currentUser?.displayName || store.currentUser?.email || '?').slice(0,2).toUpperCase()}
+            {initials(store.currentUser?.displayName || store.currentUser?.email || '?')}
           </span>
           <span class="vm-current-text">
             <span class="vm-current-name">{store.currentUser?.displayName || store.currentUser?.email || ''}</span>
-            <span class="vm-current-role">{store.currentUser?.role || 'cleaner'}</span>
+            <span class="vm-current-role">{roleWord(store.currentUser?.role)}</span>
           </span>
         </div>
 
-        {#if store.currentUser?.role === 'admin' || store.currentUser?.role === 'owner'}
-          <p class="vm-label">View as (admin only)</p>
+        {#if (store.currentUser?.role === 'admin' || store.currentUser?.role === 'owner') && cleanerOptions().length > 0}
+          <p class="vm-label">View as</p>
           <button
             class="vm-item"
             class:active={!store.viewAsOverride}
             onclick={() => pickViewer('admin')}
             type="button"
           >
-            <span class="vm-mark" data-role="admin">SC</span>
-            <span class="vm-label-text">Myself · Owner</span>
+            <span class="vm-mark" data-role="admin">{initials(store.currentUser?.displayName || store.currentUser?.email || '?')}</span>
+            <span class="vm-label-text">You</span>
             {#if !store.viewAsOverride}<Icon name="check" size={14} />{/if}
           </button>
           {#each cleanerOptions() as cn}
@@ -687,8 +689,8 @@
               onclick={() => pickViewer(cn)}
               type="button"
             >
-              <span class="vm-mark" data-role="cleaner">{cn.slice(0,2).toUpperCase()}</span>
-              <span class="vm-label-text">{cn.charAt(0).toUpperCase() + cn.slice(1)} · Cleaner</span>
+              <span class="vm-mark" data-role="cleaner">{initials(cn)}</span>
+              <span class="vm-label-text">{cn.charAt(0).toUpperCase() + cn.slice(1)}</span>
               {#if store.viewAsOverride === cn}<Icon name="check" size={14} />{/if}
             </button>
           {/each}
@@ -981,24 +983,24 @@
         <p class="vm-label">Signed in as</p>
         <div class="vm-current">
           <span class="vm-mark" data-role={(store.currentUser?.role === 'admin' || store.currentUser?.role === 'owner') ? 'admin' : 'cleaner'}>
-            {(store.currentUser?.displayName || store.currentUser?.email || '?').slice(0,2).toUpperCase()}
+            {initials(store.currentUser?.displayName || store.currentUser?.email || '?')}
           </span>
           <span class="vm-current-text">
             <span class="vm-current-name">{store.currentUser?.displayName || store.currentUser?.email || ''}</span>
-            <span class="vm-current-role">{store.currentUser?.role || 'cleaner'}</span>
+            <span class="vm-current-role">{roleWord(store.currentUser?.role)}</span>
           </span>
         </div>
 
-        {#if store.currentUser?.role === 'admin' || store.currentUser?.role === 'owner'}
-          <p class="vm-label">View as (admin only)</p>
+        {#if (store.currentUser?.role === 'admin' || store.currentUser?.role === 'owner') && cleanerOptions().length > 0}
+          <p class="vm-label">View as</p>
           <button
             class="vm-item"
             class:active={!store.viewAsOverride}
             onclick={() => pickViewer('admin')}
             type="button"
           >
-            <span class="vm-mark" data-role="admin">SC</span>
-            <span class="vm-label-text">Myself · Owner</span>
+            <span class="vm-mark" data-role="admin">{initials(store.currentUser?.displayName || store.currentUser?.email || '?')}</span>
+            <span class="vm-label-text">You</span>
             {#if !store.viewAsOverride}<Icon name="check" size={14} />{/if}
           </button>
           {#each cleanerOptions() as cn}
@@ -1008,8 +1010,8 @@
               onclick={() => pickViewer(cn)}
               type="button"
             >
-              <span class="vm-mark" data-role="cleaner">{cn.slice(0,2).toUpperCase()}</span>
-              <span class="vm-label-text">{cn.charAt(0).toUpperCase() + cn.slice(1)} · Cleaner</span>
+              <span class="vm-mark" data-role="cleaner">{initials(cn)}</span>
+              <span class="vm-label-text">{cn.charAt(0).toUpperCase() + cn.slice(1)}</span>
               {#if store.viewAsOverride === cn}<Icon name="check" size={14} />{/if}
             </button>
           {/each}
