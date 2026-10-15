@@ -1757,7 +1757,7 @@
                   <li class="cdz-row" data-tone="amber">
                     <span class="cdz-v num">{resumeHeld.optedOut.length}</span>
                     <span class="cdz-k">said STOP</span>
-                    <span class="cdz-s">Opted out since this blast went out. Never re-queued, by this button or any other.</span>
+                    <span class="cdz-s">Opted out since this campaign went out. Never texted again, by this button or any other.</span>
                   </li>
                 {/if}
                 {#if resumeHeld?.noPhone?.length}
@@ -1865,7 +1865,7 @@
                the answer to the only question a campaign record exists to
                answer, so it sits above the roster rather than under it. -->
           {#if ledger.length > 0}
-            <section class="cdr" aria-label="What this blast did">
+            <section class="cdr" aria-label="What this campaign did">
               <ul class="cdr-rows">
                 {#each ledger as row (row.key)}
                   <li class="cdr-row" data-tone={row.tone || ''}>
@@ -2042,7 +2042,7 @@
                     {#if r.failed}<span class="cd-tag" title={r.failReason}>Failed</span>
                     {:else if r.undelivered}<span class="cd-tag" title={'Twilio accepted this message and the carrier never delivered it. ' + (r.failReason || '') + (r.todo ? ' ' + r.todo : '')}>Never arrived</span>
                     {:else if r.skipped}<span class="cd-tag" title="Opted out before we got to them — deliberately not texted">Skipped · opted out</span>
-                    {:else if r.maybeSent}<span class="cd-tag" title="Recorded as never reached, but there is a text to this person dated after the blast started — they were probably texted just before the run stopped. Left out of the retry until you check.">Check first · may already have it</span>
+                    {:else if r.maybeSent}<span class="cd-tag" title="Recorded as never reached, but there is a text to this person dated after the campaign started — they were probably texted just before the run stopped. Left out of the retry until you check.">Check first · may already have it</span>
                     {:else if r.pending}<span class="cd-tag" title="The run stopped before reaching this person — they never got the message">Never reached</span>
                     {:else if r.booked}<span class="cd-tag">Booked</span>
                     {:else if r.replied}<span class="cd-tag">Replied{r.insight ? ' · ' + r.insight.label : ''}</span>
@@ -2050,7 +2050,7 @@
                     <!-- We followed up and they have still said nothing. That
                          is not a conversation; calling it one turns a second
                          unanswered text into a warm lead on the screen. -->
-                    {:else if r.inConvo}<span class="cd-tag" title="You have texted this person again since the blast and nothing has come back">Quiet · you followed up</span>
+                    {:else if r.inConvo}<span class="cd-tag" title="You have texted this person again since the campaign and nothing has come back">Quiet · you followed up</span>
                     <!-- Two different quiets. "A handset acknowledged this and
                          they said nothing" is a real silence worth a follow-up
                          call; "we have not heard from the carrier yet" is not
@@ -2227,7 +2227,7 @@
   suggestedDate={qsSeed.date}
   suggestedTime={qsSeed.time}
   title="Book from campaign"
-  subtitle="Job lands on the calendar and counts toward this blast's booked revenue."
+  subtitle="The job lands on the calendar and counts toward what this campaign booked."
 />
 
 <style>

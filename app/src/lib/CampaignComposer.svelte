@@ -1549,7 +1549,7 @@
                   {#if seg.encoding === 'UCS-2'}· a curly quote or dash makes it 70 to a text, not 160{/if}
                 {/if}
               </dd>
-              <dt>This blast</dt>
+              <dt>This campaign</dt>
               <dd>
                 <span class="num">{totalSegments}</span> {totalSegments === 1 ? 'text' : 'texts'} across
                 <span class="num">{queued.length}</span> {queued.length === 1 ? 'person' : 'people'}
@@ -1842,7 +1842,7 @@
                     <button class="aud-pill build" class:active={segActive && !SEGMENT_PRESETS.some(p => p.key === audienceKey)}
                             onclick={() => { segOpen = !segOpen; if (segOpen && !segActive) setSeg('book', segFilter.book); }}
                             type="button" aria-expanded={segOpen}>
-                      <Icon name="clients" size={10} /> Build a segment
+                      <Icon name="clients" size={10} /> Narrow it down
                     </button>
                     <button class="aud-pill" class:active={audienceKey === 'custom'} onclick={() => audienceKey = 'custom'} type="button">
                       Hand-picked
@@ -2081,7 +2081,7 @@
           {#if history.length === 0}
             <div class="hist-empty">
               <Icon name="send" size={20} />
-              <p>No campaigns yet. Compose one — every blast lands here with its send record.</p>
+              <p>No campaigns yet. Write one — each is kept here with who got it and who answered.</p>
             </div>
           {/if}
           {#each history as c (c.id)}
@@ -2152,7 +2152,7 @@
                        rather than a re-measured audience. -->
                   <ConfirmInline
                     open={true}
-                    label={`Build a new blast to all ${c.results?.sent ?? c.results?.total ?? 0} of these people again?`}
+                    label={`Start a new campaign to all ${c.results?.sent ?? c.results?.total ?? 0} of these people again?`}
                     confirmLabel="Load it"
                     onconfirm={() => { confirmCopyId = null; loadCampaign(c, false); }}
                     oncancel={() => confirmCopyId = null}
@@ -2190,38 +2190,38 @@
         <!-- ── How it works — the operator's guide ── -->
         <div class="guide">
           <section class="g-block">
-            <h4 class="g-h"><span class="g-n">TL;DR</span>What this is</h4>
-            <p class="g-p">One message, personalized per person, sent from your business line one at a time — each customer gets what looks like a normal text from you, not a robo-blast. Replies come back into the Comms inbox like any other conversation.</p>
+            <h4 class="g-h">What this is</h4>
+            <p class="g-p">One message, written once and sent to each person by name from your business number, one at a time — each customer gets a normal text from you. Replies come back to Comms like any other conversation.</p>
           </section>
 
           <section class="g-block">
-            <h4 class="g-h"><span class="g-n">1·2·3</span>Sending a blast</h4>
+            <h4 class="g-h">Sending one</h4>
             <ol class="g-steps">
               <li><strong>Pick a template</strong> — the seasonal cards (fall, gutters, bins, lights, lawns…) or write your own. <span class="g-code">{'{first}'}</span> becomes their first name, <span class="g-code">{'{name}'}</span> their full name.</li>
-              <li><strong>Pick who</strong> — audiences count themselves live (tomorrow's jobs, unpaid, quiet 90 days, <strong>quoted leads</strong> who never answered…). For a new service line, <strong>Build a segment</strong> combines conditions: commercial or residential, regulars or one-time, served this year or gone quiet, a street or a town, owing or paid up — and "don't repeat" leaves out anyone a campaign already texted this month. "Hand-picked" starts empty so you can build one street or one crew's route.</li>
+              <li><strong>Pick who</strong> — audiences count themselves live (tomorrow's jobs, unpaid, quiet 90 days, <strong>quoted leads</strong> who never answered…). For a new service line, <strong>Narrow it down</strong> combines conditions: commercial or residential, regulars or one-time, served this year or gone quiet, a street or a town, owing or paid up — and "don't repeat" leaves out anyone a campaign already texted this month. "Hand-picked" starts empty so you can build one street or one crew's route.</li>
               <li><strong>The count is the head count</strong> — the number on a chip is exactly how many people get the text. Anyone opted out, sharing a number with someone already on the list, carrying an unusable number, or removed by hand is dropped from it and listed by name underneath, so you can always see who is missing and why.</li>
-              <li><strong>Review, then send</strong> — the Review screen shows the exact head count, the exact message a named customer will receive, everyone who got dropped and why, and what it costs in segments. Send from there; a progress bar runs and you can close the window, it keeps going.</li>
+              <li><strong>Review, then send</strong> — the Review screen shows the exact head count, the exact message a named customer will receive, everyone who got dropped and why, and what it costs. Send from there; a progress bar runs and you can close the window, it keeps going.</li>
             </ol>
           </section>
 
           <section class="g-block">
-            <h4 class="g-h"><span class="g-n">$$$</span>Replies → bookings</h4>
-            <p class="g-p">After sending, the <strong>campaign</strong> opens automatically (also from any History row). It shows every recipient with a live state — <em>Replied · Booked · Quiet · Failed</em> — and a <strong>Book</strong> button on each row: two taps drops a job on the calendar. The big number there is revenue booked since the blast, so you know what each campaign made you.</p>
+            <h4 class="g-h">Replies, then bookings</h4>
+            <p class="g-p">After sending, the <strong>campaign</strong> opens automatically (also from any History row). It shows every recipient with a live state — <em>Replied · Booked · Quiet · Failed</em> — and a <strong>Book</strong> button on each row: two taps drops a job on the calendar. The big number there is what it has booked since it went out, so you know what each campaign made you.</p>
           </section>
 
           <section class="g-block">
-            <h4 class="g-h"><span class="g-n">¢</span>What it costs</h4>
-            <p class="g-p">A text is billed in "segments" — under 160 plain characters is 1 segment per person. A segment costs about <strong>${SEGMENT_COST_CAD.toFixed(3)}</strong> all in: Twilio's Canadian price plus the carrier fee they bill straight through, which is roughly <strong>double</strong> the advertised rate. Both counters show real dollars, not the sticker. An emoji, a curly quote or an em dash drops a segment from 160 characters to 70 and roughly triples the bill — the warning names the exact character and offers to swap it.</p>
+            <h4 class="g-h">What it costs</h4>
+            <p class="g-p">Up to 160 plain characters is one text per person, at about <strong>${SEGMENT_COST_CAD.toFixed(3)}</strong> all in — the carrier fees included, roughly <strong>double</strong> the advertised rate. The counters show real dollars, not the sticker. An emoji, a curly quote or an em dash cuts a text to 70 characters and can triple the bill — the warning names the character and offers to swap it.</p>
           </section>
 
           <section class="g-block">
-            <h4 class="g-h"><span class="g-n">⚖</span>The rules (Canada)</h4>
-            <p class="g-p">Marketing texts to existing customers are fine — keep the "Reply STOP to opt out" line in (the seasonal templates already have it, and Review warns you when it's missing). Anyone who texts STOP gets auto-flagged and excluded from every future blast. You can see and flip anyone's status on their card in Comms (green "OK to text" / red "Opted out").</p>
+            <h4 class="g-h">The rules in Canada</h4>
+            <p class="g-p">Marketing texts to existing customers are fine — keep the "Reply STOP to opt out" line in (the seasonal templates already have it, and Review warns you when it's missing). Anyone who texts STOP is marked and left out of every future campaign. You can see and flip anyone's status on their card in Comms (green "OK to text" / red "Opted out").</p>
           </section>
 
           <section class="g-block">
-            <h4 class="g-h"><span class="g-n">⏻</span>Nothing sends itself</h4>
-            <p class="g-p">There is no auto-send anywhere, on purpose. Drafts and scheduled texts are reminders — a human always presses Send. If you ever want true scheduled campaigns (write the Xmas blast in October, fires Dec 1), that's a deliberate switch to flip — say the word.</p>
+            <h4 class="g-h">Nothing sends itself</h4>
+            <p class="g-p">Nothing goes out on its own, on purpose. Drafts and scheduled texts are reminders — a person always presses Send.</p>
           </section>
 
           <section class="g-block">
@@ -3086,17 +3086,6 @@
     margin: 0;
     font-size: var(--t-sm); font-weight: 600; color: var(--ink-0);
     letter-spacing: -0.01em;
-  }
-  .g-n {
-    font-size: var(--t-xs); font-weight: 600;
-    color: var(--ink-3);
-    border: none;
-    border-radius: 0;
-    padding: 2px 0;
-    letter-spacing: 0;
-    flex: none;
-    min-width: 44px;
-    text-align: center;
   }
   .g-p { margin: 0; font-size: var(--t-xs); line-height: 1.65; color: var(--ink-1); }
   .g-p strong { color: var(--ink-0); }

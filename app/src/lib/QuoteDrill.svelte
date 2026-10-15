@@ -1805,8 +1805,8 @@
                 {#if expiresInDays != null}<span class="dim nowrap">{expiresInDays > 0 ? 'in ' + inDays(expiresInDays) : expiresInDays === 0 ? 'today' : inDays(-expiresInDays) + ' ago'}</span>{/if}
               </div>
 
-              <h4 class="mt">Total override</h4>
-              <p class="dim">Leave blank to compute subtotal + {taxLabel() || 'tax'} automatically.{#if hasTiers || optionCount > 0} An override freezes the price, so package choice and optional extras are turned off on the customer page while one is set.{/if}</p>
+              <h4 class="mt">Set the total yourself</h4>
+              <p class="dim">Leave blank and it adds up the lines and {taxLabel() || 'tax'} for you.{#if hasTiers || optionCount > 0} A set total freezes the price, so package choice and optional extras are turned off on the customer page while one is set.{/if}</p>
               <InlineEdit type="number" value={q.totalOverride ?? ''} onsave={saveOverride} placeholder="Auto" format={(v) => v == null || v === '' ? 'Auto' : moneyExact(v)} />
             </section>
 

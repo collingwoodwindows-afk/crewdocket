@@ -33,7 +33,7 @@ ok(/if \(!svc \|\| svc\.priced\) return;/.test(offer), '…only when the book ha
 ok(/saveSetting\(`pricing\.catalog\.\$\{svc\.key\}\.rate`, rate\)/.test(offer), '…saved where the price book keeps it');
 ok(/const canEditBook = \$derived\(isAdminView\(\)\);/.test(q), 'owner gate');
 
-ok(!/subtotal \+ HST automatically/.test(q) && /subtotal \+ \{taxLabel\(\) \|\| 'tax'\} automatically/.test(q), 'quote: "subtotal + GST" on a GST business');
+ok(!/subtotal \+ HST automatically/.test(q) && /adds up the lines and \{taxLabel\(\) \|\| 'tax'\} for you/.test(q), 'quote: "the lines and GST" on a GST business');
 const inv = read('InvoiceDrill.svelte');
 ok(!/pre-HST ·|HST-in ·/.test(inv), 'invoice: no hard-coded HST');
 ok(!/'Invoiced \(HST included\)'/.test(read('ClientDrill.svelte')), 'client statement: no hard-coded HST');

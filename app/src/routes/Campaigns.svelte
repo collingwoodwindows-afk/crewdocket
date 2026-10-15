@@ -172,7 +172,7 @@
             sub={totals.sent > 0 ? `${totals.rate}% of everyone texted` : 'nothing sent yet'} />
         </div>
         <div class="cmd-metric cmd-metric-static">
-          <Metric label="Blasts on record" value={String(counts.all)}
+          <Metric label="Campaigns kept" value={String(counts.all)}
             sub="oldest ones drop off as new ones land" />
         </div>
       </div>
