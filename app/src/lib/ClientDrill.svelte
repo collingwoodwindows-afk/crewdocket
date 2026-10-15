@@ -434,7 +434,9 @@
   // A rhythm needs at least two gaps. From two visits (one gap) the card
   // read "~3d cadence" and "About weekly · due in 2d" for a client who had
   // simply been out twice in one week.
-  const avgCadenceDays = $derived(doneClientJobs.length >= 3 ? avgGapDays(doneClientJobs.map(j => j.date)) : null);
+  // A rhythm needs three different visit DAYS (two gaps): two jobs on one day
+  // and a third four days later read "About every 4 days · due in 4 days".
+  const avgCadenceDays = $derived(new Set(doneClientJobs.map(j => j.date).filter(Boolean)).size >= 3 ? avgGapDays(doneClientJobs.map(j => j.date)) : null);
   // null (not Infinity) when there's no clean history — isClientOverdue and
   // overdueBy below depend on that sentinel. Day math goes through the shared
   // format.js daysSince so it matches every other "days since" in the app.
@@ -780,8 +782,11 @@
   // waiting on an answer, and the next visit on the books. The tabs hold the
   // full history; this is only what is still OPEN.
   const openInvoices = $derived(clientInvoices.filter(i => !isInvoicePaid(i)));
+  // An empty draft (no lines, $0) isn't anything open between you — it sat
+  // in this client's "Open" list as "Quote #1002 · Awaiting · $0".
   const openQuotes   = $derived(clientQuotes.filter(q => {
     const s = String(q.status || 'draft').toLowerCase();
+    if (s === 'draft' && !quoteValue(q)) return false;
     return s !== 'declined' && s !== 'lost' && s !== 'expired' && s !== 'accepted' && s !== 'won';
   }));
   // format.quoteValue is THE precedence (override → stamped grand → computed
@@ -808,6 +813,7 @@
     }
     for (const q of openQuotes) {
       out.push({ k: 'quote', id: q.id ?? q.num, date: q.date || '', label: 'Quote #' + (q.num ?? q.id ?? '—'),
+                 draft: String(q.status || 'draft').toLowerCase() === 'draft',
                  sub: q.service || q.title || 'Awaiting an answer', amt: quoteValue(q), age: daysSince(q.date) });
     }
     for (const j of upcoming) {
@@ -1357,7 +1363,7 @@
                         <span class="row-date">{it.label}</span>
                         <span class="row-main">{it.sub}{Number.isFinite(it.age) && it.age > 0 ? ' · ' + inDays(it.age) + ' old' : ''}</span>
                         <span class="row-status" data-tone={it.k === 'inv' ? 'amber' : it.k === 'quote' ? 'cobalt' : 'green'}>
-                          <i class="pd"></i>{it.k === 'inv' ? 'Unpaid' : it.k === 'quote' ? 'Awaiting' : 'Booked'}
+                          <i class="pd"></i>{it.k === 'inv' ? 'Unpaid' : it.k === 'quote' ? (it.draft ? 'Not sent' : 'Awaiting') : 'Booked'}
                         </span>
                         <span class="row-amt num">{money(it.amt)}</span>
                         <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
