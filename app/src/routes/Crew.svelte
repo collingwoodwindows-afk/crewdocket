@@ -835,7 +835,7 @@
       </div>
       <p class="cb-sub">
         {#if !crewHasHistory}
-          {crewLoading ? 'Loading crew pay…' : 'Cuts, cash and settle-ups land here as the first jobs get done.'}
+          {crewLoading ? 'Loading crew pay…' : 'Pay, cash collected and settle-ups land here as the first jobs get done.'}
         {:else}
           <!-- "All square" is a settling's result; with nothing ever paid out
                it was claiming one that never happened. -->
@@ -1844,7 +1844,6 @@
     padding: 0 var(--s-4);
     border-top: 1px solid var(--panel-line);
   }
-  .phone-chip,
   .add-person { margin-left: auto; margin-right: var(--s-2); }
   .app-access {
     display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
@@ -1856,6 +1855,10 @@
     appearance: none; background: none; border: 1px solid var(--line); color: var(--ink-1);
     font: inherit; font-weight: 600; border-radius: var(--r-md); padding: 4px 10px; cursor: pointer;
   }
+  /* .phone-chip had slipped out of this selector (into .add-person's
+     margin rule above), so a saved number drew as the browser's grey
+     default button pushed to the right of the row. */
+  .phone-chip,
   .phone-add {
     appearance: none;
     background: transparent;
