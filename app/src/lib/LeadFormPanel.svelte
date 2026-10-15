@@ -191,7 +191,7 @@
     color: var(--ink-1); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 8px 10px;
   }
   .lfp-offers { display: flex; flex-direction: column; gap: 4px; padding-top: var(--s-3); border-top: 1px solid var(--line-1, var(--line-2)); }
-  .lfp-label { font-size: var(--t-xs, 12px); font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .lfp-label { font-size: var(--t-sm, 13px); font-weight: 600; color: var(--ink-3); }
   .lfp-services { margin: 0; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.5; }
   .lfp-dim { color: var(--ink-3); }
   .lfp-small { font-size: var(--t-xs, 12px); color: var(--ink-3); }

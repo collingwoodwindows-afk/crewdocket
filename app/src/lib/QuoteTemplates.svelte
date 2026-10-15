@@ -110,7 +110,7 @@
 <style>
   .qt { display: flex; flex-direction: column; gap: 6px; margin: 0 0 var(--s-3); }
   .qt.boxed { padding: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-1); }
-  .qt-label { font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+  .qt-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
   .qt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .qt-row { display: flex; align-items: stretch; gap: 6px; }
   .qt-use {

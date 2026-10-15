@@ -167,7 +167,7 @@
   .hp-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg-0); color: var(--ink-3); }
   .hp-search:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .hp-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink-0); outline: none; padding: 10px 0; }
-  .hp-h { margin: 8px 0 0; font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+  .hp-h { margin: 8px 0 0; font-size: var(--t-sm); font-weight: 600; color: var(--ink-3); }
   .hp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line-2); border-radius: var(--r-md); overflow: hidden; }
   .hp-list li + li { border-top: 1px solid var(--line-2); }
   .hp-row { appearance: none; width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: none; border: 0; font: inherit; text-align: left; color: var(--ink-3); cursor: pointer; min-height: 52px; }

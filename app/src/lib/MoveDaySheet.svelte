@@ -262,7 +262,7 @@
   .md-empty, .md-note, .md-lead { margin: 0; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
   .md-note { font-size: var(--t-xs); color: var(--ink-3); }
   .md-sec { display: flex; flex-direction: column; gap: var(--s-2); }
-  .md-label { font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+  .md-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
   .dim { color: var(--ink-3); font-weight: 500; }
   .md-jobs, .md-texts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .md-job {

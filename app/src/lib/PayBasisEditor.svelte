@@ -93,7 +93,7 @@
 <style>
   .pbe { font-size: var(--t-sm); color: var(--ink-1); }
   .pbe-now { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .pbe-label { font-size: var(--t-xs, 12px); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .pbe-label { font-size: var(--t-sm, 13px); color: var(--ink-3); font-weight: 600; }
   .pbe-value { color: var(--ink-0); font-weight: 600; }
   .pbe-link { appearance: none; background: none; border: 0; padding: 4px 2px; min-height: 32px; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
   .pbe-link:hover { color: var(--ink-0); }
