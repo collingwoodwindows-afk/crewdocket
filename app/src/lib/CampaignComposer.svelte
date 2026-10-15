@@ -1301,6 +1301,17 @@
     if (!why && !Number.isFinite(at)) return null;
     return { at: Number.isFinite(at) && at > 0 ? at : null, why: why || 'The run stopped.' };
   });
+  // The audience picker's groups — presentation only: every key is one of
+  // AUDIENCES or SEGMENT_PRESETS, counted exactly as before.
+  const AUD_GROUPS = [
+    { label: 'Everyone',     keys: ['seg:book=all;cool=30', 'all', 'leadsOpen', 'leadsQuoted'] },
+    { label: 'Around a job', keys: ['today', 'tomorrow', 'todayDone'] },
+    { label: 'By history',   keys: ['seg:prop=residential;seen=w365', 'seg:prop=residential;seen=o365', 'stale'] },
+    { label: 'Money',        keys: ['unpaid'] },
+    { label: 'By property',  keys: ['seg:book=all;prop=commercial', 'seg:book=all;prop=unknown'] }
+  ];
+  const audName = (k) => SEGMENT_PRESETS.find((p) => p.key === k)?.label || AUDIENCES.find((a) => a.key === k)?.label || k;
+  const audWhy = (k) => SEGMENT_PRESETS.find((p) => p.key === k)?.why || '';
 </script>
 
 <Modal bind:open title="Campaigns" size="xl" onclose={() => open = false}>
@@ -1591,7 +1602,7 @@
                   <span class="rv-who-name">{r.name || '—'}</span>
                   {#if r.kind === 'lead'}<span class="rv-who-kind">lead</span>{/if}
                   <span class="rv-who-hint">{r.hint || ''}</span>
-                  <span class="rv-who-phone mono">{formatPhone(r.phone)}</span>
+                  <span class="rv-who-phone num">{formatPhone(r.phone)}</span>
                 </li>
               {/each}
             </ul>
@@ -1648,7 +1659,7 @@
                         {#each row.who as p, i (uidOf(p) + ':' + i)}
                           <li>
                             <span class="oo-name">{p.name || '—'}{#if p.dupeOf}<span class="oo-note"> same number as {p.dupeOf}</span>{/if}</span>
-                            <span class="oo-phone mono">{formatPhone(p.phone)}</span>
+                            <span class="oo-phone num">{formatPhone(p.phone)}</span>
                           </li>
                         {/each}
                       </ul>
@@ -1696,7 +1707,7 @@
                         {#each row.who as p, i (uidOf(p) + ':' + i)}
                           <li>
                             <span class="oo-name">{p.name || '—'}</span>
-                            <span class="oo-phone mono">{formatPhone(p.phone)}</span>
+                            <span class="oo-phone num">{formatPhone(p.phone)}</span>
                           </li>
                         {/each}
                       </ul>
@@ -1802,18 +1813,49 @@
                    active, not texted this month". These are real segment keys,
                    so picking one and then changing a condition is the same
                    object; there is no separate "preset mode". -->
-              <div class="aud-pills">
-                {#each SEGMENT_PRESETS as p (p.key)}
-                  <button class="aud-pill seg" class:active={audienceKey === p.key} onclick={() => audienceKey = p.key} type="button" title={p.why}>
-                    {p.label}
-                    <span class="aud-count num">{audienceCounts[p.key] ?? 0}</span>
-                  </button>
+              <!-- AUDIENCES BY THE QUESTION THEY ANSWER. Thirteen chips sat in
+                   one cloud — presets, canned lists and zeros ("Done today 0",
+                   "Houses gone quiet 0") — in no order a person would look for
+                   them. Same keys, same counts, now grouped by what you're
+                   reaching for; an empty audience hides unless it's the one
+                   picked. -->
+              <div class="aud-groups">
+                {#each AUD_GROUPS as g (g.label)}
+                  {@const shown = g.keys.filter((k) => (audienceCounts[k] ?? 0) > 0 || audienceKey === k)}
+                  {#if shown.length}
+                    <div class="aud-group">
+                      <span class="aud-gl">{g.label}</span>
+                      <div class="aud-pills">
+                        {#each shown as k (k)}
+                          <button class="aud-pill" class:seg={k.startsWith('seg:')} class:active={audienceKey === k} onclick={() => audienceKey = k} type="button" title={audWhy(k)}>
+                            {audName(k)}
+                            <span class="aud-count num">{audienceCounts[k] ?? 0}</span>
+                          </button>
+                        {/each}
+                      </div>
+                    </div>
+                  {/if}
                 {/each}
-                <button class="aud-pill build" class:active={segActive && !SEGMENT_PRESETS.some(p => p.key === audienceKey)}
-                        onclick={() => { segOpen = !segOpen; if (segOpen && !segActive) setSeg('book', segFilter.book); }}
-                        type="button" aria-expanded={segOpen}>
-                  <Icon name="clients" size={10} /> Build a segment
-                </button>
+                <div class="aud-group">
+                  <span class="aud-gl">Your own</span>
+                  <div class="aud-pills">
+                    <button class="aud-pill build" class:active={segActive && !SEGMENT_PRESETS.some(p => p.key === audienceKey)}
+                            onclick={() => { segOpen = !segOpen; if (segOpen && !segActive) setSeg('book', segFilter.book); }}
+                            type="button" aria-expanded={segOpen}>
+                      <Icon name="clients" size={10} /> Build a segment
+                    </button>
+                    <button class="aud-pill" class:active={audienceKey === 'custom'} onclick={() => audienceKey = 'custom'} type="button">
+                      Hand-picked
+                      {#if audienceKey === 'custom'}<span class="aud-count num">{selectedIds.size}</span>{/if}
+                    </button>
+                    {#each tagAudiences as ta (ta.key)}
+                      <button class="aud-pill tag" class:active={audienceKey === ta.key} onclick={() => audienceKey = ta.key} type="button">
+                        <Icon name="flag" size={10} /> {ta.tag}
+                        <span class="aud-count num">{ta.n}</span>
+                      </button>
+                    {/each}
+                  </div>
+                </div>
               </div>
 
               <!-- THE CONDITION RACK — the vocabulary the data actually
@@ -1949,24 +1991,6 @@
                 </div>
               {/if}
 
-              <div class="aud-pills">
-                {#each AUDIENCES as a (a.key)}
-                  <button class="aud-pill" class:active={audienceKey === a.key} onclick={() => audienceKey = a.key} type="button">
-                    {a.label}
-                    {#if a.key === 'custom'}
-                      {#if audienceKey === 'custom'}<span class="aud-count num">{selectedIds.size}</span>{/if}
-                    {:else if audienceCounts[a.key] != null}
-                      <span class="aud-count num">{audienceCounts[a.key]}</span>
-                    {/if}
-                  </button>
-                {/each}
-                {#each tagAudiences as ta (ta.key)}
-                  <button class="aud-pill tag" class:active={audienceKey === ta.key} onclick={() => audienceKey = ta.key} type="button">
-                    <Icon name="flag" size={10} /> {ta.tag}
-                    <span class="aud-count num">{ta.n}</span>
-                  </button>
-                {/each}
-              </div>
 
               <!-- THE LEDGER. The opt-out rail, stated whether or not it fired
                    today — it is the reason this feature is legal to use, so it
@@ -2001,7 +2025,7 @@
                         {#each row.who as p, i (uidOf(p) + ':' + i)}
                           <li>
                             <span class="oo-name">{p.name || '—'}{#if p.dupeOf}<span class="oo-note"> same number as {p.dupeOf}</span>{/if}</span>
-                            <span class="oo-phone mono">{formatPhone(p.phone)}</span>
+                            <span class="oo-phone num">{formatPhone(p.phone)}</span>
                           </li>
                         {/each}
                       </ul>
@@ -2011,7 +2035,7 @@
                 {#if optOutOpen}
                   <ul class="optout-list">
                     {#each optedOutPeople as p (p.k)}
-                      <li><span class="oo-name">{p.name}</span><span class="oo-phone mono">{formatPhone(p.phone)}</span></li>
+                      <li><span class="oo-name">{p.name}</span><span class="oo-phone num">{formatPhone(p.phone)}</span></li>
                     {/each}
                   </ul>
                 {/if}
@@ -2037,7 +2061,7 @@
                     <input type="checkbox" checked={selectedIds.has(uidOf(r))} onchange={() => toggle(uidOf(r))} />
                     <span class="rec-name">{r.name || '—'}</span>
                     <span class="rec-hint">{drop ? drop : r.hint}</span>
-                    <span class="rec-phone mono">{formatPhone(r.phone)}</span>
+                    <span class="rec-phone num">{formatPhone(r.phone)}</span>
                   </label>
                 {/each}
                 {#if visibleRecipients.length === 0}
@@ -3138,4 +3162,8 @@
     .rv-who li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
     .rv-who-kind, .rv-who-hint { grid-column: 1 / -1; }
   }
+  .aud-groups { display: flex; flex-direction: column; gap: 8px; }
+  .aud-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 10px; }
+  .aud-gl { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); padding-top: 8px; }
+  @media (max-width: 720px) { .aud-group { grid-template-columns: 1fr; gap: 4px; } .aud-gl { padding-top: 0; } }
 </style>

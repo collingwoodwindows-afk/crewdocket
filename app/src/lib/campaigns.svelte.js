@@ -276,7 +276,7 @@ export const AUDIENCES = [
   { key: 'today',       label: "Today's jobs" },
   { key: 'todayDone',   label: 'Done today' },
   { key: 'unpaid',      label: 'Unpaid invoices' },
-  { key: 'stale',       label: 'Quiet 90d+' },
+  { key: 'stale',       label: 'Quiet 90+ days' },
   { key: 'leadsQuoted', label: 'Quoted leads' },
   { key: 'leadsOpen',   label: 'Open leads' },
   { key: 'custom',      label: 'Hand-picked' }
