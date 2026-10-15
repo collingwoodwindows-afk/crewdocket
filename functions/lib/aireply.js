@@ -33,7 +33,7 @@ function replyPrompt({ lead, business, owner, trade, days, today }) {
   ];
   if (lead.estimate && Number(lead.estimate.total) > 0) lines.push(`The form showed them an estimate of $${Math.round(Number(lead.estimate.total))} before tax.`);
   if (lead.timing) lines.push(`When they want it: ${clip(lead.timing, 40)}.`);
-  const said = clip(String(lead.notes || '').replace(/\[\d{4}-\d{2}-\d{2}\]\s*/g, '').replace(/Estimate shown:[^.]*\.(\s*[^.]*·[^.]*\.)*/g, ''), 600);
+  const said = clip(String(lead.notes || '').replace(require('./leads.js').NOTE_DAY_RE, '').replace(/Estimate shown:[^.]*\.(\s*[^.]*·[^.]*\.)*/g, ''), 600);
   if (said) lines.push(`Their request, as filed: ${said}`);
   return lines.join('\n');
 }

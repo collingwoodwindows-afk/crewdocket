@@ -37,7 +37,8 @@ export function draftItems(lines, book, newKey) {
 export function leadSeed(lead) {
   if (!lead) return '';
   const notes = String(lead.notes || '')
-    .replace(/\[\d{4}-\d{2}-\d{2}\]\s*/g, '')
+    // The date a note was written: "[2026-10-13] " (older) or "Oct 13, 2026 — ".
+    .replace(/\[\d{4}-\d{2}-\d{2}\]\s*|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4} — /g, '')
     .replace(/Estimate shown:[^.]*\.(\s*[^.]*·[^.]*\.)*/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();

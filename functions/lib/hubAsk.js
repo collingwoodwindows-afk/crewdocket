@@ -58,8 +58,8 @@ function serviceOnPage(hub, service) {
 const phoneKey = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
 
 /** A "same again" request, in the app's lead shape, tied to their client record. */
-function againLead(id, client, { service, note, nowIso, token }) {
-  const day = nowIso.slice(0, 10);
+function againLead(id, client, { service, note, nowIso, token, tz }) {
+  const day = require('./leads.js').noteDay(nowIso, tz);
   return {
     id,
     name: clip(client.name, 80),
@@ -67,7 +67,7 @@ function againLead(id, client, { service, note, nowIso, token }) {
     email: clip(client.email, 120),
     address: clip(client.address, 200),
     service,
-    notes: `[${day}] Asked from their page: ${service} again.${note ? ' ' + note : ''}`,
+    notes: `${day} — Asked from their page: ${service} again.${note ? ' ' + note : ''}`,
     status: 'new',
     source: 'customer page',
     clientId: Number(client.id),

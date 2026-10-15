@@ -39,7 +39,7 @@ ok(!H.serviceOnPage(page, 'Roof replacement'), 'not something made up');
 
 const lead = H.againLead(31, { id: 7, name: 'Priya Nand', phone: '(705) 555-0181', email: 'p@x.ca', address: '22 Orchard Cres' }, { service: 'Gutter cleaning', note: 'same as last fall', nowIso: '2026-10-13T15:00:00Z', token: T });
 eq([lead.id, lead.status, lead.source, lead.clientId, lead._convertedTo, lead.service, lead._phone], [31, 'new', 'customer page', 7, 7, 'Gutter cleaning', '7055550181'], 'a request in Leads, tied to their client record');
-eq(lead.notes, '[2026-10-13] Asked from their page: Gutter cleaning again. same as last fall', 'their words in the notes');
+eq(lead.notes, 'Oct 13, 2026 — Asked from their page: Gutter cleaning again. same as last fall', 'their words in the notes');
 
 const pm = H.pushFor('move', 'Priya Nand', { service: 'Mow', from: '2026-10-16', date: '2026-10-20' });
 ok(pm.title === 'Priya Nand asks for another day' && /Fri, Oct 16 → Tue, Oct 20/.test(pm.body), 'the office\'s phone: who, which visit, from → to', pm.body);

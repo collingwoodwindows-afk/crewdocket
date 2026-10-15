@@ -91,6 +91,11 @@ exports.leadSubmit = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, asy
     }
     const value = checked.value;
     const nowIso = new Date().toISOString();
+    // The business's own day, for the date on the note ("Oct 13, 2026"): an
+    // evening request in Ontario isn't tomorrow's. Toronto if unset or unread.
+    const tz = await db().doc(`orgs/${org}/meta/shared`).get()
+      .then((s) => String(((s.data() || {}).settings || {}).business?.timeZone || ''))
+      .catch(() => '');
 
     // Sent by a customer's referral link: who sent them, if the program is on
     // (the form publishes `referral` only then). A customer can't refer themselves.
@@ -123,7 +128,7 @@ exports.leadSubmit = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, asy
         const ref = leadsCol.doc(String(dup.id));
         const snap = await tx.get(ref);
         if (snap.exists && L.isOpen(snap.data())) {
-          const { patch, appended } = L.mergePatch(snap.data(), value, nowIso);
+          const { patch, appended } = L.mergePatch(snap.data(), value, nowIso, tz);
           tx.update(ref, patch);
           outcome = { action: 'merged', id: dup.id, appended };
           return;
@@ -143,7 +148,7 @@ exports.leadSubmit = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, asy
         if (s.exists) taken.add(n);
       }
       const id = L.nextLeadId(counter, (n) => taken.has(n), 5);
-      tx.set(leadsCol.doc(String(id)), L.newLead(id, value, nowIso, formId));
+      tx.set(leadsCol.doc(String(id)), L.newLead(id, value, nowIso, formId, tz));
       tx.set(countersRef, { leads: id }, { merge: true });
       tx.set(capRef, { newLeads: today + 1, day }, { merge: true });
       outcome = { action: 'created', id };

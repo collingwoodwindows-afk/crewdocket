@@ -117,7 +117,7 @@ exports.hubAsk = onRequest({ invoker: 'public', maxInstances: 10 }, async (req, 
         if (s.exists) taken.add(n);
       }
       id = L.nextLeadId(counter, (n) => taken.has(n), 5);
-      tx.set(leadsCol.doc(String(id)), H.againLead(id, { ...client, id: hub.clientId }, { service: ask.service, note: ask.note, nowIso, token: ask.token }));
+      tx.set(leadsCol.doc(String(id)), H.againLead(id, { ...client, id: hub.clientId }, { service: ask.service, note: ask.note, nowIso, token: ask.token, tz: settings.business && settings.business.timeZone }));
       tx.set(countersRef, { leads: id }, { merge: true });
     });
     const p = H.pushFor('again', client.name, { service: ask.service });

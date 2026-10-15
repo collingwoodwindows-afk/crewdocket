@@ -95,8 +95,25 @@ function validateRequest(body, form = {}) {
   return { value: { name, phone, email, address, services, message, timing, estimate, ref } };
 }
 
+/** "Oct 13, 2026" — the day a note was written, where the business is (an
+ *  evening request in Ontario is not tomorrow's), in words, not ISO. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function noteDay(nowIso, tz) {
+  const d = new Date(nowIso);
+  if (Number.isNaN(d.getTime())) return String(nowIso || '').slice(0, 10);
+  // The calendar day there, then our own month names — locale data differs
+  // between Node versions ("Sep" / "Sept."), and the AI strips this prefix.
+  const parts = (zone) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric' })
+    .formatToParts(d).map((p) => [p.type, p.value]));
+  let p;
+  try { p = parts(tz || 'America/Toronto'); } catch (_) { p = parts('America/Toronto'); }
+  return `${MONTHS[Number(p.month) - 1]} ${Number(p.day)}, ${p.year}`;
+}
+/** Strips a note's date prefix, old ("[2026-10-13] ") or new ("Oct 13, 2026 — "). */
+const NOTE_DAY_RE = /\[\d{4}-\d{2}-\d{2}\]\s*|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4} — /g;
+
 /** The line a submission adds to a lead's notes. */
-function noteLine(value, nowIso) {
+function noteLine(value, nowIso, tz) {
   const parts = [];
   if (value.services.length) parts.push(`Asked about: ${value.services.join(', ')}.`);
   if (value.timing && TIMINGS[value.timing]) parts.push(`When: ${TIMINGS[value.timing]}.`);
@@ -105,7 +122,7 @@ function noteLine(value, nowIso) {
   if (value.referredBy && value.referredBy.name) {
     parts.push(`Referred by ${value.referredBy.name}.` + (value.referredBy.friendReward ? ` Promised $${value.referredBy.friendReward} off their first visit.` : ''));
   }
-  return parts.length ? `[${String(nowIso).slice(0, 10)}] ${parts.join(' ')}` : '';
+  return parts.length ? `${noteDay(nowIso, tz)} — ${parts.join(' ')}` : '';
 }
 
 function clampTail(s, max = NOTES_MAX) {
@@ -135,8 +152,8 @@ function findDuplicate(leads, value) {
 }
 
 /** The fields a follow-up updates on the lead it matched. `appended` false = nothing new said. */
-function mergePatch(prev, value, nowIso) {
-  const line = noteLine(value, nowIso);
+function mergePatch(prev, value, nowIso, tz) {
+  const line = noteLine(value, nowIso, tz);
   const already = Boolean(line) && String(prev.notes || '').includes(line);
   const patch = {
     lastInboundAt: nowIso,
@@ -155,7 +172,7 @@ function mergePatch(prev, value, nowIso) {
 }
 
 /** A new lead document, in the app's shape. */
-function newLead(id, value, nowIso, formId) {
+function newLead(id, value, nowIso, formId, tz) {
   return {
     id,
     name: value.name,
@@ -166,7 +183,7 @@ function newLead(id, value, nowIso, formId) {
     ...(value.timing ? { timing: value.timing } : {}),
     ...(value.estimate ? { estimate: value.estimate } : {}),
     ...(value.referredBy ? { referredBy: value.referredBy } : {}),
-    notes: noteLine(value, nowIso),
+    notes: noteLine(value, nowIso, tz),
     status: 'new',
     source: 'web',
     sourceForm: 'request-form',
@@ -208,7 +225,7 @@ function pushText(value, { merged = false } = {}) {
   return { title, body: `${what}${when}${ref}${reach ? ' · ' + reach : ''}${value.address ? ' · ' + value.address : ''}` };
 }
 
-module.exports = {
+module.exports = { noteDay, NOTE_DAY_RE,
   FORM_ID_RE, OPEN_STATUSES, NOTES_MAX, MIN_FILL_MS, DAILY_CAP, LIMITS, TIMINGS,
   phoneKey, validateRequest, noteLine, clampTail, isOpen, findDuplicate, mergePatch, newLead, nextLeadId, thanks, pushText
 };

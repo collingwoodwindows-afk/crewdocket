@@ -55,7 +55,7 @@ ok(!L.validateRequest({ ...good, elapsedMs: undefined }, form).spam, 'no timing 
   eq(L.findDuplicate(leads, { ...v, phone: '' })?.id, 9, 'no phone: matched on email');
   eq(L.findDuplicate(leads, { ...v, phone: '705-555-0199', email: 'new@example.com' }), null, 'a stranger is a new lead');
   const { patch, appended } = L.mergePatch(leads[1], v, '2026-09-28T15:00:00Z');
-  ok(appended && patch.notes.startsWith('Called back Tue\n[2026-09-28] Asked about: Gutter clean.'), 'the new request is added to their notes', patch.notes);
+  ok(appended && patch.notes.startsWith('Called back Tue\nSep 28, 2026 — Asked about: Gutter clean.'), 'the new request is added to their notes', patch.notes);
   ok(!('name' in patch), "the name the office already has is kept");
   eq(patch.email, 'dana@example.com', 'a missing email is filled in');
   const again = L.mergePatch({ ...leads[1], notes: patch.notes }, v, '2026-09-28T15:00:00Z');
