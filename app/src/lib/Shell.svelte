@@ -169,7 +169,7 @@
   // the newest date in lib/help/whatsNew.js (help.test keeps them equal),
   // inlined so the updates themselves stay off the boot path. The help sheet
   // stamps the date and says so with 'help:news-seen'.
-  const NEWS = '2026-10-13';
+  const NEWS = '2026-10-14';
   const readSeen = () => { try { return localStorage.getItem('crewdocket.newsSeen') || ''; } catch { return ''; } };
   let newsSeen = $state(readSeen());
   $effect(() => {

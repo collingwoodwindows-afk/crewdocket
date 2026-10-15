@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-14', title: 'Invoices you can read at a glance', help: 'record-a-payment',
+    body: 'Every invoice says where it stands in words: “Due in 6 days · not sent yet”, “Paid Tue, Oct 6 · e-transfer”. On an invoice, tap the job to open it or the number to call.' },
   { date: '2026-10-13', title: 'Help, in the app and on the web',
     body: 'Short guides for every screen. Tap Help under your initials or in the sidebar — or just search for what you’re stuck on.' },
   { date: '2026-10-13', title: 'Quotes build top to bottom', help: 'send-a-quote',

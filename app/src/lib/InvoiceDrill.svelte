@@ -70,6 +70,8 @@
     j.invoiceId === inv.id ||
     (j.clientId === inv.clientId && j.date === inv.date)
   ) : []);
+  // THE job this bill came off, by its real pointer — the facts rail opens it.
+  const linkedJob = $derived(inv && inv.jobId != null ? store.jobs.find((j) => String(j.id) === String(inv.jobId)) || null : null);
 
   // daysSince imported from format.js; overdue/age call sites guard inv.date.
   const paid    = $derived(isInvoicePaid(inv));
@@ -918,10 +920,18 @@
           // every one of them was previously two taps into another tab: the
           // two ways to chase this money, what the money is for, and what
           // work it came off.
-          { label: 'Phone',  value: c?.phone ? formatPhone(c.phone) : '—' },
-          { label: 'Email',  value: c?.email || inv.billToEmail || '—' },
-          { label: 'For',    value: inv.service || realItems[0]?.description || '—' },
-          { label: 'Linked', value: inv.jobId != null ? 'Job #' + inv.jobId : (inv.quoteId != null ? 'Quote #' + inv.quoteId : '—') }
+          // Then: "Linked · Job #2" was a database id you then went to the
+          // ⋯ menu to open, and "Email · —" a whole row saying nothing. Now
+          // the job is its day and opens on a tap, the phone dials, and a
+          // way to reach them that they don't have isn't a row.
+          { label: 'For', value: inv.service || realItems[0]?.description || '—' },
+          ...(linkedJob
+            ? [{ label: 'Job', value: linkedJob.date ? relativeDay(linkedJob.date) : 'Job #' + linkedJob.id, onclick: () => { const to = linkedJob.id; close(); onJob?.(to); } }]
+            : inv.quoteId != null
+              ? [{ label: 'Quote', value: '#' + inv.quoteId, onclick: () => { const to = inv.quoteId; close(); openQuote(to); } }]
+              : []),
+          ...(c?.phone ? [{ label: 'Phone', value: formatPhone(c.phone), href: 'tel:' + String(c.phone).replace(/[^\d+]/g, '') }] : []),
+          ...((c?.email || inv.billToEmail) ? [{ label: 'Email', value: c?.email || inv.billToEmail, wrap: true }] : [])
         ]}
         menuItems={[
           { key: 'open-client', label: 'Open client',      icon: 'client', onclick: () => { if (c) { const to = c.id; close(); onClient?.(to); } } },
@@ -1002,7 +1012,13 @@
         {/snippet}
 
         {#snippet primary()}
-          {#if sendFirst}
+          {#if sendFirst && tab === 'message'}
+            <!-- On Send the composer's own button is the send — a second
+                 "Text invoice" under it sent the unedited text. -->
+            <Button variant="secondary" size="md" loading={busy === 'paid'} onclick={openPayMenu}>
+              {#snippet children()}Mark paid…{/snippet}
+            </Button>
+          {:else if sendFirst}
             <Button variant="primary" size="md" onclick={textInvoiceNative}
               title="Open your phone's Messages with the invoice link written in">
               {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
@@ -1347,14 +1363,14 @@
                   <dt>Subtotal</dt>
                   <dd>
                     <InlineEdit type="number" value={inv.total} onsave={saveTotal} format={(v) => moneyExact(v)} />
-                    <span class="dim micro">pre-{taxLabel() || 'tax'} · edit to recompute</span>
+                    <span class="dim micro">before {taxLabel() || 'tax'}</span>
                   </dd>
                   {#if includesHst && hstShown > 0}
                     <dt>{hstLabel}</dt>
-                    <dd class="mono num"><span class="dim">+ {moneyExact(hstShown)}</span></dd>
+                    <dd class="num"><span class="dim">+ {moneyExact(hstShown)}</span></dd>
                   {/if}
-                  <dt>Grand</dt>
-                  <dd><span class="amount-grand">{moneyExact(billed)}</span> <span class="dim micro">{taxLabel() || 'tax'} in · the bill as issued</span></dd>
+                  <dt>Total</dt>
+                  <dd><span class="amount-grand">{moneyExact(billed)}</span>{#if includesHst && hstShown > 0} <span class="dim micro">with {taxLabel() || 'tax'}</span>{/if}</dd>
                   {#if amountPaid > 0}
                     <dt>Paid to date</dt>
                     <dd><span class="amount-grand">−{moneyExact(amountPaid)}</span> <span class="dim micro">{inv.lastPartialAt ? 'by card · ' + relativeDay(inv.lastPartialAt) : 'received against this bill'}</span></dd>
@@ -1695,13 +1711,16 @@
 
   /* ── KV ledger rows — label left ink-3, value right ink-0 tabular, one
      hairline between pairs. The details tab reads like a statement. ── */
-  .kv { display: grid; grid-template-columns: minmax(78px, auto) minmax(0, 1fr); column-gap: var(--s-4); row-gap: 0; margin: 0; }
-  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: center; min-width: 0; }
+  .kv { display: grid; grid-template-columns: minmax(78px, auto) minmax(0, 1fr); column-gap: 0; row-gap: 0; margin: 0; }
+  /* One hairline per row: label and value stretch to one height so the rule
+     under "Date" and the rule under its value are the same line. */
+  .kv dt, .kv dd { padding: 9px 0; border-top: 1px solid var(--line); align-self: stretch; min-width: 0; display: flex; align-items: center; }
+  .kv dt { padding-right: var(--s-4); }
   .kv dt:nth-of-type(1), .kv dd:nth-of-type(1) { border-top: none; padding-top: 0; }
   .kv dt { font-size: var(--t-label); font-weight: 600; color: var(--ink-3); text-transform: none; letter-spacing: 0.01em; white-space: nowrap; }
   .kv dd {
     margin: 0; font-size: var(--t-sm); color: var(--ink-0); font-weight: 500;
-    text-align: right; justify-self: end; max-width: 100%;
+    text-align: right; justify-self: stretch; justify-content: flex-end; flex-wrap: wrap; gap: 2px 6px; max-width: 100%;
     overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
   }
 
@@ -1965,10 +1984,10 @@
     .catalog { grid-template-columns: 1fr; }
     /* Stacked KV — a value right-aligned under its own label reads as a
        typo, so pairs return to the left edge on the narrow sheet. */
-    .kv { grid-template-columns: 1fr; }
-    .kv dt { padding: 10px 0 0; border-top: 1px solid var(--line); }
-    .kv dd { padding: 2px 0 10px; border-top: none; text-align: left; justify-self: stretch; }
-    .kv dt:nth-of-type(1) { border-top: none; padding-top: 0; }
+    /* A ledger at every width, as on the job sheet: label left, value
+       right, one hairline a row. Stacked, Date / Subtotal / HST / Total were
+       four tall cards with the money hugging the left edge. */
+    .kv { grid-template-columns: auto minmax(0, 1fr); }
     /* Line-item rows on phones — desc across row 1, then qty · rate ·
        amount as three real columns on row 2 with the delete button spanning
        both rows at the right. (They used to be placed in ONE cell — three

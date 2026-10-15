@@ -105,7 +105,8 @@
     right: 12px;
     bottom: 6px;
     font-size: var(--t-xs);
-    font-family: var(--font-mono);
+    /* The app's own figures (tabular), not a code font. */
+    font-variant-numeric: tabular-nums;
     color: var(--ink-3);
     pointer-events: none;
   }

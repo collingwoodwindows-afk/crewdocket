@@ -141,13 +141,17 @@
 
   // What a phone row says after its dot: paid, or the days against terms —
   // the same "98d overdue" the dashboard prints, so the two screens agree.
+  // "yesterday", "Tue, Oct 6" — a relative day mid-sentence.
+  const lowerDay = (r) => (/^(Today|Yesterday|Tomorrow)$/.test(r) ? r.toLowerCase() : /^[A-Z][a-z]+day$/.test(r) ? 'on ' + r : r);
+
   function phoneState(inv, paid) {
     if (paid) return 'Paid';
     const late = daysPastDue(inv.date);
     if (late == null) return 'Pending';
-    if (late > 0) return late + 'd overdue';
+    if (late > 0) return late === 1 ? '1 day overdue' : late + ' days overdue';
     if (late === 0) return 'Due today';
-    return 'Due in ' + (-late) + 'd';
+    if (late === -1) return 'Due tomorrow';
+    return 'Due in ' + (-late) + ' days';
   }
 
   function ageBucket(iso, paid) {
@@ -674,11 +678,11 @@
   const agingSegs = $derived.by(() => {
     const a = aging;
     return [
-      { key: 'b-current', cls: 'green',  label: '≤7d',    amt: a.buckets.current, count: a.counts.current },
-      { key: 'b-w1',      cls: 'amber',  label: '8–14d',  amt: a.buckets.w1,      count: a.counts.w1 },
-      { key: 'b-w2',      cls: 'orange', label: '15–30d', amt: a.buckets.w2,      count: a.counts.w2 },
-      { key: 'b-w4',      cls: 'red',    label: '31–60d', amt: a.buckets.w4,      count: a.counts.w4 },
-      { key: 'b-w8',      cls: 'deep',   label: '60d+',   amt: a.buckets.w8,      count: a.counts.w8 }
+      { key: 'b-current', cls: 'green',  label: 'Under a week',  amt: a.buckets.current, count: a.counts.current },
+      { key: 'b-w1',      cls: 'amber',  label: '1–2 weeks',     amt: a.buckets.w1,      count: a.counts.w1 },
+      { key: 'b-w2',      cls: 'orange', label: '2–4 weeks',     amt: a.buckets.w2,      count: a.counts.w2 },
+      { key: 'b-w4',      cls: 'red',    label: '1–2 months',    amt: a.buckets.w4,      count: a.counts.w4 },
+      { key: 'b-w8',      cls: 'deep',   label: 'Over 2 months', amt: a.buckets.w8,      count: a.counts.w8 }
     ];
   });
 
@@ -696,7 +700,7 @@
   const statusChips = $derived([
     { value: 'unpaid',  label: 'Unpaid',   count: unpaidCount },
     { value: 'overdue', label: 'Overdue',  count: overdueCount, warn: overdueCount > 0 },
-    { value: 'recent',  label: 'Last 30d', count: rollup.recentCount },
+    { value: 'recent',  label: 'Last 30 days', count: rollup.recentCount },
     { value: 'paid',    label: 'Paid',     count: rollup.paidCount },
     { value: 'all',     label: 'All',      count: rollup.total }
   ]);
@@ -719,10 +723,10 @@
   // Does the AR section split 7/5? Only when there's something to chase —
   // otherwise the aging chart takes the full row instead of leaving a hole.
   const hasRadar = $derived(canManage() && followUpAll.length > 0);
-  // The aging panel earns its place once some money is past its first week.
-  // With everything in "≤7d" it was one row restating the header's total —
-  // the third "$124" on the screen.
-  const showAging = $derived(agingTotal > 0 && agingSegs.some((s) => s.key !== 'b-current' && s.count > 0));
+  // The aging panel earns its place once some money is LATE. Before that it
+  // broke two on-time invoices into "≤7d $62 / 8–14d $62" — a chart of
+  // nothing to do, pushing the invoices themselves below a phone's fold.
+  const showAging = $derived(agingTotal > 0 && overdueCount > 0);
 
   // Human label for the currently-active filter — used in the list panel's
   // header so the band and the table agree on what's being shown. Covers the
@@ -731,8 +735,8 @@
     const named = {
       unpaid: 'Unpaid', overdue: 'Overdue', recent: 'Last 30 days',
       paid: 'Paid', all: 'All invoices',
-      'b-current': '≤7 days', 'b-w1': '8–14 days', 'b-w2': '15–30 days',
-      'b-w4': '31–60 days', 'b-w8': '60+ days'
+      'b-current': 'Under a week old', 'b-w1': '1–2 weeks old', 'b-w2': '2–4 weeks old',
+      'b-w4': '1–2 months old', 'b-w8': 'Over 2 months old'
     };
     return named[filter] || 'Invoices';
   });
@@ -878,7 +882,7 @@
             >
               <span class="leg-dot dot-{seg.cls}" aria-hidden="true"></span>
               <span class="leg-txt">{seg.label}</span>
-              <span class="leg-ct">{seg.count}</span>
+              <span class="leg-ct">{seg.count} invoice{seg.count === 1 ? '' : 's'}</span>
               <span class="leg-amt">{money(seg.amt)}</span>
             </button>
           {/each}
@@ -986,12 +990,12 @@
        preserved verbatim from the original composition. -->
   <Panel span={12}>
     {#snippet header()}
-      <div class="phead">
+      <div class="phead list-phead">
         <span class="eyebrow">{activeFilterLabel}</span>
         <h2 class="phead-title">{filtered.length} invoice{filtered.length === 1 ? '' : 's'}</h2>
       </div>
       {#if filtered.length > 0}
-        <span class="phead-end">
+        <span class="phead-end list-phead-end">
           <span class="phead-meta">{money(filteredTotal)}</span>
           <button class="sel-toggle" type="button" onclick={() => { if (selecting) { selecting = false; selected = new Set(); } else { selecting = true; } }} aria-pressed={selecting}>
             {selecting ? 'Done' : 'Select'}
@@ -1130,12 +1134,21 @@
           </span>
           <span class="prow-2">
             <i class="pr-dot" data-tone={bucket.tone} aria-hidden="true"></i>
-            <span class="pr-state" class:pr-late={overdue}>{phoneState(inv, paid)}</span>
-            <span class="pr-sep" aria-hidden="true">·</span>
-            <span class="pr-num">#{inv.num ?? inv.id ?? '—'}</span>
-            {#if inv.date}
+            <!-- Where it stands, then the next fact you'd act on: for money
+                 owed, has it reached them ("not sent yet" is the one to fix);
+                 for money in, when and how. The number and the issue date
+                 live in the sheet — "#1002 · Tue, Oct 6" beside "Due in 6d"
+                 read as two due dates. -->
+            {#if paid}
+              <span class="pr-state">Paid{inv.paidAt ? ' ' + lowerDay(relativeDay(inv.paidAt)) : ''}</span>
+              {#if inv.payMethod}
+                <span class="pr-sep" aria-hidden="true">·</span>
+                <span class="pr-tok">{payMethodLabel(inv.payMethod)}</span>
+              {/if}
+            {:else}
+              <span class="pr-state" class:pr-late={overdue}>{phoneState(inv, paid)}</span>
               <span class="pr-sep" aria-hidden="true">·</span>
-              <span class="pr-age">{relativeDay(inv.date)}</span>
+              <span class="pr-tok" class:pr-unsent={!inv.sentAt && !inv.viewedAt}>{inv.viewedAt ? 'opened ' + lowerDay(relativeDay(inv.lastViewedAt || inv.viewedAt)) : inv.sentAt ? 'sent ' + lowerDay(relativeDay(inv.sentAt)) : 'not sent yet'}</span>
             {/if}
             {#if refund > 0}
               <span class="pr-sep" aria-hidden="true">·</span>
@@ -1667,19 +1680,22 @@
   .leg-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: transparent; }
   .dot-orange, .dot-red, .dot-deep { background: var(--red); }
   .leg-txt {
-    font-size: var(--t-xs);
+    font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-1);
     white-space: nowrap;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
   }
+  /* The count reads with its label ("1–2 weeks  1 invoice"), not as a lone
+     digit floating mid-row. */
   .leg-ct {
     font-size: var(--t-xs);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--ink-3);
     font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
+    flex: 1 1 auto;
+    white-space: nowrap;
   }
   .leg-amt {
     font-size: var(--t-sm);
@@ -2212,18 +2228,22 @@
     .pr-dot[data-tone="red"]    { background: rgba(224,122,110,0.85); }
     .pr-dot[data-tone="deep"]   { background: rgba(226,92,80,1); }
     .pr-state { font-weight: 600; color: var(--ink-2); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    /* Mono at 11px has a smaller x-height than the sans at the same size, so
-       the invoice number was the least legible run on the line. The parent
-       already sets tabular figures, so the mono stack bought nothing. */
-    .pr-num { font-size: var(--t-xs); flex: none; }
     .pr-sep { flex: none; color: var(--ink-4); }
-    .pr-age { flex: none; }
     /* Ink: the row's dot already says the money is late. */
     .pr-late { color: var(--ink-1); font-weight: 600; }
     .pr-tok { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .pr-ok { color: var(--ink-2); }
     .pr-warn { color: var(--ink-0); font-weight: 600; }
     .pr-refund { color: var(--ink-0); font-weight: 600; }
+    /* The one send state that needs doing something about. */
+    .pr-unsent { color: var(--ink-1); }
+
+    /* The list header, on a phone: one quiet line. The active chip above
+       already names the view, and the band's sub line already gave the
+       total — a 26px "2 invoices" under "Unpaid 2" was the third telling. */
+    .list-phead .eyebrow { display: none; }
+    .list-phead, .list-phead-end { align-self: center; }
+    .list-phead .phead-title { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
 
     .list-foot { padding-left: 0; padding-right: 0; }
     /* Skeleton follows the row's phone reflow so loading and loaded occupy

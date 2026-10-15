@@ -21,7 +21,9 @@
     primary = null,            // optional snippet rendering the main CTA
     menuItems = [],            // optional list of overflow-menu items
     tabs = [],                 // [{ key, label, count? }]
-    // [{ label, value, wrap? }] — the shared quick-facts rail. `wrap: true`
+    // [{ label, value, wrap?, onclick?, href? }] — the shared quick-facts
+    // rail. `onclick` / `href` make the value a door (open the job, call the
+    // number) instead of a dead label you then hunt a menu for. `wrap: true`
     // marks a value that is a SENTENCE, not a figure (an address, an email):
     // on a phone it wraps to two lines instead of clipping mid-street, where
     // there is no hover and no way to see the rest of it.
@@ -111,14 +113,20 @@
        size, baseline and truncation behaviour instead of three near-copies
        drifting apart. -->
   {#if facts.length > 0}
-    <div class="facts">
+    <div class="facts" style="--fact-n: {facts.length}">
       {#each facts as f, i (f.label ?? i)}
         <div class="fact">
           <span class="f-label">{f.label}</span>
           <!-- title is the desktop path to a clipped value; the wrap clamp
                below is the phone's, because a tooltip is not reachable with
                a thumb. -->
-          <span class="f-value" class:f-wrap={f.wrap} title={f.value}>{f.value}</span>
+          {#if f.href}
+            <a class="f-value f-link" class:f-wrap={f.wrap} href={f.href} title={f.value}>{f.value}</a>
+          {:else if f.onclick}
+            <button type="button" class="f-value f-link" class:f-wrap={f.wrap} onclick={f.onclick} title={f.value}>{f.value}<span class="f-go" aria-hidden="true">›</span></button>
+          {:else}
+            <span class="f-value" class:f-wrap={f.wrap} title={f.value}>{f.value}</span>
+          {/if}
         </div>
       {/each}
     </div>
@@ -307,7 +315,9 @@
      go). One typeface across the row so the values sit on one x-height. */
   .facts {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* As many columns as facts: three facts in a four-track grid left a
+       hole at the right edge of every job sheet. */
+    grid-template-columns: repeat(var(--fact-n, 4), minmax(0, 1fr));
     border-bottom: 1px solid var(--line);
     padding-bottom: 2px;
     /* The rail's own bottom rule IS the separator into the tab content, so
@@ -336,6 +346,17 @@
     min-width: 0;
     overflow: hidden; text-overflow: ellipsis;
   }
+
+  /* A fact that opens something: the value in the link colour, nothing
+     else changes — same size, same baseline, same truncation rail. */
+  .f-link {
+    appearance: none; background: none; border: 0; padding: 0; margin: 0;
+    font: inherit; font-size: var(--t-sm); font-weight: 600; letter-spacing: -0.01em;
+    color: var(--cwc-cobalt-2); text-align: inherit; text-decoration: none; cursor: pointer;
+  }
+  .f-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm); }
+  .f-go { margin-left: 4px; color: var(--ink-3); font-weight: 500; }
+  @media (hover: hover) { .f-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
   /* ── Editorial sections — THE block grammar ──────────────────────────
      Every group inside a drill is an open, hairline-ruled band: the Modal
@@ -478,6 +499,12 @@
       padding: 10px 0; min-height: 40px;
     }
     .f-label { flex: none; }
+    /* A door is a 44px target, so the row it sits in is 44px — and so is
+       every other row, or the rail steps 40 / 64 / 64 down the sheet. */
+    .fact { min-height: 44px; align-items: center; }
+    .fact:has(> .f-wrap) { align-items: baseline; }
+    .fact:has(> .f-link) { padding-top: 0; padding-bottom: 0; }
+    .f-link { display: inline-flex; align-items: center; min-height: 44px; }
     .f-value { text-align: right; min-width: 0; }
     /* A wrapped value gives up the single-line rail for two lines and breaks
        inside a long token (a street name, an email domain) rather than

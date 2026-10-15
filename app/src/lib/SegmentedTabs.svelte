@@ -294,4 +294,10 @@
     .seg::-webkit-scrollbar { display: none; }
     .tab { scroll-snap-align: start; flex-shrink: 0; }
   }
+  /* 14px a side put the fifth tab ("Activity") under the scroll fade on a
+     390px phone — a tab you can't read is a tab you don't know exists. */
+  @media (max-width: 480px) {
+    .tab { padding-left: 10px; padding-right: 10px; }
+    .tab:first-child { padding-left: 0; }
+  }
 </style>

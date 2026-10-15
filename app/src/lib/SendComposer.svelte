@@ -218,7 +218,7 @@
       <span class="recipient-label">To</span>
       <span class="recipient-value">
         {#if toName}<strong>{toName}</strong>{/if}
-        {#if toPhone}<span class="recipient-phone mono">{formatPhone(toPhone)}</span>{/if}
+        {#if toPhone}<span class="recipient-phone">{formatPhone(toPhone)}</span>{/if}
       </span>
     </div>
   {/if}
@@ -394,7 +394,7 @@
     letter-spacing: 0;
   }
   .recipient-value strong { font-weight: 600; }
-  .recipient-phone { color: var(--ink-2); margin-left: 6px; font-size: var(--t-xs); }
+  .recipient-phone { color: var(--ink-2); margin-left: 6px; font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
 
   /* ───────── Consent mark ─────────
      Verbatim vocabulary from the conversation header: a 6px semantic dot, a
