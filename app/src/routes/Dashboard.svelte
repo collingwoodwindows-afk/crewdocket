@@ -1,5 +1,5 @@
 <script>
-  import { money, fmtTime, todayISO, isoOffsetDays, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel } from '../lib/format.js';
+  import { money, fmtTime, todayISO, isoOffsetDays, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel, timeAgo as fmtTimeAgo } from '../lib/format.js';
   import { jobNoun } from '../lib/trades.js';
   import {
     isInvoicePaid, isJobDone, isJobPaid, jobCut,
@@ -485,19 +485,9 @@
   });
 
   function timeAgo(ts) {
-    const t = typeof ts === 'string' ? Date.parse(ts) : ts;
-    if (!t) return '';
-    // Reads the ticking `now` so rendered "3m ago" stamps stay fresh.
-    const diff = now - t;
-    const m = Math.round(diff / 60000);
-    if (m < 1) return 'just now';
-    if (m < 60) return m + 'm ago';
-    const h = Math.round(m / 60);
-    if (h < 24) return h + 'h ago';
-    const d = Math.round(h / 24);
-    if (d < 7) return d + 'd ago';
-    if (d < 30) return Math.round(d / 7) + 'w ago';
-    return Math.round(d / 30) + 'mo ago';
+    // Reads the ticking `now` so rendered "3 min ago" stamps stay fresh; the
+    // words are format.js's, shared with every other feed.
+    return ts ? fmtTimeAgo(ts, now) : '';
   }
 
   // First name only — "Good evening, Dana", the way a person says it. The
@@ -856,7 +846,9 @@
       sub: weekJobs.length === 0 ? 'nothing on the books'
          : weekDoneCount === weekJobs.length ? 'all earned'
          : payWeek > 0 ? `${money(payWeek)} earned so far`
-         : 'nothing earned yet',
+         // "$149 · nothing earned yet" read as a contradiction: say what
+         // the figure is for.
+         : `for ${weekJobs.length} job${weekJobs.length === 1 ? '' : 's'} · none done yet`,
       tone: 'positive'
     }
   ]);
@@ -1292,7 +1284,7 @@
           {@const lb = leftBehind[0]}
           <button class="sub-live sub-behind" type="button" onclick={() => openJob(lb.id)} title="Open {lb.clientName || 'the job'} from {relativeDay(lb.date)}">
             <span class="behind-dot" aria-hidden="true"></span>{leftBehind.length === 1
-              ? `${relativeDay(lb.date)}'s ${lb.service || 'job'} isn't marked done`
+              ? `${lb.service || 'A job'} ${dayPhrase(lb.date)} isn't marked done`
               : `${leftBehind.length} earlier jobs aren't marked done`}
           </button>
         {/if}
@@ -1400,11 +1392,11 @@
            money. (This used to lead with a prose title and bury the count.) -->
       <div class="phead">
         <span class="eyebrow">{pickedDay === today ? "Today's schedule" : 'Schedule · ' + relativeDay(pickedDay)}</span>
-        <h2 class="phead-title">{visibleDayJobs.length} job{visibleDayJobs.length === 1 ? '' : 's'}</h2>
+        <h2 class="phead-title">{visibleDayJobs.length === 0 ? 'Nothing booked' : visibleDayJobs.length + ' job' + (visibleDayJobs.length === 1 ? '' : 's')}</h2>
       </div>
       <!-- For the owner on TODAY this is the hero's own figure, a few lines up. -->
       {#if visibleDayJobs.length > 0 && !(isAdmin && pickedDay === today)}
-        <span class="phead-meta">{money(visibleDayJobs.reduce((s,j) => s + (Number(j.total) || 0), 0))}</span>
+        <span class="phead-meta">{isAdmin ? money(visibleDayJobs.reduce((s,j) => s + (Number(j.total) || 0), 0)) : money(visibleDayJobs.reduce((s, j) => s + jobCut(j), 0)) + ' your pay'}</span>
       {/if}
       <!-- PHONE FOLD BUDGET (mobile-native §5.3): under 720px the two sheets
            that ALSO live in the quick-add FAB leave this header, so it comes
@@ -1779,7 +1771,9 @@
             <!-- Always rendered, even when empty, so amounts hold one column. -->
             <span class="activity-meta">
               <span class="activity-amount">
-                {#if ev.kind === 'job-done' && ev.j.total}{money(ev.j.total)}{/if}
+                <!-- A crew member's own pay, not the job's price: the same rule
+                     as their job sheet and the calendar. -->
+                {#if ev.kind === 'job-done' && ev.j.total}{isAdmin ? money(ev.j.total) : money(jobCut(ev.j))}{/if}
                 {#if ev.kind === 'inv-paid' && ev.i.total}{money(invoiceDue(ev.i))}{/if}
               </span>
               <span class="activity-ts">{timeAgo(ev.ts)}</span>

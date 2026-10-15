@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-14', title: 'Your crew sees their pay, not your prices', help: 'add-your-crew',
+    body: 'On Jobs and Home, a crew member sees what each job pays them — “$17”, “$149 your pay” — never what you charge. Times read in words: “a week ago”, not “1w ago”.' },
   { date: '2026-10-14', title: 'New leads open on the reply', help: 'request-form',
     body: 'A new request opens with its first reply in view — no scrolling past three Text buttons to reach it. Tap their number to call; the board says “no reply in 6 days”.' },
   { date: '2026-10-14', title: 'A client sheet that agrees with itself', help: 'regular-customers',

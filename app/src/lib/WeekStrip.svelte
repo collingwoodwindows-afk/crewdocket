@@ -193,7 +193,7 @@
         <JobDots count={d.count} />
         {#if d.count > 0}
           <!-- The office sees the day's takings; the crew, how many jobs. -->
-          <span class="cell-total mono num" aria-hidden="true">{canManage() ? compactNum(d.total) : d.count + (d.count === 1 ? ' job' : ' jobs')}</span>
+          <span class="cell-total num" aria-hidden="true">{canManage() ? compactNum(d.total) : d.count + (d.count === 1 ? ' job' : ' jobs')}</span>
         {:else}
           <span class="cell-empty" aria-hidden="true">open</span>
         {/if}

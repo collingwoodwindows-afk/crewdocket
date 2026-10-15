@@ -6,7 +6,7 @@
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import { money, fmtTime, todayISO, relativeDay, displayCleaner, colorFor, initials, isoOffsetDays, clockTime } from '../lib/format.js';
   import { displayName } from '../lib/people.js';
-  import { salesAttribution, isJobDone, isJobPaid, normCleaner, isSalesPerson } from '../lib/pay.js';
+  import { salesAttribution, isJobDone, isJobPaid, normCleaner, isSalesPerson, jobCut } from '../lib/pay.js';
   import { phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { rowSwipe, longPress } from '../lib/comms/ui.js';
   import { searchRecords } from '../lib/search.js';
@@ -445,7 +445,11 @@
     return arr;
   });
 
-  const totalRevenue = $derived(filtered.reduce((s, j) => s + (Number(j.total) || 0), 0));
+  // THE CREW SEES THEIR PAY. Every dollar on this page was the job's price —
+  // "$495 upcoming", "$90" on a row — while the job sheet, the calendar and
+  // Home show a crew member their cut. Owners and office see prices.
+  const amtOf = (j) => (canManage() ? (Number(j.total) || 0) : jobCut(j));
+  const totalRevenue = $derived(filtered.reduce((s, j) => s + amtOf(j), 0));
   // The list renders at most 120 rows — slice once here, not per-row in the
   // template (the old inline slice allocated a fresh 120-element copy per row).
   const shown = $derived(filtered.slice(0, 120));
@@ -513,7 +517,7 @@
     const crew = new Set();
     const outNow = new Set();
     for (const j of visibleJobs) {
-      const total = Number(j.total) || 0;
+      const total = amtOf(j);
       const jobDone = isJobDone(j);
       const stage = jobStage(j);
       if (j.date === today) {
@@ -599,7 +603,7 @@
   const heroSub = $derived.by(() => {
     if (kpis.todays === 0) {
       return kpis.upcoming > 0
-        ? `Nothing today · ${kpis.upcoming} upcoming worth ${money(kpis.upcomingTotal)}`
+        ? `Nothing today · ${kpis.upcoming} upcoming ${canManage() ? 'worth' : '·'} ${money(kpis.upcomingTotal)}${canManage() ? '' : ' your pay'}`
         // Jobs that are all behind you are not "no jobs": the line sat over
         // a list of finished work saying the board had never been used.
         : visibleJobs.length > 0 ? 'Nothing today or coming up'
@@ -647,7 +651,7 @@
       if (!map.has(j.date)) map.set(j.date, { count: 0, total: 0, done: 0, live: 0, unconf: 0, label: dayLabelFor(j.date) });
       const r = map.get(j.date);
       r.count++;
-      r.total += Number(j.total) || 0;
+      r.total += amtOf(j);
       if (isJobDone(j)) r.done++;
       else if (jobStage(j)) r.live++;
       // Readiness: booked but never confirmed, and nobody is en route — the
@@ -955,7 +959,7 @@
       </div>
       {#if filtered.length > 0}
         <span class="phead-end">
-        <span class="phead-meta">{money(totalRevenue)}</span>
+        <span class="phead-meta">{money(totalRevenue) + (canManage() ? '' : ' your pay')}</span>
         {#if canManage()}
         <button class="sel-toggle" type="button" onclick={() => { if (selecting) { selecting = false; clearSel(); } else { selecting = true; } }} aria-pressed={selecting}>
           {selecting ? 'Done' : 'Select'}
@@ -1234,7 +1238,7 @@
                 {:else}
                   <StatusPill label={isDone ? 'Done' : isConf ? 'Confirmed' : 'Scheduled'} tone={isDone ? 'green' : isConf ? 'cobalt' : 'neutral'} />
                 {/if}
-                <span class="r-amt">{money(j.total)}</span>
+                <span class="r-amt">{money(amtOf(j))}</span>
                 <span class="r-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
               </span>
             </div>

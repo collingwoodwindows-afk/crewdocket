@@ -21,7 +21,7 @@
   // stamped grand → computed from the lines). The lead's own `total` is a
   // hand-typed asking price and drifts from the quote the customer was
   // actually sent the moment anybody edits a line.
-  import { relativeDay, money, initials, colorFor, quoteValue, toDateString, whoLabel, greetName } from './format.js';
+  import { relativeDay, money, initials, colorFor, quoteValue, toDateString, whoLabel, greetName, timeAgo } from './format.js';
   import { STAGE_META } from './leadStages.js';
   import ThreadIntel from './ThreadIntel.svelte';
   import Modal, { isSheetViewport, watchSheetViewport } from './Modal.svelte';
@@ -446,21 +446,8 @@
     catch (_) { /* silent */ }
   }
 
-  function timeSince(iso) {
-    if (!iso) return '';
-    const t = Date.parse(String(iso));
-    if (Number.isNaN(t)) return '';
-    const diff = Date.now() - t;
-    const m = Math.round(diff / 60000);
-    if (m < 1)   return 'just now';
-    if (m < 60)  return m + 'm ago';
-    const h = Math.round(m / 60);
-    if (h < 24)  return h + 'h ago';
-    const d = Math.round(h / 24);
-    if (d < 7)   return d + 'd ago';
-    if (d < 30)  return Math.round(d / 7) + 'w ago';
-    return Math.round(d / 30) + 'mo ago';
-  }
+  // format.js's words ("a week ago"), shared with every other feed.
+  const timeSince = (iso) => (iso ? timeAgo(String(iso)) : '');
 
   // Static tab list — no reactive machinery needed.
   const TABS = [

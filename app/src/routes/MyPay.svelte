@@ -287,14 +287,16 @@
   // nothing about what it was measured against.
   function trendWords(d, against) {
     if (d == null || !Number.isFinite(d)) return '';
+    // Nothing done yet this period isn't "down 100%" — the week isn't over.
+    if (d <= -99.5) return '';
     const n = Math.round(Math.abs(d));
     return n < 1 ? ` · same as ${against}` : ` · ${d > 0 ? 'up' : 'down'} ${n}% on ${against}`;
   }
   const cleanerMetrics = $derived(myStats ? [
     { label: 'This week',  value: money(weekEarned),  tone: 'positive',
-      sub: weekDoneJobs.length + ' done' + trendWords(weekTrend, 'last week'),  delta: null },
+      sub: (weekDoneJobs.length ? weekDoneJobs.length + ' done' : 'none done yet') + trendWords(weekTrend, 'last week'),  delta: null },
     { label: 'This month', value: money(monthEarned), tone: 'positive',
-      sub: monthDoneJobs.length + ' done' + trendWords(monthTrend, 'last month'), delta: null },
+      sub: (monthDoneJobs.length ? monthDoneJobs.length + ' done' : 'none done yet') + trendWords(monthTrend, 'last month'), delta: null },
     { label: 'Cash kept', value: money(myStats.cashCollected),
       tone: myStats.cashCollected > 0 ? 'gold' : 'neutral',
       sub: myStats.cashCollected > 0 ? 'comes off your pay' : 'none in pocket', delta: null }
@@ -644,6 +646,9 @@
   <!-- ───────── Today ─────────
        The crew taps a job to open its drill and run the I'm here / Start /
        Mark Done stepper. openJob untouched. -->
+  <!-- Only on a day with work: an empty one repeated Today's "Nothing
+       scheduled" a tab away, as a full empty state. -->
+  {#if todayJobs.length > 0}
   <Panel span={7}>
     {#snippet header()}
       <div class="phead">
@@ -683,6 +688,7 @@
       </ul>
     {/if}
   </Panel>
+  {/if}
 
   <!-- ───────── Owed / Commissions owed ───────── -->
   <Panel span={isSales ? 5 : 7}>

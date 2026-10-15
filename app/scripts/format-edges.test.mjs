@@ -411,14 +411,17 @@ eq('null is empty',             fmtTime(null), '');
 section('timeAgo');
 eq('seconds ago',               timeAgo(new Date(Date.now() - 10_000).toISOString()), 'just now');
 // The ladder rounds rather than floors, so "just now" ends at 30 seconds.
-eq('30 seconds is already a minute', timeAgo(new Date(Date.now() - 30_000).toISOString()), '1m ago');
-eq('minutes ago',               timeAgo(new Date(Date.now() - 5 * 60_000).toISOString()), '5m ago');
-eq('hours ago',                 timeAgo(new Date(Date.now() - 3 * 3_600_000).toISOString()), '3h ago');
-eq('days ago',                  timeAgo(new Date(Date.now() - 2 * 86_400_000).toISOString()), '2d ago');
-eq('weeks ago',                 timeAgo(new Date(Date.now() - 10 * 86_400_000).toISOString()), '1w ago');
-eq('months ago',                timeAgo(new Date(Date.now() - 45 * 86_400_000).toISOString()), '2mo ago');
-eq('a Date works',              timeAgo(new Date(Date.now() - 5 * 60_000)), '5m ago');
-eq('a Timestamp works',         timeAgo({ toMillis: () => Date.now() - 5 * 60_000 }), '5m ago');
+eq('30 seconds is already a minute', timeAgo(new Date(Date.now() - 30_000).toISOString()), '1 min ago');
+eq('minutes ago',               timeAgo(new Date(Date.now() - 5 * 60_000).toISOString()), '5 min ago');
+eq('hours ago',                 timeAgo(new Date(Date.now() - 3 * 3_600_000).toISOString()), '3 hours ago');
+eq('an hour ago',               timeAgo(new Date(Date.now() - 3_600_000).toISOString()), 'an hour ago');
+eq('days ago',                  timeAgo(new Date(Date.now() - 2 * 86_400_000).toISOString()), '2 days ago');
+eq('yesterday',                 timeAgo(new Date(Date.now() - 86_400_000).toISOString()), 'yesterday');
+eq('weeks ago',                 timeAgo(new Date(Date.now() - 10 * 86_400_000).toISOString()), 'a week ago');
+eq('months ago',                timeAgo(new Date(Date.now() - 45 * 86_400_000).toISOString()), '2 months ago');
+eq('a Date works',              timeAgo(new Date(Date.now() - 5 * 60_000)), '5 min ago');
+eq('a ticking clock',           timeAgo(1_000_000, 1_000_000 + 2 * 3_600_000), '2 hours ago');
+eq('a Timestamp works',         timeAgo({ toMillis: () => Date.now() - 5 * 60_000 }), '5 min ago');
 eq('nothing is empty',          timeAgo(null), '');
 eq('unparseable is empty',      timeAgo('never'), '');
 

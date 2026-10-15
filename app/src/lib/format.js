@@ -832,21 +832,24 @@ export function daysPastDue(issueDate) {
 
 // Human "x ago" string. Matches the legacy-style ladder used in the
 // dashboard activity feed and the lead-drill "Last touch" subtitle.
-export function timeAgo(iso) {
+export function timeAgo(iso, nowMs = Date.now()) {
   const t = typeof iso === 'string' ? Date.parse(iso) :
+            typeof iso === 'number' ? iso :
             iso instanceof Date ? iso.getTime() :
             iso?.toMillis ? iso.toMillis() : NaN;
   if (!Number.isFinite(t)) return '';
-  const diff = Date.now() - t;
-  const m = Math.round(diff / 60_000);
+  // In words — "1w ago" / "3h ago" read as shorthand beside dates that say
+  // "Wed, Oct 7". `nowMs` lets a ticking clock keep a feed fresh.
+  const m = Math.round((nowMs - t) / 60_000);
   if (m < 1)  return 'just now';
-  if (m < 60) return m + 'm ago';
+  if (m < 60) return m + ' min ago';
   const h = Math.round(m / 60);
-  if (h < 24) return h + 'h ago';
+  if (h < 24) return h === 1 ? 'an hour ago' : h + ' hours ago';
   const d = Math.round(h / 24);
-  if (d < 7)  return d + 'd ago';
-  if (d < 30) return Math.round(d / 7) + 'w ago';
-  return Math.round(d / 30) + 'mo ago';
+  if (d < 7)  return d === 1 ? 'yesterday' : d + ' days ago';
+  if (d < 30) { const w = Math.round(d / 7); return w === 1 ? 'a week ago' : w + ' weeks ago'; }
+  const mo = Math.round(d / 30);
+  return mo === 1 ? 'a month ago' : mo + ' months ago';
 }
 
 // Shift an ISO date by N days. Used in calendar offset, recurring scheduler,
