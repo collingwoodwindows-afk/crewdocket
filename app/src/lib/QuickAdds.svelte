@@ -598,7 +598,7 @@
         </div>
         {#if njPer}
           <div class="svc-qty">
-            <TextField label="How many {unitPlural(njPer.unit)}?" kind="number" bind:value={njQty} placeholder="0" />
+            <TextField label="How many {unitPlural(njPer.unit)}?" kind="number" bind:value={njQty} placeholder="0" onfocus={(e) => e.currentTarget.select()} />
             <span class="svc-qty-sum">× {moneyExact(njPer.rate)}{njQtyTotal != null ? ' = ' + money(njQtyTotal) : ''}</span>
           </div>
         {/if}

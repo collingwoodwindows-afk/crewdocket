@@ -429,7 +429,9 @@
             <div class="row-2 row-keep count-row">
               <label class="field">
                 <span class="field-label">How many {unitPlural(perSvc.unit)}?</span>
-                <input class="text-input num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" bind:value={count} />
+                <!-- Selects on focus: a repeat visit arrives with last time's
+                     count, and typing onto "1800" made "18001800" (a $6.3M job). -->
+                <input class="text-input num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" bind:value={count} onfocus={(e) => e.currentTarget.select()} />
               </label>
               <span class="count-sum num">× {moneyExact(perSvc.rate)}{countSum != null ? ' = ' + money(countSum) : ''}</span>
             </div>
