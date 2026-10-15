@@ -270,6 +270,7 @@
   // the row the owner did save shows its changed dot and its new "Now" value
   // while the forecast is still on the old town — the exact "reads as applied,
   // isn't" lie the rest of this page exists to prevent. Names the missing half.
+  let bizMoreOpen = $state(false);
   const coordsHalfSet = $derived.by(() => {
     const lat = businessRows.find(r => r.path === 'business.latitude');
     const lon = businessRows.find(r => r.path === 'business.longitude');
@@ -1066,7 +1067,7 @@
     <div class="fld-text">
       <label class="fld-label" for={fieldId(spec)}>
         {spec.label}
-        {#if spec.isOverridden}<span class="fld-dot" title="Changed from the default"></span>{/if}
+        {#if spec.isOverridden && hasDefault(spec)}<span class="fld-dot" title="Changed from the default"></span>{/if}
       </label>
       <p class="fld-help">{spec.help}</p>
     </div>
@@ -1278,18 +1279,21 @@
         <span class="eyebrow">Business</span>
         <h2 class="phead-title">Make it yours</h2>
       </div>
-      <span class="phead-meta">{businessRows.length} setting{businessRows.length === 1 ? '' : 's'}</span>
     {/snippet}
 
     <p class="sect-help">
-      Who the business is. What you save here is what customers see — the
-      letterhead and footer on invoices and quotes, the name your texts sign
-      off with, the tap-to-call number, the e-transfer address, map links and
-      the crew's weather. Each field says where it shows up; changing one never
-      touches a document you've already sent.
+      What customers see on your quotes, invoices and texts. Changing it never
+      touches anything you've already sent.
     </p>
 
     {#each businessSections as section (section.key)}
+      {#if section.key === 'more' && !bizMoreOpen}
+        <!-- The leftovers (coordinates, the dialling form of the number):
+             the town and the phone above already answer them. -->
+        <button class="pb-reset-btn biz-more" type="button" onclick={() => { bizMoreOpen = true; }}>
+          {section.items.length} more {section.items.length === 1 ? 'setting' : 'settings'}
+        </button>
+      {:else}
       <div class="sub-sect">
         <p class="sub-head">
           {section.label}
@@ -1309,6 +1313,7 @@
           </p>
         {/if}
       </div>
+      {/if}
     {/each}
   </Panel>
 
@@ -2109,6 +2114,7 @@
   .sub-sect:first-of-type { margin-top: var(--s-3); }
   .sub-head {
     margin: 0;
+    max-width: 920px;
     padding-bottom: var(--s-1);
     display: flex;
     flex-direction: column;
@@ -2139,7 +2145,9 @@
      Open hairline-ruled rows, not cards. Left column carries the label and
      the guidance; right column carries the control and its actions; the
      footnote under both states the live value and the default. */
-  .flds { display: flex; flex-direction: column; }
+  /* A form keeps its boxes near their labels: on a wide screen a field's
+     box sat 900px from its name. */
+  .flds { display: flex; flex-direction: column; max-width: 920px; }
   .fld {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
@@ -2460,6 +2468,9 @@
   .pb-add-note { font-size: var(--t-xs); color: var(--ink-3); font-weight: 500; }
 
   .pb-reset { padding: var(--s-5) 0 0 10px; }
+  .biz-more { margin-top: var(--s-4); align-self: flex-start; }
+  /* No Save/Cancel showing: no empty row (it added a gap under every box). */
+  .fld-acts:empty { display: none; }
   .pb-reset-btn {
     min-height: 32px;
     padding: 0;
@@ -2699,12 +2710,19 @@
      One column everywhere, 44px targets, and the price-book row re-flows
      into name / (rate · unit) / actions so nothing is ever crushed. */
   @media (max-width: 900px) {
+    /* A phone form reads label, box, then one quiet line under it — the
+       help sat between the label and its box, and every field cost a
+       screen's third. */
     .fld {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-3);
+      gap: 6px;
+      padding: var(--s-3) 0;
     }
-    .fld-ctl { grid-column: 1; grid-row: auto; }
-    .fld-foot, .fld-warn, .fld-err { grid-column: 1; }
+    .fld-text { display: contents; }
+    .fld-label { order: 0; }
+    .fld-ctl { grid-column: 1; grid-row: auto; order: 1; }
+    .fld-help { order: 2; margin: 0; font-size: var(--t-xs); }
+    .fld-foot, .fld-warn, .fld-err { grid-column: 1; order: 3; }
     .in, select.in { min-height: 44px; font-size: var(--t-base); }
     .btn { min-height: 44px; padding: 0 16px; font-size: var(--t-sm); }
     .fld-acts .btn { flex: 1 1 auto; }
