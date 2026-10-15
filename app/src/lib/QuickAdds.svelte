@@ -18,7 +18,8 @@
     findDuplicates, duplicateMessage, required
   } from './forms.js';
   import { openClient, openJob } from './drills.svelte.js';
-  import { todayISO, isoOffsetDays, relativeDay, money, displayCleaner } from './format.js';
+  // moneyExact for a rate: $0.35 a square foot rounded to "$0" in the chips.
+  import { todayISO, isoOffsetDays, relativeDay, money, moneyExact, displayCleaner } from './format.js';
   // `dur: 2` was a frozen window-cleaning afternoon. defaultJobHours() is the
   // trade seam's own answer — the price book's length for the service when it
   // knows one, the trade profile's otherwise, and exactly 2 with nothing
@@ -32,6 +33,7 @@
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
   import TextArea from './TextArea.svelte';
+  import Icon from './Icon.svelte';
   import { toast } from './toast.svelte.js';
 
   let jobOpen = $state(false);
@@ -270,6 +272,17 @@
   }
   function ncReset() {
     nc = { name: '', phone: '', email: '', address: '', service: '', total: '', notes: '' };
+    ncUsual = false;
+  }
+  // Their usual service and price — what a new job for them starts from.
+  // Folded away until asked for: a first client is a name and a number,
+  // and "Default service / Default total ($)" read as two more boxes to fill.
+  let ncUsual = $state(false);
+  const ncUsualShown = $derived(ncUsual || !!nc.service || !!nc.total);
+  const usualChoices = $derived(serviceChoices.filter((r) => r.priced).slice(0, 6));
+  function pickUsual(r) {
+    nc.service = r.label;
+    if (r.priced && isWholeJob(r.unit)) nc.total = String(r.rate);
   }
   async function ncSave() {
     // One parse per field, one rule per field — forms.js. A failure paints
@@ -579,14 +592,14 @@
         <div class="svc-chips" role="group" aria-label="Services from your price book">
           {#each serviceChoices as r (r.key)}
             <button type="button" class="cn-pill" class:active={nj.service === r.label} onclick={() => pickService(r)}>
-              {r.label}{#if r.priced}<span class="svc-rate"> · {money(r.rate)}{perLabel(r.unit)}</span>{/if}
+              {r.label}{#if r.priced}<span class="svc-rate"> · {moneyExact(r.rate)}{perLabel(r.unit)}</span>{/if}
             </button>
           {/each}
         </div>
         {#if njPer}
           <div class="svc-qty">
             <TextField label="How many {unitPlural(njPer.unit)}?" kind="number" bind:value={njQty} placeholder="0" />
-            <span class="svc-qty-sum">× {money(njPer.rate)}{njQtyTotal != null ? ' = ' + money(njQtyTotal) : ''}</span>
+            <span class="svc-qty-sum">× {moneyExact(njPer.rate)}{njQtyTotal != null ? ' = ' + money(njQtyTotal) : ''}</span>
           </div>
         {/if}
       {/if}
@@ -625,7 +638,7 @@
            still supply the right keyboard per field (words / tel keypad /
            email layout / decimal). -->
       <TextField label="Name" kind="name" autocomplete="off" bind:value={nc.name} error={ncErr.name} placeholder="Full name" />
-      <div class="row-2">
+      <div class="row-2 row-contact">
         <TextField label="Phone" kind="phone" autocomplete="off" bind:value={nc.phone} error={ncErr.phone} placeholder={examplePhone('1234') || 'Their mobile'} />
         <TextField label="Email" kind="email" autocomplete="off" bind:value={nc.email} error={ncErr.email} placeholder="Their email" />
       </div>
@@ -641,11 +654,27 @@
         </div>
       {/if}
       <TextField label="Address" kind="address" autocomplete="off" bind:value={nc.address} placeholder="Street, City" />
-      <div class="row-2">
-        <TextField label="Default service" bind:value={nc.service} placeholder={`e.g. ${serviceTitleLabel()}`} enterkeyhint="next" />
-        <TextField label="Default total ($)" kind="money" bind:value={nc.total} error={ncErr.total} placeholder="Optional" />
-      </div>
-      <TextArea label="Notes" bind:value={nc.notes} rows={2} placeholder="Anything to remember…" />
+      {#if ncUsualShown}
+        <div class="row-2">
+          <TextField label="Usual service" bind:value={nc.service} placeholder={serviceTitleLabel()} enterkeyhint="next" />
+          <TextField label="Usual price" kind="money" bind:value={nc.total} error={ncErr.total} placeholder="Optional" />
+        </div>
+        {#if usualChoices.length > 0}
+          <div class="svc-chips" role="group" aria-label="Services from your price book">
+            {#each usualChoices as r (r.key)}
+              <button type="button" class="cn-pill" class:active={nc.service === r.label} onclick={() => pickUsual(r)}>
+                {r.label}{#if r.priced}<span class="svc-rate"> · {moneyExact(r.rate)}{perLabel(r.unit)}</span>{/if}
+              </button>
+            {/each}
+          </div>
+        {/if}
+      {/if}
+      <TextArea label="Notes" bind:value={nc.notes} rows={2} placeholder="Gate code, the dog, where to park…" />
+      {#if !ncUsualShown && !resumeJobAfterClient}
+        <button class="qa-more" type="button" onclick={() => { ncUsual = true; }}>
+          <Icon name="plus" size={13} /> Their usual service and price
+        </button>
+      {/if}
     </div>
   {/snippet}
   {#snippet footer()}
@@ -666,6 +695,26 @@
   .svc-rate { color: var(--ink-3); font-weight: 500; }
   .qa { display: flex; flex-direction: column; gap: var(--s-3); }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  /* A phone number and an email don't share a phone's width — "Their email"
+     got 170px for an address that is usually twice that. */
+  @media (max-width: 520px) { .row-contact { grid-template-columns: 1fr; } }
+  .qa-more {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .qa-more:hover { color: var(--ink-0); }
+  .qa-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
 
   .qa-input {
     width: 100%;

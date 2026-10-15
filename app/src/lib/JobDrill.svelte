@@ -192,7 +192,23 @@
   const myCut = $derived(job ? jobCut(job) : 0);
   const myPct = $derived(job ? Math.round(pctForCleaner(job.cleaner) * 100) : 0);
 
+  // "3 hours", "1.5 hours", "1 hour" — the facts rail read "3h".
+  const hoursWord = (h) => { const n = Number(h); return n === 1 ? '1 hour' : n + ' hours'; };
   let tab = $state('overview');
+  // Set by "Ask them to confirm": the Text tab opens on the Confirm wording.
+  let askConfirm = $state(false);
+  $effect(() => { void jobId; askConfirm = false; });
+  const confirmSmsBody = $derived.by(() => {
+    if (!askConfirm || !job || !c) return '';
+    const tpl = (getTemplates() || []).find(t => t.key === 'confirm');
+    return tpl ? renderTemplate(tpl.body, {
+      name:    greetClient(c, job.clientName),
+      date:    relativeDay(job.date),
+      time:    fmtTime(job.time) || '',
+      service: job.service || c?.service || '',
+      total:   moneyExact(job.total)
+    }) : '';
+  });
   let confirmDelete = $state(false);
   let confirmReopen = $state(false);
   let doneConfirm   = $state(false);
@@ -829,6 +845,15 @@
   // the next rung of the ladder now; Done stays a peer, one tap away.
   const nextStep = $derived.by(() => {
     if (!job || isDone) return null;
+    // A job days out isn't "On my way" yet. Its next thing is asking the
+    // customer to confirm — the Text tab, the Confirm wording already in.
+    // Confirmed (or nobody to ask), there is no rung to climb until the day.
+    if (isFutureDated && !hasOmw && !hasArrived && !hasStarted) {
+      // On the Text tab the composer's own send is the action.
+      return !isConf && c?.phone && canEdit && tab !== 'message'
+        ? { key: 'ask', label: 'Ask them to confirm', icon: 'messages', run: () => { askConfirm = true; tab = 'message'; } }
+        : null;
+    }
     if (!hasOmw && !hasArrived && !hasStarted && c?.phone) return { key: 'omw',    label: 'On my way', icon: 'send',    run: doOmw };
     if (!hasArrived)                                        return { key: 'arrive', label: "I'm here",  icon: 'map-pin', run: doArrive };
     if (!hasStarted)                                        return { key: 'start',  label: 'Start',     icon: 'clock',   run: doStart };
@@ -992,7 +1017,7 @@
           // tap (call, text, directions) instead of a fourth copy to read.
           { label: 'Service',  value: job.service || '—', wrap: true },
           { label: 'Crew',     value: (cleaners.length === 0 && (!job.cleaner || isOwner(job.cleaner))) ? 'Just you' : job.cleaner ? displayCleaner(job.cleaner) : 'Unassigned' },
-          { label: 'Duration', value: job.dur ? job.dur + 'h' : '—' }
+          { label: 'Duration', value: job.dur ? hoursWord(job.dur) : '—' }
         ]}
         menuItems={canEdit ? [
           { key: 'open-client', label: 'Open client',    icon: 'client', onclick: () => { if (c) { const to = c.id; close(); onClient?.(to); } } },
@@ -1349,9 +1374,9 @@
                   <dt>Duration</dt>
                   <dd>
                     {#if canEdit}
-                      <InlineEdit type="number" value={job.dur} onsave={saveDur} format={(v) => v ? v + 'h' : '—'} />
+                      <InlineEdit type="number" value={job.dur} onsave={saveDur} format={(v) => v ? hoursWord(v) : '—'} />
                     {:else}
-                      <span>{job.dur ? job.dur + 'h' : '—'}</span>
+                      <span>{job.dur ? hoursWord(job.dur) : '—'}</span>
                     {/if}
                   </dd>
                   <dt>Service</dt>
@@ -1801,7 +1826,7 @@
                 }}
                 clientId={c.id}
                 jobId={job.id}
-                initialBody={linkedInvoice && isDone ? invoiceSmsBody : ''}
+                initialBody={linkedInvoice && isDone ? invoiceSmsBody : confirmSmsBody}
               />
             {:else}
               <!-- Not a dead end: name the missing field and hand over the

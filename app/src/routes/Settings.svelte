@@ -382,7 +382,11 @@
   let pbConfirmOpen = $state(false);
   let newSeq = 0;
 
-  const rateInput = (n) => String(Math.round((Number(n) || 0) * 100) / 100);
+  // A price box reads like a price: "45", "12.50", "0.30" — never "0.3".
+  const rateInput = (n) => {
+    const c = Math.round((Number(n) || 0) * 100);
+    return c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2);
+  };
 
   function toDraftRow(r) {
     return {

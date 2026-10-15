@@ -32,7 +32,7 @@ ok(/if \(r\.priced && isWholeJob\(r\.unit\)\) \{ nj\.total = r\.rate; njAutoTota
 ok(/if \(r\.priced\) \{\s*njPer = r;/.test(qa), 'New job: a per-unit price asks for a count');
 ok(/const njQtyTotal = \$derived\(njPer \? countTotal\(njQty, njPer\.rate\) : null\)/.test(qa) && /untrack\(\(\) => \{ nj\.total = t; njAutoTotal = t; \}\)/.test(qa), 'New job: the count fills the total');
 ok(/label="How many \{unitPlural\(njPer\.unit\)\}\?" kind="number" bind:value=\{njQty\}/.test(qa), 'New job: "How many windows?" on the number keypad');
-ok(/\{money\(r\.rate\)\}\{perLabel\(r\.unit\)\}/.test(qa), 'New job: the chip says what the price is per');
+ok(/\{moneyExact\(r\.rate\)\}\{perLabel\(r\.unit\)\}/.test(qa), 'New job: the chip says what the price is per, to the cent');
 ok(/if \(njPer && nj\.service !== njPer\.label\) \{ njPer = null; njQty = ''; \}/.test(qa), 'New job: typing another service drops the count');
 ok(/njCandidates\.some\(\(c\) => jobsByClient\.get\(c\.id\)\) \? 'Recently booked' : 'Your clients'/.test(qa), '"Recently booked" only over clients who have been');
 
@@ -42,7 +42,8 @@ ok(/import \{ isWholeJob, unitPlural, perLabel, countTotal \} from '\.\/unitPric
 ok(/if \(svc\.priced && Number\(svc\.rate\) > 0 && !flat && \(Number\(total\) === 0 \|\| chipSeededTotal\)\) \{\s*perSvc = svc;/.test(qs), 'Book: a per-unit price asks for a count — never over a total someone typed or brought from the quote');
 ok(/const countSum = \$derived\(perSvc \? countTotal\(count, perSvc\.rate\) : null\)/.test(qs) && /untrack\(\(\) => \{ total = t; chipSeededTotal = true; \}\)/.test(qs), 'Book: the count fills the total');
 ok(/How many \{unitPlural\(perSvc\.unit\)\}\?/.test(qs) && /inputmode="decimal"[^>]*bind:value=\{count\}/.test(qs), 'Book: "How many windows?" on the number keypad');
-ok(/\{money\(svc\.rate\)\}\{perLabel\(svc\.unit\)\}/.test(qs), 'Book: the chip says what the price is per');
+ok(/\{moneyExact\(svc\.rate\)\}\{perLabel\(svc\.unit\)\}/.test(qs), 'Book: the chip says what the price is per, to the cent ($0.35, not $0)');
+ok(/if \(preset && !Number\(total\)\) pickService\(preset\);/.test(qs), 'Book: a service handed in prices itself the way a tap would');
 
 // ── The count reaches the invoice ─────────────────────────────────────────
 ok(/\.\.\.\(njPer && njQtyTotal != null && tot\.value === njQtyTotal \? \{ qty: parseFloat\(String\(njQty\)\.replace\(\/,\/g, ''\)\), unitRate: Number\(njPer\.rate\) \} : \{\}\)/.test(qa), 'New job keeps the count, while the total is still that count');
@@ -58,6 +59,21 @@ if (jl) {
   eq(jobLine({ qty: 3, unitRate: 0.335 }, 1.01, 'x'), { description: 'x', qty: 3, rate: 0.335, amount: 1.01 }, 'rounded to the cent still counts');
   eq(jobLine({ qty: 20, unitRate: 6 }, 150, 'Windows'), { description: 'Windows', qty: 1, rate: 150, amount: 150 }, 'a total changed since bills as one line');
   eq(jobLine({}, 95, 'Mow'), { description: 'Mow', qty: 1, rate: 95, amount: 95 }, 'a job with no count is one line, as before');
+}
+
+// A service inside a text reads like a word in a sentence — and stays GSM-7.
+{
+  const comms = readFileSync(new URL('../src/lib/comms.svelte.js', import.meta.url), 'utf8');
+  const m = comms.match(/export function serviceInText[\s\S]*?\n}\n/);
+  ok(!!m, 'comms has serviceInText');
+  const serviceInText = m ? new Function(m[0].replace('export ', '') + '; return serviceInText;')() : () => '';
+  eq(serviceInText('House wash · soft wash'), 'house wash, soft wash', 'the price book dot becomes a comma, lower case');
+  eq(serviceInText('Window Cleaning · Interior'), 'window cleaning, interior', 'Title Case reads as words');
+  eq(serviceInText('BBQ cleaning'), 'BBQ cleaning', 'an acronym keeps its capitals');
+  ok(/\.replace\(\/\\\{service\\\}\/g, serviceInText\(ctx\?\.service\) \|\| 'service'\)/.test(comms), 'every template fills {service} through it');
+  const jd = readFileSync(new URL('../src/lib/JobDrill.svelte', import.meta.url), 'utf8');
+  ok(/if \(isFutureDated && !hasOmw && !hasArrived && !hasStarted\)/.test(jd), 'a job days out is not "On my way" yet');
+  ok(/label: 'Ask them to confirm'/.test(jd) && /initialBody=\{linkedInvoice && isDone \? invoiceSmsBody : confirmSmsBody\}/.test(jd), '…it asks the customer to confirm, the wording already in');
 }
 
 console.log(`job sheet: ${pass} passed, ${fail} failed`);

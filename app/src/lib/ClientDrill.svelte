@@ -974,9 +974,10 @@
   const tabsDef = $derived.by(() => {
     const tabs = [
       { key: 'overview',  label: 'Overview' },
-      { key: 'jobs',      label: 'Jobs',     count: clientJobs.length },
-      { key: 'quotes',    label: 'Quotes',   count: clientQuotes.length },
-      { key: 'invoices',  label: 'Invoices', count: clientInvoices.length }
+      // A count only when there is one: "Jobs 0 · Quotes 0 · Invoices 0".
+      { key: 'jobs',      label: 'Jobs',     count: clientJobs.length || null },
+      { key: 'quotes',    label: 'Quotes',   count: clientQuotes.length || null },
+      { key: 'invoices',  label: 'Invoices', count: clientInvoices.length || null }
     ];
     tabs.push({ key: 'message', label: 'Text' });
     return tabs;
@@ -1089,14 +1090,18 @@
         avatarColor={colorFor(client.name || 'Unnamed')}
         eyebrow={client.address ? client.address : 'Client'}
         title={client.name || 'Unnamed'}
-        amount={money(revenue)}
+        amount={revenue > 0 || clientJobs.length > 0 || clientInvoices.length > 0 ? money(revenue) : null}
         amountSub={ledger.cleans > 0 ? `collected · ${jobCount(ledger.cleans)}` : 'collected'}
         bind:active={tab}
         tabs={tabsDef}
         facts={[
           // "Balance" restated the "$124 owed" pill above it; "Next · —" was
           // a dash for the one question with an answer ("nothing booked").
-          { label: 'Last ' + jobNoun(), value: daysSinceLastClean != null ? daysAgo(daysSinceLastClean) : 'Never' },
+          // A client added a minute ago: no "$0 collected" and no "Last · Never"
+          // — "New client" under the name has said it.
+          ...(daysSinceLastClean != null || clientJobs.length > 0
+            ? [{ label: 'Last ' + jobNoun(), value: daysSinceLastClean != null ? daysAgo(daysSinceLastClean) : 'Never' }]
+            : []),
           nextVisit
             ? { label: 'Next', value: relativeDay(nextVisit.date), onclick: () => { const to = nextVisit.id; close(); onJob?.(to); } }
             : { label: 'Next', value: 'Nothing booked' },
@@ -1314,9 +1319,9 @@
               </div>
               {/if}
 
-              {#if rhythmLabel || acquisitionLine || firstAsk || serviceLabel || usualCrew}
+              {#if (rhythmLabel && (clientJobs.length > 0 || activePlan)) || acquisitionLine || firstAsk || serviceLabel || usualCrew}
                 <dl class="read-kv">
-                  {#if rhythmLabel}
+                  {#if rhythmLabel && (clientJobs.length > 0 || activePlan)}
                     <dt>Rhythm</dt>
                     <dd><i class="pd" data-tone={cadenceRead.tone}></i>{rhythmLabel}</dd>
                   {/if}

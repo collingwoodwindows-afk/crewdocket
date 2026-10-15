@@ -18,7 +18,7 @@
   // Settings sees the new rate here without a redeploy.
   import { livePriceBook } from './catalog.js';
   import { isWholeJob, unitPlural, perLabel, countTotal } from './unitPrice.js';
-  import { todayISO, money, fmtTime } from './format.js';
+  import { todayISO, money, moneyExact, fmtTime, isoOffsetDays, relativeDay } from './format.js';
   import { workerNoun, jobNoun, defaultJobHours } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -62,6 +62,9 @@
   function defaultDate() {
     const d = new Date(todayISO() + 'T12:00:00');
     d.setDate(d.getDate() + 3);
+    // Not a Sunday by default — the sheet opened on one for any booking made
+    // on a Thursday. (Saturday stays: plenty of crews work it.)
+    if (d.getDay() === 0) d.setDate(d.getDate() + 1);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
@@ -132,14 +135,71 @@
         note    = '';
         busy    = false;
         chipSeededTotal = false;
+        allSvc  = false;
+        perSvc  = null; count = '';
+        // A service handed in (the client's usual, the quote's) prices
+        // itself the way a tap on its chip would: a per-square-foot service
+        // asks how many, a flat one fills an empty total.
+        const preset = service ? book.find((s) => s.label === service) : null;
+        if (preset && !Number(total)) pickService(preset);
       });
     }
     prevOpen = isOpen;
   });
 
+  // ─── The day: a week of chips, and the phone's own picker for the rest ──
+  // A raw "2026-10-18" in a date box was the first thing this sheet said.
+  const dayChips = $derived.by(() => {
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      const iso = isoOffsetDays(todayISO(), i);
+      const d = new Date(iso + 'T12:00:00');
+      out.push({
+        iso,
+        top: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-CA', { weekday: 'short' }),
+        sub: d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })
+      });
+    }
+    return out;
+  });
+  const dateInWeek = $derived(dayChips.some((c) => c.iso === date));
+  const pickedDay = $derived.by(() => {
+    if (!date) return null;
+    const d = new Date(date + 'T12:00:00');
+    if (isNaN(d.getTime())) return null;
+    return { top: d.toLocaleDateString('en-CA', { weekday: 'short' }), sub: d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) };
+  });
+  const bookLabel = $derived.by(() => {
+    const rd = relativeDay(date);
+    if (!rd) return 'Book';
+    return 'Book ' + (rd === 'Today' || rd === 'Tomorrow' ? rd.toLowerCase() : rd);
+  });
+  function openPicker(e) {
+    try { e.currentTarget.showPicker?.(); } catch (_) { /* the native tap still opens it */ }
+  }
+
+  // ─── Which services show ───
+  // The ones with a price; the rest behind "N more". A brand-new book is
+  // twelve services and four prices — eight "no price" chips was most of
+  // the sheet.
+  let allSvc = $state(false);
+  const pricedBook = $derived(book.filter((s) => s.priced && Number(s.rate) > 0));
+  const shownBook = $derived(
+    allSvc || pricedBook.length === 0
+      ? book
+      : book.filter((s) => (s.priced && Number(s.rate) > 0) || s.label === service)
+  );
+  const moreSvc = $derived(book.length - shownBook.length);
+
   const clientName = $derived.by(() => {
     const c = (store.clients || []).find(x => x.id === Number(clientId));
     return c?.name || '(client)';
+  });
+  // Who and where, under the title: "Priya Raman · 14 Birchwood Cres".
+  const clientLine = $derived.by(() => {
+    const c = (store.clients || []).find(x => x.id === Number(clientId));
+    const street = String(c?.address || '').split(',')[0].trim();
+    return clientName + (street ? ' · ' + street : '');
   });
 
   // ─── Service chips off the live price book ────────────────────────────
@@ -206,7 +266,8 @@
         // invoice bills it as "20 × $6.00".
         ...(perSvc && countSum != null && Number(total) === countSum ? { qty: parseFloat(String(count).replace(/,/g, '')), unitRate: Number(perSvc.rate) } : {})
       });
-      toast.success('Scheduled · opening job');
+      // Say when, not what the screen is about to do ("opening job").
+      toast.success(`Booked · ${relativeDay(date)}${time ? ' at ' + fmtTime(time) : ''}`);
       open = false;
       onscheduled?.({ jobId: id });
       // Open the drill so admin can immediately tweak / confirm. Directly,
@@ -304,64 +365,80 @@
     >
       <header class="qs-head">
         <div class="qs-head-text">
-          <p class="qs-eyebrow"><Icon name="calendar" size={10} /> Quick schedule</p>
           <h3>{title}</h3>
-          <p class="qs-sub">{subtitle || `Booking ${clientName}`}</p>
+          <p class="qs-sub">{subtitle || clientLine}</p>
         </div>
         <button class="qs-close" type="button" onclick={cancel} aria-label="Close" title="Close (Esc)"><Icon name="close" size={14} /></button>
       </header>
 
       <div class="qs-body" data-ovl="body" onscroll={(e) => { bodyScroll = e.currentTarget.scrollTop; }}>
-        <div class="row-2">
-          <label class="field">
-            <span class="field-label">Date</span>
-            <input class="text-input" type="date" bind:value={date} required />
-          </label>
-          <label class="field">
-            <span class="field-label">Time</span>
-            <input class="text-input" type="time" bind:value={time} />
-          </label>
+        <div class="field">
+          <span class="field-label" id="qs-day-label">Day</span>
+          <div class="day-row" role="group" aria-labelledby="qs-day-label">
+            {#each dayChips as c (c.iso)}
+              <button type="button" class="day" class:active={date === c.iso} aria-pressed={date === c.iso} onclick={() => { date = c.iso; }}>
+                <span class="day-top">{c.top}</span><span class="day-sub num">{c.sub}</span>
+              </button>
+            {/each}
+            <!-- Any other day: the phone's own date wheel, laid over a chip. -->
+            <span class="day day-pick" class:active={!dateInWeek && !!pickedDay}>
+              <span class="day-top">{!dateInWeek && pickedDay ? pickedDay.top : 'Later'}</span>
+              <span class="day-sub num">{!dateInWeek && pickedDay ? pickedDay.sub : 'pick a day'}</span>
+              <input type="date" bind:value={date} required aria-label="Pick another day" onclick={openPicker} />
+            </span>
+          </div>
         </div>
 
-        <div class="row-2">
+        <div class="row-2 row-keep">
           <label class="field">
-            <span class="field-label">Hours</span>
-            <input class="text-input mono num" type="number" inputmode="decimal" min="0" step="0.5" bind:value={dur} />
+            <span class="field-label">Start</span>
+            <input class="text-input" type="time" bind:value={time} />
           </label>
           <label class="field">
-            <span class="field-label">Total <span class="optional">$</span></span>
-            <!-- A $0 total shows as an empty box with a hint, not a hard "0"
-                 the owner has to select and type over. -->
-            <input class="text-input mono num" type="number" inputmode="decimal" min="0" step="1" placeholder="Price"
-              value={Number(total) ? total : ''}
-              oninput={(e) => { total = Number(e.currentTarget.value) || 0; chipSeededTotal = false; }} />
+            <span class="field-label">Hours</span>
+            <input class="text-input num" type="number" inputmode="decimal" min="0" step="0.5" bind:value={dur} />
           </label>
         </div>
 
         <div class="field">
-          <span class="field-label">Service <span class="optional">from your price book</span></span>
+          <span class="field-label">Service</span>
           <div class="chip-row svc-row">
-            {#each book as svc (svc.key)}
+            {#each shownBook as svc (svc.key)}
               <button
                 type="button"
                 class="chip"
                 class:active={service === svc.label}
                 onclick={() => pickService(svc)}
-                title={svc.priced && Number(svc.rate) > 0 ? `${money(svc.rate)} ${svc.unit}` : 'No price set yet'}
-              >{svc.label}{#if svc.priced && Number(svc.rate) > 0}<span class="chip-rate num">{money(svc.rate)}{perLabel(svc.unit)}</span>{:else}<span class="chip-rate none">no price</span>{/if}</button>
+                title={svc.priced && Number(svc.rate) > 0 ? `${moneyExact(svc.rate)} ${svc.unit}` : 'No price set yet'}
+              >{svc.label}{#if svc.priced && Number(svc.rate) > 0}<span class="chip-rate num">{moneyExact(svc.rate)}{perLabel(svc.unit)}</span>{:else}<span class="chip-rate none">no price</span>{/if}</button>
             {/each}
+            {#if moreSvc > 0}
+              <button type="button" class="chip chip-more" onclick={() => { allSvc = true; }}>{moreSvc} more</button>
+            {/if}
           </div>
           {#if perSvc}
-            <div class="row-2 count-row">
+            <div class="row-2 row-keep count-row">
               <label class="field">
                 <span class="field-label">How many {unitPlural(perSvc.unit)}?</span>
-                <input class="text-input mono num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" bind:value={count} />
+                <input class="text-input num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" bind:value={count} />
               </label>
-              <span class="count-sum num">× {money(perSvc.rate)}{countSum != null ? ' = ' + money(countSum) : ''}</span>
+              <span class="count-sum num">× {moneyExact(perSvc.rate)}{countSum != null ? ' = ' + money(countSum) : ''}</span>
             </div>
           {/if}
-          <input class="text-input" type="text" bind:value={service} placeholder="Or type a custom service" />
+          <input class="text-input" type="text" bind:value={service} placeholder="Or type a custom service" aria-label="Service" />
         </div>
+
+        <label class="field">
+          <span class="field-label">Price</span>
+          <!-- After the service, because the service fills it. A $0 total
+               shows as an empty box with a hint, not a hard "0" to type over. -->
+          <span class="money-wrap">
+            <span class="money-affix" aria-hidden="true">$</span>
+            <input class="text-input num" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"
+              value={Number(total) ? total : ''}
+              oninput={(e) => { total = Number(e.currentTarget.value) || 0; chipSeededTotal = false; }} />
+          </span>
+        </label>
 
         <!-- No crew yet (a one-person business): one "Unassigned" chip is a
              question with no choice in it. -->
@@ -410,7 +487,7 @@
       <footer class="qs-foot">
         <button class="btn-ghost" type="button" onclick={cancel} disabled={busy}>Not now</button>
         <button class="btn-primary" type="button" onclick={submit} disabled={busy || !date}>
-          {#if busy}Scheduling…{:else}Schedule{/if}
+          {#if busy}Booking…{:else}{bookLabel}{/if}
         </button>
       </footer>
     </div>
@@ -494,17 +571,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .qs-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: var(--t-xs);
-    font-weight: 600;
-    color: var(--cwc-cobalt-2);
-    text-transform: none;
-    letter-spacing: 0.01em;
-    margin: 0;
   }
   .qs-head h3 { margin: 4px 0 2px; font-size: var(--t-lg); }
   .qs-sub { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
@@ -770,6 +836,61 @@
       background: rgba(255,255,255,0.36);
     }
   }
+  /* The day row: a week of two-line chips that scrolls sideways on a
+     phone, plus "Later" carrying the native picker. */
+  .day-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    margin: 0 calc(-1 * var(--s-1, 4px));
+    padding: 2px var(--s-1, 4px);
+  }
+  .day-row::-webkit-scrollbar { display: none; }
+  .day {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    min-width: 76px;
+    min-height: 52px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: rgba(255,255,255,0.03);
+    color: var(--ink-1);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+  }
+  .day:hover { background: rgba(255,255,255,0.06); }
+  .day.active { background: var(--accent-fill); border-color: var(--accent-edge); color: var(--ink-0); }
+  .day:focus-visible, .day-pick:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .day-top { font-size: var(--t-sm); font-weight: 600; line-height: 1.2; }
+  .day-sub { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); line-height: 1.2; }
+  .day.active .day-sub { color: var(--ink-2); }
+  .day-pick input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+  }
+  /* Start and hours stay side by side even on a phone — two short boxes. */
+  .row-2.row-keep { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .row-keep .text-input { width: 100%; min-width: 0; }
+  .chip-more { color: var(--ink-3); }
+  .money-wrap { position: relative; display: flex; align-items: center; }
+  .money-affix { position: absolute; left: 12px; color: var(--ink-3); font-size: var(--t-sm); pointer-events: none; }
+  .money-wrap .text-input { width: 100%; padding-left: 26px; }
   .count-row { align-items: end; }
   .count-sum { padding-bottom: 12px; font-size: var(--t-sm); color: var(--ink-2); }
 </style>

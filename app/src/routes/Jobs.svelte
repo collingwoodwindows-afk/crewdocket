@@ -1,5 +1,6 @@
 <script>
-  import { store, scopedJobs, canManage, backfillCashCollectors, bulkUpdateJobs, bulkPatchJobs, updateJob, viewerName } from '../lib/store.svelte.js';
+  import { store, scopedJobs, canManage, backfillCashCollectors, bulkUpdateJobs, bulkPatchJobs, updateJob, viewerName, cleanerOptions } from '../lib/store.svelte.js';
+  const hasCrew = $derived(cleanerOptions().length > 0);
   import { mapsUrl, directionsUrl } from '../lib/maps.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { actionFailed } from '../lib/firestore.js';
@@ -1198,7 +1199,9 @@
                 </span>
                 <span class="r-meta">
                   {#if j.service || c?.service}<span>{j.service || c?.service}</span>{/if}
-                  {#if canManage()}<span class="job-crew">{j.cleaner ? displayCleaner(j.cleaner) : 'nobody on it'}</span>{/if}
+                  <!-- A one-person business has nobody else to put on it: the job
+                       sheet says "Just you", so the row says nothing. -->
+                  {#if canManage() && (j.cleaner || hasCrew)}<span class="job-crew">{j.cleaner ? displayCleaner(j.cleaner) : 'nobody on it'}</span>{/if}
                   {#if c?.address}<span class="job-addr">{c.address}</span>{/if}
                 </span>
                 {#if c?.access?.length || c?.pets?.length}

@@ -673,6 +673,18 @@ export function signAs(body, first) {
   return s.replace(/\{owner\}/g, who);
 }
 
+/** A service name as it reads inside a sentence to a customer: "your house
+ *  wash, soft wash", not "your House wash · soft wash". Lower case unless a
+ *  word is all capitals ("BBQ"), and the price book's " · " becomes a comma —
+ *  the middle dot is outside GSM-7 and turned every text using it into the
+ *  70-character kind. */
+export function serviceInText(label) {
+  const s = String(label || '').trim();
+  if (!s) return '';
+  const plain = s.replace(/\s*·\s*/g, ', ');
+  return /\b[A-Z]{2,}\b/.test(plain) ? plain : plain.toLowerCase();
+}
+
 export function renderTemplate(body, ctx) {
   // IDENTITY pass first — {business}, {owner}, {etransfer}, {phone},
   // {website}, {review} resolve through business.js (owner's saved settings,
@@ -691,7 +703,7 @@ export function renderTemplate(body, ctx) {
     .replace(/\{name\}/g,    ctx?.name    || 'there')
     .replace(/\{date\}/g,    ctx?.date    || '')
     .replace(/\{time\}/g,    ctx?.time    || '')
-    .replace(/\{service\}/g, ctx?.service || 'service')
+    .replace(/\{service\}/g, serviceInText(ctx?.service) || 'service')
     .replace(/\{total\}/g,   ctx?.total   || '');
 }
 

@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-15', title: 'Booking, one screen', help: 'book-a-job',
+    body: 'Pick the day from a row — Today, Tomorrow, Sat — and a service priced by the square foot asks how many and works out the price. A job days away offers “Ask them to confirm”, the text already written.' },
   { date: '2026-10-15', title: 'A price book you fill in a minute', help: 'set-your-prices',
     body: 'On a phone, your price book reads like a price list: each service and its unit on the left, one price box on the right. Type a price, tap Next, type the next. Tap a name to rename it.' },
   { date: '2026-10-15', title: 'Texting, tidied up',
