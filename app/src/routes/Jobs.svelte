@@ -1181,8 +1181,11 @@
                 <span class="jd-day">{j.date?.slice(8, 10) || '—'}</span>
                 <span class="jd-mon">{j.date ? new Date(j.date + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short' }) : ''}</span>
               </span>
-              <span class="job-mono" style="background:{j.cleaner ? colorFor(displayCleaner(j.cleaner)) : 'rgba(255,255,255,0.05)'}" title={j.cleaner ? displayCleaner(j.cleaner) : 'Nobody assigned'} aria-hidden="true">
-                {#if j.cleaner}{initials(displayCleaner(j.cleaner))}{:else}<Icon name="crew" size={14} />{/if}
+              <!-- The customer, like every other list's avatar. It was the
+                   crew member's initial ("J") beside the customer's name —
+                   read by anyone as the customer's. -->
+              <span class="job-mono" style="background:{(c?.name || j.clientName) ? colorFor(c?.name || j.clientName) : 'rgba(255,255,255,0.05)'}" aria-hidden="true">
+                {#if c?.name || j.clientName}{initials(c?.name || j.clientName)}{:else}<Icon name="client" size={14} />{/if}
               </span>
               <span class="r-main">
                 <span class="r-line">
@@ -1191,6 +1194,7 @@
                 </span>
                 <span class="r-meta">
                   {#if j.service || c?.service}<span>{j.service || c?.service}</span>{/if}
+                  {#if canManage()}<span class="job-crew">{j.cleaner ? displayCleaner(j.cleaner) : 'nobody on it'}</span>{/if}
                   {#if c?.address}<span class="job-addr">{c.address}</span>{/if}
                 </span>
                 {#if c?.access?.length || c?.pets?.length}
@@ -1915,6 +1919,8 @@
   .r-meta { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; overflow: hidden; display: flex; gap: 6px; min-width: 0; }
   .r-meta > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .job-addr { color: var(--ink-3); flex-shrink: 1; }
+  .job-crew { color: var(--ink-2); white-space: nowrap; }
+  .r-meta > span + .job-crew::before { content: '·'; margin-right: 6px; color: var(--ink-4); }
   /* The separator is drawn, not typed, so the address can take its own line
      on a phone without dragging a stray middot to the front of it. */
   .r-meta > span + .job-addr::before { content: '·'; margin-right: 6px; color: var(--ink-4); }

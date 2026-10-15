@@ -16,6 +16,8 @@
   import { weather, weatherFor, loadWeather } from '../lib/weather.svelte.js';
   import CashBadge from '../lib/CashBadge.svelte';
   import { money, moneyCents, moneyExact, compactNum, fmtTime, todayISO, colorFor, initials, displayCleaner, relativeDay } from '../lib/format.js';
+  // "due yesterday", "due Tue, Oct 13" — a plan's due date in words, never ISO.
+  const dueWord = (iso) => { const r = relativeDay(iso); return /^(Yesterday|Today|Tomorrow)$/.test(r) ? r.toLowerCase() : r; };
   import { phoneMatches } from '../lib/comms.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { haptic, HAPTIC } from '../lib/haptics.js';
@@ -1409,13 +1411,13 @@
              both roll up the whole book. -->
         {#if isAdmin}
           <button class="cs cs-open" type="button" onclick={() => openWeek(0)} aria-label="Open this week's report">
-            <Metric label="This week" value={String(weekStats.count)} sub={money(weekStats.total)} />
+            <Metric label="This week" value={money(weekStats.total)} sub="{weekStats.count} job{weekStats.count === 1 ? '' : 's'}" />
           </button>
           <button class="cs cs-open" type="button" onclick={() => openMonth(monthOffset)} aria-label="Open the {monthShort} report">
             <Metric label="{monthShort} booked" value={money(monthStats.total)} sub="{monthStats.count} job{monthStats.count === 1 ? '' : 's'}" />
           </button>
         {:else}
-          <div class="cs"><Metric label="This week" value={String(weekStats.count)} sub={moneyExact(weekStats.cut) + ' to you'} /></div>
+          <div class="cs"><Metric label="This week" value={moneyExact(weekStats.cut)} sub="{weekStats.count} job{weekStats.count === 1 ? '' : 's'} · your pay" /></div>
           <div class="cs"><Metric label="{monthShort}" value={moneyExact(monthStats.cut)} sub="{monthStats.count} job{monthStats.count === 1 ? '' : 's'} · your pay" /></div>
         {/if}
       </div>
@@ -2112,7 +2114,7 @@
                       <span class="sg-name">{cl?.name || 'Client'}</span>
                       <span class="sg-line">
                         <span class="sg-meta">{s.service} · {freqLabel(s.frequency)} · {money(s.total)}</span>
-                        {#if g.overdue}<span class="sg-flag">due {s.nextDate}</span>{/if}
+                        {#if g.overdue}<span class="sg-flag">due {dueWord(s.nextDate)}</span>{/if}
                       </span>
                     </span>
                     <button class="rec-book" type="button" onclick={(e) => { e.stopPropagation(); bookRecurringHere(s); }}>
