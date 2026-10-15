@@ -939,8 +939,9 @@
   <Panel span={12}>
     {#snippet header()}
       <div class="phead">
-        <span class="eyebrow">The crew</span>
-        <h2 class="phead-title">Team</h2>
+        <!-- The tab says Crew; the roster's title said "Team". -->
+        <span class="eyebrow">Roster</span>
+        <h2 class="phead-title">Your crew</h2>
       </div>
       <!-- NOT A TABLIST. It was declared `role="tablist"` with `role="tab"`
            children and `aria-selected` — and there is no `role="tabpanel"`

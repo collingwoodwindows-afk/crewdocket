@@ -136,7 +136,7 @@
         <h1 class="cmd-title">Campaigns</h1>
         <p class="cmd-sub">
           {#if rows.length === 0}
-            Nothing sent yet. A campaign is a named blast with a send record.
+            Nothing sent yet.
           {:else}
             <span class="nw">{counts.all} on record</span>{#if counts.draft}{' · '}<span class="nw">{counts.draft} draft{counts.draft === 1 ? '' : 's'}</span>{/if}{#if counts.attention}{' · '}<span class="nw">{counts.attention} needing a look</span>{/if}
           {/if}
@@ -234,7 +234,7 @@
       <EmptyState
         icon="send"
         title="No campaigns yet"
-        hint="A campaign is a templated text to a named audience — seasonal offers, a weather warning, a win-back. Every blast lands here with its full send record: who got it, what came back, and what it booked."
+        hint="One text to many customers at once — a spring offer, a rain-day note, a “been a while” check-in. Each one stays here with who got it, who answered and what it booked."
         actionLabel="New campaign"
         onaction={newCampaign}
         footnote={inAppTexting() ? '' : "Sending a campaign needs your business texting number, which isn't set up yet — you can plan and save one now."}
