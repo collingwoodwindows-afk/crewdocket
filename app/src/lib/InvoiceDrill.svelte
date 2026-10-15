@@ -715,10 +715,14 @@
   // Opened a tick later: the tap that asks for it is still bubbling, and the
   // menu's outside-click listener would take that same tap as a dismissal.
   function openPayMenu() { setTimeout(() => payMenu?.show(), 0); }
+  // One glyph per way to pay (four "$" signs said nothing), and Card — the
+  // job sheet's pay row offered it and this one didn't: a tap on the
+  // owner's own terminal is still a card payment to log.
   const payItems = [
-    { key: 'etransfer', label: 'E-transfer', icon: 'dollar', onclick: () => doMarkPaid('etransfer') },
-    { key: 'cash', label: 'Cash', icon: 'dollar', onclick: () => doMarkPaid('cash') },
-    { key: 'cheque', label: 'Cheque', icon: 'dollar', onclick: () => doMarkPaid('cheque') }
+    { key: 'etransfer', label: 'E-transfer', icon: 'send', onclick: () => doMarkPaid('etransfer') },
+    { key: 'cash', label: 'Cash', icon: 'money', onclick: () => doMarkPaid('cash') },
+    { key: 'card', label: 'Card', icon: 'credit-card', onclick: () => doMarkPaid('card') },
+    { key: 'cheque', label: 'Cheque', icon: 'invoices', onclick: () => doMarkPaid('cheque') }
   ];
 
   // In-app SMS — opens the Send-SMS tab. The composer reads
@@ -1096,7 +1100,7 @@
 
         {#snippet children()}
           <!-- Lives inside the sheet so it opens on top of it. -->
-          <ActionMenu bind:this={payMenu} headless items={payItems} label="How did they pay?" />
+          <ActionMenu bind:this={payMenu} headless items={payItems} label={due > 0 ? `How did they pay ${moneyExact(due)}?` : 'How did they pay?'} />
           <!-- The send routes, on a phone. Downstairs the commit bar is one
                row of equal shares, so with the three pay buttons already in it
                these four would each get 42px and lose their labels. Here they

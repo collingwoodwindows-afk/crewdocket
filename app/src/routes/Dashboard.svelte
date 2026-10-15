@@ -609,12 +609,14 @@
     horizon.setDate(horizon.getDate() + 14);
     const end = horizon.getFullYear() + '-' + String(horizon.getMonth() + 1).padStart(2, '0') + '-' + String(horizon.getDate()).padStart(2, '0');
     let date = null;
+    // Work still to do: a job finished ahead of its date isn't "next on the
+    // board".
     for (const j of jobs) {
-      if (!j.date || j.date <= today || j.date > end || j.status === 'cancelled') continue;
+      if (!j.date || j.date <= today || j.date > end || j.status === 'cancelled' || isJobDone(j)) continue;
       if (!date || j.date < date) date = j.date;
     }
     if (!date) return null;
-    const day = jobs.filter(j => j.date === date && j.status !== 'cancelled');
+    const day = jobs.filter(j => j.date === date && j.status !== 'cancelled' && !isJobDone(j));
     return { date, count: day.length, total: day.reduce((s, j) => s + (Number(j.total) || 0), 0) };
   });
 
@@ -1395,8 +1397,15 @@
            WHICH view, the title is the honest count, the meta carries the
            money. (This used to lead with a prose title and bury the count.) -->
       <div class="phead">
-        <span class="eyebrow">{pickedDay === today ? "Today's schedule" : 'Schedule · ' + relativeDay(pickedDay)}</span>
-        <h2 class="phead-title">{visibleDayJobs.length === 0 ? 'Nothing booked' : visibleDayJobs.length + ' job' + (visibleDayJobs.length === 1 ? '' : 's')}</h2>
+        <!-- An empty today under a hero that already says "Nothing booked":
+             the panel names what it holds instead — the strip's two weeks. -->
+        {#if heroState && pickedDay === today && visibleDayJobs.length === 0}
+          <span class="eyebrow">Schedule</span>
+          <h2 class="phead-title">The next two weeks</h2>
+        {:else}
+          <span class="eyebrow">{pickedDay === today ? "Today's schedule" : 'Schedule · ' + relativeDay(pickedDay)}</span>
+          <h2 class="phead-title">{visibleDayJobs.length === 0 ? 'Nothing booked' : visibleDayJobs.length + ' job' + (visibleDayJobs.length === 1 ? '' : 's')}</h2>
+        {/if}
       </div>
       <!-- For the owner on TODAY this is the hero's own figure, a few lines up. -->
       {#if visibleDayJobs.length > 0 && !(isAdmin && pickedDay === today)}
@@ -1499,11 +1508,13 @@
           hint="When a job is booked with your name on it, your day shows up here — stops in order, addresses, and any access notes left for you."
         />
       {:else if isAdmin}
+        <!-- The panel's own title already says "Nothing booked" (and the hero
+             said "nothing booked today"): no third heading here — just the two
+             moves, and the one fact the header can't hold. -->
         <EmptyState
           kind="filtered"
           icon="calendar"
-          title="Nothing scheduled {dayPhrase(pickedDay)}"
-          hint={nextAfterPicked ? '' : 'Nothing booked in the next two weeks either.'}
+          title={nextAfterPicked ? '' : 'Nothing in the next two weeks either'}
           actionLabel="Schedule a job"
           onaction={() => window.dispatchEvent(new CustomEvent('quickadd:job'))}
           secondaryLabel={showNextLabel || 'Open the calendar'}
