@@ -1605,7 +1605,6 @@
         <span class="eyebrow">Automation</span>
         <h2 class="phead-title">Automatic messages</h2>
       </div>
-      <span class="phead-meta">nothing sends on its own</span>
     {/snippet}
     <AutomationSettings headless />
   </Panel>

@@ -335,15 +335,23 @@
         // app starts saying "this client is overdue" — one number, one meaning.
         // Overriding here unlinks them.
         defaultFrom: () => overdueCadenceMultiplier(),
-        label: 'Cadence multiple',
-        help: "A multiple of how often this client normally books. 1.0× is right on time; 1.25× waits until they're a quarter overdue; 0.9× reaches out just before they'd have called. Starts matched to the overdue threshold on your dashboard."
+        label: 'When to nudge',
+        // "Cadence multiple 1.25 ×" was the engineer's control. The same
+        // numbers, said the way an owner thinks about a regular.
+        choices: [
+          { v: 0.9,  l: 'Just before they\'re due' },
+          { v: 1,    l: 'The day they\'re due' },
+          { v: 1.25, l: 'A little overdue' },
+          { v: 1.5,  l: 'Well overdue' },
+          { v: 2,    l: 'Twice their usual gap' }
+        ],
+        help: "Measured from each client's own rhythm, so a monthly client and a twice-a-year client are each nudged at the right time. Starts matched to when Home calls a regular overdue."
       },
       defaultTemplate: 'rebook',
       when: (n, ctx) => {
         const gap = ctx?.exampleGapDays || 60;
         const day = Math.round(gap * n);
-        return `once a regular is ${fmtRatio(n)}× their usual gap past their last ${jobNoun()} `
-             + `(a client who books every ${gap} days → day ${day})`;
+        return `When a regular who books every ${gap} days hasn't booked by day ${day}`;
       },
       audience: 'that client'
     },
@@ -656,6 +664,14 @@
 
   // ── Formatting ───────────────────────────────────────────────────────────
 
+  /** The listed choice nearest a stored multiple (a value set before the
+   *  choices existed still shows as the closest words). */
+  function nearestChoice(choices, n) {
+    const x = Number(n);
+    if (!Number.isFinite(x) || !choices?.length) return choices?.[0]?.v;
+    return choices.reduce((best, c) => (Math.abs(c.v - x) < Math.abs(best.v - x) ? c : best), choices[0]).v;
+  }
+
   function fmtRatio(n) {
     return String(Number(Number(n).toFixed(2)));
   }
@@ -924,8 +940,7 @@
       <h2 class="auto-title" id="auto-h">Automatic messages</h2>
     {/if}
     <p class="auto-sub">
-      Every message the app could ever send on its own, and the exact timing of each.
-      Nothing here sends anything today.
+      Every message the app could send on its own, and when.
     </p>
   </header>
 
@@ -991,6 +1006,21 @@
         </div>
 
         <div class="controls">
+          {#if row.rule.dial.choices}
+            <label class="ctl">
+              <span class="ctl-label">{row.rule.dial.label}</span>
+              <select
+                class="pick"
+                value={String(nearestChoice(row.rule.dial.choices, row.state.dialValue))}
+                disabled={!canEdit || busy[row.dialSpec.path]}
+                onchange={(e) => { const v = Number(e.currentTarget.value); if (v !== row.dialSpec.current) commit(row.dialSpec.path, v, row.rule.dial.label); }}
+              >
+                {#each row.rule.dial.choices as c (c.v)}
+                  <option value={String(c.v)}>{c.l}</option>
+                {/each}
+              </select>
+            </label>
+          {:else}
           <label class="ctl">
             <span class="ctl-label">{row.rule.dial.label}</span>
             <span class="dial-wrap">
@@ -1008,6 +1038,7 @@
               <span class="unit">{dialMeta(row.dialSpec.kind).unit}</span>
             </span>
           </label>
+          {/if}
 
           <label class="ctl">
             <span class="ctl-label">Message</span>
@@ -1050,6 +1081,14 @@
           <blockquote class="preview-body">{row.body}</blockquote>
           <p class="preview-foot">{row.rule.trigger}</p>
         </div>
+        <!-- The {review} it would send as-is. Left visible on purpose (a gap
+             the owner sees before a customer does) — and here, the fix. -->
+        {#if row.body.includes('{review}')}
+          <p class="warn">
+            <span class="dot warn-dot" aria-hidden="true"></span>
+            <span>This text needs your Google review link — <a class="warn-link" href="#/settings?s=set-business">add it in Business details</a>.</span>
+          </p>
+        {/if}
       </article>
     {/each}
 
@@ -1693,6 +1732,8 @@
   .dial-wrap.tight .dial { width: 64px; }
 
   /* ── Warnings — amber dot + plain sentence, never a banner ── */
+  .warn-link { color: var(--cwc-cobalt-2); font-weight: 600; text-decoration: none; }
+  .warn-link:hover { text-decoration: underline; }
   .warn {
     display: flex;
     align-items: flex-start;
