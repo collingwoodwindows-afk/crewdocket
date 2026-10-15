@@ -497,12 +497,12 @@
     });
     if (billing.nameUnicode.length) rows.push({
       key: 'inc:unicode', tone: 'amber',
-      why: 'Their name carries a character outside the GSM alphabet — 70 characters a segment for them, not 160',
+      why: 'Their name has a character texts can’t carry plainly — 70 characters to a text for them, not 160',
       who: billing.nameUnicode
     });
     if (billing.nameOver.length) rows.push({
       key: 'inc:long', tone: '',
-      why: 'Their name is long enough to push their message onto an extra segment',
+      why: 'Their name is long enough to push their message into an extra text',
       who: billing.nameOver
     });
     return rows;
@@ -1541,17 +1541,17 @@
               <dt>Per person</dt>
               <dd>
                 {#if billing.varies}
-                  <span class="num">{billing.min}</span>–<span class="num">{billing.max}</span> segments — not the same for
+                  <span class="num">{billing.min}</span>–<span class="num">{billing.max}</span> texts each — not the same for
                   everyone, because the name filled into {'{first}'} is a different length for each of them
                 {:else}
-                  <span class="num">{seg.segments}</span> segment{seg.segments === 1 ? '' : 's'} ·
-                  <span class="num">{seg.chars}</span> characters of <span class="num">{seg.perSegment}</span>
-                  {#if seg.encoding === 'UCS-2'}· unicode, so 70 a segment and not 160{/if}
+                  <span class="num">{seg.segments}</span> {seg.segments === 1 ? 'text' : 'texts'} each ·
+                  <span class="num">{seg.chars}</span> characters, <span class="num">{seg.perSegment}</span> to a text
+                  {#if seg.encoding === 'UCS-2'}· a curly quote or dash makes it 70 to a text, not 160{/if}
                 {/if}
               </dd>
               <dt>This blast</dt>
               <dd>
-                <span class="num">{totalSegments}</span> segment{totalSegments === 1 ? '' : 's'} across
+                <span class="num">{totalSegments}</span> {totalSegments === 1 ? 'text' : 'texts'} across
                 <span class="num">{queued.length}</span> {queued.length === 1 ? 'person' : 'people'}
                 <span class="rv-dim">— counted on the {queued.length === 1 ? 'message' : 'messages'} that actually go out, name filled in, not on the body as typed</span>
               </dd>
@@ -1779,9 +1779,9 @@
               <div class="seg-row">
                 <span class="seg-hint"><span class="g-code">{'{first}'}</span> and <span class="g-code">{'{name}'}</span> fill in per person</span>
                 <span class="seg-info" class:warn={seg.segments > 2 || seg.encoding === 'UCS-2'}>
-                  <span class="num">{seg.chars}</span> chars · <span class="num">{seg.segments || 0}</span> SMS segment{seg.segments === 1 ? '' : 's'} per person
+                  <span class="num">{seg.chars}</span> characters · <span class="num">{seg.segments || 0}</span> {seg.segments === 1 ? 'text' : 'texts'} each
                   {#if queued.length > 1 && seg.segments}· <span class="num">{totalSegments}</span> total · <strong>{costLabel}</strong>{/if}
-                  {#if seg.encoding === 'UCS-2'}· unicode — 70 chars a segment, not 160{/if}
+                  {#if seg.encoding === 'UCS-2'}· a curly quote or dash makes it 70 characters to a text, not 160{/if}
                 </span>
               </div>
             </div>

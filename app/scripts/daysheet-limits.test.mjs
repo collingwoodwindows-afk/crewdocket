@@ -365,7 +365,7 @@ const planSheet = (sheet) => planMessageParts(sheet, DAYSHEET_OPTS);
 
   const cq = src('app/src/lib/ChaseQueue.svelte');
   ok('ChaseQueue counts each row with the real counter', /smsParts\(r\.sms\)/.test(cq));
-  ok('ChaseQueue shows the per-row segment count', /\{seg\.segments\} seg/.test(cq));
+  ok('ChaseQueue shows the per-row length when a draft is more than one text', /sends as \{seg\.segments\} texts/.test(cq));
   ok('ChaseQueue prices the batch all-in', /formatSegmentCost\(segments\)/.test(cq));
   ok('ChaseQueue shows that price beside the send button', /about <span class="num">\{batchSeg\.cost\}<\/span>/.test(cq));
   ok('ChaseQueue names who missed a batch send', /missed\.push\(row\.name\)/.test(cq));

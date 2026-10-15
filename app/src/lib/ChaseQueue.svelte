@@ -1184,7 +1184,9 @@
             ? 'A character outside the SMS alphabet (usually a curly quote or dash pasted into a name or address) drops a segment from 160 characters to 70 for the whole message — and doubles what this batch costs.'
             : 'A segment is what a carrier bills. Plain text fits 160 characters in one; a longer draft arrives as one text but bills as several. The estimate is all-in for Canada — carrier pass-through included, not the US list price.'}
         >
-          <span class="num">{batchSeg.segments}</span> segment{batchSeg.segments === 1 ? '' : 's'} across <span class="num">{readyRows.length}</span> {readyRows.length === 1 ? 'person' : 'people'} · about <span class="num">{batchSeg.cost}</span>{#if batchSeg.unicode > 0}{' · '}<span class="num">{batchSeg.unicode}</span> {batchSeg.unicode === 1 ? 'draft is' : 'drafts are'} unicode, 70 chars a segment{/if}
+          <!-- What it costs, in the owner's words: "segments" is the
+               carrier's billing unit (the title keeps the detail). -->
+          Texting <span class="num">{readyRows.length}</span> {readyRows.length === 1 ? 'person' : 'people'} costs about <span class="num">{batchSeg.cost}</span>{#if batchSeg.unicode > 0}{' · '}<span class="num">{batchSeg.unicode}</span> {batchSeg.unicode === 1 ? 'draft has' : 'drafts have'} a curly quote or dash that doubles the price{/if}
         </p>
       {/if}
       <!-- THE GAP BETWEEN THE QUEUE AND THE BATCH, said out loud. Sam reads
@@ -1221,7 +1223,7 @@
            selling point, not a disclaimer: nothing here has ever fired on its
            own and nothing here ever will. -->
       {#if readyRows.length > 0}
-        <p class="cq-head-note">Nothing sends until you press it. There is no scheduler behind this sheet.</p>
+        <p class="cq-head-note">Nothing sends until you press it.</p>
       {/if}
     </header>
 
@@ -1297,7 +1299,7 @@
                       <span class="sr-only">{slaTitle(row)}.</span>
                     {/if}
                     <span class="cq-fact-text">
-                      {row.fact}{#if row.touches > 0}<span class="cq-touchmeta">{' · '}touch {row.touches}{#if row.lastChasedAt}{' · '}last chased {fmtChased(row.lastChasedAt)}{/if}{#if row.rung >= FINAL_RUNG}{' · '}final notice{/if}</span>{/if}{#if link?.answered}<span class="cq-touchmeta cq-answered"><span aria-hidden="true">{' · '}replied {fmtWhenMs(link.inboundMs)}</span><span class="sr-only">. They replied {fmtWhenMs(link.inboundMs)}{link.unread > 0 ? ', unread' : ''} — read it before chasing.</span></span>{/if}{#if link?.reach?.blocked}<span class="cq-touchmeta flagged"><span aria-hidden="true">{' · '}opted out</span><span class="sr-only">. This number opted out of texts; the batch excludes it.</span></span>{:else if link?.reach?.dead}<span class="cq-touchmeta flagged"><span aria-hidden="true">{' · '}unreachable</span><span class="sr-only">. The carrier flagged this number unreachable; the batch excludes it.</span></span>{/if}{#if !row.phone}<span class="cq-touchmeta">{' · '}no phone</span>{:else if seg}<span class="cq-touchmeta" class:flagged={seg.encoding !== 'GSM-7'}><span aria-hidden="true">{' · '}{seg.segments} seg{#if seg.encoding !== 'GSM-7'} unicode{/if}</span><span class="sr-only">. This draft bills {seg.segments} SMS segment{seg.segments === 1 ? '' : 's'}{#if seg.encoding !== 'GSM-7'}, unicode encoding{/if}.</span></span>{/if}
+                      {row.fact}{#if row.touches > 0}<span class="cq-touchmeta">{' · '}touch {row.touches}{#if row.lastChasedAt}{' · '}last chased {fmtChased(row.lastChasedAt)}{/if}{#if row.rung >= FINAL_RUNG}{' · '}final notice{/if}</span>{/if}{#if link?.answered}<span class="cq-touchmeta cq-answered"><span aria-hidden="true">{' · '}replied {fmtWhenMs(link.inboundMs)}</span><span class="sr-only">. They replied {fmtWhenMs(link.inboundMs)}{link.unread > 0 ? ', unread' : ''} — read it before chasing.</span></span>{/if}{#if link?.reach?.blocked}<span class="cq-touchmeta flagged"><span aria-hidden="true">{' · '}opted out</span><span class="sr-only">. This number opted out of texts; the batch excludes it.</span></span>{:else if link?.reach?.dead}<span class="cq-touchmeta flagged"><span aria-hidden="true">{' · '}unreachable</span><span class="sr-only">. The carrier flagged this number unreachable; the batch excludes it.</span></span>{/if}{#if !row.phone}<span class="cq-touchmeta">{' · '}no phone</span>{:else if seg && (seg.segments > 1 || seg.encoding !== 'GSM-7')}<span class="cq-touchmeta" class:flagged={seg.encoding !== 'GSM-7'}><span aria-hidden="true">{' · '}sends as {seg.segments} texts{#if seg.encoding !== 'GSM-7'} (a curly quote or dash){/if}</span><span class="sr-only">. This draft bills {seg.segments} SMS segment{seg.segments === 1 ? '' : 's'}{#if seg.encoding !== 'GSM-7'}, unicode encoding{/if}.</span></span>{/if}
                     </span>
                   </span>
                   <span class="cq-chev" aria-hidden="true"><Icon name="arrow-right" size={13} /></span>
