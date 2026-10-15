@@ -773,8 +773,8 @@
     L.push(`P&L · ${periodLabel}`);
     L.push('');
     L.push(pad('Revenue collected') + money(revenueCollected) + `  (${paidJobs.length} paid job${paidJobs.length === 1 ? '' : 's'})`);
-    L.push(pad(`${Worker} payouts`) + '− ' + money(cleanerPayoutsCollected));
-    L.push(pad('Sales commissions') + '− ' + money(salesCommissionsCollected));
+    if (cleanerPayoutsCollected > 0) L.push(pad(`${Worker} payouts`) + '− ' + money(cleanerPayoutsCollected));
+    if (salesCommissionsCollected > 0) L.push(pad('Sales commissions') + '− ' + money(salesCommissionsCollected));
     if (bonusesNet !== 0) {
       L.push(pad(bonusesNet > 0 ? 'Crew bonuses paid' : 'Crew bonuses recovered') + (bonusesNet > 0 ? '− ' : '+ ') + money(Math.abs(bonusesNet)));
     }
@@ -914,16 +914,23 @@
           <dd class="pl-amt num">{plMoney(revenueCollected)}</dd>
           <dd class="pl-share num" aria-hidden="true"></dd>
         </div>
-        <div class="pl-line">
-          <dt>{Worker} payouts</dt>
-          <dd class="pl-amt num">− {plMoney(cleanerPayoutsCollected)}</dd>
-          <dd class="pl-share num">{shareOfRevenue(cleanerPayoutsCollected)}</dd>
-        </div>
-        <div class="pl-line">
-          <dt>Sales commissions</dt>
-          <dd class="pl-amt num">− {plMoney(salesCommissionsCollected)}</dd>
-          <dd class="pl-share num">{shareOfRevenue(salesCommissionsCollected)}</dd>
-        </div>
+        <!-- A line only when money moved on it, like Expenses below: a
+             one-person business read "− $0.00 · 0%" twice, for a crew and a
+             sales team it doesn't have. -->
+        {#if cleanerPayoutsCollected > 0}
+          <div class="pl-line">
+            <dt>{Worker} payouts</dt>
+            <dd class="pl-amt num">− {plMoney(cleanerPayoutsCollected)}</dd>
+            <dd class="pl-share num">{shareOfRevenue(cleanerPayoutsCollected)}</dd>
+          </div>
+        {/if}
+        {#if salesCommissionsCollected > 0}
+          <div class="pl-line">
+            <dt>Sales commissions</dt>
+            <dd class="pl-amt num">− {plMoney(salesCommissionsCollected)}</dd>
+            <dd class="pl-share num">{shareOfRevenue(salesCommissionsCollected)}</dd>
+          </div>
+        {/if}
         {#if bonusesNet !== 0}
           <div class="pl-line">
             <dt>Crew bonuses {bonusesNet > 0 ? 'paid' : 'recovered'}</dt>

@@ -838,7 +838,12 @@ small, .micro {
   gap: 7px;
 }
 
-.mono { font-family: var(--font-mono); }
+/* `.mono` was the monospace face. The design law is tabular SANS for every
+   figure — money, dates, counts — and that is nearly all the 300-odd
+   elements still carrying the class (the reports drills above all), so it
+   now means fixed-width digits in the app's own face. Keys and codes that
+   want the typewriter set var(--font-mono) themselves. */
+.mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
 /* `.num` is the helper the app puts on FIGURES — 268 elements carry it and
    219 of those are money. It used to set proportional-nums, which gives every
    digit a different advance width, so any column of amounts (ledgers, invoice

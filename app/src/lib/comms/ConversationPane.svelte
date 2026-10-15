@@ -4471,7 +4471,7 @@
     border: 1px solid var(--line);
     font-weight: 600;
   }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-variant-numeric: tabular-nums; }   /* "3 of 12" — a figure, not code */
 
   @media (max-width: 900px) {
     .cv-back {
