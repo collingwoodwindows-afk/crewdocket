@@ -423,7 +423,9 @@
     if (prev === 0) return null;   // growth out of nothing is not a percentage
     return Math.round(((cur - prev) / prev) * 1000) / 10;
   }
-  const crewTrend = $derived(weekTrend(crewWeekly));
+  // A week still in progress at $0 isn't "-100% vs last week" — that's news
+  // only once something has been earned.
+  const crewTrend = $derived.by(() => { const t = weekTrend(crewWeekly); return t != null && t <= -99.5 ? null : t; });
 
   // Orphan-job radar — jobs with no cleaner assigned. These sit invisible in
   // crew financials until someone surfaces them. Admin sees a callout that
@@ -1045,7 +1047,7 @@
                   <span class="card-name">{p.label}</span>
                   <span class="card-meta">
                     <span class="role-chip">{p._role === 'cleaner' ? Worker : 'Sales'}</span>
-                    <span class="rate-chip mono">{p._rateLabel || '—'}</span>
+                    <span class="rate-chip">{p._rateLabel || '—'}</span>
                   </span>
                 </span>
                 {#if p._todayCount > 0}
@@ -1061,7 +1063,7 @@
               <div class="card-stats">
                 <div class="cs">
                   <span class="cs-k">Jobs done</span>
-                  <span class="cs-v mono">{p._doneCount || 0}</span>
+                  <span class="cs-v">{p._doneCount || 0}</span>
                 </div>
                 <div class="cs">
                   <span class="cs-k">Cash held</span>
@@ -1077,7 +1079,7 @@
                 </div>
                 <div class="cs">
                   <span class="cs-k">Ready</span>
-                  <span class="cs-v mono cs-ready">
+                  <span class="cs-v cs-ready">
                     {money(p._ready || 0)}
                     {#if p._arPending > 0}
                       <span class="ar-tag" title="Done but client hasn't paid yet — moves to Ready once the invoice clears">+{money(p._arPending)} waiting</span>
@@ -1110,7 +1112,7 @@
                 {#if ph}
                   <button class="phone-chip" type="button" onclick={() => startPhoneEdit(p)} aria-label="Edit {p.label}'s phone — {formatPhone(ph)}">
                     <Icon name="phone" size={12} />
-                    <span class="phone-num mono">{formatPhone(ph)}</span>
+                    <span class="phone-num">{formatPhone(ph)}</span>
                     <span class="phone-edit-hint">Edit</span>
                   </button>
                 {:else}
@@ -1140,11 +1142,11 @@
               <div class="foot-figure">
                 <span class="foot-k">Net owed</span>
                 {#if owed > 0}
-                  <span class="foot-v amber mono">{money(owed)}</span>
+                  <span class="foot-v amber">{money(owed)}</span>
                 {:else if owed < 0}
-                  <span class="foot-v holds mono">−{money(Math.abs(owed))}</span>
+                  <span class="foot-v holds">−{money(Math.abs(owed))}</span>
                 {:else}
-                  <span class="foot-v square mono">Even</span>
+                  <span class="foot-v square">Even</span>
                 {/if}
               </div>
               {#if owed > 0}
@@ -1211,7 +1213,7 @@
               </span>
               {#if p.method}<span class="lr-method">{p.method}</span>{/if}
               <span class="lr-when">{relativeDay(p.date) || '—'}</span>
-              <span class="lr-amt mono">{money(Number(p.amount) || 0)}</span>
+              <span class="lr-amt">{money(Number(p.amount) || 0)}</span>
             </button>
           </li>
         {/each}

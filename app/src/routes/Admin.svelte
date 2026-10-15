@@ -911,37 +911,37 @@
       <dl class="pl">
         <div class="pl-line">
           <dt>Revenue collected</dt>
-          <dd class="pl-amt num mono">{plMoney(revenueCollected)}</dd>
-          <dd class="pl-share num mono" aria-hidden="true"></dd>
+          <dd class="pl-amt num">{plMoney(revenueCollected)}</dd>
+          <dd class="pl-share num" aria-hidden="true"></dd>
         </div>
         <div class="pl-line">
           <dt>{Worker} payouts</dt>
-          <dd class="pl-amt num mono">− {plMoney(cleanerPayoutsCollected)}</dd>
-          <dd class="pl-share num mono">{shareOfRevenue(cleanerPayoutsCollected)}</dd>
+          <dd class="pl-amt num">− {plMoney(cleanerPayoutsCollected)}</dd>
+          <dd class="pl-share num">{shareOfRevenue(cleanerPayoutsCollected)}</dd>
         </div>
         <div class="pl-line">
           <dt>Sales commissions</dt>
-          <dd class="pl-amt num mono">− {plMoney(salesCommissionsCollected)}</dd>
-          <dd class="pl-share num mono">{shareOfRevenue(salesCommissionsCollected)}</dd>
+          <dd class="pl-amt num">− {plMoney(salesCommissionsCollected)}</dd>
+          <dd class="pl-share num">{shareOfRevenue(salesCommissionsCollected)}</dd>
         </div>
         {#if bonusesNet !== 0}
           <div class="pl-line">
             <dt>Crew bonuses {bonusesNet > 0 ? 'paid' : 'recovered'}</dt>
-            <dd class="pl-amt num mono">{bonusesNet > 0 ? '− ' : '+ '}{plMoney(Math.abs(bonusesNet))}</dd>
-            <dd class="pl-share num mono">{shareOfRevenue(bonusesNet)}</dd>
+            <dd class="pl-amt num">{bonusesNet > 0 ? '− ' : '+ '}{plMoney(Math.abs(bonusesNet))}</dd>
+            <dd class="pl-share num">{shareOfRevenue(bonusesNet)}</dd>
           </div>
         {/if}
         {#if expensesTotal > 0}
           <div class="pl-line">
             <dt>Expenses</dt>
-            <dd class="pl-amt num mono">− {plMoney(expensesTotal)}</dd>
-            <dd class="pl-share num mono">{shareOfRevenue(expensesTotal)}</dd>
+            <dd class="pl-amt num">− {plMoney(expensesTotal)}</dd>
+            <dd class="pl-share num">{shareOfRevenue(expensesTotal)}</dd>
           </div>
         {/if}
         <div class="pl-line pl-foot">
           <dt>Net kept</dt>
-          <dd class="pl-amt num mono">{profitCollected < 0 ? '− ' + plMoney(-profitCollected) : plMoney(profitCollected)}</dd>
-          <dd class="pl-share num mono">{profitCollected > 0 ? 'keeps ' + shareOfRevenue(profitCollected) : ''}</dd>
+          <dd class="pl-amt num">{profitCollected < 0 ? '− ' + plMoney(-profitCollected) : plMoney(profitCollected)}</dd>
+          <dd class="pl-share num">{profitCollected > 0 ? 'keeps ' + shareOfRevenue(profitCollected) : ''}</dd>
         </div>
       </dl>
     {:else}
@@ -982,14 +982,14 @@
           {#each compareRows as r (r.key)}
             <div class="cmp-cell">
               <span class="cmp-label">{r.label}</span>
-              <span class="cmp-now num mono">{r.now}</span>
+              <span class="cmp-now num">{r.now}</span>
               <span class="cmp-move" class:up={r.diff > 0} class:down={r.diff < 0}>
-                <span class="cmp-diff num mono">{diffText(r)}</span>
+                <span class="cmp-diff num">{diffText(r)}</span>
                 {#if Number.isFinite(r.pct)}
-                  <span class="cmp-pct num mono">{(r.pct > 0 ? '+' : '') + (Math.round(r.pct * 10) / 10)}%</span>
+                  <span class="cmp-pct num">{(r.pct > 0 ? '+' : '') + (Math.round(r.pct * 10) / 10)}%</span>
                 {/if}
               </span>
-              <span class="cmp-was num mono">was {r.was}</span>
+              <span class="cmp-was num">was {r.was}</span>
             </div>
           {/each}
         </div>
@@ -1092,17 +1092,17 @@
       <div class="wk-facts">
         <div class="wf-row">
           <span class="wf-series">Revenue</span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.now)}</span><span class="wf-sub">this week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.last)}</span><span class="wf-sub">last week</span></span>
-          {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num mono">{money(revFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
-          <span class="wf-cell"><span class="wf-num num mono">{money(revFacts.best)}</span><span class="wf-sub">best · {revFacts.bestLabel.toLowerCase()}</span></span>
+          <span class="wf-cell"><span class="wf-num num">{money(revFacts.now)}</span><span class="wf-sub">this week</span></span>
+          <span class="wf-cell"><span class="wf-num num">{money(revFacts.last)}</span><span class="wf-sub">last week</span></span>
+          {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num">{money(revFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
+          <span class="wf-cell"><span class="wf-num num">{money(revFacts.best)}</span><span class="wf-sub">best · {revFacts.bestLabel.toLowerCase()}</span></span>
         </div>
         <div class="wf-row">
           <span class="wf-series">Profit</span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.now)}</span><span class="wf-sub">this week</span></span>
-          <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.last)}</span><span class="wf-sub">last week</span></span>
-          {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num mono">{money(profFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
-          <span class="wf-cell"><span class="wf-num num mono">{money(profFacts.best)}</span><span class="wf-sub">best · {profFacts.bestLabel.toLowerCase()}</span></span>
+          <span class="wf-cell"><span class="wf-num num">{money(profFacts.now)}</span><span class="wf-sub">this week</span></span>
+          <span class="wf-cell"><span class="wf-num num">{money(profFacts.last)}</span><span class="wf-sub">last week</span></span>
+          {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num">{money(profFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
+          <span class="wf-cell"><span class="wf-num num">{money(profFacts.best)}</span><span class="wf-sub">best · {profFacts.bestLabel.toLowerCase()}</span></span>
         </div>
       </div>
       {/if}
@@ -1117,9 +1117,9 @@
         {#each weekRows as w (w.i)}
           <div class="lg-row" class:now={w.i === 11}>
             <span class="lg-week">{#if w.i === 11}<span class="lg-dot" aria-hidden="true"></span>{/if}{w.label}</span>
-            <span class="lg-rev num mono">{money(w.rev)}</span>
-            <span class="lg-prof num mono">{money(w.prof)}</span>
-            <span class="lg-margin num mono">{w.margin != null ? w.margin + '%' : '—'}</span>
+            <span class="lg-rev num">{money(w.rev)}</span>
+            <span class="lg-prof num">{money(w.prof)}</span>
+            <span class="lg-margin num">{w.margin != null ? w.margin + '%' : '—'}</span>
           </div>
         {/each}
       </div>
@@ -1151,12 +1151,9 @@
         <Metric label={tax + ' to report'} value={money(taxPeriod.tax)}
           sub={taxPeriod.taxUnpaid > 0 ? `${money(taxPeriod.taxPaid)} collected · ${money(taxPeriod.taxUnpaid)} not paid yet` : 'on invoices dated in this period'} tone="cobalt" />
       </div>
-      <div class="stat-cell">
-        <Metric label="Revenue collected" value={money(revenueCollected)} sub={paidJobs.length + (paidJobs.length === 1 ? ' job paid' : ' jobs paid')} tone="gold" delta={revenueDelta} />
-      </div>
-      <div class="stat-cell">
-        <Metric label="Margin" value={profitMargin + '%'} sub="kept per dollar collected" tone="positive" />
-      </div>
+      <!-- Revenue collected and Margin lived here too, as giant figures —
+           the same two numbers the P&L at the top of the page already
+           states. Position is what's coming, not what came. -->
     </div>
 
     <!-- The tax figure nobody puts aside for, because no screen ever shows it:
@@ -1263,7 +1260,7 @@
                 <span class="br-mono br-mono-ghost" aria-hidden="true">?</span>
                 <span class="br-name">{r.label}</span>
                 <span class="br-count">{r.count} job{r.count === 1 ? '' : 's'}</span>
-                <span class="br-amt num mono">{money(r.cut)}</span>
+                <span class="br-amt num">{money(r.cut)}</span>
                 <span class="br-go" aria-hidden="true"></span>
               </div>
             {:else}
@@ -1271,7 +1268,7 @@
                 <span class="br-mono" style="background: {colorFor(r.label)}" aria-hidden="true">{initials(r.label)}</span>
                 <span class="br-name">{r.label}</span>
                 <span class="br-count">{r.count} job{r.count === 1 ? '' : 's'}</span>
-                <span class="br-amt num mono">{money(r.cut)}</span>
+                <span class="br-amt num">{money(r.cut)}</span>
                 <span class="br-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
               </button>
             {/if}
@@ -1330,7 +1327,7 @@
               <span class="br-mono" style="background: {colorFor(c.name)}" aria-hidden="true">{initials(c.name)}</span>
               <span class="br-name">{c.name}</span>
               <span class="br-count">{c.count} job{c.count === 1 ? '' : 's'}</span>
-              <span class="br-amt num mono">{money(c.revenue)}</span>
+              <span class="br-amt num">{money(c.revenue)}</span>
               <span class="br-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
             </button>
           </li>
@@ -1358,8 +1355,8 @@
           <li class="bar-row bar-static svc">
             <span class="br-name">{s.label}</span>
             <span class="br-count">{s.count} job{s.count === 1 ? '' : 's'}</span>
-            <span class="br-keep num mono">{pctOf(s.margin) != null ? `keeps ${money(s.grossProfit)} · ${pctOf(s.margin)}%` : `keeps ${money(s.grossProfit)}`}</span>
-            <span class="br-amt num mono">{money(s.revenue)}</span>
+            <span class="br-keep num">{pctOf(s.margin) != null ? `keeps ${money(s.grossProfit)} · ${pctOf(s.margin)}%` : `keeps ${money(s.grossProfit)}`}</span>
+            <span class="br-amt num">{money(s.revenue)}</span>
           </li>
         {/each}
       </ul>
@@ -1396,8 +1393,8 @@
                   <span class="ph-name">{r.label}</span>
                   <span class="ph-meta">{crewCoverage(r)}</span>
                 </span>
-                <span class="ph-rate num mono">{r.profitPerHour != null ? money(r.profitPerHour) + '/hr' : '—'}</span>
-                <span class="ph-amt num mono">{money(r.grossProfit)}</span>
+                <span class="ph-rate num">{r.profitPerHour != null ? money(r.profitPerHour) + '/hr' : '—'}</span>
+                <span class="ph-amt num">{money(r.grossProfit)}</span>
               </div>
             {:else}
               <button class="ph-row" type="button" onclick={() => openCleaner(r.key)} aria-label="Open {r.label} pay drill">
@@ -1406,8 +1403,8 @@
                   <span class="ph-name">{r.label}</span>
                   <span class="ph-meta">{crewCoverage(r)}</span>
                 </span>
-                <span class="ph-rate num mono">{r.profitPerHour != null ? money(r.profitPerHour) + '/hr' : '—'}</span>
-                <span class="ph-amt num mono">{money(r.grossProfit)}</span>
+                <span class="ph-rate num">{r.profitPerHour != null ? money(r.profitPerHour) + '/hr' : '—'}</span>
+                <span class="ph-amt num">{money(r.grossProfit)}</span>
                 <span class="br-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
               </button>
             {/if}
@@ -1460,7 +1457,7 @@
               <span class="ar-date num">{shortDate(inv.date)}</span>
               <span class="ar-client">{inv._client}</span>
               <span class="ar-age" class:late={inv._age > 14}>{inv._age}d</span>
-              <span class="ar-amt num mono">{money(inv._amt)}</span>
+              <span class="ar-amt num">{money(inv._amt)}</span>
               <span class="ar-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
             </button>
           </li>
@@ -1876,7 +1873,7 @@
      Hairline-separated Metric cells — the StatStrip idea without the card. */
   .stat-row {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s-5);
   }
   .stat-cell { min-width: 0; border-left: 1px solid var(--line); padding-left: var(--s-5); }
