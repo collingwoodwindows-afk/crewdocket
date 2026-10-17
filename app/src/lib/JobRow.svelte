@@ -8,7 +8,7 @@
   import CrewKnows from './CrewKnows.svelte';
   import StatusPill from './StatusPill.svelte';
   import Icon from './Icon.svelte';
-  import { canManage, viewerName } from './store.svelte.js';
+  import { canManage, viewerName, cleanerOptions } from './store.svelte.js';
 
   // onhold(job) — OPTIONAL. Hold the row (touch) for its context menu; the
   // caller owns the menu, the row only reports the hold. Inert on a desk.
@@ -27,6 +27,9 @@
   // job, or a manager reading the board.
   const crewLabel = $derived.by(() => {
     if (!job.cleaner) return '';
+    // A business with no crew: every job is the owner's, so the name on each
+    // row ("· Dana Northfield") says nothing.
+    if (cleanerOptions().length === 0) return '';
     const who = displayCleaner(job.cleaner);
     if (!canManage() && who.trim().toLowerCase() === displayCleaner(viewerName()).trim().toLowerCase()) return '';
     return who;

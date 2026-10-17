@@ -625,7 +625,8 @@
     if (kpis.live > 0) {
       parts.push(`${kpis.live} in progress`);
       if (kpis.outNow > 0) parts.push(`${kpis.outNow} crew out`);
-    } else {
+    } else if (hasCrew) {
+      // A one-person business: the owner on their own jobs isn't "1 crew".
       parts.push(`${kpis.crewToday} crew assigned`);
     }
     return parts.join(' · ');
@@ -674,7 +675,7 @@
       value: money(kpis.todaysTotal),
       sub: kpis.todays === 0
         ? 'nothing on the board'
-        : `${kpis.todays} job${kpis.todays === 1 ? '' : 's'} · ${kpis.crewToday} crew · ${todayProgress.done}/${todayProgress.total} done`,
+        : `${kpis.todays} job${kpis.todays === 1 ? '' : 's'}${hasCrew ? ` · ${kpis.crewToday} crew` : ''} · ${todayProgress.done}/${todayProgress.total} done`,
       tone: 'neutral',
       delta: null
     },
@@ -1201,7 +1202,7 @@
                   {#if j.service || c?.service}<span>{j.service || c?.service}</span>{/if}
                   <!-- A one-person business has nobody else to put on it: the job
                        sheet says "Just you", so the row says nothing. -->
-                  {#if canManage() && (j.cleaner || hasCrew)}<span class="job-crew">{j.cleaner ? displayCleaner(j.cleaner) : 'nobody on it'}</span>{/if}
+                  {#if canManage() && hasCrew}<span class="job-crew">{j.cleaner ? displayCleaner(j.cleaner) : 'nobody on it'}</span>{/if}
                   {#if c?.address}<span class="job-addr">{c.address}</span>{/if}
                 </span>
                 {#if c?.access?.length || c?.pets?.length}
