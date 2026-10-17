@@ -4,7 +4,8 @@
   import {
     isInvoicePaid, isJobDone, isJobPaid, jobCut,
     avgGapDays, isClientOverdue,
-    OVERDUE_MIN_DAYS, OVERDUE_CADENCE_MULTIPLIER, activeThresholds
+    OVERDUE_MIN_DAYS, OVERDUE_CADENCE_MULTIPLIER, activeThresholds,
+    isOwner
   } from '../lib/pay.js';
   import Panel from '../lib/Panel.svelte';
   import Metric from '../lib/Metric.svelte';
@@ -153,7 +154,8 @@
   // Still to confirm = not done and not yet confirmed. (todayConfirmed alone
   // counts DOWN as the day is worked, because a finished job leaves 'confirmed'.)
   const todayToConfirm = $derived(todaysJobs.filter(j => !isJobDone(j) && j.status !== 'confirmed').length);
-  const cleanersToday  = $derived(new Set(todaysJobs.map(j => j.cleaner).filter(Boolean)).size);
+  // Crew, not the owner: a one-person business read "1 on crew" for itself.
+  const cleanersToday  = $derived(new Set(todaysJobs.map(j => j.cleaner).filter((c) => c && !isOwner(c))).size);
   const cashToday      = $derived(
     todaysJobs.filter(j => isJobPaid(j) && String(j.payMethod || '').toLowerCase() === 'cash').reduce((s, j) => s + (Number(j.total) || 0), 0)
   );
@@ -777,7 +779,7 @@
           ? [
               `${todaysJobs.length} job${todaysJobs.length === 1 ? '' : 's'}`,
               todayDone === todaysJobs.length ? '' : (todayToConfirm > 0 ? `${todayToConfirm} to confirm` : 'all confirmed'),
-              `${cleanersToday} on crew`,
+              cleanersToday > 0 ? `${cleanersToday} on crew` : '',
               `${todayDone}/${todaysJobs.length} done`,
               cashToday > 0 ? `${money(cashToday)} cash in` : ''
             ].filter(Boolean).join(' · ')

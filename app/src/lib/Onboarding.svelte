@@ -289,6 +289,7 @@
   // house-build flag rather than asking the manifest directly.
   import * as tradesModule from './trades.js';
   import { livePriceBook } from './catalog.js';
+  import { untrack } from 'svelte';
   import { route } from './router.svelte.js';
   import { guide } from './guideState.svelte.js';
   import { openJob, openInvoice } from './drills.svelte.js';
@@ -451,6 +452,10 @@
         const priced = book.filter((r) => r.priced).length;
         if (book.length === 0) return { done: false, note: '' };
         if (priced === book.length) return { done: true, note: book.length === 1 ? '1 service priced' : `${book.length} services priced` };
+        // Priced what they sell and booked work on it: the step has done its
+        // job. Requiring all twelve starter services kept the guide parked on
+        // "Set your prices" after the first job was done and invoiced.
+        if (priced > 0 && store.jobs.length > 0) return { done: true, note: `${priced} of ${book.length} priced` };
         return { done: false, note: priced > 0 ? `${priced} of ${book.length} priced` : '' };
       }
     },
@@ -671,7 +676,10 @@
     if (Array.isArray(saved?.manual)) manual = saved.manual;
 
     if (saved?.state === 'open' || saved?.state === 'min') {
-      phase = saved.state;
+      // The full sheet is the welcome. Coming back after real progress, the
+      // pill is enough — the sheet covered Home on every visit until it was
+      // folded by hand.
+      phase = saved.state === 'open' && untrack(() => doneCount) > 1 ? 'min' : saved.state;
       expanded = Number.isInteger(saved.step) ? saved.step : firstOpenIdx;
       return;
     }
@@ -704,6 +712,15 @@
     phase = shouldOpen ? 'open' : 'hidden';
     expanded = firstOpenIdx;
     if (shouldOpen) persist('open');
+  });
+
+  // Going somewhere else folds the open sheet to the pill: a tab tapped
+  // under the sheet left it covering the page that was asked for.
+  let lastPath = null;
+  $effect(() => {
+    const p = route.pathname;
+    if (lastPath !== null && p !== lastPath && untrack(() => phase) === 'open') minimize();
+    lastPath = p;
   });
 
   // The explicit entry point. Wipes a prior dismissal so "Show me around"
