@@ -1001,7 +1001,9 @@
           {/each}
         </div>
       </div>
-    {:else if priorEmpty}
+    {:else if priorEmpty && hasLifetimeRevenue}
+      <!-- Not before the first collected dollar: a new business has no
+           earlier window to miss. -->
       <p class="cmp-none">Nothing was collected in {priorLabel}, so there is no earlier window to measure this one against.</p>
     {/if}
 
@@ -1078,6 +1080,9 @@
        week, per series), and the ledger beneath prints all 12 weeks —
        revenue, profit, margin — newest first, each with a cobalt rail for
        magnitude. The eyebrow states the basis: cash, PAID jobs only. -->
+  <!-- Analytics wait for the first collected dollar: a new business
+       saw five sections each saying "No … in this period". -->
+  {#if hasLifetimeRevenue}
   <Panel span={12}>
     {#snippet header()}
       <div class="phead">
@@ -1132,6 +1137,7 @@
       </div>
     {/if}
   </Panel>
+  {/if}
 
   <!-- ───────── (5) Pipeline + tax · open 4-stat row ─────────
        AR / HST / revenue / margin as hairline-separated Metrics — no cards.
@@ -1244,6 +1250,7 @@
   <!-- ───────── Cleaner payouts ─────────
        Who took what slice of the cleaner-cost line. Each row clickable to
        that cleaner's drill. Ian (sales) + Sam (owner) as quiet lane rows. -->
+  {#if hasLifetimeRevenue}
   <Panel span={6}>
     {#snippet header()}
       <div class="phead">
@@ -1311,9 +1318,11 @@
       </div>
     {/if}
   </Panel>
+  {/if}
 
   <!-- ───────── Top clients ─────────
        Top 8 by collected revenue. Each clickable to the ClientDrill. -->
+  {#if hasLifetimeRevenue}
   <Panel span={6}>
     {#snippet header()}
       <div class="phead">
@@ -1342,9 +1351,11 @@
       </ul>
     {/if}
   </Panel>
+  {/if}
 
   <!-- ───────── Service mix ─────────
        Which service categories pull the revenue. Static bars (no drill). -->
+  {#if hasLifetimeRevenue}
   <Panel span={6}>
     {#snippet header()}
       <div class="phead">
@@ -1373,11 +1384,13 @@
       </p>
     {/if}
   </Panel>
+  {/if}
 
   <!-- ───────── Profit per hour on site ─────────
        Which crew member's jobs earn the business the most per hour of
        arrive→done time. jobcost.js over the same paid set as the P&L; rows
        without Day Sheet stamps say so instead of pretending. -->
+  {#if hasLifetimeRevenue}
   <Panel span={6}>
     {#snippet header()}
       <div class="phead">
@@ -1433,6 +1446,7 @@
       {/if}
     {/if}
   </Panel>
+  {/if}
 
   <!-- ───────── Open AR ─────────
        What Sam should chase. Oldest invoices first. Each opens the invoice. -->
@@ -1463,7 +1477,7 @@
               <span class="ar-num mono">#{inv.num ?? inv.id ?? '—'}</span>
               <span class="ar-date num">{shortDate(inv.date)}</span>
               <span class="ar-client">{inv._client}</span>
-              <span class="ar-age" class:late={inv._age > 14}>{inv._age}d</span>
+              <span class="ar-age" class:late={inv._age > 14}>{inv._age === 0 ? 'today' : inv._age === 1 ? '1 day' : inv._age + ' days'}</span>
               <span class="ar-amt num">{money(inv._amt)}</span>
               <span class="ar-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
             </button>
