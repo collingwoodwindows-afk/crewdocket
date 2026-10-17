@@ -1286,7 +1286,9 @@
                       {:else if camBusy}
                         <span class="cam-pct num">{camBusy.pct}%</span>
                       {:else}
-                        <Icon name="image" size={14} />
+                        <!-- A camera: the button TAKES a photo (a picture icon
+                             read as "there are photos here"). -->
+                        <Icon name="camera" size={14} />
                         {#if camN > 0}<span class="cam-n num">{camN}</span>{/if}
                       {/if}
                     </button>

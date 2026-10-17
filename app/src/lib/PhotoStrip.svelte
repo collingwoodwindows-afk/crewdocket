@@ -466,7 +466,7 @@
           <span class="ps-full">Full — {MAX_PER_PREFIX} max</span>
         {:else if touch}
           <button class="ps-btn ps-btn-go" type="button" onclick={openCamera}>
-            <Icon name="image" size={12} /> Take photo
+            <Icon name="camera" size={12} /> Take photo
           </button>
           <button class="ps-btn" type="button" onclick={openLibrary}>Choose</button>
         {:else}

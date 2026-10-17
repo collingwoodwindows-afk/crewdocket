@@ -1,5 +1,5 @@
 ﻿<script>
-  import { store, updateClient, patchData, createQuote, createInvoice, canManage } from './store.svelte.js';
+  import { store, updateClient, patchData, createQuote, createInvoice, canManage, viewerName } from './store.svelte.js';
   import { gmailCompose } from './emailTemplates.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the client
   // statement export is a customer-facing document and must name the operator.
@@ -754,7 +754,9 @@
       if (a) return a.channel === 'online' ? `a web lead, closed by ${displayName(a.person)}` : `${displayName(a.person)}, ${a.channel}`;
     }
     if (l) return 'an enquiry';
-    return client.createdBy ? 'added by ' + client.createdBy : '';
+    // "added by you" to the person who added them, not your own full name.
+    if (!client.createdBy) return '';
+    return 'added by ' + (String(client.createdBy).trim().toLowerCase() === String(viewerName() || '').trim().toLowerCase() ? 'you' : client.createdBy);
   });
   // WHEN they came in. The lead's capture date survives on the lead record;
   // `_leadCapturedAt` is the copy stamped onto the client at conversion so the
