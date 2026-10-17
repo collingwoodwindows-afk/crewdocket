@@ -895,10 +895,13 @@
           <span class="hero-vs">{heroDelta.label}</span>
         {/if}
       </div>
-      <p class="hero-sub">
-        <span class="hero-dot" class:neg={!inBlack} aria-hidden="true"></span>
-        {profitMargin}% margin · what {owner} keeps{inBlack ? '' : ' · running negative'}
-      </p>
+      <!-- A margin needs revenue: "0% margin" over $0 collected said nothing. -->
+      {#if revenueCollected > 0 || !inBlack}
+        <p class="hero-sub">
+          <span class="hero-dot" class:neg={!inBlack} aria-hidden="true"></span>
+          {revenueCollected > 0 ? profitMargin + '% margin · ' : ''}what {owner} keeps{inBlack ? '' : ' · running negative'}
+        </p>
+      {/if}
     </div>
 
     <!-- ───────── (2) The P&L as a statement ─────────
