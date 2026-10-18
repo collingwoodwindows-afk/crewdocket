@@ -40,8 +40,7 @@
   import { store, canManage } from './store.svelte.js';
   import {
     money, daysSince, invoiceDue, todayISO, isoOffsetDays,
-    relativeDay, fmtTime, displayCleaner, quoteValue
-  } from './format.js';
+    relativeDay, fmtTime, displayCleaner, quoteValue, inDays } from './format.js';
   import {
     isInvoicePaid, isJobDone, normCleaner,
     avgGapDays, isClientOverdue, activeThresholds
@@ -226,7 +225,7 @@
       rows.push({
         key: 'inv:' + (inv.id ?? inv.num),
         title: name,
-        meta: `#${inv.num ?? inv.id} · ${Number.isFinite(age) ? age + 'd old' : 'no date'}`,
+        meta: `#${inv.num ?? inv.id} · ${Number.isFinite(age) ? inDays(age) + ' old' : 'no date'}`,
         right: money(due),
         tone: Number.isFinite(age) ? (age >= 30 ? 'red' : age >= 14 ? 'amber' : null) : null,
         _amt: due,
@@ -277,8 +276,8 @@
       rows.push({
         key: 'client:' + c.id,
         title: c.name || 'Client #' + c.id,
-        meta: `${sinceLast}d since last ${jobNoun()} · usually every ~${avgGap}d`,
-        right: `${over}d over`,
+        meta: `${inDays(sinceLast)} since the last ${jobNoun()} · usually every ${inDays(avgGap)}`,
+        right: `${inDays(over)} over`,
         tone: over > avgGap ? 'red' : 'amber',
         _amt: sinceLast,
         open: () => go(() => openClient(c.id))
@@ -319,7 +318,7 @@
       rows.push({
         key: 'quote:' + (q.id ?? q.num),
         title: name,
-        meta: `${Number.isFinite(age) ? 'sent ' + age + 'd ago' : 'sent'} · ${s === 'viewed' ? 'viewed, no reply' : 'not opened yet'}`,
+        meta: `${Number.isFinite(age) ? 'sent ' + inDays(age) + ' ago' : 'sent'} · ${s === 'viewed' ? 'viewed, no reply' : 'not opened yet'}`,
         right: money(val),
         tone: Number.isFinite(age) && age >= 21 ? 'amber' : null,
         _amt: val,
@@ -348,7 +347,7 @@
       rows.push({
         key: 'lead:' + l.id,
         title: l.name || l.phone || 'Lead',
-        meta: `${age}d since last touch · ${stage}`,
+        meta: `${inDays(age)} since you were in touch · ${stage}`,
         right: '',
         tone: age >= 21 ? 'red' : age >= 14 ? 'amber' : null,
         _amt: age,

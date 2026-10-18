@@ -3,7 +3,7 @@
   import { openInvoice, openCleaner, openClient } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
-  import { money, todayISO, daysSince, invoiceDue, displayCleaner, toDateString, shortDate } from './format.js';
+  import { money, todayISO, daysSince, invoiceDue, displayCleaner, toDateString, shortDate, inDays } from './format.js';
   import { workerNoun } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -364,7 +364,7 @@
     L.push('');
     L.push(`OPEN AR  ${money(stats.arOpenTotal)} across ${stats.arOpenCount} invoice(s)`);
     L.push(`0–14d ${money(arAging.fresh)} · 15–30d ${money(arAging.mid)} · over 30d ${money(arAging.old)}`);
-    if (arByClient[0]) L.push(`Biggest balance: ${arByClient[0].name} ${money(arByClient[0].total)} (oldest ${arByClient[0].oldest}d)`);
+    if (arByClient[0]) L.push(`Biggest balance: ${arByClient[0].name} ${money(arByClient[0].total)} (oldest ${arByClient[0].oldest} days)`);
     try {
       await navigator.clipboard.writeText(L.join('\n'));
       toast.success('Owner snapshot copied');
@@ -1099,7 +1099,7 @@
               <div class="stat-row stat-3">
                 <div class="stat-cell">
                   <span class="st-label">Average</span>
-                  <span class="st-value num mono">{collection.avg}d</span>
+                  <span class="st-value num">{inDays(collection.avg)}</span>
                   <span class="st-sub">
                     {#if collection.recentAvg != null && collection.priorAvg != null}
                       <span class="tr" data-tone={trendTone(collection.priorAvg - collection.recentAvg)}>
@@ -1113,7 +1113,7 @@
                 </div>
                 <div class="stat-cell">
                   <span class="st-label">Typical</span>
-                  <span class="st-value num mono">{collection.median}d</span>
+                  <span class="st-value num">{inDays(collection.median)}</span>
                   <span class="st-sub">median — one slow payer can't move it</span>
                 </div>
                 <div class="stat-cell">

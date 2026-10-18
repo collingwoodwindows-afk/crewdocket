@@ -132,11 +132,14 @@
   function recencyLabel(days) {
     if (!Number.isFinite(days)) return 'No history';
     if (days === 0) return 'Today';
-    if (days < 0) return `in ${-days}d`;
-    if (days < 14) return `${days}d ago`;
-    if (days < 60) return `${Math.round(days / 7)}w ago`;
-    if (days < 730) return `${Math.round(days / 30)}mo ago`;
-    return `${Math.round(days / 365)}y ago`;
+    // In words, like the rest of the app: "5 days ago", "3 weeks ago".
+    const n = (v, u) => v + ' ' + u + (v === 1 ? '' : 's');
+    if (days < 0) return 'in ' + n(-days, 'day');
+    if (days === 1) return 'Yesterday';
+    if (days < 14) return n(days, 'day') + ' ago';
+    if (days < 60) return n(Math.round(days / 7), 'week') + ' ago';
+    if (days < 730) return n(Math.round(days / 30), 'month') + ' ago';
+    return n(Math.round(days / 365), 'year') + ' ago';
   }
 
   // ─── Standing plans ───
@@ -330,9 +333,10 @@
 
   // Days-over rendered the way an owner says it out loud.
   function overdueLabel(d) {
-    if (d < 14) return d + 'd';
-    if (d < 70) return Math.round(d / 7) + 'w';
-    return Math.round(d / 30) + 'mo';
+    const n = (v, u) => v + ' ' + u + (v === 1 ? '' : 's');
+    if (d < 14) return n(d, 'day');
+    if (d < 70) return n(Math.round(d / 7), 'week');
+    return n(Math.round(d / 30), 'month');
   }
 
   // How many clients carry each signal, across the WHOLE book — the chip
@@ -730,7 +734,7 @@
                 <span class="rf-k">last {jobNoun()}</span>
               </span>
               <span class="rel-fact">
-                <span class="rf-v">{c._cadence ? '~ every ' + overdueLabel(c._cadence) : '—'}</span>
+                <span class="rf-v">{c._cadence ? 'about every ' + overdueLabel(c._cadence) : '—'}</span>
                 <span class="rf-k">visit rhythm</span>
               </span>
             </span>

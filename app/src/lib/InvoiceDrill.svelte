@@ -1002,7 +1002,7 @@
                and until now it was invisible everywhere but the queue. -->
           {#if !paid && chaseTouches.length > 0}
             <span class="pill" title={'Chase ladder · ' + chaseTouches.length + ' touch' + (chaseTouches.length === 1 ? '' : 'es') + (chase.snoozeUntil ? ' · sleeping until ' + chase.snoozeUntil : '')}>
-              <i class="pd" data-tone="amber"></i>Chased {chaseTouches.length}×{chaseDays != null && Number.isFinite(chaseDays) ? ' · ' + (chaseDays === 0 ? 'today' : chaseDays + 'd ago') : ''}
+              <i class="pd" data-tone="amber"></i>Chased {chaseTouches.length}×{chaseDays != null && Number.isFinite(chaseDays) ? ' · ' + (chaseDays === 0 ? 'today' : chaseDays === 1 ? 'yesterday' : chaseDays + ' days ago') : ''}
             </span>
           {/if}
           <!-- LIVE means spendable. stripeWebhook sets stripeLinkActive:false

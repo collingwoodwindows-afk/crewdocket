@@ -1342,11 +1342,11 @@
           {/if}
           {#if expiryLive && expiresInDays != null}
             {#if expiresInDays < 0}
-              <span class="pill" data-tone="red" title="Past its valid-until date — re-send or extend it"><i class="pd"></i>Lapsed · {Math.abs(expiresInDays)}d ago</span>
+              <span class="pill" data-tone="red" title="Past its valid-until date — re-send or extend it"><i class="pd"></i>Lapsed · {inDays(Math.abs(expiresInDays))} ago</span>
             {:else if expiresInDays === 0}
               <span class="pill" data-tone="amber"><i class="pd"></i>Expires today</span>
             {:else if expiresInDays <= 7}
-              <span class="pill" data-tone="amber"><i class="pd"></i>Expires in {expiresInDays}d</span>
+              <span class="pill" data-tone="amber"><i class="pd"></i>Expires in {inDays(expiresInDays)}</span>
             {/if}
           {/if}
           <!-- What's already been done about it. Until now the follow-up
@@ -1355,7 +1355,7 @@
                you'd phoned them yesterday. -->
           {#if chaseTouches.length > 0}
             <span class="pill" data-tone="amber" title={'Follow-up ladder · ' + chaseTouches.length + ' touch' + (chaseTouches.length === 1 ? '' : 'es') + (chase.snoozeUntil ? ' · sleeping until ' + chase.snoozeUntil : '')}>
-              <i class="pd"></i>Chased {chaseTouches.length}×{chaseDays != null && Number.isFinite(chaseDays) ? ' · ' + (chaseDays === 0 ? 'today' : chaseDays + 'd ago') : ''}
+              <i class="pd"></i>Chased {chaseTouches.length}×{chaseDays != null && Number.isFinite(chaseDays) ? ' · ' + (chaseDays === 0 ? 'today' : chaseDays === 1 ? 'yesterday' : chaseDays + ' days ago') : ''}
             </span>
           {/if}
           {#if items.length > 0}<span class="pill">{items.length} line{items.length === 1 ? '' : 's'}</span>{/if}

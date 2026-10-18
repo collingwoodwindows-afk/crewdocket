@@ -1750,7 +1750,7 @@
 
               <h4 class="mt">Recurring schedule</h4>
               {#if job.recurring}
-                <p class="dim">This job is the template for a recurring series · every {job.recurring.interval}d · created {relativeDay(job.recurring.createdAt)}</p>
+                <p class="dim">This job is the template for a recurring series · every {job.recurring.interval} days · created {relativeDay(job.recurring.createdAt)}</p>
               {/if}
               {#if !recurOpen}
                 <Button variant="secondary" size="md" onclick={() => recurOpen = true}>

@@ -837,7 +837,7 @@
         }
       }
       if (!fact) continue;
-      out.push({ t, fact: `${fact} · quiet ${Math.floor((now - ms) / 86400000)}d`, ms });
+      out.push({ t, fact: `${fact} · quiet ${(q => q === 1 ? '1 day' : q + ' days')(Math.floor((now - ms) / 86400000))}`, ms });
     }
     out.sort((a, b) => a.ms - b.ms); // quietest first
     return out;
@@ -2001,7 +2001,7 @@
             <span class="wave-dot" aria-hidden="true"></span>
             <span class="wave-name">{waveSummary.name}</span>
             <span class="wave-facts">
-              <span class="num">{waveSummary.threads}</span> here{#if waveAgeDays > 0}, sent <span class="num">{waveAgeDays}d</span> ago{:else}, sent today{/if}{#if waveSummary.replied}{' · '}<span class="num">{waveSummary.replied}</span> replied{/if}{#if waveSummary.lost}{' · '}<span class="num bad">{waveSummary.lost}</span> never arrived{/if}{#if waveSummary.optedOut}{' · '}<span class="num bad">{waveSummary.optedOut}</span> opted out{/if}
+              <span class="num">{waveSummary.threads}</span> here{#if waveAgeDays > 0}, sent <span class="num">{waveAgeDays === 1 ? '1 day' : waveAgeDays + ' days'}</span> ago{:else}, sent today{/if}{#if waveSummary.replied}{' · '}<span class="num">{waveSummary.replied}</span> replied{/if}{#if waveSummary.lost}{' · '}<span class="num bad">{waveSummary.lost}</span> never arrived{/if}{#if waveSummary.optedOut}{' · '}<span class="num bad">{waveSummary.optedOut}</span> opted out{/if}
             </span>
             <span class="wave-act">{waveFilter === waveSummary.id ? 'Show everything' : 'Work the wave'}</span>
           </button>
