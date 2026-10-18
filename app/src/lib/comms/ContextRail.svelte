@@ -661,7 +661,9 @@
         _createdBy: 'comms-quickadd'
       };
       await patchData((raw) => ({ jobs: [...(raw.jobs || []), { ...job, id: nextId(raw, 'jobs') }] }));
-      toast.success(`Job scheduled · ${qaDate} ${qaTime}`);
+      // Said the way the rest of the app says a day: "Booked · Monday at 9am",
+      // not "2026-10-19 09:00".
+      toast.success(`Booked · ${relativeDay(qaDate)}${qaTime ? ' at ' + fmtTime(qaTime) : ''}`);
       qaOpen = false;
     } catch (e) { toast.error(actionFailed('schedule that job', e)); }
     finally { qaBusy = false; }

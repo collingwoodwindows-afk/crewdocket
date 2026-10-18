@@ -4,6 +4,7 @@
   // and Crew page both wire this in so Sam can pay $4,030 to Duk in two taps.
 
   import { createPayoutRecord } from './store.svelte.js';
+  import { actionFailed } from './firestore.js';
   import { money, todayISO } from './format.js';
   import { toast } from './toast.svelte.js';
   import Icon from './Icon.svelte';
@@ -97,7 +98,7 @@
       open = false;
       onsettled?.({ record });
     } catch (e) {
-      toast.error('Failed: ' + (e?.message || e));
+      toast.error(actionFailed('record that payment', e));
     } finally {
       busy = false;
     }

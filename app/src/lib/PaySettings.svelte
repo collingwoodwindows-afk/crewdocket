@@ -38,6 +38,7 @@
    * disabled in that state, with the reason and the fix on screen.
    */
   import { store, isAdminView } from './store.svelte.js';
+  import { actionFailed } from './firestore.js';
   import {
     settingsGroups,
     saveSetting,
@@ -242,7 +243,7 @@
       }
       closeEditor();
     } catch (e) {
-      toast.error('Not saved: ' + (e?.message || 'unknown error'));
+      toast.error(actionFailed('save that pay setting', e));
     } finally {
       saving = false;
     }

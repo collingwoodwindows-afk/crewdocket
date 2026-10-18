@@ -1217,7 +1217,7 @@
         jobs: (raw.jobs || []).map(j => j.id === job.id ? { ...j, status: 'confirmed' } : j)
       }));
       toast.success('Job confirmed · ' + jobWord(job.date));
-    } catch (e) { toast.error('Confirm failed: ' + (e?.message || e)); }
+    } catch (e) { toast.error(actionFailed('confirm that job', e)); }
   }
 
   // OPEN THE RECORD. `matchedKind` + `matchedId` have been sitting on the row

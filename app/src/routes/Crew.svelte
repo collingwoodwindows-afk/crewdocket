@@ -139,7 +139,7 @@
       await upsertCrewMember(p.label, { phone: norm });
       toast.success(norm ? `${p.label} · ${formatPhone(norm)} saved` : `Phone cleared for ${p.label}`);
     } catch (e) {
-      toast.error('Could not save phone: ' + (e?.message || e));
+      toast.error(actionFailed('save that phone number', e));
     }
   }
 

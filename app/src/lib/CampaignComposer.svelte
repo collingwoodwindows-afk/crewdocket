@@ -1243,7 +1243,7 @@
         body, audienceKey,
         recipients: chosen
       });
-      toast.success('Draft saved — fire it from History anytime');
+      toast.success('Draft saved — send it from History any time');
     } catch (e) { toast.error(actionFailed('save the draft', e)); }
   }
 
