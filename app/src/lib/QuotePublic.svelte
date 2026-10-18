@@ -214,6 +214,13 @@
     const u = it.unit && !isWholeJob(it.unit) ? ' ' + (n === 1 ? unitWord(it.unit) : unitPlural(it.unit)) : '';
     return n.toLocaleString('en-CA') + u;
   };
+  // The Qty column: "1,800" with its unit set small underneath, so a printed
+  // page never reads a bare "1800" against "$0.35".
+  const qtyFigure = (it) => (Number(it.qty) || 1).toLocaleString('en-CA');
+  const qtyUnit = (it) => {
+    if (!it.unit || isWholeJob(it.unit)) return '';
+    return (Number(it.qty) || 1) === 1 ? unitWord(it.unit) : unitPlural(it.unit);
+  };
   import { letterhead, ownerFirstName, taxLabel, website, websiteUrl } from './business.js';
   import { fnUrl, shareTokenFromLocation } from './env.js';
   import Icon from './Icon.svelte';
@@ -988,7 +995,9 @@
         <div class="doc-row" class:is-discount={isDisc} role="row">
           <span class="doc-desc" role="cell">
             <span class="doc-desc-text">{it.description || LINE_FALLBACK}</span>
-            {#if it.unit && !isDisc}<span class="doc-unit">{it.unit}</span>{/if}
+            <!-- A counted unit already sits under the Qty figure ("1,800 / sq ft");
+                 only a whole-job unit ("flat") still labels the description. -->
+            {#if it.unit && !isDisc && !qtyUnit(it)}<span class="doc-unit">{it.unit}</span>{/if}
             {#if isTierLine(it)}<span class="doc-unit">{tierLabel(it.tier)} package</span>{/if}
             {#if isOptionLine(it)}<span class="doc-unit">add-on</span>{/if}
             {#if isDisc && it.percent}<span class="doc-unit">({Number(it.rate) || 0}%)</span>{/if}
@@ -997,7 +1006,7 @@
           <!-- Tabular figures in the document's own face: in mono, the line
                amounts were the one column set in a different font from the
                subtotal and total right under them. -->
-          <span class="right num cell-qr" role="cell">{isDisc ? '—' : (Number(it.qty) || 1)}</span>
+          <span class="right num cell-qr" role="cell">{#if isDisc}—{:else}{qtyFigure(it)}{#if qtyUnit(it)}<span class="doc-qunit">{qtyUnit(it)}</span>{/if}{/if}</span>
           <span class="right num cell-qr" role="cell">{isDisc ? (it.percent ? (Number(it.rate) || 0) + '%' : money(Number(it.rate) || 0)) : money(it.rate)}</span>
           <span class="right num" role="cell">{money(amt)}</span>
         </div>
@@ -1238,7 +1247,7 @@
              the customer knows exactly what their tap means. -->
         <p class="doc-accept-eyebrow">Ready to go ahead?</p>
         <p class="doc-accept-lead">
-          Accept right here — it takes about ten seconds.
+          <span class="dal-screen">Accept right here — it takes about ten seconds.</span>
           {#if hasLadder}A {money(depositAmt)} deposit locks in your date — {firstName} will send you the details — and the balance is invoiced when the work is done.{:else}{firstName} will be in touch to confirm timing, and the invoice comes after the work is finished.{/if}
         </p>
         <button class="doc-accept-cta" type="button" onclick={openAccept} bind:this={acceptBtnEl}>
@@ -1792,6 +1801,7 @@
   /* qty × rate sub-line — only rendered when qty > 1; only shown on phones
      where the Qty/Rate columns collapse away. */
   .doc-sub { display: none; }
+  .doc-qunit { display: block; font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); line-height: 1.2; }
   /* Discount tone rides on the figures only — the description stays ink. */
   .doc-row.is-discount .num { color: var(--negative); }
   .doc-row .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; color: var(--ink-1); }
@@ -1950,6 +1960,8 @@
   .daa-em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Print-only restatement — tel:/mailto: links are dead on paper. */
   .doc-accept-print { display: none; }
+  /* "Accept right here" points at a button paper doesn't have. */
+  @media print { .dal-screen { display: none; } }
 
   /* ─── In-page accept flow ── the yes, captured where it happens ────────
      Same paper identity as the rest of the document: hairlines, panel

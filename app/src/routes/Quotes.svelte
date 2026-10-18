@@ -496,7 +496,10 @@
           {#if kpis.total > 0}
             <!-- Won and declined once there are some: "0 won · 0 declined" under a
                  new business's first two quotes read as a scorecard of nothing. -->
-            <span class="nw">{kpis.sent + kpis.viewed + kpis.draft} open</span>{#if kpis.accepted > 0}{' · '}<span class="nw">{kpis.accepted} won</span>{/if}{#if kpis.declined > 0}{' · '}<span class="nw">{kpis.declined} declined</span>{/if}
+            <!-- A draft hasn't gone anywhere yet — "1 open" over a quote the
+                 customer has never seen read as one waiting on them. -->
+            {@const out = kpis.sent + kpis.viewed}
+            {#if out > 0}<span class="nw">{out} waiting on an answer</span>{/if}{#if out > 0 && kpis.draft > 0}{' · '}{/if}{#if kpis.draft > 0}<span class="nw">{kpis.draft} {kpis.draft === 1 ? 'draft' : 'drafts'}</span>{/if}{#if kpis.accepted > 0}{' · '}<span class="nw">{kpis.accepted} won</span>{/if}{#if kpis.declined > 0}{' · '}<span class="nw">{kpis.declined} declined</span>{/if}
           {:else}
             Your first quote shows up here
           {/if}

@@ -29,6 +29,13 @@
     const u = it.unit && !isWholeJob(it.unit) ? ' ' + (n === 1 ? unitWord(it.unit) : unitPlural(it.unit)) : '';
     return n.toLocaleString('en-CA') + u;
   };
+  // The Qty column: "1,800" with its unit set small underneath, so a printed
+  // page never reads a bare "1800" against "$0.35".
+  const qtyFigure = (it) => (Number(it.qty) || 1).toLocaleString('en-CA');
+  const qtyUnit = (it) => {
+    if (!it.unit || isWholeJob(it.unit)) return '';
+    return (Number(it.qty) || 1) === 1 ? unitWord(it.unit) : unitPlural(it.unit);
+  };
   import { isInvoicePaid, isCardLinkLive } from './pay.js';
   import { letterhead, etransferEmail, ownerFirstName, website, websiteUrl, taxLabel, reviewUrl } from './business.js';
   import Icon from './Icon.svelte';
@@ -453,7 +460,7 @@
           <!-- Tabular figures in the document's own face: in mono, the line
                amounts were the one column set in a different font from the
                subtotal and total right under them. -->
-          <span class="right num cell-qr" role="cell">{isDisc ? '—' : (Number(it.qty) || 1)}</span>
+          <span class="right num cell-qr" role="cell">{#if isDisc}—{:else}{qtyFigure(it)}{#if qtyUnit(it)}<span class="doc-qunit">{qtyUnit(it)}</span>{/if}{/if}</span>
           <span class="right num cell-qr" role="cell">{isDisc ? (it.percent ? (Number(it.rate) || 0) + '%' : money(Number(it.rate) || 0)) : money(it.rate)}</span>
           <span class="right num" role="cell">{money(amt)}</span>
         </div>
@@ -980,6 +987,7 @@
   /* qty × rate sub-line — only rendered when qty > 1; only shown on phones
      where the Qty/Rate columns collapse away. */
   .doc-sub { display: none; }
+  .doc-qunit { display: block; font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); line-height: 1.2; }
   .doc-row .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; color: var(--ink-1); }
   /* Discount tone rides on the figures only — the description stays ink.
      Matches QuotePublic, so the invoice a discounted quote became reads
