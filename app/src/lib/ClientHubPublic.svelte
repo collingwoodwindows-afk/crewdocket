@@ -314,7 +314,7 @@
               {#if again[s]}
                 <p class="again-done"><Icon name="check" size={13} /> Asked for {s} again — {bizFirst} will be in touch.</p>
               {:else}
-                <button type="button" class="btn" disabled={asking === 'again:' + s} onclick={() => askAgain(s)}><Icon name="refresh" size={14} /> Book {s} again</button>
+                <button type="button" class="btn" disabled={asking === 'again:' + s} onclick={() => askAgain(s)}><Icon name="refresh" size={14} /> {againServices.length === 1 ? 'Book it again' : 'Book ' + s + ' again'}</button>
               {/if}
             {/each}
             {#if askErr && !picking}<p class="pd-err" role="alert">{askErr}</p>{/if}
