@@ -1252,7 +1252,7 @@
                            tools doing the same job. -->
                       <!-- On a phone the count names its unit ("Sq ft 1800"), as on a quote. -->
                       <span class="il-num il-qty" data-q={!it.unit || isWholeJob(it.unit) ? 'Qty' : (u => u.charAt(0).toUpperCase() + u.slice(1))(unitPlural(it.unit))}>
-                        <InlineEdit type="number" value={it.qty ?? 1} onsave={(v) => saveBuildItem(i, 'qty', v)} format={(v) => String(v || 1)} />
+                        <InlineEdit type="number" value={it.qty ?? 1} onsave={(v) => saveBuildItem(i, 'qty', v)} format={(v) => (Number(v) || 1).toLocaleString('en-CA')} />
                       </span>
                       <span class="il-num il-rate">
                         <InlineEdit type="number" value={it.rate ?? 0} onsave={(v) => saveBuildItem(i, 'rate', v)} format={(v) => isDisc && it.percent ? (v || 0) + '%' : moneyExact(v || 0)} />
@@ -1260,7 +1260,7 @@
                       <!-- A discount row prints what it actually takes off, not
                            its stored magnitude: a 10% row carries rate:10 and
                            amount:0, so the old cell read "$10" on a $1,200 bill. -->
-                      <span class="il-amt mono num right" class:is-neg={isDisc}>{isDisc ? '−' + moneyExact(discountValueOf(it, buildTotals.gross)) : moneyExact(lineAmountOf(it))}</span>
+                      <span class="il-amt mono num right" class:is-neg={isDisc}>{isDisc ? '−' + moneyCents(discountValueOf(it, buildTotals.gross)) : moneyCents(lineAmountOf(it))}</span>
                       <button class="rm-btn" type="button" onclick={() => removeBuildItem(i)} title="Remove"><Icon name="trash" size={12} /></button>
                     </div>
                   {/each}

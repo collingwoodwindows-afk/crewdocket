@@ -388,6 +388,13 @@
     if (isTierLine(it)) return it.tier;
     return 'base';
   }
+  // The words the placement picker shows — same as its option labels.
+  function placementLabel(it) {
+    const p = placementOf(it);
+    if (p === 'optional') return 'Optional extra';
+    if (p === 'base') return 'Always included';
+    return tierLabel(p) + ' package';
+  }
   async function setPlacement(idx, val) {
     const src = items[idx];
     if (!src || (src.kind || 'item') === 'discount' || placementOf(src) === val) return;
@@ -1583,13 +1590,21 @@
                         <span class="il-desc-main">
                           {#if isDisc}<span class="disc-tag"><i class="pd" data-tone="red"></i>Discount</span>{/if}
                           <InlineEdit value={it.description || ''} onsave={(v) => saveItem(i, 'description', v)} placeholder="Description" />
-                          {#if it.unit && !isDisc}<span class="dim">{it.unit}</span>{/if}
+                          {#if it.unit && !isDisc}<span class="dim il-unit" class:counted={!isWholeJob(it.unit)}>{it.unit}</span>{/if}
                         </span>
                         {#if !isDisc}
                           <!-- Placement — base line, one of the three packages,
                                or a customer-tickable extra. Quiet text-select;
                                the good/better/best feature's front door. -->
                           <span class="il-meta">
+                            <!-- On a phone the select has to be 16px or iOS zooms
+                                 the sheet on tap — which made the picker louder
+                                 than the line it belongs to. The words are drawn
+                                 at label size underneath; the real select sits
+                                 over them, invisible, so the tap still opens the
+                                 native picker. -->
+                            <span class="place-wrap">
+                            <span class="place-face" aria-hidden="true">{placementLabel(it)}</span>
                             <select
                               class="place-select"
                               value={placementOf(it)}
@@ -1602,6 +1617,7 @@
                               {/each}
                               <option value="optional">Optional extra</option>
                             </select>
+                            </span>
                             {#if isOpt}
                               <button
                                 type="button"
@@ -1626,7 +1642,7 @@
                       <!-- On a phone the cell names itself by its unit: "Sq ft 1800",
                            not "Qty 1800". -->
                       <span class="il-num il-qty" data-q={!it.unit || isWholeJob(it.unit) ? 'Qty' : (u => u.charAt(0).toUpperCase() + u.slice(1))(unitPlural(it.unit))}>
-                        <InlineEdit type="number" value={it.qty ?? 1} onsave={(v) => saveItem(i, 'qty', v)} format={(v) => String(v || 1)} />
+                        <InlineEdit type="number" value={it.qty ?? 1} onsave={(v) => saveItem(i, 'qty', v)} format={(v) => (Number(v) || 1).toLocaleString('en-CA')} />
                       </span>
                       <!-- Flagged lines edit their MENU price (optRate) — the
                            persisted rate is 0 while inactive, and showing $0
@@ -1640,7 +1656,9 @@
                            not its stored magnitude: a 10% row carries rate:10
                            and amount:0. Same two helpers the subtotal uses,
                            so the column can never disagree with the ladder. -->
-                      <span class="il-amt num right">{isDisc ? '−' + moneyExact(discountValueOf(it, grossSubtotal)) : moneyExact((isTier || isOpt) ? menuAmountOf(it) : lineAmountOf(it))}</span>
+                      <!-- In cents, like the subtotal under it: "$630" over "$790.00" read
+                           as two different ledgers. -->
+                      <span class="il-amt num right">{isDisc ? '−' + moneyCents(discountValueOf(it, grossSubtotal)) : moneyCents((isTier || isOpt) ? menuAmountOf(it) : lineAmountOf(it))}</span>
                       <button class="rm-btn" type="button" onclick={() => removeItem(i)} title="Remove"><Icon name="trash" size={12} /></button>
                     </div>
                     {#if askCount.includes(it._key)}
@@ -2412,6 +2430,7 @@
     background-position: right 5px center;
     transition: border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
   }
+  .place-face { display: none; }
   .place-select:hover { color: var(--ink-1); border-color: var(--line-2); background-color: var(--bg-3); }
   .place-select:focus-visible { outline: 2px solid var(--cwc-cobalt-2); outline-offset: 1px; }
   .pre-tick {
@@ -2532,6 +2551,11 @@
     }
     .rm-btn { width: 44px; height: 44px; }
     .items-row > .il-desc { grid-column: 1 / 4; grid-row: 1; }
+    /* The line's name is what the owner reads down the list — body size,
+       not the figures' size. */
+    .il-desc-main { font-size: var(--t-base); font-weight: 500; }
+    /* "Sq ft 1,800" already names the unit on the row below. */
+    .il-unit.counted { display: none; }
     .items-row > .il-qty  { grid-column: 1; grid-row: 2; justify-content: flex-start; }
     .items-row > .il-rate { grid-column: 2; grid-row: 2; justify-content: flex-start; }
     .items-row > .il-amt  { grid-column: 3; grid-row: 2; }
@@ -2549,7 +2573,19 @@
     .il-rate::before { content: 'Rate'; }
     .items-head { display: none; }
     /* Placement controls at thumb height. */
-    .place-select { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+    .place-wrap { position: relative; display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--r-sm); }
+    .place-face {
+      display: inline-block;
+      font-size: var(--t-label);
+      font-weight: 500;
+      color: var(--ink-3);
+      padding-right: 16px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M1 1l3 3 3-3' fill='none' stroke='%23888f9c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 3px center;
+    }
+    .place-select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; font-size: 16px; }
+    .place-wrap:has(.place-select:focus-visible) { outline: 2px solid var(--cwc-cobalt-2); outline-offset: 1px; }
     .pre-tick { min-height: 44px; }
     .tier-strip { grid-template-columns: 1fr; }
     .tier-card { min-height: 56px; padding: 12px 14px; }
