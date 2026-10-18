@@ -734,7 +734,8 @@
                 <span class="rf-k">last {jobNoun()}</span>
               </span>
               <span class="rel-fact">
-                <span class="rf-v">{c._cadence ? 'about every ' + overdueLabel(c._cadence) : '—'}</span>
+                <!-- A dash where there's an answer: too few visits to call a rhythm. -->
+                <span class="rf-v" class:rf-quiet={!c._cadence}>{c._cadence ? 'about every ' + overdueLabel(c._cadence) : 'not enough visits yet'}</span>
                 <span class="rf-k">visit rhythm</span>
               </span>
             </span>
@@ -1814,4 +1815,5 @@
        ones and out-specifies this, which is exactly what we want. */
     .cmd-metrics > :global(.metric) { padding-left: var(--s-3); }
   }
+  .rf-quiet { color: var(--ink-3); font-weight: 500; }
 </style>
