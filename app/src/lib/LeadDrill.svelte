@@ -1077,7 +1077,7 @@
   suggestedService={quickScheduleSeed.service}
   suggestedSoldBy={quickScheduleSeed.soldBy}
   title={`Book the first ${jobNoun()}`}
-  subtitle={lead ? 'Lead ' + (lead.name || 'unnamed') + ' just converted — schedule now to lock the deal' : ''}
+  subtitle={lead ? (lead.name ? lead.name.split(' ')[0] + ' is a client now — pick the day.' : 'They’re a client now — pick the day.') : ''}
   onscheduled={afterScheduled}
   oncancel={skipSchedule}
 />
