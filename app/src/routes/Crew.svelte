@@ -1036,7 +1036,7 @@
               type="button"
               aria-current={isHeld ? 'true' : undefined}
               onclick={() => p._role === 'cleaner' ? openCleaner(p.key) : openSales(p.key)}
-              aria-label="Open {p.label} {p._role === 'cleaner' ? worker : 'sales'} drill"
+              aria-label="Open {p.label}"
             >
               <!-- Identity row: flat monogram + name + role + rate -->
               <header class="card-head">
@@ -1206,7 +1206,7 @@
         {#each recentSettlements as p, i (p.id || String(p.date || '') + ':' + i)}
           {@const who = settlementWho(p)}
           <li class="ledger-row">
-            <button type="button" class="lr-open" onclick={() => openSettlement(p)} aria-label="Open {who}'s pay drill">
+            <button type="button" class="lr-open" onclick={() => openSettlement(p)} aria-label="Open {who}'s pay">
               <span class="lr-avatar" style="--avatar: {colorFor(who)}" aria-hidden="true">{initials(who)}</span>
               <span class="lr-main">
                 <span class="lr-who">{who}</span>
@@ -1309,7 +1309,7 @@
             {@const s = st.stats}
             <li class="stmt-row">
               <button class="sr-who sr-open" type="button" onclick={() => openStatementPerson(st)}
-                      aria-label="Open {st.label}'s pay drill">
+                      aria-label="Open {st.label}'s pay">
                 <span class="sr-avatar" style="--avatar: {colorFor(st.label)}" aria-hidden="true">{initials(st.label)}</span>
                 <span class="sr-id">
                   <span class="sr-name">{st.label}</span>

@@ -937,7 +937,7 @@
               <ul class="bar-list">
                 {#each gpByClient as row, i (row.key)}
                   <li>
-                    <button class="bar-row has-rank is-link" type="button" onclick={() => { close(); openClient(row.key); }} aria-label="Open {row.name} drill">
+                    <button class="bar-row has-rank is-link" type="button" onclick={() => { close(); openClient(row.key); }} aria-label="Open {row.name}">
                       <span class="br-rank" aria-hidden="true">{i + 1}</span>
                       <span class="br-name">{row.name}</span>
                       <span class="br-count">{row.count} job{row.count === 1 ? '' : 's'}{pctOf(row.margin) != null ? ` · keeps ${pctOf(row.margin)}%` : ''}</span>
@@ -968,7 +968,7 @@
                         <span class="br-amt num mono">{money(row.grossProfit)}</span>
                       </div>
                     {:else}
-                      <button class="bar-row has-cut gp is-link" type="button" onclick={() => { close(); openCleaner(row.key); }} aria-label="Open {row.label} pay drill">
+                      <button class="bar-row has-cut gp is-link" type="button" onclick={() => { close(); openCleaner(row.key); }} aria-label="Open {row.label}’s pay">
                         <span class="br-name">{row.label}</span>
                         <span class="br-count">{crewCoverage(row)}{row.ownerRun ? ' · owner' : ''}</span>
                         <span class="br-cut gp-key num mono">{row.profitPerHour != null ? `${money(row.profitPerHour)}/hr` : '—'}</span>
@@ -1025,7 +1025,7 @@
                 {#each byCleaner as row (row.cleaner)}
                   <li>
                     {#if row.key}
-                      <button class="bar-row has-cut is-link" type="button" onclick={() => { close(); openCleaner(row.key); }} aria-label="Open {row.cleaner} pay drill">
+                      <button class="bar-row has-cut is-link" type="button" onclick={() => { close(); openCleaner(row.key); }} aria-label="Open {row.cleaner}’s pay">
                         <span class="br-name">{row.cleaner}</span>
                         <span class="br-count">{row.count} job{row.count === 1 ? '' : 's'}</span>
                         <span class="br-cut num mono">paid {money(row.cut)}</span>
@@ -1060,7 +1060,7 @@
               <ul class="bar-list">
                 {#each byClient as row, i (`c-${row.id ?? i}`)}
                   <li>
-                    <button class="bar-row has-rank is-link" type="button" onclick={() => { close(); openClient(row.id); }} aria-label="Open {row.client?.name || 'client'} drill">
+                    <button class="bar-row has-rank is-link" type="button" onclick={() => { close(); openClient(row.id); }} aria-label="Open {row.client?.name || 'the client'}">
                       <span class="br-rank" aria-hidden="true">{i + 1}</span>
                       <span class="br-name">{row.client?.name || 'Unknown'}</span>
                       <span class="br-count">{row.count} job{row.count === 1 ? '' : 's'}</span>

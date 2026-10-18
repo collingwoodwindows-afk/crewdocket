@@ -1281,7 +1281,7 @@
                 <span class="br-go" aria-hidden="true"></span>
               </div>
             {:else}
-              <button class="bar-row has-mono" type="button" onclick={() => openCleaner(r.key)} aria-label="Open {r.label} payout drill">
+              <button class="bar-row has-mono" type="button" onclick={() => openCleaner(r.key)} aria-label="Open {r.label}’s pay">
                 <span class="br-mono" style="background: {colorFor(r.label)}" aria-hidden="true">{initials(r.label)}</span>
                 <span class="br-name">{r.label}</span>
                 <span class="br-count">{r.count} job{r.count === 1 ? '' : 's'}</span>
@@ -1341,7 +1341,7 @@
       <ul class="bar-list">
         {#each topClients as c, ci (c.id)}
           <li>
-            <button class="bar-row has-mono has-rank" type="button" onclick={() => openClient(c.id)} aria-label="Open {c.name} client drill">
+            <button class="bar-row has-mono has-rank" type="button" onclick={() => openClient(c.id)} aria-label="Open {c.name}">
               <span class="br-rank" aria-hidden="true">{ci + 1}</span>
               <span class="br-mono" style="background: {colorFor(c.name)}" aria-hidden="true">{initials(c.name)}</span>
               <span class="br-name">{c.name}</span>
@@ -1420,7 +1420,7 @@
                 <span class="ph-amt num">{money(r.grossProfit)}</span>
               </div>
             {:else}
-              <button class="ph-row" type="button" onclick={() => openCleaner(r.key)} aria-label="Open {r.label} pay drill">
+              <button class="ph-row" type="button" onclick={() => openCleaner(r.key)} aria-label="Open {r.label}’s pay">
                 <span class="br-mono" style="background: {colorFor(r.label)}" aria-hidden="true">{initials(r.label)}</span>
                 <span class="ph-body">
                   <span class="ph-name">{r.label}</span>

@@ -889,7 +889,7 @@
               <ul class="bar-list">
                 {#each byCleaner as r (r.key)}
                   <li>
-                    <button class="bar-row crew" type="button" onclick={() => { close(); openCleaner(r.key); }} aria-label="Open {r.label} payout drill">
+                    <button class="bar-row crew" type="button" onclick={() => { close(); openCleaner(r.key); }} aria-label="Open {r.label}’s pay">
                       <span class="br-name">{r.label}</span>
                       <span class="br-bar" aria-hidden="true"></span>
                       <span class="br-part part-paid num mono">{money(r.paid)}</span>
@@ -939,7 +939,7 @@
                         <span class="br-amt num mono">{money(r.grossProfit)}</span>
                       </div>
                     {:else}
-                      <button class="bar-row has-rank is-link" type="button" onclick={() => { close(); openCleaner(r.key); }} aria-label="Open {r.label} payout drill">
+                      <button class="bar-row has-rank is-link" type="button" onclick={() => { close(); openCleaner(r.key); }} aria-label="Open {r.label}’s pay">
                         <span class="br-rank" class:top={i === 0} aria-hidden="true">{i + 1}</span>
                         <span class="br-name">{r.label}{r.ownerRun ? ' · owner' : ''}</span>
                         <span class="br-bar" aria-hidden="true"></span>
