@@ -193,6 +193,10 @@ function installMinimalGlobals() {
   ok(/still needs? a price/.test(src) && /None of these have a price yet/.test(src), 'the book says how many services still need a price', S);
   ok(/tradePricing\(tradeKey\(\)\)/.test(src), 'starting over restores the trade\'s own list, not an empty book', S);
   ok(/inputmode="decimal"/.test(src), 'the per-service price box is a decimal keypad on a phone', S);
+  // Your trade: unset words are the business's OWN trade's, not the compiled
+  // window-cleaning defaults, and the trade picker has no default to reset to.
+  ok(/const own = field \? TRADES\[tradeKey\(\)\]\?\.\[field\] : undefined;/.test(src), "trade words fall back to this business's trade", S);
+  ok(/if \(spec\.path === 'trade\.key'\) return \{ \.\.\.spec, default: null \};/.test(src), 'no "reset to Window cleaning" on the trade', S);
 
 }
 

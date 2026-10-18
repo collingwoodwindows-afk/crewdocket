@@ -72,7 +72,7 @@
 
   // The business's trade (its words, and its starting price list), plus every
   // trade's service list for "Add from a trade's list" under the price book.
-  import { tradeKey, tradeName, TRADE_OPTIONS } from '../lib/trades.js';
+  import { tradeKey, tradeName, TRADE_OPTIONS, TRADES } from '../lib/trades.js';
   import { tradeServices, tradePricing } from '../lib/tradePacks.js';
   // Where the business works: its tax, the tax's name and its clock, set in
   // one pick (the province is guessed from the phone at signup).
@@ -237,7 +237,26 @@
   // real picker (see the `select` branch in the field snippet); the six
   // vocabulary rows below it are free text on purpose — an operator whose
   // trade is on the list may still call their people something else.
-  const tradeRows    = $derived(rowsFor('trade'));
+  //
+  // THE TRADE'S OWN WORDS. The manifest's defaults are fixed at compile time
+  // to the first trade's (window cleaning), so a pressure-washing business saw
+  // "cleaner", "clean" and "Window Cleaning" as its current words — while every
+  // other screen said "Technician" and "wash" — and a "Reset to default" back
+  // to Window cleaning on its trade. An unset row shows this business's trade's
+  // word (the one the app is actually using), its reset goes back to that, and
+  // the trade picker has no "default" to reset to.
+  const TRADE_WORD = {
+    'trade.vocabulary.worker': 'worker', 'trade.vocabulary.workerPlural': 'workerPlural',
+    'trade.vocabulary.job': 'job', 'trade.vocabulary.jobPlural': 'jobPlural',
+    'trade.vocabulary.serviceTitle': 'serviceTitle', 'trade.jobMinutes': 'jobMinutes'
+  };
+  const tradeRows    = $derived(rowsFor('trade').map((spec) => {
+    if (spec.path === 'trade.key') return { ...spec, default: null };
+    const field = TRADE_WORD[spec.path];
+    const own = field ? TRADES[tradeKey()]?.[field] : undefined;
+    if (own == null) return spec;
+    return { ...spec, default: own, value: spec.isOverridden ? spec.value : own };
+  }));
   // Texts. One toggle today — whether an inbound reply is forwarded to the
   // owner's phone as a second, billed SMS — beside the month's measured
   // traffic, because the switch and its cost belong on the same screen.
