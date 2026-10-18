@@ -1,5 +1,5 @@
 ﻿<script>
-  import { store, updateClient, patchData, createQuote, createInvoice, canManage, viewerName } from './store.svelte.js';
+  import { store, updateClient, patchData, createQuote, createInvoice, canManage, viewerName, cleanerOptions } from './store.svelte.js';
   import { gmailCompose } from './emailTemplates.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the client
   // statement export is a customer-facing document and must name the operator.
@@ -590,6 +590,9 @@
       };
     }
     if (paidCleans.length) return { val: '—', sub: 'nothing in the last year' };
+    // Done but not paid: the visit happened ("Last wash · Today" sits right
+    // above) — it's the money that hasn't come in.
+    if (doneClientJobs.length) return { val: '—', sub: 'nothing collected yet' };
     return { val: '—', sub: 'no completed visit yet' };
   });
 
@@ -626,7 +629,7 @@
       const left = effectiveCadence - daysSinceLastClean;
       return left <= 0 ? { tone: 'amber', text: 'due now' } : { tone: 'green', text: 'due in ' + inDays(left) };
     }
-    if (daysSinceLastClean != null) return { tone: 'gray', text: `${inDays(daysSinceLastClean)} since last ${jobNoun()}` };
+    if (daysSinceLastClean != null) return { tone: 'gray', text: daysSinceLastClean === 0 ? `last ${jobNoun()} today` : daysSinceLastClean === 1 ? `last ${jobNoun()} yesterday` : `${inDays(daysSinceLastClean)} since the last ${jobNoun()}` };
     return { tone: 'gray', text: `no ${jobNoun({ plural: true })} yet` };
   });
 
@@ -646,6 +649,8 @@
 
   // Who usually cleans them — the crew relationship, not just the money one.
   const usualCrew = $derived.by(() => {
+    // No crew: every visit was the owner's — "Crew · Dana Northfield" said nothing.
+    if (cleanerOptions().length === 0) return '';
     const m = new Map();
     for (const j of doneClientJobs) {
       const c = String(j.cleaner || '').trim();
