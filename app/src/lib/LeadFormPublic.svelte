@@ -203,7 +203,10 @@
             {#if BIZ.tag}<p class="lf-site-tag">{BIZ.tag}</p>{/if}
             {#if area}<p class="lf-site-area"><Icon name="map-pin" size={13} /> Serving {area}</p>{/if}
             {#if about}<p class="lf-site-about">{about}</p>{/if}
-            {#if services.length}
+            <!-- A PRICE list earns its place up here. Without prices it was the
+                 same eleven names as the chips in the form right below it —
+                 every service twice on a phone. -->
+            {#if services.length && pricing}
               <ul class="lf-site-svcs" aria-label="Services">
                 {#each fromPrices as p (p.s)}
                   <!-- On a priced page a service with no price said nothing at
@@ -215,7 +218,12 @@
               {#if pricing}<p class="lf-site-fine">Prices before {taxLabel() || 'tax'}. Pick what you need below for an instant estimate.</p>{/if}
             {/if}
             <div class="lf-site-acts">
-              <button type="button" class="lf-site-btn primary" onclick={toForm}>{pricing ? 'Get an instant estimate' : 'Ask for a quote'}</button>
+              <!-- Only when something stands between it and the form: with
+                   nothing above but the area, it scrolled to the heading
+                   directly beneath it, which says the same words. -->
+              {#if about || (pricing && services.length)}
+                <button type="button" class="lf-site-btn primary" onclick={toForm}>{pricing ? 'Get an instant estimate' : 'Ask for a quote'}</button>
+              {/if}
               {#if BIZ.tel}<a class="lf-site-btn" href={BIZ.tel}><Icon name="phone" size={14} /> Call</a>{/if}
               {#if smsHref}<a class="lf-site-btn" href={smsHref}><Icon name="messages" size={14} /> Text</a>{/if}
               {#if reviewHref}<a class="lf-site-btn" href={reviewHref} target="_blank" rel="noopener"><Icon name="star" size={14} /> Reviews</a>{/if}
