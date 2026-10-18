@@ -519,7 +519,7 @@
     return `Hi ${firstName}, thanks again for choosing ${businessName()}! If you were happy with the work, a quick Google review goes a long way: ${reviewUrl()} - really appreciate it. - ${ownerFirstName()}`;
   });
   async function askForReview() {
-    if (!inv || !c?.phone) { toast.error('Need a client phone'); return; }
+    if (!inv || !c?.phone) { toast.error('Add a phone number for this customer first.'); return; }
     // A review ask is still a text to a customer. Same refusal, same sentence.
     if (consent.blocked) { toast.error(consentSentence(consent)); return; }
     const phone = String(c.phone).replace(/[^\d+]/g, '');

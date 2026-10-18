@@ -81,7 +81,7 @@
     if (busy) return;
     const amt = Number(amount);
     if (!Number.isFinite(amt) || amt <= 0) {
-      toast.error('Enter a positive amount');
+      toast.error('Put in the amount — more than $0.');
       return;
     }
     busy = true;

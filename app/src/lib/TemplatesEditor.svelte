@@ -290,7 +290,7 @@
 
   async function saveDraft() {
     if (!draft.label.trim() || !draft.body.trim()) {
-      toast.error('Label and body are required');
+      toast.error('Give it a name and a message.');
       return;
     }
     saving = true;

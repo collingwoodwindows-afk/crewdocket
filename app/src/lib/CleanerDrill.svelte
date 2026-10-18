@@ -45,7 +45,7 @@
   async function submitExtra() {
     if (extraBusy) return;
     const amt = Number(extraAmount) || 0;
-    if (!amt || amt <= 0) { toast.error('Enter a positive amount'); return; }
+    if (!amt || amt <= 0) { toast.error('Put in the amount — more than $0.'); return; }
     const cash = extraType === 'add' ? (Number(extraCash) || 0) : 0;
     extraBusy = true;
     try {

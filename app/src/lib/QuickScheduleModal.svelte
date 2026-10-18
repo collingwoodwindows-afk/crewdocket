@@ -256,7 +256,7 @@
 
   async function submit() {
     if (busy) return;
-    if (!clientId)   { toast.error('Missing client'); return; }
+    if (!clientId)   { toast.error('Pick a customer first.'); return; }
     if (!date)       { toast.error('Pick a date');    return; }
     busy = true;
     try {

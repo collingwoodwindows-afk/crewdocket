@@ -171,7 +171,7 @@
   }
   async function njSave() {
     if (!nj.clientId) { toast.error('Pick a client'); return; }
-    if (!nj.date)     { toast.error('Date required'); return; }
+    if (!nj.date)     { toast.error('Pick a day for the job.'); return; }
     // parseMoney refuses what it can't read instead of guessing 0 — the old
     // `Number(nj.total) || 0` turned a typed "1,200" into a $0 job, silently.
     const tot = parseMoney(nj.total);

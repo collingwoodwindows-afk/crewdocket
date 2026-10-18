@@ -163,7 +163,7 @@
     ].join('\n');
   });
   async function textInvoiceNative() {
-    if (!linkedInvoice || !c?.phone) { toast.error('Need a client phone + invoice'); return; }
+    if (!linkedInvoice || !c?.phone) { toast.error(!c?.phone ? 'Add a phone number for this customer first.' : 'There’s no invoice for this job yet.'); return; }
     // The button is disabled when they have opted out; this is the second
     // lock, because a keyboard activation or a stale render must not put a
     // text in front of someone who said STOP.
