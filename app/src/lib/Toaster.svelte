@@ -252,7 +252,8 @@
      icon. */
   .toast {
     pointer-events: auto;
-    background: rgba(18,18,21,0.96);
+    /* Solid: at 0.96 the row under a toast still read through it. */
+    background: rgb(18,18,21);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     color: var(--ink-0);

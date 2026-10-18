@@ -1079,6 +1079,8 @@
             {/if}
             {#if outcome.requestedDate}
               <div class="dacc-recap-row"><span>Day you picked</span><span class="wrapv">{longDay(outcome.requestedDate)} · {firstName} will confirm</span></div>
+            {:else if acceptWhen && !bookDate && !outcome.already}
+              <div class="dacc-recap-row"><span>When</span><span class="wrapv">{ACCEPT_TIMINGS.find((t) => t.key === acceptWhen)?.label || acceptWhen} · {firstName} will confirm</span></div>
             {:else if bookDate && !outcome.already}
               <div class="dacc-recap-row dim"><span>Day you picked</span><span class="wrapv">That day just filled up — {firstName} will be in touch to find another.</span></div>
             {/if}
@@ -1103,7 +1105,13 @@
           <p class="dacc-done-sub">{outcome.message || 'Understood — thanks for letting us know.'}</p>
           <p class="dacc-fine">If anything changes — timing, budget, scope — {firstName} is one text away. No hard feelings either way.</p>
         {/if}
-        <p class="dacc-contact">Questions? Call or text {firstName} at <a href={BIZ.tel}>{BIZ.phone}</a>.</p>
+        <!-- With no number on file this read "Call or text Dana at ." — the
+             route that exists, or no line at all. -->
+        {#if BIZ.tel && BIZ.phone}
+          <p class="dacc-contact">Questions? Call or text {firstName} at <a href={BIZ.tel}>{BIZ.phone}</a>.</p>
+        {:else if BIZ.email}
+          <p class="dacc-contact">Questions? Email {firstName} at <a href="mailto:{BIZ.email}?subject={encodeURIComponent('Quote ' + quoteRef)}">{BIZ.email}</a>.</p>
+        {/if}
       </div>
     </section>
   {:else if flow === 'blocked'}
@@ -1195,8 +1203,11 @@
         </div>
         <label class="dacc-field">
           <span class="dacc-field-label">Anything we should know? <span class="dacc-optional">(optional)</span></span>
-          <input class="dacc-input" type="text" bind:value={acceptNote} maxlength="300" autocomplete="off"
-            placeholder="Gate code, best days, a dog in the yard…" disabled={sending} />
+          <!-- Two lines, like the decline note: a single line cut its own
+               hint off at "a dog in the" on a phone, and a gate code plus
+               the best days rarely fits one. -->
+          <textarea class="dacc-input dacc-note" bind:value={acceptNote} maxlength="300" rows="2" autocomplete="off"
+            placeholder="Gate code, best days, a dog in the yard…" disabled={sending}></textarea>
         </label>
         {#if nameErr && !failMsg}<p class="dacc-err" role="alert">Please add your name so we know who this is from.</p>{/if}
         {#if failMsg}<p class="dacc-err" role="alert">{failMsg}</p>{/if}
@@ -1414,7 +1425,7 @@
     </p>
     <p class="doc-foot-line dim">
       {#if siteUrl}<span class="doc-foot-seg"><a href={siteUrl} target="_blank" rel="noopener" data-print-url="off">{siteHost}</a></span>{/if}
-      <span class="doc-foot-seg">{expiryDate ? 'This quote is valid until ' + longDate(expiryDate) : 'Quote valid 30 days from issue date'}</span>
+      {#if !['accepted', 'won', 'declined', 'lost'].includes(stage)}<span class="doc-foot-seg">{expiryDate ? 'This quote is valid until ' + longDate(expiryDate) : 'Quote valid 30 days from issue date'}</span>{/if}
       {#if BIZ.bizNum}<span class="doc-foot-seg">Business # {BIZ.bizNum}</span>{/if}
     </p>
     {#if hostUrl}<p class="doc-foot-line doc-foot-url">{hostUrl}</p>{/if}
@@ -2013,6 +2024,11 @@
     white-space: nowrap;
   }
   .dacc-recap-row .wrapv { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+  /* A long value ("Priya Raman · October 17, 2026") took the auto track and
+     crushed its label to "Acc / ept / ed / by". Rows that wrap their value
+     keep the label whole and let the value take the rest. */
+  .dacc-recap-row:has(.wrapv) { grid-template-columns: auto minmax(0, 1fr); }
+  .dacc-recap-row:has(.wrapv) span:first-child { white-space: nowrap; overflow-wrap: normal; }
   .dacc-recap-row.dim span:first-child { color: var(--ink-3); }
   .dacc-recap-row.dim span:last-child  { color: var(--ink-1); }
   /* What's being agreed to — quote ref as an eyebrow, configuration in ink. */

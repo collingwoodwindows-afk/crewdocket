@@ -17,7 +17,7 @@
   import Icon from '../lib/Icon.svelte';
   import AnimatedNumber from '../lib/AnimatedNumber.svelte';
 
-  import { store, scopedJobs, scopedInvoices, scopedClients, viewerName, canManage } from '../lib/store.svelte.js';
+  import { store, scopedJobs, scopedInvoices, scopedClients, viewerName, canManage, cleanerOptions } from '../lib/store.svelte.js';
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import { openJob, openLead, openClient, openOwner, openInvoice, openQuote } from '../lib/drills.svelte.js';
   import { comms, startThreadsSubscription, normalizePhone, formatPhone } from '../lib/comms.svelte.js';
@@ -463,6 +463,19 @@
         }
       }
     }
+    // Quotes a customer said yes to — the moment the week's money moved.
+    // Admin only, with the invoices: it's a price.
+    if (isAdmin) {
+      for (const q of (store.quotes || [])) {
+        if ((q.status === 'accepted' || q.status === 'won') && q.acceptedAt) {
+          events.push({
+            kind: 'quote-won',
+            ts: typeof q.acceptedAt === 'string' ? q.acceptedAt : (q.acceptedAt.toMillis ? q.acceptedAt.toMillis() : Date.now()),
+            q
+          });
+        }
+      }
+    }
     // Recent leads (createdAt)
     for (const l of leads) {
       const ts = l.createdAt || l.updatedAt;
@@ -483,7 +496,7 @@
     // Resolve client names only for the 10 survivors, not every event.
     return events.slice(0, 10).map(ev => ev.kind === 'lead-new'
       ? ev
-      : { ...ev, c: clientById.get(ev.kind === 'job-done' ? ev.j.clientId : ev.i.clientId) });
+      : { ...ev, c: clientById.get(ev.kind === 'job-done' ? ev.j.clientId : ev.kind === 'quote-won' ? ev.q.clientId : ev.i.clientId) });
   });
 
   function timeAgo(ts) {
@@ -639,11 +652,12 @@
     return { date, count: jobs.filter((j) => j.date === date && j.status !== 'cancelled').length };
   });
   // "tomorrow" mid-sentence; a weekday or a date keeps its capital.
-  const nextDayWord = $derived.by(() => {
-    if (!nextAfterPicked) return '';
-    const rd = relativeDay(nextAfterPicked.date);
+  // (Lower-casing the whole thing made "picked fri, oct 9".)
+  const dayInLine = (iso) => {
+    const rd = relativeDay(iso);
     return /^(Today|Tomorrow|Yesterday)$/.test(rd) ? rd.toLowerCase() : rd;
-  });
+  };
+  const nextDayWord = $derived(nextAfterPicked ? dayInLine(nextAfterPicked.date) : '');
   const showNextLabel = $derived(nextAfterPicked
     ? `Show ${nextDayWord} · ${nextAfterPicked.count} job${nextAfterPicked.count === 1 ? '' : 's'}` : '');
 
@@ -998,7 +1012,7 @@
         fact: [
           railSeg(money(staleQuotesTotal)),
           railSeg(cn?.name || top.clientName || top.contactName || 'Quote #' + (top.num ?? top.id)),
-          railSeg(`sent ${relativeDay(top.sentAt || top.date)}`, 'dim')
+          railSeg(`sent ${dayInLine(top.sentAt || top.date)}`, 'dim')
         ],
         count: staleQuotes.length,
         aria: 'Open the coldest quote',
@@ -1026,7 +1040,7 @@
         fact: [
           railSeg(cn?.name || top.clientName || 'A customer'),
           railSeg(`${relativeDay(top.date)} → ${relativeDay(top.changeAsk.date)}`),
-          ...(top.changeAsk.at ? [railSeg(`asked ${relativeDay(top.changeAsk.at).toLowerCase()}`, 'dim')] : [])
+          ...(top.changeAsk.at ? [railSeg(`asked ${dayInLine(top.changeAsk.at)}`, 'dim')] : [])
         ],
         count: dayAsks.length,
         aria: 'Open the job they asked to move',
@@ -1071,8 +1085,8 @@
         fact: [
           railSeg(cn?.name || top.clientName || top.contactName || 'Quote #' + (top.num ?? top.id)),
           railSeg(money(Number(top.acceptedTotal) || quoteValue(top))),
-          railSeg(top.acceptedAt ? `accepted ${relativeDay(top.acceptedAt)}` : 'accepted', 'dim'),
-          ...(top.requestedDate ? [railSeg('picked ' + relativeDay(top.requestedDate).toLowerCase())]
+          railSeg(top.acceptedAt ? `accepted ${dayInLine(top.acceptedAt)}` : 'accepted', 'dim'),
+          ...(top.requestedDate ? [railSeg('picked ' + dayInLine(top.requestedDate))]
             : wantsItLine(top.acceptedTiming) ? [railSeg(wantsItLine(top.acceptedTiming).toLowerCase().replace(/^wants it asap$/, 'wants it ASAP'))] : [])
         ],
         count: acceptedToBook.length,
@@ -1107,7 +1121,7 @@
         fact: [
           railSeg(cn?.name || top.clientName || top.contactName || 'Quote #' + (top.num ?? top.id)),
           railSeg(money(quoteValue(top))),
-          railSeg(`opened ${relativeDay(top.lastViewedAt || top.viewedAt)}`, 'dim')
+          railSeg(`opened ${dayInLine(top.lastViewedAt || top.viewedAt)}`, 'dim')
         ],
         count: openedNoAnswer.length,
         aria: 'Open the quote they looked at',
@@ -1680,7 +1694,7 @@
                     <!-- Days past DUE, not days since issue: the aging dot above
                          ranks by issue age, but the word "overdue" must carry the
                          same number the customer's own invoice prints. -->
-                    <span class="nw invoice-age">· {daysPastDue(inv.date)}d overdue</span>
+                    <span class="nw invoice-age">· {daysPastDue(inv.date)} {daysPastDue(inv.date) === 1 ? 'day' : 'days'} overdue</span>
                   {/if}
                   <!-- Did it go out / have they seen it (markInvoiceSent, shareViewed)? -->
                   <span class="nw">· {inv.viewedAt ? 'opened' : inv.sentAt ? 'sent' : 'not sent'}</span>
@@ -1764,13 +1778,14 @@
            These used to be bordered cards with tinted icon tiles, which gave
            "status changed" the same visual cost as the money above it. -->
       <ul class="activity-feed">
-        {#each activity as ev, i (`${ev.kind}-${ev.j?.id ?? ev.i?.id ?? ev.l?.id ?? i}`)}
+        {#each activity as ev, i (`${ev.kind}-${ev.j?.id ?? ev.i?.id ?? ev.q?.id ?? ev.l?.id ?? i}`)}
           <!-- Every row opens what it's about: the job, the invoice, the lead. -->
           <li><button type="button" class="activity-row" data-kind={ev.kind}
-            onclick={() => ev.kind === 'job-done' ? openJob(ev.j.id) : ev.kind === 'inv-paid' ? openInvoice(ev.i.id) : openLead(ev.l.id)}>
+            onclick={() => ev.kind === 'job-done' ? openJob(ev.j.id) : ev.kind === 'inv-paid' ? openInvoice(ev.i.id) : ev.kind === 'quote-won' ? openQuote(ev.q.num ?? ev.q.id) : openLead(ev.l.id)}>
             <span class="activity-icon">
               {#if ev.kind === 'job-done'}<Icon name="check-circle" size={12} />{/if}
               {#if ev.kind === 'inv-paid'}<Icon name="dollar" size={12} />{/if}
+              {#if ev.kind === 'quote-won'}<Icon name="quote" size={12} />{/if}
               {#if ev.kind === 'lead-new'}<Icon name="leads" size={12} />{/if}
             </span>
             <span class="activity-text">
@@ -1778,10 +1793,16 @@
                 <!-- Who did the work (the job's crew), not who pressed Done —
                      the office often marks a crew member's job done. -->
                 <strong>{ev.c?.name || 'Job'}</strong> {ev.j.cleaner ? 'done' : 'marked done'}
-                {#if ev.j.cleaner}<span class="activity-dim nw">by {displayCleaner(ev.j.cleaner)}</span>{/if}
+                <!-- On a one-person business "by Dana Northfield" names the
+                     reader on every row — the work is the useful half. -->
+                {#if ev.j.cleaner && cleanerOptions().length > 0}<span class="activity-dim nw">by {displayCleaner(ev.j.cleaner)}</span>
+                {:else if ev.j.service}<span class="activity-dim">· {ev.j.service}</span>{/if}
               {/if}
               {#if ev.kind === 'inv-paid'}
                 <strong>{ev.c?.name || 'Client'}</strong> paid invoice <span class="mono activity-dim">#{ev.i.id}</span>
+              {/if}
+              {#if ev.kind === 'quote-won'}
+                <strong>{ev.c?.name || ev.q.clientName || ev.q.contactName || 'A customer'}</strong> accepted quote <span class="mono activity-dim">#{ev.q.num ?? ev.q.id}</span>
               {/if}
               {#if ev.kind === 'lead-new'}
                 New lead from <strong>{ev.l.name || 'someone'}</strong>
@@ -1795,6 +1816,7 @@
                      as their job sheet and the calendar. -->
                 {#if ev.kind === 'job-done' && ev.j.total}{isAdmin ? money(ev.j.total) : money(jobCut(ev.j))}{/if}
                 {#if ev.kind === 'inv-paid' && ev.i.total}{money(invoiceDue(ev.i))}{/if}
+                {#if ev.kind === 'quote-won'}{money(Number(ev.q.acceptedTotal) || quoteValue(ev.q))}{/if}
               </span>
               <span class="activity-ts">{timeAgo(ev.ts)}</span>
             </span>
@@ -2257,7 +2279,9 @@
   .invoice-meta {
     display: flex;
     align-items: center;
-    gap: 7px;
+    /* Each part opens with its own "· ", so the gap is one word-space —
+       7px read as "Today  · opened". */
+    gap: 0.3em;
     min-width: 0;
     font-size: var(--t-xs);
     font-weight: 500;

@@ -68,7 +68,7 @@ import { route, navigate } from './router.svelte.js';
 import { store } from './store.svelte.js';
 import { openQuote, openInvoice } from './drills.svelte.js';
 import { isInvoicePaid } from './pay.js';
-import { invoiceDue, money, daysSince } from './format.js';
+import { invoiceDue, money, moneyExact, daysSince } from './format.js';
 import {
   notify, rankInbound, rankLead, rankEmail, chime, primeAudioOnGesture,
   notifySeen, offerNotifyPermission, notifyState, levelRank,
@@ -481,7 +481,8 @@ function deliverQuote(q, outcome) {
   const num = q.num ?? q.id;
   const amount = Number(q.grand) || Number(q.total) || 0;
   const head = outcome === 'accepted' ? 'Quote accepted' : 'Quote declined';
-  const body = amount > 0 ? `${who} · ${money(amount)} · #${num}` : `${who} · #${num}`;
+  // To the cent: "$893" for a $892.70 quote is a figure the customer never saw.
+  const body = amount > 0 ? `${who} · ${moneyExact(amount)} · #${num}` : `${who} · #${num}`;
   const res = notify({
     id: 'quote:' + q.id,
     channel: 'quote',
