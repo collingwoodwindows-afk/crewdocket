@@ -785,7 +785,7 @@
           sub={`${unpaidCount} open invoice${unpaidCount === 1 ? '' : 's'}`} />
       </button>
       <button class="cmd-metric" class:active={filter === 'overdue'} type="button" onclick={() => setFilter('overdue')} aria-label="Show overdue invoices">
-        <Metric label="Overdue · 14d+" value={money(overdueTotal)} tone={overdueCount > 0 ? 'negative' : 'neutral'}
+        <Metric label="Overdue 14+ days" value={money(overdueTotal)} tone={overdueCount > 0 ? 'negative' : 'neutral'}
           sub={overdueCount === 0 ? 'nothing past 14 days' : `${overdueCount} invoice${overdueCount === 1 ? '' : 's'}`} />
       </button>
       <div class="cmd-metric cmd-metric-static">
@@ -1072,7 +1072,8 @@
             {:else}
               <span class="flag"><span class="flag-dot" aria-hidden="true"></span>no collector</span>
             {/if}
-          {:else if cleaner}
+          {:else if cleaner && cleanerOptions().length > 0}
+            <!-- A one-person business: the owner's own name on every row. -->
             <span class="crew-txt">{cleaner}</span>
             {#if inv.payMethod && !isCash}<span class="crew-sub">· {payMethodLabel(inv.payMethod)}</span>{/if}
           {:else if inv.payMethod}
@@ -1088,7 +1089,9 @@
         <span class="cell-right cell-date">
           {#if inv.date}
             <span class="cell-date-rel" class:cell-date-late={overdue}>{relativeDay(inv.date)}</span>
-            {#if !paid}<span class="cell-age">{daysSince(inv.date)}d</span>{/if}
+            <!-- The age, in words, once the date itself stops saying it
+                 ("Today 0d", "Monday 5d" said it twice). -->
+            {#if !paid && daysSince(inv.date) > 6}<span class="cell-age">{daysSince(inv.date)} days</span>{/if}
           {:else}<span class="crew-sub">—</span>{/if}
           <!-- MONEY OWED BACK OUTRANKS EVERY OTHER TOKEN ON THIS ROW. A
                refund is the one state where the business is the debtor, and it
