@@ -732,7 +732,7 @@
           writes.push({ path: `${base}.custom`, value: true, audit: false });
           writes.push({ path: `${base}.hidden`, value: null, audit: false });
           writes.push({ path: `${base}.unit`, value: unit, audit: false });
-          writes.push({ path: `${base}.icon`, value: CATALOG_ICONS.includes(row.icon) ? row.icon : 'sparkle', audit: false });
+          writes.push({ path: `${base}.icon`, value: CATALOG_ICONS.includes(row.icon) ? row.icon : 'jobs', audit: false });
           // The audit line rides on the last write of the service: its price
           // when it has one, its name when it does not.
           writes.push(priced
