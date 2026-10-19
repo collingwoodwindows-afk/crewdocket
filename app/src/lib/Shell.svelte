@@ -874,9 +874,9 @@
              floating above the quick-add disc; it is a toolbar glyph now, and
              Cmd/Ctrl+I still opens it. AuthedRoot listens for the event. -->
         <button class="tb-assist" type="button"
-          title="Ask the assistant ({MOD_KEY}+I)" aria-label="Ask the assistant"
+          title="Ask a question ({MOD_KEY}+I)" aria-label="Ask a question"
           onclick={() => window.dispatchEvent(new CustomEvent('assistant:open'))}>
-          <Icon name="sparkle" size={14} />
+          <Icon name="pulse" size={14} />
         </button>
       {/if}
 

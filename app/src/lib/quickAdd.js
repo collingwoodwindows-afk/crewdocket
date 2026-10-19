@@ -82,9 +82,11 @@ export const QUICK_ITEMS = {
   lead:     { key: 'lead',     label: 'New lead',     hint: 'Capture an enquiry',      icon: 'leads',    onclick: () => createVia('quickadd:lead', newLead) },
   campaign: { key: 'campaign', label: 'New campaign', hint: 'Templated mass text',     icon: 'send',     onclick: () => fire('bulksms:open') },
   expense:  { key: 'expense',  label: 'Log expense',  hint: 'Materials, fuel, dump fees', icon: 'dollar', onclick: () => fire('quickadd:expense') },
-  daysheet: { key: 'daysheet', label: 'Day sheet',    hint: 'Route · weather · flags', icon: 'sun',      onclick: () => brainSheet('open:daysheet') },
-  chase:    { key: 'chase',    label: 'Chase queue',  hint: 'Money · quotes · leads',  icon: 'bell',     onclick: () => brainSheet('open:chasequeue') },
-  assistant:{ key: 'assistant', label: 'Ask the assistant', hint: 'Numbers, lookups, drafts', icon: 'sparkle', onclick: () => fire('assistant:open') }
+  daysheet: { key: 'daysheet', label: 'Day sheet',    hint: 'Today’s stops, in order', icon: 'sun',      onclick: () => brainSheet('open:daysheet') },
+  chase:    { key: 'chase',    label: 'Chase queue',  hint: 'Who to follow up today', icon: 'bell',     onclick: () => brainSheet('open:chasequeue') },
+  // No sparkle: without an AI key this is a lookup tool, and the sparkle is
+  // kept for real AI only.
+  assistant:{ key: 'assistant', label: 'Ask a question', hint: 'What’s owed, who’s booked, what’s next', icon: 'pulse', onclick: () => fire('assistant:open') }
 };
 
 // The route's own noun rises to the top of the list: on /quotes the first row
