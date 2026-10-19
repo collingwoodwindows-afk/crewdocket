@@ -701,7 +701,9 @@ export function renderTemplate(body, ctx) {
   // CONTEXT pass — facts about the customer, supplied per send by the caller.
   return withIdentity
     .replace(/\{name\}/g,    ctx?.name    || 'there')
-    .replace(/\{date\}/g,    ctx?.date    || '')
+    // {date} always sits mid-sentence ("your wash - tomorrow at 9am"), so the
+    // near-day words come in lower case; a weekday or a date keeps its capital.
+    .replace(/\{date\}/g,    String(ctx?.date || '').replace(/^(Today|Tomorrow|Yesterday)$/, (m) => m.toLowerCase()))
     .replace(/\{time\}/g,    ctx?.time    || '')
     .replace(/\{service\}/g, serviceInText(ctx?.service) || 'service')
     .replace(/\{total\}/g,   ctx?.total   || '');
