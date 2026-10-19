@@ -632,7 +632,7 @@
     <section class="doc-after">
       <p class="doc-after-eyebrow">That's everything</p>
       <p class="doc-after-lead">
-        Nothing further is owed{invNum ? ' on invoice #' + invNum : ''} — this page is your receipt, and it keeps working. Save or print a copy any time from the button at the top.
+        Nothing further is owed{invNum ? ' on invoice #' + invNum : ''}<span class="rc-screen"> — this page is your receipt, and it keeps working. Save or print a copy any time from the button at the top</span>.
       </p>
       <!-- "VISIT", NOT "CLEAN". This same component prints Sam's snow
            invoices now, and a plow customer reading "Book your next clean" on
@@ -677,7 +677,7 @@
            entirely when none do. -->
       {#if BIZ.phone || BIZ.email}
         <p class="doc-after-print" aria-hidden="true">
-          Questions about invoice #{invNum}? {[BIZ.phone ? 'Call ' + BIZ.phone : '', BIZ.email ? 'email ' + BIZ.email : ''].filter(Boolean).join(' or ')}.
+          Questions about invoice #{invNum}? {[BIZ.phone ? 'Call ' + BIZ.phone : '', BIZ.email ? (BIZ.phone ? 'email ' : 'Email ') + BIZ.email : ''].filter(Boolean).join(' or ')}.
         </p>
       {/if}
     </section>
@@ -1611,4 +1611,6 @@
   @keyframes stickyUp { from { transform: translateY(100%); } to { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .sticky-cta { animation: none; } }
   @media print { .sticky-cta { display: none !important; } }
+  /* "Save or print a copy from the button at the top" — paper has no button. */
+  @media print { .rc-screen { display: none; } }
 </style>
