@@ -25,7 +25,7 @@ ok(/<button class="new-btn" type="button" onclick=\{\(\) => window\.dispatchEven
 ok(/if \(isJobDone\(j\) && isJobPaid\(j\)\) e\.revenue \+= Number\(j\.total\) \|\| 0;/.test(src), 'revenue = done and paid, as on the client sheet');
 ok(/else if \(!isJobDone\(j\)\) e\.booked \+= Number\(j\.total\) \|\| 0;/.test(src), 'work not done yet is "booked"');
 ok(/\{money\(c\._booked\)\}/.test(src) && /'booked · '/.test(src), 'the row says so (the figure, then "booked · 1 job" under it)');
-ok(/if \(!isJobDone\(j\) \|\| !isJobPaid\(j\)\) continue;/.test(src.slice(src.indexOf('const monthlyRevenue'))), 'the month trend counts the same money');
+ok(!/delta=\{revTrend\}/.test(src) && !src.includes('const monthlyRevenue'), 'no month-over-month chip beside the lifetime figure');
 ok(/enriched\.length <= 6 \? \[\] :/.test(src), 'no "Top relationships" strip for a short book');
 
 const drill = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'ClientDrill.svelte'), 'utf8');

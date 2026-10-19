@@ -458,38 +458,8 @@
   // the rebook radar strip. They read the same store data the logic above
   // does and never alter how anything is computed, filtered, or written.
 
-  // Last-two-month revenue buckets from job.date — drives the coarse
-  // month-over-month trend chip on the Lifetime revenue Metric (a delta,
-  // not a chart). Pure read of store.jobs.
-  const monthKeys = (() => {
-    const out = [];
-    const d = new Date();
-    d.setDate(1);
-    for (let i = 11; i >= 0; i--) {
-      const m = new Date(d.getFullYear(), d.getMonth() - i, 1);
-      out.push(m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0'));
-    }
-    return out;
-  })();
-  const monthIdx = new Map(monthKeys.map((k, i) => [k, i]));
-  const monthlyRevenue = $derived.by(() => {
-    const out = new Array(12).fill(0);
-    for (const j of store.jobs) {
-      if (!isJobDone(j) || !isJobPaid(j)) continue;
-      const key = String(j.date || '').slice(0, 7);
-      if (monthIdx.has(key)) out[monthIdx.get(key)] += Number(j.total) || 0;
-    }
-    return out;
-  });
-  // Coarse month-over-month revenue trend for the KPI chip. Guarded so a zero
-  // prior month doesn't produce Infinity — falls back to null (no chip).
-  const revTrend = $derived.by(() => {
-    const s = monthlyRevenue;
-    const cur = s[s.length - 1] || 0;
-    const prev = s[s.length - 2] || 0;
-    if (prev <= 0) return null;
-    return Math.round(((cur - prev) / prev) * 1000) / 10;
-  });
+  // (The month-over-month chip and the twelve buckets behind it went
+  // 2026-10-19: a monthly delta beside a lifetime figure.)
 
   // Hero relationship rail — the top revenue clients, surfaced as calm
   // cards: avatar, VIP marker, lifetime revenue, and the relationship facts
@@ -582,8 +552,9 @@
           value={money(totalRevenue)}
           sub={filtered.length === bookCount ? `${bookCount} ${bookCount === 1 ? 'client' : 'clients'}` : `${filtered.length} of ${bookCount} shown`}
           tone="gold"
-          delta={revTrend}
         />
+        <!-- No delta chip: the figure is lifetime, the chip was month over
+             month — "$970 +113%" read as the lifetime number doubling. -->
       {/if}
       <Metric
         label="Outstanding"
@@ -601,9 +572,9 @@
       {/if}
       {#if bookCount >= 5 || overdueCount > 0}
         <Metric
-          label="Rebook radar"
+          label="Due for a visit"
           value={String(overdueCount)}
-          sub={overdueCount > 0 ? money(rebookValue) + ' of past business' : 'everyone is current'}
+          sub={overdueCount > 0 ? money(rebookValue) + ' of past business' : 'nobody is overdue'}
           tone={overdueCount > 0 ? 'gold' : 'neutral'}
         />
       {/if}
@@ -733,11 +704,14 @@
                 </span>
                 <span class="rf-k">last {jobNoun()}</span>
               </span>
-              <span class="rel-fact">
-                <!-- A dash where there's an answer: too few visits to call a rhythm. -->
-                <span class="rf-v" class:rf-quiet={!c._cadence}>{c._cadence ? 'about every ' + overdueLabel(c._cadence) : 'not enough visits yet'}</span>
-                <span class="rf-k">visit rhythm</span>
-              </span>
+              <!-- The rhythm only once there is one: three cards each saying
+                   "not enough visits yet" was the same nothing three times. -->
+              {#if c._cadence}
+                <span class="rel-fact">
+                  <span class="rf-v">about every {overdueLabel(c._cadence)}</span>
+                  <span class="rf-k">visit rhythm</span>
+                </span>
+              {/if}
             </span>
           </button>
         {/each}
@@ -752,7 +726,7 @@
   {#if rebookList.length > 0}
     <Panel span={topClients.length > 0 ? 4 : 12} tone="cobalt" class="cli-radar">
       {#snippet header()}
-        <span class="eyebrow radar-eye">Rebook radar</span>
+        <span class="eyebrow radar-eye">Due for a visit</span>
         <span class="radar-count">{overdueCount}</span>
       {/snippet}
 
@@ -931,7 +905,7 @@
 
               <span class="cli-stat cli-lastcell" data-tone={rTone}>
                 <span class="cli-stat-val cli-last">
-                  {#if c._last}<span class="dot-recency" data-tone={rTone}></span>{recencyLabel(lastDays)}{:else}<span class="cli-muted">never</span>{/if}
+                  {#if c._last}<span class="dot-recency" data-tone={rTone}></span>{recencyLabel(lastDays)}{:else}<span class="cli-muted">not yet</span>{/if}
                 </span>
                 <span class="cli-stat-label">last {jobNoun()}</span>
               </span>
@@ -1031,7 +1005,6 @@
      and left this the one search field in the app that still zoomed iOS on
      focus. Deleted. Only the right-alignment below is genuinely this page's:
      the controls sit opposite the title here, not under it. */
-  .cmd-controls { justify-content: flex-end; }
 
   .cmd-sort {
     display: inline-flex;
@@ -1815,5 +1788,4 @@
        ones and out-specifies this, which is exactly what we want. */
     .cmd-metrics > :global(.metric) { padding-left: var(--s-3); }
   }
-  .rf-quiet { color: var(--ink-3); font-weight: 500; }
 </style>
