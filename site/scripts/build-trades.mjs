@@ -172,7 +172,7 @@ ${notif('ts-left', '2h ago', `New request: ${s.client}`, s.req, `A phone alert, 
             <span class="home" aria-hidden="true"></span>
           </div>
         </div></div>
-${notif('ts-right', 'now', `Quote ${s.num} accepted by ${s.client}`, `Total ${s.total} · ${s.pkg}.`, `A phone alert: Quote ${s.num} accepted by ${s.client}. Total ${s.total}, ${s.pkg}.`)}
+${notif('ts-right', 'now', `Quote #${s.num} accepted by ${s.client}`, `Total ${s.total} · ${s.pkg}.`, `A phone alert: Quote #${s.num} accepted by ${s.client}. Total ${s.total}, ${s.pkg}.`)}
       </div>`;
 }
 

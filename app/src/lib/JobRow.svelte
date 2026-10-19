@@ -2,7 +2,7 @@
   import { fmtTime, money, displayCleaner, clockTime } from './format.js';
   import { openJob } from './drills.svelte.js';
   import { longPress } from './comms/ui.js';
-  import { isJobDone, isJobPaid, isJobCash } from './pay.js';
+  import { isJobDone, isJobPaid, isJobCash, jobCut } from './pay.js';
   import QuickContacts from './QuickContacts.svelte';
   import CashBadge from './CashBadge.svelte';
   import CrewKnows from './CrewKnows.svelte';
@@ -22,6 +22,10 @@
   const isConfirmed = $derived(job.status === 'confirmed');
   const isPaid      = $derived(isJobPaid(job));
   const isCash      = $derived(isJobCash(job));
+  // A crew member sees what the job pays THEM — never the customer's price.
+  // The header above this list already says "Your pay today $57"; a row
+  // reading "$190" under it leaked the price the crew is never shown.
+  const amount      = $derived(canManage() ? job.total : jobCut(job));
   // On a crew member's own list every row said their own name ("Mow ·
   // Jules"). Their name is only news when it is somebody else's — a shared
   // job, or a manager reading the board.
@@ -125,7 +129,7 @@
          week ledger on the Dashboard swaps its cells the same way. -->
     <div class="row-headline">
       <div class="row-name">{client?.name || job.clientName || 'Unknown'}</div>
-      <div class="row-amount row-amount--head">{money(job.total)}</div>
+      <div class="row-amount row-amount--head">{money(amount)}</div>
     </div>
     {#if job.service || client?.service || client?.address || crewLabel}
       <!-- One meta line: service · crew · address. Each part carries its own
@@ -180,7 +184,7 @@
       {/if}
     </div>
 
-    <div class="row-amount row-amount--side">{money(job.total)}</div>
+    <div class="row-amount row-amount--side">{money(amount)}</div>
 
     <!-- Reserved action slot — always the same width, whether or not this
          client has a phone or an address. Quiet at rest, full on intent. -->

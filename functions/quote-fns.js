@@ -205,7 +205,7 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
         logger.error('quoteAccept REFUSED — the quote no longer prices to the page the customer read', {
           org, num, check: drift.kind, serverTotal: drift.server, pageTotal: drift.customer
         });
-        await sendPush(org, 'quote', `Quote ${num} couldn't be accepted`,
+        await sendPush(org, 'quote', `Quote #${num} couldn't be accepted`,
           `${name || 'The customer'} tried to accept at ${money(drift.customer)}, but the quote now prices at ${money(drift.server)}. Re-send the link and give them a call.`,
           pushData);
         return res.status(409).json({ ok: false, code: 'price-changed', message: MSG.priceChanged });
@@ -297,7 +297,7 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
 
     // ── 4. A fresh answer — the office hears about it exactly once ───────
     if (outcome.action === 'accepted') {
-      await sendPush(org, 'quote', `Quote ${num} accepted by ${name}`,
+      await sendPush(org, 'quote', `Quote #${num} accepted by ${name}`,
         `Total ${money(figures.total)}` +
         (figures.hasLadder ? `, deposit ${money(figures.deposit)} to collect` : '') +
         packageNote(sel) + '.' +
@@ -314,7 +314,7 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
         message: MSG.acceptedThanks
       });
     }
-    await sendPush(org, 'quote', `Quote ${num} declined${name ? ' by ' + name : ''}`,
+    await sendPush(org, 'quote', `Quote #${num} declined${name ? ' by ' + name : ''}`,
       (declineReason ? { price: 'The price.', competitor: 'Went with someone else.', timing: 'Not right now.', other: 'Something else.' }[declineReason] : 'No reason given.') +
       (declineNote ? ' ' + declineNote.slice(0, 80) : ''),
       pushData);

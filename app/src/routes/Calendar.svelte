@@ -1714,7 +1714,8 @@
                         {#if j.service}{' · '}{j.service}{/if}
                       </span>
                     </span>
-                    <span class="ag-amt num">{money(j.total)}</span>
+                    <!-- Crew read their pay here, the way Home and Jobs do. -->
+                    <span class="ag-amt num">{money(isAdmin ? j.total : jobCut(j))}</span>
                   </button>
                   {#if isAdmin}
                     <button
@@ -2092,7 +2093,7 @@
                     </span>
                     <span class="sj-amount">
                       {#if isJobCash(j)}<span class="sj-cash-dot" title="Paid in cash · {j.cashCollector ? displayCleaner(j.cashCollector) + ' collected' : 'collector unset'}"></span>{/if}
-                      {money(j.total)}
+                      {money(isAdmin ? j.total : jobCut(j))}
                     </span>
                     {#if isAdmin}
                       <button
@@ -3177,7 +3178,9 @@
     height: 1px;
     background: var(--accent);
     pointer-events: none;
-    z-index: 2;
+    /* Under the job cards: drawn over them it struck through the service
+       and crew name of whatever was on right now. */
+    z-index: 0;
   }
   .now-dot {
     position: absolute;
@@ -3239,6 +3242,8 @@
     .hour-add:hover .ha-label { opacity: 1; }
   }
   .hour-slots {
+    position: relative;
+    z-index: 1;
     padding: 0 0 0 2px;
     display: flex;
     flex-direction: column;

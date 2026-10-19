@@ -374,6 +374,7 @@ p { margin: 0; }
 
 .st-schedule { margin-top: 72px; }
 .st-schedule .window { width: 100%; }
+.st-schedule .sched-phone { display: none; }
 .st-schedule .zoom { position: absolute; right: -2%; bottom: -8%; width: min(620px, 54%); }
 
 .st-crew { display: grid; grid-template-columns: 300px 300px; justify-content: center; align-items: start; }
@@ -407,6 +408,8 @@ p { margin: 0; }
   .st-crew .device { width: 76%; max-width: 300px; }
   .st-schedule { margin-top: 44px; }
   .st-schedule .zoom { display: none; }
+  .st-schedule .window { display: none; }
+  .st-schedule .sched-phone { display: block; width: 76%; max-width: 300px; margin: 0 auto; }
 }
 
 .stack-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 80px; align-items: end; }

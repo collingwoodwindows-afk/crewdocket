@@ -1008,8 +1008,8 @@
         title={c ? c.name : (job.service || 'Job')}
         avatarText={c ? initials(c.name) : null}
         avatarColor={c ? colorFor(c.name) : null}
-        amount={moneyExact(headlineAmount)}
-        amountSub={headlineAmount === 0 ? 'no charge' : (isPaid ? 'paid' : (linkedInvoice ? 'owing · invoice #' + (linkedInvoice.num ?? linkedInvoice.id) : 'unpaid'))}
+        amount={moneyExact(canEdit ? headlineAmount : myCut)}
+        amountSub={!canEdit ? 'your pay' : headlineAmount === 0 ? 'no charge' : (isPaid ? 'paid' : (linkedInvoice ? 'owing · invoice #' + (linkedInvoice.num ?? linkedInvoice.id) : 'unpaid'))}
         bind:active={tab}
         tabs={tabsDef}
         facts={[
