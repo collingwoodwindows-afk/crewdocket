@@ -112,8 +112,13 @@ function bootGraph() {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [svelte(), bootGraph()],
+  // DEV ONLY. The sample server (5320) and the emulator server (5321, --mode
+  // emulators) run side by side from this folder; sharing one deps cache, a
+  // re-bundle by either left the other's open pages asking for a bundle hash
+  // that no longer existed ("504 Outdated Optimize Dep" → "Couldn't open").
+  cacheDir: mode === 'emulators' ? 'node_modules/.vite-emulators' : 'node_modules/.vite',
   base: '/',
   server: { port: Number(process.env.PORT) || 5320 },
   // DEV ONLY. These are reached only from lazy chunks, so the dev server
@@ -137,4 +142,4 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 250
   }
-});
+}));
