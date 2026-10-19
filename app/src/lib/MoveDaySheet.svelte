@@ -221,7 +221,7 @@
                 {#if texted.has(r.id)}
                   <span class="mt-done"><Icon name="check" size={12} /> {texted.get(r.id) === 'sent' ? 'Sent' : texted.get(r.id) === 'messages' ? 'Opened in Messages' : texted.get(r.id) === 'copied' ? 'Copied' : 'Done'}</span>
                 {:else if r.reach.blocked}
-                  <span class="mt-flag"><i class="dot red"></i>Opted out of texts{#if r.phone} · <a href="tel:{r.phone}">Call {formatPhone(r.phone)}</a>{/if}</span>
+                  <span class="mt-flag"><i class="dot red"></i>Opted out of texts{#if r.phone}{' · '}<a href="tel:{r.phone}">Call {formatPhone(r.phone)}</a>{/if}</span>
                 {:else if !r.reach.sendable}
                   <span class="mt-flag"><i class="dot"></i>No mobile number on file</span>
                 {:else}

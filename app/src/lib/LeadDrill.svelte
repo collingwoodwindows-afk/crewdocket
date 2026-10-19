@@ -789,7 +789,7 @@
                   {#if campaignRead.repliedAfter}
                     <p class="reach-reply">
                       <i class="pd" data-tone="cobalt"></i>
-                      Their last message came in after “{campaignRead.latest.name}”{#if leadThread?.lastMsgPreview} — “{leadThread.lastMsgPreview}”{/if}
+                      Their last message came in after “{campaignRead.latest.name}”{#if leadThread?.lastMsgPreview}{' — '}“{leadThread.lastMsgPreview}”{/if}
                     </p>
                   {/if}
                 {/if}

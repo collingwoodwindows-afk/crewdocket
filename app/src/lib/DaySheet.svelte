@@ -1542,7 +1542,7 @@
             {#each sendReport.failed as f (f.name)}
               <span class="ds-foot-gap">
                 <span class="flag-dot red" aria-hidden="true"></span>
-                <span class="ds-foot-gap-text">{f.name} didn’t get it{#if f.of > 1 && f.got > 0} — {f.got} of {f.of} parts arrived{/if} — {f.why}</span>
+                <span class="ds-foot-gap-text">{f.name} didn’t get it{#if f.of > 1 && f.got > 0}{' — '}{f.got} of {f.of} parts arrived{/if} — {f.why}</span>
               </span>
             {/each}
             {#if sendReport.ok.length > 0}

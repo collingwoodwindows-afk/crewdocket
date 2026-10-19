@@ -871,7 +871,7 @@
            two disagreed the moment either was unset, and the split form left
            "Call or text  at ." with a link that pointed nowhere. The whole
            call-to-action drops when there is no number to call. -->
-      <p>The pricing below has passed its valid-until date.{#if BIZ.tel && BIZ.phone} Call or text {firstName} at <a href={BIZ.tel}>{BIZ.phone}</a> and we'll refresh it for you.{:else} Get in touch and we'll refresh it for you.{/if}</p>
+      <p>The pricing below has passed its valid-until date.{#if BIZ.tel && BIZ.phone}{' '}Call or text {firstName} at <a href={BIZ.tel}>{BIZ.phone}</a> and we'll refresh it for you.{:else}{' '}Get in touch and we'll refresh it for you.{/if}</p>
     </section>
   {:else if stage === 'accepted' && !outcome}
     <!-- Settled on a PREVIOUS open — the endpoint mirrored the outcome onto

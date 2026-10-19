@@ -1851,7 +1851,7 @@
               </div>
 
               <h4 class="mt">Set the total yourself</h4>
-              <p class="dim">Leave blank and it adds up the lines and {taxLabel() || 'tax'} for you.{#if hasTiers || optionCount > 0} A set total freezes the price, so package choice and optional extras are turned off on the customer page while one is set.{/if}</p>
+              <p class="dim">Leave blank and it adds up the lines and {taxLabel() || 'tax'} for you.{#if hasTiers || optionCount > 0}{' '}A set total freezes the price, so package choice and optional extras are turned off on the customer page while one is set.{/if}</p>
               <InlineEdit type="number" value={q.totalOverride ?? ''} onsave={saveOverride} placeholder="Auto" format={(v) => v == null || v === '' ? 'Auto' : moneyExact(v)} />
             </section>
 

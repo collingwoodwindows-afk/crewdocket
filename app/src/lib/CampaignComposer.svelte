@@ -1500,7 +1500,7 @@
           <section class="rv-sec">
             <div class="rv-sec-head">
               <span class="rv-label">
-                Exactly as sent{#if previewTrio.length > 1} — <span class="num">{previewTrio.length}</span> of <span class="num">{queued.length}</span>{/if}
+                Exactly as sent{#if previewTrio.length > 1}{' — '}<span class="num">{previewTrio.length}</span> of <span class="num">{queued.length}</span>{/if}
               </span>
               {#if previewList.length > 1}
                 <div class="rv-nav">
@@ -1898,7 +1898,7 @@
                   <p class="rack-note">
                     <span class="num">{census.marked}</span> of <span class="num">{census.total}</span> records
                     say what kind of property they are. The other <span class="num">{census.inferred + census.unknown}</span>
-                    {#if census.inferred}are counted residential because nothing on them says commercial{/if}{#if census.inferred && census.unknown}, and {/if}{#if census.unknown}<span class="num">{census.unknown}</span> say nothing at all{/if}.
+                    {#if census.inferred}are counted residential because nothing on them says commercial{/if}{#if census.inferred && census.unknown}{', and '}{/if}{#if census.unknown}<span class="num">{census.unknown}</span> say nothing at all{/if}.
                     Ask them once and the book knows forever.
                   </p>
                   <div class="rack-row">

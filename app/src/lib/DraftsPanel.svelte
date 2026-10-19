@@ -415,7 +415,7 @@
     {:else}
       <p class="df-empty">
         Nothing to write. Of the {plan.total} who replied,
-        {#if plan.blocked.length}<b class="num">{plan.blocked.length}</b> have texts turned off{/if}{#if plan.blocked.length && plan.tapbacks.length} and {/if}{#if plan.tapbacks.length}<b class="num">{plan.tapbacks.length}</b> just sent a thumbs-up{/if}{#if !plan.blocked.length && !plan.tapbacks.length}every one already has a draft or an answer{/if}.
+        {#if plan.blocked.length}<b class="num">{plan.blocked.length}</b> have texts turned off{/if}{#if plan.blocked.length && plan.tapbacks.length}{' and '}{/if}{#if plan.tapbacks.length}<b class="num">{plan.tapbacks.length}</b> just sent a thumbs-up{/if}{#if !plan.blocked.length && !plan.tapbacks.length}every one already has a draft or an answer{/if}.
       </p>
     {/if}
   {:else}
