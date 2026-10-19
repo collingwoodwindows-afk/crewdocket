@@ -938,8 +938,10 @@
            lone ghost button nobody reaches for on a driveway. The Actions tab
            still has the toggle. "Confirm" (an unconfirmed job) stays. -->
       <span class="quick-conf" class:is-unconfirm={isConf}>
+        <!-- "Confirm" beside "Ask them to confirm" read as the same thing.
+             This one records that they already said yes. -->
         <Button variant="ghost" size="md" disabled={!!busy} onclick={doToggleConfirm}>
-          {#snippet children()}{isConf ? 'Unconfirm' : 'Confirm'}{/snippet}
+          {#snippet children()}{isConf ? 'Unconfirm' : 'Mark confirmed'}{/snippet}
         </Button>
       </span>
     {/if}
@@ -1682,7 +1684,7 @@
                     {#snippet children()}Mark done{/snippet}
                   </Button>
                   <Button variant="secondary" size="md" disabled={!!busy} onclick={doToggleConfirm}>
-                    {#snippet children()}{isConf ? 'Unconfirm' : 'Confirm'}{/snippet}
+                    {#snippet children()}{isConf ? 'Unconfirm' : 'Mark confirmed'}{/snippet}
                   </Button>
                 </div>
               {/if}

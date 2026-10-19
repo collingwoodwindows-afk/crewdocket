@@ -201,7 +201,7 @@
     {#if children}
       {@render children?.()}
     {:else}
-      <span class="ie-value" class:is-empty={isEmpty}>{displayText}</span>
+      <span class="ie-value" class:is-empty={isEmpty} class:multiline={type === 'textarea'}>{displayText}</span>
     {/if}
   </span>
 {:else if editing}
@@ -261,7 +261,7 @@
     {#if children}
       {@render children?.()}
     {:else}
-      <span class="ie-value" class:is-empty={isEmpty}>{displayText}</span>
+      <span class="ie-value" class:is-empty={isEmpty} class:multiline={type === 'textarea'}>{displayText}</span>
     {/if}
     <span class="ie-pencil" aria-hidden="true"><Icon name="edit" size={11} /></span>
     <!-- The pencil is aria-hidden and `title` is not reliably announced, so
@@ -346,6 +346,9 @@
      read as a note whose text was "Add a note", and "—" read as a rate of
      minus something. */
   .ie-value.is-empty { color: var(--ink-4); }
+  /* A note keeps the lines it was written in — "Side gate is open…" and
+     "Sold on quote #1001" ran together as one sentence. */
+  .ie-value.multiline { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* THE AFFORDANCE AT REST. This was opacity 0 on any device with a pointer,
      which means the answer to "does it read as editable before you hover?"
      was no — eleven values down a drill's <dl> looked exactly like the

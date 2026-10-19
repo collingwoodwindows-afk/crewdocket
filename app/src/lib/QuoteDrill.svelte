@@ -849,7 +849,11 @@
   }
 
   function quoteScopeNote() {
-    const out = ['Sold on quote #' + (q?.id ?? '') + (q?.title ? ' · ' + q.title : '')];
+    // The title only when the owner gave it one — the store mirrors the
+    // service into it, which made "Sold on quote #1001 · House wash" on a
+    // job that also sold the driveway.
+    const named = q?.title && q.title !== q.service ? q.title : '';
+    const out = ['Sold on quote #' + (q?.id ?? '') + (named ? ' · ' + named : '')];
     const bl = Array.isArray(q?.bullets)
       ? q.bullets.map(b => String(b ?? '').trim()).filter(Boolean)
       : [];
