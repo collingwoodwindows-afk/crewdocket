@@ -312,11 +312,13 @@
           </label>
           <div class="lf-row">
             <label class="lf-field" for="lf-phone">
-              <span class="lf-label">Phone</span>
+              <!-- Either one reaches them; the labels said nothing, so both
+                   looked required. -->
+              <span class="lf-label">Phone <span class="lf-opt">or email</span></span>
               <input id="lf-phone" class="lf-in" class:bad={errorField === 'phone'} aria-invalid={errorField === 'phone'} bind:value={phone} type="tel" inputmode="tel" autocomplete="tel" maxlength="30" />
             </label>
             <label class="lf-field" for="lf-email">
-              <span class="lf-label">Email</span>
+              <span class="lf-label">Email <span class="lf-opt">or phone</span></span>
               <input id="lf-email" class="lf-in" class:bad={errorField === 'email'} aria-invalid={errorField === 'email'} bind:value={email} type="email" autocomplete="email" maxlength="120" />
             </label>
           </div>
@@ -326,7 +328,7 @@
           </label>
           <label class="lf-field" for="lf-message">
             <span class="lf-label">Anything we should know? <span class="lf-opt">optional</span></span>
-            <textarea id="lf-message" class="lf-in lf-area" bind:value={message} rows="3" maxlength="1000" placeholder="Size of the house, when suits you, anything tricky…"></textarea>
+            <textarea id="lf-message" class="lf-in lf-area" bind:value={message} rows="3" maxlength="1000" placeholder="Size of the house, the gate code, anything tricky…"></textarea>
           </label>
           <!-- A field no person sees or tabs to. A bot fills it in. -->
           <div class="lf-hp" aria-hidden="true">
