@@ -1,5 +1,5 @@
 <script>
-  import { fmtTime, money, displayCleaner, clockTime } from './format.js';
+  import { fmtTime, moneyExact, displayCleaner, clockTime } from './format.js';
   import { openJob } from './drills.svelte.js';
   import { longPress } from './comms/ui.js';
   import { isJobDone, isJobPaid, isJobCash, jobCut } from './pay.js';
@@ -129,7 +129,7 @@
          week ledger on the Dashboard swaps its cells the same way. -->
     <div class="row-headline">
       <div class="row-name">{client?.name || job.clientName || 'Unknown'}</div>
-      <div class="row-amount row-amount--head">{money(amount)}</div>
+      <div class="row-amount row-amount--head">{moneyExact(amount)}</div>
     </div>
     {#if job.service || client?.service || client?.address || crewLabel}
       <!-- One meta line: service · crew · address. Each part carries its own
@@ -184,7 +184,7 @@
       {/if}
     </div>
 
-    <div class="row-amount row-amount--side">{money(amount)}</div>
+    <div class="row-amount row-amount--side">{moneyExact(amount)}</div>
 
     <!-- Reserved action slot — always the same width, whether or not this
          client has a phone or an address. Quiet at rest, full on intent. -->

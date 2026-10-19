@@ -48,7 +48,7 @@
   import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, daysSince, relativeDay, todayISO, colorFor, initials,
+  import { money, moneyCents, daysSince, relativeDay, todayISO, colorFor, initials,
            quoteValue } from '../lib/format.js';
   import { salesAttribution, isSalesPerson } from '../lib/pay.js';
   import { phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
@@ -528,6 +528,7 @@
         <Metric label="Open quotes" value={money(kpis.pipeline)} tone="gold"
           sub={`${kpis.sent} sent · ${kpis.viewed} viewed · ${kpis.draft} draft`} />
       </button>
+      {#if kpis.winRate > 0}
       <div class="cmd-metric cmd-metric-static">
         <!-- The subline names the exact base the weighting is applied to.
              "× open value" implied `pipeline` (which counts drafts); the
@@ -535,6 +536,7 @@
         <Metric label="Expected revenue" value={kpis.winRate > 0 ? money(kpis.expectedRevenue) : '—'}
           sub={kpis.winRate > 0 ? `${kpis.winRate}% win rate × ${money(kpis.outValue)} out` : 'after 3 quotes are decided'} />
       </div>
+      {/if}
       <button class="cmd-metric" class:active={filter === 'accepted'} type="button" onclick={() => filter = 'accepted'} aria-label="Show accepted quotes">
         <Metric label="Accepted" value={money(kpis.wonValue)} tone="positive"
           sub={`${kpis.accepted} won${kpis.expired ? ` · ${kpis.expired} expired` : ''}`} />
@@ -885,7 +887,7 @@
 
                 <StatusPill label={meta.label} tone={meta.tone} icon={meta.icon} />
 
-                <span class="r-amt">{money(total)}</span>
+                <span class="r-amt">{moneyCents(total)}</span>
                 <span class="r-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
               </span>
             </button>
