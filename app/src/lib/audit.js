@@ -113,8 +113,8 @@ const SAME_WRITE_MS = 5000;
 // rather than leaking a code name into the UI).
 const ORIGIN = {
   'v2-manual':         'entered by hand',
-  'v2-quickadd':       'quick-add',
-  'v2-quickschedule':  'quick-scheduled',
+  'v2-quickadd':       'added from the + button',
+  'v2-quickschedule':  'booked from the + button',
   'v2-duplicate':      'duplicated from another job',
   'v2-auto-invoice':   'raised automatically on completion',
   'v2-quote-convert':  'converted from a quote',
@@ -190,7 +190,9 @@ function actorForStamp(rec, at) {
   if (!rec || !at) return { actor: null, actorKnown: false };
   // A payment now carries its own `paidBy` (stamped in the same write as
   // paidAt), which answers the question outright. Older records fall back to
-  // the same-write rule below.
+  // the same-write rule below. (The comment said so; the code never looked —
+  // so a payment marked a minute ago read "can no longer be proven".)
+  if (rec.paidBy && at === rec.paidAt) return actorOf(rec.paidBy);
   if (sameWrite(rec.lastEditedAt, at)) return actorOf(rec.lastEditedBy);
   return { actor: null, actorKnown: false };
 }
@@ -673,11 +675,15 @@ export function auditForClient(client, ctx = {}) {
   const invoices = arrayOf(ctx, 'invoices').filter(i => i && i.clientId === id);
   const quotes = arrayOf(ctx, 'quotes').filter(q => q && (q.clientId === id));
 
+  // One payment, one row: a job billed on an invoice is paid when the
+  // invoice is, and both rows (job $630, invoice $711.90) summed the day to
+  // money that never came in. The invoice — what the customer paid — speaks.
+  const paidByInvoice = new Set(invoices.filter(i => isInvoicePaid(i) && i.jobId != null).map(i => String(i.jobId)));
   for (const j of newestFirst(jobs, j => j.completedAt || j.date).slice(0, limits.jobs)) {
     const done = isJobDone(j);
     const paid = isJobPaid(j);
     const jref = `Job #${j.id}`;
-    if (paid && j.paidAt) {
+    if (paid && j.paidAt && !paidByInvoice.has(String(j.id))) {
       const m = moneyDetail(j);
       const a = actorForStamp(j, j.paidAt);
       out.push(ev({
@@ -688,12 +694,17 @@ export function auditForClient(client, ctx = {}) {
         gap: m.gap || (a.actorKnown ? null : 'Edited since — who marked this paid can no longer be proven.')
       }));
     }
+    // Booked is filed under when it was booked, not the day it's for — a
+    // job booked today for Tuesday sat at the top under "Tuesday".
+    const who = done ? actorOf(j.completedBy) : actorOf(j.createdBy);
+    const crewName = j.cleaner ? displayCleaner(j.cleaner) : null;
     out.push(ev({
       kind: done ? 'done' : 'scheduled',
-      at: done ? (j.completedAt || j.date) : j.date,
+      at: done ? (j.completedAt || j.date) : (j.createdAt || j._createdAt || j.date),
       label: done ? 'Job done' : 'Job booked',
-      detail: [j.service || 'Job', j.cleaner ? displayCleaner(j.cleaner) : null].filter(Boolean).join(' · '),
-      ...(done ? actorOf(j.completedBy) : actorOf(j.createdBy)),
+      // The crew name only when it isn't the person already named on the row.
+      detail: [j.service || 'Job', crewName && crewName !== who.actor ? crewName : null].filter(Boolean).join(' · '),
+      ...who,
       amount: Number(j.total) || null,
       tone: done ? 'green' : 'amber',
       ref: jref, source: { type: 'job', id: j.id }
@@ -725,10 +736,16 @@ export function auditForClient(client, ctx = {}) {
     const status = String(q.status || 'draft').toLowerCase();
     const won = status === 'accepted' || status === 'won';
     const lost = status === 'declined' || status === 'lost';
+    // Decided on their own page: the customer is the actor, not "unknown".
+    const byCustomer = (won && q.acceptedVia === 'share-link') || (lost && q.declinedVia === 'share-link');
+    const who = byCustomer
+      ? { actor: (won ? q.acceptedBy : q.declinedBy) || q.clientName || 'The customer', actorKnown: true, detail: won ? 'on their quote page' : 'on their quote page' }
+      : actorOf(won ? (q.acceptedBy || q.lastEditedBy) : lost ? (q.declinedBy || q.lastEditedBy) : (q.sentBy || q.lastEditedBy));
     out.push(ev({
       kind: won ? 'accepted' : lost ? 'declined' : 'sent',
       at: q.acceptedAt || q.declinedAt || q.sentAt || q.date,
       label: won ? 'Quote accepted' : lost ? 'Quote declined' : status === 'sent' ? 'Quote sent' : `Quote ${status}`,
+      ...who,
       amount: Number(q.totalOverride ?? q.grand) || null,
       tone: won ? 'green' : lost ? 'red' : 'amber',
       ref: `Quote #${q.id ?? q.num}`, source: { type: 'quote', id: q.id ?? q.num }

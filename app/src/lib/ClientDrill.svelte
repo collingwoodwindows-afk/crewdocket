@@ -637,9 +637,13 @@
   const serviceMix = $derived.by(() => {
     const m = new Map();
     for (const j of clientJobs) {
-      const s = String(j.service || '').trim();
-      if (!s) continue;
-      m.set(s, (m.get(s) || 0) + 1);
+      // A job booked off a quote is named "House wash + Driveway"; each part
+      // is a service they bought, not a third service of its own.
+      for (const part of String(j.service || '').split(' + ')) {
+        const s = part.trim();
+        if (!s || /^\d+ more$/.test(s)) continue;
+        m.set(s, (m.get(s) || 0) + 1);
+      }
     }
     return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([label, n]) => ({ label, n }));
   });
