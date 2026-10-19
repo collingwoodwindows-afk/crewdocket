@@ -16,7 +16,7 @@
   // current quarter, current month, last 12 weeks).
 
   import { onMount, untrack } from 'svelte';
-  import { store, isAdminView, isCrewKey } from '../lib/store.svelte.js';
+  import { store, isAdminView, isCrewKey, viewerName, cleanerOptions } from '../lib/store.svelte.js';
   import { deleteExpense, restoreExpense } from '../lib/expenseWrites.js';
   import { sumExpenses, byCategory, categoryLabel, expenseAmount, sumExpenseTax } from '../lib/expenses.js';
   import { navigate } from '../lib/router.svelte.js';
@@ -607,7 +607,7 @@
     return (h >= 10 ? Math.round(h) : Math.round(h * 10) / 10) + 'h';
   }
   function crewCoverage(r) {
-    if (r.timedCount === 0) return 'no arrive→done stamps yet';
+    if (r.timedCount === 0) return 'no time on site recorded yet';
     const jobs = r.count === 1 ? 'job' : 'jobs';
     const base = r.timedCount < r.count
       ? `${r.timedCount} of ${r.count} ${jobs} timed · ${hoursLabel(r.timedMinutes)} on site`
@@ -756,6 +756,13 @@
   // The owner's own name, resolved. Used in the four sentences on this page
   // that talk ABOUT him — never typed.
   const owner = $derived(ownerFirstName());
+  // The owner reading their own P&L is "you", not "Dana".
+  const viewerIsOwner = $derived(isOwner(viewerName()));
+  const keeperWord = $derived(viewerIsOwner ? 'what you keep' : 'what ' + owner + ' keeps');
+  // A comparison needs something earlier to compare with: a business whose
+  // every paid job sits inside this window has no "2025 to date".
+  const paidEver = $derived(store.jobs.filter(j => isJobDone(j) && isJobPaid(j)).length);
+  const hasCrew = $derived(cleanerOptions().length > 0);
   // What the tax LINE is called. The RATE stays in settings.svelte.js; this is
   // the label only, so a GST/PST operator does not read "HST owed".
   const tax = $derived(taxLabel());
@@ -899,7 +906,7 @@
       {#if revenueCollected > 0 || !inBlack}
         <p class="hero-sub">
           <span class="hero-dot" class:neg={!inBlack} aria-hidden="true"></span>
-          {revenueCollected > 0 ? profitMargin + '% margin · ' : ''}what {owner} keeps{inBlack ? '' : ' · running negative'}
+          {revenueCollected > 0 ? profitMargin + '% margin · ' : ''}{keeperWord}{inBlack ? '' : ' · running negative'}
         </p>
       {/if}
     </div>
@@ -1004,19 +1011,23 @@
           {/each}
         </div>
       </div>
-    {:else if priorEmpty && hasLifetimeRevenue}
+    {:else if priorEmpty && hasLifetimeRevenue && paidEver > paidJobs.length}
       <!-- Not before the first collected dollar: a new business has no
            earlier window to miss. -->
       <p class="cmp-none">Nothing was collected in {priorLabel}, so there is no earlier window to measure this one against.</p>
     {/if}
 
     <!-- ───────── (4) "If all AR clears" — one quiet line, not a box ───────── -->
+    <!-- Only while money is still out: "$0 still to come in" was a line
+         about nothing. -->
+    {#if arPending > 0}
     <p class="if-clears">
       <span class="ic-ico" aria-hidden="true"><Icon name="trending-up" size={13} /></span>
       If every unpaid job gets paid
       <strong class="num mono">{money(profitIfArClears)}</strong>
-      <span class="ic-sub">{money(arPending)} still to come in, less {money(cleanerPayoutsPipeline + salesCommissionsPipeline)} {salesCommissionsPipeline > 0 ? 'in crew pay and commission' : 'in crew pay'}</span>
+      <span class="ic-sub">{money(arPending)} still to come in{cleanerPayoutsPipeline + salesCommissionsPipeline > 0 ? ', less ' + money(cleanerPayoutsPipeline + salesCommissionsPipeline) + (salesCommissionsPipeline > 0 ? ' in crew pay and commission' : ' in crew pay') : ''}</span>
     </p>
+    {/if}
   </Panel>
 
   <!-- ───────── Money out · expenses ─────────
@@ -1084,8 +1095,9 @@
        revenue, profit, margin — newest first, each with a cobalt rail for
        magnitude. The eyebrow states the basis: cash, PAID jobs only. -->
   <!-- Analytics wait for the first collected dollar: a new business
-       saw five sections each saying "No … in this period". -->
-  {#if hasLifetimeRevenue}
+       saw five sections each saying "No … in this period". A trend needs
+       two weeks — one row is not a trend. -->
+  {#if hasLifetimeRevenue && 12 - firstWeekIdx >= 2}
   <Panel span={12}>
     {#snippet header()}
       <div class="phead">
@@ -1161,7 +1173,7 @@
 
     <div class="stat-row">
       <div class="stat-cell">
-        <Metric label="Waiting on clients" value={money(arPending)} sub={unpaidJobs.length + ' done · client unpaid'} tone={arPending > 0 ? 'negative' : 'neutral'} />
+        <Metric label="Waiting on clients" value={money(arPending)} sub={unpaidJobs.length ? unpaidJobs.length + ' finished ' + (unpaidJobs.length === 1 ? 'job' : 'jobs') + ' not paid yet' : 'nothing waiting'} tone={arPending > 0 ? 'negative' : 'neutral'} />
       </div>
       <div class="stat-cell">
         <Metric label={tax + ' to report'} value={money(taxPeriod.tax)}
@@ -1253,7 +1265,9 @@
   <!-- ───────── Cleaner payouts ─────────
        Who took what slice of the cleaner-cost line. Each row clickable to
        that cleaner's drill. Ian (sales) + Sam (owner) as quiet lane rows. -->
-  {#if hasLifetimeRevenue}
+  <!-- Only with a crew: a one-person business read "No technician-paid
+       jobs" over its own work. -->
+  {#if hasLifetimeRevenue && hasCrew}
   <Panel span={6}>
     {#snippet header()}
       <div class="phead">
@@ -1325,7 +1339,7 @@
 
   <!-- ───────── Top clients ─────────
        Top 8 by collected revenue. Each clickable to the ClientDrill. -->
-  {#if hasLifetimeRevenue}
+  {#if hasLifetimeRevenue && topClients.length >= 2}
   <Panel span={6}>
     {#snippet header()}
       <div class="phead">
@@ -1358,7 +1372,7 @@
 
   <!-- ───────── Service mix ─────────
        Which service categories pull the revenue. Static bars (no drill). -->
-  {#if hasLifetimeRevenue}
+  {#if hasLifetimeRevenue && serviceMix.length >= 2}
   <Panel span={6}>
     {#snippet header()}
       <div class="phead">
@@ -1382,8 +1396,8 @@
         {/each}
       </ul>
       <p class="note-line">
-        "Keeps" is gross profit — revenue − crew pay − sales commission, before
-        materials and fuel (not tracked yet). Same pay.js math as the hero above.
+        "Keeps" is what's left of each service after crew pay{salesCommissionsCollected > 0 ? ' and sales commission' : ''},
+        before the expenses above.
       </p>
     {/if}
   </Panel>
@@ -1436,9 +1450,8 @@
       </ul>
       {#if !crewTimedAny}
         <p class="note-line">
-          No time stamps in this period yet — the Day Sheet's "I'm here" and
-          "Done" buttons record arrive→done time per job, and this panel starts
-          rating $/hour the first time they're used.
+          Tap “I’m here” and “Done” on the day sheet and this shows what an
+          hour on site earns, job by job.
         </p>
       {:else}
         <p class="note-line">

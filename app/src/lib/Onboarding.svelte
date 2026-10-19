@@ -675,6 +675,15 @@
     if (saved?.state === 'dismissed') { phase = 'hidden'; return; }
     if (Array.isArray(saved?.manual)) manual = saved.manual;
 
+    // Finished on an earlier visit: the "7 of 7" pill was furniture on every
+    // screen after there was nothing left to show. It had its moment the
+    // session the last step closed; from the next load it steps aside.
+    if ((saved?.state === 'open' || saved?.state === 'min') && untrack(() => allDone)) {
+      phase = 'hidden';
+      persist('dismissed');
+      return;
+    }
+
     if (saved?.state === 'open' || saved?.state === 'min') {
       // The full sheet is the welcome. Coming back after real progress, the
       // pill is enough — the sheet covered Home on every visit until it was
