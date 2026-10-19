@@ -138,7 +138,14 @@
       });
       let out = null;
       try { out = await res.json(); } catch { /* not json */ }
-      if (out && out.ok) { doneMsg = out.message || 'Thanks — we will be in touch.'; return; }
+      // Who replies, by name — the form above promised "Dana will get back to
+      // you"; the thanks said the business would.
+      if (out && out.ok) {
+        const first = String(name || '').trim().split(/\s+/)[0];
+        const who = ownerFirstName() || BIZ.name;
+        doneMsg = who ? `Thanks${first ? ', ' + first : ''}! ${who} will be in touch.` : (out.message || 'Thanks — we will be in touch.');
+        return;
+      }
       errorField = out?.field || '';
       errorMsg = out?.message || 'That didn’t go through. Please try again.';
     } catch {
@@ -185,11 +192,13 @@
           <p class="lf-lead">{doneMsg}</p>
           <!-- What they sent, back to them: the one thing a person wonders the
                second after tapping Send is whether it went through right. -->
-          {#if picked.length || address.trim() || timing}
+          {#if picked.length || address.trim() || timing || phone.trim() || email.trim()}
             <dl class="lf-recap">
               {#if picked.length}<div><dt>You asked about</dt><dd>{picked.join(' · ')}</dd></div>{/if}
               {#if timing}<div><dt>When</dt><dd>{LEAD_TIMINGS.find((t) => t.key === timing)?.label}</dd></div>{/if}
               {#if address.trim()}<div><dt>Where</dt><dd>{address.trim()}</dd></div>{/if}
+              <!-- The number or address they typed, so a slip shows now. -->
+              {#if phone.trim() || email.trim()}<div><dt>We’ll reach you at</dt><dd>{phone.trim() || email.trim()}</dd></div>{/if}
             </dl>
           {/if}
           {#if BIZ.tel}<a class="lf-call" href={BIZ.tel}><Icon name="phone" size={14} /> In a hurry? Call {firstName} — {BIZ.phone}</a>{/if}

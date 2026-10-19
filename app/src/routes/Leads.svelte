@@ -285,7 +285,15 @@
       const dup = findDupClient(l);
       const stage = String(l.status || 'new').toLowerCase();
       l._dupClient = dup;
-      l._archived  = stage === 'booked' || stage === 'lost' || !!dup;
+      // A request that came in AFTER they were already a client is new work
+      // from a customer you have (or someone on their phone) — it stays open.
+      // Only the lead that BECAME the client, or one left over from before,
+      // is filed away as "already a client".
+      const leadAt = String(l.createdAt || '');
+      const clientAt = String(dup?.createdAt || dup?._createdAt || '');
+      l._repeat = !!dup && !l._convertedTo && !!leadAt && !!clientAt && leadAt > clientAt &&
+        (stage === 'new' || stage === 'contacted' || stage === 'quoted');
+      l._archived  = stage === 'booked' || stage === 'lost' || (!!dup && !l._repeat);
       // Lowercased text haystack for search — phone stays on phoneMatches()
       // so digit-normalized queries ("705 555") keep working.
       l._search = [l.name, l.email, l.service, ...(Array.isArray(l.tags) ? l.tags : [])]
@@ -417,7 +425,7 @@
   // Active vs archived counts for the toggle. `dupCount` = leads that map to
   // an existing client — these are silent duplicates the owner should fix.
   const archiveCount = $derived(archivedLeads.length);
-  const dupCount     = $derived(allLeads.filter(l => l._dupClient).length);
+  const dupCount     = $derived(allLeads.filter(l => l._dupClient && !l._repeat).length);
 
   // Buckets built from the pre-sorted allLeads stay newest-first — no
   // per-keystroke re-sort needed.
@@ -1051,8 +1059,8 @@
                         class="tag tag-dup"
                         type="button"
                         onclick={(e) => { e.stopPropagation(); openClient(l._dupClient.id); }}
-                        title="Already a client — click to open"
-                      >Already a client</button>
+                        title={l._repeat ? 'A new request from someone already in Clients — open their client sheet' : 'Already a client — click to open'}
+                      >{l._repeat ? 'Existing client' : 'Already a client'}</button>
                     {/if}
                     {#if l.assignedTo}<span class="tag tag-assigned">→ {l.assignedTo}</span>{/if}
                     {#each (Array.isArray(l.tags) ? l.tags : []).slice(0, 2) as t (t)}
@@ -1243,7 +1251,7 @@
               <div class="r-main">
                 <div class="r-line">
                   <span class="r-name">{whoLabel(l)}</span>
-                  {#if l._dupClient}<button class="tag tag-dup" type="button" onclick={(e) => { e.stopPropagation(); openClient(l._dupClient.id); }} title="Already a client — click to open">Already a client</button>{/if}
+                  {#if l._dupClient}<button class="tag tag-dup" type="button" onclick={(e) => { e.stopPropagation(); openClient(l._dupClient.id); }} title={l._repeat ? 'A new request from someone already in Clients — open their client sheet' : 'Already a client — click to open'}>{l._repeat ? 'Existing client' : 'Already a client'}</button>{/if}
                   {#if l.assignedTo}<span class="tag tag-assigned">→ {l.assignedTo}</span>{/if}
                   <!-- On touch the amount rides the name line (the trailing
                        column is gone there) so the facts get the full width. -->
