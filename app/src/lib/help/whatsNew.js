@@ -9,8 +9,12 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-19', title: 'From yes to booked', help: 'send-a-quote',
+    body: 'When a customer accepts, the note they leave — a gate code, the dog — lands on the job, “this week” books your next working day, and the job is named for everything they bought. The quote then reads “Booked tomorrow”.' },
+  { date: '2026-10-19', title: 'Quotes and invoices on paper', help: 'send-a-quote',
+    body: 'Print or save a PDF and each count prints with its unit — 1,800 sq ft at $0.35 — and nothing on the page points at a button paper doesn’t have.' },
   { date: '2026-10-15', title: 'Quote by the square foot', help: 'send-a-quote',
-    body: 'Add a service sold by the square foot, the window or the hour and the quote asks how many right under the line: 1,800 × $0.25 = $450. The line reads “Sq ft 1800”, not “Qty”.' },
+    body: 'Add a service sold by the square foot, the window or the hour and the quote asks how many right under the line: 1,800 × $0.25 = $450. The line reads “Sq ft 1,800”, not “Qty”.' },
   { date: '2026-10-15', title: 'Booking, one screen', help: 'book-a-job',
     body: 'Pick the day from a row — Today, Tomorrow, Sat — and a service priced by the square foot asks how many and works out the price. A job days away offers “Ask them to confirm”, the text already written.' },
   { date: '2026-10-15', title: 'A price book you fill in a minute', help: 'set-your-prices',
