@@ -46,6 +46,7 @@
     suggestedSoldBy = null,
     suggestedDate = '',         // 'YYYY-MM-DD' — e.g. parsed from an SMS
     suggestedTime = '',         // 'HH:MM'
+    suggestedNote = '',         // e.g. what the customer wrote when they accepted
     // The blast this booking came out of, when a call site knows it (the
     // campaign drill's book-from-reply). Stamped on the job by
     // quickScheduleJob so a campaign's revenue is attributable at all — it
@@ -132,7 +133,7 @@
         total   = Number(suggestedTotal) || 0;
         service = String(suggestedService || '');
         soldBy  = suggestedSoldBy || null;
-        note    = '';
+        note    = String(suggestedNote || '');
         busy    = false;
         chipSeededTotal = false;
         allSvc  = false;

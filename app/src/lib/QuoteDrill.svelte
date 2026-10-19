@@ -6,7 +6,7 @@
   // Reads the same quotes the legacy app writes (cwc/quotes doc). Updates are
   // routed through updateQuote() which writes back to cwc/quotes so legacy
   // and v2 stay in sync.
-  import { money, moneyExact, moneyCents, inDays, relativeDay, todayISO, colorFor, initials, daysSince,
+  import { money, moneyExact, moneyCents, inDays, relativeDay, todayISO, isoOffsetDays, colorFor, initials, daysSince,
            lineAmountOf, discountValueOf, invoiceTotals, dayLabel, greetName, greetClient } from './format.js';
   import { documentHstRate } from './pay.js';
   import { gmailCompose, EMAIL_TEMPLATES } from './emailTemplates.js';
@@ -800,7 +800,12 @@
       // the same pre-tax figure convertToInvoice stamps as the invoice's
       // `total`, so the job, the invoice and the pay math all price one sale.
       total:   Number(invoiceTotals(Number(subtotal) || 0, includesHst, hstRate).total) || 0,
-      service: q.title || q.service || soldServices(),
+      // What the quote SOLD, before the service it was opened under: a quote
+      // started from the client's usual house wash that also sold the
+      // driveway booked "House wash" at the price of both.
+      // (A title the owner typed still names it; one that only repeats the
+      // service it was opened under does not.)
+      service: (q.title && q.title !== q.service ? q.title : '') || soldServices() || q.title || q.service,
       soldBy:  q.soldBy || null
     };
     scheduleModalOpen = true;
@@ -825,6 +830,16 @@
   // to know what was sold.
   // What they bought, as the job's service line: the accepted package's lines
   // (ticked extras included), "House wash + Driveway + 2 more".
+  // "As soon as possible" / "this week" opens the booking on the next
+  // working day rather than three days out — Sunday skipped, like the
+  // sheet's own default.
+  function soonDay(timing) {
+    if (timing !== 'asap' && timing !== 'this-week') return '';
+    let iso = isoOffsetDays(todayISO(), 1);
+    if (new Date(iso + 'T12:00:00').getDay() === 0) iso = isoOffsetDays(iso, 1);
+    return iso;
+  }
+
   function soldServices() {
     const names = [...new Set(activeQuoteItems(q?.items, currentTier)
       .map(it => String(it?.description || '').trim())
@@ -2028,7 +2043,8 @@
   suggestedTotal={scheduleSeed.total}
   suggestedService={scheduleSeed.service}
   suggestedSoldBy={scheduleSeed.soldBy}
-  suggestedDate={q?.convertedJobId == null && q?.requestedDate ? q.requestedDate : ''}
+  suggestedDate={q?.convertedJobId == null ? (q?.requestedDate || soonDay(q?.acceptedTiming)) : ''}
+  suggestedNote={q?.acceptedNote || ''}
   title={q?.convertedJobId != null ? 'Book another ' + jobNoun() : 'Book the ' + jobNoun()}
   subtitle="From quote #{q?.id}"
   onscheduled={async ({ jobId } = {}) => {

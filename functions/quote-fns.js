@@ -265,7 +265,9 @@ exports.quoteAccept = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, as
       // The customer's link shows the settled state on every later open.
       const sraw = shareTx.exists ? shareTx.data() || {} : {};
       const settled = decision === 'accept'
-        ? { status: 'accepted', acceptedAt: nowIso, acceptedBy: name }
+        // Their own note rides along, so the page can say it's on the job
+        // instead of asking for it again on every later open.
+        ? { status: 'accepted', acceptedAt: nowIso, acceptedBy: name, ...(extras.note ? { acceptedNote: extras.note } : {}) }
         : { status: 'declined', declinedAt: nowIso };
       if (isBundle) {
         const list = Array.isArray(sraw.quotes) ? sraw.quotes.slice() : [];

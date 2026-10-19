@@ -35,7 +35,7 @@ ok(/bookAfterLink = true;[\s\S]*clientPickerOpen = true;/.test(book), 'nobody na
 ok(/if \(bookAfterLink\) \{ bookAfterLink = false; bookFirstClean\(\); \}/.test(drill), 'picking someone carries on to the booking');
 ok(/e\.key === 'Escape'\) \{ clientPickerOpen = false; clientPickerQuery = ''; bookAfterLink = false; \}/.test(drill) && /bookAfterLink = false; \}\}>Cancel/.test(drill), 'Escape and Cancel drop the carry-on');
 
-ok(/service: q\.title \|\| q\.service \|\| soldServices\(\)/.test(book), 'the job is for what they bought (the accepted lines), not blank');
+ok(/service: \(q\.title && q\.title !== q\.service \? q\.title : ''\) \|\| soldServices\(\) \|\| q\.title \|\| q\.service/.test(book), 'the job is for what they bought (the accepted lines) — a typed title still wins, the service it opened under does not');
 ok(/new Set\(activeQuoteItems\(q\?\.items, currentTier\)/.test(drill), '…each service named once, only the package and extras they took');
 
 ok(/\{#if salesOptions\(\)\.length > 0\}\s*<div class="field">\s*<span class="field-label">Sold by/.test(sched), 'the schedule sheet only asks "sold by" when someone sells on commission');

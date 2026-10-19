@@ -1344,7 +1344,15 @@
                prints Sam's snow proposals too, where the crew arrives at 4am
                in a Toolcat and the useful warnings are about where the piles
                go — so the list stays with the ones true of any visit. -->
-          {firstName} will be in touch to lock in a date{hasLadder ? ' once the deposit is in' : ''}. Anything worth flagging before the crew arrives — gate codes, parking, a dog in the yard, somewhere to avoid — send it now and it goes straight to the crew.
+          <!-- "Straight to the crew" was the wrong promise from a one-person
+               business, and asking for a note they already left read as if it
+               got lost. Their note is echoed back; the ask stays for the rest. -->
+          {firstName} will be in touch to lock in a date{hasLadder ? ' once the deposit is in' : ''}.
+          {#if q?.acceptedNote}
+            Your note is on the job: “{q.acceptedNote}”. Anything else worth knowing before we arrive, send it any time.
+          {:else}
+            Anything worth flagging before we arrive — gate codes, parking, a dog in the yard, somewhere to avoid — send it now and it goes on the job.
+          {/if}
         </p>
         {#if questionSms}
           <a class="doc-accept-cta" href={questionSms}>
