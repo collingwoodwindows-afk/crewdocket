@@ -545,7 +545,7 @@
       // what is the owner's ledger and stays on the owner's screen.
       const openStops = paid.filter(x => !isJobDone(x.j) && x.j.status !== 'confirmed').length;
       if (openStops > 0) {
-        tail.push('', 'Flags', `- ${openStops} stop${openStops === 1 ? '' : 's'} not confirmed`);
+        tail.push('', 'Heads-up', `- ${openStops} stop${openStops === 1 ? '' : 's'} not confirmed`);
       }
     } else {
       // The crew copy states the day's own pay once, at the bottom of the run,
@@ -555,7 +555,7 @@
         tail.push('', `Your cut today - ${moneyCents(cutTotal)}`);
       }
       if (hasFlags) {
-        tail.push('', 'Flags');
+        tail.push('', 'Heads-up');
         if (unconfirmed.length) {
           tail.push(`- ${unconfirmed.length} stop${unconfirmed.length === 1 ? '' : 's'} not confirmed`);
         }
@@ -1437,7 +1437,7 @@
       {#if hasFlags}
         <section class="ds-sec">
           <header class="sec-head">
-            <span class="sec-label">Flags</span>
+            <span class="sec-label">Heads-up</span>
             <span class="sec-meta num">{flagCount}</span>
           </header>
           <ul class="flags">
@@ -1472,7 +1472,7 @@
              hole where a section was. -->
         <section class="ds-sec">
           <header class="sec-head">
-            <span class="sec-label">Flags</span>
+            <span class="sec-label">Heads-up</span>
             <span class="sec-meta num">0</span>
           </header>
           <p class="ds-clear">
@@ -1594,7 +1594,7 @@
           <span class="seg-info" class:warn={crewBlocked.length > 0} title={crewBlocked.length === 0
               ? `${sheetSeg.chars} characters, ${sheetSeg.encoding}. Up to ${sheetSpend.total} billed segment${sheetSpend.total === 1 ? '' : 's'} across ${textable.length} crew — about ${formatSegmentCost(sheetSpend.total)} all-in. A ceiling: each person's text carries only their own stops and their own cut, so the real bodies are shorter than this one.`
               : `${crewBlocked.map(p => p.name).join(', ')} can't be sent to: ${crewBlocked[0].tooLong ? 'the stop for ' + crewBlocked[0].tooLong : 'one stop'} is over the ${SERVER_BODY_LIMIT}-character limit on its own`}>
-            <span class="num">{sheetSeg.chars}</span> chars · up to <span class="num">{formatSegmentCost(sheetSpend.total)}</span>{#if textable.length > 1} to <span class="num">{textable.length}</span> crew{/if}{#if crewSplit > 1}{' · '}longest arrives as <span class="num">{crewSplit}</span> texts{/if}{#if crewBlocked.length > 0}{' · '}<span class="num">{crewBlocked.length}</span> too long to send{/if}
+            <span class="num">{sheetSeg.chars}</span> chars · up to <span class="num">{formatSegmentCost(sheetSpend.total)}</span>{#if textable.length > 1}{' to '}<span class="num">{textable.length}</span> crew{/if}{#if crewSplit > 1}{' · '}longest arrives as <span class="num">{crewSplit}</span> texts{/if}{#if crewBlocked.length > 0}{' · '}<span class="num">{crewBlocked.length}</span> too long to send{/if}
           </span>
         {/if}
         {#if canText}

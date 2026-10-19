@@ -128,7 +128,7 @@
       { key: 'a:new-job',    kind: 'action', icon: 'jobs', label: 'New job…',         hint: 'Schedule a new job',         onclick: () => { window.dispatchEvent(new CustomEvent('quickadd:job')); } },
       // Day sheet is for everyone — cleaners get their own scoped run
       // (DaySheet itself applies the same scoping rule as the Dashboard).
-      { key: 'a:day-sheet',  kind: 'action', icon: 'sun', label: 'Day sheet',        hint: 'Crew morning brief — route · weather · flags', onclick: () => openBrainSheet('open:daysheet') },
+      { key: 'a:day-sheet',  kind: 'action', icon: 'sun', label: 'Day sheet',        hint: 'Today’s stops in order, with the weather', onclick: () => openBrainSheet('open:daysheet') },
       // "Manage templates" used to sit HERE, in the everyone list, and its
       // first act is navigate('/comms') — the one route this same file
       // deliberately hides from a non-manager. It landed a cleaner on the
@@ -145,7 +145,7 @@
     return [
       { key: 'a:new-job',    kind: 'action', icon: 'jobs', label: 'New job…',         hint: 'Schedule a new job',         onclick: () => { window.dispatchEvent(new CustomEvent('quickadd:job')); } },
       { key: 'a:new-client', kind: 'action', icon: 'client', label: 'New client…',      hint: 'Add a new client',           onclick: () => { window.dispatchEvent(new CustomEvent('quickadd:client')); } },
-      { key: 'a:day-sheet',  kind: 'action', icon: 'sun', label: 'Day sheet',        hint: 'Crew morning brief — route · weather · flags', onclick: () => openBrainSheet('open:daysheet') },
+      { key: 'a:day-sheet',  kind: 'action', icon: 'sun', label: 'Day sheet',        hint: 'Today’s stops in order, with the weather', onclick: () => openBrainSheet('open:daysheet') },
       // Chase queue is the admin work queue — same canManage() gate the
       // Dashboard uses for its Chase queue button.
       { key: 'a:chase-queue',kind: 'action', icon: 'bell', label: 'Chase queue',      hint: 'Overdue money · stalled quotes · cooling leads', onclick: () => openBrainSheet('open:chasequeue') },
