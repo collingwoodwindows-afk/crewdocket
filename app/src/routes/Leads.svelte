@@ -499,15 +499,19 @@
   const heroSub = $derived.by(() => {
     if (allLeads.length === 0) {
       return store.loadState === 'loading'
-        ? 'Loading the pipeline…'
+        ? 'Loading your leads…'
         : 'No leads on the board yet — new enquiries land here';
     }
     // Leads with the count: the line used to open on a bare lower-case
     // fragment ("nothing quoted yet") when nothing had been quoted.
-    const parts = [`${activeLeads.length} active lead${activeLeads.length === 1 ? '' : 's'}`];
-    parts.push(kpis.quoted > 0 ? money(kpis.pipeline) + ' in active quotes' : 'nothing quoted yet');
-    if (kpis.won > 0) parts.push(money(kpis.wonValue) + ' won');
-    if (kpis.winRate != null) parts.push(kpis.winRate + '% win rate');
+    // Nothing open: say so, not "0 active leads · nothing quoted yet".
+    const parts = [activeLeads.length ? `${activeLeads.length} active lead${activeLeads.length === 1 ? '' : 's'}` : 'No open leads'];
+    if (kpis.quoted > 0) parts.push(money(kpis.pipeline) + ' in active quotes');
+    else if (activeLeads.length) parts.push('nothing quoted yet');
+    // "$0 won" over a booking with no amount on the lead; the count says it.
+    if (kpis.won > 0) parts.push(kpis.wonValue > 0 ? money(kpis.wonValue) + ' won' : kpis.won + ' won');
+    // One booking is not a rate: "100% win rate" over a single lead.
+    if (kpis.winRate != null && kpis.won + kpis.lost >= 3) parts.push(kpis.winRate + '% win rate');
     return parts.join(' · ');
   });
   // Wrap hygiene (display only): heroSub's ·-separated units, so each atomic
@@ -887,10 +891,10 @@
       >
         <span class="dup-dot" aria-hidden="true"></span>
         <span class="dup-text">
-          <strong>{dupCount} lead{dupCount === 1 ? '' : 's'} already a client</strong>
-          <span class="dup-sub">Matched by phone, email, or name · hidden from active pipeline</span>
+          <strong>{dupCount === 1 ? '1 lead is' : dupCount + ' leads are'} already a client</strong>
+          <span class="dup-sub">Same phone, email or name as someone in Clients, so {dupCount === 1 ? 'it’s' : 'they’re'} kept out of your open leads.</span>
         </span>
-        <span class="dup-cta">Review archive <Icon name="arrow-right" size={12} /></span>
+        <span class="dup-cta">See {dupCount === 1 ? 'it' : 'them'} <Icon name="arrow-right" size={12} /></span>
       </button>
     </Panel>
   {/if}
@@ -901,7 +905,7 @@
     <Panel span={12}>
       {#snippet header()}
         <div class="phead">
-          <span class="eyebrow">Working pipeline</span>
+          <span class="eyebrow">Open leads</span>
           <h2 class="phead-title">Loading…</h2>
         </div>
       {/snippet}
@@ -914,11 +918,11 @@
           </li>
         {/each}
       </ul>
-      <p class="loading-note" role="status">Loading the pipeline…</p>
+      <p class="loading-note" role="status">Loading your leads…</p>
     </Panel>
-  {:else if layout === 'kanban' && allLeads.length > 0}
-    <!-- (With no leads at all, the list branch below speaks instead: one
-         "No leads yet" with the form link, not five columns of "No … leads".) -->
+  {:else if layout === 'kanban' && visible.length > 0}
+    <!-- (With nothing in this view, the list branch below speaks instead:
+         one empty state, not five columns of "No … leads".) -->
     <!-- ───────── Kanban board ─────────
          Each stage is its own calm Panel column (span 4 → packs 3-up then
          wraps). Lead cards are clean solid tiles. Drag-to-restage preserved
@@ -1104,7 +1108,7 @@
         <!-- Eyebrow (which view) → title (the honest count) → meta (the money):
              the same three parts every list panel in the cockpit carries. -->
         <div class="phead">
-          <span class="eyebrow">{viewMode === 'archive' ? 'Archive' : 'Working pipeline'}</span>
+          <span class="eyebrow">{viewMode === 'archive' ? 'Archive' : 'Open leads'}</span>
           <h2 class="phead-title">{visible.length} lead{visible.length === 1 ? '' : 's'}</h2>
         </div>
         {#if visibleTotal > 0}
@@ -1124,7 +1128,7 @@
             </li>
           {/each}
         </ul>
-        <p class="loading-note" role="status">Loading the pipeline…</p>
+        <p class="loading-note" role="status">Loading your leads…</p>
       {:else if visible.length === 0}
         <!-- Split empty voices: nothing here yet vs. the filters hid it. The
              second always carries a live reset so nothing looks lost. The

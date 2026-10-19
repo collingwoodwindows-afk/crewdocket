@@ -30,7 +30,7 @@ ok(/\{#if isNarrowed && \(store\.leads \|\| \[\]\)\.length > 0\}/.test(read('Lea
 // Leads on day one: one "No leads yet" (with the form link), not five kanban
 // columns each saying "No … leads", and not the form banner on top of it.
 const leads = read('Leads.svelte');
-ok(/\{:else if layout === 'kanban' && allLeads\.length > 0\}/.test(leads), 'Leads: no empty board of columns');
+ok(/\{:else if layout === 'kanban' && visible\.length > 0\}/.test(leads), 'Leads: no empty board of columns — on day one or once every lead is booked');
 ok(/!webDoorConnected && allLeads\.length > 0\}/.test(leads), 'Leads: the form banner waits for a lead');
 
 console.log(`empty lists: ${pass} passed, ${failures.length} failed`);
