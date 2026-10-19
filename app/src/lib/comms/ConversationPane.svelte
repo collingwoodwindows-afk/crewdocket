@@ -2503,11 +2503,14 @@
              The box is compared by text as well as by the insert mark: a
              draft taken yesterday comes back from storage on reopen with
              the mark gone, and the offer stood over its own words. -->
-        <div class="suggest" role="status">
+        <!-- The draft itself, one line, so it can be judged before it is
+             taken — "A reply is written — Use the draft" asked for a tap to
+             find out what it said. -->
+        <div class="suggest suggest-draft" role="status">
           <span class="suggest-eye"><Icon name="reply" size={11} /></span>
-          <span class="suggest-text">A reply is written —</span>
-          <button class="suggest-act primary" type="button" onclick={useDraft}>
-            <Icon name="reply" size={11} /> Use the draft
+          <span class="suggest-text draft-line" title={draftedReply}>{draftedReply}</span>
+          <button class="suggest-act primary" type="button" onclick={useDraft} aria-label="Use this drafted reply">
+            Use it
           </button>
         </div>
       {/if}
@@ -4395,6 +4398,16 @@
   }
   /* Promise already logged — informational, no action to sell. */
   .suggest-text.quiet { color: var(--ink-3); }
+  .suggest-draft { flex-wrap: nowrap; }
+  .suggest-text.draft-line {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+  .suggest-draft .suggest-act { flex: none; }
   .suggest-act {
     appearance: none;
     display: inline-flex; align-items: center; gap: 6px;

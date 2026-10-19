@@ -475,7 +475,9 @@
      `radarClock` is the same 30-second tick the age chips ride, so a reminder
      crossing its hour lights the row without anything polling Firestore. */
   const dueTexts = $derived.by(() => {
-    const now = radarClock;
+    // Live time, re-read on every tick: the tick itself runs up to 30s
+    // behind the row's own clock, so "waiting 4h" sat beside "5h".
+    const now = Math.max(radarClock, Date.now());
     const out = {};
     for (const [id, row] of comms.scheduledByThread) {
       if (!row || !(row.nextAt > 0) || row.nextAt > now) continue;
@@ -787,7 +789,9 @@
   }
 
   const needsReplyLane = $derived.by(() => {
-    const now = radarClock;
+    // Live time, re-read on every tick: the tick itself runs up to 30s
+    // behind the row's own clock, so "waiting 4h" sat beside "5h".
+    const now = Math.max(radarClock, Date.now());
     const out = [];
     for (const t of comms.threads) {
       if (t.archived || t.resolved) continue;
@@ -810,7 +814,9 @@
   });
 
   const quietLane = $derived.by(() => {
-    const now = radarClock;
+    // Live time, re-read on every tick: the tick itself runs up to 30s
+    // behind the row's own clock, so "waiting 4h" sat beside "5h".
+    const now = Math.max(radarClock, Date.now());
     const out = [];
     for (const t of comms.threads) {
       if (t.archived) continue;
@@ -906,7 +912,9 @@
   const askedFor = (id) => askedByCampaign.get(id) || null;
 
   const inboxIntel = $derived.by(() => {
-    const now = radarClock;
+    // Live time, re-read on every tick: the tick itself runs up to 30s
+    // behind the row's own clock, so "waiting 4h" sat beside "5h".
+    const now = Math.max(radarClock, Date.now());
     const owed = owedByClient, jobs = nextJobByClient;
     const byPhone = campaignWave.byPhone;
     const out = {};
