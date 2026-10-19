@@ -17,7 +17,7 @@ import { SERVER_BODY_LIMIT } from './sms-encoding.js';
 import { twilioKind, claimKeyFor } from './smsReasons.js';
 // The one clock for a Firestore stamp, shared with the consent leaf.
 import { stampMs } from './consent.js';
-import { formatPhone as formatPhoneForHandoff } from './format.js';
+import { formatPhone as formatPhoneForHandoff, greetClient } from './format.js';
 export { claimKeyFor };
 
 // THE ONE SENTENCE FOR A SEND THAT DID NOT LEAVE. Every throw out of sendSMS
@@ -129,7 +129,7 @@ function buildDemoComms() {
 
   threads.push(th(c1, 'client', 4, 'thursday at 9? side gate open, dog is friendly', 'in', 1));
   messages.set(threads[0].id, [
-    msg('out', `Hi ${(c1.name || '').split(' ')[0]}, it's Jordan from Riverside. We're overdue for your exterior windows - want me to get you on the calendar?`, 95),
+    msg('out', `Hi ${greetClient(c1)}, it's Jordan from Riverside. We're overdue for your exterior windows - want me to get you on the calendar?`, 95),
     msg('in', 'Can you do thursday at 9? side gate will be open, dog is friendly', 4)
   ]);
 
@@ -204,7 +204,7 @@ function buildDemoComms() {
   if (c9 && c9 !== c1 && c9 !== c2 && c9 !== c3 && c9 !== c4 && c9 !== c5 && c9 !== c6 && c9 !== c7 && c9 !== c8) {
     threads.push(th(c9, 'client', 26, 'thursday could work but only after 2pm — gate code is 4482', 'in'));
     messages.set(threads[threads.length - 1].id, [
-      msg('out', `Hi ${(c9.name || '').split(' ')[0]}, it's Jordan from Riverside — we're due for your exterior windows. Does this week work?`, 110),
+      msg('out', `Hi ${greetClient(c9)}, it's Jordan from Riverside — we're due for your exterior windows. Does this week work?`, 110),
       msg('in', 'thursday could work but only after 2pm — gate code is 4482', 26)
     ]);
   }
