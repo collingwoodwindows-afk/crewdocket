@@ -2384,7 +2384,9 @@
     min-width: 0;
   }
   .activity-text strong { color: var(--ink-0); font-weight: 600; }
-  .activity-dim { color: var(--ink-3); margin-left: 4px; }
+  /* No margin: the markup already puts a word-space before every dim part,
+     and the two together read "accepted quote  #1001". */
+  .activity-dim { color: var(--ink-3); }
   /* Ink-first money, tabular, holding its own column even when empty. */
   .activity-amount {
     font-size: var(--t-sm);

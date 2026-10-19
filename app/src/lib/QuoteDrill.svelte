@@ -1326,7 +1326,11 @@
           // the number dials; a deposit shows when there is one.
           ...(!contactName ? [{ label: 'For', value: 'No client yet' }] : []),
           { label: 'Issued',      value: q.date ? dayWithYear(q.date) : '—' },
-          { label: 'Valid until', value: q.expires ? dayWithYear(q.expires) : (impliedExpiry ? dayWithYear(impliedExpiry) : '—') },
+          // Once they've said yes, how long it was open stops mattering —
+          // when they said it is the fact.
+          (currentStage === 'accepted' && q.acceptedAt)
+            ? { label: 'Accepted', value: dayWithYear(q.acceptedAt) }
+            : { label: 'Valid until', value: q.expires ? dayWithYear(q.expires) : (impliedExpiry ? dayWithYear(impliedExpiry) : '—') },
           ...(depositAmt > 0 ? [{ label: 'Deposit', value: moneyExact(depositAmt) }] : []),
           ...(contactPhone ? [{ label: 'Phone', value: formatPhone(contactPhone), href: 'tel:' + String(contactPhone).replace(/[^\d+]/g, '') }] : [])
         ]}
@@ -1360,7 +1364,11 @@
           {#if currentStage === 'accepted' && q.requestedDate && q.convertedJobId == null}
             <span class="pill" data-tone="amber" title="Picked online when they accepted"><i class="pd"></i>Picked {relativeDay(q.requestedDate)}</span>
           {/if}
-          {#if currentStage === 'accepted' && wantsItLine(q.acceptedTiming)}
+          <!-- Booked: the day it's on answers "wants it this week". -->
+          {#if currentStage === 'accepted' && q.convertedJobId != null}
+            {@const bj = (store.jobs || []).find((j) => Number(j?.id) === Number(q.convertedJobId))}
+            {#if bj?.date}<span class="pill" data-tone="green"><i class="pd"></i>Booked {(d => /^(Today|Tomorrow)$/.test(d) ? d.toLowerCase() : d)(relativeDay(bj.date))}</span>{/if}
+          {:else if currentStage === 'accepted' && wantsItLine(q.acceptedTiming)}
             <span class="pill" data-tone={q.acceptedTiming === 'asap' || q.acceptedTiming === 'this-week' ? 'amber' : 'neutral'}><i class="pd"></i>{wantsItLine(q.acceptedTiming)}</span>
           {/if}
           {#if currentStage === 'accepted' && q.acceptedNote}
@@ -2450,6 +2458,9 @@
     background-position: right 5px center;
     transition: border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
   }
+  /* Desktop: the wrapper steps aside so the select is the flex item it was
+     (as a flex item of its own it clipped to "Always include"). */
+  .place-wrap { display: contents; }
   .place-face { display: none; }
   .place-select:hover { color: var(--ink-1); border-color: var(--line-2); background-color: var(--bg-3); }
   .place-select:focus-visible { outline: 2px solid var(--cwc-cobalt-2); outline-offset: 1px; }
