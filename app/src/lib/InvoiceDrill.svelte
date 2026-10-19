@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { store, markInvoicePaid, unmarkInvoicePaid, updateInvoice, patchData, mintInvoiceShare, createClient, shareIdForInvoice, cleanerOptions, markInvoiceSent, updateClient } from './store.svelte.js';
   import { creditOf, creditLine } from './referrals.js';
-  import { money, moneyExact, moneyCents, relativeDay, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
+  import { money, moneyExact, moneyCents, relativeDay, dayInSentence, daysSince, NET_DAYS, daysPastDue, normalizeInvoiceItems, invoiceFallbackLine, invoiceTotals,
            invoiceDue, invoiceBalance, subtotalOf, subtotalBreakdown, lineAmountOf, discountValueOf,
            colorFor, initials, payMethodLabel, dayLabel, greetClient, greetName, shortDate } from './format.js';
   import { isInvoicePaid, documentHstRate, refundOwed } from './pay.js';
@@ -957,15 +957,16 @@
           {:else if overdue}
             <span class="pill"><i class="pd" data-tone="red"></i>{daysLate} day{daysLate === 1 ? '' : 's'} overdue</span>
           {:else}
-            <span class="pill"><i class="pd" data-tone="amber"></i>{NET_DAYS - age > 0 ? 'Due in ' + (NET_DAYS - age) + ' day' + (NET_DAYS - age === 1 ? '' : 's') : 'Due today'}</span>
+            <!-- Amber only in the last few days; twelve days out is calm. -->
+            <span class="pill"><i class="pd" data-tone={NET_DAYS - age <= 3 ? 'amber' : 'neutral'}></i>{NET_DAYS - age > 0 ? 'Due in ' + (NET_DAYS - age) + ' day' + (NET_DAYS - age === 1 ? '' : 's') : 'Due today'}</span>
           {/if}
           <!-- Has it gone to them, and have they seen it? (markInvoiceSent /
                shareViewed.) An unpaid bill nobody sent is the one to send. -->
           {#if !paid}
             {#if inv.viewedAt}
-              <span class="pill" title="They opened the invoice link"><i class="pd" data-tone="green"></i>Opened {relativeDay(inv.lastViewedAt || inv.viewedAt).toLowerCase()}</span>
+              <span class="pill" title="They opened the invoice link"><i class="pd" data-tone="green"></i>Opened {dayInSentence(inv.lastViewedAt || inv.viewedAt)}</span>
             {:else if inv.sentAt}
-              <span class="pill"><i class="pd" data-tone="neutral"></i>Sent {relativeDay(inv.sentAt).toLowerCase()}{inv.sentVia ? ' · ' + inv.sentVia : ''}</span>
+              <span class="pill"><i class="pd" data-tone="neutral"></i>Sent {dayInSentence(inv.sentAt)}{inv.sentVia ? ' · ' + inv.sentVia : ''}</span>
             {:else}
               <span class="pill"><i class="pd" data-tone="amber"></i>Not sent yet</span>
             {/if}

@@ -7,7 +7,7 @@
   import { openQuote } from './drills.svelte.js';
   import { livePriceBook } from './catalog.js';
   import { newDocumentTax } from './pay.js';
-  import { invoiceTotals, relativeDay } from './format.js';
+  import { invoiceTotals, relativeDay, dayInSentence } from './format.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
   import { spottedNote, quoteFromSpotted } from './spotted.js';
@@ -58,7 +58,7 @@
 {#if spotted}
   <section class="sw" aria-label="Spotted work">
     <p class="sw-line"><Icon name="eye" size={13} /><span><b>Spotted:</b> {spotted.text}</span></p>
-    <p class="sw-by">{spotted.by ? spotted.by + ', ' : ''}{relativeDay(spotted.at).toLowerCase()}{spotted.quoteNum != null ? ` · quoted (#${spotted.quoteNum})` : spotted.dismissed ? ' · set aside' : ''}</p>
+    <p class="sw-by">{spotted.by ? spotted.by + ', ' : ''}{dayInSentence(spotted.at)}{spotted.quoteNum != null ? ` · quoted (#${spotted.quoteNum})` : spotted.dismissed ? ' · set aside' : ''}</p>
     {#if office && spotted.quoteNum == null && !spotted.dismissed}
       <div class="sw-acts">
         <Button size="sm" onclick={quoteIt} loading={busy === 'quote'}>

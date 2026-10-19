@@ -9,7 +9,7 @@
   import { sendSMS, handoffSentence } from './comms.svelte.js';
   import { reachOf } from './consent.js';
   import { businessName } from './business.js';
-  import { greetClient, relativeDay } from './format.js';
+  import { greetClient, relativeDay, dayInSentence } from './format.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed, sendFailed } from './firestore.js';
   import { referralConfig, pendingThanks, thanksText, creditOf } from './referrals.js';
@@ -62,7 +62,7 @@
         {#if referrer && onclient}<button type="button" class="rb-who" onclick={() => onclient(referrer.id)}>{referrer.name}</button>{:else}<b>{by.name || 'a customer'}</b>{/if}{by.friendReward ? ` · promised $${by.friendReward} off their first visit` : ''}</span>
     </p>
     {#if lead.referralThankedAt}
-      <p class="rb-sub"><Icon name="check" size={12} /> Thanked {relativeDay(lead.referralThankedAt).toLowerCase()}{lead.referralReward ? ` · $${lead.referralReward} off ${firstName}'s next bill` : ''}</p>
+      <p class="rb-sub"><Icon name="check" size={12} /> Thanked {dayInSentence(lead.referralThankedAt)}{lead.referralReward ? ` · $${lead.referralReward} off ${firstName}'s next bill` : ''}</p>
       {#if reply && !reply.sent}
         <p class="rb-text">{reply.body}</p>
         <div class="rb-acts">

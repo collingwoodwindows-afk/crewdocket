@@ -1,5 +1,5 @@
 <script>
-  import { money, fmtTime, todayISO, isoOffsetDays, daysSince, NET_DAYS, daysPastDue, relativeDay, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel, timeAgo as fmtTimeAgo } from '../lib/format.js';
+  import { money, fmtTime, todayISO, isoOffsetDays, daysSince, NET_DAYS, daysPastDue, relativeDay, dayInSentence, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel, timeAgo as fmtTimeAgo } from '../lib/format.js';
   import { jobNoun } from '../lib/trades.js';
   import {
     isInvoicePaid, isJobDone, isJobPaid, jobCut,
@@ -653,10 +653,7 @@
   });
   // "tomorrow" mid-sentence; a weekday or a date keeps its capital.
   // (Lower-casing the whole thing made "picked fri, oct 9".)
-  const dayInLine = (iso) => {
-    const rd = relativeDay(iso);
-    return /^(Today|Tomorrow|Yesterday)$/.test(rd) ? rd.toLowerCase() : rd;
-  };
+  const dayInLine = dayInSentence;
   const nextDayWord = $derived(nextAfterPicked ? dayInLine(nextAfterPicked.date) : '');
   const showNextLabel = $derived(nextAfterPicked
     ? `Show ${nextDayWord} · ${nextAfterPicked.count} job${nextAfterPicked.count === 1 ? '' : 's'}` : '');

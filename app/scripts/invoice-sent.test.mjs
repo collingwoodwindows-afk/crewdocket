@@ -29,8 +29,8 @@ ok(/onSent=\{\(\) => noteSent\('text'\)\}/.test(drill), 'so does an in-app text'
 ok(/if \(!isInvoicePaid\(linkedInvoice\)\) markInvoiceSent\(linkedInvoice\.id, 'text'\)/.test(read('lib/JobDrill.svelte')), "and the job's Text invoice button");
 
 const list = read('routes/Invoices.svelte');
-ok(/'not sent yet'/.test(list) && /'sent ' \+ relativeDay\(inv\.sentAt\)/.test(list), 'the list says sent or not');
-ok(/inv\.viewedAt \? 'opened ' \+ relativeDay\(inv\.lastViewedAt \|\| inv\.viewedAt\)/.test(list), '…and opened, once the customer has');
+ok(/'not sent yet'/.test(list) && /'sent ' \+ dayInSentence\(inv\.sentAt\)/.test(list), 'the list says sent or not');
+ok(/inv\.viewedAt \? 'opened ' \+ dayInSentence\(inv\.lastViewedAt \|\| inv\.viewedAt\)/.test(list), '…and opened, once the customer has');
 ok(/\{:else if inv\.cashCollector \|\| cleanerOptions\(\)\.length === 0\}/.test(list), "no 'no collector' flag for the owner's own cash or a crewless business");
 
 const dash = read('routes/Dashboard.svelte');
@@ -40,7 +40,7 @@ const chase = read('lib/ChaseQueue.svelte');
 ok(chase.includes("const neverSent = (inv, chase) => !inv.sentAt && !inv.viewedAt && touchCount(chase) === 0;"), 'the chase queue knows an invoice that never went out');
 ok(chase.includes("if (unsent) return `Hi ${first}, it's ${owner} from ${biz} - here's your invoice #${num}") && chase.includes("${unsent ? 'never sent · ' : ''}"), '…says so, and drafts the invoice itself instead of a "friendly nudge"');
 
-ok(drill.includes('<span class="pill"><i class="pd" data-tone="amber"></i>Not sent yet</span>') && drill.includes('>Opened {relativeDay(inv.lastViewedAt || inv.viewedAt).toLowerCase()}</span>'), "the invoice sheet's status row says not sent / sent / opened");
+ok(drill.includes('<span class="pill"><i class="pd" data-tone="amber"></i>Not sent yet</span>') && drill.includes('>Opened {dayInSentence(inv.lastViewedAt || inv.viewedAt)}</span>'), "the invoice sheet's status row says not sent / sent / opened");
 
 const { server, S, memoryBackend } = await loadStore();
 try {

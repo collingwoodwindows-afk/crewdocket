@@ -4,7 +4,7 @@
   import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, moneyExact, relativeDay, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel, greetName, greetClient } from '../lib/format.js';
+  import { money, moneyExact, relativeDay, dayInSentence, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel, greetName, greetClient } from '../lib/format.js';
   import { isInvoicePaid, documentHstRate, refundOwed, isOwner } from '../lib/pay.js';
   import { sendSMS, phoneMatches, normalizePhone, inAppTexting, handoffSentence } from '../lib/comms.svelte.js';
   import { searchRecords } from '../lib/search.js';
@@ -1047,7 +1047,7 @@
                  not answer (store.markInvoiceSent stamps it on every send). -->
             {#if !paid}
               <!-- Opened beats sent: they have seen it (functions/view-fns.js). -->
-              <span class="cell-sub" class:cell-unsent={!inv.sentAt && !inv.viewedAt}>{inv.viewedAt ? 'opened ' + relativeDay(inv.lastViewedAt || inv.viewedAt).toLowerCase() : inv.sentAt ? 'sent ' + relativeDay(inv.sentAt).toLowerCase() + (inv.sentVia ? ' · ' + inv.sentVia : '') : 'not sent yet'}</span>
+              <span class="cell-sub" class:cell-unsent={!inv.sentAt && !inv.viewedAt}>{inv.viewedAt ? 'opened ' + dayInSentence(inv.lastViewedAt || inv.viewedAt) : inv.sentAt ? 'sent ' + dayInSentence(inv.sentAt) + (inv.sentVia ? ' · ' + inv.sentVia : '') : 'not sent yet'}</span>
             {:else if inv.notes}<span class="cell-sub cell-note">{inv.notes.length > 44 ? inv.notes.slice(0, 44) + '…' : inv.notes}</span>{/if}
           </span>
         </span>

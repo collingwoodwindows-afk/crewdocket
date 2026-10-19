@@ -681,6 +681,14 @@ export function greetClient(c, fallbackName = '') {
   return greetName(c?.name || fallbackName);
 }
 
+/** relativeDay() for the middle of a sentence: "opened today", "sent
+ *  yesterday", but "opened Sat, Oct 17" — lower-casing the whole thing
+ *  made "sat, oct 17". */
+export function dayInSentence(input) {
+  const d = relativeDay(input);
+  return /^(Today|Tomorrow|Yesterday)$/.test(d) ? d.toLowerCase() : d;
+}
+
 export function relativeDay(input) {
   const ds = toDateString(input);
   if (!ds) return '';

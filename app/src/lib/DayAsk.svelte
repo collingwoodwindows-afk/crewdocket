@@ -7,7 +7,7 @@
   import { sendSMS, handoffSentence } from './comms.svelte.js';
   import { reachOf } from './consent.js';
   import { businessName } from './business.js';
-  import { relativeDay, fmtTime, greetClient, todayISO } from './format.js';
+  import { relativeDay, dayInSentence, fmtTime, greetClient, todayISO } from './format.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed, sendFailed } from './firestore.js';
   import { askPending, acceptPatch, askReply } from './dayAsk.js';
@@ -64,7 +64,7 @@
   <section class="da" aria-label="Asked for another day">
     <p class="da-line">
       <i class="dot" aria-hidden="true"></i>
-      <span><b>{who}</b> asked to move this to <b>{day(ask.date)}</b>{job.time ? ` at ${fmtTime(job.time)}` : ''} — from their page{ask.at ? `, ${relativeDay(ask.at).toLowerCase()}` : ''}.</span>
+      <span><b>{who}</b> asked to move this to <b>{day(ask.date)}</b>{job.time ? ` at ${fmtTime(job.time)}` : ''} — from their page{ask.at ? `, ${dayInSentence(ask.at)}` : ''}.</span>
     </p>
     {#if ask.note}<p class="da-note">“{ask.note}”</p>{/if}
     <div class="da-acts">

@@ -10,7 +10,7 @@
   // would disagree with.
   import { doc, getDoc } from 'firebase/firestore';
   import { db } from './firestore.js';
-  import { moneyCents as money, relativeDay, fmtTime, initials } from './format.js';
+  import { moneyCents as money, relativeDay, dayInSentence, fmtTime, initials } from './format.js';
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
   import { fnUrl } from './env.js';
   import JobPhotosPublic from './JobPhotosPublic.svelte';
@@ -60,7 +60,7 @@
     return `sms:${BIZ.smsNum}?&body=${encodeURIComponent(body)}`;
   }
   const hello = $derived(`Hi ${bizFirst}, it's ${who || 'me'}`);
-  const aboutVisit = (u) => smsTo(`${hello} — about my ${u.service || 'visit'} ${relativeDay(u.date).toLowerCase() === 'today' ? 'today' : 'on ' + relativeDay(u.date)}: `);
+  const aboutVisit = (u) => smsTo(`${hello} — about my ${u.service || 'visit'} ${((d) => /^(today|tomorrow)$/.test(d) ? d : 'on ' + d)(dayInSentence(u.date))}: `);
   const generalSms = $derived(smsTo(`${hello} — `));
   const mailHref = $derived(BIZ.email ? `mailto:${BIZ.email}?subject=${encodeURIComponent(who ? 'From ' + who : 'A question')}` : '');
   const dateLine = (iso) => { const r = relativeDay(iso); return r || iso; };
