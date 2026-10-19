@@ -977,7 +977,7 @@
         fact: [
           railSeg(money(doneUnpaidTotal)),
           railSeg(clientById.get(top.clientId)?.name || top.clientName || 'Client'),
-          railSeg(Number.isFinite(age) ? `oldest ${age}d` : 'oldest undated', 'dim')
+          railSeg(Number.isFinite(age) ? `oldest ${age === 1 ? '1 day' : age + ' days'}` : 'oldest undated', 'dim')
         ],
         count: doneUnpaidJobs.length,
         aria: 'Open the oldest done-but-unpaid job',
@@ -1137,8 +1137,8 @@
         label: 'Regulars overdue',
         fact: [
           railSeg(top.client.name || 'Client'),
-          railSeg(`${top.sinceLast}d since last ${jobNoun()}`),
-          railSeg(`usually ~${top.avgGap}d`, 'dim')
+          railSeg(`${top.sinceLast} days since the last ${jobNoun()}`),
+          railSeg(`usually every ${top.avgGap} days`, 'dim')
         ],
         count: regularsOverdue.length,
         aria: 'Open the most overdue regular',
@@ -1188,7 +1188,7 @@
         label: 'Leads cooling',
         fact: [
           railSeg(leadWho(top.lead)),
-          railSeg(Number.isFinite(top.age) ? `${top.age}d since touch` : 'never contacted', 'dim')
+          railSeg(Number.isFinite(top.age) ? `no word in ${top.age === 1 ? '1 day' : top.age + ' days'}` : 'never contacted', 'dim')
         ],
         count: staleLeads.length,
         aria: 'Open the coldest lead',

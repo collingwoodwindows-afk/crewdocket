@@ -1184,7 +1184,7 @@ export function sendTimeWarning(now = Date.now()) {
   // Worst hour first. 21:00 is the band the accident fell in and it says so:
   // a STOP reply is a carrier-level block that only the customer can lift,
   // which is the actual, permanent cost of a badly-timed send.
-  if (h >= 21)      bits.push(`It is ${clock} — the same hour the accidental blast went out. A marketing text this late reads as an intrusion, and late sends are what draw STOP replies. A STOP is a carrier-level block: only the customer can lift it, by texting START.`);
+  if (h >= 21)      bits.push(`It is ${clock}. A marketing text this late reads as an intrusion, and late sends are what draw STOP replies. A STOP is a carrier-level block: only the customer can lift it, by texting START.`);
   else if (h < 7)   bits.push(`It is ${clock}. This buzzes phones before people are up.`);
   else if (h >= 20) bits.push(`It is ${clock}. Past 8pm is outside the hours people expect a business text, and it draws more opt-outs than the same message tomorrow morning.`);
   else if (h < 9)   bits.push(`It is ${clock}. Before 9am is early for a marketing text - most people read it later anyway.`);
@@ -1957,7 +1957,7 @@ export function campaignRetentionReport({ records = null, now = Date.now() } = {
       verdict = 'slim';
       reclaimable = rosterBytes;
       why = 'Sent ' + aged + ' — past the ' + RETENTION_POLICY.rosterStaleDays + '-day attribution window.';
-      cost = 'Dropping the roster keeps the message, the audience, the sent/failed counts and both dates. It loses the per-person list, the replied/booked/failed states and the "booked since blast" figure for THIS blast only.';
+      cost = 'Dropping the roster keeps the message, the audience, the sent/failed counts and both dates. It loses the per-person list, the replied/booked/failed states and the "booked since it went out" figure for THIS campaign only.';
     } else if (age != null && age >= RETENTION_POLICY.rosterStaleDays) {
       why = 'Sent ' + aged + ' — already carrying no roster.';
     } else {
@@ -1992,7 +1992,7 @@ export function campaignRetentionReport({ records = null, now = Date.now() } = {
     rows.length + ' campaign record' + (rows.length === 1 ? '' : 's') + ' · ' + kb(totalBytes) + ' KB.'
   );
   if (rows.length >= RETENTION_POLICY.maxRecords) {
-    summary.push('History is at its ' + RETENTION_POLICY.maxRecords + '-record cap: the oldest blast rolls off on the next send. That is the cap working, not a fault.');
+    summary.push('History is at its ' + RETENTION_POLICY.maxRecords + '-record cap: the oldest campaign rolls off on the next send. That is the cap working, not a fault.');
   }
   if (dropBytes) {
     const n = rows.filter(r => r.verdict === 'drop').length;
@@ -2000,7 +2000,7 @@ export function campaignRetentionReport({ records = null, now = Date.now() } = {
   }
   if (slimBytes) {
     const n = rows.filter(r => r.verdict === 'slim').length;
-    summary.push(n + ' blast' + (n === 1 ? '' : 's') + ' past the attribution window still carrying a full roster — ' + kb(slimBytes) + ' KB, reclaimable only by giving up the per-person view of those blasts.');
+    summary.push(n + ' campaign' + (n === 1 ? '' : 's') + ' past the attribution window still carrying a full roster — ' + kb(slimBytes) + ' KB, reclaimable only by giving up the per-person view of those campaigns.');
   }
   if (!dropBytes && !slimBytes) {
     summary.push('Nothing is prunable: every record is either recent, interrupted, or already slim.');

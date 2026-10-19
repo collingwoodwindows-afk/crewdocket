@@ -916,7 +916,7 @@
               <span class="led-age">{c.sentMs ? gapLabel(Date.now() - c.sentMs) + ' ago' : ''}</span>
             </button>
             <div class="led-meta">
-              <span class="pill" data-tone={campTone(c)} title={'Their copy of this blast: ' + (c.meta.label || 'no outcome recorded')}>{c.meta.label || 'No outcome recorded'}</span>
+              <span class="pill" data-tone={campTone(c)} title={'Their copy of this campaign: ' + (c.meta.label || 'no outcome recorded')}>{c.meta.label || 'No outcome recorded'}</span>
               {#if replied}
                 <!-- A REPLY AFTER A BLAST IS A RESULT — and the gap is what
                      makes it evidence rather than a coincidence. Twenty
@@ -925,7 +925,7 @@
                      exact message (attributeThread); this is the glance, and
                      it lands on ONE campaign — the most recent send that
                      reached them — never on every blast in their history. -->
-                <span class="pill" data-tone="cobalt" title={'The last thing they sent arrived after this blast, and after no later one.'}>They replied · {gapLabel(lastInboundMs - c.sentMs)} after</span>
+                <span class="pill" data-tone="cobalt" title={'The last thing they sent arrived after this campaign, and after no later one.'}>They replied · {gapLabel(lastInboundMs - c.sentMs)} after</span>
               {/if}
             </div>
           </li>

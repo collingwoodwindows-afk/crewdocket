@@ -314,7 +314,7 @@
 
   // ─── The plan — the single source of truth about this blast ───
   // Same pure reduction runCampaign performs immediately before it sends.
-  const campaignName = $derived(name.trim() || audienceLabel(audienceKey) + ' blast');
+  const campaignName = $derived(name.trim() || audienceLabel(audienceKey) + ' campaign');
   const plan = $derived(planCampaign({ body, name: campaignName, audienceKey, recipients: chosen }));
   const queued = $derived(plan.queued);
 
@@ -629,7 +629,7 @@
       const off = seg.offenders.map(o => `“${o.char}”`).join(', ');
       out.push({
         key: 'unicode',
-        text: `${off || 'A character'} in this message is outside the GSM alphabet, which flips the whole body to unicode — a segment drops from 160 characters to 70. This blast bills ${totalSegments} segments (${costLabel}) instead of roughly a third of that.`,
+        text: `${off || 'A character'} in this message is outside the GSM alphabet, which flips the whole body to unicode — a segment drops from 160 characters to 70. This campaign bills ${totalSegments} segments (${costLabel}) instead of roughly a third of that.`,
         fixLabel: seg.offenders.some(o => o.suggestion) ? 'Swap them for plain characters' : ''
       });
     } else if (seg.segments > 2) {
@@ -1360,7 +1360,7 @@
               {#if foreignClears}<br />{foreignClears}{/if}
             {/if}
             {#if lease.stale && !lease.unknown}
-              <br />That run started longer ago than any blast can take. If it is genuinely dead the lock
+              <br />That run started longer ago than any campaign takes to send. If it is genuinely dead the lock
               releases itself; nothing here can or should overrule it from a second device.
             {/if}
           </p>
@@ -2182,7 +2182,7 @@
                  41st blast silently deletes the oldest record and History
                  just looks like it forgot. -->
             <p class="hist-cap">
-              History keeps the last {MAX_CAMPAIGNS} blasts{history.length >= MAX_CAMPAIGNS ? ' — it is full, so the oldest record rolls off each time you send' : ` · ${history.length} stored`}.
+              History keeps the last {MAX_CAMPAIGNS} campaigns{history.length >= MAX_CAMPAIGNS ? ' — it is full, so the oldest record rolls off each time you send' : ` · ${history.length} stored`}.
             </p>
           {/if}
         </div>

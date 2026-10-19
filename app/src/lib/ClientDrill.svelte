@@ -1281,7 +1281,7 @@
                     {/each}
                   </ul>
                   <p class="rows-more">
-                    <span class="num">{campaignRead.list.length}</span> blast{campaignRead.list.length === 1 ? '' : 's'}
+                    <span class="num">{campaignRead.list.length}</span> campaign{campaignRead.list.length === 1 ? '' : 's'}
                     · <span class="num">{campaignRead.reached}</span> landed{#if campaignRead.lost > 0}{' · '}<span class="num">{campaignRead.lost}</span> never arrived{/if}{#if campaignRead.list.length > 4}{' · '}showing the last 4{/if}
                   </p>
                   {#if campaignRead.lostVerdict}

@@ -527,7 +527,7 @@
     // is the whole class of bug this wave exists to end. It is stated as what
     // it is, and the send asks before it goes.
     if (maybeSentRows.length > 0) {
-      lines.push(`${maybeSentRows.length} of the never-reached already have a text from us dated after this blast started — they were probably texted just before the run stopped and the record never caught up. The record says they got nothing, so sending the rest WOULD text them again. Open “Check first” and read those conversations before you send.`);
+      lines.push(`${maybeSentRows.length} of the never-reached already have a text from us dated after this campaign started — they were probably texted just before the run stopped and the record never caught up. The record says they got nothing, so sending the rest WOULD text them again. Open “Check first” and read those conversations before you send.`);
     }
     if (preSkippedTotal > 0) {
       lines.push(`${preSkippedTotal} excluded before the first text: ${preSkippedParts.join(', ')}.`);
@@ -892,7 +892,7 @@
   // with no reason is what makes a person reach for a second device.
   const sendBlockedWhy = $derived.by(() => {
     if (foreignSend) return foreignLine;
-    if (campaignRun.active) return 'This device is already sending a blast.';
+    if (campaignRun.active) return 'This device is already sending a campaign.';
     return '';
   });
   const sendHeld = $derived(foreignSend || campaignRun.active);
@@ -1047,7 +1047,7 @@
       ? 'nothing yet'
       : stats.replied > 0 && stats.booked <= stats.replied
         ? `${stats.booked} of the ${stats.replied} who replied went on to book`
-        : `${stats.booked} ${stats.booked === 1 ? 'job' : 'jobs'} since the blast`;
+        : `${stats.booked} ${stats.booked === 1 ? 'job' : 'jobs'} since it went out`;
     rows.push({ key: 'booked', label: 'Booked', value: String(stats.booked), sub: bookedSub });
 
     rows.push({
@@ -1074,7 +1074,7 @@
       tone: stats.bookedRevenue > 0 ? 'green' : '',
       sub: returnPerDollar
         ? `${money(Math.round(returnPerDollar))} back for every $1 of texting`
-        : (blastCost > 0 ? `nothing booked yet — the blast has cost ${formatSegmentCost(billedSegments)}` : 'nothing booked yet'),
+        : (blastCost > 0 ? `nothing booked yet — it has cost ${formatSegmentCost(billedSegments)}` : 'nothing booked yet'),
       prov: madeProv
     });
 
@@ -1389,7 +1389,7 @@
     {
       key: 'reuse',
       label: isDraft
-        ? 'Copy into a new blast'
+        ? 'Copy into a new campaign'
         : `Text this whole list again — all ${roster.length}…`,
       icon: 'send',
       danger: !isDraft,
@@ -1439,7 +1439,7 @@
         title={campaign.name}
         accent="indigo"
         amount={isDraft ? String(roster.length) : money(stats.bookedRevenue)}
-        amountSub={isDraft ? 'recipients queued' : 'booked since blast'}
+        amountSub={isDraft ? 'recipients queued' : 'booked since it went out'}
         {menuItems}
         {facts}
         tabs={[
@@ -1546,7 +1546,7 @@
             </p>
             <p class="cdh-sub">
               {#if lease.unknown}
-                This device cannot prove nobody else is mid-blast, so sending is held until it can. Nobody
+                This device cannot prove nobody else is mid-send, so sending is held until it can. Nobody
                 misses a text because of this — the cost of waiting is one follow-up; the cost of guessing
                 wrong is a customer getting the same message twice, and usually answering STOP.
               {:else}
@@ -1555,7 +1555,7 @@
                 {#if foreignClears}<br />{foreignClears}{/if}
               {/if}
               {#if lease.stale && !lease.unknown}
-                <br />That claim is older than any blast can take. If it is genuinely dead the lock releases
+                <br />That claim is older than any campaign takes to send. If it is genuinely dead the lock releases
                 itself; nothing on this screen can or should overrule it from a second device.
               {/if}
             </p>
@@ -1575,7 +1575,7 @@
             <header class="cdl-head">
               <span class="cdl-name">
                 <span class="cdl-dot" aria-hidden="true"></span>
-                Sending {live.mine ? 'this blast' : '“' + live.name + '”'}
+                Sending {live.mine ? 'this campaign' : '“' + live.name + '”'}
               </span>
               {#if canStop}
                 <!-- No confirmation. A brake that asks "are you sure" is a
@@ -1717,7 +1717,7 @@
                   <li class="cdz-row" data-tone="amber">
                     <span class="cdz-v num">{resumeCount}</span>
                     <span class="cdz-k">never left</span>
-                    <span class="cdz-s">Nothing has ever gone out to {resumeCount === 1 ? 'this person' : 'these people'} from this blast — the run stopped before their turn, or the line refused the hand-off.</span>
+                    <span class="cdz-s">Nothing has ever gone out to {resumeCount === 1 ? 'this person' : 'these people'} from this campaign — the run stopped before their turn, or the line refused the hand-off.</span>
                   </li>
                 {/if}
                 <li class="cdz-row" data-tone="green">
@@ -1784,7 +1784,7 @@
                     <span class="cdz-v num">{maybeSentRows.length}</span>
                     <span class="cdz-k">may already have it</span>
                     <span class="cdz-s">
-                      Recorded as never reached, but we have a text to them dated after this blast
+                      Recorded as never reached, but we have a text to them dated after this campaign
                       started — the record only catches up every tenth send. The record is what the send goes by, so
                       {maybeSentRows.length === 1 ? ' this person is' : ' these people are'} ON the list above and sending would text them a second time.
                       <!-- THE INSTRUCTION HAS TO BE THE TAP. This row used to
@@ -2090,9 +2090,9 @@
                           onclick={() => { close(); openJob(r.bookedJobs[0].id); }}
                           title={r.bookedJobs.length === 1
                             ? (r.bookedRecorded > 0
-                              ? 'Open the job this blast booked'
-                              : 'Open the job booked since this blast — no campaign stamp, so this is inferred')
-                            : r.bookedJobs.length + ' jobs booked since this blast — opens the first'}>
+                              ? 'Open the job this campaign booked'
+                              : 'Open the job booked since this campaign went out — it wasn’t tagged to it, so this is a best guess')
+                            : r.bookedJobs.length + ' jobs booked since this campaign went out — opens the first'}>
                     {money(r.bookedTotal)}{#if r.bookedJobs.length > 1}<span class="cd-amt-n">×{r.bookedJobs.length}</span>{/if}
                   </button>
                 {:else}

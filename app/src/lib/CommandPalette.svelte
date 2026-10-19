@@ -149,8 +149,8 @@
       // Chase queue is the admin work queue — same canManage() gate the
       // Dashboard uses for its Chase queue button.
       { key: 'a:chase-queue',kind: 'action', icon: 'bell', label: 'Chase queue',      hint: 'Overdue money · stalled quotes · cooling leads', onclick: () => openBrainSheet('open:chasequeue') },
-      { key: 'a:bulk-sms',   kind: 'action', icon: 'send', label: 'New campaign…',    hint: 'Templated mass text · seasonal blasts', onclick: () => { window.dispatchEvent(new CustomEvent('bulksms:open')); } },
-      { key: 'a:campaigns',  kind: 'action', icon: 'clock', label: 'Campaign history', hint: 'Past blasts · drafts · results', onclick: () => { window.dispatchEvent(new CustomEvent('bulksms:open', { detail: { tab: 'history' } })); } },
+      { key: 'a:bulk-sms',   kind: 'action', icon: 'send', label: 'New campaign…',    hint: 'One text to many customers · seasonal offers', onclick: () => { window.dispatchEvent(new CustomEvent('bulksms:open')); } },
+      { key: 'a:campaigns',  kind: 'action', icon: 'clock', label: 'Campaign history', hint: 'Past campaigns · drafts · results', onclick: () => { window.dispatchEvent(new CustomEvent('bulksms:open', { detail: { tab: 'history' } })); } },
       { key: 'a:reports',    kind: 'action', icon: 'trending-up', label: 'Open reports',     hint: 'Owner P&L · period filters · CSV export', onclick: () => { openReports(); } },
       { key: 'a:owner',      kind: 'action', icon: 'dollar', label: 'Profit & loss',    hint: 'Money · P&L · AR · activity', onclick: () => { openOwner(); } },
       { key: 'a:templates',  kind: 'action', icon: 'messages', label: 'Manage templates', hint: 'Edit SMS templates',         onclick: () => { navigate('/comms'); setTimeout(() => window.dispatchEvent(new CustomEvent('templates:open')), 300); } },
