@@ -773,9 +773,9 @@
           <span class="crumb-page">{currentNavItem.label}</span>
         {:else if offNavTitle}
           <!-- Sheet-only destinations that live in no nav array (Settings)
-               still name themselves — but only ≤960: this span is hidden on
-               desktop so the wide crumb renders byte-for-byte as before. -->
-          <span class="crumb-page crumb-page-off">{offNavTitle}</span>
+               still name themselves, on every width — the desktop crumb read
+               "• Live" with no page in it. -->
+          <span class="crumb-page">{offNavTitle}</span>
         {/if}
       </div>
 
@@ -1712,7 +1712,6 @@
      its empty crumb for those pages, byte-for-byte. The group/sep spans
      hide on phones instead of the whole crumb: the page name IS the
      phone topbar's title now (topbar diet). */
-  .crumb-page-off { display: none; }
   /* Today's date — information, not a control: quiet borderless text.
      Same voice + padding as .sync-pill (the other informational chip). */
   .today-pill {
@@ -2173,7 +2172,6 @@
        search glyph takes the slack as a margin instead. */
     .topbar-spacer { display: none; }
     .tb-search { margin-left: auto; }
-    .crumb-page-off { display: inline; }
     /* Chrome yields to a phone conversation. Comms sets body.comms-convo
        while its convo pane is up (the cross-scope contract); the shell
        consumes it — the thread gets the full viewport.

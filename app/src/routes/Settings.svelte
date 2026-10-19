@@ -1243,13 +1243,11 @@
         <span class="eyebrow">Owner only</span>
         <h1 class="page-title">Settings</h1>
       </div>
-      <span class="phead-meta">
-        {#if lastChanged.at}
-          Last changed {timeAgo(lastChanged.at)}{lastChanged.by ? ` by ${lastChanged.by}` : ''}
-        {:else}
-          Never changed
-        {/if}
-      </span>
+      <!-- Only once something has changed: "Never changed" was the first
+           thing a new business read in the corner. -->
+      {#if lastChanged.at}
+        <span class="phead-meta">Last changed {timeAgo(lastChanged.at)}{lastChanged.by ? ` by ${lastChanged.by}` : ''}</span>
+      {/if}
     {/snippet}
 
     <p class="intro">
@@ -1264,6 +1262,7 @@
          to its section. -->
     <nav class="set-index" aria-label="Settings sections">
       {#each SETTINGS_INDEX as grp (grp.label)}
+        <div class="si-grp">
         <p class="si-group">{grp.label}</p>
         <ul class="si-list">
           {#each grp.items.filter(it => sectionOffered(it.id)) as it (it.id)}
@@ -1278,6 +1277,7 @@
             </li>
           {/each}
         </ul>
+        </div>
       {/each}
     </nav>
 
@@ -2074,7 +2074,13 @@
     color: var(--ink-3);
     letter-spacing: 0.01em;
   }
-  .si-group:first-child { margin-top: 0; }
+  .si-grp:first-child .si-group { margin-top: 0; }
+  /* A wide screen reads the groups side by side — one 560px strip down the
+     left of a 1440 window looked like half a page. */
+  @media (min-width: 1180px) {
+    .set-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); max-width: none; align-items: start; }
+    .si-grp .si-group { margin-top: 0; }
+  }
   .si-list {
     list-style: none; margin: 0; padding: 0;
     border: 1px solid var(--line);
@@ -2106,7 +2112,7 @@
   /* A jumped-to section lands with a little air above its heading (the page
      scroller already starts below the topbar). */
   :global(.phead[id^="set-"]) { scroll-margin-top: var(--s-4); }
-  .set-index + .btn { margin-top: var(--s-4); }
+  .set-index + .btn { margin-top: var(--s-4); width: auto; align-self: flex-start; }
   .empty-line { color: var(--ink-3); font-size: var(--t-sm); }
 
   /* ─── Phone: one section at a time ─── the class is set on the Panel from
