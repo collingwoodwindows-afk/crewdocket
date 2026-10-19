@@ -629,8 +629,8 @@
       value: money(crewKpis.totalReady),
       // Plain words: "AR" is the bookkeeper's term, not the crew boss's.
       sub: crewKpis.totalAR > 0 ? `${money(crewKpis.totalAR)} waiting on clients` : 'client-paid · payable today',
-      tone: 'positive',
-      delta: crewTrend
+      tone: 'positive'
+      // The week-over-week move is said once, labelled, in the hero.
     },
     {
       label: 'Cash in hand',
@@ -829,7 +829,9 @@
         {#if crewTrend != null}
           <span class="hero-delta" class:up={crewTrend > 0} class:down={crewTrend < 0} class:flat={crewTrend === 0}>
             <!-- Whole percent, in words: '-32.4% wk/wk' was shorthand and a decimal nobody acts on. -->
-            {(Math.round(crewTrend) > 0 ? '+' : '') + Math.round(crewTrend)}% vs last week
+            <!-- Says what moved: beside "owed now" a bare "-47%" read as the
+                 debt halving. It is crew pay earned, 7 days vs the 7 before. -->
+            crew pay {(Math.round(crewTrend) > 0 ? '+' : '') + Math.round(crewTrend)}% vs last week
           </span>
         {/if}
       </div>
@@ -1847,7 +1849,9 @@
   .add-person { margin-left: auto; margin-right: var(--s-2); }
   .app-access {
     display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
-    padding: 6px 0; font-size: var(--t-xs); color: var(--ink-2);
+    /* Same side padding as the phone row above it — at 0 the words sat on
+       the card's own border. */
+    padding: 6px var(--s-4); font-size: var(--t-xs); color: var(--ink-2);
   }
   .access-state { display: inline-flex; align-items: center; gap: 6px; }
   .access-state.dim { color: var(--ink-3); }
