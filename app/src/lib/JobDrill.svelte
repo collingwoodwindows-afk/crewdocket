@@ -12,7 +12,7 @@
   // every rollup in Reports; the job it was computed about never said it.
   import { jobEconomics } from './jobcost.js';
   import { jobExpenses, sumExpenses, expenseAmount, categoryLabel } from './expenses.js';
-  import { money, moneyExact, moneyCents, fmtTime, relativeDay, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient, initials, colorFor } from './format.js';
+  import { money, moneyExact, moneyCents, fmtTime, relativeDay, dayInSentence, todayISO, displayCleaner, payMethodLabel, clockTime, dayLabel, greetName, greetClient, initials, colorFor } from './format.js';
   // WHITE-LABEL SEAM. Every customer-bound identity fact — the trading name,
   // where the money goes — resolves through business.js (owner's saved
   // settings, today's compiled literals as fallback). No operator identity
@@ -428,15 +428,17 @@
     const heads = [];
     const subs  = [];
     if (isFutureDated) {
-      heads.push("It's dated " + relativeDay(job.date) + ', not today.');
-      subs.push('The completion time would be stamped as right now.');
+      heads.push("It's dated " + dayInSentence(job.date) + ', not today.');
+      // Done today is done today: it moves to today's date with it, rather
+      // than reading "Tomorrow · Done" on the sheet and the calendar.
+      subs.push('Marking it done moves it to today and creates its invoice.');
     }
     if (noCrew) {
       heads.push('Nobody is assigned to it.');
       subs.push('The payout snapshot would have no owner, so the work never reaches anyone’s pay page.');
     }
     if (heads.length === 0) return null;
-    subs.push('Marking it done also creates its invoice.');
+    if (!isFutureDated) subs.push('Marking it done also creates its invoice.');
     return { head: heads.join(' '), sub: subs.join(' ') };
   });
 
@@ -453,7 +455,10 @@
     // the already-frozen cleanerPayout, manufacturing a rate mismatch out of
     // nothing. Never let a done job through here.
     if (isDone) { toast.info('Already marked done'); return; }
-    const ok = await runStep('done', 'Mark done', () => markJobDone(jobId), 'Marked done');
+    const early = isFutureDated;
+    const ok = await runStep('done', 'Mark done',
+      () => (early ? updateJob(jobId, { date: todayISO() }) : Promise.resolve()).then(() => markJobDone(jobId)),
+      early ? 'Marked done today' : 'Marked done');
     // Recurring flywheel: the moment a standing-plan job is done, offer to
     // book the next occurrence — no trip back to the client drill.
     if (ok && jobSeries && jobSeries.active) showBookNext = true;
@@ -1154,7 +1159,7 @@
                 <span class="wire-sub">{doneGuard.sub}</span>
               </div>
               <button class="wire-act" type="button" disabled={busy === 'done'} onclick={doMarkDone}>
-                {busy === 'done' ? 'Marking…' : 'Mark done anyway'}
+                {busy === 'done' ? 'Marking…' : isFutureDated ? 'Mark done today' : 'Mark done anyway'}
               </button>
               <button class="wire-x" type="button" title="Cancel" aria-label="Cancel" onclick={() => doneConfirm = false}>
                 <Icon name="close" size={12} />

@@ -23,7 +23,7 @@
   } from './recurring.js';
   import { avgGapDays, isJobDone } from './pay.js';
   import { openJob } from './drills.svelte.js';
-  import { money, relativeDay, fmtTime, displayCleaner } from './format.js';
+  import { money, relativeDay, dayInSentence, fmtTime, displayCleaner } from './format.js';
   import Icon from './Icon.svelte';
   import ActionMenu from './ActionMenu.svelte';
   import Button from './Button.svelte';
@@ -207,7 +207,7 @@
       // past, and booking a job onto a date that has already gone by drops
       // work behind the calendar cursor where nobody sees it.
       const jobId = await bookSeriesOccurrence(r.s.id, r.bookAt);
-      toast.success('Booked ' + relativeDay(r.bookAt) + ' — job on the calendar');
+      toast.success('Booked ' + dayInSentence(r.bookAt) + ' — job on the calendar');
       // Straight handoff — openDrill already closes whatever is open before
       // it claims the slot, so the timer only bought a blank frame.
       if (jobId) openJob(jobId);
