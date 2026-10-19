@@ -236,7 +236,9 @@
       if (needsSalesChannel(t.qt)) reviewNeeded++;
     }
     const decided = accepted + declined;
-    const winRate = decided > 0 ? Math.round((accepted / decided) * 100) : 0;
+    // A rate needs a few decisions behind it: one yes is not "100%", and an
+    // expected-revenue figure built on it was a guess wearing a number.
+    const winRate = decided >= 3 ? Math.round((accepted / decided) * 100) : 0;
     return {
       total,
       sent, sentVal,
@@ -523,15 +525,15 @@
 
     <div class="cmd-metrics">
       <button class="cmd-metric" class:active={filter === 'open'} type="button" onclick={() => filter = 'open'} aria-label="Show open quotes">
-        <Metric label="Pipeline in play" value={money(kpis.pipeline)} tone="gold"
+        <Metric label="Open quotes" value={money(kpis.pipeline)} tone="gold"
           sub={`${kpis.sent} sent · ${kpis.viewed} viewed · ${kpis.draft} draft`} />
       </button>
       <div class="cmd-metric cmd-metric-static">
         <!-- The subline names the exact base the weighting is applied to.
              "× open value" implied `pipeline` (which counts drafts); the
              calculation has always used sent + viewed only. -->
-        <Metric label="Expected revenue" value={money(kpis.expectedRevenue)}
-          sub={kpis.winRate > 0 ? `${kpis.winRate}% win rate × ${money(kpis.outValue)} out` : 'no win rate yet'} />
+        <Metric label="Expected revenue" value={kpis.winRate > 0 ? money(kpis.expectedRevenue) : '—'}
+          sub={kpis.winRate > 0 ? `${kpis.winRate}% win rate × ${money(kpis.outValue)} out` : 'after 3 quotes are decided'} />
       </div>
       <button class="cmd-metric" class:active={filter === 'accepted'} type="button" onclick={() => filter = 'accepted'} aria-label="Show accepted quotes">
         <Metric label="Accepted" value={money(kpis.wonValue)} tone="positive"
