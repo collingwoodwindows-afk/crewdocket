@@ -1483,7 +1483,20 @@
            is holding a day picker, so it takes the filtered weight (inline
            glyph, two-thirds the air) rather than a monument that pushes the
            strip half a screen up. Same two actions as before. -->
-      {#if dayOne && isAdmin}
+      {#if dayOne && isAdmin && guide.present && guide.next && guide.next.id !== 'client'}
+        <!-- The guide is waiting on a different first step (prices, usually):
+             Home says the same thing instead of a second "start here". -->
+        <EmptyState
+          kind="day-one"
+          icon="calendar"
+          title={guide.next.label}
+          hint={guide.next.line}
+          actionLabel={guide.next.cta}
+          onaction={guide.next.act}
+          secondaryLabel="Add your first client"
+          onsecondary={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}
+        />
+      {:else if dayOne && isAdmin}
         <EmptyState
           kind="day-one"
           icon="calendar"

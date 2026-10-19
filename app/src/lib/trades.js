@@ -309,7 +309,7 @@ const TRADE_PROFILES = Object.freeze({
 
   gutters: Object.freeze({
     key: 'gutters',
-    name: 'Gutters & eavestrough',
+    name: 'Gutters & eavestroughs',
     worker: 'technician',
     workerPlural: 'technicians',
     crew: 'crew',

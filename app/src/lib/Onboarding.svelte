@@ -809,7 +809,13 @@
   // stop repeating it.
   $effect(() => { guide.open = phase === 'open' && !collapsed; });
   $effect(() => { guide.present = phase === 'open' || phase === 'min'; });
-  $effect(() => () => { guide.open = false; guide.present = false; });
+  // The step the guide is waiting on, offered to pages that have their own
+  // "start here" (Home on day one) so both point at the same next thing.
+  $effect(() => {
+    const s = allDone ? null : states[firstOpenIdx];
+    guide.next = s && s.action ? { id: s.id, label: s.label, line: s.line, cta: s.action.label, act: () => runAction(s) } : null;
+  });
+  $effect(() => () => { guide.open = false; guide.present = false; guide.next = null; });
 
   // ─── Controls ─────────────────────────────────────────────────────────
   function minimize() { phase = 'min'; persist('min'); }

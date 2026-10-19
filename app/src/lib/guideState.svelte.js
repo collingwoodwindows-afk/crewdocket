@@ -12,4 +12,8 @@
 // `present` — the guide is on screen at all, open or folded into its pill. A
 // page's own day-one steps and its "Show me around" button stand down for
 // either: the pill is one tap from the same list.
-export const guide = $state({ open: false, present: false, hush: false });
+//
+// `next` — the guide's next open step ({ id, label, line, act }), so a page's
+// own "start here" points at the same thing the guide does instead of a
+// second, different first step.
+export const guide = $state({ open: false, present: false, hush: false, next: null });
