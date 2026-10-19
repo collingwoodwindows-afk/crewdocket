@@ -231,10 +231,11 @@ t('Jobs.svelte: no bucket array is computed for a chart that no longer exists', 
   ok(!src.includes('bookingTrace'),
     'bookingTrace is back — it walks every job on the book to fill 14 buckets ' +
     'for a sparkline that was deleted, on every single store change');
-  // doneTrace SURVIVES on purpose: doneTrend, the page's one delta chip, is a
-  // real same-shape week-over-week comparison and reads it.
-  ok(src.includes('doneTrend') && src.includes('doneTrace'),
-    'doneTrace/doneTrend went with it — the Done tile lost its only honest delta');
+  // doneTrace/doneTrend went too (2026-10-19): the chip compared two 7-day
+  // windows beside a value that is ALL completed work, so "$1,235 −37%" read
+  // as the $1,235 falling. A delta belongs next to the figure it measures.
+  ok(!src.includes('doneTrend') && !src.includes('doneTrace'),
+    'the Done tile has a delta chip again — make sure it measures the figure beside it');
 });
 
 t('Crew.svelte: no per-salesperson weekly bucket survives the deleted trace', () => {

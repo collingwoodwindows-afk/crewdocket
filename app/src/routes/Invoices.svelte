@@ -4,7 +4,7 @@
   import { appOrigin, shareLink } from '../lib/env.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, moneyExact, relativeDay, dayInSentence, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel, greetName, greetClient } from '../lib/format.js';
+  import { money, moneyExact, moneyCents, relativeDay, dayInSentence, daysSince, daysPastDue, NET_DAYS, invoiceDue, todayISO, isoOffsetDays, colorFor, initials, payMethodLabel, greetName, greetClient } from '../lib/format.js';
   import { isInvoicePaid, documentHstRate, refundOwed, isOwner } from '../lib/pay.js';
   import { sendSMS, phoneMatches, normalizePhone, inAppTexting, handoffSentence } from '../lib/comms.svelte.js';
   import { searchRecords } from '../lib/search.js';
@@ -789,7 +789,7 @@
           sub={overdueCount === 0 ? 'nothing past 14 days' : `${overdueCount} invoice${overdueCount === 1 ? '' : 's'}`} />
       </button>
       <div class="cmd-metric cmd-metric-static">
-        <Metric label="Collected" value={money(totalPaid)} tone="positive" sub="all-time billed-out" />
+        <Metric label="Collected" value={money(totalPaid)} tone="positive" sub="all time" />
       </div>
       <div class="cmd-metric cmd-metric-static">
         <Metric label="Paid rate" value={`${collectionRate}%`} sub={`${rollup.paidCount} of ${rollup.total} settled`} />
@@ -1107,7 +1107,7 @@
         <!-- A row is one invoice: its amount to the cent, as the customer
              sees it ("$711.90" — the row said "$712" over the sheet's $711.90).
              Sums above stay in round dollars. -->
-        <span class="cell-right cell-amt r-amt" class:amt-paid={paid}>{moneyExact(invDue(inv))}</span>
+        <span class="cell-right cell-amt r-amt" class:amt-paid={paid}>{moneyCents(invDue(inv))}</span>
       {/snippet}
 
       <!-- ───────── THE PHONE ROW ─────────
@@ -1136,7 +1136,7 @@
           <span class="prow-1">
             <span class="ava" style="background: {avatarColor(name)}" aria-hidden="true">{initials(name)}</span>
             <span class="prow-name">{name}</span>
-            <span class="prow-amt" class:amt-paid={paid}>{moneyExact(invDue(inv))}</span>
+            <span class="prow-amt" class:amt-paid={paid}>{moneyCents(invDue(inv))}</span>
           </span>
           <span class="prow-2">
             <i class="pr-dot" data-tone={bucket.tone} aria-hidden="true"></i>

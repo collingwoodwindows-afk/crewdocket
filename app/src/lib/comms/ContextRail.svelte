@@ -1805,7 +1805,6 @@
     border: none;
     padding: 2px 0;
     font: inherit;
-    font-family: var(--font-mono);
     font-size: var(--t-label);
     font-weight: 500;
     color: var(--ink-3);
@@ -2464,7 +2463,7 @@
   }
   /* <strong> inherits the browser's 700 and nothing in app.css resets it —
      the deck's ceiling is 650. */
-  .onb-title strong { font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); font-family: var(--font-mono); }
+  .onb-title strong { font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); }
   /* Kind switch — the same text-tab vocabulary as the folder bar. */
   .onb-kind-toggle {
     display: flex;
@@ -2536,7 +2535,6 @@
   .ctx-empty .dim { font-size: var(--t-sm); font-weight: 500; line-height: 1.5; max-width: 240px; margin: 0; }
   .ctxe-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; justify-content: center; margin-top: var(--s-2); }
 
-  .mono { font-family: var(--font-mono); }
 
   /* ═══ THE PRESS ═══════════════════════════════════════════════════════
      This file shipped with ZERO :active rules. Every one of its inline write

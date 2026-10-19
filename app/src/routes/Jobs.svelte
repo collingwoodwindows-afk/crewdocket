@@ -562,36 +562,10 @@
   // value that was thrown away. (Verified before removal: `bookingTrace` had
   // exactly one occurrence in this file, its own declaration.)
   //
-  // `doneTrace` below survives because `doneTrend` is real — it is the one
-  // delta chip on this page, and it earns its keep on a same-shape week vs
-  // week comparison.
-
-  // 8-week trailing "done revenue" trace (oldest → newest). Buckets completed
-  // jobs by ISO week-offset from today. Feeds the "Done" tile's week-over-week
-  // trend chip (this week vs last week) and nothing else.
-  const doneTrace = $derived.by(() => {
-    const weeks = new Array(8).fill(0);
-    const t0 = new Date(today + 'T12:00:00').getTime(); // loop-invariant
-    for (const j of visibleJobs) {
-      if (!isJobDone(j) || !j.date) continue;
-      const tj = new Date(j.date + 'T12:00:00').getTime();
-      if (!Number.isFinite(tj)) continue;
-      const dayDiff = Math.floor((t0 - tj) / 86_400_000);
-      const wIdx = 7 - Math.floor(dayDiff / 7);
-      if (wIdx >= 0 && wIdx < 8) weeks[wIdx] += Number(j.total) || 0;
-    }
-    return weeks;
-  });
-  // % change this week vs last week of done revenue → trend chip on "Done".
-  const doneTrend = $derived.by(() => {
-    const w = doneTrace;
-    const last = w[6] || 0;
-    const curr = w[7] || 0;
-    if (!last && !curr) return null;
-    // No baseline, no comparison: "+100%" grown out of a zero week is not a trend.
-    if (!last) return null;
-    return ((curr - last) / last) * 100;
-  });
+  // `doneTrace`/`doneTrend` went the same way (2026-10-19): the Done tile
+  // showed all completed work beside a chip comparing two 7-day windows,
+  // so "$1,235 −37%" read as the $1,235 falling. The chip is gone and
+  // nothing else read them.
 
   // Today's progress: how many of today's jobs are already done. Read by the
   // hero subtitle. (There is no percentage and no meter — see the header.)
@@ -666,8 +640,7 @@
   // ─── Atlas presentational shaping (no data math) ──────────────────────
   // The four command-header Metrics, mapped straight off `kpis`. Big calm
   // money + counts; ink-first values, tone as small dots only (chroma diet).
-  // doneTrend is the only delta chip — earned by a real wk/wk
-  // comparison. None of this changes how anything is computed or written.
+  // No delta chips. None of this changes how anything is computed or written.
   const headerMetrics = $derived([
     {
       key: 'today',
@@ -692,8 +665,9 @@
       label: 'Done',
       value: money(kpis.doneTotal),
       sub: `${kpis.done} completed`,
-      tone: 'positive',
-      delta: doneTrend
+      tone: 'positive'
+      // No delta chip: the value is all completed work, the chip compared two
+      // 7-day windows — "$1,235 −37%" read as the $1,235 falling.
     },
     {
       key: 'unpaid',

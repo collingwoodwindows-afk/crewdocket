@@ -478,8 +478,8 @@
   .dt.compact .dt-row :global(> *:not(.dt-checkbox)) { padding: 8px 12px; }
 
   .dt-row :global(.cell-name) { font-weight: 600; color: var(--ink-0); }
-  .dt-row :global(.cell-id)   { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .dt-row :global(.cell-mono) { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .dt-row :global(.cell-id)   { font-size: var(--t-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .dt-row :global(.cell-mono) { font-variant-numeric: tabular-nums; }
   /* Cell-amt is the column-aligned $ amount in tables. TABULAR not
      proportional — when 5 rows of dollar values stack, the decimal points
      and commas need to line up vertically. Sam's "numbers don't align"

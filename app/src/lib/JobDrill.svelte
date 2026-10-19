@@ -2317,7 +2317,6 @@
   .recur-grid input:focus { outline: none; border-color: var(--accent-edge); }
   .recur-preview { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: var(--t-xs); }
   .recur-chip {
-    font-family: var(--font-mono);
     font-size: var(--t-xs);
     background: transparent;
     border: 1px solid var(--line-2);

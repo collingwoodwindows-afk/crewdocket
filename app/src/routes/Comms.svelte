@@ -3059,7 +3059,6 @@
     padding: var(--s-3) var(--s-5) var(--s-5);
     border-top: 1px solid var(--line);
   }
-  .mono { font-family: var(--font-mono); }
 
   /* ───────── Context slide-over (rail sheet) ───────── */
   .rail-scrim {

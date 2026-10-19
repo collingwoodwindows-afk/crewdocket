@@ -1714,7 +1714,6 @@
     width: 6px; height: 6px; border-radius: 50%;
     background: var(--green); flex: none;
   }
-  .mono { font-family: var(--font-mono); }
 
   /* Reader tools — the conversation header's icon rail, same 32px ghosts. */
   .edr-acts { display: inline-flex; align-items: center; gap: 2px; flex: none; }

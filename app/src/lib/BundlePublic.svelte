@@ -833,7 +833,6 @@
   .jn-num {
     flex: 0 0 56px;
     color: var(--cwc-cobalt-2);
-    font-family: var(--font-mono);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum", "ss01", "ss03";

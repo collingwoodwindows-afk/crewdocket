@@ -255,7 +255,6 @@
     white-space: nowrap;
   }
   .metric-value.mono {
-    font-family: var(--font-mono);
     letter-spacing: -0.01em;
   }
   /* THE NUMBER IS THE ONE THING A PERSON COPIES OUT OF THIS COMPONENT — an
