@@ -110,9 +110,9 @@ function jobberMain(signup) {
       <span class="kicker">The move</span>
       <h2 class="h2 lit" id="steps-h">Three steps, one evening.</h2>
       <ol class="steps-row">
-        <li class="glass"><span class="n">01</span><h3>Export your clients</h3><p>Download your client list from Jobber as a CSV file. Housecall Pro, QuickBooks, Google Contacts and spreadsheets export the same kind of file &mdash; any of them works.</p></li>
-        <li class="glass"><span class="n">02</span><h3>Import it here</h3><p>Clients &rarr; Import, pick the file. Columns are matched by their names &mdash; display name or first and last, mobile and other phones, emails, billing or service address &mdash; and you see who&rsquo;s coming in before you save.</p></li>
-        <li class="glass"><span class="n">03</span><h3>Set your prices and crew</h3><p>Pick your trade and your price list is already started &mdash; put in your rates. Invite your crew with a link; each gets their own sign-in.</p></li>
+        <li class="glass"><span class="n">1</span><h3>Export your clients</h3><p>Download your client list from Jobber as a CSV file. Housecall Pro, QuickBooks, Google Contacts and spreadsheets export the same kind of file &mdash; any of them works.</p></li>
+        <li class="glass"><span class="n">2</span><h3>Import it here</h3><p>Clients &rarr; Import, pick the file. Columns are matched by their names &mdash; display name or first and last, mobile and other phones, emails, billing or service address &mdash; and you see who&rsquo;s coming in before you save.</p></li>
+        <li class="glass"><span class="n">3</span><h3>Set your prices and crew</h3><p>Pick your trade and your price list is already started &mdash; put in your rates. Invite your crew with a link; each gets their own sign-in.</p></li>
       </ol>
     </div>
   </section>
