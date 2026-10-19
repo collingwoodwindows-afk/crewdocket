@@ -1638,6 +1638,9 @@
     border-top: 1px solid var(--line);
     margin-top: var(--s-4);
   }
+  /* Straight after the billed-to block, whose own bottom rule already
+     closes it: two hairlines 16px apart read as an empty section. */
+  .doc-billed + .doc-options { border-top: 0; margin-top: 0; }
   .doc-options .doc-label { margin-bottom: 10px; }
   .doc-options .doc-label.mt-opt { margin-top: var(--s-5); }
   .opt-tiers {
