@@ -651,7 +651,8 @@ function normalizeLead(l) {
     service: l.service || '',
     notes: l.message || l.notes || '',
     // Legacy clients-as-leads carry `leadStatus`; v2 leads use `status`.
-    status: l.status || l.leadStatus || (l.matchedClientId ? 'booked' : 'new'),
+    // 'won' is the older spelling of booked.
+    status: ((s) => s === 'won' ? 'booked' : s)(l.status || l.leadStatus || (l.matchedClientId ? 'booked' : 'new')),
     // Quote price lives on the lead itself (`total` in legacy data),
     // expressed when the lead is in the 'quoted' stage or beyond.
     total: Number(l.total) || Number(l.quoteTotal) || 0,
