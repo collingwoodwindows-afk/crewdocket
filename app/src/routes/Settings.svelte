@@ -34,6 +34,8 @@
   import { store, isAdminView } from '../lib/store.svelte.js';
   import { notifyState } from '../lib/notify.js';
   import { inAppTexting } from '../lib/comms.svelte.js';
+  import { textingDoor, checkTextingDoor } from '../lib/textingDoor.svelte.js';
+  import { cardDoor, checkCardDoor } from '../lib/cardDoor.svelte.js';
   import { navigate, route } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { actionFailed } from '../lib/firestore.js';
@@ -87,7 +89,13 @@
   // isAdminView() is deliberately false while an admin is "viewing as" a
   // crew member — an impersonation session must not move a rate. That is
   // also enforced server-side-ish inside saveSetting()'s own requireOwner().
-  onMount(() => { if (!isAdminView()) navigate('/dashboard'); });
+  onMount(() => {
+    if (!isAdminView()) { navigate('/dashboard'); return; }
+    // The index says what the sections say: "Coming soon", not "Off" or
+    // "Not set up", for the two things no business can turn on yet.
+    checkTextingDoor();
+    checkCardDoor();
+  });
 
   const allowed = $derived(isAdminView());
 
@@ -992,8 +1000,8 @@
       'set-pricebook': unpricedCount > 0
         ? (unpricedCount === 1 ? '1 needs a price' : `${unpricedCount} need a price`)
         : (services ? `${services} service${services === 1 ? '' : 's'}` : ''),
-      'set-texting': typeof num === 'string' && num ? formatPhone(num) : 'Not set up',
-      'set-payments': store.settings?.payments?.card?.enabled === true ? 'On' : store.settings?.payments?.card?.connected ? 'Setting up' : 'Off',
+      'set-texting': typeof num === 'string' && num ? formatPhone(num) : (textingDoor.known && !textingDoor.open ? 'Coming soon' : 'Not set up'),
+      'set-payments': store.settings?.payments?.card?.enabled === true ? 'On' : store.settings?.payments?.card?.connected ? 'Setting up' : (cardDoor.known && !cardDoor.configured ? 'Coming soon' : 'Off'),
       'set-booking': store.settings?.booking?.enabled === true ? 'On' : 'Off',
       'set-referrals': store.settings?.referrals?.on === true ? 'On' : 'Off',
       'set-alerts': alertsOn ? 'On' : 'Off'
