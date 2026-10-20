@@ -29,6 +29,7 @@
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
   import { openJob } from './drills.svelte.js';
+  import { nextOpenDays } from './leadReply.js';
   import { salesOptions, ownerName, displayName } from './people.js';
   import Icon from './Icon.svelte';
   // The overlay kernel — one scroll-lock census, one Escape stack, one Tab
@@ -61,6 +62,11 @@
   // Defaults — bump 3 days out at 9am as a reasonable starting slot. Admin
   // can immediately adjust before submitting.
   function defaultDate() {
+    // The business's next open day — a day it works, past its notice, with
+    // room left — the same day a first reply to a lead offers. It used to be
+    // "three days from now" whatever the calendar said.
+    const open = nextOpenDays(store.jobs, store.settings, todayISO(), 1)[0];
+    if (open) return open;
     const d = new Date(todayISO() + 'T12:00:00');
     d.setDate(d.getDate() + 3);
     // Not a Sunday by default — the sheet opened on one for any booking made
