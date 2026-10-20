@@ -880,7 +880,7 @@
           </Button>
         {/if}
         <Button
-          variant="ghost" size="md" onclick={textInvoiceNative}
+          variant={sheetPhone ? 'secondary' : 'ghost'} size="md" onclick={textInvoiceNative}
           disabled={consent.blocked}
           title={consent.blocked ? consentSentence(consent) : "Open your phone's Messages with the link written in"}
         >

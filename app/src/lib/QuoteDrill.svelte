@@ -1274,7 +1274,7 @@
             {#snippet children()}Text now{/snippet}
           </Button>
         {/if}
-        <Button variant="ghost" size="md" onclick={textQuoteNative} disabled={smsBlocked}
+        <Button variant={sheetPhone ? 'secondary' : 'ghost'} size="md" onclick={textQuoteNative} disabled={smsBlocked}
           title={smsBlocked ? consentSentence(consent) : "Open your phone's Messages with the quote link written in"}>
           {#snippet children()}From my phone{/snippet}
         </Button>
