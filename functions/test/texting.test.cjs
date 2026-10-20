@@ -110,6 +110,7 @@ function eq(got, want, name) {
   eq(c0.init.headers.Authorization, 'Basic ' + Buffer.from('ACmaster:tok').toString('base64'), '…with the master credentials');
   const sentForm = new URLSearchParams(c0.init.body);
   eq([sentForm.get('From'), sentForm.get('To'), sentForm.get('Body')], ['+17055550100', '+17055550142', 'Hi & bye'], 'the form carries from, to and the body intact');
+  eq(sentForm.get('SmartEncoded'), 'true', 'a curly apostrophe does not double the bill: Twilio smart-encodes the body');
   const found = await tw.searchLocalNumbers('ACsub', { areaCode: '705' });
   eq(found[0].phone_number, '+17055550100', 'number search returns candidates');
   ok(calls[1].url.includes('/AvailablePhoneNumbers/CA/Local.json?AreaCode=705&SmsEnabled=true&PageSize=5'), 'search asks for texting-capable local numbers', calls[1].url);

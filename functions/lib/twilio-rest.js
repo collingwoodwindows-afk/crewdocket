@@ -93,9 +93,13 @@ function createTwilio({ accountSid, authToken, apiBase = 'https://api.twilio.com
     releaseNumber(sid, numberSid) {
       return call('DELETE', `${acct(sid)}/IncomingPhoneNumbers/${encodeURIComponent(numberSid)}.json`);
     },
-    /** Send one text. Returns Twilio's message resource ({ sid, status, num_segments, … }). */
+    /** Send one text. Returns Twilio's message resource ({ sid, status, num_segments, … }).
+     *  SmartEncoded: Twilio swaps look-alike characters (curly quotes, dashes)
+     *  for plain ones. An iPhone types "it’s" with a curly apostrophe by
+     *  default, and that one character makes the whole text bill at 70
+     *  characters a part instead of 160. */
     sendMessage(sid, { from, to, body, statusCallback }) {
-      return call('POST', `${acct(sid)}/Messages.json`, { From: from, To: to, Body: body, StatusCallback: statusCallback });
+      return call('POST', `${acct(sid)}/Messages.json`, { From: from, To: to, Body: body, StatusCallback: statusCallback, SmartEncoded: 'true' });
     }
   };
 }
