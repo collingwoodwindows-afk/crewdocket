@@ -841,7 +841,9 @@
         {:else}
           <!-- "All square" is a settling's result; with nothing ever paid out
                it was claiming one that never happened. -->
-          {crewKpis.totalOwed > 0 ? 'Owed to the crew now' : crewKpis.totalPaidOut > 0 ? 'All square with the crew' : 'Nothing owed to the crew yet'}{#if crewKpis.totalCash > 0}{' · '}<span class="nw">{money(crewKpis.totalCash)} cash in crew hands</span>{/if} · <span class="nw">{money(heroValue)} {heroLabel.toLowerCase()}</span>
+          <!-- Three facts. Inline they wrapped on a phone and left a "·"
+               hanging at the end of the first line; there each takes a line. -->
+          <span class="cb-fact">{crewKpis.totalOwed > 0 ? 'Owed to the crew now' : crewKpis.totalPaidOut > 0 ? 'All square with the crew' : 'Nothing owed to the crew yet'}</span>{#if crewKpis.totalCash > 0}<span class="cb-sep">{' · '}</span><span class="cb-fact nw">{money(crewKpis.totalCash)} cash in crew hands</span>{/if}<span class="cb-sep">{' · '}</span><span class="cb-fact nw">{money(heroValue)} {heroLabel.toLowerCase()}</span>
         {/if}
       </p>
     </div>
@@ -2376,6 +2378,10 @@
     .money-row { grid-template-columns: 1fr 1fr; row-gap: var(--s-5); }
     .money-cell { padding: 0 var(--s-4); }
     .money-cell:nth-child(odd) { padding-left: 0; border-left: none; }
+  }
+  @media (max-width: 480px) {
+    .cb-sub .cb-sep { display: none; }
+    .cb-sub .cb-fact { display: block; }
   }
   @media (max-width: 720px) {
     .cb-money { font-size: var(--t-3xl); }

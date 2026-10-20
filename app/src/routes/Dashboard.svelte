@@ -1805,7 +1805,7 @@
                 <!-- On a one-person business "by Dana Northfield" names the
                      reader on every row — the work is the useful half. -->
                 {#if ev.j.cleaner && cleanerOptions().length > 0}<span class="activity-dim nw">by {displayCleaner(ev.j.cleaner)}</span>
-                {:else if ev.j.service}<span class="activity-dim">· {ev.j.service}</span>{/if}
+                {:else if ev.j.service}<span class="activity-dim">·&nbsp;{ev.j.service}</span>{/if}
               {/if}
               {#if ev.kind === 'inv-paid'}
                 <strong>{ev.c?.name || 'Client'}</strong> paid invoice <span class="mono activity-dim">#{ev.i.id}</span>
@@ -1815,7 +1815,7 @@
               {/if}
               {#if ev.kind === 'lead-new'}
                 New lead from <strong>{ev.l.name || 'someone'}</strong>
-                {#if ev.l.service}<span class="activity-dim">· {ev.l.service}</span>{/if}
+                {#if ev.l.service}<span class="activity-dim">·&nbsp;{ev.l.service}</span>{/if}
               {/if}
             </span>
             <!-- Always rendered, even when empty, so amounts hold one column. -->
