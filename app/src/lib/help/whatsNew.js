@@ -9,6 +9,10 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-20', title: 'Dates and amounts you can trust', help: 'customer-page',
+    body: 'Your customer’s page drops a visit from “Coming up” once its day has gone by, even in a quiet week. And every job, lead and plan row shows the exact amount: $82.50, not $83.' },
+  { date: '2026-10-20', title: 'Templates you can read at a glance',
+    body: 'Message templates open on the templates themselves; {name}, {total} and the rest sit under the message while you write. New job puts the client you pick where the search was, with their last visit and price.' },
   { date: '2026-10-19', title: 'From yes to booked', help: 'send-a-quote',
     body: 'When a customer accepts, the note they leave — a gate code, the dog — lands on the job, “this week” books your next working day, and the job is named for everything they bought. The quote then reads “Booked tomorrow”.' },
   { date: '2026-10-19', title: 'Quotes and invoices on paper', help: 'send-a-quote',
