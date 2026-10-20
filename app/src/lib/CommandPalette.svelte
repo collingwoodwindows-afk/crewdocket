@@ -2,11 +2,12 @@
   import { onMount } from 'svelte';
   import { directionsUrl } from './maps.js';
   import { store, canManage, isAdminView, scopedJobs, scopedInvoices, scopedClients, shareIdForInvoice } from './store.svelte.js';
+  import { jobCut } from './pay.js';
   import { comms, selectThread, formatPhone, threadForPhone } from './comms.svelte.js';
   import { openJob, openClient, openInvoice, openLead, openReports, openOwner, openQuote, openCampaign } from './drills.svelte.js';
   import { navigate, route } from './router.svelte.js';
   import { isInvoicePaid } from './pay.js';
-  import { money, relativeDay, fmtTime, invoiceDue, toE164, todayISO, isoOffsetDays, daysSince, daysPastDue, displayCleaner, MOD_KEY, whoLabel } from './format.js';
+  import { money, moneyExact, relativeDay, fmtTime, invoiceDue, toE164, todayISO, isoOffsetDays, daysSince, daysPastDue, displayCleaner, MOD_KEY, whoLabel } from './format.js';
   import { buildSearchIndex, searchIndex, parseQuery, matchScore } from './search.js';
   import { appOrigin, shareLink } from './env.js';
   // ONE copy routine, app-wide. This file kept a private one whose failure
@@ -357,7 +358,8 @@
       key: 'j:' + j.id,
       kind: 'job',
       label: (c?.name || 'Unknown') + ' · ' + relativeDay(j.date) + (j.time ? ' · ' + fmtTime(j.time) : ''),
-      hint: (j.service || 'Job') + ' · ' + money(j.total),
+      // Crew read their pay, never the customer's price — same rule as Jobs.
+      hint: (j.service || 'Job') + ' · ' + (isManager ? moneyExact(j.total) : moneyExact(jobCut(j)) + ' your pay'),
       onclick: () => openJob(j.id),
       actions: acts.slice(0, 4),
       _score: s
@@ -382,7 +384,7 @@
       key: 'i:' + inv.id,
       kind: 'invoice',
       label: '#' + inv.id + ' · ' + (c?.name || 'Client'),
-      hint: relativeDay(inv.date) + ' · ' + money(invoiceDue(inv)) + ' · ' + (isInvoicePaid(inv) ? 'paid' : 'open'),
+      hint: relativeDay(inv.date) + ' · ' + moneyExact(invoiceDue(inv)) + ' · ' + (isInvoicePaid(inv) ? 'paid' : 'open'),
       onclick: () => openInvoice(inv.id),
       actions: acts.slice(0, 4),
       _score: s
@@ -405,7 +407,7 @@
       key: 'q:' + (qt.num ?? qt.id),
       kind: 'quote',
       label: '#' + (qt.num ?? qt.id) + ' · ' + (qt.clientName || c?.name || 'Unnamed'),
-      hint: (qt.title || qt.service || 'Quote') + ' · ' + money(qt.grand || 0) + ' · ' + (qt.status || 'draft'),
+      hint: (qt.title || qt.service || 'Quote') + ' · ' + moneyExact(qt.grand || 0) + ' · ' + (qt.status || 'draft'),
       onclick: () => openQuote(qt.num ?? qt.id),
       _score: s
     };
@@ -572,7 +574,7 @@
         const r = invoiceRow(x.i);
         const c = clientById.get(x.i.clientId);
         return { ...r, key: 'ans:' + r.key, recallKey: r.key, group,
-          label: money(invoiceDue(x.i)) + ' · ' + (c?.name || 'Client'),
+          label: moneyExact(invoiceDue(x.i)) + ' · ' + (c?.name || 'Client'),
           hint: `#${x.i.id} · ${(() => { const l = daysPastDue(x.i.date); return l == null ? x.age + (x.age === 1 ? ' day' : ' days') + ' old' : l > 0 ? l + (l === 1 ? ' day' : ' days') + ' overdue' : 'not due yet'; })()} · ${relativeDay(x.i.date)}` };
       });
       if (hits.length > ANSWER_MAX) rows.push({ key: 'ans:all-ar', kind: 'page', group,
@@ -590,8 +592,9 @@
       const day = visibleJobs
         .filter(j => !j.contractorId && j.date === iso)
         .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-      const total = day.reduce((s, j) => s + (Number(j.total) || 0), 0);
-      const group = `${isTom ? 'Tomorrow' : 'Today'} · ${plural(day.length, 'job')} · ${money(total)}`;
+      // A crew member's "today" totals their pay, not the day's prices.
+      const total = day.reduce((s, j) => s + (isManager ? (Number(j.total) || 0) : jobCut(j)), 0);
+      const group = `${isTom ? 'Tomorrow' : 'Today'} · ${plural(day.length, 'job')} · ${money(total)}${isManager ? '' : ' your pay'}`;
       if (day.length === 0) {
         return [{ key: 'ans:none', kind: 'action', group,
           label: `Nothing booked ${isTom ? 'tomorrow' : 'today'}`,
@@ -602,7 +605,7 @@
         const c = clientById.get(j.clientId);
         return { ...r, key: 'ans:' + r.key, recallKey: r.key, group,
           label: (fmtTime(j.time) || '—') + ' · ' + (c?.name || 'Unknown'),
-          hint: [displayCleaner(j.cleaner) || 'unassigned', j.service, money(j.total)].filter(Boolean).join(' · ') };
+          hint: [displayCleaner(j.cleaner) || 'unassigned', j.service, isManager ? moneyExact(j.total) : null].filter(Boolean).join(' · ') };
       });
       if (day.length > ANSWER_MAX) rows.push({ key: 'ans:all-day', kind: 'page', group,
         label: `See all ${day.length} on the calendar`, hint: 'Day view with the full run',
