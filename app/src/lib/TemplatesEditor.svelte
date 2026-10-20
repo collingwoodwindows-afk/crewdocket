@@ -427,44 +427,51 @@
         </div>
       {/if}
 
-      <!-- ───────── Variable legend — open while writing, so the tokens are
-           knowledge you read, not knowledge you remember; one line otherwise. ───────── -->
-      {#if !editing && !varsOpen}
-        <button class="te-vars-peek" type="button" onclick={() => varsOpen = true} aria-expanded="false">
-          <span>What <code>{'{name}'}</code>, <code>{'{total}'}</code> and the other curly words fill in</span>
-          <Icon name="chevron-down" size={12} />
-        </button>
-      {:else}
+      <!-- ───────── Variable legend. While writing it sits under the message
+           box, where a tap drops a token at the cursor; browsing, it is one
+           line that opens — eleven chips were the whole first screen on a
+           phone, above the templates you came to see. ───────── -->
+      {#snippet legend()}
       <section class="te-vars">
-        {#snippet varChips(list)}
-          <ul class="var-list">
-            {#each list as v (v.token)}
-              <li>
-                {#if editing}
-                  <button class="var-chip is-btn" type="button" onclick={() => insertVar(v.token)} title="Insert {v.token} at the cursor">
-                    <code>{v.token}</code>
-                    <span class="var-fills">{v.fills}</span>
-                    <span class="var-plus" aria-hidden="true"><Icon name="plus" size={9} /></span>
-                  </button>
-                {:else}
-                  <span class="var-chip">
-                    <code>{v.token}</code>
-                    <span class="var-fills">{v.fills}</span>
-                  </span>
-                {/if}
-              </li>
-            {/each}
-          </ul>
-        {/snippet}
-        <div class="te-vars-group">
-          <span class="te-vars-label">About them — filled per send from the client and job</span>
-          {@render varChips(VARS)}
-        </div>
-        <div class="te-vars-group">
-          <span class="te-vars-label">About your business — filled from Settings, so a rename never rewrites a template</span>
-          {@render varChips(IDVARS)}
-        </div>
-      </section>
+          {#snippet varChips(list)}
+            <ul class="var-list">
+              {#each list as v (v.token)}
+                <li>
+                  {#if editing}
+                    <button class="var-chip is-btn" type="button" onclick={() => insertVar(v.token)} title="{v.fills} — insert at the cursor" aria-label="Insert {v.token}, {v.fills}">
+                      <code>{v.token}</code>
+                      <span class="var-fills">{v.fills}</span>
+                      <span class="var-plus" aria-hidden="true"><Icon name="plus" size={9} /></span>
+                    </button>
+                  {:else}
+                    <span class="var-chip">
+                      <code>{v.token}</code>
+                      <span class="var-fills">{v.fills}</span>
+                    </span>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/snippet}
+          <div class="te-vars-group">
+            <span class="te-vars-label">About them — filled per send from the client and job</span>
+            {@render varChips(VARS)}
+          </div>
+          <div class="te-vars-group">
+            <span class="te-vars-label">About your business — filled from Settings, so a rename never rewrites a template</span>
+            {@render varChips(IDVARS)}
+          </div>
+        </section>
+      {/snippet}
+      {#if !editing}
+        {#if varsOpen}
+          {@render legend()}
+        {:else}
+          <button class="te-vars-peek" type="button" onclick={() => varsOpen = true} aria-expanded="false">
+            <span>What <code>{'{name}'}</code>, <code>{'{total}'}</code> and the other curly words fill in</span>
+            <Icon name="chevron-down" size={12} />
+          </button>
+        {/if}
       {/if}
 
       <!-- ───────── Editor ───────── -->
@@ -477,7 +484,7 @@
 
           <label class="te-field">
             <span>Label</span>
-            <input type="text" bind:value={draft.label} placeholder="e.g. On the way" use:autofocus />
+            <input type="text" bind:value={draft.label} placeholder="e.g. On the way" use:autofocus={editing === 'new'} />
           </label>
 
           <label class="te-field">
@@ -493,7 +500,8 @@
               onselect={syncCaret}
             ></textarea>
           </label>
-          <p class="te-hint">Pick a variable above to drop it in at the cursor.</p>
+          <p class="te-hint">Tap a variable to drop it in at the cursor.</p>
+          {@render legend()}
 
           {#if unknownVars.length > 0}
             <p class="te-warn">
@@ -542,9 +550,9 @@
                  cuts the segment down from 160 characters to 70. -->
             <p class="tep-cost" class:warn={previewSeg.segments > 1}>
               <span class="num">{previewSeg.chars}</span> characters ·
-              <span class="num">{previewSeg.segments}</span> segment{previewSeg.segments === 1 ? '' : 's'} per person
+              <span class="num">{previewSeg.segments}</span> {previewSeg.segments === 1 ? 'text' : 'texts'} per person
               {#if previewSeg.unicode}
-                — an emoji or curly quote flipped this to unicode, so a segment is 70 characters instead of 160
+                — an emoji or curly quote makes each text hold 70 characters instead of 160
               {:else if previewSeg.segments > 1}
                 — over 160 characters, so it bills as {previewSeg.segments} texts
               {:else}
@@ -1064,6 +1072,10 @@
     .te-head { flex-direction: column; align-items: stretch; }
     .te-head-actions { justify-content: flex-start; }
     .var-chip { min-height: 40px; align-items: center; }
+    /* Writing on a phone: the tokens name themselves, so the chips drop
+       their gloss and fit three or four to a row under the message. */
+    .te-edit .var-fills { display: none; }
+    .te-edit .var-list { gap: 6px; }
     .te-field input, .te-field textarea { min-height: 44px; }
     .te-act { width: 44px; height: 44px; }
     /* The row itself opens the editor, so a phone keeps the two actions it
