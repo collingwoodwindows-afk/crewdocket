@@ -2024,7 +2024,7 @@
                 class="cv-mark cv-mark-act"
                 data-kind="campaign"
                 type="button"
-                title={'They were on this blast. Open the campaign.'}
+                title={'They were on this campaign. Open it.'}
                 onclick={() => openCampaign(headCampaign.id)}
               >
                 <span class="cv-mark-dot" aria-hidden="true"></span><span class="mc-l">{headCampaign.name} · {headCampaign.meta.label.toLowerCase()}{#if headCampaign.sentMs} {gapLabel(Date.now() - headCampaign.sentMs)} ago{/if}</span>
@@ -2240,7 +2240,7 @@
                       ? (camp.how === 'match'
                         ? 'Sent by this campaign — matched on the message body and the send window. Open the campaign.'
                         : 'Sent by this campaign — recorded at send time. Open the campaign.')
-                      : 'This reply landed after that blast, with nothing sent in between. Open the campaign.'}
+                      : 'This reply landed after that campaign, with nothing sent in between. Open it.'}
                   >
                     <span class="mc-dot" aria-hidden="true"></span>
                     {#if isOut}

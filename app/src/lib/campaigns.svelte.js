@@ -1253,7 +1253,7 @@ export function planCampaign({ body = '', name = '', audienceKey = null, recipie
     // The MEASURED Canadian all-in rate, not Twilio's $0.0083 sticker — the
     // carrier pass-through roughly doubles it, and quoting the sticker to
     // somebody about to press this understates the bill by half.
-    'Cost: about ' + totalSegments + ' SMS segment' + (totalSegments === 1 ? '' : 's') +
+    'Cost: about ' + totalSegments + (totalSegments === 1 ? ' text' : ' texts') +
       ' — ' + formatSegmentCost(totalSegments) + ' all-in at Canadian carrier rates.',
     ...(unreachable.length
       ? [unreachable.length + ' of these ' + (unreachable.length === 1 ? 'number did' : 'numbers did') +

@@ -434,7 +434,7 @@
       </button>
       {#if chosen.length}
         <span class="df-meta">
-          {chosen.length} selected · {totalSegments} {totalSegments === 1 ? 'segment' : 'segments'}
+          {chosen.length} selected · {totalSegments} {totalSegments === 1 ? 'text' : 'texts'}
         </span>
       {/if}
       <span class="df-spacer"></span>

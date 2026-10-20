@@ -105,7 +105,7 @@ export function formatSegmentCost(segments) {
  * top of it, deliberately.
  */
 export function segmentRateLine() {
-  return '$' + SEGMENT_COST_CAD.toFixed(3) + ' a segment (measured band $' +
+  return '$' + SEGMENT_COST_CAD.toFixed(3) + ' a text (measured band $' +
          SEGMENT_COST_CAD_LOW.toFixed(3) + '-$' + SEGMENT_COST_CAD.toFixed(3) + ')';
 }
 

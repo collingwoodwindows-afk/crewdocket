@@ -1054,7 +1054,7 @@
       key: 'cost',
       label: 'Cost',
       value: formatSegmentCost(billedSegments),
-      sub: `${billedSegments} segment${billedSegments === 1 ? '' : 's'} at $${SEGMENT_COST_CAD_LOW.toFixed(3)}–$${SEGMENT_COST_CAD.toFixed(3)} all-in — Twilio plus the Canadian carrier fee`
+      sub: `${billedSegments} ${billedSegments === 1 ? 'text' : 'texts'} at $${SEGMENT_COST_CAD_LOW.toFixed(3)}–$${SEGMENT_COST_CAD.toFixed(3)} all-in — Twilio plus the Canadian carrier fee`
     });
 
     // MADE stays the booked figure. Swapping the answer to what was collected
@@ -2191,8 +2191,8 @@
                 {:else}
                   <span class="num">{billedSegments}</span> across {attemptedCount} attempted
                 {/if}
-                · ${SEGMENT_COST_CAD_LOW.toFixed(3)}–${SEGMENT_COST_CAD.toFixed(3)} a segment all-in
-                {#if seg.encoding === 'UCS-2'}{' · '}unicode: {seg.offenders[0] ? '“' + seg.offenders[0].char + '” drops' : 'drops'} a segment to {seg.perSegment} characters{/if}
+                · ${SEGMENT_COST_CAD_LOW.toFixed(3)}–${SEGMENT_COST_CAD.toFixed(3)} a text all-in
+                {#if seg.encoding === 'UCS-2'}{' · '}unicode: {seg.offenders[0] ? '“' + seg.offenders[0].char + '” drops' : 'drops'} each text to {seg.perSegment} characters{/if}
               </dd>
               {#if preSkippedTotal > 0}
                 <dt>Excluded</dt><dd>{preSkippedTotal} before the run — {preSkippedParts.join(', ')}</dd>

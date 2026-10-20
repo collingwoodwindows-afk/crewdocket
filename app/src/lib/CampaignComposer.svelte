@@ -632,11 +632,11 @@
       const off = seg.offenders.map(o => `“${o.char}”`).join(', ');
       out.push({
         key: 'unicode',
-        text: `${off || 'A character'} in this message is outside the GSM alphabet, which flips the whole body to unicode — a segment drops from 160 characters to 70. This campaign bills ${totalSegments} segments (${costLabel}) instead of roughly a third of that.`,
+        text: `${off || 'A character'} in this message is outside the GSM alphabet, so each text holds 70 characters instead of 160. This campaign bills as ${totalSegments} texts (${costLabel}) instead of roughly a third of that.`,
         fixLabel: seg.offenders.some(o => o.suggestion) ? 'Swap them for plain characters' : ''
       });
     } else if (seg.segments > 2) {
-      out.push({ key: 'long', text: `Each person is billed ${seg.segments} texts for this message — ${totalSegments} segments, ${costLabel}. Trimming it under 160 characters would make it one.` });
+      out.push({ key: 'long', text: `Each person is billed ${seg.segments} texts for this message — ${totalSegments} in all, ${costLabel}. Trimming it under 160 characters would make it one.` });
     }
     // A CLEAN BODY THAT STILL BILLS AS UNICODE. The check above tests the body
     // as typed; this one tests the strings that go out. A name carrying é, ñ or
@@ -647,7 +647,7 @@
     if (billing.nameUnicode.length) {
       out.push({
         key: 'name-unicode',
-        text: `${billing.nameUnicode.length} ${billing.nameUnicode.length === 1 ? 'person on this list has a name' : 'people on this list have names'} carrying a character outside the GSM alphabet. The message is clean, but their name goes into it, so ${billing.nameUnicode.length === 1 ? 'their text' : 'their texts'} bill at 70 characters a segment instead of 160. The ${costLabel} below already counts that. They are named under “Getting it, but worth knowing”.`
+        text: `${billing.nameUnicode.length} ${billing.nameUnicode.length === 1 ? 'person on this list has a name' : 'people on this list have names'} carrying a character outside the GSM alphabet. The message is clean, but their name goes into it, so ${billing.nameUnicode.length === 1 ? 'their text' : 'their texts'} bill at 70 characters a text instead of 160. The ${costLabel} below already counts that. They are named under “Getting it, but worth knowing”.`
       });
     }
     // Numbers a previous blast proved could not reach a phone, and that a human
@@ -1570,7 +1570,7 @@
               </dd>
               <dt>The rate</dt>
               <dd class="rv-rate">
-                ${SEGMENT_COST_CAD.toFixed(3)} a segment — Twilio's Canadian price plus the
+                ${SEGMENT_COST_CAD.toFixed(3)} a text — Twilio's Canadian price plus the
                 carrier pass-through they bill straight through. Roughly double the sticker rate,
                 and the number your invoice will actually show. The measured band is
                 ${SEGMENT_COST_CAD_LOW.toFixed(3)}–${SEGMENT_COST_CAD.toFixed(3)}
@@ -2290,7 +2290,7 @@
           </span>
         {:else}
           <span class="foot-sum">
-            <strong>{queued.length} {queued.length === 1 ? 'person' : 'people'}</strong> · {totalSegments} segment{totalSegments === 1 ? '' : 's'} · {costLabel} · {etaLabel}
+            <strong>{queued.length} {queued.length === 1 ? 'person' : 'people'}</strong> · {totalSegments} {totalSegments === 1 ? 'text' : 'texts'} · {costLabel} · {etaLabel}
           </span>
         {/if}
       </span>
@@ -2340,7 +2340,7 @@
           <span class="foot-sum">
             Sending to <strong>{queued.length} {queued.length === 1 ? 'person' : 'people'}</strong>
             {#if plan.excluded > 0}<span class="foot-dim">{' · '}{plan.excluded} excluded</span>{/if}
-            · {totalSegments} segment{totalSegments === 1 ? '' : 's'} · {costLabel}
+            · {totalSegments} {totalSegments === 1 ? 'text' : 'texts'} · {costLabel}
           </span>
         {:else if reviewBlockedWhy}
           <!-- Was the generic "Sends go out one at a time…" line, printed
