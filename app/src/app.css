@@ -745,9 +745,8 @@ select:focus-visible {
    feel. `.filters` and `.cleaner-filter` are gone from here and from the
    phone block that followed — neither class exists in any markup, which
    means the mobile edge-fade mask this file advertised for chip rows has
-   never actually run. `.h-scroll` (Crew, MyPay) and `.filter-row`
-   (Contractors) are the two live hooks. */
-.h-scroll, .filter-row {
+   never actually run. `.h-scroll` (Crew, MyPay) is the live hook. */
+.h-scroll {
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
@@ -869,7 +868,6 @@ small, .micro {
 .rows .num,
 .row-amt,
 .row-cut,
-.crew-row .num,
 .ledger .num,
 .ledger dd,
 .cell-amt,
