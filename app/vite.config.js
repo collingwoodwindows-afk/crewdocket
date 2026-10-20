@@ -11,9 +11,9 @@ function isCustomerBranch(fileName) {
 }
 
 // Chunks main.js imports only when something happens — the crash reporter
-// loads when there is a crash to report. Never preloaded: a phone that never
-// crashes never fetches it.
-const ON_DEMAND = ['errorReport'];
+// loads when there is a crash to report, the console tools when someone types
+// one. Never preloaded: a phone that never crashes never fetches it.
+const ON_DEMAND = ['errorReport', 'consoleExtras'];
 function isOnDemand(fileName) {
   const base = fileName.split('/').pop();
   return ON_DEMAND.some((n) => base.startsWith(n + '-') || base.startsWith(n + '.'));
