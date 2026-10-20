@@ -51,6 +51,9 @@
   const usingCustom = $derived(!!(store.templates && store.templates.length > 0));
 
   let editing = $state(null);
+  // The legend is for writing. Open on its own it was eleven chips — the
+  // whole first screen on a phone — above the templates you came to see.
+  let varsOpen = $state(false);
   let draft = $state({ key: '', label: '', body: '' });
   let bodyEl = $state(null);
   let saving = $state(false);
@@ -351,6 +354,9 @@
   function rowSeg(body) {
     return smsSegments(renderTemplate(fillIdentity(body), previewCtx));
   }
+  // The note says whose name the lengths were counted with — so it shows
+  // only when a row actually prints a length.
+  const anyLong = $derived(templates.some((t) => { const s = rowSeg(t.body); return s.segments > 1 || s.unicode; }));
 
   // ─── Email signature — under every curated email send ───
   let sigDraft = $state(store.emailSignature || '');
@@ -421,8 +427,14 @@
         </div>
       {/if}
 
-      <!-- ───────── Variable legend — always visible, so the tokens are
-           knowledge you read, not knowledge you remember. ───────── -->
+      <!-- ───────── Variable legend — open while writing, so the tokens are
+           knowledge you read, not knowledge you remember; one line otherwise. ───────── -->
+      {#if !editing && !varsOpen}
+        <button class="te-vars-peek" type="button" onclick={() => varsOpen = true} aria-expanded="false">
+          <span>What <code>{'{name}'}</code>, <code>{'{total}'}</code> and the other curly words fill in</span>
+          <Icon name="chevron-down" size={12} />
+        </button>
+      {:else}
       <section class="te-vars">
         {#snippet varChips(list)}
           <ul class="var-list">
@@ -453,6 +465,7 @@
           {@render varChips(IDVARS)}
         </div>
       </section>
+      {/if}
 
       <!-- ───────── Editor ───────── -->
       {#if editing}
@@ -480,7 +493,7 @@
               onselect={syncCaret}
             ></textarea>
           </label>
-          <p class="te-hint">Click a variable above to drop it in at the cursor.</p>
+          <p class="te-hint">Pick a variable above to drop it in at the cursor.</p>
 
           {#if unknownVars.length > 0}
             <p class="te-warn">
@@ -568,8 +581,8 @@
       <section class="te-lib">
         <header class="te-lib-head">
           <span class="te-lib-title">Library <span class="dim num">· {templates.length}</span></span>
-          {#if subject}
-            <span class="te-lib-note">Costs shown for {subject.who}</span>
+          {#if subject && anyLong}
+            <span class="te-lib-note">Lengths counted with {subject.who}'s details</span>
           {/if}
         </header>
         {#if templates.length === 0}
@@ -600,7 +613,7 @@
                       <button class="cf-no" type="button" onclick={() => confirmDelete = null}>Keep</button>
                     </span>
                   {:else}
-                    <button class="te-act" type="button" onclick={() => startEdit(t)} title="Edit" aria-label="Edit {t.label}">
+                    <button class="te-act te-act-edit" type="button" onclick={() => startEdit(t)} title="Edit" aria-label="Edit {t.label}">
                       <Icon name="edit" size={12} />
                     </button>
                     <button class="te-act" type="button" onclick={() => duplicateTemplate(t)} title="Duplicate" aria-label="Duplicate {t.label}">
@@ -717,6 +730,15 @@
     padding-top: var(--s-3);
     border-top: 1px solid var(--line);
   }
+  .te-vars-peek {
+    appearance: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+    width: 100%; min-height: 44px; padding: 10px 12px; text-align: left;
+    background: none; border: 1px solid var(--line); border-radius: var(--r-md, 10px);
+    font: inherit; font-size: var(--t-sm, 13px); color: var(--ink-2); cursor: pointer;
+  }
+  .te-vars-peek code { color: var(--cwc-cobalt-2); font-size: 0.95em; }
+  .te-vars-peek :global(svg) { flex-shrink: 0; color: var(--ink-3); }
+  @media (hover: hover) { .te-vars-peek:hover { color: var(--ink-1); border-color: var(--line-strong, var(--line)); } }
   .te-vars-group { display: flex; flex-direction: column; gap: var(--s-2); }
   .te-vars-label { font-size: var(--t-label); font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
   .var-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1044,10 +1066,14 @@
     .var-chip { min-height: 40px; align-items: center; }
     .te-field input, .te-field textarea { min-height: 44px; }
     .te-act { width: 44px; height: 44px; }
+    /* The row itself opens the editor, so a phone keeps the two actions it
+       cannot reach any other way, beside the row instead of on a line of
+       their own under every template. */
+    .te-act-edit { display: none; }
     .te-del { min-height: 44px; }
     .cf-go, .cf-no { min-height: 40px; padding: 8px 12px; }
-    .te-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
-    .te-actions { justify-content: flex-end; padding-left: var(--s-2); }
+    .te-row { gap: var(--s-1, 4px); padding-right: 0; border-radius: 0; }
+    .te-actions { gap: 0; }
     .tee-close { width: 44px; height: 44px; }
     .te-undo { flex-wrap: wrap; row-gap: 6px; }
     .te-undo-label { flex: 1 1 100%; white-space: normal; }
