@@ -1263,7 +1263,22 @@
   {#if currentStage !== 'draft' || (items.length > 0 && Number(total) > 0)}
   <span class="comms-actions">
     {#if contactPhone}
-      {#if !primaryTexts}
+      <!-- With a business number the quote goes from it (written on Send,
+           logged on the thread); the phone hand-off is the quiet second.
+           Without one, the phone is the only way and the only button. -->
+      {#if inAppTexting()}
+        {#if !primaryTexts}
+          <Button variant="secondary" size="md" onclick={textQuoteInApp} disabled={smsBlocked}
+            title={smsBlocked ? consentSentence(consent) : 'Write it on Send and text it from your business number'}>
+            {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+            {#snippet children()}Text now{/snippet}
+          </Button>
+        {/if}
+        <Button variant="ghost" size="md" onclick={textQuoteNative} disabled={smsBlocked}
+          title={smsBlocked ? consentSentence(consent) : "Open your phone's Messages with the quote link written in"}>
+          {#snippet children()}From my phone{/snippet}
+        </Button>
+      {:else if !primaryTexts}
       <Button
         variant="secondary"
         size="md"
@@ -1274,14 +1289,6 @@
         {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
         {#snippet children()}Text now{/snippet}
       </Button>
-      {/if}
-      <!-- Only with a business texting number: without one this is the same
-           hand-off to the phone as "Text now". -->
-      {#if inAppTexting()}
-        <Button variant={sheetPhone ? "secondary" : "ghost"} size="md" onclick={textQuoteInApp} title="Send from your business number (logged on the thread)">
-          {#snippet icon()}<Icon name="send" size={14} />{/snippet}
-          {#snippet children()}From business number{/snippet}
-        </Button>
       {/if}
       <!-- A disabled button explains itself on a pointer through its title
            and nowhere at all on a thumb. The reason is the whole point of the
@@ -1409,7 +1416,7 @@
               <!-- On the Send tab the composer's own button sends this same
                    text; two blue buttons for one send was one too many. -->
               {#if tab !== 'message'}
-                <Button variant="primary" size="md" onclick={textQuoteNative}>
+                <Button variant="primary" size="md" onclick={inAppTexting() ? textQuoteInApp : textQuoteNative}>
                   {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
                   {#snippet children()}Text quote{/snippet}
                 </Button>

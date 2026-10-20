@@ -975,25 +975,33 @@
 {/snippet}
 
 {#snippet jobTextInvoice()}
-  {#if isDone && !isPaid && linkedInvoice && c?.phone && canEdit}
+  <!-- Not on the Text tab: its composer is the send, and "Text invoice"
+       above it only reopened the tab you were on. -->
+  {#if isDone && !isPaid && linkedInvoice && c?.phone && canEdit && tab !== 'message'}
     <span class="quick-text-inv" aria-label="Text invoice link">
-      <Button
-        variant="secondary"
-        size="md"
-        onclick={textInvoiceNative}
-        disabled={smsBlocked}
-        title={smsBlocked ? consentSentence(consent) : "Open phone's SMS app with invoice link pre-filled"}
-      >
-        {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
-        {#snippet children()}Text invoice{/snippet}
-      </Button>
-      <!-- Only once the business has its own texting number: without one,
-           "send from the app" is the same hand-off to the phone as the button
-           beside it, so two buttons offered one thing. -->
+      <!-- With a business number the invoice goes from it — written in the
+           Text tab, logged on the thread — and the phone hand-off is the
+           quiet second choice. Without one there is only the phone. -->
       {#if inAppTexting()}
-        <Button variant="ghost" size="md" onclick={textInvoiceInApp} title="Send from your business number (logged on the thread)">
-          {#snippet icon()}<Icon name="send" size={14} />{/snippet}
-          {#snippet children()}From business number{/snippet}
+        <Button variant="secondary" size="md" onclick={textInvoiceInApp} disabled={smsBlocked}
+          title={smsBlocked ? consentSentence(consent) : 'Write it here and send from your business number'}>
+          {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+          {#snippet children()}Text invoice{/snippet}
+        </Button>
+        <Button variant="ghost" size="md" onclick={textInvoiceNative} disabled={smsBlocked}
+          title="Open your phone's Messages with the invoice link written in">
+          {#snippet children()}From my phone{/snippet}
+        </Button>
+      {:else}
+        <Button
+          variant="secondary"
+          size="md"
+          onclick={textInvoiceNative}
+          disabled={smsBlocked}
+          title={smsBlocked ? consentSentence(consent) : "Open phone's SMS app with invoice link pre-filled"}
+        >
+          {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+          {#snippet children()}Text invoice{/snippet}
         </Button>
       {/if}
     </span>

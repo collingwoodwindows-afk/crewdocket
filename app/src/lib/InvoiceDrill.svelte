@@ -865,7 +865,28 @@
            STOP cannot be texted from the phone's messages app either, and the
            button says so on its face instead of failing at the carrier. -->
       <!-- (While it's unsent, the footer carries this as "Text invoice".) -->
-      {#if !sendFirst}
+      <!-- With a business number the text goes from it (written on Send,
+           logged on the thread); the phone hand-off is the quiet second.
+           Without one, the phone is the only way and the only button. -->
+      {#if inAppTexting()}
+        {#if !sendFirst}
+          <Button
+            variant="secondary" size="md" onclick={textInvoiceInApp}
+            disabled={consent.blocked}
+            title={consent.blocked ? consentSentence(consent) : 'Write it on Send and text it from your business number'}
+          >
+            {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
+            {#snippet children()}{paid ? 'Text receipt' : 'Text now'}{/snippet}
+          </Button>
+        {/if}
+        <Button
+          variant="ghost" size="md" onclick={textInvoiceNative}
+          disabled={consent.blocked}
+          title={consent.blocked ? consentSentence(consent) : "Open your phone's Messages with the link written in"}
+        >
+          {#snippet children()}From my phone{/snippet}
+        </Button>
+      {:else if !sendFirst}
         <Button
           variant="secondary" size="md" onclick={textInvoiceNative}
           disabled={consent.blocked}
@@ -873,18 +894,6 @@
         >
           {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
           {#snippet children()}{paid ? 'Text receipt' : 'Text now'}{/snippet}
-        </Button>
-      {/if}
-      <!-- Only with a business texting number: without one this is the same
-           hand-off to the phone as "Text now". -->
-      {#if inAppTexting()}
-        <Button
-          variant={sheetPhone ? "secondary" : "ghost"} size="md" onclick={textInvoiceInApp}
-          disabled={consent.blocked}
-          title={consent.blocked ? consentSentence(consent) : 'Send from your business number (logged on the thread)'}
-        >
-          {#snippet icon()}<Icon name="send" size={14} />{/snippet}
-          {#snippet children()}From business number{/snippet}
         </Button>
       {/if}
     {/if}
@@ -1025,8 +1034,8 @@
               {#snippet children()}Mark paid…{/snippet}
             </Button>
           {:else if sendFirst}
-            <Button variant="primary" size="md" onclick={textInvoiceNative}
-              title="Open your phone's Messages with the invoice link written in">
+            <Button variant="primary" size="md" onclick={inAppTexting() ? textInvoiceInApp : textInvoiceNative}
+              title={inAppTexting() ? 'Write it on Send and text it from your business number' : "Open your phone's Messages with the invoice link written in"}>
               {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
               {#snippet children()}Text invoice{/snippet}
             </Button>
