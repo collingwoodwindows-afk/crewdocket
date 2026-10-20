@@ -986,8 +986,8 @@ export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   spec('tagline', 'Letterhead line', 'The one line under your name on a customer document.', 'text'),
   spec('ownerName', 'Your name', 'Printed as the contact on quotes and invoices.', 'text'),
   // Worked examples are fictional: +1 613 555 01xx is the NANP fiction block.
-  spec('ownerFirstName', 'How you sign texts', 'The name at the end of every message — "— Alex".', 'text'),
-  spec('phone', 'Phone (as written)', 'How your number should read on a document.', 'text'),
+  spec('ownerFirstName', 'How you sign texts', 'The first name your texts use — “it’s Alex here”, “- Alex”.', 'text'),
+  spec('phone', 'Business phone', 'Printed on quotes and invoices, written the way you want it to read.', 'text'),
   spec('phoneE164', 'Phone (to dial)', "Only if tap-to-call should ring a different number than the one above. Left blank, it's worked out from your phone.", 'text', { needsKind: 'phone' }),
   spec('email', 'Business email', 'Where customers reply — printed on your quotes and invoices.', 'text', { needsKind: 'email' }),
   spec('etransferEmail', 'E-transfer address', 'Where customers send money. Usually the same as your business email.', 'text', { needsKind: 'email' }),
