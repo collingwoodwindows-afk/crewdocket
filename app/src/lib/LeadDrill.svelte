@@ -727,7 +727,7 @@
                 {#if reach.stop?.source === 'book' && reach.stop.who}
                   <p class="reach-sub">
                     Recorded on {reach.stop.who}’s card — the same number. An opt-out belongs to the
-                    number, not the card it sits on, so every blast skips both.
+                    number, not the card it sits on, so every campaign skips both.
                   </p>
                 {/if}
 

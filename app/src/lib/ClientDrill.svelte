@@ -672,6 +672,15 @@
     return top.slice(0, 2).map(t => displayCleaner(t.label) + (top.length > 1 ? ` (${t.n})` : '')).join(' · ');
   });
 
+  // "No number on file" used to end there; the number's field sat further
+  // down the sheet. This takes you to it, already open for typing.
+  function addPhone() {
+    const el = typeof document !== 'undefined' ? document.getElementById('cd-phone-edit') : null;
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.querySelector('button')?.click();
+  }
+
   // How they pay. Invoices carry the truthful method once one exists; jobs are
   // the fallback for the cash-at-the-door history that never got invoiced.
   function payLabel(k) {
@@ -1226,14 +1235,14 @@
                 <p class="reach-state">
                   <i class="pd" data-tone={reach.tone}></i>
                   <span class="reach-txt">
-                    {reach.label}{#if reach.stop?.at}<span class="reach-when">{' · '}{reachDay(reach.stop.at)}</span>{/if}{#if reach.stop?.via}<span class="reach-when">{' · '}“{reach.stop.via}”</span>{/if}
+                    {reach.label}{#if !client.phone}{' · '}<button class="reach-add" type="button" onclick={addPhone}>Add their number</button>{/if}{#if reach.stop?.at}<span class="reach-when">{' · '}{reachDay(reach.stop.at)}</span>{/if}{#if reach.stop?.via}<span class="reach-when">{' · '}“{reach.stop.via}”</span>{/if}
                   </span>
                 </p>
 
                 {#if reach.stop?.source === 'book' && reach.stop.who}
                   <p class="reach-sub">
                     Recorded on {reach.stop.who}’s card — the same number. Opt-out belongs to the
-                    number, not the card it sits on, so every blast skips both.
+                    number, not the card it sits on, so every campaign skips both.
                   </p>
                 {/if}
 
@@ -1400,7 +1409,7 @@
                   <dt>Name</dt>
                   <dd><InlineEdit value={client.name || ''} onsave={saveName} /></dd>
                   <dt>Phone</dt>
-                  <dd><InlineEdit type="tel"     value={client.phone || ''} onsave={savePhone} format={(v) => v ? formatPhone(v) : ''} placeholder="Add a phone" /></dd>
+                  <dd id="cd-phone-edit"><InlineEdit type="tel"     value={client.phone || ''} onsave={savePhone} format={(v) => v ? formatPhone(v) : ''} placeholder="Add a phone" /></dd>
                   <dt>Email</dt>
                   <dd><InlineEdit type="email"   value={client.email || ''} onsave={saveEmail} placeholder="Add an email" /></dd>
                   <dt>Address</dt>
@@ -2536,4 +2545,13 @@
     }
     .know-k, .know-input, .know-save { min-height: 44px; }
   }
+  .reach-add {
+    appearance: none; background: none; border: 0; padding: 0; font: inherit;
+    color: var(--cwc-cobalt-2); font-weight: 600; cursor: pointer;
+    line-height: inherit; vertical-align: baseline;
+    /* A 44px tap area without a 44px line: padding gives the finger room,
+       the negative margin keeps the sentence on one baseline. */
+    min-height: 0; padding: 13px 0; margin: -13px 0;
+  }
+  @media (hover: hover) { .reach-add:hover { text-decoration: underline; text-underline-offset: 3px; } }
 </style>
