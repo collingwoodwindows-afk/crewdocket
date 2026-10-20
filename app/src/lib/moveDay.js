@@ -128,9 +128,9 @@ export function moveMessage({ name, from, to, times, time, reason, business, tod
   const lead = LEADS[reason];
   const body = lead
     ? `${lead(f)} we've moved ${what} to ${when}.`
-    : `we need to move ${what} ${f === 'today' || f === 'tomorrow' ? f : 'on ' + f} — we've put you down for ${when} instead.`;
+    : `we need to move ${what} ${f === 'today' || f === 'tomorrow' ? f : 'on ' + f} - we've put you down for ${when} instead.`;
   const sign = String(business || '').trim();
-  return `Hi ${name || 'there'}, ${body} If that doesn't suit, just reply and we'll find another day.${sign ? ' — ' + sign : ''}`;
+  return `Hi ${name || 'there'}, ${body} If that doesn't suit, just reply and we'll find another day.${sign ? ' - ' + sign : ''}`;
 }
 
 /**

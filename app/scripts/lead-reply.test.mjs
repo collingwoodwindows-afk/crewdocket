@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import * as R from '../src/lib/leadReply.js';
+import { smsParts } from '../src/lib/sms-encoding.js';
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const read = (rel) => readFileSync(join(SRC, rel), 'utf8');
@@ -22,8 +23,9 @@ eq('the business\'s own days, room and notice', R.nextOpenDays([], { booking: { 
 const lead = { name: 'Alex Moreau', service: 'Mow, Core aeration', estimate: { total: 145.4 } };
 eq('the reply from the request: first name, what they asked, the estimate, two days, signed',
   R.templateReply({ lead, business: 'Northfield Lawn', owner: 'Dana', days: ['2026-10-15', '2026-10-21'], today }),
-  "Hi Alex, thanks for getting in touch about your mow and core aeration! The form showed about $145 before tax — I'll confirm it once I've had a look. I could come by Thursday or Wednesday the 21st — would either work? — Dana, Northfield Lawn");
+  "Hi Alex, thanks for getting in touch about your mow and core aeration! The form showed about $145 before tax - I'll confirm it once I've had a look. I could come by Thursday or Wednesday the 21st - would either work? - Dana, Northfield Lawn");
 eq('no days, no estimate, no name', R.templateReply({ lead: { name: '705-555-0100' }, days: [], today }), 'Hi there, thanks for getting in touch about the work! When would suit you for a visit?');
+eq('plain text, so it bills at 160 characters a text', smsParts(R.templateReply({ lead, business: 'Northfield Lawn', owner: 'Dana', days: ['2026-10-15', '2026-10-21'], today })).encoding, 'GSM-7');
 eq('tomorrow reads as tomorrow', /come by tomorrow/.test(R.templateReply({ lead, days: ['2026-10-14'], today })), true);
 
 eq('the AI\'s draft wins when there is one', R.replyFor({ lead: { ...lead, aiReply: { text: '  Hi Alex — Dana  ' } }, today, days: [] }), { text: 'Hi Alex — Dana', source: 'ai' });

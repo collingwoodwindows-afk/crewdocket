@@ -48,9 +48,9 @@ eq('working days come from Settings → Booking, Mon–Sat by default', [M.workd
 eq('the reason, from the forecast', [M.reasonFor(wx['2026-10-13']), M.reasonFor({ why: 'high wind' }), M.reasonFor({ why: 'freezing' }), M.reasonFor({ why: 'clear window' }), M.reasonFor(null)], ['rain', 'wind', 'cold', 'other', 'other']);
 
 eq('the text: rain, the new day by name, the time', M.moveMessage({ name: 'Hal', from: '2026-10-13', to: '2026-10-15', time: '09:00', reason: 'rain', business: 'Greenline Lawn', today }),
-  "Hi Hal, rain's in the forecast for tomorrow, so we've moved your visit to Thursday at 9am. If that doesn't suit, just reply and we'll find another day. — Greenline Lawn");
+  "Hi Hal, rain's in the forecast for tomorrow, so we've moved your visit to Thursday at 9am. If that doesn't suit, just reply and we'll find another day. - Greenline Lawn");
 eq('no reason given: plain words', M.moveMessage({ name: 'Ann', from: '2026-10-20', to: '2026-10-27', reason: 'other', today }),
-  "Hi Ann, we need to move your visit on Tue, Oct 20 — we've put you down for Tue, Oct 27 instead. If that doesn't suit, just reply and we'll find another day.");
+  "Hi Ann, we need to move your visit on Tue, Oct 20 - we've put you down for Tue, Oct 27 instead. If that doesn't suit, just reply and we'll find another day.");
 const groups = M.textGroups([
   { id: 11, clientId: 'a', time: '15:30' }, { id: 12, clientId: 'b', time: '10:00' }, { id: 13, clientId: 'a', time: '08:30' },
   { id: 14, clientName: 'Walk-in', phone: '705-555-0100', time: '' }

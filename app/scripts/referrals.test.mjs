@@ -26,7 +26,7 @@ const leads = [
 const jobs = [{ clientId: 7, status: 'done' }, { clientId: 8, status: 'scheduled' }];
 eq('due a thank-you: the friend became a client and their first job is done', R.pendingThanks(leads, clients, jobs).map((p) => [p.lead.id, p.referrer.name, p.friend.name]), [[1, 'Priya Nand', 'Alex Moreau']]);
 eq('the thank-you text', R.thanksText({ name: 'Priya', friend: 'Alex Moreau', reward: 20, business: 'Northfield Lawn' }),
-  'Hi Priya, thanks for sending Alex our way! As a thank-you, $20 comes off your next visit. — Northfield Lawn');
+  'Hi Priya, thanks for sending Alex our way! As a thank-you, $20 comes off your next visit. - Northfield Lawn');
 eq('no reward set: just thanks', R.thanksText({ name: 'Priya', friend: '', reward: 0 }), 'Hi Priya, thanks for sending your friend our way!');
 eq('credit owed', [R.creditOf({ referralCredit: 20 }), R.creditOf({}), R.creditOf({ referralCredit: -5 }), R.creditOf(null)], [20, 0, 0, 0]);
 eq('…as a line on their bill', R.creditLine(20), { kind: 'discount', description: 'Referral thank-you', percent: false, qty: 1, rate: 20, amount: 20 });

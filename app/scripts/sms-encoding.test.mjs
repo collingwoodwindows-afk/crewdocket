@@ -461,6 +461,18 @@ for (const s of AGREE_CORPUS) {
   eq('the adapter still answers .unicode',  smsSegments(mixed).unicode, smsParts(mixed).encoding === 'UCS-2');
 }
 
+// ═══════════════ 9. THE TEXTS THE APP WRITES ITSELF ══════════════════════
+// The first reply to a lead, the day-ask answers, the rain-day move and the
+// referral thank-you are composed in code, not from a template — and each
+// signed off with " — Name", which billed every one of them as UCS-2.
+for (const file of ['leadReply.js', 'dayAsk.js', 'moveDay.js', 'referrals.js', 'drafts.svelte.js']) {
+  const code = src('app/src/lib/' + file)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+  const bad = (code.match(/`[^`]*`/g) || []).filter((s) => /[—–’‘“”…]/.test(s));
+  ok(`${file}: the texts it writes are plain GSM-7`, bad.length === 0, bad.map((s) => s.slice(0, 60)).join(' | '));
+}
+
 if (failures.length) {
   console.log('\nFAILURES:');
   for (const f of failures) console.log('  ✗ ' + f);

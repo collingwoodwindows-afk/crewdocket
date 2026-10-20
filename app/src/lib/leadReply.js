@@ -49,13 +49,14 @@ export function templateReply({ lead, business, owner, days = [], today }) {
   const what = String(lead?.service || '').trim();
   const about = what ? `your ${what.toLowerCase().replace(/,\s*([^,]*)$/, ' and $1')}` : 'the work';
   const est = lead?.estimate && Number(lead.estimate.total) > 0
-    ? ` The form showed about $${Math.round(Number(lead.estimate.total)).toLocaleString('en-CA')} before tax — I'll confirm it once I've had a look.`
+    ? ` The form showed about $${Math.round(Number(lead.estimate.total)).toLocaleString('en-CA')} before tax - I'll confirm it once I've had a look.`
     : '';
   const when = days.length >= 2
-    ? ` I could come by ${spokenDay(days[0], today)} or ${spokenDay(days[1], today)} — would either work?`
-    : days.length === 1 ? ` I could come by ${spokenDay(days[0], today)} — would that work?` : ' When would suit you for a visit?';
+    ? ` I could come by ${spokenDay(days[0], today)} or ${spokenDay(days[1], today)} - would either work?`
+    : days.length === 1 ? ` I could come by ${spokenDay(days[0], today)} - would that work?` : ' When would suit you for a visit?';
   const sign = [String(owner || '').trim(), String(business || '').trim()].filter(Boolean).join(', ');
-  return `Hi ${firstOf(lead?.name)}, thanks for getting in touch about ${about}!${est}${when}${sign ? ' — ' + sign : ''}`;
+  // ASCII hyphens: one em dash makes a text bill at 70 characters, not 160.
+  return `Hi ${firstOf(lead?.name)}, thanks for getting in touch about ${about}!${est}${when}${sign ? ' - ' + sign : ''}`;
 }
 
 /** The reply to show: the AI's if it came, else the one written from the request. */

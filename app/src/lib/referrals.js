@@ -45,7 +45,7 @@ export function thanksText({ name, friend, reward, business }) {
   const who = String(friend || '').trim().split(/\s+/)[0] || 'your friend';
   const gift = reward > 0 ? ` As a thank-you, $${reward} comes off your next visit.` : '';
   const sign = String(business || '').trim();
-  return `Hi ${name || 'there'}, thanks for sending ${who} our way!${gift}${sign ? ' — ' + sign : ''}`;
+  return `Hi ${name || 'there'}, thanks for sending ${who} our way!${gift}${sign ? ' - ' + sign : ''}`;
 }
 
 /** The thank-you still owed on a client's record, in dollars. */

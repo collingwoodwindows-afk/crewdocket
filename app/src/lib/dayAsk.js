@@ -46,7 +46,7 @@ export function askReply({ yes, name, from, to, time, business, today }) {
   const when = (iso) => `${spokenDay(iso, today)}${at ? ' at ' + at : ''}`;
   const sign = String(business || '').trim();
   const body = yes
-    ? `done — we've moved your visit to ${when(to)}. See you then!`
-    : `sorry, we can't make ${spokenDay(to, today)} work. We'll keep you on ${when(from)} — reply if that's a problem and we'll sort something out.`;
-  return `Hi ${name || 'there'}, ${body}${sign ? ' — ' + sign : ''}`;
+    ? `done - we've moved your visit to ${when(to)}. See you then!`
+    : `sorry, we can't make ${spokenDay(to, today)} work. We'll keep you on ${when(from)} - reply if that's a problem and we'll sort something out.`;
+  return `Hi ${name || 'there'}, ${body}${sign ? ' - ' + sign : ''}`;
 }

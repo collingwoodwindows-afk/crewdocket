@@ -25,9 +25,9 @@ eq('yes: the day they picked, confirmed, the move kept on record, the ask answer
 
 const today = '2026-10-13';
 eq('the yes text', D.askReply({ yes: true, name: 'Priya', from: '2026-10-16', to: '2026-10-20', time: '08:30', business: 'Northfield Lawn', today }),
-  "Hi Priya, done — we've moved your visit to Tue, Oct 20 at 8:30am. See you then! — Northfield Lawn");
+  "Hi Priya, done - we've moved your visit to Tue, Oct 20 at 8:30am. See you then! - Northfield Lawn");
 eq('the no text', D.askReply({ yes: false, name: 'Priya', from: '2026-10-16', to: '2026-10-17', time: '', business: '', today }),
-  "Hi Priya, sorry, we can't make Saturday work. We'll keep you on Friday — reply if that's a problem and we'll sort something out.");
+  "Hi Priya, sorry, we can't make Saturday work. We'll keep you on Friday - reply if that's a problem and we'll sort something out.");
 
 // ── Wiring ───────────────────────────────────────────────────────────────
 ok(/<DayAsk \{job\} client=\{c\} \/>/.test(read('lib/JobDrill.svelte')), 'the job sheet shows the ask');
