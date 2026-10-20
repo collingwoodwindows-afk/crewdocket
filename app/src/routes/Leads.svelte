@@ -283,6 +283,10 @@
     const out = [...formspree, ...clientLeads].filter(visibleForRole);
     for (const l of out) {
       const dup = findDupClient(l);
+      // 'won' is the older spelling of booked. Read as an unknown stage it
+      // fell into the New column — a sold job offering "Mark contacted" —
+      // and counted as active against a pipeline tile that didn't.
+      if (String(l.status || '').toLowerCase() === 'won') l.status = 'booked';
       const stage = String(l.status || 'new').toLowerCase();
       l._dupClient = dup;
       // A request that came in AFTER they were already a client is new work
@@ -643,7 +647,9 @@
     {
       label: 'Won',
       value: money(kpis.wonValue),
-      sub: kpis.winRate == null ? `${kpis.won} closed` : `${kpis.won} closed · ${kpis.winRate}% win`,
+      // A rate needs a few decisions behind it — "100% win" off one sale is
+      // the chip the header already waits on (three decided).
+      sub: kpis.winRate == null || kpis.won + kpis.lost < 3 ? `${kpis.won} closed` : `${kpis.won} closed · ${kpis.winRate}% win`,
       tone: 'positive'
     }
   ]);
@@ -1095,7 +1101,7 @@
                         onclick={(e) => { e.stopPropagation(); toggleAssignToSales(l); }}
                         title={l.assignedTo ? `Unassign from ${l.assignedTo}` : `Assign to ${salesperson?.name}`}
                       >
-                        {l.assignedTo ? '✕ ' + l.assignedTo : '→ ' + salesperson?.name}
+                        {l.assignedTo ? '✕ ' + l.assignedTo : 'Hand to ' + salesperson?.name}
                       </button>
                     {/if}
                   </div>
@@ -1294,7 +1300,7 @@
                   {/if}
                   {#if isAdminUser && (salesperson || l.assignedTo) && (l.webLead || l.source === 'web') && l.status !== 'lost' && l.status !== 'booked'}
                     <button class="card-action card-action-assign row-action" class:assigned={l.assignedTo} type="button" onclick={() => toggleAssignToSales(l)}>
-                      {l.assignedTo ? '✕ ' + l.assignedTo : '→ ' + salesperson?.name}
+                      {l.assignedTo ? '✕ ' + l.assignedTo : 'Hand to ' + salesperson?.name}
                     </button>
                   {/if}
                 </div>

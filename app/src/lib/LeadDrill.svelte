@@ -289,7 +289,8 @@
   // Shared with the Leads board via leadStages.js — one color/label language
   // (contacted = violet, quoted = amber, booked reads "Won") on both surfaces.
   const STAGES = STAGE_META;
-  const currentStage = $derived(lead?.status || 'new');
+  // 'won' is the older spelling of booked (the Leads page reads it the same).
+  const currentStage = $derived(String(lead?.status || 'new').toLowerCase() === 'won' ? 'booked' : (lead?.status || 'new'));
 
   let tab = $state('overview');
   let busy = $state(null);

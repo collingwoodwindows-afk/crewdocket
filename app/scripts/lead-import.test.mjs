@@ -207,6 +207,14 @@ t('Leads: the import door exists and the disconnected-form notice points at it',
   ok(!store.includes('importLeads'), 'the recovery tool stays off the boot path');
 });
 
+// ─── the legacy spelling ─────────────────────────────────────────────────
+t('Leads: a lead marked "won" reads as booked, not as a new request', () => {
+  const route = src('src/routes/Leads.svelte');
+  ok(/=== 'won'\) l\.status = 'booked'/.test(route), 'the list files it with the booked ones');
+  ok(/=== 'won' \? 'booked'/.test(src('src/lib/LeadDrill.svelte')), 'and the lead sheet agrees');
+  ok(/kpis\.won \+ kpis\.lost < 3/.test(route), 'no win rate off fewer than three decisions');
+});
+
 console.log(`lead-import: ${pass} pass, ${fail} fail`);
 for (const f of failures) console.log('  ✗ ' + f);
 process.exit(fail ? 1 : 0);
