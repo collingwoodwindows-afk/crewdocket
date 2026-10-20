@@ -1306,7 +1306,6 @@
         {#each heroDayParts as part, pi}{#if part}{#if pi > 0}{' · '}{/if}<span class:nw={heroDayParts.length > 1}>{part}</span>{/if}{/each}
         {#if livePulse}
           {@const lp = livePulse}
-          <span class="sub-sep">·</span>
           <button class="sub-live sub-pulse" type="button" onclick={() => openJob(lp.job.id)}>
             {#if lp.live}<span class="pulse-dot" aria-hidden="true"></span>{/if}
             {lp.live ? '' : 'Next: '}{lp.c?.name || lp.job.clientName || 'job'}<span class="nw">· {fmtTime(lp.job.time)}</span>
@@ -2593,12 +2592,10 @@
   @media (hover: hover) {
     .sub-live:hover { color: var(--cwc-cobalt-2); text-decoration: underline; text-underline-offset: 3px; }
   }
-  /* On a phone the live/next job takes its own line: inline, the day line
-     wrapped and left its trailing "·" hanging at the end of a row. */
-  @media (max-width: 720px) {
-    .sub-sep { display: none; }
-    .sub-pulse { display: flex; width: fit-content; margin-top: 6px; }
-  }
+  /* The live/next job takes its own line at every width: inline, the day
+     line wrapped and left a "·" hanging at the end of a row — on a phone,
+     and in the desktop hero's narrow column too. */
+  .sub-pulse { display: flex; width: fit-content; margin-top: 6px; }
   /* Its own row at every width: a state to clear, not part of the day line. */
   .sub-behind { display: flex; width: fit-content; margin-bottom: 6px; text-align: left; }
   /* Work left behind: amber dot, ink words — a state to clear, not an alarm. */
