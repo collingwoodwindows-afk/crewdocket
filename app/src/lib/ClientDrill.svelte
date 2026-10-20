@@ -638,8 +638,11 @@
     const m = new Map();
     for (const j of clientJobs) {
       // A job booked off a quote is named "House wash + Driveway"; each part
-      // is a service they bought, not a third service of its own.
-      for (const part of String(j.service || '').split(' + ')) {
+      // is a service they bought, not a third service of its own. Only those:
+      // a service the owner NAMED "Window + gutter package" is one service,
+      // and read as "Window (1) · gutter package (1)" when split.
+      const parts = j.quoteId != null ? String(j.service || '').split(' + ') : [String(j.service || '')];
+      for (const part of parts) {
         const s = part.trim();
         if (!s || /^\d+ more$/.test(s)) continue;
         m.set(s, (m.get(s) || 0) + 1);
@@ -676,7 +679,7 @@
     if (s === 'cash') return 'Cash';
     if (s === 'card' || s === 'credit' || s === 'stripe') return 'Card';
     if (s === 'cheque' || s === 'check') return 'Cheque';
-    if (s.replace(/[^a-z]/g, '') === 'etransfer') return 'e-Transfer';
+    if (s.replace(/[^a-z]/g, '') === 'etransfer') return 'E-transfer';
     return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
   }
   const payMix = $derived.by(() => {
