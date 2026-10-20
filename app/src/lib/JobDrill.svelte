@@ -991,6 +991,7 @@
         </Button>
         <Button variant={sheetPhone ? 'secondary' : 'ghost'} size="md" onclick={textInvoiceNative} disabled={smsBlocked}
           title="Open your phone's Messages with the invoice link written in">
+          {#snippet icon()}<Icon name="phone" size={14} />{/snippet}
           {#snippet children()}From my phone{/snippet}
         </Button>
       {:else}

@@ -1276,6 +1276,7 @@
         {/if}
         <Button variant={sheetPhone ? 'secondary' : 'ghost'} size="md" onclick={textQuoteNative} disabled={smsBlocked}
           title={smsBlocked ? consentSentence(consent) : "Open your phone's Messages with the quote link written in"}>
+          {#snippet icon()}<Icon name="phone" size={14} />{/snippet}
           {#snippet children()}From my phone{/snippet}
         </Button>
       {:else if !primaryTexts}

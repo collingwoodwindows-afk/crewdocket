@@ -884,6 +884,7 @@
           disabled={consent.blocked}
           title={consent.blocked ? consentSentence(consent) : "Open your phone's Messages with the link written in"}
         >
+          {#snippet icon()}<Icon name="phone" size={14} />{/snippet}
           {#snippet children()}From my phone{/snippet}
         </Button>
       {:else if !sendFirst}
