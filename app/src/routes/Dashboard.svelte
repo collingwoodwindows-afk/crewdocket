@@ -1,5 +1,5 @@
 <script>
-  import { money, fmtTime, todayISO, isoOffsetDays, daysSince, NET_DAYS, daysPastDue, relativeDay, dayInSentence, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel, timeAgo as fmtTimeAgo } from '../lib/format.js';
+  import { money, moneyExact, fmtTime, todayISO, isoOffsetDays, daysSince, NET_DAYS, daysPastDue, relativeDay, dayInSentence, invoiceDue, displayCleaner, compactNum, quoteValue, whoLabel, timeAgo as fmtTimeAgo } from '../lib/format.js';
   import { jobNoun } from '../lib/trades.js';
   import {
     isInvoicePaid, isJobDone, isJobPaid, jobCut,
@@ -1709,7 +1709,7 @@
                   <span class="nw">· {inv.viewedAt ? 'opened' : inv.sentAt ? 'sent' : 'not sent'}</span>
                 </span>
               </span>
-              <span class="invoice-amount">{money(invoiceDue(inv))}</span>
+              <span class="invoice-amount">{moneyExact(invoiceDue(inv))}</span>
               <span class="invoice-chev" aria-hidden="true"><Icon name="arrow-right" size={13} /></span>
             </button>
           </li>
@@ -1823,9 +1823,9 @@
               <span class="activity-amount">
                 <!-- A crew member's own pay, not the job's price: the same rule
                      as their job sheet and the calendar. -->
-                {#if ev.kind === 'job-done' && ev.j.total}{isAdmin ? money(ev.j.total) : money(jobCut(ev.j))}{/if}
-                {#if ev.kind === 'inv-paid' && ev.i.total}{money(invoiceDue(ev.i))}{/if}
-                {#if ev.kind === 'quote-won'}{money(Number(ev.q.acceptedTotal) || quoteValue(ev.q))}{/if}
+                {#if ev.kind === 'job-done' && ev.j.total}{isAdmin ? moneyExact(ev.j.total) : moneyExact(jobCut(ev.j))}{/if}
+                {#if ev.kind === 'inv-paid' && ev.i.total}{moneyExact(invoiceDue(ev.i))}{/if}
+                {#if ev.kind === 'quote-won'}{moneyExact(Number(ev.q.acceptedTotal) || quoteValue(ev.q))}{/if}
               </span>
               <span class="activity-ts">{timeAgo(ev.ts)}</span>
             </span>
