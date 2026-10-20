@@ -15,7 +15,7 @@
   import { store, scopedJobs, canManage } from './store.svelte.js';
   import { weather, weatherFor, loadWeather } from './weather.svelte.js';
   import { sendSMS, handoffSentence, normalizePhone, formatPhone, getTemplates, DEFAULT_TEMPLATES, renderTemplate } from './comms.svelte.js';
-  import { money, moneyCents, fmtTime, todayISO, displayCleaner, greetClient } from './format.js';
+  import { money, moneyExact, moneyCents, fmtTime, todayISO, displayCleaner, greetClient } from './format.js';
   import { isJobDone, jobCut } from './pay.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
@@ -51,7 +51,7 @@
   // number to print. Owner view is byte-for-byte what it was.
   const crewView = $derived(!canManage());
   function stopMoney(j) {
-    return crewView ? moneyCents(jobCut(j)) : money(j.total);
+    return crewView ? moneyCents(jobCut(j)) : moneyExact(j.total);
   }
 
   // Minutes-since-midnight sort key; unparseable/missing times sink to the end.

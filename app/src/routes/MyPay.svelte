@@ -3,7 +3,7 @@
   import { store, scopedJobs, viewerName } from '../lib/store.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   import { openJob } from '../lib/drills.svelte.js';
-  import { money, moneyCents, todayISO, fmtTime, relativeDay } from '../lib/format.js';
+  import { money, moneyExact, moneyCents, todayISO, fmtTime, relativeDay } from '../lib/format.js';
   import { businessName } from '../lib/business.js';
   // ONE PAY DERIVATION, NOT TWO.
   // Every OWNER surface — Crew, CleanerDrill, OwnerDrill — reads a crew
@@ -680,7 +680,7 @@
               </span>
               <span class="row-side">
                 <span class="row-cut">+ {money(earned)}</span>
-                <span class="row-total">job {money(j.total)}</span>
+                <span class="row-total">job {moneyExact(j.total)}</span>
               </span>
             </button>
           </li>
@@ -728,7 +728,7 @@
               </span>
               <span class="row-side">
                 <span class="row-cut">+ {money(earned)}</span>
-                <span class="row-total">job {money(j.total)}</span>
+                <span class="row-total">job {moneyExact(j.total)}</span>
               </span>
             </button>
           </li>

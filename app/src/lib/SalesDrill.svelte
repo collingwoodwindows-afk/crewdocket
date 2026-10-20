@@ -11,7 +11,7 @@
   import { store } from './store.svelte.js';
   import { openJob, openClient } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
-  import { money, todayISO, relativeDay, colorFor, shortDate } from './format.js';
+  import { money, moneyExact, todayISO, relativeDay, colorFor, shortDate } from './format.js';
   import { salesAttribution, salesCut, salesPctFor, isSalesPerson, ownerRevenue, jobCut, normCleaner, isJobDone, isJobPaid, computeSalesStats, isDataLossExtra, dataLossExtraFor, isOwner } from './pay.js';
   import { rollupByService, rollupByClient } from './jobcost.js';
   import {
@@ -498,11 +498,11 @@
       const c = clientById.get(j.clientId);
       const ch = channelOf(j);
       if (isJobPaid(j)) {
-        out.push({ at: j.paidAt || j.completedAt || j.date, label: `Commission paid · ${money(salesCut(j))}`, sub: (c?.name || 'Client') + ' · ' + ch + ' · ' + money(j.total), tone: 'green' });
+        out.push({ at: j.paidAt || j.completedAt || j.date, label: `Commission paid · ${money(salesCut(j))}`, sub: (c?.name || 'Client') + ' · ' + ch + ' · ' + moneyExact(j.total), tone: 'green' });
       } else if (isJobDone(j)) {
-        out.push({ at: j.completedAt || j.date, label: `Commission earned · ${money(salesCut(j))}`, sub: (c?.name || 'Client') + ' · ' + ch + ' · ' + money(j.total) + ' (AR)', tone: 'amber' });
+        out.push({ at: j.completedAt || j.date, label: `Commission earned · ${money(salesCut(j))}`, sub: (c?.name || 'Client') + ' · ' + ch + ' · ' + moneyExact(j.total) + ' (AR)', tone: 'amber' });
       } else {
-        out.push({ at: j._createdAt || j.date, label: 'Sale booked · ' + money(j.total), sub: (c?.name || 'Client') + ' · ' + (ch || 'channel?'), tone: 'violet' });
+        out.push({ at: j._createdAt || j.date, label: 'Sale booked · ' + moneyExact(j.total), sub: (c?.name || 'Client') + ' · ' + (ch || 'channel?'), tone: 'violet' });
       }
     }
     return out;
@@ -639,7 +639,7 @@
                       </span>
                       <span class="row-side">
                         <span class="row-tag" data-ch="none">pick channel</span>
-                        <span class="row-amt mono num">{money(j.total)}</span>
+                        <span class="row-amt mono num">{moneyExact(j.total)}</span>
                         <span class="row-cut mono num dim-cut">(+$0)</span>
                       </span>
                     </button>
@@ -885,7 +885,7 @@
                       </span>
                       <span class="row-side">
                         <span class="row-tag" data-ch={ch || 'none'}>{ch || 'channel?'}</span>
-                        <span class="row-amt mono num">{money(j.total)}</span>
+                        <span class="row-amt mono num">{moneyExact(j.total)}</span>
                         <span class="row-cut mono num">+{money(salesCut(j))}</span>
                       </span>
                     </button>
@@ -939,7 +939,7 @@
                     <span class="row-side">
                       <span class="row-tag" data-ch={ch || 'none'}>{ch || 'channel?'}</span>
                       {#if paid}<span class="row-tag" data-st="paid">paid</span>{/if}
-                      <span class="row-amt mono num">{money(j.total)}</span>
+                      <span class="row-amt mono num">{moneyExact(j.total)}</span>
                       <span class="row-cut mono num">+{money(salesCut(j))}</span>
                     </span>
                   </button>
@@ -1083,7 +1083,7 @@
                       <span class="row-side">
                         <span class="row-tag" data-ch={ch || 'none'}>{ch || 'pick'}</span>
                         <span class="row-tag" data-st={done ? (paid ? 'paid' : 'done') : 'sched'}>{done ? (paid ? 'Paid' : 'Done') : j.status === 'confirmed' ? 'Conf' : 'Sched'}</span>
-                        <span class="row-amt mono num">{money(j.total)}</span>
+                        <span class="row-amt mono num">{moneyExact(j.total)}</span>
                         {#if done}
                           <span class="row-cut mono num">+{money(salesCut(j))}</span>
                         {:else}
@@ -1334,7 +1334,7 @@
                       <span class="row-date num">{shortDate(j.date)}</span>
                       <span class="row-main">{c?.name || 'Unknown'} · {j.service || ''}</span>
                       <span class="row-side">
-                        <span class="row-amt mono num">{money(j.total)}</span>
+                        <span class="row-amt mono num">{moneyExact(j.total)}</span>
                         <span class="row-cut mono num">+{money(salesCut(j))}</span>
                       </span>
                     </button>

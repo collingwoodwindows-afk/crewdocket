@@ -67,7 +67,7 @@
   import {
     consentOf, consentSentence, campaignsForPhone, stampMs, gapLabel
   } from './ConversationPane.svelte';
-  import { money, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName, shortDate, todayISO, payMethodLabel } from '../format.js';
+  import { money, moneyExact, fmtTime, relativeDay, invoiceDue, daysSince, toE164, quoteValue, clientLedger, recentPaymentFor, greetName, shortDate, todayISO, payMethodLabel } from '../format.js';
   import { isJobDone, isJobPaid, isInvoicePaid } from '../pay.js';
   // Identity seam (lib/business.js, a leaf module — cycle-safe): the welcome
   // SMS signs with the owner's saved first name and trading name, and the
@@ -1114,7 +1114,7 @@
                 <div class="jm-date num">{relativeDay(j.date)}{j.time ? ' · ' + fmtTime(j.time) : ''}</div>
                 <div class="jm-svc">{j.service || 'Job'}{j.cleaner ? ' · ' + j.cleaner : ''}</div>
               </div>
-              <div class="jm-amt">{money(j.total)}</div>
+              <div class="jm-amt">{moneyExact(j.total)}</div>
             </div>
             <div class="jm-pills">
               <span class="pill" data-tone={isDone ? 'green' : 'amber'}>{isDone ? 'Done' : 'Scheduled'}</span>
@@ -1334,7 +1334,7 @@
                   <span class="ctx-row-date num">{shortDate(j.date)}</span>
                   <span class="ctx-row-main">{j.service || 'Job'}</span>
                   <span class="row-mini-dot" data-tone={dn ? 'green' : 'amber'} aria-hidden="true"></span>
-                  <span class="ctx-row-amt">{money(j.total)}</span>
+                  <span class="ctx-row-amt">{moneyExact(j.total)}</span>
                 </button>
               </li>
             {/each}

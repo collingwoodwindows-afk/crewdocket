@@ -6,7 +6,7 @@
   // `drills` is read, not only written: the row whose drill is open stays
   // marked (see `.is-open` in the stylesheet).
   import { drills, lastOpened, openLead, openClient } from '../lib/drills.svelte.js';
-  import { money, relativeDay, daysSince, colorFor, initials, whoLabel } from '../lib/format.js';
+  import { money, moneyExact, relativeDay, daysSince, colorFor, initials, whoLabel } from '../lib/format.js';
   import { formatPhone, phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { rowSwipe, longPress } from '../lib/comms/ui.js';
   import { directionsUrl } from '../lib/maps.js';
@@ -866,7 +866,7 @@
               <span class="cn-wait num">{Number.isFinite(age) ? (age === 0 ? 'today' : age + 'd') : '—'}</span>
               <span class="cn-name">{whoLabel(l)}</span>
               <span class="cn-fact">{sourceLabel(l)}{l.service ? ' · ' + l.service : ''}{timingShort(l.timing) ? ' · ' + timingShort(l.timing) : ''}</span>
-              {#if l.total > 0}<span class="cn-amt num">{money(l.total)}</span>{/if}
+              {#if l.total > 0}<span class="cn-amt num">{moneyExact(l.total)}</span>{/if}
             </button>
             <!-- Call, text, email — no map pin. This list is "who do I reply to
                  right now", and a reply is not a drive; the pin's 44px was the
@@ -1038,7 +1038,7 @@
                 <div class="card-top">
                   <span class="card-avatar" style="background: {avatarColor(l.name)}">{initials(l.name)}</span>
                   <span class="card-name">{whoLabel(l)}</span>
-                  {#if l.total > 0}<span class="card-total">{money(l.total)}</span>{/if}
+                  {#if l.total > 0}<span class="card-total">{moneyExact(l.total)}</span>{/if}
                 </div>
 
                 <!-- Line 2 — the same three muted facts in the same slots on
@@ -1261,7 +1261,7 @@
                   {#if l.assignedTo}<span class="tag tag-assigned">→ {l.assignedTo}</span>{/if}
                   <!-- On touch the amount rides the name line (the trailing
                        column is gone there) so the facts get the full width. -->
-                  {#if l.total > 0 && swipeOn}<span class="r-amt r-amt-inline">{money(l.total)}</span>{/if}
+                  {#if l.total > 0 && swipeOn}<span class="r-amt r-amt-inline">{moneyExact(l.total)}</span>{/if}
                 </div>
                 <div class="r-meta">
                   <!-- Each meta fact is one atomic unit (dot included) — the
@@ -1284,7 +1284,7 @@
                 </div>
               </div>
               <div class="r-trail">
-                {#if l.total > 0}<span class="r-amt">{money(l.total)}</span>{/if}
+                {#if l.total > 0}<span class="r-amt">{moneyExact(l.total)}</span>{/if}
                 <div class="row-actions" onclick={(e) => e.stopPropagation()} role="presentation">
                   <QuickContacts
                     phone={l.phone}

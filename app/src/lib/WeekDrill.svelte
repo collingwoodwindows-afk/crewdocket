@@ -16,7 +16,7 @@
 
   import { store } from './store.svelte.js';
   import { openJob, openCleaner } from './drills.svelte.js';
-  import { money, todayISO, fmtTime, displayCleaner } from './format.js';
+  import { money, moneyExact, todayISO, fmtTime, displayCleaner } from './format.js';
   import { workerNoun } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -496,7 +496,7 @@
                        totals above; the contractor's gross rides underneath. -->
                   <span class="r amt-cell">
                     <span class="mono num">{money(ownerRevenue(j))}</span>
-                    {#if isSplit(j)}<span class="amt-gross mono">of {money(j.total)}</span>{/if}
+                    {#if isSplit(j)}<span class="amt-gross mono">of {moneyExact(j.total)}</span>{/if}
                   </span>
                 </button>
               {/each}

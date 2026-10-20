@@ -26,7 +26,7 @@
   import ThreadIntel from './ThreadIntel.svelte';
   import RecurringPanel from './RecurringPanel.svelte';
   import { seriesStatus, effectiveSeries, freqDays, freqLabel } from './recurring.js';
-  import { money, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays, greetClient } from './format.js';
+  import { money, moneyExact, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays, greetClient } from './format.js';
   import { isInvoicePaid, isJobPaid, isJobDone, isJobCash, avgGapDays, isClientOverdue, salesAttribution } from './pay.js';
   import { displayName } from './people.js';
   // THE AUDIT TRAIL. audit.js reconstructs the relationship arc from stamps
@@ -786,7 +786,7 @@
     if (l.service) parts.push(String(l.service).trim());
     const note = String(l.notes || '').replace(/\s+/g, ' ').trim();
     if (note) parts.push(note);
-    if (!parts.length && Number(l.total) > 0) parts.push('quoted ' + money(l.total));
+    if (!parts.length && Number(l.total) > 0) parts.push('quoted ' + moneyExact(l.total));
     return parts.join(' · ');
   });
 
@@ -1569,7 +1569,7 @@
                           <span class="row-status" data-tone={j.status === 'confirmed' ? 'cobalt' : 'amber'}>
                             <i class="pd"></i>{j.status === 'confirmed' ? 'Confirmed' : 'Scheduled'}
                           </span>
-                          <span class="row-amt num">{money(j.total)}</span>
+                          <span class="row-amt num">{moneyExact(j.total)}</span>
                           <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                         </button>
                       </li>
@@ -1678,7 +1678,7 @@
                         <span class="row-status" data-tone={dn ? 'green' : j.status === 'confirmed' ? 'cobalt' : 'amber'}>
                           <i class="pd"></i>{dn ? 'Done' : j.status === 'confirmed' ? 'Confirmed' : 'Scheduled'}
                         </span>
-                        <span class="row-amt num">{money(j.total)}</span>
+                        <span class="row-amt num">{moneyExact(j.total)}</span>
                         <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                       </button>
                     </li>

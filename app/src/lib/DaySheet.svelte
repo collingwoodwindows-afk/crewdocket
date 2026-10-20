@@ -46,7 +46,7 @@
   import { sortRun, runWarnings, mapsRunUrl, MAPS_MAX_STOPS } from './route.js';
   import { resolvePrefix, listPhotos, uploadPhotos, onPhotoQueueChange } from './photos.js';
   import { isOnline, onNetChange, actionFailed } from './firestore.js';
-  import { money, moneyCents, fmtTime, todayISO, relativeDay, displayCleaner, invoiceBalance, clockTime, greetName, greetClient } from './format.js';
+  import { money, moneyExact, moneyCents, fmtTime, todayISO, relativeDay, displayCleaner, invoiceBalance, clockTime, greetName, greetClient } from './format.js';
   import { isJobDone, isInvoicePaid, normCleaner, jobCut } from './pay.js';
   import { toast } from './toast.svelte.js';
 
@@ -92,7 +92,7 @@
   // Pay crosses the payee boundary, so it is stated to the cent — a cut read
   // as $373 and transferred as $372.50 is how a pay dispute starts.
   function stopMoney(j) {
-    return crewView ? moneyCents(jobCut(j)) : money(j.total);
+    return crewView ? moneyCents(jobCut(j)) : moneyExact(j.total);
   }
 
   // ─── Reorder the run (owner only) ────────────────────────────────────────

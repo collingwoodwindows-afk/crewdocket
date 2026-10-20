@@ -10,7 +10,7 @@
   // would disagree with.
   import { doc, getDoc } from 'firebase/firestore';
   import { db } from './firestore.js';
-  import { moneyCents as money, relativeDay, dayInSentence, fmtTime, initials } from './format.js';
+  import { moneyCents as money, moneyExact, relativeDay, dayInSentence, fmtTime, initials } from './format.js';
   import { letterhead, ownerFirstName, website, websiteUrl } from './business.js';
   import { fnUrl } from './env.js';
   import JobPhotosPublic from './JobPhotosPublic.svelte';
@@ -195,7 +195,7 @@
                     {/if}
                   </small>
                 </span>
-                <span class="row-amt num">{money(q.amount)}</span>
+                <span class="row-amt num">{moneyExact(q.amount)}</span>
                 <span class="row-go">{q.status === 'accepted' ? 'View' : 'View & decide'} <Icon name="arrow-right" size={13} /></span>
               </a>
             </li>

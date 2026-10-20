@@ -21,7 +21,7 @@
   // stamped grand → computed from the lines). The lead's own `total` is a
   // hand-typed asking price and drifts from the quote the customer was
   // actually sent the moment anybody edits a line.
-  import { relativeDay, money, initials, colorFor, quoteValue, toDateString, whoLabel, greetName, timeAgo } from './format.js';
+  import { relativeDay, money, moneyExact, initials, colorFor, quoteValue, toDateString, whoLabel, greetName, timeAgo } from './format.js';
   import { STAGE_META } from './leadStages.js';
   import ThreadIntel from './ThreadIntel.svelte';
   import Modal, { isSheetViewport, watchSheetViewport } from './Modal.svelte';
@@ -113,7 +113,7 @@
     if (linkedQuoteValue > 0) {
       return { amount: money(linkedQuoteValue), sub: 'quote #' + (linkedQuote.num ?? linkedQuote.id) };
     }
-    if (Number(lead?.total) > 0) return { amount: money(lead.total), sub: 'asking price · no quote yet' };
+    if (Number(lead?.total) > 0) return { amount: moneyExact(lead.total), sub: 'asking price · no quote yet' };
     return { amount: null, sub: null };
   });
 

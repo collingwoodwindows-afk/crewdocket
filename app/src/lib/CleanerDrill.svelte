@@ -3,7 +3,7 @@
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
   import { openJob } from './drills.svelte.js';
-  import { money, fmtTime, todayISO, relativeDay, colorFor, initials, displayCleaner, payMethodLabel, shortDate } from './format.js';
+  import { money, moneyExact, fmtTime, todayISO, relativeDay, colorFor, initials, displayCleaner, payMethodLabel, shortDate } from './format.js';
   import { workerNoun, serviceTitleLabel } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -323,7 +323,7 @@
   const events = $derived.by(() => {
     const out = [];
     for (const j of theirJobsByDate.slice(0, 30)) {
-      if (isJobDone(j)) out.push({ at: j.completedAt || j.date, label: 'Completed job', sub: relativeDay(j.date) + ' · ' + money(j.total) + ' (+' + money(jobCut(j)) + ')', tone: 'green' });
+      if (isJobDone(j)) out.push({ at: j.completedAt || j.date, label: 'Completed job', sub: relativeDay(j.date) + ' · ' + moneyExact(j.total) + ' (+' + money(jobCut(j)) + ')', tone: 'green' });
       else if (j.status === 'confirmed') out.push({ at: j.date, label: 'Job confirmed', sub: relativeDay(j.date), tone: 'cobalt' });
       else out.push({ at: j._createdAt || j.date, label: 'Job assigned', sub: relativeDay(j.date), tone: 'dim' });
     }
@@ -813,7 +813,7 @@
                         </span>
                         <span class="row-side">
                           {#if isJobCash(j)}<CashBadge job={j} variant="inline" showAmount={false} showCollector={true} />{/if}
-                          <span class="row-amt mono num">{money(j.total)}</span>
+                          <span class="row-amt mono num">{moneyExact(j.total)}</span>
                         </span>
                       </button>
                     </li>
@@ -860,7 +860,7 @@
                           <span class="row-pill" data-tone={isDone ? 'green' : isConf ? 'cobalt' : 'amber'}>
                             {isDone ? 'Done' : isConf ? 'Confirmed' : 'Booked'}
                           </span>
-                          <span class="row-amt mono num">{money(j.total)}</span>
+                          <span class="row-amt mono num">{moneyExact(j.total)}</span>
                           <span class="row-cut mono num">+{money(jobCut(j))}</span>
                         </span>
                       </button>
@@ -1158,7 +1158,7 @@
                         </span>
                         <span class="row-side">
                           {#if !own}<span class="row-pill" data-tone="amber">someone else's job</span>{/if}
-                          <span class="row-amt mono num">{money(j.total)}</span>
+                          <span class="row-amt mono num">{moneyExact(j.total)}</span>
                         </span>
                       </button>
                     </li>
@@ -1325,7 +1325,7 @@
                         </span>
                         <span class="row-side">
                           {#if isJobCash(j)}<CashBadge job={j} variant="inline" showAmount={false} showCollector={true} />{/if}
-                          <span class="row-amt mono num">{money(j.total)}</span>
+                          <span class="row-amt mono num">{moneyExact(j.total)}</span>
                           <span class="row-cut mono num">+{money(jobCut(j))}</span>
                         </span>
                       </button>
