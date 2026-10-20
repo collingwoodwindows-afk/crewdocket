@@ -18,7 +18,8 @@
   // settings, today's compiled literals as fallback). No operator identity
   // may be spelled out in a body below. business.js is a leaf module
   // (imports only format.js), so this edge is cycle-safe.
-  import { businessName, paymentLine } from './business.js';
+  import { businessName, paymentLine, taxLabel } from './business.js';
+  import { hstRate, includeHstByDefault } from './settings.svelte.js';
   import { nextId } from './data/core.js';
   import { directionsUrl, mapsUrl } from './maps.js';
   // THE AUDIT TRAIL. audit.js reconstructs this job's history from stamps that
@@ -1022,7 +1023,7 @@
         avatarText={c ? initials(c.name) : null}
         avatarColor={c ? colorFor(c.name) : null}
         amount={moneyExact(canEdit ? headlineAmount : myCut)}
-        amountSub={!canEdit ? 'your pay' : headlineAmount === 0 ? 'no charge' : (isPaid ? 'paid' : (linkedInvoice ? 'owing · invoice #' + (linkedInvoice.num ?? linkedInvoice.id) : 'unpaid'))}
+        amountSub={!canEdit ? 'your pay' : headlineAmount === 0 ? 'no charge' : (isPaid ? 'paid' : (linkedInvoice ? 'owing · invoice #' + (linkedInvoice.num ?? linkedInvoice.id) : (isDone ? 'unpaid' : (hstRate() > 0 && includeHstByDefault() ? 'before ' + (taxLabel() || 'tax') : 'not invoiced yet'))))}
         bind:active={tab}
         tabs={tabsDef}
         facts={[
