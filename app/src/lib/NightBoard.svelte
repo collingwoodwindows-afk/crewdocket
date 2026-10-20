@@ -356,10 +356,9 @@
               <strong>{wxLine}</strong>
               {#if exposedStops.length > 0}
                 <span class="wx-callout-dim">{' — '}exterior work at </span>
-                {#each exposedStops as x, i (x.j.id ?? i)}
-                  {#if i > 0}<span class="wx-callout-dim">, </span>{/if}
-                  <span class="nw">{x.c?.name || x.j.clientName || 'Unknown'}{fmtTime(x.j.time) ? ` ${fmtTime(x.j.time)}` : ''}</span>
-                {/each}
+                <!-- One line, no whitespace between the pieces: a newline before
+                     the comma rendered "Alice 9am , Bob 10am". -->
+                {#each exposedStops as x, i (x.j.id ?? i)}{#if i > 0}<span class="wx-callout-dim">{', '}</span>{/if}<span class="nw">{x.c?.name || x.j.clientName || 'Unknown'}{fmtTime(x.j.time) ? ` ${fmtTime(x.j.time)}` : ''}</span>{/each}
                 <span class="wx-callout-dim"> could streak or slip — worth a heads-up or a swap to interior work.</span>
               {:else}
                 <span class="wx-callout-dim">{' — '}no exterior stops on the board, so tomorrow rides it out.</span>
