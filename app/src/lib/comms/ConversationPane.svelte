@@ -2574,6 +2574,7 @@
             bind:this={composerEl}
             bind:value={compose}
             class="ce-input"
+            aria-label={composeMode === 'note' ? 'Internal note' : 'Message to ' + (activeThread?.matchedName || 'this customer')}
             placeholder={composeMode === 'note'
               ? (isTouchKb ? 'Internal note — not sent' : 'Internal note — not sent. Visible to admins only.')
               : (sendBlocked

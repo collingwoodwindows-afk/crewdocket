@@ -1148,6 +1148,7 @@
                   step="1"
                   min={CHASE_LADDER.dial.min}
                   max={CHASE_LADDER.dial.max}
+                  aria-label="{r.rung.label}: days after the due date"
                   value={r.rung.afterDays}
                   disabled={!canEdit || busy[r.dialSpec.path]}
                   onchange={(e) => commitDial(e.currentTarget, r.dialSpec, `${r.rung.label} delay`)}
@@ -1157,6 +1158,7 @@
 
               <select
                 class="pick"
+                aria-label="{r.rung.label}: message to send"
                 value={r.rung.templateKey}
                 disabled={!canEdit || busy[`${CHASE_LADDER.base}.${r.rung.field}.template`]}
                 onchange={(e) => commit(`${CHASE_LADDER.base}.${r.rung.field}.template`, e.currentTarget.value, `${r.rung.label} message`)}
@@ -1324,6 +1326,7 @@
             step={dialMeta(row.dial.kind).step}
             min={dialToInput(row.dial.kind, row.dial.min)}
             max={dialToInput(row.dial.kind, row.dial.max)}
+            aria-label={row.dial.label}
             value={dialToInput(row.dial.kind, row.current)}
             disabled={!canEdit || busy[row.dial.path]}
             onchange={(e) => commitDial(e.currentTarget, { path: row.dial.path, kind: row.dial.kind, min: row.dial.min, max: row.dial.max, current: row.current }, row.dial.label)}
