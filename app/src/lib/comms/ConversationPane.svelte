@@ -508,7 +508,7 @@
   // in the business is typed — was still doing `len <= 160 ? 1 : len/153` by
   // hand, which is only correct for pure GSM-7 and silently under-reports
   // every message containing a smart quote, an em dash or an emoji.
-  import { smsParts, SERVER_BODY_LIMIT } from '../sms-encoding.js';
+  import { smsParts, SERVER_BODY_LIMIT, toGsm7 } from '../sms-encoding.js';
 
   let {
     activeThread = null,
@@ -1356,8 +1356,12 @@
 
   function useDraft() {
     if (!draftedReply) return;
-    setCompose(draftedReply, 'sms');
-    draftInserted = draftedReply;
+    // The suggestion is written in the app's typography (an em dash, curly
+    // quotes); a text sent in it bills at 70 characters a part, not 160.
+    // What lands in the box is the plain-text version.
+    const text = toGsm7(draftedReply);
+    setCompose(text, 'sms');
+    draftInserted = text;
     draftInsertedFor = comms.activeThreadId;
     // Synchronous, inside the tap gesture — iOS only raises the keyboard for
     // a focus() it can trace to the user's finger; a deferred focus left the

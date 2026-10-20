@@ -56,6 +56,7 @@
   } from './comms.svelte.js';
   import { threadInsight, parseMessage, draftReply } from './comms/smartParse.js';
   import { ts } from './comms/ui.js';
+  import { toGsm7 } from './sms-encoding.js';
   import { store, updateJob, updateInvoice, addClientKnowledge } from './store.svelte.js';
   import { actionFailed } from './firestore.js';
   import { reviewUrl } from './business.js';
@@ -300,7 +301,8 @@
   }
   function draftAndOpen() {
     const id = thread?.id || (subjectE164 ? threadIdForPhone(subjectE164) : '');
-    if (draft && id) stageCompose(id, draft);
+    // Plain text in the box: the suggestion's em dash would bill at 70 a part.
+    if (draft && id) stageCompose(id, toGsm7(draft));
     openThread();
   }
 
