@@ -43,7 +43,15 @@
   load();
 
   const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
-  const upcoming = $derived(list(hub?.upcoming));
+  // The doc is a snapshot from the last change to this client's records. A
+  // visit whose day has gone by since then is not "coming up", whatever the
+  // snapshot says — Oct 16's visit was still offering "Change day" on the 20th.
+  const today = $derived.by(() => {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: hub?.business?.timeZone || undefined, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch { return ''; }
+  });
+  const upcoming = $derived(list(hub?.upcoming).filter((u) => !/^\d{4}-\d{2}-\d{2}$/.test(today) || String(u.date || '') >= today));
   const due = $derived(list(hub?.due));
   const paid = $derived(list(hub?.paid));
   const quotes = $derived(list(hub?.quotes));

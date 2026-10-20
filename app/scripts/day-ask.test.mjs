@@ -39,5 +39,8 @@ ok(/waiting to hear back/.test(page), 'and says it\'s waiting on the business');
 const sheet = read('lib/DayAsk.svelte');
 ok(/acceptPatch\(/.test(sheet) && /changeAsk: null/.test(sheet) && /handoff: true/.test(sheet) && /reach\.blocked/.test(sheet), 'yes moves it, no clears it; the reply goes one tap at a time, never to an opted-out number');
 
+ok(/list\(hub\?\.upcoming\)\.filter\(\(u\) => [^\n]*String\(u\.date \|\| ''\) >= today\)/.test(page) && /timeZone: hub\?\.business\?\.timeZone/.test(page),
+  'a visit whose day has passed since the snapshot is not "coming up" (business time zone)');
+
 console.log(`day ask: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }
