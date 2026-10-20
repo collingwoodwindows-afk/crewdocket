@@ -27,6 +27,7 @@
 //    what stops a series from stalling on a date it can never leave.
 
 import { avgGapDays } from './pay.js';   // one-way: pay.js → format.js only
+import { shortDate } from './format.js';
 // Also one-way: trades.js → format.js + catalog.js, business.js → format.js.
 // Neither reaches back into store.svelte.js, so this file stays a leaf.
 import { serviceTitleLabel, defaultService, repeatDefaults } from './trades.js';
@@ -424,7 +425,7 @@ export function reconcileSeries(series, jobs, todayIso = null) {
     } else if (anchor && !mine.some(x => x.date === anchor)) {
       flags.push({
         key: 'moved',
-        label: `Plan is anchored to ${anchor} · the calendar has ${lastBooked.date}`,
+        label: `This plan counts from ${shortDate(anchor)}, but its last visit on the calendar is ${shortDate(lastBooked.date)}`,
         resyncTo: lastBooked.date
       });
     }

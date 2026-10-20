@@ -2752,7 +2752,7 @@
       {/if}
       {#if upcomingJob}
         <button class="mm-item" role="menuitem" type="button" onclick={() => runMsgAction(() => openJob(upcomingJob.id))}>
-          <Icon name="edit" size={13} /><span class="mm-label">Open job · {upcomingJob.date}</span>
+          <Icon name="edit" size={13} /><span class="mm-label">Open job · {relativeDay(upcomingJob.date)}</span>
         </button>
       {/if}
       {#if menuMsg.direction === 'note'}

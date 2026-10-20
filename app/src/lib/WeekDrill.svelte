@@ -16,7 +16,7 @@
 
   import { store } from './store.svelte.js';
   import { openJob, openCleaner } from './drills.svelte.js';
-  import { money, moneyExact, todayISO, fmtTime, displayCleaner } from './format.js';
+  import { money, moneyExact, todayISO, fmtTime, displayCleaner, relativeDay } from './format.js';
   import { workerNoun } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -476,7 +476,7 @@
                 {@const paid = isJobPaid(j)}
                 {@const cash = isJobCash(j)}
                 <button class="rowlist-row jobs-row" type="button" onclick={() => { close(); openJob(j.id); }}>
-                  <span class="mono cell-sub">{j.date}{j.time ? ' · ' + fmtTime(j.time) : ''}</span>
+                  <span class="cell-sub">{relativeDay(j.date)}{j.time ? ' · ' + fmtTime(j.time) : ''}</span>
                   <span class="cell-name">
                     {c?.name || j.clientName || 'Unknown'}
                     {#if cash}<CashBadge job={j} variant="inline" showAmount={false} showCollector={true} />{/if}

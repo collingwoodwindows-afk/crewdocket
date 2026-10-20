@@ -905,7 +905,7 @@
             {@const c = clientById.get(j.clientId)}
             {@const jobName = c?.name || j.clientName || 'Unknown'}
             <li>
-              <button class="ev-row" type="button" onclick={() => openJob(j.id)} aria-label="Open {jobName} on {j.date}">
+              <button class="ev-row" type="button" onclick={() => openJob(j.id)} aria-label="Open {jobName}, {relativeDay(j.date)}">
                 <span class="ev-date">{j.date || '—'}</span>
                 <span class="ev-name">{jobName}</span>
                 <span class="ev-cut">+ {money(earnedFor(j))}</span>
