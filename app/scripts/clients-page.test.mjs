@@ -35,7 +35,7 @@ ok(/\{#if clientJobs\.length > 0 \|\| openItems\.length > 0 \|\| openTotal > 0\}
 // link the getting-started guide uses.
 ok(src.includes("onclick={() => importOpen = true}") && src.includes('<ClientImport bind:open={importOpen} />'), 'Import sits beside New client');
 ok(src.includes('secondaryLabel="Import your list"'), '…and on an empty book');
-ok(src.includes("if (route.query?.import === '1') importOpen = true;"), '#/clients?import=1 opens it');
+ok(src.includes("if (route.query?.import !== '1') return;") && src.includes('importOpen = true;') && src.includes('route.query = rest;'), '#/clients?import=1 opens it, once');
 const guide = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'Onboarding.svelte'), 'utf8');
 ok(guide.includes("alt: { label: 'Import your list', href: '#/clients?import=1' }") && guide.includes('runAction({ action: s.alt })'), "the guide's first-client step offers it");
 
