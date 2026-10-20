@@ -23,7 +23,8 @@
   } from './recurring.js';
   import { avgGapDays, isJobDone } from './pay.js';
   import { openJob } from './drills.svelte.js';
-  import { money, relativeDay, dayInSentence, fmtTime, displayCleaner } from './format.js';
+  import { money, moneyExact, relativeDay, dayInSentence, fmtTime, displayCleaner } from './format.js';
+  import { serviceTitleLabel } from './trades.js';
   import Icon from './Icon.svelte';
   import ActionMenu from './ActionMenu.svelte';
   import Button from './Button.svelte';
@@ -168,7 +169,7 @@
     const bits = [
       r.s.service || 'Recurring service',
       freqLabel(r.s.frequency).toLowerCase(),
-      money(r.s.total) + ' per visit',
+      moneyExact(r.s.total) + ' per visit',
       'next visit ' + relativeDay(r.bookAt) + (r.s.time ? ' at ' + fmtTime(r.s.time) : '')
     ];
     if (r.s.cleaner) bits.push('crew: ' + displayCleaner(r.s.cleaner));
@@ -411,7 +412,7 @@
       <div class="ed-row">
         <label class="ed-f ed-grow">
           <span class="lab">Service</span>
-          <input type="text" bind:value={draft.service} placeholder="Exterior windows" />
+          <input type="text" bind:value={draft.service} placeholder={serviceTitleLabel()} />
         </label>
         <label class="ed-f ed-price">
           <span class="lab">Price / visit</span>
@@ -479,7 +480,7 @@
             <p class="plan-l1">
               <span class="p-svc">{r.s.service || 'Recurring service'}</span>
               <span class="p-freq">{freqLabel(r.s.frequency)}</span>
-              <span class="p-money num">{money(r.s.total)}<span class="unit">/visit</span></span>
+              <span class="p-money num">{moneyExact(r.s.total)}<span class="unit">/visit</span></span>
               <span class="p-year num">{money(r.annual)}<span class="unit">/yr</span></span>
             </p>
 
@@ -570,7 +571,7 @@
                       <span class="dot" data-tone={isJobDone(x.job) ? 'ok' : 'warn'}></span>
                       <button class="lnk hist-d num" type="button" onclick={() => openJob(x.job.id)}>{relativeDay(x.date)}</button>
                       <span class="hist-s">{isJobDone(x.job) ? 'Done' : 'Never closed off'}</span>
-                      <span class="hist-m num">{money(x.job.total)}</span>
+                      <span class="hist-m num">{moneyExact(x.job.total)}</span>
                     </li>
                   {/each}
                   {#if r.past.length > 12}
