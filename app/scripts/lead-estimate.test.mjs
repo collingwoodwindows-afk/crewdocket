@@ -96,7 +96,8 @@ ok(/estimateItems\(lead\.estimate\)/.test(read('lib/LeadDrill.svelte')), 'Quote 
 
 // ── The business page above the form ─────────────────────────────────────
 const pub = read('lib/LeadFormPublic.svelte');
-ok(/class="lf-site"/.test(pub) && /Serving \{area\}/.test(pub), 'the form link opens as the business page: about, area, services, reviews');
+ok(/class="lf-site"/.test(pub) && /Serving \{areaLine\}/.test(pub), 'the form link opens as the business page: about, area, services, reviews');
+ok(/bizRaw\.serviceArea \? area/.test(pub), '…and says the town once: a derived area hides when the tagline already names it');
 const biz = await import('../src/lib/business.js');
 ok(biz.PUBLIC_BUSINESS_KEYS.includes('about') && biz.PUBLIC_BUSINESS_KEYS.includes('serviceArea'), 'the about line and service area are published with the form');
 ok(biz.BUSINESS_SETTINGS_SPECS.some((s) => s.path === 'business.about') && biz.BUSINESS_SETTINGS_SPECS.some((s) => s.path === 'business.serviceArea'), 'the owner can write both in Settings');

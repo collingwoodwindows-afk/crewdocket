@@ -96,6 +96,11 @@
   const bizRaw = $derived(form?.business && typeof form.business === 'object' ? form.business : {});
   const about = $derived(String(bizRaw.about || '').trim());
   const area = $derived(String(bizRaw.serviceArea || [bizRaw.city, bizRaw.region].filter(Boolean).join(', ') || '').trim());
+  // "Residential window cleaning · Riverbend, ON" and then "Serving
+  // Riverbend, Ontario" said the town twice. A written service area always
+  // shows; the one derived from the address only when the tagline lacks it.
+  const areaLine = $derived(bizRaw.serviceArea ? area
+    : (bizRaw.city && String(BIZ.tag || '').toLowerCase().includes(String(bizRaw.city).toLowerCase()) ? '' : area));
   const reviewHref = $derived(/^https?:\/\//i.test(String(bizRaw.reviewUrl || '')) ? bizRaw.reviewUrl : '');
   const fromPrices = $derived(pricing ? services.map((s) => {
     const rows = priceRows(s);
@@ -207,10 +212,10 @@
         {#if friendGift}
           <p class="lf-friend"><Icon name="star" size={14} /><span>A friend sent you — <b>${friendGift} off your first visit</b>. It's on your request automatically.</span></p>
         {/if}
-        {#if about || area || reviewHref || (pricing && services.length)}
+        {#if BIZ.tag || about || area || reviewHref || (pricing && services.length)}
           <section class="lf-site" aria-label="About {BIZ.name || 'us'}">
             {#if BIZ.tag}<p class="lf-site-tag">{BIZ.tag}</p>{/if}
-            {#if area}<p class="lf-site-area"><Icon name="map-pin" size={13} /> Serving {area}</p>{/if}
+            {#if areaLine}<p class="lf-site-area"><Icon name="map-pin" size={13} /> Serving {areaLine}</p>{/if}
             {#if about}<p class="lf-site-about">{about}</p>{/if}
             <!-- A PRICE list earns its place up here. Without prices it was the
                  same eleven names as the chips in the form right below it —
