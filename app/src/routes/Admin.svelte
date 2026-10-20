@@ -1122,14 +1122,14 @@
           <span class="wf-cell"><span class="wf-num num">{money(revFacts.now)}</span><span class="wf-sub">this week</span></span>
           <span class="wf-cell"><span class="wf-num num">{money(revFacts.last)}</span><span class="wf-sub">last week</span></span>
           {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num">{money(revFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
-          <span class="wf-cell"><span class="wf-num num">{money(revFacts.best)}</span><span class="wf-sub">best · {revFacts.bestLabel.toLowerCase()}</span></span>
+          <span class="wf-cell"><span class="wf-num num">{money(revFacts.best)}</span><span class="wf-sub">best · {revFacts.bestLabel.replace(/^(This|Last) week$/, (m) => m.toLowerCase())}</span></span>
         </div>
         <div class="wf-row">
           <span class="wf-series">Profit</span>
           <span class="wf-cell"><span class="wf-num num">{money(profFacts.now)}</span><span class="wf-sub">this week</span></span>
           <span class="wf-cell"><span class="wf-num num">{money(profFacts.last)}</span><span class="wf-sub">last week</span></span>
           {#if weeksLive >= 3}<span class="wf-cell"><span class="wf-num num">{money(profFacts.avg4)}</span><span class="wf-sub">{weeksLive >= 4 ? '4-wk' : weeksLive + '-wk'} avg</span></span>{/if}
-          <span class="wf-cell"><span class="wf-num num">{money(profFacts.best)}</span><span class="wf-sub">best · {profFacts.bestLabel.toLowerCase()}</span></span>
+          <span class="wf-cell"><span class="wf-num num">{money(profFacts.best)}</span><span class="wf-sub">best · {profFacts.bestLabel.replace(/^(This|Last) week$/, (m) => m.toLowerCase())}</span></span>
         </div>
       </div>
       {/if}

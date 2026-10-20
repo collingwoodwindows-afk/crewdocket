@@ -789,7 +789,9 @@
           sub={overdueCount === 0 ? 'nothing past 14 days' : `${overdueCount} invoice${overdueCount === 1 ? '' : 's'}`} />
       </button>
       <div class="cmd-metric cmd-metric-static">
-        <Metric label="Collected" value={money(totalPaid)} tone="positive" sub="all time" />
+        <!-- Invoices carry their tax, so this runs higher than Profit's revenue
+             (which is before tax) — say so, or the two pages disagree. -->
+        <Metric label="Collected" value={money(totalPaid)} tone="positive" sub="all time, with tax" />
       </div>
       <div class="cmd-metric cmd-metric-static">
         <Metric label="Paid rate" value={`${collectionRate}%`} sub={`${rollup.paidCount} of ${rollup.total} settled`} />
