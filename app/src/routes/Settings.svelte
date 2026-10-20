@@ -1008,7 +1008,7 @@
       'set-texting': typeof num === 'string' && num ? formatPhone(num) : (textingDoor.known && !textingDoor.open ? 'Coming soon' : 'Not set up'),
       'set-payments': store.settings?.payments?.card?.enabled === true ? 'On' : store.settings?.payments?.card?.connected ? 'Setting up' : (cardDoor.known && !cardDoor.configured ? 'Coming soon' : 'Off'),
       'set-booking': store.settings?.booking?.enabled === true ? 'On' : 'Off',
-      'set-pay': `${Math.round((Number(defaultCleanerPct()) || 0) * 100)}% share`,
+      'set-pay': `Default ${Math.round((Number(defaultCleanerPct()) || 0) * 100)}%`,
       'set-followups': `Leads after ${staleLeadDays()} days`,
       'set-referrals': store.settings?.referrals?.on === true ? 'On' : 'Off',
       'set-alerts': alertsOn ? 'On' : 'Off'
