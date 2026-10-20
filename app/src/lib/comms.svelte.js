@@ -695,7 +695,13 @@ export function renderTemplate(body, ctx) {
   // the customer does. Reads store.settings, so a $derived calling this
   // re-runs the moment the owner saves a new name.
   const ids = identity();
-  const withIdentity = String(body || '').replace(/\{([a-z][a-z0-9_]*)\}/g, (m, t) =>
+  // No e-transfer address saved (a new business, or one that never takes
+  // them): the two money templates' "E-transfer to {etransfer} is easiest."
+  // would hand the customer a token. That one sentence becomes an honest
+  // one; the token anywhere else still survives visibly for the operator.
+  const src = ids.etransfer ? String(body || '')
+    : String(body || '').replace(/E-transfer to \{etransfer\} is easiest\./g, "Reply here and I'll send how to pay.");
+  const withIdentity = src.replace(/\{([a-z][a-z0-9_]*)\}/g, (m, t) =>
     Object.prototype.hasOwnProperty.call(ids, t) ? ids[t] : m
   );
   // CONTEXT pass — facts about the customer, supplied per send by the caller.
