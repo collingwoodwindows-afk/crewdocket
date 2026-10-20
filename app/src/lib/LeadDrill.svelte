@@ -894,6 +894,7 @@
                   <dd>
                     <select
                       class="src-select"
+                      aria-label="Where this lead came from"
                       value={lead.source || (lead.webLead ? 'web' : 'direct')}
                       onchange={(e) => saveSource(e.currentTarget.value)}
                     >
@@ -910,6 +911,7 @@
                   <dd>
                     <select
                       class="src-select"
+                      aria-label="Who sold this lead"
                       value={lead.soldBy || ''}
                       onchange={(e) => saveSoldBy(e.currentTarget.value)}
                     >
