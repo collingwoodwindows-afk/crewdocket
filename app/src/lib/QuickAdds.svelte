@@ -86,6 +86,10 @@
     ).slice(0, 8);
   });
   const njClient = $derived(nj.clientId ? store.clients.find(c => c.id === nj.clientId) : null);
+  // Picked = chosen and not being retyped. The search box then gives way to
+  // the client itself — it used to stay, so the name sat there twice.
+  const njPicked = $derived(!!nj.clientId && nj.clientQuery === (njClient?.name || ''));
+  let njQueryEl = $state(null);
 
   // ─── Price + crew memory ─────────────────────────────────────────────
   // The client card carries `service` / `total` defaults that nobody
@@ -519,11 +523,13 @@
   {#snippet children()}
     <div class="qa">
       <div class="client-pick">
-        <label class="micro" for="qa-client-q">Client</label>
+        <label class="micro" for={njPicked ? undefined : 'qa-client-q'}>Client</label>
+        {#if !njPicked}
         <input
           id="qa-client-q"
           class="qa-input"
           type="search"
+          bind:this={njQueryEl}
           bind:value={nj.clientQuery}
           placeholder="Search name, phone, address…"
           autocomplete="off"
@@ -531,7 +537,8 @@
           enterkeyhint="go"
           onkeydown={njSearchKey}
         />
-        {#if !nj.clientId || nj.clientQuery !== (njClient?.name || '')}
+        {/if}
+        {#if !njPicked}
           <div class="qa-candidates">
             {#if !nj.clientQuery.trim() && njCandidates.length}<span class="qa-cand-head">{njCandidates.some((c) => jobsByClient.get(c.id)) ? 'Recently booked' : 'Your clients'}</span>{/if}
             {#each njCandidates as c (c.id)}
@@ -556,14 +563,17 @@
         {:else}
           <div class="qa-picked-wrap">
             <div class="qa-picked">
-              <span class="qa-picked-name">{njClient.name}</span>
-              <button class="qa-clear" type="button" onclick={() => { nj.clientId = null; nj.clientQuery = ''; }}>change</button>
+              <span class="qa-picked-who">
+                <span class="qa-picked-name">{njClient.name}</span>
+                {#if njClient.address}<span class="qa-picked-meta">{njClient.address}</span>{/if}
+              </span>
+              <button class="qa-clear" type="button" onclick={() => { nj.clientId = null; nj.clientQuery = ''; setTimeout(() => njQueryEl?.focus(), 0); }}>Change</button>
             </div>
             {#if njLast}
               <!-- The one line that answers "what do we charge them?" before
                    you have to go looking for it. -->
               <p class="qa-last">
-                {String(njLast.date || '') >= todayISO() ? 'Booked' : 'Last'} · {relativeDay(njLast.date)}{njLast.service ? ' · ' + njLast.service : ''}{Number(njLast.total) ? ' · ' + money(njLast.total) : ''}{njLast.cleaner ? ' · ' + displayCleaner(njLast.cleaner) : ''}
+                {String(njLast.date || '') >= todayISO() ? 'Booked' : 'Last'} · {relativeDay(njLast.date)}{njLast.service ? ' · ' + njLast.service : ''}{Number(njLast.total) ? ' · ' + moneyExact(njLast.total) : ''}{njLast.cleaner ? ' · ' + displayCleaner(njLast.cleaner) : ''}
               </p>
             {/if}
           </div>
@@ -761,21 +771,24 @@
   .qa-cand-meta { font-size: var(--t-xs); color: var(--ink-3); }
 
   .qa-picked-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  /* The chosen client stands where the search box was, the same height. */
   .qa-picked {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 6px 6px 14px;
     border-radius: var(--r-md);
     background: var(--accent-fill);
     border: 1px solid var(--accent-edge);
-    margin-top: 6px;
-    width: fit-content;
   }
+  .qa-picked-who { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .qa-picked-name { font-weight: 600; font-size: var(--t-sm); }
+  .qa-picked-meta { font-size: var(--t-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .qa-clear {
     appearance: none; background: transparent; border: none; color: var(--cwc-cobalt-2); cursor: pointer;
-    font: inherit; font-size: var(--t-xs); font-weight: 600; text-decoration: underline;
+    font: inherit; font-size: var(--t-xs); font-weight: 600; padding: 6px 10px; flex: none;
   }
   /* History line — one truncation rail, never a mid-phrase wrap. */
   .qa-last {
