@@ -753,8 +753,8 @@ const CORE_SPECS = Object.freeze([
     // Labels double as the subject of the validation message ("X must be…"),
     // so they are noun phrases, not sentence fragments. The conversational
     // phrasing lives in `help`, where it reads as guidance.
-    label: 'Lead cooling window',
-    help: 'A lead with no contact for this many days gets flagged as cooling.',
+    label: 'Days before a lead goes quiet',
+    help: 'A lead nobody has contacted for this many days is flagged on Home and in the chase list.',
     kind: 'days', min: 1, max: 365,
     default: STALE_LEAD_DAYS,
     group: 'cadence',
@@ -767,7 +767,7 @@ const CORE_SPECS = Object.freeze([
   },
   {
     path: 'thresholds.overdueMinDays',
-    label: 'Overdue grace period',
+    label: 'Days before a regular can be overdue',
     help: 'A regular client is never called overdue inside this many days of their last visit, no matter how often they normally book.',
     kind: 'days', min: 1, max: 365,
     default: OVERDUE_MIN_DAYS,
@@ -781,8 +781,8 @@ const CORE_SPECS = Object.freeze([
   },
   {
     path: 'thresholds.overdueCadenceMultiplier',
-    label: 'When a regular counts as overdue',
-    help: 'A regular is overdue once this much of their usual gap has passed — 1.25 means a quarter longer than normal.',
+    label: 'How late a regular can run',
+    help: 'A regular is overdue once this much of their usual gap has passed — 1.25× means a quarter longer than normal.',
     kind: 'multiplier', min: 1, max: 4,
     default: OVERDUE_CADENCE_MULTIPLIER,
     group: 'cadence',

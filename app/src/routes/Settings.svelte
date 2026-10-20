@@ -960,7 +960,8 @@
       { id: 'set-booking',   label: 'Online booking' },
       { id: 'set-referrals', label: 'Referrals' },
       { id: 'set-pricebook', label: 'Price book' },
-      { id: 'set-pay',       label: 'Pay rates' }
+      { id: 'set-pay',       label: 'Pay rates' },
+      { id: 'set-followups', label: 'Follow-up timing' }
     ] },
     { label: 'Messages', items: [
       { id: 'set-texting',    label: 'Business number' },
@@ -1786,9 +1787,20 @@
         <span class="eyebrow">Crew</span>
         <h2 class="phead-title">Pay rates</h2>
       </div>
-      <span class="phead-meta">history keeps what it was stamped with</span>
     {/snippet}
-    <PaySettings />
+    <PaySettings only="pay" />
+  </Panel>
+
+  <!-- ───────── Follow-up timing. When the app starts nudging about a quiet
+       lead or a regular who's due — it sat inside Pay rates, which it isn't. ───────── -->
+  <Panel span={12} class={sectCls('set-followups')}>
+    {#snippet header()}
+      <div class="phead" id="set-followups">
+        <span class="eyebrow">Nudges</span>
+        <h2 class="phead-title">Follow-up timing</h2>
+      </div>
+    {/snippet}
+    <PaySettings only="cadence" />
   </Panel>
 
   <!-- ───────── Your trade ─────────

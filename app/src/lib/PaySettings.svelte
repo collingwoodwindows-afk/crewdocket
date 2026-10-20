@@ -72,6 +72,12 @@
   // saved from this screen would be honoured here and ignored on Crew, MyPay,
   // Profit and every invoice. That is worse than not offering the control at
   // all, so we don't offer it.
+  // Settings shows this twice: Pay rates (only="pay") and Follow-up timing
+  // (only="cadence") — nudges about leads and regulars aren't pay.
+  let { only = 'all' } = $props();
+  const showPay = $derived(only !== 'cadence');
+  const showCadence = $derived(only !== 'pay');
+
   const wiring = payResolverStatus();
   const wired = wiring.installed;
 
@@ -324,6 +330,7 @@
     </div>
   {/if}
 
+  {#if showPay}
   <!-- ═══ How pay history is protected ═══════════════════════════════════ -->
   <section class="sec">
     <!-- The four-bullet legend ("stamped at 100% by the old app", contractor
@@ -423,13 +430,21 @@
     </section>
   {/if}
 
+  {/if}
+
   <!-- ═══ Follow-up timing ═══════════════════════════════════════════════ -->
-  {#if cadenceRows.length}
+  {#if showCadence && cadenceRows.length}
     <section class="sec">
-      <header class="sec-head">
-        <h3 class="sec-title">Follow-up timing</h3>
-        <p class="sec-help">When the app starts nudging you. No money is derived from these.</p>
-      </header>
+      <!-- On its own Settings section the panel already says "Follow-up
+           timing"; the heading here only repeated it. -->
+      {#if only === 'cadence'}
+        <p class="lead">When the app starts nudging you about a quiet lead or a regular who’s due. Nothing here changes any money.</p>
+      {:else}
+        <header class="sec-head">
+          <h3 class="sec-title">Follow-up timing</h3>
+          <p class="sec-help">When the app starts nudging you. No money is derived from these.</p>
+        </header>
+      {/if}
       <ul class="rows">
         {#each cadenceRows as row (row.path)}
           {@render rateRow(row, row.label, row.help)}
@@ -439,7 +454,7 @@
   {/if}
 
   <!-- ═══ Change log ═════════════════════════════════════════════════════ -->
-  {#if payLog.length}
+  {#if showPay && payLog.length}
     <section class="sec">
       <header class="sec-head">
         <h3 class="sec-title">Recent pay changes</h3>
