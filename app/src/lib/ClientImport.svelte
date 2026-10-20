@@ -26,14 +26,18 @@
   const mapped = $derived(Object.entries(parsed.columns).map(([f, h]) => `${FIELD_WORDS[f] || f} ← ${h}`));
 
   async function pickFile(e) {
-    const f = e.currentTarget.files && e.currentTarget.files[0];
+    // Held before the await: currentTarget is null once the event has
+    // finished dispatching, and resetting it threw "Cannot set properties
+    // of null" — a background-error toast on every import.
+    const input = e.currentTarget;
+    const f = input.files && input.files[0];
     if (!f) return;
     if (f.size > 5 * 1024 * 1024) { toast.error('That file is over 5 MB — export just the client list.'); return; }
     try {
       text = await f.text();
       fileName = f.name;
     } catch (err) { toast.error(actionFailed('read that file', err)); }
-    e.currentTarget.value = '';
+    input.value = '';
   }
 
   async function run() {

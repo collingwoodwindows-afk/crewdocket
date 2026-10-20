@@ -34,7 +34,15 @@
   // Bring the list you already have (a spreadsheet, Jobber, Housecall Pro…).
   // #/clients?import=1 (the getting-started guide) opens it straight away.
   let importOpen = $state(false);
-  $effect(() => { if (route.query?.import === '1') importOpen = true; });
+  // The link is consumed once: left in the address, the sheet re-opened —
+  // empty — the moment an import finished and the list re-rendered.
+  $effect(() => {
+    if (route.query?.import !== '1') return;
+    importOpen = true;
+    try { history.replaceState(history.state, '', location.pathname + location.search + '#/clients'); } catch {}
+    const { import: _consumed, ...rest } = route.query || {};
+    route.query = rest;
+  });
 
   // ─── Row swipe (touch) ─── see the shell note in the stylesheet. Book
   // opens the new-job form with this client filled in — it writes nothing
