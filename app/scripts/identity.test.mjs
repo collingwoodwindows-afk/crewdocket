@@ -161,5 +161,20 @@ for (const file of scanned) {
 }
 ok(brandHits.length === 0, '§4 "CWC Pro" appears in no visible text', brandHits.slice(0, 8).join(' | '));
 
+// ─── §5 one business's offer never speaks for another ──────────────────────
+// CWC Pro's snow and lights terms ($80/$115 a driveway, $9 a foot, "our
+// Toolcat") and its apology for one 9pm misfire were still in the drafts,
+// the stored answers and the opt-out email — written, word for word, to the
+// customers of every CrewDocket business. Comments may tell that history;
+// nothing a customer could be sent may carry it.
+const OFFER_RE = /toolcat|bobcat|9\s*pm on a friday|\$80 (?:for )?a single|\$115 (?:for )?a double|\$9 a foot|snow on call|price for your place within the week/i;
+const offerHits = [];
+for (const file of scanned) {
+  if (!/\.(js|svelte|html)$/.test(file)) continue;
+  const m = stripComments(readFileSync(file, 'utf8')).split('\n').find((l) => OFFER_RE.test(l));
+  if (m) offerHits.push(`${path.relative(APP, file)}: ${m.trim().slice(0, 80)}`);
+}
+ok(offerHits.length === 0, '§5 no other business\'s prices or story in anything a customer is sent', offerHits.slice(0, 8).join(' | '));
+
 console.log(`\nidentity: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

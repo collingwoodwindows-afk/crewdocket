@@ -138,7 +138,7 @@ export const CAMPAIGN_TEMPLATES = [
     get body() { return `Hi {first}, ${hello()}. We're working in your neighbourhood next week, so it's an easy time to add your place. Reply YES and we'll fit you in. ${STOP}`; }
   },
   {
-    key: 'reengage', label: 'Win-back (quiet 90+ days)', season: 'Any', icon: 'clock', trades: ANY,
+    key: 'reengage', label: 'Been a while', season: 'Any', icon: 'clock', trades: ANY,
     get body() { return `Hi {first}, it's been a while! Ready for another ${jobNoun()}? Reply with a day that works and I'll get you on the calendar. - ${sign()}, ${biz()}. ${STOP}`; }
   },
   {

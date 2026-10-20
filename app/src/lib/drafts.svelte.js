@@ -106,30 +106,16 @@ export const firstName = greetName;
 // ─── THE BODIES ───────────────────────────────────────────────────────────
 // Written to be answers, not pitches. Everyone in this list already put their
 // hand up; re-selling them the idea they already agreed to wastes the reply.
-// Each one states the offer, states the price, and asks for the next concrete
-// step, which is the only thing left to decide.
+// Each one asks for the next concrete step, which is the only thing left to
+// decide.
 
-// The walkway rate is stated as an ADD-ON, never as a line item beside the
-// driveways. Written "$80, $115 and $25 a walkway" it reads as a menu, and a
-// customer picks the $25 — which is a truck crossing town in a storm to
-// hand-shovel one path. It is $25 because the machine is already in the
-// driveway. See the walkway note in serviceFacts.js.
-const SNOW_TERMS =
-  "$80 for a single-car driveway and $115 for a double, salting included in both. Walks and steps are $25 each added on to a driveway - we don't come out for a walkway on its own";
-
-const LIGHTS_TERMS =
-  "It's $9 a foot for a single storey and $11 if we're working two, all of that included";
-
-function bodySnow(n) {
-  return `Hi ${n}, thanks for getting back to me about snow. We're running it on call this winter rather than seasonal contracts, so there's no commitment - you call when you want it cleared. It's ${SNOW_TERMS}. Our Toolcat stays in town all season. Want me to put you on the call list?`;
-}
-
-function bodyLights(n) {
-  return `Hi ${n}, thanks for getting back to me about the lights. We supply them, put them up, take them down in January and store them, so you never buy or house a thing - and we test every set before it goes up, so a dead bulb is our problem. ${LIGHTS_TERMS}. Can I come measure and give you the exact number? No charge for that.`;
-}
-
-function bodyBoth(n) {
-  return `Hi ${n}, thanks for getting back to me. Snow is on call this winter, no contract and no commitment: ${SNOW_TERMS}. For the lights, we supply them, put them up, take them down in January and store them, and we test every set first so a dead bulb is on us. ${LIGHTS_TERMS}. Want me on the snow list, and a time to measure for the lights?`;
+// WHAT AN INTERESTED REPLY GETS. A one-word answer to a campaign ("BOOK",
+// "YES", "WASH") is a hand up, and the one thing left to settle is the day.
+// It promises no price and no timeline — those are the business's to state,
+// and this module has no business's terms in it. (It used to hold CWC Pro's
+// snow and lights rates, and drafted them to every CrewDocket customer.)
+function bodyInterested(n) {
+  return `Hi ${n}, thanks for getting back to me! What day works best for you? I'll get you on the schedule.`;
 }
 
 // A NO, answered without arguing with it — and without inventing a history.
@@ -146,17 +132,8 @@ function bodyBoth(n) {
 // is not, for anyone added last month. So the client line thanks them for
 // their business and claims no duration; a lead gets a clean close and no
 // sign-off at all, because there is nothing honest to thank them for yet.
-// THE HEADLINE, not the terms. Someone who has said no does not need the
-// walkway add-on rule — they need to know the number in case their guy lets
-// them down in February. Dropping SNOW_TERMS in here also fixed a sentence
-// that had collapsed: the terms end in their own dash clause ("- we don't
-// come out for a walkway on its own"), so nesting them between dashes
-// produced "we run snow on call - $80 ... on its own - so it's there if you
-// need it", which no one would read twice and get to the end of.
-const SNOW_HEADLINE = '$80 a single-car driveway, $115 a double, salting included';
-
 function bodyDeclined(n, kind) {
-  const base = `Hi ${n}, no problem at all and thanks for letting me know. If you ever get stuck this winter we run snow on call, ${SNOW_HEADLINE}, so it's there if you need it. Otherwise I'll leave you be.`;
+  const base = `Hi ${n}, no problem at all - thanks for letting me know. I'll leave you be.`;
   return kind === 'lead' ? base : `${base} Thanks for your business.`;
 }
 
@@ -188,34 +165,24 @@ export function composeFor(row, scope = null) {
 
   if (row?.declined) return { body: bodyDeclined(n, row?.kind), tag: 'declined' };
 
-  const wantsSnow = hits.includes('SNOW') || hits.includes('BOTH');
-  const wantsLights = hits.includes('LIGHTS') || hits.includes('BOTH');
-
-  // A keyword reply that ALSO asks something ("SNOW - do you salt?") gets the
-  // answer appended, because the question is the part they actually care about
-  // and a canned terms paragraph that ignores it reads like a robot.
-  const extra = said.includes('?') ? bodyAnswer(n, said, scope) : null;
-  const withExtra = (base) => {
-    if (!extra) return base;
-    const tail = extra.replace(/^Hi [^,]+, /, '');
-    return base.replace(/[^.?!]*\?$/, '').trim() + ' ' + tail[0].toUpperCase() + tail.slice(1);
-  };
-
-  if (wantsSnow && wantsLights) return { body: withExtra(bodyBoth(n)), tag: 'BOTH' };
-  if (wantsSnow) return { body: withExtra(bodySnow(n)), tag: 'SNOW' };
-  if (wantsLights) return { body: withExtra(bodyLights(n)), tag: 'LIGHTS' };
+  // A keyword AND a question ("BOOK - is Tuesday ok?"): the question is the
+  // part they care about. Answer it when the business has a stored answer;
+  // otherwise it is a person's to write, not a canned line that ignores it.
+  if (hits.length) {
+    if (said.includes('?')) {
+      const ans = bodyAnswer(n, said, scope);
+      return ans ? { body: ans, tag: 'answered' } : { body: '', tag: 'needs-you' };
+    }
+    return { body: bodyInterested(n), tag: hits[0] };
+  }
 
   // No keyword. If it is a question we hold the answer to, answer it.
   const ans = bodyAnswer(n, said, scope);
   if (ans) return { body: ans, tag: 'answered' };
 
-  // A bare "yes" to a three-way question is enthusiasm without an answer.
-  // Asking which beats guessing, and beats leaving the row blank.
-  if (/^s*(yes|yep|yeah|yes please|sure|interested|im interested|i'm interested)[s!.]*$/i.test(said)) {
-    return {
-      body: `Hi ${n}, thanks - glad you're interested. Which one were you after, the snow or the Christmas lights? Snow is on call this winter, ${SNOW_TERMS}. Lights we supply, hang, take down in January and store, at ${LIGHTS_TERMS.replace(/^It's /, '')}.`,
-      tag: 'which'
-    };
+  // A bare "yes" is a hand up without a keyword — same next step.
+  if (/^\s*(yes|yep|yeah|yes please|sure|interested|im interested|i'm interested)[\s!.]*$/i.test(said)) {
+    return { body: bodyInterested(n), tag: 'yes' };
   }
   return { body: '', tag: 'needs-you' };
 }
@@ -453,16 +420,12 @@ export async function buildCampaignReplyDrafts(campaign, { rows = null } = {}) {
 }
 
 /**
- * Which services this campaign was about — so a question in a reply is scored
- * against the right service. A campaign asking SNOW/LIGHTS/BOTH means a bare
- * "how much?" is about one of those two, not about window cleaning.
+ * Which of the business's stored answers a campaign's replies are scored
+ * against. None yet — serviceFacts ships empty — so every reply is scored
+ * against everything the owner has written, which today is nothing.
  */
-function scopeForCampaign(campaign) {
-  const body = String(campaign?.body || '').toLowerCase();
-  const scope = [];
-  if (/\bsnow\b|plow|driveway/.test(body)) scope.push('snow');
-  if (/\blights?\b|christmas|xmas/.test(body)) scope.push('xmas-lights');
-  return scope.length ? scope : null;
+function scopeForCampaign() {
+  return null;
 }
 
 /** A blank draft to a specific person, for the one-off case. */

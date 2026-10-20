@@ -37,7 +37,7 @@
     campaignRowFacts,
     renderCampaignBody, campaignRun, runCampaign,
     saveDraft, deleteCampaign, clientTagAudiences, MAX_CAMPAIGNS,
-    planCampaign, bodyHasOptOutLine, MAX_RECIPIENTS_PER_RUN,
+    planCampaign, bodyHasOptOutLine, MAX_RECIPIENTS_PER_RUN, unresolvedPlaceholders,
     SEGMENT_PRESETS, SEGMENT_DEFAULTS, segmentKey, parseSegment, isSegmentKey,
     audienceCount, propertyCensus, addressAreas, messagedSince,
     // The hour guard, aliased because `sendTimeWarning` is the name of the
@@ -570,7 +570,10 @@
     if (!name.trim()) name = t.label;
   }
 
-  const opTemplates = $derived(getTemplates());
+  // Only the saved texts a campaign can actually send: "Confirm your {service}
+  // on {date}" has nothing to fill those with, so offering it here was a
+  // paste the Review screen then refused.
+  const opTemplates = $derived(getTemplates().filter((t) => unresolvedPlaceholders(fillIdentity(t.body)).length === 0));
   let opTplOpen = $state(false);
   // null = follow the message: open while it is empty, folded once it is not.
   let tplOpen = $state(null);
@@ -953,7 +956,7 @@
   // control with no explanation.
   const sendBlockedWhy = $derived.by(() => {
     if (foreignSend) return foreignLine;
-    if (campaignRun.active) return 'This device is already sending a blast.';
+    if (campaignRun.active) return 'This device is already sending a campaign.';
     if (sending) return 'Sending…';
     if (blockers.length) return blockers[0];
     return '';
@@ -968,16 +971,16 @@
   // person builds a campaign, so the sentence changes as they work.
   const reviewBlockedWhy = $derived(
     foreignSend             ? foreignLine
-    : campaignRun.active    ? 'A blast is going out right now — this waits until it finishes.'
-    : !body.trim()          ? 'Write the message first — there is nothing to review yet.'
-    : chosen.length === 0   ? 'Nobody is picked yet. Choose an audience above.'
+    : campaignRun.active    ? 'A campaign is going out right now — this one waits until it finishes.'
+    : !body.trim()          ? 'Write the message first.'
+    : chosen.length === 0   ? 'Nobody is picked yet — choose who gets it.'
     : ''
   );
 
   // Why Save draft and Back to editing go dark: one reason, one sentence.
   // Both used to grey out mid-run with no title, no aria-label and no
   // adjacent text anywhere on the screen.
-  const runHoldWhy = $derived(campaignRun.active ? 'A blast is going out right now — wait for it to finish.' : '');
+  const runHoldWhy = $derived(campaignRun.active ? 'A campaign is going out right now — wait for it to finish.' : '');
 
   function openReview() {
     if (!canReview) return;
@@ -1327,7 +1330,7 @@
             {#if history.length}<span class="cc-tab-n num">{history.length}</span>{/if}
           </button>
           <button class="cc-tab" class:on={tab === 'winback'} role="tab" aria-selected={tab === 'winback'} onclick={() => tab = 'winback'} type="button">
-            <Icon name="phone" size={12} /> Win-back
+            <Icon name="phone" size={12} /> Opted out
             {#if optedOutCount}<span class="cc-tab-n num">{optedOutCount}</span>{/if}
           </button>
           <button class="cc-tab" class:on={tab === 'guide'} role="tab" aria-selected={tab === 'guide'} onclick={() => tab = 'guide'} type="button">
@@ -1351,7 +1354,7 @@
           </div>
           <p class="cc-held-sub">
             {#if lease.unknown}
-              This device cannot prove nobody else is mid-blast, so sending is held until it can. Nobody
+              This device cannot prove nobody else is mid-send, so sending is held until it can. Nobody
               misses a text because of this — the worst case is one follow-up; the worst case of guessing
               wrong is a customer getting the same message twice.
             {:else}
@@ -1571,7 +1574,7 @@
                 carrier pass-through they bill straight through. Roughly double the sticker rate,
                 and the number your invoice will actually show. The measured band is
                 ${SEGMENT_COST_CAD_LOW.toFixed(3)}–${SEGMENT_COST_CAD.toFixed(3)}
-                ({costLowLabel}–{costLabel} for this blast); the figure above is the top of it,
+                ({costLowLabel}–{costLabel} for this campaign); the figure above is the top of it,
                 because a bill under the estimate is a good surprise and the other way round is not.
               </dd>
             </dl>
@@ -1725,11 +1728,6 @@
         <div class="cc-grid">
           <!-- ── Left: message ── -->
           <div class="cc-col">
-            <div class="cc-field">
-              <span class="micro">Campaign name</span>
-              <input class="cc-input" type="text" bind:value={name} placeholder="e.g. Fall booking push" />
-            </div>
-
             <!-- The library is the way IN to a blank message, so it stands open
                  while the message is empty and folds to one line once there
                  are words to work on — on a phone it was ten boxed cards between
@@ -1761,9 +1759,11 @@
             <div class="cc-field">
               <div class="cc-field-row">
                 <span class="micro">Message</span>
-                <button class="cc-mini" type="button" onclick={() => opTplOpen = !opTplOpen}>
-                  <Icon name="messages" size={11} /> SMS templates
-                </button>
+                {#if opTemplates.length}
+                  <button class="cc-mini" type="button" onclick={() => opTplOpen = !opTplOpen} aria-expanded={opTplOpen}>
+                    <Icon name="messages" size={11} /> Your saved texts
+                  </button>
+                {/if}
               </div>
               {#if opTplOpen}
                 <div class="op-tpls">
@@ -1801,6 +1801,14 @@
                 <p class="cc-preview-bubble">{previewBody}</p>
               </div>
             {/if}
+
+            <!-- The name only labels the row in History, and it fills itself
+                 (the ready-made message's title, else the audience) — so it
+                 sits after the message, not first in line as a blank to fill. -->
+            <label class="cc-field">
+              <span class="micro">Name <span class="cc-opt">· for your history</span></span>
+              <input class="cc-input" type="text" bind:value={name} placeholder={audienceLabel(audienceKey) + ' campaign'} />
+            </label>
           </div>
 
           <!-- ── Right: audience ── -->
@@ -2481,6 +2489,7 @@
   .cc-col { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 
   .cc-field { display: flex; flex-direction: column; gap: 6px; position: relative; }
+  .cc-opt { font-weight: 400; color: var(--ink-4); }
   .cc-field-row { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); }
   .micro { font-size: var(--t-label); font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
 

@@ -943,17 +943,11 @@ export function draftReply(parsed, ctx = {}, atMs = Date.now()) {
     // ALL-CAPS keywords ("SNOW") lowercase cleanly; anything the caller has
     // already written properly ("Christmas lights") is left exactly as given,
     // because lowercasing it produces "christmas".
-    const nice = (k) => {
-      const t = String(k);
-      return /^[A-Z]+$/.test(t) ? t.toLowerCase() : t;
-    };
-    const both = kws.includes('BOTH');
-    const wanted = both
-      ? (ctx.campaignOffers && ctx.campaignOffers.length
-          ? ctx.campaignOffers.map(nice).join(' and ')
-          : 'both')
-      : kws.map(nice).join(' and ');
-    return `${hi}perfect - I've got you down for ${wanted}. I'll come back with a price for your place within the week once I've seen the full list. Thanks for getting back to me.`;
+    // "BOOK", "WASH", "YES" — a hand up. The reply used to read "I've got you
+    // down for book. I'll come back with a price within the week", one
+    // business's interest-check promise sent on every business's behalf. The
+    // next step every keyword shares is the day.
+    return `${hi}thanks for getting back to me! What day works best for you? I'll get you on the schedule.`;
   }
   // An AMBIGUOUS parse must not reach the composer as a date. This is the same
   // asymmetry the parse side is built around, and the reply is where it bites

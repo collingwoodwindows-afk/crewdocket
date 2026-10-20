@@ -35,138 +35,14 @@
  */
 
 /** @type {ServiceFact[]} */
-export const SERVICE_FACTS = [
-  {
-    key: 'xmas-lights',
-    label: 'Christmas lights',
-    cues: ['light', 'lights', 'lighting', 'xmas', 'christmas', 'holiday', 'bulb', 'roofline', 'decorat'],
-    status: 'offered',
-    // PRICING — set by the owner 2026-08-31, and checked against the market
-    // the same day. The check is worth recording, because the headline
-    // comparison is misleading in a way that would be easy to panic over.
-    //
-    // The published Ontario range is $3-8 per linear foot, but that is almost
-    // always the SELL model: the lights are bought in year one and become the
-    // customer's property, so year two onward is labour only and drops 30-50%.
-    // We run the LEASE model — we buy the lights, we store them, we test and
-    // replace them, and the customer never owns or houses anything and pays
-    // the same every year. Different product, so the per-foot numbers are not
-    // like for like. Over three years on a 150ft roofline the customer pays us
-    // roughly 2.4x what the sell model would cost them, and what they buy with
-    // that is never touching a light, a ladder or a storage bin again.
-    //
-    // KNOWN SOFT SPOT: a two storey is about 62% more man-hours than a single
-    // (19 vs 12 on 150ft) but only +22% in price, so the hardest and most
-    // dangerous jobs earn the LEAST per hour (~$87/man-hr vs ~$113). If these
-    // rates are ever revisited, that gap is the thing to fix — not the level.
-    pricing: [
-      { what: 'Single storey', price: 9, per: 'linear foot' },
-      { what: 'Two storey', price: 11, per: 'linear foot' }
-    ],
-    includes: [
-      'We supply the lights — you are not buying or storing anything',
-      'We put them up',
-      'We take them down in January',
-      'We store them for you between seasons',
-      'We test every set each year before it goes up, so a dead bulb is our problem, not yours'
-    ],
-    answers: [
-      {
-        q: 'How much do the lights cost?',
-        a: 'It works out to $9 a foot for a single storey and $11 a foot if we are working two storeys, and that covers the lights themselves, putting them up, taking them down in January, and storing them the rest of the year. Most houses land somewhere between $900 and $1,600. Happy to come measure and give you the exact number before you decide — no charge for that.',
-        match: ['how much', 'cost', 'price', 'pricing', 'rate', 'quote', 'charge', 'ballpark', 'per foot', 'a foot']
-      },
-      {
-        q: 'Do you supply the lights or do I?',
-        a: 'We supply them — you are not buying anything. We put them up, take them down in January, and store them for you in between. We test every set before it goes up, so if one does not work that is on us to sort out, not you.',
-        match: ['supply', 'supplied', 'rent', 'rental', 'provide', 'own', 'mine', 'buy', 'purchase']
-      },
-      {
-        q: 'What happens to them after Christmas / do I have to store them?',
-        a: 'Nothing for you to do — we come back in January, take everything down, and store it all until next season. No boxes in your garage.',
-        match: ['store', 'storage', 'january', 'takedown', 'take down', 'after christmas', 'garage']
-      },
-      {
-        q: 'What if a bulb or a strand stops working?',
-        a: 'We test every set each year before it goes up, and if something fails while it is up we come back and fix it. You are not troubleshooting lights in December.',
-        match: ['broken', 'burn out', 'burnt', 'stop working', 'does not work', 'doesnt work', 'dead', 'bulb', 'fix']
-      }
-    ]
-  },
-  {
-    key: 'snow',
-    label: 'Snow clearing',
-    cues: ['snow', 'plow', 'plough', 'driveway', 'shovel', 'salt', 'ice', 'walkway', 'clearing', 'winter', 'storm'],
-    status: 'offered',
-    // ON CALL ONLY — decided 2026-08-26 after the interest check came back at
-    // nine real yeses. A seasonal contract in the small-town
-    // snow belt (330cm+/yr) is unlimited visits for a fixed price, which hands
-    // every heavy winter straight to the operator as a loss. Per-visit keeps
-    // the revenue attached to the work.
-    //
-    // PRICE CHECK 2026-08-31: contracted Ontario route work runs $35-90 a
-    // visit for a two-car driveway. We sit above the top of that, and that is
-    // correct rather than greedy: on-call carries no volume guarantee and no
-    // route density (a single dispatch, not the twelfth house on one street),
-    // salting is included where others bill it separately, and snow-belt
-    // events drop more per storm so each clear takes longer.
-    //
-    // RAISED 2026-08-31 by the owner, from $60/$110 to $80/$115 — before any
-    // of it had been quoted to a customer. Nothing was under-priced out in
-    // the world; the drafts carrying the old figures were rewritten the same
-    // day.
-    //
-    // ═══ THE WALKWAY IS AN ADD-ON, NEVER A JOB ═══════════════════════════
-    // $25 is the price of clearing a walk WHILE THE MACHINE IS ALREADY THERE.
-    // It is not the price of a visit. Sending a truck and an operator across
-    // a small town in a storm to hand-shovel one path earns $25 against an
-    // hour of driving, and the first person who books it that way teaches
-    // everyone else that it is on the menu. So the walkway price only ever
-    // appears attached to a driveway, and the answer that quotes it says the
-    // combined figure rather than the $25 on its own.
-    pricing: [
-      { what: 'Single-car driveway', price: 80 },
-      { what: 'Double-car driveway', price: 115 },
-      { what: 'Walkway', price: 25, per: 'each, added to a driveway clear' }
-    ],
-    includes: [
-      'On call, per visit - no seasonal contract and no commitment',
-      'Salting included in every price',
-      'Walkways, steps and paths are $25 each, added on to a driveway',
-      'Our Bobcat Toolcat stays in the area all winter'
-    ],
-    answers: [
-      {
-        q: 'How much / what does it cost?',
-        a: 'On call, per visit: $80 for a single-car driveway and $115 for a double, salting included in both. Walkways, steps and paths are $25 each on top of a driveway. No seasonal contract, no commitment - you call when you need us.',
-        match: ['how much', 'cost', 'price', 'pricing', 'rate', 'quote', 'charge']
-      },
-      {
-        q: 'Is it seasonal or per visit?',
-        a: 'Per visit, on call. We are not doing seasonal contracts this winter - you call when you want it cleared and you only pay for the visits you actually use.',
-        match: ['per storm', 'seasonal', 'season', 'contract', 'monthly', 'per visit', 'on call']
-      },
-      {
-        q: 'Do you do the walkway, the steps, a path round the back?',
-        // Quotes the COMBINED figure, never the bare $25. See the walkway note
-        // above: $25 is an add-on rate, and a customer who hears it on its own
-        // reasonably books a $25 visit we cannot afford to make.
-        a: 'Yes - we do walks, steps and paths by hand with salt down after. They are $25 each added to a driveway clear, so a driveway and a front walk together is $105 for a single-car and $140 for a double. We do not run out for a walkway on its own, only alongside the driveway.',
-        match: ['walkway', 'walk way', 'walk', 'steps', 'step', 'path', 'pathway', 'porch', 'shovel', 'shovelling', 'shoveling', 'by hand', 'back door', 'side door']
-      },
-      {
-        q: 'Do you salt too?',
-        a: 'Yes - salting is included in the price, not an extra.',
-        match: ['salt', 'salting', 'ice', 'sand']
-      },
-      {
-        q: 'Are you around all winter / will you actually show up?',
-        a: 'Our Toolcat stays in the area the whole season, so we are not driving in from somewhere else when a storm hits.',
-        match: ['show up', 'reliable', 'all winter', 'always', 'around', 'based', 'local']
-      }
-    ]
-  }
-];
+// EMPTY, ON PURPOSE. This file came over from CWC Pro holding one business's
+// snow and Christmas-lights offer — its prices, its machine, its January
+// takedown — and every CrewDocket business then drafted those answers, with
+// those prices, to its own customers. Facts belong to the business that
+// states them, so the product ships with none: answerFor() finds nothing,
+// and a question gets a blank draft for a person to write, which is the
+// honest output. When owners can write their own answers, they land here.
+export const SERVICE_FACTS = [];
 
 const norm = (s) => String(s || '').toLowerCase();
 

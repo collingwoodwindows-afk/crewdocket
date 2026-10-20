@@ -114,8 +114,8 @@
         {rows.length === 1 ? 'person has' : 'people have'} texts turned off
       </p>
       <p class="wb-sub">
-        Their phone is blocked at the carrier, so no text can reach them from our number — only they
-        can undo it, by texting <b>START</b> to us. Calling or emailing still works.
+        Their phone is blocked at the carrier, so no text can reach them from your number — only they
+        can undo it, by texting <b>START</b> to you. Calling or emailing still works.
       </p>
     </div>
     {#if withEmail.length > 0}
@@ -128,7 +128,7 @@
         onclick={emailAll}
       >
         <Icon name="mail" size={13} />
-        {#if bulkOpening}Opening {bulkOpening}…{:else}Draft apology emails ({pendingEmail.length}){/if}
+        {#if bulkOpening}Opening {bulkOpening}…{:else}Draft an email to each ({pendingEmail.length}){/if}
       </button>
     {/if}
   </div>

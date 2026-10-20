@@ -1314,12 +1314,7 @@
     const hit = asked.length ? campaignsApi.matchedKeywords?.(last.body, asked) || [] : [];
 
     // A stored, owner-written answer to a common question (serviceFacts.js).
-    // Scoped to the services this blast was about when we know them, so a
-    // question on a snow campaign is not answered with a lights fact.
-    const scope = [];
-    if (asked.includes('LIGHTS') || asked.includes('BOTH')) scope.push('xmas-lights');
-    if (asked.includes('SNOW') || asked.includes('BOTH')) scope.push('snow');
-    const stored = answerFor(last.body, scope.length ? scope : null);
+    const stored = answerFor(last.body);
 
     return draftReply(p, {
       firstName,
@@ -1328,10 +1323,7 @@
       jobTime: upcomingJob?.time,
       reviewUrl: reviewUrl(),  // praise → one-tap Google-review ask; '' off the house build
       serviceAnswer: stored?.answer || '',
-      campaignKeywords: hit,
-      campaignOffers: hit.includes('BOTH')
-        ? asked.filter(k => k !== 'BOTH').map(k => k === 'LIGHTS' ? 'Christmas lights' : k.toLowerCase())
-        : []
+      campaignKeywords: hit
     }, tsMs(last));
   });
   // ═══════════════════════════════════════════════════════════════════════

@@ -37,7 +37,8 @@ import { store } from './store.svelte.js';
 // where unset. reviewUrl() delegates to the installed settings resolver, so a
 // changed link in Settings changes what customers receive.
 import { email as businessEmail, etransferEmail, signoff as businessSignoff,
-         reviewUrl, phone, emailApp } from './business.js';
+         reviewUrl, phone, emailApp, businessName } from './business.js';
+import { formatPhone } from './format.js';
 
 // The signature — customizable in Templates → Email signature (stored on
 // cwc/data.emailSignature). Multi-line supported: name, title, phone,
@@ -227,36 +228,32 @@ const sentenceCase = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 // ── templates ────────────────────────────────────────────────────────────
 export const EMAIL_TEMPLATES = {
 
-  // ── THE WIN-BACK, 2026-08-23 ──────────────────────────────────────────
-  // For the people who replied STOP to the accidental blast. Their PHONE is
-  // blocked at the carrier (Twilio 21610) — no text can reach them, ours or
-  // anyone's, until THEY send START. Email is a different channel and is not
-  // covered by that block; for an existing customer CASL's existing-business-
-  // relationship gives implied consent, which is why this template is for the
-  // BOOK, not for strangers.
+  // ── TEXTS TURNED OFF ──────────────────────────────────────────────────
+  // For a customer who replied STOP. Their phone is blocked at the carrier
+  // for our number (Twilio 21610) until THEY text START; email is a different
+  // channel, and for an existing customer the business relationship covers
+  // it. One short, true note: we stopped, here is how to turn texts back on,
+  // and email still reaches us. No offer rides along with it.
   //
-  // It does three jobs in one message so nobody gets contacted twice:
-  //   1. apologises properly, first, with no offer attached to the apology
-  //   2. explains how to turn texts back on (START) — the ONLY thing that works
-  //   3. asks the winter interest question, framed as the honest maybe it is
-  // ctx: { name, wantsWinter (bool, default true) }
+  // (This came over from CWC Pro as an apology for one accidental 9pm send
+  // and a pitch for that business's snow and lights — sent, word for word,
+  // on behalf of every CrewDocket business.)
+  // ctx: { name }
   winBack(ctx) {
     const who = firstName(ctx.name);
+    const num = formatPhone(store.settings?.texting?.number || '');
     return {
-      subject: `An apology from ${businessName()}`,
+      subject: `Texts from ${businessName()}`,
       body: [
         `Hi ${who},`,
         ``,
-        `You got a text from us at 9pm on a Friday last week that was never meant to go out. We're setting up a new system here and it fired before I had it dialled in. Wrong message, worst possible time, and that's on me. It's sorted now, and sorry for barging in on your evening.`,
+        `You replied STOP to one of our texts, so we've stopped - nothing more will come to your phone from our number.`,
         ``,
-        `You replied STOP, which I completely understand. That switches our texts off at the phone network level, so I can't turn it back on from my end even if I wanted to - only you can, by texting START to ${phone()}. Entirely your call, and no hard feelings either way.`,
-        ...only(ctx.wantsWinter !== false,
+        num
+          ? `If you'd ever like them back - appointment reminders, "on our way" notes - text START to ${num}. Entirely your call.`
+          : `If you'd ever like them back - appointment reminders, "on our way" notes - text START to the number our texts came from. Entirely your call.`,
         ``,
-        `What I'd actually been meaning to ask you about: we're looking at running snow clearing and Christmas lights this winter, and I'd rather ask than guess. Our Toolcat stays in town all season, so clearing and salting would be steady through every storm, not whenever someone gets around to driving over.`,
-        ``,
-        `If you'd want a price on either, just reply to this email with SNOW, LIGHTS or BOTH. No obligation - I'm only working out whether there's enough interest to go ahead. If there is, I'll come back with numbers for your place in about a week.`),
-        ``,
-        `Sorry again for the noise.`,
+        `Email still reaches us any time - just reply to this one.`,
         ``,
         signoff()
       ].join('\n')
