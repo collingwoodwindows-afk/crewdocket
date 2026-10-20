@@ -592,7 +592,7 @@
         <div class="svc-chips" role="group" aria-label="Services from your price book">
           {#each serviceChoices as r (r.key)}
             <button type="button" class="cn-pill" class:active={nj.service === r.label} onclick={() => pickService(r)}>
-              {r.label}{#if r.priced}<span class="svc-rate"> · {moneyExact(r.rate)}{perLabel(r.unit)}</span>{/if}
+              {r.label}{#if r.priced}<span class="svc-rate">{' · '}{moneyExact(r.rate)}{perLabel(r.unit)}</span>{/if}
             </button>
           {/each}
         </div>
@@ -663,7 +663,7 @@
           <div class="svc-chips" role="group" aria-label="Services from your price book">
             {#each usualChoices as r (r.key)}
               <button type="button" class="cn-pill" class:active={nc.service === r.label} onclick={() => pickUsual(r)}>
-                {r.label}{#if r.priced}<span class="svc-rate"> · {moneyExact(r.rate)}{perLabel(r.unit)}</span>{/if}
+                {r.label}{#if r.priced}<span class="svc-rate">{' · '}{moneyExact(r.rate)}{perLabel(r.unit)}</span>{/if}
               </button>
             {/each}
           </div>

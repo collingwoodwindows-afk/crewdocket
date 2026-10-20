@@ -328,8 +328,8 @@
             <span role="cell" data-l="Stage"><i class="stage" data-s={r.stage}></i>{r.stageLabel}</span>
             <span role="cell" data-l="Clients" class="r num">{n(r.clients)}</span>
             <span role="cell" data-l="Jobs" class="r num">{n(r.jobs)}</span>
-            <span role="cell" data-l="Quotes" class="r num">{n(r.quotes)}{#if r.acceptedQuotes}<em> · {r.acceptedQuotes} won</em>{/if}</span>
-            <span role="cell" data-l="Invoices" class="r num">{n(r.invoices)}{#if r.paidInvoices}<em> · {r.paidInvoices} paid</em>{/if}</span>
+            <span role="cell" data-l="Quotes" class="r num">{n(r.quotes)}{#if r.acceptedQuotes}<em>{' · '}{r.acceptedQuotes} won</em>{/if}</span>
+            <span role="cell" data-l="Invoices" class="r num">{n(r.invoices)}{#if r.paidInvoices}<em>{' · '}{r.paidInvoices} paid</em>{/if}</span>
             <span role="cell" data-l="Crew" class="r num">{n(Math.max(0, r.members - 1))}</span>
           </div>
         {:else}

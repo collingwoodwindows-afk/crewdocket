@@ -1446,7 +1446,7 @@
                 <span class="flag-dot amber" aria-hidden="true"></span>
                 <span class="flag-body">
                   <strong>{unconfirmed.length} stop{unconfirmed.length === 1 ? '' : 's'} not confirmed</strong>
-                  <span class="flag-dim"> — text them?</span>
+                  <span class="flag-dim">{' — '}text them?</span>
                 </span>
               </li>
             {/if}
@@ -1457,7 +1457,7 @@
                   <strong>{u.name}</strong>
                   <span class="flag-dim"> {date === todayISO() ? 'on today’s route' : 'on this route'} owes </span>
                   <strong class="num">{money(u.amount)}</strong>
-                  {#if u.count > 1}<span class="flag-dim"> ({u.count} invoices)</span>{/if}
+                  {#if u.count > 1}<span class="flag-dim">{' ('}{u.count} invoices)</span>{/if}
                 </span>
               </li>
             {/each}

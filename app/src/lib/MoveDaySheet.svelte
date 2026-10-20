@@ -217,7 +217,7 @@
           {#each rows as r (r.id)}
             <li class="md-text" class:sent={texted.has(r.id)}>
               <div class="mt-head">
-                <span class="mt-who">{r.name}{#if r.count > 1}<span class="dim"> · {r.count} jobs</span>{/if}</span>
+                <span class="mt-who">{r.name}{#if r.count > 1}<span class="dim">{' · '}{r.count} jobs</span>{/if}</span>
                 {#if texted.has(r.id)}
                   <span class="mt-done"><Icon name="check" size={12} /> {texted.get(r.id) === 'sent' ? 'Sent' : texted.get(r.id) === 'messages' ? 'Opened in Messages' : texted.get(r.id) === 'copied' ? 'Copied' : 'Done'}</span>
                 {:else if r.reach.blocked}

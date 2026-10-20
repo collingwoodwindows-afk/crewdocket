@@ -27,13 +27,17 @@ const files = [];
 const LEAD = /[^\s>]\{(?:#if [^}]+|:else(?: if [^}]+)?)\} [A-Za-z·—(,$“]/g;
 // Content closing with a space right before the block ends: "and {/if}"
 const TRAIL = /[A-Za-z,] \{\/if\}/g;
+// An inline element whose text opens with a space: Svelte 5 drops whitespace
+// at the start of an element's children too, so `{label}<span> · $6</span>`
+// rendered "interior· $6" on every price-book chip.
+const ELEM = /<(?:span|b|strong|em|i|small|a)\b[^>]*> [·—–(,]/g;
 
 const failures = [];
 for (const f of files) {
   const lines = fs.readFileSync(f, 'utf8').split('\n');
   lines.forEach((line, i) => {
     if (/^\s*(\/\/|\*|<!--)/.test(line)) return;
-    for (const re of [LEAD, TRAIL]) {
+    for (const re of [LEAD, TRAIL, ELEM]) {
       re.lastIndex = 0;
       const m = re.exec(line);
       if (m) failures.push(`${path.relative(SRC, f)}:${i + 1}  …${line.slice(Math.max(0, m.index - 20), m.index + 30).trim()}…`);

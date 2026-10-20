@@ -183,7 +183,7 @@
           {#if BIZ.phone || siteHost}
             <p class="lf-contact">
               {#if BIZ.phone}{#if BIZ.tel}<a href={BIZ.tel}>{BIZ.phone}</a>{:else}{BIZ.phone}{/if}{/if}
-              {#if BIZ.phone && siteHost}<span aria-hidden="true"> · </span>{/if}
+              {#if BIZ.phone && siteHost}<span aria-hidden="true">{' · '}</span>{/if}
               {#if siteHost}<a href={siteUrl} target="_blank" rel="noopener">{siteHost}</a>{/if}
             </p>
           {/if}

@@ -297,7 +297,7 @@
 {#snippet madeWith()}
   <p class="made-with">
     <a href="https://crewdocket.com/?ref=made-with-{kind}" target="_blank" rel="noopener">
-      <span class="mw-mark" aria-hidden="true"></span><span>Sent with <b>CrewDocket</b><span class="mw-tag"> — the office for crews who work outside</span></span>
+      <span class="mw-mark" aria-hidden="true"></span><span>Sent with <b>CrewDocket</b><span class="mw-tag">{' — '}the office for crews who work outside</span></span>
     </a>
   </p>
 {/snippet}

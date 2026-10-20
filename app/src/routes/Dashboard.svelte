@@ -2125,7 +2125,7 @@
   /* ONE separator, owned by the row template. Every fact is a ·-joined list
      of atomic nowrap segments, so a row cannot invent its own punctuation and
      cannot break mid-phrase — the six hand-written facts each carried their
-     own inline "<span class='dim'> · </span>" and had drifted apart. */
+     own inline dim-dot span and had drifted apart. */
   .rail-sep { color: var(--ink-4); }
 
   /* The number column — ink, 600, tabular, right-aligned. It is a COUNT on

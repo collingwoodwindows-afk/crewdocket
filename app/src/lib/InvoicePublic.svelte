@@ -632,7 +632,7 @@
     <section class="doc-after">
       <p class="doc-after-eyebrow">That's everything</p>
       <p class="doc-after-lead">
-        Nothing further is owed{invNum ? ' on invoice #' + invNum : ''}<span class="rc-screen"> — this page is your receipt, and it keeps working. Save or print a copy any time from the button at the top</span>.
+        Nothing further is owed{invNum ? ' on invoice #' + invNum : ''}<span class="rc-screen">{' — '}this page is your receipt, and it keeps working. Save or print a copy any time from the button at the top</span>.
       </p>
       <!-- "VISIT", NOT "CLEAN". This same component prints Sam's snow
            invoices now, and a plow customer reading "Book your next clean" on
