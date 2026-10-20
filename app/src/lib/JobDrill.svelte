@@ -1011,6 +1011,15 @@
          without a mouse. The business-number button stays live because SendComposer says it
          again and offers the opt-out control a dead button cannot. -->
     {#if smsBlocked}<span class="sms-blocked">{consentSentence(consent)}</span>{/if}
+  {:else if isDone && !isPaid && linkedInvoice && !c?.phone && canEdit && tab !== 'message'}
+    <!-- No number on file: done, invoiced, and nothing on the sheet said how
+         the invoice gets to them. Its own sheet has Email and Copy link. -->
+    <span class="quick-text-inv">
+      <Button variant="secondary" size="md" onclick={() => { const to = linkedInvoice.id; close(); openInvoice(to); }}>
+        {#snippet icon()}<Icon name="invoices" size={14} />{/snippet}
+        {#snippet children()}Send invoice #{linkedInvoice.num ?? linkedInvoice.id}{/snippet}
+      </Button>
+    </span>
   {/if}
 {/snippet}
 
@@ -1254,7 +1263,7 @@
           <!-- Not on the Actions tab: it has the full Status and Payment rows,
                and the quick row above them put every button on the screen
                twice. -->
-          {#if sheetPhone && tab !== 'actions' && (!isDone || (!isPaid && linkedInvoice && c?.phone && canEdit))}
+          {#if sheetPhone && tab !== 'actions' && (!isDone || (!isPaid && linkedInvoice && canEdit))}
             <div class="sheet-peers">
               {@render jobPeers()}
               {#if !isDone}{@render jobPay()}{/if}

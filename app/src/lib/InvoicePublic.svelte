@@ -597,7 +597,10 @@
                the unguarded version. -->
           <p class="dpc-hint">
             {#if BIZ.name}Payable to {BIZ.name}.{/if}
-            {#if ownerFirst}Hand it to {ownerFirst} or the crew in person.{:else}Hand it to the crew in person.{/if}
+            <!-- "or the crew" told a one-person business's customers about a crew
+                 it doesn't have; this document can't tell, so it says what's true
+                 either way. -->
+            Hand it over in person on the day.
             {#if !etransfer}Prefer to send it electronically? Get in touch and we’ll send payment details.{/if}
           </p>
         </div>
