@@ -16,6 +16,22 @@
   import { toast } from './toast.svelte.js';
   import { actionFailed, callFunction } from './firestore.js';
   import { DEMO } from './demo.js';
+  import { tradeKey } from './trades.js';
+
+  // The note's example is something THIS trade buys — "20 bags of mulch"
+  // read oddly to a window cleaner.
+  const NOTE_EXAMPLE = {
+    'window-cleaning': 'e.g. new squeegee rubbers',
+    'pressure-washing': 'e.g. two jugs of sodium hypochlorite',
+    'gutters': 'e.g. downspout elbows and screws',
+    'landscaping': 'e.g. 20 bags of mulch',
+    'snow-removal': 'e.g. a pallet of salt',
+    'holiday-lighting': 'e.g. a spool of C9 wire',
+    'painting': 'e.g. three gallons of exterior paint',
+    'pools': 'e.g. a bucket of chlorine tabs',
+    'property-maintenance': 'e.g. a box of deck screws'
+  };
+  const noteExample = NOTE_EXAMPLE[tradeKey()] || 'e.g. ladder rental';
 
   // Receipt scan (functions/ai-fns.js aiReceipt): offered only where AI is on.
   let scanOn = $state(false);
@@ -155,7 +171,7 @@
         <span class="xp-hint">The GST/HST on the receipt is claimed back on your return. (PST in BC, Saskatchewan and Manitoba isn't — leave it out.)</span>
       </div>
 
-      <TextField label="Note (optional)" bind:value={note} placeholder="e.g. 20 bags of mulch" />
+      <TextField label="Note (optional)" bind:value={note} placeholder={noteExample} />
 
       <div class="xp-row">
         <label class="xp-label" for="xp-date">Day</label>
