@@ -77,7 +77,7 @@
   // PLACEHOLDER (so a second operator isn't prompted to introduce themselves
   // as somebody else) and to fill identity tokens the moment a template is
   // pasted — see fillIdentity below.
-  import { ownerFirstName, shortName, identity } from './business.js';
+  import { ownerFirstName, businessName, identity } from './business.js';
   import { openCampaign } from './drills.svelte.js';
   import Modal from './Modal.svelte';
   import Button from './Button.svelte';
@@ -1775,7 +1775,7 @@
                   {/each}
                 </div>
               {/if}
-              <TextArea bind:value={body} maxLength={1600} rows={4} placeholder={`Hi {first}, it's ${ownerFirstName()} from ${shortName()}…`} />
+              <TextArea bind:value={body} maxLength={1600} rows={4} placeholder={`Hi {first}, it's ${ownerFirstName()} from ${businessName() || 'us'}…`} />
               <div class="seg-row">
                 <span class="seg-hint"><span class="g-code">{'{first}'}</span> and <span class="g-code">{'{name}'}</span> fill in per person</span>
                 <span class="seg-info" class:warn={seg.segments > 2 || seg.encoding === 'UCS-2'}>

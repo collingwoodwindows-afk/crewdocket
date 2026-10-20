@@ -65,6 +65,12 @@ for (const setup of [
   });
 }
 
+// The crew's wordmark is initials when no short name is set — a customer
+// must read the business's name, never "Dana from RG".
+withBusiness({ name: 'Ridgeline Gutters', ownerName: 'Jordan Blake' }, 'gutters', () => {
+  for (const t of CAMPAIGN_TEMPLATES) ok(!/\bRG\b/.test(t.body), `${t.key}: the business by name, not its initials`, t.body);
+});
+
 // ─── 2. What each business sees ───────────────────────────────────────────
 for (const trade of TRADE_KEYS) {
   const list = campaignTemplatesFor(trade);

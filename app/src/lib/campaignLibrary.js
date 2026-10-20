@@ -21,14 +21,17 @@
 //
 // Pure: imports only the two leaf modules. Tested in campaign-library.test.
 
-import { ownerFirstName, businessName, shortName, reviewUrl } from './business.js';
+import { ownerFirstName, businessName, reviewUrl } from './business.js';
 import { jobNoun, serviceNoun } from './trades.js';
 
-const biz = () => shortName() || businessName() || 'us';
+// The trading name, never shortName(): that is the crew's wordmark —
+// initials when the owner never set one — and "Dana from TG" reached
+// customers that way.
+const biz = () => businessName() || 'us';
 /** "it's Robin from Ridgeline Gutters" — or just "it's Ridgeline Gutters". */
 const hello = () => {
   const first = ownerFirstName();
-  const name = businessName() || shortName();
+  const name = businessName();
   if (first && name) return `it's ${first} from ${name}`;
   return name ? `it's ${name}` : `it's ${first || 'us'}`;
 };
