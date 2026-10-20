@@ -64,7 +64,7 @@
     manifestFor, validateSetting,
     saveSetting, saveSettings, resetSetting, rawOverride,
     toInputValue, fromInputValue, formatSettingValue,
-    catalogRate
+    catalogRate, defaultCleanerPct, staleLeadDays
   } from '../lib/settings.svelte.js';
 
   import {
@@ -952,15 +952,19 @@
   // it talks, and the housekeeping. Every id is stamped on that section's
   // header in the markup below.
   const SETTINGS_INDEX = [
+    // Nine rows under "Business" ran twice the height of every other group;
+    // what the business IS and charges, then how customers deal with it.
     { label: 'Business', items: [
       { id: 'set-business',  label: 'Business details' },
       { id: 'set-trade',     label: 'Your trade' },
       { id: 'set-tax',       label: 'Tax' },
-      { id: 'set-payments',  label: 'Card payments' },
-      { id: 'set-booking',   label: 'Online booking' },
-      { id: 'set-referrals', label: 'Referrals' },
       { id: 'set-pricebook', label: 'Price book' },
-      { id: 'set-pay',       label: 'Pay rates' },
+      { id: 'set-pay',       label: 'Pay rates' }
+    ] },
+    { label: 'Customers', items: [
+      { id: 'set-booking',   label: 'Online booking' },
+      { id: 'set-payments',  label: 'Card payments' },
+      { id: 'set-referrals', label: 'Referrals' },
       { id: 'set-followups', label: 'Follow-up timing' }
     ] },
     { label: 'Messages', items: [
@@ -1004,6 +1008,8 @@
       'set-texting': typeof num === 'string' && num ? formatPhone(num) : (textingDoor.known && !textingDoor.open ? 'Coming soon' : 'Not set up'),
       'set-payments': store.settings?.payments?.card?.enabled === true ? 'On' : store.settings?.payments?.card?.connected ? 'Setting up' : (cardDoor.known && !cardDoor.configured ? 'Coming soon' : 'Off'),
       'set-booking': store.settings?.booking?.enabled === true ? 'On' : 'Off',
+      'set-pay': `${Math.round((Number(defaultCleanerPct()) || 0) * 100)}% share`,
+      'set-followups': `Leads after ${staleLeadDays()} days`,
       'set-referrals': store.settings?.referrals?.on === true ? 'On' : 'Off',
       'set-alerts': alertsOn ? 'On' : 'Off'
     };
