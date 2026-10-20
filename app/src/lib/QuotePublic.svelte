@@ -357,6 +357,10 @@
   const netSubtotal   = $derived(totals.subtotal);
   const hstRate     = $derived(docHstRateOf(q));
   const includesHst = $derived(q?.includeHst !== false);
+  // The chooser says "Prices include HST", and the package totals do — so an
+  // extra shows what ticking it adds to that total (+$203.40), not its
+  // pre-tax line price (+$180.00) that no total ever moved by.
+  const withTax = (x) => (includesHst ? Math.round((Number(x) || 0) * (1 + (Number(hstRate) || 0)) * 100) / 100 : (Number(x) || 0));
   const hst   = $derived(totals.hst);
   const total = $derived(totals.grand);
   // When an override is in play the parts may not reconcile to the total.
@@ -923,6 +927,12 @@
         <div class="opt-tiers" role="radiogroup" aria-label="Service package">
           {#each tierKeys as k (k)}
             {@const tt = computeQuoteTotals(q, rawItems, { tier: k, optionKeys: selOpts })}
+            {@const tierLines = rawItems.filter(x => isTierLine(x) && x.tier === k)}
+            <!-- A package that is one line priced that line twice: $519.80 on
+                 top (with tax and the extras ticked below) and $280.00 beside
+                 the line — two prices for one choice. Line prices only show
+                 when a package is made of parts. -->
+            {@const showLineAmts = tierLines.length + (baseCount > 0 ? 1 : 0) > 1}
             <button
               type="button"
               class="opt-tier"
@@ -940,11 +950,11 @@
                 {#if baseCount > 0}
                   <li class="ot-base"><span class="ot-chev" aria-hidden="true">›</span><span>Everything in the standard scope</span></li>
                 {/if}
-                {#each rawItems.filter(x => isTierLine(x) && x.tier === k) as ln, li (li)}
+                {#each tierLines as ln, li (li)}
                   <li>
                     <span class="ot-chev" aria-hidden="true">›</span>
                     <span class="ot-desc">{ln.description || 'Service'}</span>
-                    <span class="ot-amt num">{money(menuAmountOf(ln))}</span>
+                    {#if showLineAmts}<span class="ot-amt num">{money(menuAmountOf(ln))}</span>{/if}
                   </li>
                 {/each}
               </ul>
@@ -966,10 +976,10 @@
               <span class="oe-text">
                 <span class="oe-desc">{r.it.description || 'Add-on'}</span>
                 {#if r.it.unit || (Number(r.it.qty) || 1) > 1}
-                  <span class="oe-unit">{(Number(r.it.qty) || 1) > 1 ? (Number(r.it.qty) || 1) + ' × ' + money(menuRateOf(r.it)) : r.it.unit}</span>
+                  <span class="oe-unit">{(Number(r.it.qty) || 1) > 1 ? (Number(r.it.qty) || 1) + ' × ' + money(withTax(menuRateOf(r.it))) : r.it.unit}</span>
                 {/if}
               </span>
-              <span class="oe-price num">+{money(menuAmountOf(r.it))}</span>
+              <span class="oe-price num">+{money(withTax(menuAmountOf(r.it)))}</span>
             </label>
           {/each}
         </div>
