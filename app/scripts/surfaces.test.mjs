@@ -441,6 +441,14 @@ t('anything pinned to a screen edge pays the safe-area inset', () => {
   }
 });
 
+t('a crew member never sees the customer price or the office\'s gaps on Calendar', () => {
+  const cal = read('routes/Calendar.svelte');
+  ok(/total \+= isAdmin \? \(Number\(j\.total\) \|\| 0\) : jobCut\(j\)/.test(cal), 'day totals are their pay');
+  ok(/else if \(isAdmin && j\.status !== 'confirmed'\) unconfirmed\+\+/.test(cal), 'unconfirmed is the office\'s count');
+  ok(/tomorrow\.state === 'ready' && isAdmin/.test(cal), 'no "Crewed and confirmed" claim to crew');
+  ok(/roll\.unconf > 0 && canManage\(\)/.test(read('routes/Jobs.svelte')), 'Jobs day groups: no "to confirm" for crew');
+});
+
 // ═══════════════════════════════════════════════════════════════════════════
 console.log('');
 for (const f of failures) console.log('  FAIL  ' + f);

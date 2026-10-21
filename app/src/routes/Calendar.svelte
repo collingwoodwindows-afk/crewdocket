@@ -416,17 +416,20 @@
       let total = 0, cashTotal = 0, cashCount = 0, unassigned = 0, unconfirmed = 0, done = 0;
       const cleaners = [];
       for (const j of arr) {
-        total += Number(j.total) || 0;
+        // A crew member's day is what it pays them — the customer's price
+        // reached them through the Tomorrow strip and the agenda totals.
+        total += isAdmin ? (Number(j.total) || 0) : jobCut(j);
         if (isJobCash(j)) { cashTotal += Number(j.total) || 0; cashCount++; }
         const finished = isJobDone(j);
         if (finished) done++;
-        // A finished job needs no confirmation — it already happened.
-        else if (j.status !== 'confirmed') unconfirmed++;
+        // A finished job needs no confirmation — it already happened. And
+        // confirming is the office's job: it isn't a crew member's gap.
+        else if (isAdmin && j.status !== 'confirmed') unconfirmed++;
         // No crew on the job = nobody is going. On a dispatch board that is
         // the one thing that has to be visible from the month view.
         if (j.cleaner) {
           if (!cleaners.includes(j.cleaner)) cleaners.push(j.cleaner);
-        } else if (!finished) {
+        } else if (!finished && isAdmin) {
           unassigned++;
         }
       }
@@ -1451,7 +1454,7 @@
     <span class="rs-line num">{tomorrowLine}</span>
     {#if tomorrow.gaps.length}
       <span class="rs-gaps">{tomorrow.gaps.join(' · ')}</span>
-    {:else if tomorrow.state === 'ready'}
+    {:else if tomorrow.state === 'ready' && isAdmin}
       <span class="rs-ok">Crewed and confirmed</span>
     {/if}
     {#if tomorrow.wx}
