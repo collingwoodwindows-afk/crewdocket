@@ -14,7 +14,7 @@
   import { store } from './store.svelte.js';
   import { callFunction, actionFailed } from './firestore.js';
   import { appOrigin } from './env.js';
-  import { businessName } from './business.js';
+  import { businessName, examplePhone } from './business.js';
   import { toast } from './toast.svelte.js';
   import { DEMO } from './demo.js';
   import { saveSettings, defaultCleanerPct } from './settings.svelte.js';
@@ -51,7 +51,7 @@
     ...(isOwner ? [{ key: 'admin', label: 'Admin' }] : [])
   ]);
   const roleHelp = {
-    cleaner: 'Sees their own jobs and their own pay. No prices for other crew, no leads.',
+    cleaner: 'Sees their own jobs and what they earn — not your prices, anyone else’s pay or your leads.',
     sales: 'Runs leads, quotes and clients. Sees crew pay totals, never pay rates.',
     admin: 'Everything the owner can do, including pay.'
   };
@@ -164,7 +164,7 @@
               </div>
             {/if}
             <TextField label="Mobile (optional)" bind:value={phone} kind="phone"
-              placeholder="(705) 555-0100"
+              placeholder={examplePhone('0100') || 'Their mobile'}
               hint="Lets you text them the link in one tap." />
           {/if}
           {#if error}<p class="inv-error" role="alert">{error}</p>{/if}
