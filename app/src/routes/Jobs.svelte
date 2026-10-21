@@ -7,7 +7,7 @@
   import EmptyState, { isDayOne } from '../lib/EmptyState.svelte';
   import { money, fmtTime, todayISO, relativeDay, displayCleaner, colorFor, initials, isoOffsetDays, clockTime } from '../lib/format.js';
   import { displayName } from '../lib/people.js';
-  import { salesAttribution, isJobDone, isJobPaid, normCleaner, isSalesPerson, jobCut } from '../lib/pay.js';
+  import { salesAttribution, isJobDone, isJobPaid, normCleaner, isSalesPerson, jobCut, isOwner } from '../lib/pay.js';
   import { phoneMatches, normalizePhone } from '../lib/comms.svelte.js';
   import { rowSwipe, longPress } from '../lib/comms/ui.js';
   import { searchRecords } from '../lib/search.js';
@@ -524,7 +524,8 @@
       if (j.date === today) {
         todays++; todaysTotal += total;
         if (jobDone) todaysDone++;
-        if (j.cleaner) crew.add(j.cleaner);
+        // The owner on their own job isn't "crew assigned" (Home's rule too).
+        if (j.cleaner && !isOwner(j.cleaner)) crew.add(j.cleaner);
       }
       if (stage) {
         if (j.date === today) { live++; if (j.cleaner) outNow.add(normCleaner(j.cleaner)); }
@@ -599,7 +600,7 @@
     if (kpis.live > 0) {
       parts.push(`${kpis.live} in progress`);
       if (kpis.outNow > 0) parts.push(`${kpis.outNow} crew out`);
-    } else if (hasCrew) {
+    } else if (hasCrew && kpis.crewToday > 0) {
       // A one-person business: the owner on their own jobs isn't "1 crew".
       parts.push(`${kpis.crewToday} crew assigned`);
     }
@@ -648,7 +649,7 @@
       value: money(kpis.todaysTotal),
       sub: kpis.todays === 0
         ? 'nothing on the board'
-        : `${kpis.todays} job${kpis.todays === 1 ? '' : 's'}${hasCrew ? ` · ${kpis.crewToday} crew` : ''} · ${todayProgress.done}/${todayProgress.total} done`,
+        : `${kpis.todays} job${kpis.todays === 1 ? '' : 's'}${hasCrew && kpis.crewToday > 0 ? ` · ${kpis.crewToday} crew` : ''} · ${todayProgress.done}/${todayProgress.total} done`,
       tone: 'neutral',
       delta: null
     },
