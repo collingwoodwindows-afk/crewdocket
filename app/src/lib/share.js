@@ -137,3 +137,29 @@ export async function copyText(text, label) {
   if (!s) return false;
   return clipboardOrOffer(s, (label ? label + ' copied' : 'Copied'));
 }
+
+/** Will sendLink() open the phone's share sheet? (For the button's words.) */
+export function canSendLink() {
+  return isTouchDevice() && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+}
+
+/**
+ * A customer link onto its way: the share sheet on a phone (Messages, Mail,
+ * WhatsApp — where the operator was going to paste it anyway), the
+ * clipboard on a desktop. Returns 'shared' | 'dismissed' | 'copied' | ''
+ * so a caller can tell a link that went out from a sheet closed unused.
+ */
+export async function sendLink(url, title, label) {
+  if (!url) return '';
+  if (canSendLink()) {
+    try {
+      if (typeof navigator.canShare !== 'function' || navigator.canShare({ url })) {
+        await navigator.share(title ? { url, title } : { url });
+        return 'shared';
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return 'dismissed';
+    }
+  }
+  return (await copyText(url, label)) ? 'copied' : '';
+}

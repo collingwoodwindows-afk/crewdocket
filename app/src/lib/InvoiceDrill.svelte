@@ -31,7 +31,7 @@
   // ONE way to put a link on the device (clipboard, then an on-screen Copy
   // action when the clipboard refuses) — never window.prompt, never a URL
   // dumped into a red toast a thumb cannot select from.
-  import { copyText } from './share.js';
+  import { copyText, sendLink, canSendLink } from './share.js';
   import { appOrigin, shareLink } from './env.js';
   import { DEMO } from './demo.js';
   import { livePriceBook } from './catalog.js';
@@ -549,8 +549,8 @@
     // that outlived the tap) the URL goes on screen in a persistent toast with
     // a Copy action that runs inside a FRESH tap. The red toast this replaces
     // printed the link into a strip nobody can select from on a phone.
-    await copyText(url, 'Share link');
-    noteSent('link');
+    const how = await sendLink(url, `Invoice #${inv.num ?? inv.id}${businessName() ? ' from ' + businessName() : ''}`, 'Share link');
+    if (how && how !== 'dismissed') noteSent('link');
   }
   // Record that it went out (see store.markInvoiceSent). A receipt for a paid
   // bill is not "sending the invoice". Best effort: a failed stamp never
@@ -906,7 +906,7 @@
     {/if}
     <Button variant={sheetPhone ? "secondary" : "ghost"} size="md" onclick={copyShareLink}>
       {#snippet icon()}<Icon name="link" size={14} />{/snippet}
-      {#snippet children()}Copy link{/snippet}
+      {#snippet children()}{canSendLink() ? 'Send link…' : 'Copy link'}{/snippet}
     </Button>
   </span>
 {/snippet}

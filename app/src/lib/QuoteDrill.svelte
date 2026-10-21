@@ -57,7 +57,7 @@
   import { tidyName } from './names.js';
   // Bundle links: mint, share sheet on touch, clipboard on desktop, an
   // on-screen Copy action when the clipboard refuses. Never window.prompt.
-  import { copyBundleLink, copyText } from './share.js';
+  import { copyBundleLink, copyText, sendLink, canSendLink } from './share.js';
 
   let { quoteId = $bindable(null), onClient = null } = $props();
 
@@ -594,8 +594,8 @@
     // behind a Copy action that runs inside a fresh tap. The old branch put the
     // link inside a four-second error toast and called it a failure, which left
     // the operator with nothing to paste.
-    await copyText(url, 'Share link');
-    markSentIfDraft();
+    const how = await sendLink(url, `Quote #${q.num ?? q.id}${businessName() ? ' from ' + businessName() : ''}`, 'Share link');
+    if (how && how !== 'dismissed') markSentIfDraft();
   }
   // The in-app composer already files a draft as Sent once its text goes out;
   // texting from the phone, emailing, or copying the link to send did not, so
@@ -2030,10 +2030,10 @@
               <!-- Not a dead end: no phone ≠ no way to send. Offer the email
                    path inline, or the client record to fix the missing number. -->
               <div class="empty">
-                <p>No phone for this customer yet. Copy the link and send it any way you like.</p>
+                <p>No phone for this customer yet. {canSendLink() ? 'Send the link' : 'Copy the link and send it'} any way you like.</p>
                 <Button variant="secondary" size="md" onclick={copyShareLink}>
                   {#snippet icon()}<Icon name="link" size={14} />{/snippet}
-                  {#snippet children()}Copy the quote link{/snippet}
+                  {#snippet children()}{canSendLink() ? 'Send the quote link…' : 'Copy the quote link'}{/snippet}
                 </Button>
                 {#if contactEmail}
                   <Button variant="ghost" size="md" onclick={emailQuote}>
