@@ -482,6 +482,16 @@
       serviceKey: svc.key
     }];
     await saveItems(next, svc.priced ? 'Added: ' + svc.label : 'Added: ' + svc.label + ' — put in your price on the line');
+    // "Put in your price on the line" pointed at a line that was usually off
+    // screen. An unpriced line is brought into view with its price open.
+    if (!svc.priced) {
+      setTimeout(() => {
+        const row = typeof document !== 'undefined' ? document.querySelector(`[data-line="${key}"]`) : null;
+        if (!row) return;
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        row.querySelector('.il-rate button')?.click();
+      }, 60);
+    }
   }
   // The AI writer's lines, onto the end of the quote — one undo takes them
   // all back off.
@@ -1620,7 +1630,7 @@
                     {@const isOpt  = isOptionLine(it)}
                     {@const isTier = isTierLine(it)}
                     {@const activeNow = !isDisc && (isTier ? it.tier === currentTier : true) && (isOpt ? it.selected === true : true)}
-                    <div class="items-row" class:is-discount={isDisc} class:is-inactive={!isDisc && !activeNow}>
+                    <div class="items-row" data-line={it._key} class:is-discount={isDisc} class:is-inactive={!isDisc && !activeNow}>
                       <span class="il-desc">
                         <span class="il-desc-main">
                           {#if isDisc}<span class="disc-tag"><i class="pd" data-tone="red"></i>Discount</span>{/if}
