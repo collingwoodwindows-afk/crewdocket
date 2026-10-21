@@ -1065,7 +1065,7 @@
                      dead information. (The one-line constraint that used to be
                      the second half of this reason is gone: on a phone the
                      meta takes its own row so the date stops being starved.) -->
-                {#if !isPast && roll.unconf > 0}<span class="dg-unconf"><span class="dg-dot" data-tone="amber" aria-hidden="true"></span>{roll.unconf} to confirm</span>{/if}
+                {#if !isPast && roll.unconf > 0 && canManage()}<span class="dg-unconf"><span class="dg-dot" data-tone="amber" aria-hidden="true"></span>{roll.unconf} to confirm</span>{/if}
                 {#if dayClosed}<span class="dg-closed"><span class="dg-dot" data-tone="cobalt" aria-hidden="true"></span>Day closed</span>{:else if roll.done > 0}<span class="dg-done"><span class="dg-dot" data-tone="green" aria-hidden="true"></span>{roll.done}/{roll.count} done</span>{/if}
                 <span class="dg-count">{roll.count} job{roll.count === 1 ? '' : 's'}</span>
                 <!-- A one-job day: the row under this header carries the same
