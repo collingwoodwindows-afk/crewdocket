@@ -80,6 +80,14 @@
   const smsHref = $derived(result && phone
     ? `sms:${phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(message)}`
     : '');
+  // No number given: the phone's own share sheet (Messages, WhatsApp, email)
+  // sends it in two taps, where "Copy the message" meant switching apps and
+  // pasting. Only where the browser has one; desktop keeps Copy.
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  async function shareInvite() {
+    try { await navigator.share({ text: message }); }
+    catch (e) { if (e?.name !== 'AbortError') copy(message, 'Invite'); }
+  }
 
   async function submit(e) {
     e?.preventDefault?.();
@@ -186,8 +194,13 @@
                 {#snippet icon()}<Icon name="messages" size={14} />{/snippet}
                 {#snippet children()}Text it to them{/snippet}
               </Button>
+            {:else if canShare}
+              <Button onclick={shareInvite}>
+                {#snippet icon()}<Icon name="send" size={14} />{/snippet}
+                {#snippet children()}Send it…{/snippet}
+              </Button>
             {/if}
-            <Button variant={smsHref ? 'secondary' : 'primary'} onclick={() => copy(message, 'Invite')}>
+            <Button variant={smsHref || canShare ? 'secondary' : 'primary'} onclick={() => copy(message, 'Invite')}>
               {#snippet icon()}<Icon name="copy" size={14} />{/snippet}
               {#snippet children()}Copy the message{/snippet}
             </Button>
