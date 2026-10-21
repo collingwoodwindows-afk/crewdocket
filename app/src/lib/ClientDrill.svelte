@@ -1731,7 +1731,7 @@
                       <span class="row-status" data-tone={accepted ? 'green' : declined ? 'red' : 'amber'}>
                         <i class="pd"></i>{accepted ? 'Accepted' : declined ? 'Declined' : (q.status ? q.status[0].toUpperCase() + q.status.slice(1) : 'Draft')}
                       </span>
-                      <span class="row-amt num">{money(quoteValue(q))}</span>
+                      <span class="row-amt num">{moneyExact(quoteValue(q))}</span>
                       <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                     </button>
                   </li>
@@ -1783,7 +1783,7 @@
                       <span class="row-date">#{inv.id || '—'}</span>
                       <span class="row-main">{relativeDay(inv.date)}{inv.notes ? ' · ' + inv.notes : ''}</span>
                       <span class="row-status" data-tone={paid ? 'green' : 'amber'}><i class="pd"></i>{paid ? 'Paid' : 'Open'}</span>
-                      <span class="row-amt num">{money(invoiceDue(inv))}</span>
+                      <span class="row-amt num">{moneyExact(invoiceDue(inv))}</span>
                       <span class="row-go" aria-hidden="true"><Icon name="chevron-right" size={12} /></span>
                     </button>
                   </li>

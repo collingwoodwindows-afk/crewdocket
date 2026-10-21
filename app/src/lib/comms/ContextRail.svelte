@@ -1041,7 +1041,7 @@
           <!-- invoiceDue() is the GRAND (the figure the customer actually
                pays), not a remaining balance — the same expression the
                Outstanding block below uses, so the two can never disagree. -->
-          <span class="rh-text">Paid {money(invoiceDue(recentPayment.inv))} · {gapLabel(Date.now() - recentPayment.paidAt)} ago</span>
+          <span class="rh-text">Paid {moneyExact(invoiceDue(recentPayment.inv))} · {gapLabel(Date.now() - recentPayment.paidAt)} ago</span>
           <button class="rh-open" type="button" onclick={() => openInvoice(recentPayment.inv.id)}>#{recentPayment.inv.id}</button>
         </p>
       {/if}
@@ -1180,7 +1180,7 @@
                 <button class="led-row" type="button" onclick={() => openInvoice(inv.id)}>
                   <span class="led-num num">#{inv.id || '—'}</span>
                   <span class="led-main">{shortDate(inv.date)}</span>
-                  <span class="led-amt">{money(invoiceDue(inv))}</span>
+                  <span class="led-amt">{moneyExact(invoiceDue(inv))}</span>
                 </button>
                 <div class="led-acts">
                   <button class="qa-btn" type="button" data-busy={acting === 'ip:etransfer:' + inv.id} disabled={!!acting} onclick={() => inflight('ip:etransfer:' + inv.id, () => inlineMarkInvoicePaid(inv.id, 'etransfer'))}>Mark paid · e-transfer</button>

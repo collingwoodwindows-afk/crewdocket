@@ -967,7 +967,7 @@
         campaignAsked: member ? askedFor(member.id) : null
       };
       if (facts.owed > 0) facts.owedLabel = money(facts.owed);
-      else if (rp) facts.paidLabel = 'Paid ' + money(invoiceDue(rp.inv));
+      else if (rp) facts.paidLabel = 'Paid ' + moneyExact(invoiceDue(rp.inv));
       const sig = threadSignals(t, facts, now);
       const rank = rankThread(sig);
       out[t.id] = {

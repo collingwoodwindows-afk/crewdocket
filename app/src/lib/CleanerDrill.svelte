@@ -323,7 +323,7 @@
   const events = $derived.by(() => {
     const out = [];
     for (const j of theirJobsByDate.slice(0, 30)) {
-      if (isJobDone(j)) out.push({ at: j.completedAt || j.date, label: 'Completed job', sub: relativeDay(j.date) + ' · ' + moneyExact(j.total) + ' (+' + money(jobCut(j)) + ')', tone: 'green' });
+      if (isJobDone(j)) out.push({ at: j.completedAt || j.date, label: 'Completed job', sub: relativeDay(j.date) + ' · ' + moneyExact(j.total) + ' (+' + moneyExact(jobCut(j)) + ')', tone: 'green' });
       else if (j.status === 'confirmed') out.push({ at: j.date, label: 'Job confirmed', sub: relativeDay(j.date), tone: 'cobalt' });
       else out.push({ at: j._createdAt || j.date, label: 'Job assigned', sub: relativeDay(j.date), tone: 'dim' });
     }
@@ -861,7 +861,7 @@
                             {isDone ? 'Done' : isConf ? 'Confirmed' : 'Booked'}
                           </span>
                           <span class="row-amt mono num">{moneyExact(j.total)}</span>
-                          <span class="row-cut mono num">+{money(jobCut(j))}</span>
+                          <span class="row-cut mono num">+{moneyExact(jobCut(j))}</span>
                         </span>
                       </button>
                     </li>
@@ -1326,7 +1326,7 @@
                         <span class="row-side">
                           {#if isJobCash(j)}<CashBadge job={j} variant="inline" showAmount={false} showCollector={true} />{/if}
                           <span class="row-amt mono num">{moneyExact(j.total)}</span>
-                          <span class="row-cut mono num">+{money(jobCut(j))}</span>
+                          <span class="row-cut mono num">+{moneyExact(jobCut(j))}</span>
                         </span>
                       </button>
                     </li>
