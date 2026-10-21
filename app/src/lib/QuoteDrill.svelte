@@ -338,6 +338,14 @@
       next[idx] = { ...it, amount: (Number(it.qty) || 1) * (Number(it.rate) || 0) };
     }
     if (field === 'rate') offerBookPrice(next[idx], Number(value) || 0);
+    // A per-square-foot (window, hour…) line priced on the spot still read
+    // "Sq ft 1" — a $0.25 quote. Once it has a rate, ask how many, the way a
+    // service priced in the book does the moment it's added.
+    const was = items[idx];
+    if (field === 'rate' && Number(value) > 0 && !Number(was?.rate) && was?.unit && !isWholeJob(was.unit)
+        && (Number(was.qty) || 1) === 1 && !askCount.includes(was._key)) {
+      askCount = [...askCount, was._key];
+    }
     return updateQuote(quoteId, itemsPatch(next));
   }
 
