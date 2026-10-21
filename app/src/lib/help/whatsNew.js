@@ -9,6 +9,8 @@
 // Checked by app/scripts/help.test.mjs.
 
 export const UPDATES = [
+  { date: '2026-10-20', title: 'Send it from your phone in a tap', help: 'send-an-invoice',
+    body: 'Invoice, quote and crew-invite links open your phone’s share sheet — Messages, WhatsApp, email. A job done for someone with no number on file offers “Send invoice”, and a new client’s sheet says “Add their number”.' },
   { date: '2026-10-20', title: 'Dates and amounts you can trust', help: 'customer-page',
     body: 'Your customer’s page drops a visit from “Coming up” once its day has gone by, even in a quiet week. And every job, lead and plan row shows the exact amount: $82.50, not $83.' },
   { date: '2026-10-20', title: 'Templates you can read at a glance',
