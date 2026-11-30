@@ -42,7 +42,30 @@ const rateLimited = H.makeRateLimited(db);
 const rand = (n) => crypto.randomInt(n);
 
 // ─── createOrg ────────────────────────────────────────────────────────────
-exports.createOrg = onRequest({ invoker: 'public' }, async (req, res) => {
+// Who hears about every new business: the platform admins (Sam), on the
+// phones they've turned alerts on for in their own business.
+const PLATFORM_ADMIN_UIDS = defineString('PLATFORM_ADMIN_UIDS', { default: '' });
+async function tellPlatformAdmins(value) {
+  try {
+    const { sendPush } = require('./push-fns.js');
+    const uids = String(PLATFORM_ADMIN_UIDS.value() || '').split(',').map((u) => u.trim()).filter(Boolean);
+    const orgs = new Set();
+    for (const u of uids) {
+      const snap = await db.doc(`users/${u}`).get();
+      const org = snap.exists ? snap.get('org') : null;
+      if (typeof org === 'string' && org) orgs.add(org);
+    }
+    const trade = value.trade ? ` · ${value.trade}` : '';
+    const from = value.source ? ` · from ${String(value.source).slice(0, 40)}` : '';
+    await Promise.all([...orgs].map((org) => sendPush(org, 'lead', 'New CrewDocket signup',
+      `${value.businessName} (${value.ownerName})${trade}${from}`,
+      { id: 'platform', url: '/#/platform' }, { budgetMs: 3000, roles: new Set(['owner', 'admin']) })));
+  } catch (e) {
+    logger.warn('createOrg: signup alert not sent', { err: e?.message });
+  }
+}
+
+exports.createOrg = onRequest({ invoker: 'public', secrets: require('./push-fns.js').PUSH_SECRETS }, async (req, res) => {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return fail(res, 405, 'method');
   if (SIGNUP_OPEN.value() === 'false') return fail(res, 501, 'not-enabled');
@@ -79,6 +102,7 @@ exports.createOrg = onRequest({ invoker: 'public' }, async (req, res) => {
     await batch.commit();
     await admin.auth().setCustomUserClaims(uid, plan.claims);
     logger.info('createOrg: business created', { orgId, uid });
+    await tellPlatformAdmins(value);
     return res.status(200).json({ ok: true, org: orgId });
   } catch (e) {
     // Undo the login so the same email can try again cleanly.
