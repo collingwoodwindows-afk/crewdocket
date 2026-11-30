@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Free invoice maker for contractors in Canada — HST, GST &amp; QST | CrewDocket</title>
+  <meta name="description" content="Make a professional invoice with the right HST, GST or QST for any province, then print it or save it as a PDF. Free, no sign-up, nothing leaves your device. For window cleaners, landscapers, pressure washers and every crew.">
+  <link rel="canonical" href="https://crewdocket.com/free-invoice-maker">
+  <meta name="theme-color" content="#050506">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CrewDocket">
+  <meta property="og:url" content="https://crewdocket.com/free-invoice-maker">
+  <meta property="og:title" content="Free invoice maker for contractors in Canada — HST, GST &amp; QST | CrewDocket">
+  <meta property="og:description" content="Make a professional invoice with the right HST, GST or QST for any province, then print it or save it as a PDF. Free, no sign-up, nothing leaves your device. For window cleaners, landscapers, pressure washers and every crew.">
+  <meta property="og:image" content="https://crewdocket.com/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles/site.css?v=33c6e6cfa9">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What has to be on an invoice in Canada?","acceptedAnswer":{"@type":"Answer","text":"Your business name, the date, the customer, what you did and what it cost. Once you’re registered for GST/HST, the CRA also expects your business number (BN) on it, and the tax shown — for bigger invoices, as its own line. The CRA has the full list for each invoice size."}},{"@type":"Question","name":"Which tax do I charge?","acceptedAnswer":{"@type":"Answer","text":"Generally the tax of the province where the work is done. Pick it in the form and the right tax goes on — HST, GST, or GST and QST shown separately for Quebec. Not registered yet? Choose “No tax”."}},{"@type":"Question","name":"Is my information saved anywhere?","acceptedAnswer":{"@type":"Answer","text":"Only on this device, so the form remembers your business next time. Nothing is sent to CrewDocket or anyone else — the page can’t send data."}},{"@type":"Question","name":"How do I send it?","acceptedAnswer":{"@type":"Answer","text":"Tap Save as PDF (or Print and choose “Save as PDF”), then attach it to a text or email. In CrewDocket the invoice is a link your customer opens on their phone, with your e-transfer details and a pay-by-card button, and it marks itself paid."}}]}</script>
+  <script src="/js/site.js?v=bff2985a6b" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="CrewDocket home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg><span>CrewDocket</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/#how">How it works</a>
+      <a href="/#more">Features</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#questions">Questions</a>
+    </nav>
+    <div class="head-cta">
+      <a class="signin" href="https://app.crewdocket.com/">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="https://app.crewdocket.com/#/signup?ref=site-tool-invoice">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero trade-hero help-hero no-print" aria-labelledby="hero-h">
+    <div class="wrap">
+      <span class="eyebrow"><b>Free tool</b><span class="long">For contractors and crews across Canada</span></span>
+      <h1 id="hero-h" class="lit">Free invoice maker</h1>
+      <p class="lede">A clean invoice with the right HST, GST or QST, ready to print or save as a PDF. No sign-up, nothing to install, and nothing you type leaves this device.</p>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-label="Invoice maker">
+    <div class="wrap inv-wrap">
+      <form class="glass calc inv-form no-print" id="inv-form" novalidate>
+        <h2 class="h3">From</h2>
+        <div class="calc-grid">
+          <div class="calc-field"><label for="iv-biz">Your business name</label><input id="iv-biz" name="iv-biz" type="text" placeholder="Riverside Window Care" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-bphone">Phone</label><input id="iv-bphone" name="iv-bphone" type="tel" placeholder="(705) 555-0100" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-bemail">Email</label><input id="iv-bemail" name="iv-bemail" type="email" placeholder="you@example.com" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-baddr">Address (optional)</label><input id="iv-baddr" name="iv-baddr" type="text" placeholder="12 Main St, Collingwood ON" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-bn">GST/HST number (if registered)</label><input id="iv-bn" name="iv-bn" type="text" placeholder="123456789 RT0001" autocomplete="off"></div>
+        </div>
+        <h2 class="h3">Bill to</h2>
+        <div class="calc-grid">
+          <div class="calc-field"><label for="iv-cname">Customer</label><input id="iv-cname" name="iv-cname" type="text" placeholder="Marguerite Han" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-caddr">Address</label><input id="iv-caddr" name="iv-caddr" type="text" placeholder="7 Quarry Lane, Fairhaven ON" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-cemail">Email (optional)</label><input id="iv-cemail" name="iv-cemail" type="email" placeholder="" autocomplete="off"></div>
+        </div>
+        <h2 class="h3">Invoice</h2>
+        <div class="calc-grid">
+          <div class="calc-field"><label for="iv-num">Invoice number</label><input id="iv-num" name="iv-num" type="text" placeholder="1001" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-date">Date</label><input id="iv-date" name="iv-date" type="date" placeholder="" autocomplete="off"></div>
+          <div class="calc-field"><label for="iv-due">Payment due</label><select id="iv-due" name="iv-due"><option value="0">On receipt</option><option value="7">In 7 days</option><option value="15" selected>In 15 days</option><option value="30">In 30 days</option></select></div>
+          <div class="calc-field"><label for="iv-prov">Tax</label><select id="iv-prov" name="iv-prov">
+            <option value="">No tax (not registered)</option>
+            <option value="ON" selected data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.13}]">Ontario — HST 13%</option>
+            <option value="QC" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05},{&quot;name&quot;:&quot;QST&quot;,&quot;rate&quot;:0.09975}]">Quebec — GST + QST 14.975%</option>
+            <option value="BC" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">British Columbia — GST 5%</option>
+            <option value="AB" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Alberta — GST 5%</option>
+            <option value="MB" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Manitoba — GST 5%</option>
+            <option value="SK" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Saskatchewan — GST 5%</option>
+            <option value="NS" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.14}]">Nova Scotia — HST 14%</option>
+            <option value="NB" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">New Brunswick — HST 15%</option>
+            <option value="NL" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">Newfoundland and Labrador — HST 15%</option>
+            <option value="PE" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">Prince Edward Island — HST 15%</option>
+            <option value="YT" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Yukon — GST 5%</option>
+            <option value="NT" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Northwest Territories — GST 5%</option>
+            <option value="NU" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Nunavut — GST 5%</option>
+          </select></div>
+        </div>
+        <h2 class="h3">Work done</h2>
+        <div id="iv-lines" class="inv-lines"></div>
+        <button class="btn btn-glass btn-sm" type="button" id="iv-add">+ Add a line</button>
+        <div class="calc-field"><label for="iv-notes">How to pay you</label><textarea id="iv-notes" name="iv-notes" rows="3" placeholder="E-transfer to you@example.com, or cheque to Riverside Window Care. Thank you!"></textarea></div>
+        <div class="hero-cta left">
+          <button class="btn btn-primary" type="button" id="iv-print">Save as PDF / Print</button>
+          <button class="btn btn-glass" type="button" id="iv-next">Start the next invoice</button>
+        </div>
+      </form>
+
+      <div class="inv-paper-wrap">
+        <article class="inv-paper" id="inv-paper" aria-label="Invoice preview" aria-live="polite"></article>
+        <div class="calc-side no-print">
+          <h2 class="h3">Rather it sent itself, and told you who paid?</h2>
+          <p class="sub">In CrewDocket an invoice is one tap from the finished job, goes to the customer as a link with your e-transfer details and a pay-by-card button, chases itself when it's late, and marks itself paid.</p>
+          <div class="hero-cta left">
+            <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-tool-invoice">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-glass" href="/hst-gst-calculator">HST &amp; GST calculator</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight-top no-print" aria-labelledby="faq-h">
+    <div class="wrap qa">
+      <div class="qa-side">
+        <span class="kicker">Questions</span>
+        <h2 class="h2 lit" id="faq-h">Invoices, briefly.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>What has to be on an invoice in Canada?</summary>
+          <p>Your business name, the date, the customer, what you did and what it cost. Once you’re registered for GST/HST, the CRA also expects your business number (BN) on it, and the tax shown — for bigger invoices, as its own line. The CRA has the full list for each invoice size.</p>
+        </details>
+        <details>
+          <summary>Which tax do I charge?</summary>
+          <p>Generally the tax of the province where the work is done. Pick it in the form and the right tax goes on — HST, GST, or GST and QST shown separately for Quebec. Not registered yet? Choose “No tax”.</p>
+        </details>
+        <details>
+          <summary>Is my information saved anywhere?</summary>
+          <p>Only on this device, so the form remembers your business next time. Nothing is sent to CrewDocket or anyone else — the page can’t send data.</p>
+        </details>
+        <details>
+          <summary>How do I send it?</summary>
+          <p>Tap Save as PDF (or Print and choose “Save as PDF”), then attach it to a text or email. In CrewDocket the invoice is a link your customer opens on their phone, with your e-transfer details and a pay-by-card button, and it marks itself paid.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final no-print" aria-labelledby="final-h">
+    <div>
+      <h2 class="h2 lit" id="final-h">Every invoice, one tap from the job.</h2>
+      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="https://app.crewdocket.com/#/signup?ref=site-tool-invoice">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-glass" href="/">See everything CrewDocket does</a>
+      </div>
+    </div>
+  </section>
+  <style>
+    .inv-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    @media (max-width: 900px) { .inv-wrap { grid-template-columns: 1fr; } }
+    .inv-form .h3 { margin: 18px 0 8px; }
+    .inv-form .h3:first-child { margin-top: 0; }
+    .inv-form textarea, .inv-form select { width: 100%; }
+    .inv-lines { display: grid; gap: 8px; margin-bottom: 10px; }
+    .inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px 36px; gap: 6px; }
+    .inv-line input { min-width: 0; }
+    .inv-line .x { background: none; border: 0; color: inherit; opacity: .6; cursor: pointer; font-size: 18px; }
+    .inv-paper-wrap { position: sticky; top: 90px; display: grid; gap: 24px; }
+    .inv-paper { background: #fff; color: #111; border-radius: 10px; padding: 36px 34px; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    .inv-paper h3 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+    .inv-paper .muted { color: #666; }
+    .inv-paper .top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+    .inv-paper .title { font-size: 28px; font-weight: 700; letter-spacing: .04em; color: #1d4ed8; text-align: right; }
+    .inv-paper table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+    .inv-paper th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #666; border-bottom: 1px solid #ddd; padding: 6px 4px; }
+    .inv-paper td { border-bottom: 1px solid #eee; padding: 8px 4px; vertical-align: top; }
+    .inv-paper .num { text-align: right; white-space: nowrap; }
+    .inv-paper .totals { margin-left: auto; width: 60%; }
+    .inv-paper .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+    .inv-paper .totals .grand { border-top: 2px solid #111; margin-top: 4px; padding-top: 8px; font-weight: 700; font-size: 17px; }
+    .inv-paper .notes { margin-top: 22px; white-space: pre-wrap; }
+    .inv-paper .made { margin-top: 30px; font-size: 11px; color: #999; text-align: center; }
+    @media print {
+      body { background: #fff !important; }
+      body * { visibility: hidden; }
+      #inv-paper, #inv-paper * { visibility: visible; }
+      #inv-paper { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border-radius: 0; padding: 0; }
+      @page { margin: 16mm; }
+    }
+  </style>
+  <script src="/js/invoice-maker.js?v=5d9bd0fe95" defer></script>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="CrewDocket home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg><span>CrewDocket</span></a>
+        <p>The office for crews who work outside. Made in Collingwood, Ontario.</p>
+      </div>
+      <nav class="foot-col" aria-label="Trades">
+        <h4>Trades</h4>
+        <ul>
+          <li><a href="/window-cleaning-software">Window cleaning</a></li>
+          <li><a href="/pressure-washing-software">Pressure washing</a></li>
+          <li><a href="/gutter-cleaning-software">Gutters &amp; eavestroughs</a></li>
+          <li><a href="/lawn-care-software">Lawn care &amp; landscaping</a></li>
+          <li><a href="/snow-removal-software">Snow removal</a></li>
+          <li><a href="/holiday-lighting-software">Holiday lighting</a></li>
+          <li><a href="/painting-contractor-software">Painting</a></li>
+          <li><a href="/pool-service-software">Pools &amp; spas</a></li>
+          <li><a href="/property-maintenance-software">Property maintenance</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Product">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how">How it works</a></li>
+          <li><a href="/#more">Features</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#questions">Questions</a></li>
+          <li><a href="/moving-from-jobber">Moving from Jobber</a></li>
+          <li><a href="/help">Help</a></li>
+          <li><a href="/whats-new">What&rsquo;s new</a></li>
+          <li><a href="/hst-gst-calculator">HST &amp; GST calculator</a></li>
+          <li><a href="/free-invoice-maker">Free invoice maker</a></li>
+          <li><a href="/free-invoice-maker">Free invoice maker</a></li>
+          <li><a href="/job-price-calculator">Job price calculator</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Company">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="https://app.crewdocket.com/#/signup?ref=site-footer">Start free</a></li>
+          <li><a href="https://app.crewdocket.com/">Sign in</a></li>
+          <li><a href="mailto:sam@crewdocket.com">Contact</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>&copy; 2026 CrewDocket</span>
+      <span>Screens show a made-up business. Its names and numbers aren&rsquo;t real.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
