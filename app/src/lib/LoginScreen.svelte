@@ -646,6 +646,8 @@
       </button>
     </form>
 
+    {#await import('./GoogleSignInButton.svelte') then m}<m.default />{/await}
+
     <!-- ───────── The crew's door ─────────
          Crew never have a password: they join with the code their boss sends,
          and stay signed in on that phone. It sits right under the form, as a

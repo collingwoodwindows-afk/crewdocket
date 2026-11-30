@@ -21,7 +21,6 @@ import {
   setPersistence,
   browserLocalPersistence,
   signInWithEmailAndPassword,
-  sendEmailVerification,
   signOut as fbSignOut,
   onAuthStateChanged,
   onIdTokenChanged
@@ -650,15 +649,6 @@ export async function refreshMembership() {
 export async function signIn(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email, password);
   return cred.user;
-}
-
-// The owner's "confirm your email" link (VerifyEmailHint resends it). The
-// link lands back on the app, which notices the address is confirmed.
-export async function sendVerifyEmail() {
-  const user = auth.currentUser;
-  if (!user || user.emailVerified) return false;
-  await sendEmailVerification(user, { url: `${location.origin}/` });
-  return true;
 }
 
 export async function signOut() {

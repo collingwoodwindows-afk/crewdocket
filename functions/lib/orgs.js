@@ -58,7 +58,7 @@ function keyFor(name) {
  * Validate a signup request. Returns { value } or { error, field }.
  * Error codes are the ones app/src/routes/Signup.svelte understands.
  */
-function validateSignup(body) {
+function validateSignup(body, { passwordless = false } = {}) {
   const b = body && typeof body === 'object' ? body : {};
   const businessName = cleanText(b.businessName, 80);
   const email = normalizeEmail(b.email);
@@ -77,13 +77,13 @@ function validateSignup(body) {
 
   if (!businessName || businessName.length < 2) return { error: 'invalid-name', field: 'business-name' };
   if (!isValidEmail(email)) return { error: 'invalid-email', field: 'email' };
-  if (password.length < MIN_PW) return { error: 'weak-password', field: 'password' };
-  if (password.length > MAX_PW) return { error: 'password', field: 'password' };
+  if (!passwordless && password.length < MIN_PW) return { error: 'weak-password', field: 'password' };
+  if (!passwordless && password.length > MAX_PW) return { error: 'password', field: 'password' };
   if (trade && !Object.prototype.hasOwnProperty.call(TRADE_PACKS.trades, trade)) return { error: 'invalid-trade', field: 'trade' };
   const key = keyFor(ownerName);
   if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-owner-name', field: 'owner-name' };
 
-  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone, timeZone, source } };
+  return { value: { businessName, email, password: passwordless ? '' : password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone, timeZone, source } };
 }
 
 const SOURCE_FIELDS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer'];

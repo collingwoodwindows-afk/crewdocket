@@ -181,5 +181,15 @@ eq(O.checkInvite({ ...live, revokedAt: 'x' }, now).error, 'no-such-code', 'a rev
   ok(!('source' in O.planOrg({ orgId: 'o', uid: 'u', value: none, now: 0 }).writes[0][1]), 'no source, no field');
 }
 
+// ── Google signup: no password, everything else still checked ────────────
+{
+  const g = { businessName: 'Test Co', email: 'Al@Example.ca', ownerName: 'Al Smith' };
+  const v = O.validateSignup(g, { passwordless: true });
+  ok(!v.error, 'a Google signup needs no password');
+  eq(v.value && v.value.password, '', 'and carries none');
+  eq(O.validateSignup(g).error, 'weak-password', 'the password route still demands one');
+  eq(O.validateSignup({ ...g, businessName: '' }, { passwordless: true }).error, 'invalid-name', 'a Google signup still needs a business name');
+}
+
 console.log(`\norgs: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

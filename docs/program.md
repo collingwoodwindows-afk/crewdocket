@@ -117,6 +117,20 @@ work, online booking, customer page, campaigns, payment chasing.
 3. Status page and in-app support chat routed to Sam.
 4. Deploy key for CI (GitHub Actions) so main deploys itself.
 
+### State at end of 2026-11-30 session (pick up here)
+- Live: rules hardening, CI, signup + crash alerts, billing (OFF, BILLING_OPEN=false),
+  email confirm, Message Sam, PITR + delete protection, invoice maker, 3 price guides,
+  Jobber cost table, privacy/terms updated, contact email crewdocket@gmail.com,
+  Search Console verified + sitemap submitted, texting ON (untested end-to-end).
+- Shipping now: Continue with Google (signup + sign-in; createOrg accepts a Google ID token).
+  Check Firebase Auth → Settings → Authorized domains includes app.crewdocket.com.
+- Waiting on Sam: roll Stripe secret key (was pasted in chat), then Desktop files
+  "CrewDocket - Stripe 1/2/3"; Anthropic key; confirm "Stripe covers losses" and
+  finish Stripe Connect platform onboarding; Bing Webmaster import.
+- Next: texting end-to-end test; deploy stripeConnect/billing with real keys, set
+  BILLING_OPEN=true; activation funnel on /platform; more guides; Platform split of
+  giant route files (Comms, Calendar, Settings).
+
 ### Pricing (set 2026-11-30)
 $49 CAD per business per month after early access; whole crew, texting, AI and
 booking included; 30-day trial; card payments Stripe 2.9% + 30c plus 1%.

@@ -640,7 +640,8 @@
   import Icon from '../lib/Icon.svelte';
   import { navigate } from '../lib/router.svelte.js';
   import { fnUrl } from '../lib/env.js';
-  import { signIn, sendVerifyEmail } from '../lib/firestore.js';
+  import { signIn } from '../lib/firestore.js';
+  import { sendVerifyEmail } from '../lib/verifyEmail.js';
   import { appName } from '../lib/business.js';
   import { TRADES } from '../lib/trades.js';
   import { CREW_INVITE_JOIN } from '../lib/onboardingFlags.js';
@@ -924,6 +925,59 @@
   // identity would make the front door depend on a carrier queue measured in
   // days. The CREW never sees a password at all — that is `Join.svelte`.
   // MIN_PW is defined in the module block above.
+
+  // ─── Continue with Google ────────────────────────────────────────────
+  // No password to invent on a phone. The popup runs on a throwaway auth
+  // instance (lib/googleSignup.js); createOrg verifies Google's token and makes
+  // the business on that login; only then does the app itself sign in.
+  async function submitGoogle() {
+    if (busy || createdEmail) return;
+    errorMsg = null;
+    let g;
+    try {
+      const { googlePopup } = await import('../lib/googleSignup.js');
+      g = await googlePopup();
+    } catch (err) {
+      const c = String(err?.code || '');
+      if (c.includes('popup-closed') || c.includes('cancelled-popup')) return;
+      errorMsg = c.includes('popup-blocked')
+        ? { text: 'Your browser blocked the Google window.', hint: 'Allow pop-ups for this page and tap Continue with Google again, or use an email and password below.' }
+        : { text: 'Google sign-in didn’t finish.', hint: 'Try again, or use an email and password below.' };
+      return;
+    }
+    busy = true;
+    step = 4;
+    try {
+      const res = await fetch(fnUrl(PROVISION_ENDPOINT), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trade,
+          businessName: bizName.trim(),
+          ownerName: (ownerName.trim() || g.name || '').slice(0, 60),
+          phone: '',
+          timeZone: browserTimeZone(),
+          idToken: g.idToken,
+          source: signupSource()
+        })
+      });
+      let body = null;
+      try { body = await res.json(); } catch { /* non-JSON */ }
+      if (!res.ok || !body?.ok) throw Object.assign(new Error('provision failed'), { status: res.status, code: body?.error || '' });
+      createdEmail = g.email;
+      rememberOwner(g.email);
+      navigate('/dashboard');
+      const { signInMainWithGoogle } = await import('../lib/googleSignup.js');
+      await signInMainWithGoogle(g.credential);
+      // Nothing after this line: the auth listener swaps the view.
+    } catch (err) {
+      busy = false;
+      step = 3;
+      errorMsg = (err?.code === 'email-taken' || err?.status === 409)
+        ? { text: 'That Google account already has a CrewDocket business.', hint: 'Tap “Already have an account? Sign in” below and choose Continue with Google there.' }
+        : provisionError(err, {});
+    }
+  }
 
   async function submitAccount(e) {
     e.preventDefault();
@@ -1209,6 +1263,13 @@
            what the credential is for and nothing else. -->
       <p class="su-sub">This is how you sign in from now on.</p>
 
+      {#if !createdEmail}
+        <button type="button" class="su-google" onclick={submitGoogle} disabled={busy}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Continue with Google
+        </button>
+        <p class="su-or"><span>or with an email</span></p>
+      {/if}
       <form onsubmit={submitAccount} class="su-form" novalidate>
         <div class="su-field">
           <label class="su-label" for="su-owner">Your name</label>
@@ -1714,6 +1775,16 @@
   .su-error-text { min-width: 0; }
   .su-error-hint { display: block; margin-top: 3px; color: var(--ink-3); font-size: var(--t-xs); }
 
+  .su-google {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+    min-height: 48px; border-radius: var(--r-md, 12px); border: 1px solid var(--line-2);
+    background: var(--bg-0); color: var(--ink-0); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .su-google:hover:not(:disabled) { background: var(--bg-1, var(--bg-0)); border-color: var(--ink-3); }
+  .su-google:disabled { opacity: .6; cursor: progress; }
+  .su-google:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .su-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--ink-3); font-size: var(--t-xs); }
+  .su-or::before, .su-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
   .su-submit {
     appearance: none;
     margin-top: var(--s-2);

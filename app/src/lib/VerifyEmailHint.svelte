@@ -6,7 +6,8 @@
   // stays on the dashboard until the address is confirmed, with a resend.
   // Owners only — crew sign in with a join code, not an email.
   import { onMount } from 'svelte';
-  import { auth, sendVerifyEmail } from './firestore.js';
+  import { auth } from './firestore.js';
+  import { sendVerifyEmail } from './verifyEmail.js';
   import { store } from './store.svelte.js';
   import { DEMO } from './demo.js';
   import { guide } from './guideState.svelte.js';

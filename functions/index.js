@@ -56,7 +56,24 @@ exports.createOrg = onRequest({ invoker: 'public', secrets: require('./push-fns.
   if (SIGNUP_OPEN.value() === 'false') return fail(res, 501, 'not-enabled');
   if (JSON.stringify(req.body || {}).length > 4000) return fail(res, 413, 'too-large');
 
-  const checked = O.validateSignup(req.body);
+  // Two ways in: an email and a password (we make the login), or a Google
+  // sign-in the browser already did (we're handed its ID token). Google's
+  // email is verified by Google, and it is the only email we accept then.
+  let google = null;
+  if (typeof req.body?.idToken === 'string' && req.body.idToken) {
+    try {
+      const t = await admin.auth().verifyIdToken(req.body.idToken, true);
+      if (t.firebase?.sign_in_provider !== 'google.com' || t.email_verified !== true || !t.email) return fail(res, 400, 'invalid-email');
+      if (t.org) return fail(res, 409, 'email-taken');
+      google = { uid: t.uid, email: t.email, name: t.name || '' };
+    } catch (e) {
+      logger.warn('createOrg: bad Google token', { err: e?.message });
+      return fail(res, 401, 'auth');
+    }
+  }
+  const checked = O.validateSignup(google
+    ? { ...req.body, email: google.email, ownerName: req.body.ownerName || google.name, password: '' }
+    : req.body, { passwordless: !!google });
   if (checked.error) return fail(res, 400, checked.error);
   const value = checked.value;
 
@@ -67,7 +84,12 @@ exports.createOrg = onRequest({ invoker: 'public', secrets: require('./push-fns.
   let uid = null;
   const orgRef = db.collection('orgs').doc();
   const orgId = orgRef.id;
-  try {
+  if (google) {
+    uid = google.uid;
+    // One business per login: a Google account already in a business is refused above.
+    const existing = await db.doc(`users/${uid}`).get();
+    if (existing.exists && existing.get('org')) return fail(res, 409, 'email-taken');
+  } else try {
     const user = await admin.auth().createUser({
       email: value.email, password: value.password, displayName: value.ownerName
     });
@@ -92,7 +114,8 @@ exports.createOrg = onRequest({ invoker: 'public', secrets: require('./push-fns.
   } catch (e) {
     // Undo the login so the same email can try again cleanly.
     logger.error('createOrg: setup failed — rolling back', { orgId, uid, err: e?.message });
-    try { await admin.auth().deleteUser(uid); } catch (e2) { logger.error('createOrg: rollback deleteUser failed', e2); }
+    // A login we made is undone; a Google login is the person's own and stays.
+    if (!google) { try { await admin.auth().deleteUser(uid); } catch (e2) { logger.error('createOrg: rollback deleteUser failed', e2); } }
     try {
       const plan = O.planOrg({ orgId, uid, value });
       const batch = db.batch();
