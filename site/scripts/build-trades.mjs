@@ -323,7 +323,7 @@ ${services.map((s) => `        <div class="ps-row"><span>${esc(s.label)}</span><
 ${t.faq.map(([q, a]) => `        <details>\n          <summary>${prose(q)}</summary>\n          <p>${prose(a)}</p>\n        </details>`).join('\n')}
         <details>
           <summary>What does it cost?</summary>
-          <p>Nothing right now, and you aren&rsquo;t asked for a card. Paid plans aren&rsquo;t set yet; the price will be posted on crewdocket.com before it applies.</p>
+          <p>Nothing during early access, and you aren&rsquo;t asked for a card. After that it&rsquo;s $49 CAD a month for the whole business, every crew member included, with 30 days&rsquo; notice before it starts.</p>
         </details>
       </div>
     </div>

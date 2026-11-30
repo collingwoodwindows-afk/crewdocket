@@ -84,7 +84,7 @@ const JOBBER_FAQ = [
   ['Do my past jobs and invoices come over?', 'Your customer list does — names, phone numbers, emails, addresses and notes, plus any extra columns in your file, kept in each customer’s notes. Past jobs and invoices stay in your old account’s exports; CrewDocket starts your books from the day you move.'],
   ['What if my file has columns you don’t know?', 'They aren’t dropped: anything we can’t place goes into that customer’s notes, so nothing you kept is lost.'],
   ['What about duplicates?', 'Anyone already in CrewDocket with the same phone number or email is skipped, and duplicates inside the file are only added once. You see the list before anything is saved.'],
-  ['What does it cost?', 'Nothing right now, and you aren’t asked for a card. Paid plans aren’t set yet; the price will be posted on crewdocket.com before it applies.']
+  ['What does it cost?', 'Nothing during early access, and you aren’t asked for a card. After that it’s $49 CAD a month for the whole business, every crew member included, with 30 days’ notice before it starts.']
 ];
 
 function jobberMain(signup) {

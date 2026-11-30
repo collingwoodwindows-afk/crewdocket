@@ -466,6 +466,7 @@ p { margin: 0; }
 .price::after { content: ''; position: absolute; left: 20%; right: 20%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(156, 199, 255, 0.8), transparent); }
 .price-main { padding: 44px 40px; background: radial-gradient(90% 80% at 0% 0%, rgba(59, 130, 246, 0.2), transparent 70%); }
 .price-label { font: 600 14px/1 var(--sans); color: var(--sky); }
+.price-per { font-size: 0.28em; font-weight: 500; letter-spacing: 0; color: var(--ink-2, #9aa3b2); }
 .price-big { margin-top: 16px; font-size: clamp(56px, 7vw, 76px); font-weight: 600; letter-spacing: -0.06em; line-height: 0.95; }
 .price-sub { margin-top: 14px; color: var(--ink-2); font-size: 16px; }
 .price-main .btn { margin-top: 32px; }

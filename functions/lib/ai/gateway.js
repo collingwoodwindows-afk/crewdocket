@@ -2,7 +2,7 @@
 //
 //   configured()            is a real key set? (AI surfaces hide when not)
 //   client()                the Anthropic SDK client (AI_API_BASE points it at the fake in emulators)
-//   model()                 AI_MODEL, default claude-opus-5-5
+//   model()                 AI_MODEL, default claude-sonnet-5-5
 //   allow(org, feature, cap) the day's count for this business and feature, under its cap (transaction)
 //   meter(org, feature, usage) add a call's tokens to the business's month (orgs/{org}/usage/ai-YYYY-MM)
 //   platformOff()           the operator's kill switch (platform/ai {off: true}), cached a minute
@@ -20,14 +20,14 @@ const { FieldValue } = require('firebase-admin/firestore');
 const Anthropic = require('@anthropic-ai/sdk');
 
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
-const AI_MODEL = defineString('AI_MODEL', { default: 'claude-opus-5-5' });
+const AI_MODEL = defineString('AI_MODEL', { default: 'claude-sonnet-5-5' });
 const AI_API_BASE = defineString('AI_API_BASE', { default: '' });
 const SDK = Anthropic.default || Anthropic;
 const db = () => admin.firestore();
 
 const apiKey = () => String(ANTHROPIC_API_KEY.value() || '').trim();
 const configured = () => /^sk-ant-/.test(apiKey());
-const model = () => String(AI_MODEL.value() || 'claude-opus-5-5');
+const model = () => String(AI_MODEL.value() || 'claude-sonnet-5-5');
 
 function client({ timeout = 60000 } = {}) {
   const base = String(AI_API_BASE.value() || '').trim();
