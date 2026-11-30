@@ -23,9 +23,9 @@
   function addLine(desc, qty, rate) {
     var row = document.createElement('div');
     row.className = 'inv-line';
-    row.innerHTML = '<input aria-label="What was done" placeholder="Exterior window cleaning" value="' + esc(desc || '') + '">' +
-      '<input aria-label="Quantity" inputmode="decimal" placeholder="1" value="' + esc(qty == null ? '1' : qty) + '">' +
-      '<input aria-label="Price each" inputmode="decimal" placeholder="0.00" value="' + esc(rate || '') + '">' +
+    row.innerHTML = '<input type="text" aria-label="What was done" placeholder="Exterior window cleaning" value="' + esc(desc || '') + '">' +
+      '<input type="text" aria-label="Quantity" inputmode="decimal" placeholder="1" value="' + esc(qty == null ? '1' : qty) + '">' +
+      '<input type="text" aria-label="Price each" inputmode="decimal" placeholder="0.00" value="' + esc(rate || '') + '">' +
       '<button type="button" class="x" aria-label="Remove line">×</button>';
     row.querySelector('.x').addEventListener('click', function () { row.remove(); if (!linesEl.children.length) addLine(); render(); });
     linesEl.appendChild(row);

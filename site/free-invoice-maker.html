@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://crewdocket.com/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=33c6e6cfa9">
+  <link rel="stylesheet" href="/styles/site.css?v=343876955d">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What has to be on an invoice in Canada?","acceptedAnswer":{"@type":"Answer","text":"Your business name, the date, the customer, what you did and what it cost. Once you’re registered for GST/HST, the CRA also expects your business number (BN) on it, and the tax shown — for bigger invoices, as its own line. The CRA has the full list for each invoice size."}},{"@type":"Question","name":"Which tax do I charge?","acceptedAnswer":{"@type":"Answer","text":"Generally the tax of the province where the work is done. Pick it in the form and the right tax goes on — HST, GST, or GST and QST shown separately for Quebec. Not registered yet? Choose “No tax”."}},{"@type":"Question","name":"Is my information saved anywhere?","acceptedAnswer":{"@type":"Answer","text":"Only on this device, so the form remembers your business next time. Nothing is sent to CrewDocket or anyone else — the page can’t send data."}},{"@type":"Question","name":"How do I send it?","acceptedAnswer":{"@type":"Answer","text":"Tap Save as PDF (or Print and choose “Save as PDF”), then attach it to a text or email. In CrewDocket the invoice is a link your customer opens on their phone, with your e-transfer details and a pay-by-card button, and it marks itself paid."}}]}</script>
   <script src="/js/site.js?v=bff2985a6b" defer></script>
 </head>
@@ -158,7 +158,10 @@
     @media (max-width: 900px) { .inv-wrap { grid-template-columns: 1fr; } }
     .inv-form .h3 { margin: 18px 0 8px; }
     .inv-form .h3:first-child { margin-top: 0; }
-    .inv-form textarea, .inv-form select { width: 100%; }
+    .inv-form textarea { min-height: 96px; padding: 12px 16px; font-size: 16px; line-height: 1.4; resize: vertical; }
+    .inv-form input[type="text"], .inv-form input[type="tel"], .inv-form input[type="email"] { font-size: 17px; }
+    .inv-form input[type="date"] { color-scheme: dark; }
+    .inv-line input { min-height: 46px !important; font-size: 16px !important; }
     .inv-lines { display: grid; gap: 8px; margin-bottom: 10px; }
     .inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px 36px; gap: 6px; }
     .inv-line input { min-width: 0; }
@@ -186,7 +189,7 @@
       @page { margin: 16mm; }
     }
   </style>
-  <script src="/js/invoice-maker.js?v=5d9bd0fe95" defer></script>
+  <script src="/js/invoice-maker.js?v=e752e71e07" defer></script>
 </main>
 
 <footer class="site-foot">

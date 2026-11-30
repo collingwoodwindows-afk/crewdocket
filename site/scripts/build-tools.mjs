@@ -304,7 +304,10 @@ ${INV_FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summ
     @media (max-width: 900px) { .inv-wrap { grid-template-columns: 1fr; } }
     .inv-form .h3 { margin: 18px 0 8px; }
     .inv-form .h3:first-child { margin-top: 0; }
-    .inv-form textarea, .inv-form select { width: 100%; }
+    .inv-form textarea { min-height: 96px; padding: 12px 16px; font-size: 16px; line-height: 1.4; resize: vertical; }
+    .inv-form input[type="text"], .inv-form input[type="tel"], .inv-form input[type="email"] { font-size: 17px; }
+    .inv-form input[type="date"] { color-scheme: dark; }
+    .inv-line input { min-height: 46px !important; font-size: 16px !important; }
     .inv-lines { display: grid; gap: 8px; margin-bottom: 10px; }
     .inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px 36px; gap: 6px; }
     .inv-line input { min-width: 0; }
