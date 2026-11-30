@@ -1,0 +1,103 @@
+# Every push and pull request: run every test suite.
+# Every push to main that passes: deploy to the live crewdocket project —
+# but only once the FIREBASE_SERVICE_ACCOUNT secret exists in the repo
+# (Settings → Secrets and variables → Actions). Until then the deploy job
+# skips itself and nothing reaches production from here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            functions/package-lock.json
+            tests/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: App — install
+        working-directory: app
+        run: npm ci
+      - name: App — tests
+        working-directory: app
+        run: npm test
+      - name: App — build
+        working-directory: app
+        run: npm run build
+
+      - name: Functions — install
+        working-directory: functions
+        run: npm ci
+      - name: Functions — tests
+        working-directory: functions
+        run: for t in test/*.test.cjs; do echo "── $t"; node "$t" | tail -1 || exit 1; done
+
+      - name: Website — links and assets
+        run: node site/scripts/check.mjs
+
+      - name: Security rules — tests (emulators)
+        run: |
+          npm ci --prefix tests
+          npx --yes firebase-tools@15 emulators:exec --config firebase.json --only firestore,storage --project demo-crewdocket "node tests/rules.test.mjs"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-dist
+          path: app/dist
+          retention-days: 3
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Skip until the deploy key is added
+        if: env.HAS_KEY != 'true'
+        run: echo "No FIREBASE_SERVICE_ACCOUNT secret yet — tests passed, nothing deployed."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          name: app-dist
+          path: app/dist
+      - name: Deploy
+        if: env.HAS_KEY == 'true'
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npm ci --prefix functions --omit=dev
+          node site/scripts/stamp.mjs
+          FB="npx --yes firebase-tools@15 --project crewdocket --non-interactive"
+          $FB deploy --only firestore:rules,firestore:indexes,storage
+          $FB deploy --only functions --force
+          $FB deploy --only hosting:crewdocket,hosting:docket-landing

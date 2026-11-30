@@ -41,7 +41,16 @@ accounts) can load it; sign in with either ("Forgot password?" if needed).
 4. Consider turning on Firestore point-in-time recovery (off today; the
    privacy page says so).
 
-## The deploy
+## Automatic deploys (GitHub Actions)
+
+`.github/workflows/ci.yml` runs every test suite (app, functions, website
+links, security rules on the emulators) on every push and pull request. A push
+to `main` that passes then deploys rules, functions and both hosting sites to
+`crewdocket` — once the repo has a `FIREBASE_SERVICE_ACCOUNT` secret (the JSON
+key of a service account with Firebase Admin rights). Until that secret exists
+the deploy job only prints that it skipped.
+
+## The deploy (by hand)
 
 ```bash
 cd app && npm test && npm run build && cd ..
