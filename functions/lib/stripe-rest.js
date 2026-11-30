@@ -51,8 +51,17 @@ function createStripe({ secretKey, apiBase = 'https://api.stripe.com', fetchImpl
 
   return {
     /** A new Express account for a business (Canada by default). */
+    // Stripe owns the risk on these accounts (losses: stripe) and charges the
+    // business its own processing fees (fees: account), with the Express
+    // dashboard for payouts. CrewDocket's cut rides as an application fee. A
+    // bad charge on a business's account is never CrewDocket's to cover.
     createAccount: ({ email, businessName, country = 'CA', org }) => call('POST', '/accounts', {
-      type: 'express',
+      controller: {
+        losses: { payments: 'stripe' },
+        fees: { payer: 'account' },
+        stripe_dashboard: { type: 'express' },
+        requirement_collection: 'stripe'
+      },
       country,
       ...(email ? { email } : {}),
       business_profile: { ...(businessName ? { name: businessName } : {}), product_description: 'Outdoor service work (CrewDocket)' },
