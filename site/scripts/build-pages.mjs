@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The site's guide pages (/moving-from-jobber …), on the same chrome as the
 // trade pages. Every claim is something the app does today; anything about
-// another company is limited to what moving from it involves.
+// another company is limited to what moving from it involves, and to their
+// published prices, sourced and dated on the page.
 //   node site/scripts/build-pages.mjs     then stamp.mjs and check.mjs
 import { writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -141,6 +142,25 @@ function jobberMain(signup) {
     </div>
   </section>
 
+  <section class="section tight-top" aria-labelledby="cost-h">
+    <div class="wrap">
+      <span class="kicker">What it costs</span>
+      <h2 class="h2 lit" id="cost-h">A crew of five, side by side.</h2>
+      <div class="rates-wrap">
+        <table class="rates">
+          <thead><tr><th>For five people</th><th>Plan</th><th class="num">Monthly, no commitment</th><th>Two-way texting</th></tr></thead>
+          <tbody>
+          <tr><td><b>CrewDocket</b></td><td>One plan, everyone included</td><td class="num"><b>CA$49</b></td><td>Included</td></tr>
+          <tr><td>Jobber</td><td>Grow, 5 users</td><td class="num">US$299</td><td>Included on Grow</td></tr>
+          <tr><td>Jobber</td><td>Connect, 5 users</td><td class="num">US$199</td><td>Not on Connect</td></tr>
+          <tr><td>Housecall Pro</td><td>Essentials, up to 5 users</td><td class="num">US$189</td><td>See their plan page</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub small-note">Other companies&rsquo; prices are from their own pricing pages (getjobber.com/pricing, housecallpro.com/pricing) as listed in November 2026, in US dollars; they change, so check before you decide. CrewDocket is free during early access, then CA$49 a month with 30 days&rsquo; notice. Card payments are extra everywhere; ours are Stripe&rsquo;s 2.9% + 30&cent; plus 1%.</p>
+    </div>
+  </section>
+
   <section class="section tight-top" aria-labelledby="why-h">
     <div class="wrap">
       <span class="kicker">What you get</span>
@@ -184,8 +204,8 @@ ${faqHtml(JOBBER_FAQ)}
 
 export const PAGES = [
   { slug: 'moving-from-jobber', ref: 'site-guide-jobber',
-    title: 'Moving from Jobber to CrewDocket — bring your customers in a minute',
-    desc: 'Export your client list from Jobber, import it into CrewDocket, and your customers are here — names, numbers, emails, addresses and notes. Nobody gets a message. Free to start, built in Canada.',
+    title: 'A Jobber alternative built in Canada — move your customers in a minute | CrewDocket',
+    desc: 'Looking for a Jobber alternative in Canada? Bring your client list over in a minute, and run a crew of five for CA$49 a month with texting included. Free during early access, built in Canada.',
     main: jobberMain, ld: [faqLd(JOBBER_FAQ)] }
 ];
 
