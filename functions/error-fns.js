@@ -16,6 +16,8 @@ const admin = require('firebase-admin');
 const { FieldValue } = require('firebase-admin/firestore');
 const E = require('./lib/clientErrors.js');
 const { ALLOWED_ORIGINS, EMULATED, callerIp } = require('./lib/http.js');
+const { alertPlatformAdmins } = require('./admin-alert.js');
+const { PUSH_SECRETS } = require('./push-fns.js');
 
 const db = () => admin.firestore();
 
@@ -36,7 +38,7 @@ function limited(key) {
 
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
-exports.clientError = onRequest({ invoker: 'public', memory: '256MiB', maxInstances: 5 }, async (req, res) => {
+exports.clientError = onRequest({ invoker: 'public', memory: '256MiB', maxInstances: 5, secrets: PUSH_SECRETS }, async (req, res) => {
   const origin = req.get('origin') || '';
   if (req.method === 'OPTIONS') return res.status(204).send('');
   if (req.method !== 'POST') return res.status(405).send('');
@@ -67,6 +69,12 @@ exports.clientError = onRequest({ invoker: 'public', memory: '256MiB', maxInstan
     }, { merge: true });
     batch.set(dayRef, { stored: FieldValue.increment(1) }, { merge: true });
     await batch.commit();
+    // A crash nobody has seen before: Sam hears about it now, not when a
+    // customer complains. Repeats only count.
+    if (first) {
+      await alertPlatformAdmins('brief', `New app error: ${String(report.name || 'Error').slice(0, 40)}`,
+        `${String(report.message || '').slice(0, 120)}${report.route ? ` · on ${String(report.route).slice(0, 40)}` : ''}`);
+    }
     return res.status(204).send('');
   } catch (e) {
     logger.error('clientError failed', { err: e.message });
