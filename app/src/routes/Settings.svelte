@@ -49,6 +49,7 @@
   import AutomationSettings from '../lib/AutomationSettings.svelte';
   import TextingNumberSettings from '../lib/TextingNumberSettings.svelte';
   import CardPaymentsSettings from '../lib/CardPaymentsSettings.svelte';
+  import PlanSettings from '../lib/PlanSettings.svelte';
   import BookingSettings from '../lib/BookingSettings.svelte';
   import ReferralSettings from '../lib/ReferralSettings.svelte';
   import AlertSettings from '../lib/AlertSettings.svelte';
@@ -982,6 +983,7 @@
       { id: 'set-history', label: 'Recent changes' }
     ] },
     { label: 'CrewDocket', items: [
+      { id: 'set-plan',  label: 'Your plan' },
       { id: 'set-refer', label: 'Tell another crew' }
     ] }
   ];
@@ -992,6 +994,7 @@
   // the index, so switching it off in its section shows "Off" on return.
   const readAlerts = () => { try { return notifyState().enabled; } catch { return false; } };
   let alertsOn = $state(readAlerts());
+  let planInfo = $state(null);   // billingStatus, from PlanSettings
   $effect(() => { void phoneSection; alertsOn = readAlerts(); });
   const indexDetail = $derived.by(() => {
     const rate = rawOverride('tax.hstRate');
@@ -1011,7 +1014,8 @@
       'set-pay': `Default ${Math.round((Number(defaultCleanerPct()) || 0) * 100)}%`,
       'set-followups': `Leads after ${staleLeadDays()} days`,
       'set-referrals': store.settings?.referrals?.on === true ? 'On' : 'Off',
-      'set-alerts': alertsOn ? 'On' : 'Off'
+      'set-alerts': alertsOn ? 'On' : 'Off',
+      'set-plan': !planInfo || !planInfo.open ? 'Free' : planInfo.state === 'trial' ? `Trial · ${planInfo.daysLeft}d left` : planInfo.state === 'active' ? 'Subscribed' : planInfo.state === 'free' ? 'Free' : planInfo.state === 'past_due' ? 'Payment due' : 'Trial ended'
     };
   });
   // A default worth offering: one that exists, and that the saved value
@@ -1388,6 +1392,17 @@
         {@render field(spec)}
       {/each}
     </div>
+  </Panel>
+
+  <!-- ───────── The business's own CrewDocket plan ───────── -->
+  <Panel span={12} class={sectCls('set-plan')}>
+    {#snippet header()}
+      <div class="phead" id="set-plan">
+        <span class="eyebrow">CrewDocket</span>
+        <h2 class="phead-title">Your plan</h2>
+      </div>
+    {/snippet}
+    <PlanSettings onState={(i) => planInfo = i} />
   </Panel>
 
   <!-- ───────── Card payments (Stripe Connect) ───────── -->

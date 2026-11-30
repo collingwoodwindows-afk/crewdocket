@@ -70,7 +70,15 @@ function createStripe({ secretKey, apiBase = 'https://api.stripe.com', fetchImpl
       currency, unit_amount: cents, product_data: { name: String(name).slice(0, 250) }
     }, { account }),
     createPaymentLink: (account, params, idempotencyKey) => call('POST', '/payment_links', params, { account, idempotencyKey }),
-    deactivatePaymentLink: (account, id) => call('POST', `/payment_links/${encodeURIComponent(id)}`, { active: false }, { account })
+    deactivatePaymentLink: (account, id) => call('POST', `/payment_links/${encodeURIComponent(id)}`, { active: false }, { account }),
+
+    // ── CrewDocket's own subscription (the platform account, no Stripe-Account) ──
+    createCustomer: ({ email, name, org }) => call('POST', '/customers', {
+      ...(email ? { email } : {}), ...(name ? { name } : {}), metadata: { org }
+    }, { idempotencyKey: 'cust-' + org }),
+    createCheckoutSession: (params) => call('POST', '/checkout/sessions', params),
+    createPortalSession: ({ customer, returnUrl }) => call('POST', '/billing_portal/sessions', { customer, return_url: returnUrl }),
+    getSubscription: (id) => call('GET', `/subscriptions/${encodeURIComponent(id)}`)
   };
 }
 
