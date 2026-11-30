@@ -108,17 +108,32 @@ service cloud.firestore {
         allow create, delete: if false;
       }
       // Id counters for the data layer: every writer bumps them.
+      // Counters only ever move forward: winding one back would hand out an
+      // id that is already taken and overwrite that record.
+      function counterKept(k) {
+        return request.resource.data.get(k, 0) is number
+          && request.resource.data.get(k, 0) >= resource.data.get(k, 0);
+      }
+      function countersOnlyGrow() {
+        return counterKept('clients') && counterKept('jobs') && counterKept('invoices')
+          && counterKept('leads') && counterKept('payments') && counterKept('quotes')
+          && counterKept('campaigns') && counterKept('smsDrafts') && counterKept('recurringSeries')
+          && counterKept('cleanerExtras') && counterKept('payoutRecords') && counterKept('expenses');
+      }
       match /meta/counters {
-        allow read, create, update: if inOrg(o);
+        allow read, create: if inOrg(o);
+        allow update: if inOrg(o) && countersOnlyGrow();
         allow delete: if false;
       }
 
-      // The work: everyone on the team.
-      match /clients/{id}   { allow read, write: if inOrg(o); }
-      match /jobs/{id}      { allow read, write: if inOrg(o); }
-      match /invoices/{id}  { allow read, write: if inOrg(o); }
-      match /quotes/{id}    { allow read, write: if inOrg(o); }
-      match /recurring/{id} { allow read, write: if inOrg(o); }
+      // The work: everyone on the team reads and records it; only the office
+      // deletes it. A crew phone never deletes these (the app has no such
+      // action for crew), so a lost or disgruntled login can't erase the books.
+      match /clients/{id}   { allow read, create, update: if inOrg(o); allow delete: if manager(o); }
+      match /jobs/{id}      { allow read, create, update: if inOrg(o); allow delete: if manager(o); }
+      match /invoices/{id}  { allow read, create, update: if inOrg(o); allow delete: if manager(o); }
+      match /quotes/{id}    { allow read, create, update: if inOrg(o); allow delete: if manager(o); }
+      match /recurring/{id} { allow read, create, update: if inOrg(o); allow delete: if manager(o); }
 
       // Selling and money in: the office.
       match /leads/{id}     { allow read, write: if manager(o); }
