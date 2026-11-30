@@ -83,6 +83,47 @@ Per surface, phone and desktop: Dashboard, Calendar, Jobs, Quotes, Invoices,
 Clients, Leads, Comms, Settings, crew Today, every customer page, the site.
 Walk it, fix copy, empty and error states, tap targets, speed — on the spot.
 
+## Program 2 — from good to category-leading (started 2026-11-30)
+
+Audit (site, signup, app, backend) found the craft already high: polished site,
+3-step signup, 99 test suites, tenant-isolated rules. What separates CrewDocket
+from a company worth hundreds of millions is not polish. It is, in order:
+
+### P1 — What is genuinely missing (checked against the code, 2026-11-30)
+Already built, so NOT on this list: the day's run (reorder + one-tap multi-stop
+Maps), time on site (arrived/started/done stamps → minutes per job), job
+costing and profit per job/client/crew (jobcost.js), expenses, reviews, recurring
+work, online booking, customer page, campaigns, payment chasing.
+1. **Turn on what is built but dark**: AI (needs ANTHROPIC_API_KEY), card
+   payments (Stripe verification → Connect), texting (live 2026-11-30).
+2. **QuickBooks Online / Xero sync** — the one large capability absent.
+   Invoices and payments out nightly. Needs an Intuit developer app (Sam's login).
+3. **Automatic route order** for runs over ~8 stops or several crews (geocode
+   once per client; nearest-neighbour + 2-opt). Deliberately deferred before —
+   revisit when a customer runs big days.
+
+### P2 — Distribution (zero outside signups as of 2026-11-30)
+1. Owner's own business as the case study (Collingwood Window Cleaning on
+   CrewDocket: real, permissioned numbers).
+2. Comparison and local pages (Jobber/Housecall Pro alternative Canada; per-trade
+   per-province), structured data, Capterra/G2 listings.
+3. Referral credit: a month free for both sides (referral program exists).
+4. Activation measured on /platform: first quote sent within 7 days.
+
+### P3 — Run like a company
+1. Error alerts to Sam's phone (functions errors, failed payments, texting
+   failures) — not only logs.
+2. Firestore PITR + delete protection on; nightly export to a bucket.
+3. Status page and in-app support chat routed to Sam.
+4. Deploy key for CI (GitHub Actions) so main deploys itself.
+
+### Pricing (set 2026-11-30)
+$49 CAD per business per month after early access; whole crew, texting, AI and
+booking included; 30-day trial; card payments Stripe 2.9% + 30c plus 1%.
+Unit cost per business ~$3 (light) to ~$15–20 (heavy texting) — see the chat
+of 2026-11-30 for the sources (Jobber, Housecall Pro, Twilio CA, Stripe CA,
+Anthropic). AI runs on Sonnet 5.5.
+
 ## Owner to-dos (Sam)
 
 - Real `ANTHROPIC_API_KEY` (AI hidden until then); AI pricing decision.
