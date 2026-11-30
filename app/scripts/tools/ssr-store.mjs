@@ -45,6 +45,7 @@ export const connectAuthEmulator = noop;
 export const setPersistence = async () => {};
 export const browserLocalPersistence = {};
 export const signInWithEmailAndPassword = async () => { throw new Error('stub'); };
+export const sendEmailVerification = async () => {};
 export const signOut = async () => {};
 export const onAuthStateChanged = () => noop;
 export const onIdTokenChanged = () => noop;

@@ -12,6 +12,7 @@
   import JobRow from '../lib/JobRow.svelte';
   import WeekStrip from '../lib/WeekStrip.svelte';
   import InstallHint from '../lib/InstallHint.svelte';
+  import VerifyEmailHint from '../lib/VerifyEmailHint.svelte';
   import JobDots from '../lib/JobDots.svelte';
   import ListSkeleton from '../lib/ListSkeleton.svelte';
   import Icon from '../lib/Icon.svelte';
@@ -1369,6 +1370,7 @@
   </header>
 
   <!-- iPhone in Safari, not yet installed: the two taps that fix it. Once. -->
+  <VerifyEmailHint />
   <InstallHint />
 
   <!-- ───────── Metric row ─────────

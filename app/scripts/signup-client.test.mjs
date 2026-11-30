@@ -64,7 +64,7 @@ const STUBS = {
   'Icon.svelte': 'export default function Icon() {}\n',
   'toast.svelte.js': 'export const toast = { success(){}, error(){}, info(){} };\n',
   'signupSource.js': 'export function captureSignupSource(){}\nexport function signupSource(){ return null; }\n',
-  'firestore.js': 'export async function signIn(){}\nexport const auth = {};\nexport const db = {};\n',
+  'firestore.js': 'export async function signIn(){}\nexport async function sendVerifyEmail(){}\nexport const auth = {};\nexport const db = {};\n',
   'env.js':
     'export function fnUrl(n){ return "https://fn.test/" + n; }\n' +
     'export const FN_BASE = "https://fn.test";\n' +

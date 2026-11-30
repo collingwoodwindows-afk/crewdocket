@@ -640,7 +640,7 @@
   import Icon from '../lib/Icon.svelte';
   import { navigate } from '../lib/router.svelte.js';
   import { fnUrl } from '../lib/env.js';
-  import { signIn } from '../lib/firestore.js';
+  import { signIn, sendVerifyEmail } from '../lib/firestore.js';
   import { appName } from '../lib/business.js';
   import { TRADES } from '../lib/trades.js';
   import { CREW_INVITE_JOIN } from '../lib/onboardingFlags.js';
@@ -1034,6 +1034,9 @@
       // a path that only exists before you have an account.
       navigate('/dashboard');
       await signIn(em, password);
+      // The confirmation email, sent now while the account is brand new; not
+      // awaited — a hiccup here must never hold up the dashboard.
+      sendVerifyEmail().catch(() => {});
       // Nothing after this line: the auth listener in App.svelte swaps the
       // whole view out from under this component.
       password = '';

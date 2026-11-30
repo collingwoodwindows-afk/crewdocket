@@ -260,6 +260,7 @@ export const getAuth = () => ({
 export const setPersistence = async () => {};
 export const browserLocalPersistence = {};
 export const signInWithEmailAndPassword = async () => { throw new Error('stub'); };
+export const sendEmailVerification = async () => {};
 export const signInWithCustomToken = async () => { throw new Error('stub'); };
 export const sendPasswordResetEmail = async () => {};
 export const signOut = async () => {};
