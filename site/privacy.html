@@ -32,7 +32,7 @@
 
 <main id="main" class="legal">
   <h1>Privacy</h1>
-  <p class="meta">Effective 30 September 2026 &middot; Canada &middot; PIPEDA and the substantially similar provincial laws</p>
+  <p class="meta">Effective 30 November 2026 &middot; Canada &middot; PIPEDA and the substantially similar provincial laws</p>
   <p class="intro">Your customers&rsquo; names, phone numbers, home addresses and photos of their property go into this software. This page says what happens to all of it.</p>
   <p class="draft">This is a plain-language draft that has not yet been reviewed by a lawyer. If anything here matters to a decision you&rsquo;re making, email <a href="mailto:crewdocket@gmail.com">crewdocket@gmail.com</a> and ask.</p>
 
@@ -62,7 +62,7 @@
   <h2 id="you">2. What we collect about you</h2>
   <p>When you start a workspace, we ask for four things: your trade, your business name, your email address and a password. The password goes to Google&rsquo;s sign-in service, which stores it in a form nobody can read back, including us. We also read your browser&rsquo;s time zone once, to guess your province so the right sales tax is set up; you can change it.</p>
   <p>After that, we hold whatever you add to your own business profile (a phone number, an address for your letterhead, an e-transfer address), the emails you send us, and ordinary server logs: IP address, time, the request, and the browser&rsquo;s description of itself.</p>
-  <p>We don&rsquo;t take card details &mdash; there is nothing to pay today. We don&rsquo;t buy information about you from anyone.</p>
+  <p>We never see card numbers. If you subscribe to CrewDocket, or take card payments on your invoices, the card is entered on Stripe&rsquo;s own page and Stripe handles it; we keep only what Stripe tells us back (that a payment went through, the amount, the last four digits). We don&rsquo;t buy information about you from anyone.</p>
 
   <h2 id="site">3. This website and the app</h2>
   <p>This website sets no cookies, runs no analytics, and carries no advertising or tracking pixels. Its typeface is served from our own domain, so reading a page doesn&rsquo;t hand your address to a font service.</p>
@@ -99,9 +99,12 @@
       <tr><td>Google (Firebase and Google Cloud)</td><td>Hosting, the database your records live in, photo storage, sign-in, and the server code that runs the service.</td><td>United States</td></tr>
       <tr><td>Apple, Google, Mozilla push services</td><td>Carrying the alerts you choose to get on your phone or computer. An alert holds a short title and line, like &ldquo;Quote #1006 accepted by Marguerite Han&rdquo;.</td><td>Varies by device</td></tr>
       <tr><td>Open-Meteo</td><td>The weather forecast for your business&rsquo;s location (section&nbsp;3). No customer information.</td><td>Outside Canada</td></tr>
+      <tr><td>Twilio</td><td>Texting from your business number: the text, the phone numbers it goes between, and delivery status. Only when you turn on a business number.</td><td>United States</td></tr>
+      <tr><td>Stripe</td><td>Card payments on your invoices (into your own Stripe account) and your CrewDocket subscription. Card details go to Stripe, never to us.</td><td>United States and Canada</td></tr>
+      <tr><td>Anthropic</td><td>Only when you use an AI feature (drafting a quote or a reply, reading a receipt): the text or photo you asked it to work on. Not used to train their models.</td><td>United States</td></tr>
     </tbody>
   </table>
-  <p>Texting through a business number isn&rsquo;t live yet. When it is, the texting provider will be added here, with what it handles, before any message goes through it. Until then, every text you send from CrewDocket leaves from your own phone&rsquo;s texting app.</p>
+  <p>Turning on a business number is your choice. Until you do, every text you send from CrewDocket opens on your own phone and goes from your own number.</p>
 
   <h2 id="where">8. Where it is stored</h2>
   <p>Your records are stored with Google in the United States. While information is in another country, it is subject to that country&rsquo;s laws and may be accessible to its courts and authorities under their legal process. That is true of most cloud services Canadian businesses use; you are owed the plain statement of it, and as the accountable business you may need to tell your own customers the same.</p>
@@ -125,7 +128,7 @@
     <li>Everything travels encrypted (TLS). Google encrypts stored data by default.</li>
     <li>Each business&rsquo;s records are walled off from every other business&rsquo;s by the database&rsquo;s own rules, not by the app choosing what to show.</li>
     <li>Everyone who signs in has their own account. Their role (owner, office, crew) is set by our server on their sign-in, not chosen by their device.</li>
-    <li>Crew accounts can see the jobs, clients, quotes and invoices they work with, and their own pay. They can&rsquo;t open the pay rates, leads, payments, or anyone else&rsquo;s payout records.</li>
+    <li>Crew accounts can see the jobs, clients, quotes and invoices they work with, and their own pay. They can&rsquo;t open the pay rates, leads, payments, or anyone else&rsquo;s payout records. Only the owner and office can delete clients, jobs, quotes or invoices.</li>
     <li>When you remove someone, their account is switched off and they can&rsquo;t sign back in.</li>
     <li>Access to the live system is limited to the person who runs CrewDocket.</li>
   </ul>
