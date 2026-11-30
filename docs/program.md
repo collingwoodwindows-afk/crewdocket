@@ -113,7 +113,7 @@ work, online booking, customer page, campaigns, payment chasing.
 ### P3 — Run like a company
 1. Error alerts to Sam's phone (functions errors, failed payments, texting
    failures) — not only logs.
-2. Firestore PITR + delete protection on; nightly export to a bucket.
+2. Firestore PITR + delete protection — ON 2026-11-30. Next: nightly export to a bucket.
 3. Status page and in-app support chat routed to Sam.
 4. Deploy key for CI (GitHub Actions) so main deploys itself.
 

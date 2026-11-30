@@ -38,7 +38,8 @@ accounts) can load it; sign in with either ("Forgot password?" if needed).
 2. **Texting**: CrewDocket's own Twilio master account, then its real SID and
    token into the two secrets, and `TEXTING_OPEN=true` in `functions/.env.crewdocket`.
 3. Decide whether to delete the v1 `createTenant` function.
-4. Consider turning on Firestore point-in-time recovery (off today; the
+4. Done 2026-11-30: Firestore point-in-time recovery (7 days) and delete
+   protection are ON. (Was: consider turning on PITR; the
    privacy page says so).
 
 ## Automatic deploys (GitHub Actions)
