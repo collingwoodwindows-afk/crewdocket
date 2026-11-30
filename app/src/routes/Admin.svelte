@@ -969,7 +969,7 @@
         {#if hasLifetimeRevenue && period !== 'life'}
           <button type="button" class="inline-cta" onclick={() => period = 'life'}>View lifetime</button>
         {:else if arPending > 0}
-          <span class="empty-sub">{money(arPending)} is done but unpaid — chase it in Open AR below.</span>
+          <span class="empty-sub">{money(arPending)} is done but unpaid — chase it under Collect below.</span>
         {/if}
       </p>
     {/if}
@@ -1494,7 +1494,7 @@
               <span class="ar-date num">{shortDate(inv.date)}</span>
               <span class="ar-client">{inv._client}</span>
               <span class="ar-age" class:late={inv._age > 14}>{inv._age === 0 ? 'today' : inv._age === 1 ? '1 day' : inv._age + ' days'}</span>
-              <span class="ar-amt num">{money(inv._amt)}</span>
+              <span class="ar-amt num">{moneyExact(inv._amt)}</span>
               <span class="ar-go" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
             </button>
           </li>

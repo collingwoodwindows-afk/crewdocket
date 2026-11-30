@@ -965,7 +965,7 @@
         {#if tab === 'ar'}
           <section class="sect">
             <div class="sect-head">
-              <h4>Open accounts receivable · {stats.arOpenCount} invoice{stats.arOpenCount === 1 ? '' : 's'}</h4>
+              <h4>What clients owe · {stats.arOpenCount} invoice{stats.arOpenCount === 1 ? '' : 's'}</h4>
               <span class="sect-head-side">
                 <span class="sect-meta num mono">{money(stats.arOpenTotal)} outstanding · oldest first</span>
                 {#if arOpen.length > 0}
@@ -984,7 +984,7 @@
             {:else}
               <!-- Aging — the number an owner acts on. Same rows as the list
                    below, bucketed; tone lives in the dot only. -->
-              <div class="aging" role="group" aria-label="Accounts receivable aging">
+              <div class="aging" role="group" aria-label="How long invoices have been open">
                 <div class="ag-cell">
                   <span class="ag-label"><span class="ag-dot ag-green" aria-hidden="true"></span>0–14 days</span>
                   <span class="ag-value num mono">{money(arAging.fresh)}</span>

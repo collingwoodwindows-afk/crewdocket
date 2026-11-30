@@ -994,7 +994,7 @@
         label: 'Unpaid over a week',
         fact: f,
         count: arCount,
-        aria: 'Open AR drill',
+        aria: 'Open what clients owe',
         go: openOwner
       });
     }
