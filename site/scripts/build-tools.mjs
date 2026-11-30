@@ -340,15 +340,15 @@ ${INV_FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summ
 
 export const TOOL_PAGES = [
   { slug: 'free-invoice-maker', ref: 'site-tool-invoice',
-    title: 'Free invoice maker for contractors in Canada — HST, GST & QST | CrewDocket',
+    title: 'Free invoice maker for Canadian contractors | CrewDocket',
     desc: 'Make a professional invoice with the right HST, GST or QST for any province, then print it or save it as a PDF. Free, no sign-up, nothing leaves your device. For window cleaners, landscapers, pressure washers and every crew.',
     main: invMain, ld: [invFaqLd] },
   { slug: 'job-price-calculator', ref: 'site-tool-price',
-    title: 'Job price calculator for contractors — cost, margin and what to quote | CrewDocket',
+    title: 'Job price calculator for contractors | CrewDocket',
     desc: 'Work out what a job costs you — crew time, travel, materials, overhead — and what to quote for the margin you want. Free, for window cleaners, landscapers, pressure washers and every crew that works outside.',
     main: jobMain, ld: [jobFaqLd] },
   { slug: 'hst-gst-calculator', ref: 'site-tool-tax',
-    title: 'HST & GST calculator for contractors — every province | CrewDocket',
+    title: 'HST & GST calculator for contractors | CrewDocket',
     desc: 'Add HST, GST or GST + QST to a price, or take it out of a total, for any Canadian province — with each tax shown separately the way an invoice prints it. Free, from CrewDocket.',
     main: calcMain, ld: [faqLd] }
 ];

@@ -159,7 +159,7 @@
         {/if}
       {/if}
       <MessageSam />
-      <p class="hp-contact">Or email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>.</p>
+      <p class="hp-contact">Or email <a href="mailto:crewdocket@gmail.com">crewdocket@gmail.com</a>.</p>
     </div>
   {/snippet}
 </Modal>

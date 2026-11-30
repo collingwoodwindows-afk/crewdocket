@@ -120,7 +120,7 @@
     {#if paused}
       <p class="tn-line">
         Texting from this number is paused, so every Text button sends from your phone for now.
-        Replies still come in. Write to <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a> to turn it back on.
+        Replies still come in. Write to <a href="mailto:crewdocket@gmail.com">crewdocket@gmail.com</a> to turn it back on.
       </p>
     {:else}
       <p class="tn-line">

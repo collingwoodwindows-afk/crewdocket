@@ -62,7 +62,7 @@
   function nudgeMail(r) {
     const first = (r.ownerName || '').split(/\s+/)[0];
     const subject = 'Getting ' + (r.name || 'your business') + ' going on CrewDocket';
-    const body = `Hi${first ? ' ' + first : ''},\n\nSam here — I built CrewDocket. I saw you set up ${r.name || 'your business'} and wanted to check in. Is there anything that got in the way of adding your first client or sending a quote? If you send me your client list as a spreadsheet, I can show you the import in a couple of minutes.\n\nSam\nsam@crewdocket.com`;
+    const body = `Hi${first ? ' ' + first : ''},\n\nSam here — I built CrewDocket. I saw you set up ${r.name || 'your business'} and wanted to check in. Is there anything that got in the way of adding your first client or sending a quote? If you send me your client list as a spreadsheet, I can show you the import in a couple of minutes.\n\nSam\ncrewdocket@gmail.com`;
     return `mailto:${encodeURIComponent(r.ownerEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 

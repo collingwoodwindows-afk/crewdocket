@@ -19,7 +19,7 @@ const plain = (s) => String(s).replace(/\*\*([^*]+)\*\*/g, '$1');
 const pad = (n) => String(n);
 
 const card = (a) => `          <li><a class="glass help-card" href="/help/${a.slug}"><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></a></li>`;
-const contact = `<p class="sub">Still stuck? Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>. The person who built CrewDocket answers.</p>`;
+const contact = `<p class="sub">Still stuck? Email <a href="mailto:crewdocket@gmail.com">crewdocket@gmail.com</a>. The person who built CrewDocket answers.</p>`;
 
 function indexMain(signup) {
   return `  <section class="hero trade-hero help-hero" aria-labelledby="hero-h">

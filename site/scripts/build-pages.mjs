@@ -16,7 +16,10 @@ export const CHECK = '<svg aria-hidden="true"><use href="#i-check"/></svg>';
 export const ARROW = '<svg aria-hidden="true"><use href="#i-arrow"/></svg>';
 
 /** A whole page: head, sprite, header, the page's own main, footer. */
-export function shell({ slug, title, desc, ref, main, ld = [] }) {
+// Search results show about 155 characters of a description: cut on a word.
+export const clipDesc = (d, n = 155) => { const t = String(d); if (t.length <= n) return t; const c = t.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,;:—–-]\s*$/, '') + '…'; };
+export function shell({ slug, title, desc: fullDesc, ref, main, ld = [] }) {
+  const desc = clipDesc(fullDesc);
   const url = `https://crewdocket.com/${slug}`;
   const signup = `https://app.crewdocket.com/#/signup?ref=${ref}`;
   return `<!doctype html>
@@ -182,7 +185,7 @@ function jobberMain(signup) {
       <div class="qa-side">
         <span class="kicker">Questions</span>
         <h2 class="h2 lit" id="faq-h">Moving questions.</h2>
-        <p class="sub">Stuck on your file? Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a> and we&rsquo;ll look at it with you.</p>
+        <p class="sub">Stuck on your file? Email <a href="mailto:crewdocket@gmail.com">crewdocket@gmail.com</a> and we&rsquo;ll look at it with you.</p>
       </div>
       <div class="faq">
 ${faqHtml(JOBBER_FAQ)}
@@ -204,7 +207,7 @@ ${faqHtml(JOBBER_FAQ)}
 
 export const PAGES = [
   { slug: 'moving-from-jobber', ref: 'site-guide-jobber',
-    title: 'A Jobber alternative built in Canada — move your customers in a minute | CrewDocket',
+    title: 'A Jobber alternative built in Canada | CrewDocket',
     desc: 'Looking for a Jobber alternative in Canada? Bring your client list over in a minute, and run a crew of five for CA$49 a month with texting included. Free during early access, built in Canada.',
     main: jobberMain, ld: [faqLd(JOBBER_FAQ)] }
 ];

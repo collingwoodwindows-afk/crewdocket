@@ -6,6 +6,7 @@
 // The per-trade words below are the only hand-written part; every claim in
 // them is something the app does today.
 import { readFileSync, writeFileSync } from 'node:fs';
+const clipDesc = (d, n = 155) => { const t = String(d); if (t.length <= n) return t; const c = t.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,;:—–-]\s*$/, '') + '…'; };
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -187,7 +188,7 @@ function page(t) {
   const url = `https://crewdocket.com/${t.slug}`;
   const signup = `https://app.crewdocket.com/#/signup?ref=site-trade-${t.key}`;
   const title = `${t.name} software for Canadian crews — CrewDocket`;
-  const desc = `${t.lede.split(' — ')[0].replace(/\.$/, '')}. ${t.name} software built in Canada: quotes, scheduling, crew pay and invoices in one app. Free to start.`;
+  const desc = clipDesc(`${t.name} software built in Canada: quotes, scheduling, crew pay and invoices in one app. ${t.lede.split(' — ')[0].replace(/\.$/, '')}.`);
   const ld = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'CrewDocket',
     applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: 'https://app.crewdocket.com/',
@@ -317,7 +318,7 @@ ${services.map((s) => `        <div class="ps-row"><span>${esc(s.label)}</span><
       <div class="qa-side">
         <span class="kicker">Questions</span>
         <h2 class="h2 lit" id="faq-h">${esc(t.name)} questions.</h2>
-        <p class="sub">More on the <a href="/#questions">main questions page</a>, or email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>.</p>
+        <p class="sub">More on the <a href="/#questions">main questions page</a>, or email <a href="mailto:crewdocket@gmail.com">crewdocket@gmail.com</a>.</p>
       </div>
       <div class="faq">
 ${t.faq.map(([q, a]) => `        <details>\n          <summary>${prose(q)}</summary>\n          <p>${prose(a)}</p>\n        </details>`).join('\n')}
@@ -373,7 +374,13 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
           <li><a href="/whats-new">What&rsquo;s new</a></li>
           <li><a href="/hst-gst-calculator">HST &amp; GST calculator</a></li>
           <li><a href="/free-invoice-maker">Free invoice maker</a></li>
+          <li><a href="/window-cleaning-prices-ontario">Window cleaning prices</a></li>
+          <li><a href="/eavestrough-cleaning-prices-ontario">Eavestrough cleaning prices</a></li>
+          <li><a href="/pressure-washing-prices-ontario">Pressure washing prices</a></li>
           <li><a href="/free-invoice-maker">Free invoice maker</a></li>
+          <li><a href="/window-cleaning-prices-ontario">Window cleaning prices</a></li>
+          <li><a href="/eavestrough-cleaning-prices-ontario">Eavestrough cleaning prices</a></li>
+          <li><a href="/pressure-washing-prices-ontario">Pressure washing prices</a></li>
           <li><a href="/job-price-calculator">Job price calculator</a></li>
         </ul>
       </nav>
@@ -382,7 +389,7 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
         <ul>
           <li><a href="https://app.crewdocket.com/#/signup?ref=site-footer">Start free</a></li>
           <li><a href="https://app.crewdocket.com/">Sign in</a></li>
-          <li><a href="mailto:sam@crewdocket.com">Contact</a></li>
+          <li><a href="mailto:crewdocket@gmail.com">Contact</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/terms">Terms</a></li>
         </ul>

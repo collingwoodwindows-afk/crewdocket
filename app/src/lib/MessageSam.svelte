@@ -17,7 +17,7 @@
 
   async function send() {
     if (busy || text.trim().length < 2) return;
-    if (DEMO) { toast.info('The sample business can’t send messages — email sam@crewdocket.com.'); return; }
+    if (DEMO) { toast.info('The sample business can’t send messages — email crewdocket@gmail.com.'); return; }
     busy = true;
     try {
       await callFunction('supportMessage', { text, phone, route: String(route?.path || location.hash || '').slice(0, 80) });
