@@ -102,9 +102,16 @@ exports.platformOverview = onCall({ timeoutSeconds: 120, memory: '512MiB' }, asy
     db().doc(`clientErrorDays/${CE.dayKey(now)}`).get().catch(() => null)
   ]);
   const errors = errSnap.docs.map((d) => CE.consoleRow(d.id, d.data() || {}, now));
+  // Messages from inside the app (support-fns.js), newest first.
+  const supSnap = await db().collection('supportTickets').orderBy('createdAt', 'desc').limit(30).get().catch(() => ({ docs: [] }));
+  const support = supSnap.docs.map((d) => {
+    const t = d.data() || {};
+    return { id: d.id, business: t.business || '', name: t.name || '', email: t.email || '', phone: t.phone || '',
+      text: t.text || '', route: t.route || '', status: t.status || 'open', createdAt: Number(t.createdAt) || 0 };
+  });
   const errorsToday = errDay && errDay.exists ? (Number(errDay.data().stored) || 0) + (Number(errDay.data().dropped) || 0) : 0;
   logger.info('platformOverview', { uid, businesses: rows.length });
-  return { ok: true, generatedAt: now, truncated: docs.length >= MAX_ORGS, summary: P.summarize(rows, now), rows, errors, errorsToday };
+  return { ok: true, generatedAt: now, truncated: docs.length >= MAX_ORGS, summary: P.summarize(rows, now), rows, errors, errorsToday, support };
 });
 
 exports.platformTexting = onCall(async (request) => {
@@ -147,5 +154,18 @@ exports.platformErrors = onCall(async (request) => {
     ? { resolvedAt: Date.now(), resolvedBy: uid }
     : { resolvedAt: FieldValue.delete(), resolvedBy: FieldValue.delete() });
   logger.info('platformErrors', { uid, id, action });
+  return { ok: true, id, action };
+});
+
+// Close a support message (it stays listed, marked done), or reopen it.
+exports.platformSupport = onCall(async (request) => {
+  const uid = requirePlatformAdmin(request, 'platformSupport');
+  const id = String(request.data?.id || '');
+  const action = String(request.data?.action || '');
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) throw new HttpsError('invalid-argument', 'Which message?');
+  if (action !== 'done' && action !== 'reopen') throw new HttpsError('invalid-argument', 'Unknown action.');
+  const ref = db().doc(`supportTickets/${id}`);
+  if (!(await ref.get()).exists) throw new HttpsError('not-found', 'No such message.');
+  await ref.update({ status: action === 'done' ? 'done' : 'open', handledBy: uid, handledAt: Date.now() });
   return { ok: true, id, action };
 });

@@ -68,6 +68,22 @@
 
   const maxDay = $derived(Math.max(1, ...(data?.summary?.signupsByDay || []).map((d) => d.n)));
 
+  // ── Messages from inside the app (functions/support-fns.js) ──────────
+  let supBusy = $state('');
+  const support = $derived(data?.support || []);
+  const openSupport = $derived(support.filter((t) => t.status !== 'done').length);
+  async function supportAction(t, action) {
+    if (supBusy) return;
+    supBusy = t.id; actError = '';
+    try {
+      await callFunction('platformSupport', { id: t.id, action });
+      t.status = action === 'done' ? 'done' : 'open';
+    } catch (err) {
+      actError = 'That message: ' + (err?.message || 'did not update.');
+    } finally { supBusy = ''; }
+  }
+  const replyMail = (t) => `mailto:${encodeURIComponent(t.email)}?subject=${encodeURIComponent('Re: your message about CrewDocket')}&body=${encodeURIComponent(`Hi ${String(t.name || '').split(' ')[0] || 'there'},\n\n\n\n> ${String(t.text).slice(0, 600).replace(/\n/g, '\n> ')}\n\nSam`)}`;
+
   // ── Crashes on phones (functions/error-fns.js) ───────────────────────
   let showFixed = $state(false);
   let errBusy = $state('');
@@ -249,6 +265,34 @@
         </ul>
       {:else}
         <p class="muted pad">No business has a number or has asked for one yet.</p>
+      {/if}
+    </section>
+
+    <section class="pf-card">
+      <h2>Messages <span class="muted">{n(openSupport)} open</span></h2>
+      <p class="muted">Sent from Help → Message Sam inside the app. Your phone buzzes for each one.</p>
+      {#if support.length}
+        <ul class="errs">
+          {#each support as t (t.id)}
+            <li class:fixed={t.status === 'done'}>
+              <div class="err-top">
+                <span class="err-msg"><b>{t.business || 'A business'}{t.name ? ' · ' + t.name : ''}</b><small>{ago(t.createdAt)}{t.route ? ' · on ' + t.route : ''}</small></span>
+              </div>
+              <p class="sup-text">{t.text}</p>
+              <div class="err-meta">
+                {#if t.email}<a class="pf-btn" href={replyMail(t)}>Reply to {t.email}</a>{/if}
+                {#if t.phone}<a class="pf-btn quiet" href={'sms:' + t.phone}>Text {t.phone}</a>{/if}
+                {#if t.status !== 'done'}
+                  <button class="pf-btn quiet" type="button" disabled={!!supBusy} onclick={() => supportAction(t, 'done')}>Mark done</button>
+                {:else}
+                  <button class="pf-btn quiet" type="button" disabled={!!supBusy} onclick={() => supportAction(t, 'reopen')}>Reopen</button>
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted pad">No messages yet.</p>
       {/if}
     </section>
 
@@ -452,4 +496,5 @@
     .nums li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .nums .ctl { justify-content: flex-start; }
   }
+  .sup-text { margin: 6px 0 8px; white-space: pre-wrap; font-size: var(--t-sm); color: var(--ink-1); }
 </style>

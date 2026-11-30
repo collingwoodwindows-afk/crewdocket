@@ -7,6 +7,7 @@
   // ({ slug?, q?, view? }) — search, the menu under your initials, the sidebar.
   import Modal from './Modal.svelte';
   import Icon from './Icon.svelte';
+  import MessageSam from './MessageSam.svelte';
   import { route, navigate } from './router.svelte.js';
   import { canManage } from './store.svelte.js';
   import { ARTICLES, GROUPS, FINDING, ROUTE_HELP, article, searchHelp, parts } from './help/articles.js';
@@ -157,7 +158,8 @@
           {#if canManage()}<p class="hp-find">{@render text(FINDING)}</p>{/if}
         {/if}
       {/if}
-      <p class="hp-contact">Still stuck? Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>.</p>
+      <MessageSam />
+      <p class="hp-contact">Or email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>.</p>
     </div>
   {/snippet}
 </Modal>
