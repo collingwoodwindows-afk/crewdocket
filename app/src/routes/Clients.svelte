@@ -524,22 +524,23 @@
   );
 </script>
 
-<div class="v2 rise">
-  <header class="hero">
-    <div>
-      <p class="eyebrow"><Icon name="clients" size={14} />Clients · your book</p>
-      <h1>{bookCount} {bookCount === 1 ? 'client' : 'clients'}.<br /><span class="m">{signalCounts.attention ? `${signalCounts.attention} worth a call today` : 'Everyone is looked after'}</span></h1>
+<div class="v2 rise cl">
+  <header class="cl-hero">
+    <div class="cl-title">
+      <p class="cl-eyebrow"><Icon name="clients" size={14} />Client book</p>
+      <h1>{bookCount} {bookCount === 1 ? 'client' : 'clients'}</h1>
+      <p class="cl-sub">{signalCounts.attention ? `${signalCounts.attention} ${signalCounts.attention === 1 ? 'needs' : 'need'} you today. Everyone else is on rhythm.` : 'Everyone is on rhythm. Nothing to chase.'}</p>
     </div>
-    <div class="hero-acts">
-      <button class="btn" type="button" onclick={() => importOpen = true}><Icon name="inbox" size={16} />Import</button>
+    <div class="cl-acts">
+      <button class="cl-ghost" type="button" onclick={() => importOpen = true}><Icon name="inbox" size={16} />Import</button>
       <button class="new-btn" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}><Icon name="plus" size={16} />New client</button>
     </div>
   </header>
 
   {#if store.loadState === 'loading'}
-    <div class="card skel" aria-busy="true">Loading your clients…</div>
+    <div class="cl-card cl-skel" aria-busy="true">Loading your clients…</div>
   {:else if dayOne || !bookCount}
-    <section class="card">
+    <section class="cl-card">
       <EmptyState
         kind="day-one"
         icon="clients"
@@ -558,94 +559,115 @@
       />
     </section>
   {:else}
-    <div class="stats">
-      <div class="stat"><span>Lifetime revenue</span><b class="num">{money(enriched.reduce((s, c) => s + c._revenue, 0))}</b></div>
-      <div class="stat"><span>Owed to you</span><b class="num" class:warn={signalCounts.owed}>{money(enriched.reduce((s, c) => s + c._unpaid, 0))}</b></div>
-      <div class="stat"><span>Due to rebook</span><b class="num">{signalCounts.rebook}</b></div>
-      <div class="stat"><span>On a plan</span><b class="num">{signalCounts.plan}</b></div>
-    </div>
-
-    {#if callList.length}
-      <section class="card" aria-labelledby="call-h">
-        <div class="head">
-          <h2 id="call-h">Worth a call today</h2>
-          <button class="btn ink sm" onclick={() => setFocus('attention')}>See all {signalCounts.attention}</button>
+    <div class="cl-grid">
+      <aside class="cl-rail" aria-label="Filter the book">
+        <div class="cl-ledger">
+          <div><span>Lifetime</span><b class="num">{money(enriched.reduce((s, c) => s + c._revenue, 0))}</b></div>
+          <div><span>Owed</span><b class="num" class:warn={signalCounts.owed}>{money(enriched.reduce((s, c) => s + c._unpaid, 0))}</b></div>
         </div>
-        <div class="calls">
-          {#each callList as c (c.id)}
-            {@const tel = normalizePhone(c.phone || '')}
-            <div class="call">
-              <button class="who" onclick={() => openClient(c.id)}>
-                <span class="av" style="background:{colorFor(c.name)}">{initials(c.name)}</span>
-                <span class="grow"><b>{c.name}</b><span class="why {c._reason?.tone}">{c._reason?.text}</span></span>
-              </button>
-              <div class="acts">
-                {#if tel}
-                  <a class="ic" href="tel:{tel}" aria-label="Call {c.name}"><Icon name="phone" size={16} /></a>
-                  <a class="ic" href="sms:{tel}" aria-label="Text {c.name}"><Icon name="messages" size={16} /></a>
-                {/if}
-                <button class="btn sm" onclick={() => bookFor(c)}>Book</button>
-              </div>
-            </div>
+        <p class="cl-rail-h">View</p>
+        <div class="cl-lenses" role="group" aria-label="Show">
+          <button type="button" class:on={!focus && !activeTag} aria-pressed={!focus && !activeTag} onclick={() => { focus = null; activeTag = null; }}><span>Everyone</span><em class="num">{bookCount}</em></button>
+          {#each focusOptions as o (o.key)}
+            <button type="button" class:on={focus === o.key} aria-pressed={focus === o.key} onclick={() => setFocus(o.key)}><span>{o.label}</span><em class="num">{o.n}</em></button>
           {/each}
         </div>
-      </section>
-    {/if}
+        {#if allTags.length}
+          <p class="cl-rail-h">Tags</p>
+          <div class="cl-tags" role="group" aria-label="Tags">
+            {#each allTags.slice(0, 8) as t (t.tag)}
+              <button type="button" class:on={activeTag === t.tag} aria-pressed={activeTag === t.tag} onclick={() => (activeTag = activeTag === t.tag ? null : t.tag)}>{t.tag}<em class="num">{t.n}</em></button>
+            {/each}
+          </div>
+        {/if}
+      </aside>
 
-    <section class="card book" aria-labelledby="book-h">
-      <div class="tools">
-        <label class="search">
-          <Icon name="search" size={16} />
-          <span class="sr-only">Search clients</span>
-          <input type="search" bind:value={q} placeholder="Search name, phone, address…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
-        </label>
-        <label class="sort">
-          <span class="sr-only">Sort by</span>
-          <select bind:value={sortKey}>
-            {#each sortOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
-          </select>
-        </label>
-      </div>
-      <div class="chips" role="group" aria-label="Show">
-        <button class:on={!focus && !activeTag} aria-pressed={!focus && !activeTag} onclick={() => { focus = null; activeTag = null; }}>Everyone <em class="num">{bookCount}</em></button>
-        {#each focusOptions as o (o.key)}
-          <button class:on={focus === o.key} aria-pressed={focus === o.key} onclick={() => setFocus(o.key)}>{o.label} <em class="num">{o.n}</em></button>
-        {/each}
-        {#each allTags.slice(0, 4) as t (t.tag)}
-          <button class="tag" class:on={activeTag === t.tag} aria-pressed={activeTag === t.tag} onclick={() => (activeTag = activeTag === t.tag ? null : t.tag)}>#{t.tag}</button>
-        {/each}
-      </div>
+      <div class="cl-main">
+        {#if callList.length && !focus && !q}
+          <section class="cl-calls" aria-labelledby="call-h">
+            <div class="cl-row-h">
+              <h2 id="call-h">Worth a call today</h2>
+              <button class="cl-link" type="button" onclick={() => setFocus('attention')}>See all {signalCounts.attention}</button>
+            </div>
+            <ul>
+              {#each callList as c (c.id)}
+                {@const tel = normalizePhone(c.phone || '')}
+                <li class="cl-call">
+                  <button class="cl-call-who" type="button" onclick={() => openClient(c.id)}>
+                    <span class="av" style="background:{colorFor(c.name)}">{initials(c.name)}</span>
+                    <span class="grow"><b>{c.name}</b><span class="why {c._reason?.tone}">{c._reason?.text}</span></span>
+                  </button>
+                  <div class="cl-call-acts">
+                    {#if tel}
+                      <a class="ic" href="tel:{tel}" aria-label="Call {c.name}"><Icon name="phone" size={16} /></a>
+                      <a class="ic" href="sms:{tel}" aria-label="Text {c.name}"><Icon name="messages" size={16} /></a>
+                    {/if}
+                    <button class="cl-book" type="button" onclick={() => bookFor(c)}>Book</button>
+                  </div>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
 
-      <h2 id="book-h" class="sr-only">Client book</h2>
-      <div class="rows">
-        {#each filtered as c (c.id)}
-          <button class="row" class:is-open={Number(drills.clientId) === Number(c.id)}
-            class:is-seen={Number(lastOpened.clientId) === Number(c.id) && Number(drills.clientId) !== Number(c.id)}
-            onclick={() => openClient(c.id)}
-            use:longPress={{ enabled: swipeOn, onHold: () => holdRow(c) }}>
-            <span class="av" style="background:{colorFor(c.name)}">{initials(c.name)}</span>
-            <span class="grow">
-              <b>{c.name}{#if c._vip}<i class="vip" title="Top client">Top</i>{/if}</b>
-              <span>{c.address || c.phone || 'No address yet'}</span>
-            </span>
-            <span class="last">{#if c._reason}<span class="why {c._reason.tone}">{c._reason.text}</span>{:else}{c._last ? `Last visit ${recencyLabel(c._sinceDone)}` : c._jobs ? `${c._jobs} ${c._jobs === 1 ? 'job' : 'jobs'}` : 'No visits yet'}{/if}</span>
-            <span class="amt num">{#if c._revenue || !c._booked}{money(c._revenue)}{:else}{money(c._booked)}<small>{'booked · ' + c._jobs + (c._jobs === 1 ? ' job' : ' jobs')}</small>{/if}</span>
-          </button>
-        {:else}
-          <EmptyState
-            kind="filtered"
-            icon="clients"
-            title={q ? 'No clients match “' + q + '”' : activeTag ? 'No clients tagged “' + activeTag + '”' : 'Nobody needs chasing here'}
-            hint={q ? 'Try a different name, phone, email, or address.' : 'Every client in this view is current.'}
-            actionLabel="Show everyone"
-            onaction={() => { q = ''; focus = null; activeTag = null; }}
-          />
-        {/each}
+        <section class="cl-card cl-book-card" aria-labelledby="book-h">
+          <div class="cl-tools">
+            <label class="cl-search">
+              <Icon name="search" size={16} />
+              <span class="sr-only">Search clients</span>
+              <input type="search" bind:value={q} placeholder="Search name, phone, address…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+            </label>
+            <label class="cl-sort">
+              <span>Sort</span>
+              <select bind:value={sortKey}>
+                {#each sortOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+              </select>
+            </label>
+          </div>
+
+          <h2 id="book-h" class="sr-only">Client book</h2>
+          <div class="cl-cols" aria-hidden="true"><span>Client</span><span>Visit rhythm</span><span class="r">Value</span></div>
+          <div class="cl-rows">
+            {#each filtered as c (c.id)}
+              {@const cad = c._cadence || 330}
+              {@const ratio = c._sinceDone != null ? Math.min(Math.max(c._sinceDone, 0) / cad, 1.5) / 1.5 : 0}
+              {@const tone = recencyTone(c._sinceDone ?? Infinity, c._cadence)}
+              <button class="cl-r" class:is-open={Number(drills.clientId) === Number(c.id)}
+                class:is-seen={Number(lastOpened.clientId) === Number(c.id) && Number(drills.clientId) !== Number(c.id)}
+                onclick={() => openClient(c.id)}
+                use:longPress={{ enabled: swipeOn, onHold: () => holdRow(c) }}>
+                <span class="av" style="background:{colorFor(c.name)}">{initials(c.name)}</span>
+                <span class="cl-who">
+                  <b>{c.name}{#if c._vip}<i class="vip">Top</i>{/if}</b>
+                  <span>{c.address || c.phone || 'No address yet'}</span>
+                </span>
+                <span class="cl-rhythm">
+                  {#if c._sinceDone != null}
+                    <span class="bar {tone}"><span class="fill" style="width:{(ratio * 100).toFixed(1)}%"></span><span class="due" title="Usual gap"></span></span>
+                    <span class="lbl">{#if c._reason}<span class="why {c._reason.tone}">{c._reason.text}</span>{:else}Last visit {recencyLabel(c._sinceDone)}{c._cadence ? ` · every ${Math.round(c._cadence / 7)} wk` : ''}{/if}</span>
+                  {:else}
+                    <span class="lbl">{#if c._reason}<span class="why {c._reason.tone}">{c._reason.text}</span>{:else}{c._jobs ? `${c._jobs} ${c._jobs === 1 ? 'job' : 'jobs'} booked` : 'No visits yet'}{/if}</span>
+                  {/if}
+                </span>
+                <span class="amt num">{#if c._revenue || !c._booked}{money(c._revenue)}{#if c._unpaid}<small class="owed">{money(c._unpaid)} owed</small>{/if}{:else}{money(c._booked)}<small>{'booked · ' + c._jobs + (c._jobs === 1 ? ' job' : ' jobs')}</small>{/if}</span>
+              </button>
+            {:else}
+              <EmptyState
+                kind="filtered"
+                icon="clients"
+                title={q ? 'No clients match “' + q + '”' : activeTag ? 'No clients tagged “' + activeTag + '”' : 'Nobody needs chasing here'}
+                hint={q ? 'Try a different name, phone, email, or address.' : 'Every client in this view is current.'}
+                actionLabel="Show everyone"
+                onaction={() => { q = ''; focus = null; activeTag = null; }}
+              />
+            {/each}
+          </div>
+          {#if filtered.length}
+            <p class="cl-foot num">{filtered.length} shown · {money(totalRevenue)} lifetime{totalUnpaid ? ` · ${money(totalUnpaid)} owed` : ''}</p>
+          {/if}
+        </section>
       </div>
-      {#if filtered.length}
-        <p class="sub sm foot num">{filtered.length} shown · {money(totalRevenue)} lifetime{totalUnpaid ? ` · ${money(totalUnpaid)} owed` : ''}</p>
-      {/if}
-    </section>
+    </div>
   {/if}
 
   <ActionMenu bind:this={ctxMenu} headless items={ctxItems} label="Client actions" />
@@ -654,62 +676,110 @@
 <ClientImport bind:open={importOpen} />
 
 <style>
+  .cl { display: flex; flex-direction: column; gap: 24px; max-width: 1180px; margin: 0 auto; padding: 32px 32px 64px; }
+  .cl-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .cl-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--v2-brand); }
+  .cl-hero h1 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; color: var(--v2-ink); }
+  .cl-sub { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--v2-mute); text-wrap: pretty; }
+  .cl-acts { display: flex; gap: 8px; }
+  .cl-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--v2-line); background: var(--v2-bg); color: var(--v2-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: var(--v2-sh1); }
+  .cl-ghost:hover { border-color: var(--v2-line-2); }
   .new-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; padding: 11px 18px; font: inherit; font-size: 15px; font-weight: 600; background: var(--v2-brand); color: var(--v2-bg); cursor: pointer; box-shadow: var(--v2-sh2); }
   .new-btn:hover { background: var(--v2-brand-ink); }
-  .new-btn:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
-  .row .amt small { display: block; font-size: 12px; font-weight: 500; color: var(--v2-mute); }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .stat { background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: var(--v2-r); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--v2-sh1); }
-  .stat span { font-size: 13px; color: var(--v2-mute); }
-  .stat b { font-size: 26px; letter-spacing: -.02em; }
-  .stat b.warn { color: var(--v2-warn); }
+  .new-btn:focus-visible, .cl-ghost:focus-visible, .cl-r:focus-visible, .cl-lenses button:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
 
-  .calls { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-  .call { display: flex; align-items: center; gap: 10px; border: 1px solid var(--v2-line); border-radius: 14px; padding: 10px 10px 10px 12px; background: var(--v2-bg); }
-  .who { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: var(--v2-ink); text-align: left; cursor: pointer; padding: 0; }
-  .grow { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .grow b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-  .grow > span { font-size: 13px; color: var(--v2-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .why { font-size: 13px; font-weight: 600; color: var(--v2-mute); }
-  .why.red, .why.amber, .why.gold { color: var(--v2-warn); }
-  .why.cobalt { color: var(--v2-brand-ink); }
-  .acts { display: flex; align-items: center; gap: 6px; }
-  .ic { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--v2-line); color: var(--v2-ink); background: var(--v2-bg); }
-  .ic:hover { background: var(--v2-soft); }
-  .av { width: 40px; height: 40px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--v2-bg); }
-  .btn.sm { padding: 6px 12px; font-size: 13px; }
+  .cl-card { background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: var(--v2-r, 20px); box-shadow: var(--v2-sh1); }
+  .cl-skel { padding: 32px; color: var(--v2-mute); }
 
-  .book { gap: 14px; }
-  .tools { display: flex; gap: 10px; }
-  .search { flex: 1; display: flex; align-items: center; gap: 10px; background: var(--v2-soft); border: 1px solid var(--v2-line); border-radius: 12px; padding: 0 14px; color: var(--v2-mute); }
-  .search input { flex: 1; border: 0; background: none; font: inherit; font-size: 15px; padding: 11px 0; color: var(--v2-ink); outline: none; min-width: 0; }
-  .search:focus-within { border-color: var(--v2-brand); }
-  .sort select { height: 100%; border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-bg); font: inherit; font-size: 14px; font-weight: 600; padding: 0 12px; color: var(--v2-ink); }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-  .chips button { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--v2-line); background: var(--v2-bg); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 600; color: var(--v2-ink-2); cursor: pointer; }
-  .chips button.on { background: var(--v2-ink); color: var(--v2-bg); border-color: var(--v2-ink); }
-  .chips button.on em { color: inherit; opacity: .7; }
-  .chips em { font-style: normal; color: var(--v2-mute); font-size: 12px; }
+  .cl-grid { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .cl-rail { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 8px; }
+  .cl-ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--v2-line); border: 1px solid var(--v2-line); border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+  .cl-ledger div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--v2-bg); }
+  .cl-ledger span { font-size: 12px; color: var(--v2-mute); }
+  .cl-ledger b { font-size: 18px; letter-spacing: -.02em; color: var(--v2-ink); }
+  .cl-ledger b.warn { color: var(--v2-warn); }
+  .cl-rail-h { margin: 8px 0 0; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--v2-mute); }
+  .cl-lenses, .cl-tags { display: flex; flex-direction: column; gap: 2px; }
+  .cl-lenses button, .cl-tags button { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border: 1px solid transparent; border-radius: 12px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--v2-ink-2); text-align: left; cursor: pointer; }
+  .cl-lenses button:hover, .cl-tags button:hover { background: var(--v2-soft); }
+  .cl-lenses button.on, .cl-tags button.on { background: var(--v2-bg); border-color: var(--v2-line); box-shadow: var(--v2-sh1); color: var(--v2-ink); font-weight: 600; }
+  .cl-lenses em, .cl-tags em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--v2-mute); }
+  .cl-lenses button.on em { color: var(--v2-brand); }
 
-  .rows { display: flex; flex-direction: column; }
-  .row { display: flex; align-items: center; gap: 14px; padding: 12px 6px; border: 0; border-top: 1px solid var(--v2-line); background: none; font: inherit; color: var(--v2-ink); text-align: left; cursor: pointer; border-radius: 0; }
-  .row:first-child { border-top: 0; }
-  .row:hover, .row.is-open { background: var(--v2-soft); }
-  .row.is-seen { background: var(--v2-brand-soft); }
-  .row .last { width: 220px; flex: none; font-size: 13px; color: var(--v2-mute); text-align: right; }
-  .row .amt { width: 90px; flex: none; text-align: right; font-weight: 700; }
-  .vip { font-style: normal; font-size: 11px; font-weight: 700; color: var(--v2-brand-ink); background: var(--v2-brand-soft); border-radius: 999px; padding: 1px 7px; }
-  .foot { text-align: center; margin: 0; }
+  .cl-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .cl-row-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .cl-row-h h2 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; color: var(--v2-ink); }
+  .cl-link { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--v2-brand); cursor: pointer; }
+  .cl-calls ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .cl-call { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: 16px; box-shadow: var(--v2-sh1); }
+  .cl-call-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+  .cl-call-who .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cl-call-who b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--v2-ink); }
+  .cl-call-acts { display: flex; align-items: center; gap: 4px; }
+  .cl-call-acts .ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--v2-ink-2); }
+  .cl-call-acts .ic:hover { background: var(--v2-soft); color: var(--v2-ink); }
+  .cl-book { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--v2-line); background: var(--v2-bg); font: inherit; font-size: 13px; font-weight: 600; color: var(--v2-ink); cursor: pointer; }
+  .cl-book:hover { border-color: var(--v2-brand); color: var(--v2-brand); }
 
-  @media (max-width: 900px) {
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .row .last { display: none; }
-  }
-  @media (max-width: 560px) {
-    .stat b { font-size: 22px; }
-    .call { flex-wrap: wrap; }
-    .call .who { flex-basis: 100%; }
-    .call .acts { flex: 1; justify-content: flex-end; }
-    .row .amt { width: auto; }
+  .av { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--v2-bg); }
+  .why { font-size: 12.5px; font-weight: 600; color: var(--v2-mute); }
+  .why.red { color: var(--v2-warn); }
+  .why.amber, .why.gold { color: var(--v2-warn); }
+  .why.cobalt, .why.green { color: var(--v2-brand); }
+
+  .cl-tools { display: flex; gap: 8px; padding: 14px; border-bottom: 1px solid var(--v2-line); }
+  .cl-search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 42px; border-radius: 12px; background: var(--v2-soft); color: var(--v2-mute); }
+  .cl-search:focus-within { background: var(--v2-bg); box-shadow: 0 0 0 2px var(--v2-brand); }
+  .cl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--v2-ink); }
+  .cl-sort { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; height: 42px; border: 1px solid var(--v2-line); border-radius: 12px; font-size: 13px; color: var(--v2-mute); }
+  .cl-sort select { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--v2-ink); cursor: pointer; padding-right: 8px; }
+
+  .cl-cols, .cl-r { display: grid; grid-template-columns: 38px minmax(0, 1.3fr) minmax(0, 1fr) 120px; gap: 14px; align-items: center; }
+  .cl-cols { padding: 10px 18px; font-size: 12px; font-weight: 600; color: var(--v2-mute); border-bottom: 1px solid var(--v2-line); }
+  .cl-cols span:first-child { grid-column: 1 / 3; }
+  .cl-cols .r { text-align: right; }
+  .cl-rows { display: flex; flex-direction: column; }
+  .cl-r { width: 100%; padding: 12px 18px; border: 0; border-bottom: 1px solid var(--v2-line); background: none; font: inherit; text-align: left; color: inherit; cursor: pointer; transition: background .15s var(--v2-ease, ease); }
+  .cl-r:last-child { border-bottom: 0; }
+  .cl-r:hover { background: var(--v2-canvas); }
+  .cl-r.is-open { background: var(--v2-brand-soft); }
+  .cl-r.is-seen { box-shadow: inset 3px 0 0 var(--v2-line-2); }
+  .cl-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cl-who b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--v2-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cl-who > span { font-size: 13px; color: var(--v2-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vip { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--v2-brand-soft); color: var(--v2-brand-ink); }
+  .cl-rhythm { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bar { position: relative; display: block; height: 6px; border-radius: 99px; background: var(--v2-soft); overflow: hidden; }
+  .bar .fill { display: block; height: 100%; border-radius: 99px; background: var(--v2-brand); }
+  .bar.amber .fill, .bar.red .fill { background: var(--v2-warn); }
+  .bar.gray .fill { background: var(--v2-line-2); }
+  .bar .due { position: absolute; top: 0; bottom: 0; left: 66.6%; width: 2px; background: var(--v2-ink); opacity: .25; }
+  .cl-rhythm .lbl { font-size: 12.5px; color: var(--v2-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .amt { text-align: right; font-size: 15px; font-weight: 650; letter-spacing: -.01em; color: var(--v2-ink); }
+  .amt small { display: block; font-size: 12px; font-weight: 500; color: var(--v2-mute); }
+  .amt small.owed { color: var(--v2-warn); font-weight: 600; }
+  .cl-foot { margin: 0; padding: 12px 18px; border-top: 1px solid var(--v2-line); font-size: 13px; color: var(--v2-mute); }
+
+  @media (max-width: 960px) {
+    .cl { padding: 20px 16px 120px; gap: 18px; }
+    .cl-hero { align-items: flex-start; }
+    .cl-acts { width: 100%; }
+    .cl-acts > * { flex: 1; justify-content: center; }
+    .cl-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .cl-rail { position: static; min-width: 0; }
+    .cl-call-who .grow { flex: 1; }
+    .cl-sort > span { display: none; }
+    .cl-rail-h { display: none; }
+    .cl-lenses, .cl-tags { flex-direction: row; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; gap: 6px; }
+    .cl-tags { display: none; }
+    .cl-lenses button { flex: none; border-color: var(--v2-line); background: var(--v2-bg); border-radius: 99px; padding: 8px 14px; }
+    .cl-lenses button.on { background: var(--v2-ink); border-color: var(--v2-ink); color: var(--v2-bg); }
+    .cl-lenses button.on em { color: var(--v2-bg); opacity: .7; }
+    .cl-ledger { margin-bottom: 4px; }
+    .cl-calls ul { grid-template-columns: 1fr; }
+    .cl-cols { display: none; }
+    .cl-r { grid-template-columns: 38px minmax(0, 1fr) auto; row-gap: 8px; padding: 14px; }
+    .cl-rhythm { grid-column: 2 / 4; grid-row: 2; }
+    .cl-tools { padding: 10px; }
   }
 </style>
