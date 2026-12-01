@@ -1,4 +1,5 @@
 import './app.css';
+import './v2.css';
 import { mount } from 'svelte';
 // ─── Identity ───
 // The boot-failure screen and the error report both name the PRODUCT (class P
