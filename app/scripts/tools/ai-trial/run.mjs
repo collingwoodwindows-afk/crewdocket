@@ -44,7 +44,7 @@ async function token(email) {
 }
 
 useCliLogin('collingwoodwindows@gmail.com');
-admin.initializeApp({ projectId: 'crewdocket' });
+admin.initializeApp({ projectId: 'crewdocket', serviceAccountId: 'crewdocket@appspot.gserviceaccount.com' });   // signs the custom token through IAM with the CLI login
 const idToken = await token('collingwoodwindows@gmail.com');
 
 for (const name of (process.argv[2] ? [process.argv[2]] : Object.keys(SCENARIOS))) {
