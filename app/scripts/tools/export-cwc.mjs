@@ -68,11 +68,13 @@ async function get(token, url, init = {}) {
   return j;
 }
 
+const enc = (path) => path.split('/').map(encodeURIComponent).join('/');   // thread ids are phone numbers: '+' must not become a space
+
 async function listCollection(token, path) {
   const docs = [];
   let page = '';
   do {
-    const j = await get(token, `${BASE}/${path}?pageSize=300${page ? '&pageToken=' + encodeURIComponent(page) : ''}`);
+    const j = await get(token, `${BASE}/${enc(path)}?pageSize=300${page ? '&pageToken=' + encodeURIComponent(page) : ''}`);
     for (const d of j.documents || []) docs.push({ id: d.name.split('/').pop(), ...fromRestFields(d.fields) });
     page = j.nextPageToken || '';
   } while (page);
@@ -80,7 +82,7 @@ async function listCollection(token, path) {
 }
 
 async function subcollections(token, docPath) {
-  const j = await get(token, `${BASE}/${docPath}:listCollectionIds`, { method: 'POST', body: JSON.stringify({ pageSize: 100 }) });
+  const j = await get(token, `${BASE}/${enc(docPath)}:listCollectionIds`, { method: 'POST', body: JSON.stringify({ pageSize: 100 }) });
   return j.collectionIds || [];
 }
 
@@ -121,7 +123,7 @@ async function main() {
     collections[c] = docs;
     lines.push(`${c}: ${docs.length}`);
     // Subcollections (e.g. a thread's messages), sampled from the first doc.
-    const subs = docs.length ? await subcollections(token, `${c}/${docs[0].id}`) : [];
+    const subs = [...new Set((await Promise.all(docs.slice(0, 5).map((d) => subcollections(token, `${c}/${d.id}`)))).flat())];
     for (const s of subs) {
       let n = 0;
       for (const d of docs) {
