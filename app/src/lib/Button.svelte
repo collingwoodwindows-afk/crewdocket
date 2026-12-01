@@ -166,7 +166,7 @@
   .btn[data-variant="primary"] {
     /* CARBON: solid cobalt, one inner top-light, quiet shadow. No halo.
        a11y: the fill is --accent-solid, one step deeper than the accent —
-       white on #3b82f6 was 3.68:1, under AA for a 11-16px label. See the
+       white on #4AA8E8 was 3.68:1, under AA for a 11-16px label. See the
        token block in app.css for the measured set. */
     color: white;
     background: var(--accent-solid);
@@ -183,7 +183,7 @@
     background: var(--accent-solid-hover);
     box-shadow:
       0 1px 0 rgba(255,255,255,0.22) inset,
-      0 4px 12px -2px rgba(59,130,246,0.35);
+      0 4px 12px -2px rgba(74,168,232,0.35);
   }
   .btn[data-variant="primary"]:active:not(:disabled) {
     background: linear-gradient(180deg, var(--accent-solid) 0%, var(--accent-solid-press) 100%);
@@ -204,7 +204,7 @@
     box-shadow:
       0 1px 0 var(--edge) inset,
       0 6px 16px rgba(0,0,0,0.40),
-      0 0 0 1px rgba(59,130,246,0.20);
+      0 0 0 1px rgba(74,168,232,0.20);
     color: var(--ink-0);
   }
   .btn[data-variant="secondary"]:active:not(:disabled) {

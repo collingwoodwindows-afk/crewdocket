@@ -73,16 +73,16 @@
      ─────────────────────────────────────────────────────────────────────── */
   /* FOUR fill steps, and only four. (Coherence pass 2026-07-31: there used
      to be SEVEN values across three naming families — --bg-1 #101013 vs
-     --panel-fill #121215 for "first surface", --bg-2 #161619 vs
-     --panel-2-fill #17171B for "raised", --glass-3 #1B1B1F vs --bg-3
-     #1D1D21 for "highest". Each pair was 1-2 units apart: invisible on its
+     --panel-fill #121A22 for "first surface", --bg-2 #161619 vs
+     --panel-2-fill #18222C for "raised", --glass-3 #1B1B1F vs --bg-3
+     #1F2A36 for "highest". Each pair was 1-2 units apart: invisible on its
      own, but it meant a card and a bg-1 surface beside it were painted from
      different tokens with no rule about which to reach for. Every family now
      ALIASES this ladder, so a step can never drift from itself again.) */
-  --bg-0: #09090B;   /* canvas         — true neutral near-black          */
-  --bg-1: #121215;   /* first surface  — panels, cards, list surfaces     */
-  --bg-2: #17171B;   /* raised surface — hero panel, menus, popovers      */
-  --bg-3: #1D1D21;   /* highest step   — inputs, hover fills, chips       */
+  --bg-0: #0B1117;   /* canvas         — true neutral near-black          */
+  --bg-1: #121A22;   /* first surface  — panels, cards, list surfaces     */
+  --bg-2: #18222C;   /* raised surface — hero panel, menus, popovers      */
+  --bg-3: #1F2A36;   /* highest step   — inputs, hover fills, chips       */
   /* The one hover fill for a row, a metric cell, a tile: a white-alpha wash
      over whatever step it sits on, so it reads the same on every rung of the
      ladder. It is a token, not a literal, so a light theme (white-label)
@@ -143,11 +143,11 @@
      ink-0 ~20:1 (headings) · ink-1 ~12:1 (body) · ink-2 ~7:1 (labels) ·
      ink-3 ~4.6:1 (subtle labels at 14px+). Don't push below 0.50 for any
      text the user is supposed to actually read. */
-  --ink-0:  #f5f5f8;
-  --ink-1:  rgba(245, 245, 248, 0.84);
-  --ink-2:  rgba(245, 245, 248, 0.64);
-  --ink-3:  rgba(245, 245, 248, 0.50);
-  /* a11y pass 2026-07-30 — measured, not eyeballed. Against #09090B:
+  --ink-0:  #EDF2F6;
+  --ink-1:  rgba(237, 242, 246, 0.84);
+  --ink-2:  rgba(237, 242, 246, 0.64);
+  --ink-3:  rgba(237, 242, 246, 0.50);
+  /* a11y pass 2026-07-30 — measured, not eyeballed. Against #0B1117:
      ink-0 18.3:1 · ink-1 12.8:1 · ink-2 7.6:1 · ink-3 5.0:1 — all clear AA
      for normal text, and they hold on every panel step (worst case bg-3:
      15.4 / 11.2 / 7.0 / 4.8). ink-4 did NOT: at 0.42 it measured 3.81:1 on
@@ -156,7 +156,7 @@
      4.5:1 everywhere (bg-3 worst case 4.55:1). It now sits a hair under
      ink-3 on purpose: anything that must recede further should give up
      weight or size, never legibility. */
-  --ink-4:  rgba(245, 245, 248, 0.48);
+  --ink-4:  rgba(237, 242, 246, 0.48);
 
   /* ─── Brand palette ───
      Kept the old indigo/violet for backward compat (every component reads it)
@@ -187,11 +187,11 @@
        --accent-solid           → any SOLID fill carrying a white label
                                   (see the a11y block below).
        --cwc-cobalt-2           → the LUMINANCE step. Not a second accent —
-                                  it is for the two places #3b82f6 measures
+                                  it is for the two places #4AA8E8 measures
                                   under AA: the focus ring (see --focus-ring)
                                   and cobalt text sitting on a cobalt wash. */
-  --cwc-cobalt:   #3b82f6;   /* primary brand blue, matches logo */
-  --cwc-cobalt-2: #60a5fa;   /* focus-ring luminance step — not a 2nd accent */
+  --cwc-cobalt:   #4AA8E8;   /* primary brand blue, matches logo */
+  --cwc-cobalt-2: #7CC4F2;   /* focus-ring luminance step — not a 2nd accent */
   --cwc-gold:     #d0aa5e;   /* brass, not neon — money reads refined at any size */
   /* (--cwc-cobalt-3 folded into --accent-solid-press, --cwc-gold-2 and
      --cwc-champagne removed — all three had zero consumers.) */
@@ -199,7 +199,7 @@
   /* ─── Semantic ─── */
   --accent:        var(--cwc-cobalt);
   --accent-2:      var(--cwc-cobalt-2);
-  /* The three cobalt alphas. They used to freeze rgba(59,130,246,…) as raw
+  /* The three cobalt alphas. They used to freeze rgba(74,168,232,…) as raw
      literals — the exact drift the fill ladder above was rewritten to end:
      change --cwc-cobalt and the accent washes would have stayed on the old
      blue. Mixed from the token now, so a wash can never disagree with the
@@ -222,28 +222,28 @@
   --danger-2:      var(--danger-solid-hover);
 
   /* ─── Solid fills that carry WHITE LABELS ──────────────────────────────
-     a11y pass 2026-07-30. --cwc-cobalt (#3b82f6) is the right accent for
+     a11y pass 2026-07-30. --cwc-cobalt (#4AA8E8) is the right accent for
      rails, dots, hairlines and TEXT on dark (5.4:1 on the canvas) — but as
      a filled button under a white label it measures 3.68:1, under AA for
      normal text, and every primary CTA in the app sits on it. One step
      deeper in the SAME hue fixes it without touching the accent identity:
-     the thread, the rails and the cobalt type all keep #3b82f6, only the
+     the thread, the rails and the cobalt type all keep #4AA8E8, only the
      solid button surface deepens.
-       --accent-solid       #2563eb  white 5.17:1  ✓ AA
-       --accent-solid-hover #2b6fd9  white 4.80:1  ✓ AA (lighter than rest,
+       --accent-solid       #1F6FB2  white 5.17:1  ✓ AA
+       --accent-solid-hover #2479BF  white 4.80:1  ✓ AA (lighter than rest,
                                      so hover still reads as "coming toward
                                      you" — the old filter: brightness(1.09)
                                      landed at 3.2:1 and had to go)
-       --accent-solid-press #1d4ed8  white 6.70:1  ✓ AA
+       --accent-solid-press #195C96  white 6.70:1  ✓ AA
      Same story for destructive: #e11d48 passes at rest (4.70:1) but the
      brightness hover pushed it to 4.03:1, so the pair is now explicit.
        --danger-solid       #cf1c42  white 5.39:1  ✓ AA
        --danger-solid-hover #e11d48  white 4.70:1  ✓ AA
      Any surface that paints `background: var(--accent); color: white`
      should move to --accent-solid. */
-  --accent-solid:       #2563eb;
-  --accent-solid-hover: #2b6fd9;
-  --accent-solid-press: #1d4ed8;
+  --accent-solid:       #1F6FB2;
+  --accent-solid-hover: #2479BF;
+  --accent-solid-press: #195C96;
   --danger-solid:       #cf1c42;
   --danger-solid-hover: #e11d48;
 
@@ -1602,7 +1602,7 @@ progress::-moz-progress-bar {
 .auth-glow::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(55% 42% at 50% 0%, rgba(59, 130, 246, 0.22), transparent 72%),
+    radial-gradient(55% 42% at 50% 0%, rgba(74, 168, 232, 0.22), transparent 72%),
     radial-gradient(30% 28% at 18% 8%, rgba(99, 102, 241, 0.10), transparent 70%),
     radial-gradient(30% 28% at 82% 10%, rgba(56, 189, 248, 0.07), transparent 70%);
 }

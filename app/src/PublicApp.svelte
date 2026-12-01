@@ -364,7 +364,7 @@
   .made-with a:hover { color: var(--ink-1); background: rgba(255,255,255,0.04); }
   .made-with b { font-weight: 600; color: var(--ink-2); }
   .mw-mark { width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 11px 11px no-repeat, linear-gradient(180deg, #232429, #0c0c0f); }
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 11px 11px no-repeat, linear-gradient(180deg, #1F2A36, #0D141B); }
 
   /* ─── Loading / missing / failed ───
      Copies BundlePublic's state vocabulary verbatim: the brand mark and a

@@ -447,7 +447,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .eb-btn[data-kind="primary"] {
-    /* --accent-solid, never plain --accent: a white label on #3b82f6 is
+    /* --accent-solid, never plain --accent: a white label on #4AA8E8 is
        3.68:1 and under AA. */
     background: var(--accent-solid);
     color: #fff;

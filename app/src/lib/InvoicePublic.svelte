@@ -1133,8 +1133,8 @@
     background: var(--panel-2-fill);
   }
   /* Pay-by-card CTA — the primary money action when a Stripe link exists.
-     --accent-solid (not --cwc-cobalt): white-on-#2563eb clears AA at 5.17:1,
-     white-on-#3b82f6 does not. Solid fill, 1px inner top-light, no halo. */
+     --accent-solid (not --cwc-cobalt): white-on-#1F6FB2 clears AA at 5.17:1,
+     white-on-#4AA8E8 does not. Solid fill, 1px inner top-light, no halo. */
   .doc-pay-cta {
     display: flex;
     flex-direction: column;
@@ -1491,8 +1491,8 @@
        the pane bars ask for exact colour and degrade to an empty outline. */
     .doc-mark {
       background: #fff !important;
-      border: 1.5px solid #1d4ed8 !important;
-      color: #1d4ed8 !important;
+      border: 1.5px solid #195C96 !important;
+      color: #195C96 !important;
     }
     /* Money stays cobalt-ink; the rest is black. */
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }

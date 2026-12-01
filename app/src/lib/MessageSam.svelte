@@ -56,7 +56,7 @@
   .ms textarea, .ms-phone { width: 100%; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg-0); color: var(--ink-0); font: inherit; font-size: 16px; padding: 10px 12px; }
   .ms textarea { resize: vertical; min-height: 96px; }
   .ms-acts { display: flex; gap: 8px; }
-  .ms-send { appearance: none; border: 0; border-radius: var(--r-sm); background: var(--cwc-cobalt, #2563eb); color: #fff; font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; cursor: pointer; }
+  .ms-send { appearance: none; border: 0; border-radius: var(--r-sm); background: var(--cwc-cobalt, #1F6FB2); color: #fff; font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; cursor: pointer; }
   .ms-send:disabled { opacity: .5; cursor: default; }
   .ms-cancel { appearance: none; background: none; border: 0; color: var(--ink-3); font: inherit; min-height: 44px; padding: 0 10px; cursor: pointer; }
   .ms-done { margin: 0; font-size: var(--t-sm); color: var(--ink-1); display: flex; gap: 8px; align-items: center; }

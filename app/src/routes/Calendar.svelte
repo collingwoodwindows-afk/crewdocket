@@ -2289,7 +2289,7 @@
       transition-duration: 0ms;
     }
     .today-btn:hover {
-      background: rgba(59,130,246,0.20);
+      background: rgba(74,168,232,0.20);
       border-color: var(--accent);
       transition-duration: 0ms;
     }
@@ -2708,7 +2708,7 @@
   .wk { display: contents; }
   /* Something in hand → the board's own rules go cobalt. This is the drop
      affordance: structure, not light. */
-  .cal.live-drag .day { cursor: copy; border-color: rgba(59,130,246,0.30); }
+  .cal.live-drag .day { cursor: copy; border-color: rgba(74,168,232,0.30); }
 
   .day {
     position: relative;
@@ -2754,7 +2754,7 @@
      cobalt too. Wins over everything: while something is in the air there
      must be exactly one unmistakable answer to "where will this land". */
   .day.drop-target {
-    background: rgba(59,130,246,0.16) !important;
+    background: rgba(74,168,232,0.16) !important;
     box-shadow: inset 0 0 0 2px var(--accent) !important;
   }
   .day.drop-target .day-num { color: var(--cwc-cobalt-2); }
@@ -3054,7 +3054,7 @@
     transition: background var(--d-norm) var(--ease-out), border-color var(--d-norm) var(--ease-out);
   }
   @media (hover: hover) {
-    .rec-book:hover { background: rgba(59,130,246,0.20); border-color: var(--accent); transition-duration: 0ms; }
+    .rec-book:hover { background: rgba(74,168,232,0.20); border-color: var(--accent); transition-duration: 0ms; }
   }
 
   /* `.empty` / `.empty-icon` deleted — the day panel renders
@@ -3117,14 +3117,14 @@
   }
   /* Something in hand → the ledger's rules go cobalt, same language as the
      month. */
-  .hourgrid.has-drag .hour-row { cursor: copy; border-top-color: rgba(59,130,246,0.30); }
+  .hourgrid.has-drag .hour-row { cursor: copy; border-top-color: rgba(74,168,232,0.30); }
   .hour-row.drop-target {
-    background: rgba(59,130,246,0.12);
+    background: rgba(74,168,232,0.12);
     box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent-edge);
   }
   .hour-row.drop-target .hour-label { color: var(--cwc-cobalt-2); }
   /* Two or more jobs in one hour — a whisper of cobalt, the count is on the label. */
-  .hour-row.concurrent { background: rgba(59,130,246,0.035); }
+  .hour-row.concurrent { background: rgba(74,168,232,0.035); }
   @media (hover: hover) {
     .hour-row:hover { background: rgba(255,255,255,0.02); transition-duration: 0ms; }
   }
@@ -3465,7 +3465,7 @@
     transition: background var(--d-norm) var(--ease-out), border-color var(--d-norm) var(--ease-out);
   }
   @media (hover: hover) {
-    .sj-confirm:hover:not(:disabled) { background: rgba(59,130,246,0.20); border-color: var(--accent); transition-duration: 0ms; }
+    .sj-confirm:hover:not(:disabled) { background: rgba(74,168,232,0.20); border-color: var(--accent); transition-duration: 0ms; }
   }
   .sj-confirm:disabled { opacity: 0.55; cursor: default; }
   .sj-confirm:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -3504,7 +3504,7 @@
     min-height: 52px;
     border: 1px dashed var(--accent-edge);
     border-radius: var(--r-md);
-    background: rgba(59,130,246,0.045);
+    background: rgba(74,168,232,0.045);
     min-width: 0;
   }
   .sg-time {

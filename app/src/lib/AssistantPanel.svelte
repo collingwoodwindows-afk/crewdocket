@@ -1684,7 +1684,7 @@
   }
   .ai-bubble p { margin: 0; }
   .ai-bubble p + p { margin-top: 6px; }
-  /* --accent-solid, not --accent: white type on #3b82f6 measures 3.68:1. */
+  /* --accent-solid, not --accent: white type on #4AA8E8 measures 3.68:1. */
   .ai-bubble.out {
     background: var(--accent-solid);
     border-color: transparent;

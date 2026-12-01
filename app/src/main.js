@@ -407,12 +407,12 @@ function renderBootFailure() {
     'max-width:380px',
     'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%)',
     'width:calc(100% - 40px)',
-    'background:#121215',
+    'background:#121A22',
     'border:1px solid rgba(255,255,255,0.08)',
     'border-radius:14px',
     'padding:22px 20px',
     'font:400 13px/1.5 Geist,Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif',
-    'color:rgba(245,245,248,0.64)',
+    'color:rgba(237,242,246,0.64)',
     '-webkit-font-smoothing:antialiased'
   ].join(';');
 
@@ -421,12 +421,12 @@ function renderBootFailure() {
   const dot = document.createElement('span');
   dot.style.cssText = `width:7px;height:7px;border-radius:50%;flex:none;background:${offline ? '#f59e0b' : '#ef4444'}`;
   const statusLabel = document.createElement('span');
-  statusLabel.style.cssText = 'font-size:11.5px;font-weight:600;color:rgba(245,245,248,0.50)';
+  statusLabel.style.cssText = 'font-size:11.5px;font-weight:600;color:rgba(237,242,246,0.50)';
   statusLabel.textContent = offline ? 'No connection' : 'Load failed';
   status.append(dot, statusLabel);
 
   const h = document.createElement('h1');
-  h.style.cssText = 'margin:0 0 8px;font-size:19px;font-weight:600;letter-spacing:-0.01em;color:rgba(245,245,248,0.84)';
+  h.style.cssText = 'margin:0 0 8px;font-size:19px;font-weight:600;letter-spacing:-0.01em;color:rgba(237,242,246,0.84)';
   const app_ = productName();
   h.textContent = offline ? `${app_} can't reach the network` : `${app_} didn't finish loading`;
 
@@ -442,7 +442,7 @@ function renderBootFailure() {
   btn.style.cssText = [
     'width:100%',
     'min-height:44px',
-    'background:#2563eb',
+    'background:#1F6FB2',
     'color:#fff',
     'border:0',
     'border-radius:10px',
@@ -745,12 +745,12 @@ function showUpdateReady() {
     'z-index:1250',
     'display:flex;align-items:center;gap:10px',
     'padding:5px 5px 5px 13px',
-    'background:#17171B',
+    'background:#18222C',
     'border:1px solid rgba(255,255,255,0.11)',
     'border-radius:10px',
     'box-shadow:0 8px 28px -10px rgba(0,0,0,0.7)',
     'font:400 12.5px/1 Geist,Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif',
-    'color:rgba(245,245,248,0.84)',
+    'color:rgba(237,242,246,0.84)',
     'max-width:calc(100vw - 32px)',
     reduced
       ? 'transform:translateX(-50%)'
@@ -758,7 +758,7 @@ function showUpdateReady() {
   ].join(';');
 
   const dot = document.createElement('span');
-  dot.style.cssText = 'width:5px;height:5px;border-radius:50%;background:#3b82f6;flex:none';
+  dot.style.cssText = 'width:5px;height:5px;border-radius:50%;background:#4AA8E8;flex:none';
 
   const label = document.createElement('span');
   label.style.cssText = 'font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
@@ -770,7 +770,7 @@ function showUpdateReady() {
   reload.style.cssText = [
     'min-height:44px',
     'padding:0 14px',
-    'background:#2563eb',
+    'background:#1F6FB2',
     'color:#fff',
     'border:0',
     'border-radius:8px',
@@ -789,7 +789,7 @@ function showUpdateReady() {
     'min-width:44px;min-height:44px',
     'background:none',
     'border:0',
-    'color:rgba(245,245,248,0.50)',
+    'color:rgba(237,242,246,0.50)',
     'font:400 17px/1 -apple-system,system-ui,sans-serif',
     'cursor:pointer',
     'flex:none',

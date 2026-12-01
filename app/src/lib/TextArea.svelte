@@ -79,7 +79,7 @@
   .field-control:hover { border-color: var(--line-2); }
   .field-control:focus-within {
     border-color: var(--accent);
-    background: rgba(59, 130, 246, 0.05);
+    background: rgba(74, 168, 232, 0.05);
     box-shadow: 0 0 0 3px var(--accent-glow);
   }
   .field.has-error .field-control { border-color: var(--negative); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.20); }

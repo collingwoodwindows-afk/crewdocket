@@ -1039,9 +1039,9 @@
     /* Brand mark drawn with borders so it survives "background graphics off". */
     .brand-mark {
       background: #fff !important;
-      border: 1.5px solid #1d4ed8 !important;
+      border: 1.5px solid #195C96 !important;
       box-shadow: none !important;
-      color: #1d4ed8 !important;
+      color: #195C96 !important;
     }
     /* The hero used to print as a grey slab. On paper it becomes an open
        hairline-ruled band — same structure, no ink. */

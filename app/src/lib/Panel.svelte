@@ -134,8 +134,8 @@
     box-shadow: var(--panel-shadow);
   }
   /* --accent, not --cwc-cobalt-2. The app had two accent blues in play: this
-     seam and SegmentedTabs' active underline used #60a5fa while the row-hover
-     rail in app.css used #3b82f6, so a cobalt-toned panel containing a tab
+     seam and SegmentedTabs' active underline used #7CC4F2 while the row-hover
+     rail in app.css used #4AA8E8, so a cobalt-toned panel containing a tab
      strip and a hover row showed three different "the accent" blues at once.
      cobalt-2 exists for the focus ring's measured contrast requirement and
      nothing else. */

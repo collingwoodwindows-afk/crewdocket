@@ -166,7 +166,7 @@
      a shadow on the wrapper so the icon and the well are enclosed. */
   .field-control:focus-within {
     border-color: var(--accent);
-    background: rgba(59, 130, 246, 0.06);
+    background: rgba(74, 168, 232, 0.06);
     box-shadow:
       inset 0 1px 2px rgba(0,0,0,0.22),
       0 0 0 2px var(--focus-ring),

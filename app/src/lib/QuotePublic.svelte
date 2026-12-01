@@ -1575,9 +1575,9 @@
     background: currentColor;
     flex-shrink: 0;
   }
-  .doc-stamp[data-stage="draft"]    { color: var(--cwc-cobalt-2); background: rgba(59,130,246,0.10); border: 1px solid rgba(59,130,246,0.28); }
-  .doc-stamp[data-stage="sent"]     { color: var(--cwc-cobalt-2); background: rgba(59,130,246,0.10); border: 1px solid rgba(59,130,246,0.28); }
-  .doc-stamp[data-stage="viewed"]   { color: var(--cwc-cobalt-2); background: rgba(59,130,246,0.10); border: 1px solid rgba(59,130,246,0.28); }
+  .doc-stamp[data-stage="draft"]    { color: var(--cwc-cobalt-2); background: rgba(74,168,232,0.10); border: 1px solid rgba(74,168,232,0.28); }
+  .doc-stamp[data-stage="sent"]     { color: var(--cwc-cobalt-2); background: rgba(74,168,232,0.10); border: 1px solid rgba(74,168,232,0.28); }
+  .doc-stamp[data-stage="viewed"]   { color: var(--cwc-cobalt-2); background: rgba(74,168,232,0.10); border: 1px solid rgba(74,168,232,0.28); }
   .doc-stamp[data-stage="accepted"] { color: var(--green); background: rgba(76,183,130,0.10); border: 1px solid rgba(76,183,130,0.30); }
   .doc-stamp[data-stage="declined"] { color: var(--negative); background: rgba(221,122,110,0.10); border: 1px solid rgba(221,122,110,0.30); }
   .doc-stamp[data-stage="expired"]  { color: var(--ink-3); background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
@@ -2428,8 +2428,8 @@
 
     .doc-mark {
       background: #fff !important;
-      border: 1.5px solid #1d4ed8 !important;
-      color: #1d4ed8 !important;
+      border: 1.5px solid #195C96 !important;
+      color: #195C96 !important;
     }
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }
     .doc-amount, .doc-grand span:last-child, .doc-dep-row span:last-child { color: #0a4ea0 !important; }

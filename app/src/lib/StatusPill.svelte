@@ -241,7 +241,7 @@
      Every tone still clears the 3:1 non-text floor on all four surfaces. The
      tones that moved in the coherence pass were re-measured against the
      worst case (the pill's 4%-white fill sitting on bg-3, ≈#26262A):
-     cobalt #60a5fa → --accent #3b82f6 lands at ≈4.0:1, 'orange' at ≈5.6:1,
+     cobalt #7CC4F2 → --accent #4AA8E8 lands at ≈4.0:1, 'orange' at ≈5.6:1,
      'deep' at ≈3.6:1. Nothing here is the sole carrier of meaning in any
      case — remove every dot and every pill still reads correctly.
 

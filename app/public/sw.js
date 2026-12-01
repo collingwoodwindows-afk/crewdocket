@@ -776,15 +776,15 @@ function offlineDocument() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#0B1117">
 <meta name="color-scheme" content="dark">
 <title>CrewDocket — no signal</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: #09090B;
-    color: rgba(245,245,248,0.84);
+    background: #0B1117;
+    color: rgba(237,242,246,0.84);
     /* No @font-face here on purpose. This document is only ever served when
        the cache is EMPTY — nothing is stored, so Geist isn't either, and
        declaring a face we cannot load would just cost a failed request on a
@@ -799,7 +799,7 @@ function offlineDocument() {
   }
   .card {
     width: 100%; max-width: 380px;
-    background: #121215;
+    background: #121A22;
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 14px;
     padding: 22px 20px;
@@ -812,31 +812,31 @@ function offlineDocument() {
   }
   .label {
     font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em;
-    color: rgba(245,245,248,0.50);
+    color: rgba(237,242,246,0.50);
   }
-  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; color: rgba(245,245,248,0.84); }
-  p { margin: 0 0 14px; font-size: 13px; color: rgba(245,245,248,0.64); }
+  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; color: rgba(237,242,246,0.84); }
+  p { margin: 0 0 14px; font-size: 13px; color: rgba(237,242,246,0.64); }
   .rule { height: 1px; background: rgba(255,255,255,0.07); margin: 16px 0; }
   ul { margin: 0; padding: 0; list-style: none; }
   li {
     display: flex; gap: 9px; align-items: flex-start;
-    font-size: 12.5px; color: rgba(245,245,248,0.64);
+    font-size: 12.5px; color: rgba(237,242,246,0.64);
     padding: 5px 0;
   }
   li::before {
     content: ""; width: 5px; height: 5px; border-radius: 50%;
-    background: #3b82f6; flex: none; margin-top: 7px;
+    background: #4AA8E8; flex: none; margin-top: 7px;
   }
-  li.off::before { background: rgba(245,245,248,0.24); }
+  li.off::before { background: rgba(237,242,246,0.24); }
   button {
     margin-top: 18px; width: 100%; min-height: 44px;
-    background: #2563eb; color: #fff;
+    background: #1F6FB2; color: #fff;
     border: 0; border-radius: 10px;
     font: inherit; font-size: 13px; font-weight: 600;
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
-  button:active { background: #1d4ed8; }
-  .foot { margin: 12px 0 0; font-size: 11.5px; color: rgba(245,245,248,0.50); text-align: center; }
+  button:active { background: #195C96; }
+  .foot { margin: 12px 0 0; font-size: 11.5px; color: rgba(237,242,246,0.50); text-align: center; }
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: 0.35 } }
   @media (prefers-reduced-motion: reduce) {
     .dot { animation: none; }

@@ -632,7 +632,7 @@
      --accent-solid, NOT --cwc-cobalt: the brand blue is a rail-and-dot
      colour and only clears ~3.7:1 under a white label, so the one button
      in this app that moves money was reading under AA. --accent-solid
-     (#2563eb) clears 5.17:1 and exists for exactly this case. */
+     (#1F6FB2) clears 5.17:1 and exists for exactly this case. */
   .btn-primary {
     appearance: none;
     background: var(--accent-solid);

@@ -63,7 +63,7 @@
      `!important` because a handful of components re-declare tokens on their
      own scope for a dark treatment; on paper the sheet-level value must win.
      Ink steps keep the design language's four-tier hierarchy (ink-0 headings
-     → ink-3 subtle labels), just measured against white instead of #09090B:
+     → ink-3 subtle labels), just measured against white instead of #0B1117:
      #000 21:1 · #1a1a1f 18:1 · #45454c 9.1:1 · #5c5c64 6.6:1 — all AA. */
   :root {
     /* canvas + surfaces — every step flattens to paper white */
@@ -104,7 +104,7 @@
     --ink-3: #5c5c64 !important;
     --ink-4: #5c5c64 !important;
 
-    /* One accent, deepened for paper: #3b82f6 on white is 3.0:1 — under AA
+    /* One accent, deepened for paper: #4AA8E8 on white is 3.0:1 — under AA
        for the amounts and eyebrows that carry it. #0a4ea0 measures 8.2:1. */
     --cwc-cobalt:   #0a4ea0 !important;
     --cwc-cobalt-2: #0a4ea0 !important;

@@ -2001,7 +2001,7 @@
      Deleted, on purpose. This page carried its own `.empty` / `.empty-head` /
      `.empty-sub` / `.empty-act` — a weaker copy of `lib/EmptyState.svelte`
      with no live region, no kind weighting, no <420px CTA stack, and a
-     hardcoded rgba(59,130,246,0.18) hover literal where a token belongs. The
+     hardcoded rgba(74,168,232,0.18) hover literal where a token belongs. The
      block now renders through the shared component. */
 
   /* ═══════════ LOADING ═══════════

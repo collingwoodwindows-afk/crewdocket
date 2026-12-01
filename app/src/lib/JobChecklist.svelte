@@ -139,6 +139,6 @@
     background: var(--bg-3, rgba(255,255,255,0.03)); border: 1px solid var(--line-2); border-radius: var(--r-md, 10px);
     color: var(--ink-0); font: inherit; font-size: 16px; line-height: 1.5;
   }
-  .ck-text:focus { outline: none; border-color: var(--cobalt, #3b82f6); }
+  .ck-text:focus { outline: none; border-color: var(--cobalt, #4AA8E8); }
   .ck-acts { display: flex; justify-content: flex-end; gap: 8px; }
 </style>

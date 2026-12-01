@@ -69,7 +69,7 @@
   // WordPress and GoDaddy all take it in an "embed code" or HTML block.
   const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const buttonCode = $derived(url
-    ? `<a href="${escAttr(url)}" style="display:inline-block;padding:14px 22px;border-radius:10px;background:#2563eb;color:#ffffff;font:600 16px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none">Request a quote</a>`
+    ? `<a href="${escAttr(url)}" style="display:inline-block;padding:14px 22px;border-radius:10px;background:#1F6FB2;color:#ffffff;font:600 16px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none">Request a quote</a>`
     : '');
   async function copyButton() {
     if (buttonCode) await copyText(buttonCode, 'Website button code');

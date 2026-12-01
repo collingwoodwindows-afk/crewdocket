@@ -1305,7 +1305,7 @@
   .nav-link.active {
     color: var(--ink-0);
     font-weight: 600;
-    background: rgba(59,130,246,0.12);
+    background: rgba(74,168,232,0.12);
   }
   .nav-link.active::before {
     content: '';
@@ -1375,7 +1375,7 @@
     .foot-link:hover :global(svg) { color: var(--ink-1); }
   }
   .foot-link:active { color: var(--ink-0); background: rgba(255,255,255,0.07); }
-  .foot-link.active { color: var(--ink-0); font-weight: 600; background: rgba(59,130,246,0.12); }
+  .foot-link.active { color: var(--ink-0); font-weight: 600; background: rgba(74,168,232,0.12); }
   .foot-link.active :global(svg) { color: var(--cwc-cobalt-2); }
 
   /* Brand mark — the CrewDocket mark + the business's wordmark. */
@@ -1392,7 +1392,7 @@
     border-radius: 6px;
     /* The CrewDocket mark on its dark tile — the app icon's drawing
        (scripts/tools/render-icons.mjs), as on the sign-in card. */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 16px 16px no-repeat, linear-gradient(180deg, #232429, #0c0c0f);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 16px 16px no-repeat, linear-gradient(180deg, #1F2A36, #0D141B);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
     position: relative;
     flex-shrink: 0;
@@ -1642,7 +1642,7 @@
   .uw-short { display: none; }
   .update-dismiss {
     appearance: none;
-    background: rgba(59,130,246,0.14);
+    background: rgba(74,168,232,0.14);
     border: none;
     color: var(--accent);
     width: 18px;
@@ -1655,9 +1655,9 @@
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .update-dismiss:hover { background: rgba(59,130,246,0.28); }
+    .update-dismiss:hover { background: rgba(74,168,232,0.28); }
   }
-  .update-dismiss:active { background: rgba(59,130,246,0.28); }
+  .update-dismiss:active { background: rgba(74,168,232,0.28); }
   @keyframes chipIn { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .update-chip, .offline-chip { animation: none; }
@@ -2415,7 +2415,7 @@
     outline-offset: -2px;
   }
   .ms-tile.active {
-    background: rgba(59,130,246,0.12);
+    background: rgba(74,168,232,0.12);
     border-color: var(--accent-edge);
     color: var(--ink-0);
   }

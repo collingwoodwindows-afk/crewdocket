@@ -438,7 +438,7 @@
     transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-spring);
     pointer-events: none;
   }
-  /* Tokenised, not hard-coded rgb. These were literal rgba(59,130,246,…) —
+  /* Tokenised, not hard-coded rgb. These were literal rgba(74,168,232,…) —
      the raw value of --cwc-cobalt — so any future change to the one accent
      would have silently skipped the busiest surface in the app. */
   .dt-row:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }

@@ -2437,7 +2437,7 @@
      Deleted. This page carried the fullest hand-rolled copy of
      `lib/EmptyState.svelte` — mark-less block, primary + ghost CTA pair, and
      its own <=720px stacking rule — reimplemented in three places with a
-     hardcoded rgba(59,130,246,0.18) hover literal instead of a token. All
+     hardcoded rgba(74,168,232,0.18) hover literal instead of a token. All
      three now render the component, which brings the live region, the kind
      weighting, the 44px touch floor and the <420px CTA stack with it. */
 
