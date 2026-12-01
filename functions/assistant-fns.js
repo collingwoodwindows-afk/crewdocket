@@ -33,14 +33,14 @@ exports.aiChat = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds: 120, 
   let response;
   try {
     response = await AI.client({ timeout: 100000 }).beta.messages.create({
-      model: AI.model(),
-      max_tokens: 8000,
+      model: AI.modelFor(checked.messages),
+      max_tokens: 4000,
       betas: ['server-side-fallback-2026-07-01', 'thinking-binding-controls-2026-08-01'],
       fallbacks: 'default',
       // Thinking stays on; a block that no longer matches its conversation
       // (a thread cut short on the device) is dropped rather than failing.
       thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },
-      output_config: { effort: 'medium' },
+      output_config: { effort: 'low' },   // commands, not essays: thinks only when it has to
       cache_control: { type: 'ephemeral' },
       system: A.SYSTEM,
       tools: A.TOOLS,

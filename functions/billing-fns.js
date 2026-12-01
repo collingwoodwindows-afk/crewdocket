@@ -45,6 +45,10 @@ const BILLING_CURRENCY = defineString('BILLING_CURRENCY', { default: 'cad' });
 
 const db = () => admin.firestore();
 const open = () => BILLING_OPEN.value() === 'true';
+// CrewDocket's own team never pays for CrewDocket: a business owned by one of
+// the platform admins (the same list /platform uses) is on the house.
+const PLATFORM_ADMIN_UIDS = defineString('PLATFORM_ADMIN_UIDS', { default: '' });
+const onTheHouse = (org) => !!org.ownerUid && String(PLATFORM_ADMIN_UIDS.value() || '').split(',').map((u) => u.trim()).includes(org.ownerUid);
 const keyOk = () => /^(sk|rk)_(live|test)_/.test(String(STRIPE_SECRET_KEY.value() || '').trim());
 const stripe = () => createStripe({ secretKey: String(STRIPE_SECRET_KEY.value() || '').trim(), apiBase: STRIPE_API_BASE.value() });
 const back = () => `${String(APP_ORIGIN.value()).replace(/\/+$/, '')}/#/settings?s=set-plan`;
@@ -62,7 +66,7 @@ exports.billingStatus = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request)
     ok: true, open: true, configured: keyOk(),
     priceCents: B.priceCents(BILLING_MONTHLY_CENTS.value()), currency: currency(),
     hasCustomer: !!(org.billing && org.billing.customerId),
-    ...B.planState(org, Date.now())
+    ...B.planState(onTheHouse(org) ? { ...org, billing: { ...(org.billing || {}), free: true } } : org, Date.now())
   };
 });
 

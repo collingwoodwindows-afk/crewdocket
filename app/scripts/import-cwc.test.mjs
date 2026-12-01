@@ -8,7 +8,8 @@
 // name for leads. The write itself runs on the emulators in import-cwc.e2e.mjs.
 
 import { loadStore } from './tools/ssr-store.mjs';
-import { planImport } from './tools/import-cwc.mjs';
+import { planImport, rosterFromRecords, planTexts } from './tools/import-cwc.mjs';
+import { fromRestDoc } from './tools/export-cwc.mjs';
 
 let pass = 0;
 const failures = [];
@@ -68,6 +69,30 @@ eq(plan.shared.crewRoster[0].key, 'jordan', 'the owner who signed up stays first
 ok(new Set(plan.shared.crewRoster.map((p) => (p.key || p.name).toLowerCase())).size === plan.shared.crewRoster.length, 'nobody is on the roster twice');
 ok(plan.counters.quotes >= 1000 && plan.counters.clients >= plan.counts.clients, 'counters only move forward', JSON.stringify(plan.counters));
 ok(plan.report.dropped.someLegacyThing === 3, 'what has no home here is reported, not silently lost', JSON.stringify(plan.report.dropped));
+
+
+// ── Crew from the records (CWC kept no roster) ───────────────────────────
+const crew = rosterFromRecords({
+  jobs: [{ cleaner: 'Duk' }, { cleaner: 'duk' }, { cleaner: 'Duk' }, { cleaner: 'Chris, Shiro' }, { cleaner: 'Me' }],
+  cleanerExtras: [{ cleanerName: 'Kevin' }], payoutRecords: [{ crewMember: 'Chris' }]
+});
+ok(JSON.stringify(crew.map((c) => c.name)) === JSON.stringify(['Duk', 'Chris', 'Shiro', 'Kevin']), 'crew: busiest first, most-used spelling, owner left out', JSON.stringify(crew));
+ok(crew.every((c) => c.role === 'cleaner' && c.key === c.name.toLowerCase()), 'crew: keyed by lowercase name');
+
+// ── Text history ─────────────────────────────────────────────────────────
+const tx = planTexts({ threads: [
+  { id: '+17055550100', phone: '+17055550100', smsOptOut: true, lastMsgAt: { __ts: '2026-11-01T12:00:00Z' },
+    _messages: [{ id: 'SM1', body: 'STOP', direction: 'in' }], _consentEvents: [{ id: 'SM1', action: 'opt-out' }] },
+  { id: '+17055550101', phone: '+17055550101', _messages: [{ id: 'SM2', body: 'hi' }, { id: 'SM3', body: 'yo' }] }
+] }, 'ORG');
+ok(tx.counts.threads === 2 && tx.counts.messages === 3 && tx.counts.optOuts === 1, 'texts: counts', JSON.stringify(tx.counts));
+ok(tx.docs.some((d) => d.path === 'threads/+17055550100' && d.row.smsOptOut === true && d.row.org === 'ORG'), 'texts: an opt-out follows the number');
+ok(tx.docs.some((d) => d.path === 'threads/+17055550100/consentEvents/SM1'), 'texts: the STOP record moves too');
+ok(tx.docs.every((d) => !('_messages' in d.row) && !('id' in d.row)), 'texts: no export bookkeeping in the rows');
+
+// ── REST backups convert ─────────────────────────────────────────────────
+const rest = fromRestDoc({ name: 'projects/x/databases/(default)/documents/cwc/data', fields: { jobs: { arrayValue: { values: [{ mapValue: { fields: { id: { integerValue: '7' }, total: { doubleValue: 220.5 } } } }] } } } });
+ok(rest.jobs[0].id === 7 && rest.jobs[0].total === 220.5, 'export: a REST backup reads as plain JSON');
 
 console.log(`import cwc (plan): ${pass} passed, ${failures.length} failed`);
 if (failures.length) {

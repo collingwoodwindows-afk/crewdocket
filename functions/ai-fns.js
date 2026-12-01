@@ -50,7 +50,7 @@ exports.aiQuoteDraft = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds:
   let response;
   try {
     response = await AI.client({ timeout: 80000 }).beta.messages.create({
-      model: AI.model(),
+      model: photos.blocks.length ? AI.model() : AI.fastModel(),
       max_tokens: 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',

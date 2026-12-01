@@ -21,6 +21,9 @@ const Anthropic = require('@anthropic-ai/sdk');
 
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 const AI_MODEL = defineString('AI_MODEL', { default: 'claude-sonnet-5-5' });
+// Everyday turns (typed or spoken commands, lookups, drafts) go to the fast,
+// cheap model; only screenshots and receipts get the bigger one.
+const AI_MODEL_FAST = defineString('AI_MODEL_FAST', { default: 'claude-haiku-5-5' });
 const AI_API_BASE = defineString('AI_API_BASE', { default: '' });
 const SDK = Anthropic.default || Anthropic;
 const db = () => admin.firestore();
@@ -28,6 +31,13 @@ const db = () => admin.firestore();
 const apiKey = () => String(ANTHROPIC_API_KEY.value() || '').trim();
 const configured = () => /^sk-ant-/.test(apiKey());
 const model = () => String(AI_MODEL.value() || 'claude-sonnet-5-5');
+const fastModel = () => String(AI_MODEL_FAST.value() || 'claude-haiku-5-5');
+/** The model for a conversation: the big one only when the latest turn carries a picture. */
+function modelFor(messages) {
+  const last = Array.isArray(messages) ? [...messages].reverse().find((m) => m && m.role === 'user') : null;
+  const pic = last && Array.isArray(last.content) && last.content.some((b) => b && (b.type === 'image' || b.type === 'document'));
+  return pic ? model() : fastModel();
+}
 
 function client({ timeout = 60000 } = {}) {
   const base = String(AI_API_BASE.value() || '').trim();
@@ -100,4 +110,4 @@ async function guard(org, feature, cap) {
   if (!(await allow(org, feature, cap))) throw new HttpsError('resource-exhausted', 'daily-cap', { reason: 'daily-cap' });
 }
 
-module.exports = { ANTHROPIC_API_KEY, SDK, configured, model, client, allow, meter, platformOff, aiHttpsError, guard, monthKey, dayKey };
+module.exports = { ANTHROPIC_API_KEY, SDK, configured, model, fastModel, modelFor, client, allow, meter, platformOff, aiHttpsError, guard, monthKey, dayKey };
