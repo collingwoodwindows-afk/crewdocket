@@ -183,3 +183,17 @@ Anthropic). AI runs on Sonnet 5.5.
 - New AI write tool mark_job_done (server schema + client preview + markJobDone).
 - Pure logic in functions/lib/sidekick.js, tests in functions/test/sidekick.test.cjs. Needs a claimed texting number and ANTHROPIC_API_KEY for the AI half.
 - Inbound email leads still TODO (needs Postmark/Mailgun inbound domain).
+
+## Moving CWC Pro into CrewDocket (ready 2026-11-30; run after the v0 redesign)
+Rehearsed on the emulator with the real 2026-11-30 export: 316 clients, 261 jobs, 206 invoices, 39 quotes, 28 leads, 5 campaigns, 26 drafts, 40 crew extras, 3 payouts, pay rates, 235 text conversations / 700 messages / 32 opt-outs (kept opted out), crew Duk, Chris, Shiro, Kevin, Ian. Kept whole in meta/legacy: 3 commercial contracts, 1 Dazzle contractor batch. Not moved: 153 web-form leads CWC never brought in (still in CWC pendingLeads), the activity log.
+
+Go-live, in order (one evening, ~1 hour):
+1. Stop using CWC Pro for the night (no new jobs/texts there, or they're left behind).
+2. Target business: a CrewDocket business with NO records (the import refuses one that has any). Sign up "Collingwood Window Cleaning" fresh if Sam's current org has test data.
+3. Fresh export (read-only on CWC):  node app/scripts/tools/export-cwc.mjs --out C:\Users\culle\Documents\cwc-export-<date>
+4. Dry run, then write:  node app/scripts/tools/import-cwc.mjs --data <dir>\cwc-data.json --quotes <dir>\cwc-quotes.json --collections <dir>\collections.json --org <orgId> --project crewdocket --live  [then add --write]
+   (needs Application Default Credentials for firebase-admin on the PC, or run from a Cloud Shell)
+5. Texting number: move CWC's Twilio number into the CrewDocket business's subaccount (same Twilio login) and point its webhook at twilioInbound, so customers keep texting the same number. Then set it as settings.texting.number.
+6. Crew: Settings → Team → join codes for Duk, Chris, Shiro, Kevin; set Ian's role to sales.
+7. Check: Comms shows the conversations, opted-out numbers show as opted out, an old invoice opens, next invoice number follows the old ones.
+8. Leave CWC Pro up read-only (old invoice/quote links customers have still open there; old text photos live in its storage).
