@@ -62,6 +62,15 @@ function context() {
   };
 }
 
+// The code that carries out a confirmed card. Fetched as soon as the
+// assistant loads, not on the Confirm tap: a page opened before an app update
+// would otherwise ask for a file the update replaced and get the HTML page
+// back ("text/html is not a valid JavaScript MIME type").
+let actionsMod = null;
+const loadActions = () => (actionsMod ||= import('./aiActions.js').catch((e) => { actionsMod = null; throw e; }));
+if (typeof window !== 'undefined') setTimeout(() => { loadActions().catch(() => {}); }, 400);
+const STALE = /MIME type|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i;
+
 function createAi() {
   const saved = load();
   let api = saved.api;                       // what the model sees (append-only)
@@ -69,11 +78,11 @@ function createAi() {
   let messages = $state(saved.ui);           // what the panel shows
   let busy = $state(false);
   let error = $state(null);
-  let pendingPreviews = $state([]);
+  let pendingPreviews = $state(Array.isArray(saved.pending) ? saved.pending : []);
   let configured = $state(/** @type {boolean|null} */ (null));
 
   function save() {
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ api, ui: messages, notes })); }
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ api, ui: messages, notes, pending: pendingPreviews })); }
     catch (_) {
       // Photos can outgrow session storage: keep the words, drop the pictures from the saved copy.
       try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ api: [], ui: messages.map((m) => ({ ...m, content: (m.content || []).filter((b) => b.type !== 'image') })), notes: [] })); } catch (_) { /* nothing */ }
@@ -175,9 +184,23 @@ function createAi() {
     const p = pendingPreviews[idx];
     busy = true;
     try {
-      const { execute } = await import('./aiActions.js');
+      let execute;
+      try { ({ execute } = await loadActions()); }
+      catch (e) {
+        // The app updated under this page. Keep the card (it's saved with the
+        // chat) and reload onto the new version; it's still there to confirm.
+        if (STALE.test(String(e?.message || e)) && !sessionStorage.getItem('cd.aiReloaded')) {
+          save();
+          try { sessionStorage.setItem('cd.aiReloaded', '1'); } catch (_) {}
+          error = 'CrewDocket just updated — reloading. Tap Confirm again after.';
+          setTimeout(() => location.reload(), 600);
+          return;
+        }
+        throw e;
+      }
+      try { sessionStorage.removeItem('cd.aiReloaded'); } catch (_) {}
       const out = await execute(p.action, p.input);
-      pendingPreviews.splice(idx, 1);
+      pendingPreviews.splice(pendingPreviews.findIndex((x) => x.id === p.id), 1);
       messages.push({ role: 'assistant', content: [{ type: 'text', text: `✓ ${p.summary}` }], confirmedAction: { action: p.action, message: out?.message || 'Done' } });
       notes.push(`I confirmed: ${p.summary}.`);
       save();

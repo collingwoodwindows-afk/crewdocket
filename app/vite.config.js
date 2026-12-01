@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { resolve } from 'node:path';
 
 // The customer-facing share pages (?share=… quote and invoice links) are a
 // separate branch of the app; crew phones should not preload them.
@@ -53,6 +54,30 @@ function stripHtmlComments(html) {
 // string that stopped being edited on 2026-10-13 — every deploy after that
 // reached nobody whose browser already had the app, until they cleared it.
 // This stamps a fresh VERSION into dist/sw.js at the end of every build.
+// Keep the LAST builds' code files. A phone with the app open during a deploy
+// still runs the old build; when it lazily asks for one of its own chunks
+// (the assistant's Confirm, a page it hasn't opened yet) that file has to
+// still be there — otherwise hosting answers with index.html and the import
+// dies with "text/html is not a valid JavaScript MIME type". So the build no
+// longer wipes dist/assets; it only clears files older than two weeks.
+function keepRecentAssets() {
+  let dir = '';
+  return {
+    name: 'keep-recent-assets',
+    apply: 'build',
+    configResolved(config) { dir = resolve(config.root, config.build.outDir, 'assets'); },
+    async buildStart() {
+      const { readdirSync, statSync, rmSync, existsSync } = await import('node:fs');
+      if (!existsSync(dir)) return;
+      const cutoff = Date.now() - 14 * 86400000;
+      for (const f of readdirSync(dir)) {
+        const p = resolve(dir, f);
+        try { if (statSync(p).mtimeMs < cutoff) rmSync(p, { force: true }); } catch { /* gone */ }
+      }
+    }
+  };
+}
+
 function stampServiceWorker() {
   let outDir = 'dist';
   return {
@@ -140,7 +165,7 @@ function bootGraph() {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [svelte(), bootGraph(), stampServiceWorker()],
+  plugins: [svelte(), bootGraph(), stampServiceWorker(), keepRecentAssets()],
   // DEV ONLY. The sample server (5320) and the emulator server (5321, --mode
   // emulators) run side by side from this folder; sharing one deps cache, a
   // re-bundle by either left the other's open pages asking for a bundle hash
@@ -163,7 +188,7 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: { include: ['firebase/storage', 'svelte/animate'] },
   build: {
     outDir: 'dist',
-    emptyOutDir: true,
+    emptyOutDir: false,   // see keepRecentAssets()
     target: 'es2020',
     sourcemap: false,
     rollupOptions: {
