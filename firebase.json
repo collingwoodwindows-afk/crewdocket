@@ -3,127 +3,305 @@
     {
       "site": "crewdocket-demo",
       "public": "app/dist-demo",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-      "rewrites": [{ "source": "**", "destination": "/index.html" }],
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ],
       "headers": [
         {
           "source": "**",
           "headers": [
-            { "key": "X-Content-Type-Options", "value": "nosniff" },
-            { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-            { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-            { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            }
           ]
         },
         {
           "source": "/@(|index.html)",
-          "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ]
         },
         {
           "source": "/sw.js",
           "headers": [
-            { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
-            { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, max-age=0" }
+            {
+              "key": "Content-Type",
+              "value": "application/javascript; charset=utf-8"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, must-revalidate, max-age=0"
+            }
           ]
         },
         {
           "source": "/assets/**",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
         }
       ]
     },
     {
       "site": "crewdocket",
       "public": "app/dist",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
       "rewrites": [
-        { "source": "/s/**", "function": { "functionId": "sharePage", "region": "us-central1" } },
-        { "source": "/r/**", "function": { "functionId": "sharePage", "region": "us-central1" } },
-        { "source": "/cal/**", "function": { "functionId": "calendarFeed", "region": "us-central1" } },
-        { "source": "**", "destination": "/index.html" }
+        {
+          "source": "/s/**",
+          "function": {
+            "functionId": "sharePage",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/r/**",
+          "function": {
+            "functionId": "sharePage",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/cal/**",
+          "function": {
+            "functionId": "calendarFeed",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
       ],
       "headers": [
         {
           "source": "**",
           "headers": [
-            { "key": "X-Content-Type-Options", "value": "nosniff" },
-            { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-            { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            }
           ]
         },
         {
           "source": "/@(|index.html)",
-          "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ]
         },
         {
           "source": "/manifest.json",
           "headers": [
-            { "key": "Content-Type", "value": "application/manifest+json" },
-            { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+            {
+              "key": "Content-Type",
+              "value": "application/manifest+json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, must-revalidate"
+            }
           ]
         },
         {
           "source": "/sw.js",
           "headers": [
-            { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
-            { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, max-age=0" },
-            { "key": "Service-Worker-Allowed", "value": "/" }
+            {
+              "key": "Content-Type",
+              "value": "application/javascript; charset=utf-8"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, must-revalidate, max-age=0"
+            },
+            {
+              "key": "Service-Worker-Allowed",
+              "value": "/"
+            }
           ]
         },
         {
           "source": "/assets/**",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
         }
       ]
     },
     {
       "site": "docket-landing",
       "public": "site",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "**/*.md", "**/*.mjs", "**/*.source.html", "scripts/**"],
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "**/*.md",
+        "**/*.mjs",
+        "**/*.source.html",
+        "scripts/**"
+      ],
       "cleanUrls": true,
       "trailingSlash": false,
       "redirects": [
-        { "source": "/pricing", "destination": "/#pricing", "type": 301 },
-        { "source": "/faq", "destination": "/#questions", "type": 301 },
-        { "source": "/signup", "destination": "https://app.crewdocket.com/#/signup", "type": 302 },
-        { "source": "/login", "destination": "https://app.crewdocket.com/", "type": 302 }
+        {
+          "source": "/pricing",
+          "destination": "/#pricing",
+          "type": 301
+        },
+        {
+          "source": "/faq",
+          "destination": "/#questions",
+          "type": 301
+        },
+        {
+          "source": "/signup",
+          "destination": "https://app.crewdocket.com/#/signup",
+          "type": 302
+        },
+        {
+          "source": "/login",
+          "destination": "https://app.crewdocket.com/",
+          "type": 302
+        }
       ],
       "headers": [
         {
+          "source": "/_next/static/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        },
+        {
           "source": "**",
           "headers": [
-            { "key": "X-Content-Type-Options", "value": "nosniff" },
-            { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-            { "key": "X-Frame-Options", "value": "DENY" },
-            { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'" },
-            { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Security-Policy",
+              "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+            },
+            {
+              "key": "Permissions-Policy",
+              "value": "camera=(), microphone=(), geolocation=()"
+            }
           ]
         },
         {
           "source": "**/*.html",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=0, must-revalidate"
+            }
+          ]
         },
         {
           "source": "/@(|privacy|terms)",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=0, must-revalidate"
+            }
+          ]
         },
         {
           "source": "/@(styles|js|assets)/**",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
         },
         {
           "source": "/@(favicon.svg|apple-touch-icon.png|icon-192.png|icon-512.png|og.jpg|site.webmanifest|robots.txt|sitemap.xml)",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=3600"
+            }
+          ]
         },
         {
           "source": "/site.webmanifest",
-          "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }]
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/manifest+json"
+            }
+          ]
         }
       ]
     }
   ],
   "functions": [
-    { "source": "functions", "codebase": "default", "runtime": "nodejs22", "ignore": ["node_modules", "test", ".git"] }
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        "test",
+        ".git"
+      ]
+    }
   ],
   "firestore": {
     "rules": "firestore.rules",
@@ -133,11 +311,23 @@
     "rules": "storage.rules"
   },
   "emulators": {
-    "auth": { "port": 9099 },
-    "functions": { "port": 5001 },
-    "firestore": { "port": 8080 },
-    "storage": { "port": 9199 },
-    "hosting": { "port": 5340 },
-    "ui": { "enabled": false }
+    "auth": {
+      "port": 9099
+    },
+    "functions": {
+      "port": 5001
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "storage": {
+      "port": 9199
+    },
+    "hosting": {
+      "port": 5340
+    },
+    "ui": {
+      "enabled": false
+    }
   }
 }

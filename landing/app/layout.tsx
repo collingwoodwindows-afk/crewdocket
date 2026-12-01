@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
@@ -10,11 +9,27 @@ export const metadata: Metadata = {
   title: 'CrewDocket — Zero-typing office software for Canadian outdoor crews',
   description:
     'Paste a screenshot of a customer text, tap a prompt, or text your CrewDocket number. AI creates the client, prices the quote with provincial HST, books the job and builds the Interac e-Transfer invoice.',
-  generator: 'v0.app',
+  metadataBase: new URL('https://crewdocket.com'),
+  alternates: { canonical: '/' },
   icons: {
     icon: '/crewdocket-mark.svg',
+    apple: '/apple-icon.png',
   },
+  verification: { google: 'qMbBN-ZZEZH3N-rtfuJHvoNBfCB75p63o-v3-3FVFGA' },
+  openGraph: {
+    type: 'website',
+    siteName: 'CrewDocket',
+    url: 'https://crewdocket.com/',
+    title: 'CrewDocket — zero-typing office software for Canadian outdoor crews',
+    description: 'Paste a screenshot, tap a prompt or text your CrewDocket number. AI books the job, prices it with the right tax and builds the invoice.',
+    images: [{ url: '/og.jpg', width: 2400, height: 1260 }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
 }
+
+// The same structured data the old page carried (search results).
+const LD = "{\"@context\":\"https://schema.org\",\"@graph\":[\n    {\"@type\":\"Organization\",\"@id\":\"https://crewdocket.com/#org\",\"name\":\"CrewDocket\",\"url\":\"https://crewdocket.com/\",\"logo\":\"https://crewdocket.com/icon-512.png\",\"email\":\"crewdocket@gmail.com\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\"Collingwood\",\"addressRegion\":\"ON\",\"addressCountry\":\"CA\"}},\n    {\"@type\":\"SoftwareApplication\",\"name\":\"CrewDocket\",\"url\":\"https://app.crewdocket.com/\",\"applicationCategory\":\"BusinessApplication\",\"operatingSystem\":\"Web\",\"description\":\"Quotes customers accept from their phone, a schedule your crew can read, crew pay and invoices, in one app for outdoor service crews. Built in Canada.\",\"publisher\":{\"@id\":\"https://crewdocket.com/#org\"}}\n  ]}"
+
 
 export const viewport: Viewport = {
   colorScheme: 'light',
@@ -29,8 +44,8 @@ export default function RootLayout({
   return (
     <html lang="en-CA" className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
       <body className="font-sans antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LD }} />
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )
