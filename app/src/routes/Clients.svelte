@@ -531,21 +531,31 @@
       <h1>{bookCount} {bookCount === 1 ? 'client' : 'clients'}.<br /><span class="m">{signalCounts.attention ? `${signalCounts.attention} worth a call today` : 'Everyone is looked after'}</span></h1>
     </div>
     <div class="hero-acts">
-      <button class="btn" onclick={() => (importOpen = true)}><Icon name="inbox" size={16} />Import</button>
-      <button class="btn p" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}><Icon name="plus" size={16} />New client</button>
+      <button class="btn" type="button" onclick={() => importOpen = true}><Icon name="inbox" size={16} />Import</button>
+      <button class="new-btn" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}><Icon name="plus" size={16} />New client</button>
     </div>
   </header>
 
   {#if store.loadState === 'loading'}
     <div class="card skel" aria-busy="true">Loading your clients…</div>
   {:else if dayOne || !bookCount}
-    <section class="card first">
-      <h2>Bring your client list</h2>
-      <p class="sub">Import a spreadsheet or your old app's export, or add your first client by hand.</p>
-      <div class="hero-acts">
-        <button class="btn" onclick={() => (importOpen = true)}><Icon name="inbox" size={16} />Import clients</button>
-        <button class="btn p" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}><Icon name="plus" size={16} />Add a client</button>
-      </div>
+    <section class="card">
+      <EmptyState
+        kind="day-one"
+        icon="clients"
+        title="No clients in your book yet"
+        hint="Start with the people you already work for — a name and a number is enough."
+        steps={[
+          'Add someone you already work for.',
+          'Book their next visit.',
+          'The rest fills in on its own.'
+        ]}
+        actionLabel="Add your first client"
+        onaction={() => window.dispatchEvent(new CustomEvent('quickadd:client'))}
+        secondaryLabel="Import your list"
+        onsecondary={() => importOpen = true}
+        footnote="Adding somebody does not message them."
+      />
     </section>
   {:else}
     <div class="stats">
@@ -587,7 +597,7 @@
         <label class="search">
           <Icon name="search" size={16} />
           <span class="sr-only">Search clients</span>
-          <input type="search" bind:value={q} placeholder="Search name, phone, address…" />
+          <input type="search" bind:value={q} placeholder="Search name, phone, address…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
         </label>
         <label class="sort">
           <span class="sr-only">Sort by</span>
@@ -597,12 +607,12 @@
         </label>
       </div>
       <div class="chips" role="group" aria-label="Show">
-        <button class:on={!focus && !activeTag} onclick={() => { focus = null; activeTag = null; }}>Everyone <em class="num">{bookCount}</em></button>
+        <button class:on={!focus && !activeTag} aria-pressed={!focus && !activeTag} onclick={() => { focus = null; activeTag = null; }}>Everyone <em class="num">{bookCount}</em></button>
         {#each focusOptions as o (o.key)}
-          <button class:on={focus === o.key} onclick={() => setFocus(o.key)}>{o.label} <em class="num">{o.n}</em></button>
+          <button class:on={focus === o.key} aria-pressed={focus === o.key} onclick={() => setFocus(o.key)}>{o.label} <em class="num">{o.n}</em></button>
         {/each}
         {#each allTags.slice(0, 4) as t (t.tag)}
-          <button class="tag" class:on={activeTag === t.tag} onclick={() => (activeTag = activeTag === t.tag ? null : t.tag)}>#{t.tag}</button>
+          <button class="tag" class:on={activeTag === t.tag} aria-pressed={activeTag === t.tag} onclick={() => (activeTag = activeTag === t.tag ? null : t.tag)}>#{t.tag}</button>
         {/each}
       </div>
 
@@ -610,6 +620,7 @@
       <div class="rows">
         {#each filtered as c (c.id)}
           <button class="row" class:is-open={Number(drills.clientId) === Number(c.id)}
+            class:is-seen={Number(lastOpened.clientId) === Number(c.id) && Number(drills.clientId) !== Number(c.id)}
             onclick={() => openClient(c.id)}
             use:longPress={{ enabled: swipeOn, onHold: () => holdRow(c) }}>
             <span class="av" style="background:{colorFor(c.name)}">{initials(c.name)}</span>
@@ -618,13 +629,17 @@
               <span>{c.address || c.phone || 'No address yet'}</span>
             </span>
             <span class="last">{#if c._reason}<span class="why {c._reason.tone}">{c._reason.text}</span>{:else}{c._last ? `Last visit ${recencyLabel(c._sinceDone)}` : c._jobs ? `${c._jobs} ${c._jobs === 1 ? 'job' : 'jobs'}` : 'No visits yet'}{/if}</span>
-            <span class="amt num">{money(c._revenue)}</span>
+            <span class="amt num">{#if c._revenue || !c._booked}{money(c._revenue)}{:else}{money(c._booked)}<small>{'booked · ' + c._jobs + (c._jobs === 1 ? ' job' : ' jobs')}</small>{/if}</span>
           </button>
         {:else}
-          <div class="none">
-            <p class="sub">No clients match.</p>
-            <button class="btn sm" onclick={() => { q = ''; focus = null; activeTag = null; }}>Show everyone</button>
-          </div>
+          <EmptyState
+            kind="filtered"
+            icon="clients"
+            title={q ? 'No clients match “' + q + '”' : activeTag ? 'No clients tagged “' + activeTag + '”' : 'Nobody needs chasing here'}
+            hint={q ? 'Try a different name, phone, email, or address.' : 'Every client in this view is current.'}
+            actionLabel="Show everyone"
+            onaction={() => { q = ''; focus = null; activeTag = null; }}
+          />
         {/each}
       </div>
       {#if filtered.length}
@@ -639,8 +654,10 @@
 <ClientImport bind:open={importOpen} />
 
 <style>
-  .first { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-  .first h2 { margin: 0; font-size: 20px; }
+  .new-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; padding: 11px 18px; font: inherit; font-size: 15px; font-weight: 600; background: var(--v2-brand); color: var(--v2-bg); cursor: pointer; box-shadow: var(--v2-sh2); }
+  .new-btn:hover { background: var(--v2-brand-ink); }
+  .new-btn:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
+  .row .amt small { display: block; font-size: 12px; font-weight: 500; color: var(--v2-mute); }
   .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .stat { background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: var(--v2-r); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--v2-sh1); }
   .stat span { font-size: 13px; color: var(--v2-mute); }
@@ -678,10 +695,10 @@
   .row { display: flex; align-items: center; gap: 14px; padding: 12px 6px; border: 0; border-top: 1px solid var(--v2-line); background: none; font: inherit; color: var(--v2-ink); text-align: left; cursor: pointer; border-radius: 0; }
   .row:first-child { border-top: 0; }
   .row:hover, .row.is-open { background: var(--v2-soft); }
+  .row.is-seen { background: var(--v2-brand-soft); }
   .row .last { width: 220px; flex: none; font-size: 13px; color: var(--v2-mute); text-align: right; }
   .row .amt { width: 90px; flex: none; text-align: right; font-weight: 700; }
   .vip { font-style: normal; font-size: 11px; font-weight: 700; color: var(--v2-brand-ink); background: var(--v2-brand-soft); border-radius: 999px; padding: 1px 7px; }
-  .none { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 0; }
   .foot { text-align: center; margin: 0; }
 
   @media (max-width: 900px) {
@@ -691,6 +708,8 @@
   @media (max-width: 560px) {
     .stat b { font-size: 22px; }
     .call { flex-wrap: wrap; }
+    .call .who { flex-basis: 100%; }
+    .call .acts { flex: 1; justify-content: flex-end; }
     .row .amt { width: auto; }
   }
 </style>
