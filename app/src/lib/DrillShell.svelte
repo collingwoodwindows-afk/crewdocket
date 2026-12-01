@@ -560,4 +560,44 @@
   @media (max-width: 380px) {
     .amount { font-size: var(--t-xl); }
   }
+
+  /* ── v2 popup grammar ─────────────────────────────────────────────── */
+  .dshell { gap: 16px; }
+  .dhero { padding: 0 0 20px; border-bottom: 0; }
+  .dhero-avatar { width: 56px; height: 56px; border-radius: 16px; font-size: 18px; font-weight: 700; color: var(--v2-bg); box-shadow: none; }
+  .eyebrow { font-size: 13px; font-weight: 500; color: var(--v2-mute); }
+  .title { font-size: clamp(26px, 3vw, 32px); font-weight: 700; letter-spacing: -.035em; color: var(--v2-ink); }
+  .amount { font-size: clamp(28px, 3.2vw, 36px); font-weight: 700; color: var(--v2-ink); }
+  .amount-sub { font-size: 13px; font-weight: 500; color: var(--v2-mute); }
+  .dhero-row2 { margin-top: 20px; }
+  :global(.dshell .primary-slot > :is(button, a)) {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px;
+    border-radius: 12px; border: 1px solid var(--v2-line); background: var(--v2-bg);
+    color: var(--v2-ink); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none;
+    box-shadow: var(--v2-sh1); cursor: pointer;
+  }
+  :global(.dshell .primary-slot > :is(button, a):hover) { border-color: var(--v2-line-2); }
+  :global(.dshell .primary-slot > :is(button, a):first-child) { background: var(--v2-brand); border-color: var(--v2-brand); color: var(--v2-bg); box-shadow: var(--v2-sh2); }
+  :global(.dshell .primary-slot > :is(button, a):first-child:hover) { background: var(--v2-brand-ink); }
+
+  .facts { grid-template-columns: repeat(var(--fact-n, 4), minmax(0, 1fr)); gap: 8px; border: 0; padding: 0; margin: 0; }
+  .fact, .fact:first-child, .fact:last-child { padding: 12px 14px; border: 0; border-radius: 14px; background: var(--v2-soft); }
+  .f-label { font-size: 12px; font-weight: 500; color: var(--v2-mute); }
+  .f-value, .f-link { font-size: 15px; font-weight: 600; color: var(--v2-ink); }
+  .f-link { color: var(--v2-brand); }
+
+  :global(.dshell .content) { display: flex; flex-direction: column; gap: 16px; }
+  :global(.dshell :where(.grid-2)) { gap: 16px; }
+  :global(.dshell :where(.grid-2) > :where(.block) + :where(.block)) { border-left: 1px solid var(--v2-line); padding-left: 20px; }
+  :global(.dshell :where(.block)) {
+    padding: 20px; border: 1px solid var(--v2-line); border-radius: 18px;
+    background: var(--v2-bg); box-shadow: var(--v2-sh1);
+  }
+  :global(.dshell :where(.block) h4) { font-size: 15px; font-weight: 650; letter-spacing: -.01em; color: var(--v2-ink); }
+
+  @media (max-width: 720px) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global(.dshell :where(.grid-2)) { grid-template-columns: 1fr; }
+    :global(.dshell :where(.grid-2) > :where(.block) + :where(.block)) { padding-left: 20px; }
+  }
 </style>
