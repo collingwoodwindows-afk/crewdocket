@@ -252,6 +252,15 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--v2-brand) 14%, transparent);
   background: var(--v2-bg);
 }
+/* ONE ring. A field that sits inside a box which draws its own focus ring
+   (the assistant composer, search pills, labelled form fields, money inputs)
+   must not draw a second one inside it — two green outlines read as a bug. */
+:root :is(.tl-composer, .cl-search, .v2-search, .cmd-search, .search, .field-control, .amount-wrap, .inv-pay, .nm-to, .cd-search, .pbe-field, .ai-input-wrap, .hp-search) :is(input, select, textarea):is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent;
+  background: transparent;
+}
 
 /* ── Rows: softer hover, rounded hit area ───────────────────────────────── */
 :root .row.row,

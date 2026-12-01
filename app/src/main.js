@@ -98,6 +98,10 @@ function harvestPlaceholderFields() {
 // knows which route failed and whether it already retried.
 // Android Chrome's install offer fires once, early; kept so the help guide
 // "Put it on your home screen" can offer a one-tap Install (HelpSheet.svelte).
+// iOS Safari only shows :active (the pressed look) when the page listens for
+// touches. Without this every button and row felt dead under the finger.
+try { document.addEventListener('touchstart', () => {}, { passive: true }); } catch (_) { /* old browser */ }
+
 window.addEventListener('beforeinstallprompt', (e) => { window.__cdInstall = e; });
 window.addEventListener('appinstalled', () => { window.__cdInstall = null; });
 

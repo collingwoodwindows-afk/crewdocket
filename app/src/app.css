@@ -1637,3 +1637,15 @@ progress::-moz-progress-bar {
 @media (hover: none) and (pointer: coarse) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
 }
+
+/* Press feedback on touchscreens, the way native lists do it: rows and links
+   dim the instant a finger lands (buttons with their own .btn press-scale
+   keep that). */
+@media (hover: none) and (pointer: coarse) {
+  :is(a, button, [role="button"], [role="tab"], summary, label[for]):not(:disabled):not(.btn):not([aria-disabled="true"]):active {
+    opacity: .6;
+    /* Wait ~90ms before dimming, like iOS: a finger that starts a scroll
+       lifts the press before then, so scrolling a list never flashes rows. */
+    transition: opacity 0s linear 90ms;
+  }
+}

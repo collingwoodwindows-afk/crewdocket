@@ -81,6 +81,8 @@
 .v2 .todo { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
 .v2 .todo + .todo { box-shadow: 0 -1px 0 var(--v2-line); }
 .v2 .chk { width: 20px; height: 20px; border-radius: 7px; border: 1.5px solid color-mix(in srgb, var(--v2-mute) 50%, transparent); flex-shrink: 0; display: grid; place-items: center; background: none; color: var(--v2-on-brand, #fff); padding: 0; cursor: pointer; transition: .2s; }
+.v2 .chk { position: relative; }
+.v2 .chk::after { content: ''; position: absolute; inset: -12px; }   /* 44px target, 20px box */
 .v2 .chk svg { opacity: 0; transform: scale(.5); transition: .2s; }
 .v2 .todo.ok .chk { background: var(--v2-brand); border-color: var(--v2-brand); }
 .v2 .todo.ok .chk svg { opacity: 1; transform: none; }

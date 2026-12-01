@@ -68,7 +68,6 @@
 
 <style>
   .is-q { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--v2-line); background: var(--v2-soft); font: inherit; font-size: 16px; color: var(--v2-ink); }
-  .is-q:focus { outline: 2px solid var(--v2-brand); background: var(--v2-bg); }
   .is-seg { display: flex; gap: 4px; margin: 10px 0 4px; padding: 3px; border-radius: 12px; background: var(--v2-soft); border: 1px solid var(--v2-line); }
   .is-seg button { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--v2-mute); cursor: pointer; }
   .is-seg button.on { background: var(--v2-bg); color: var(--v2-ink); box-shadow: var(--v2-sh1); }

@@ -79,7 +79,6 @@
 
 <style>
   .cps-q { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--v2-line, #e2e8f0); background: var(--v2-soft, #f1f5f9); font: inherit; font-size: 16px; color: var(--v2-ink, #0f172a); box-sizing: border-box; }
-  .cps-q:focus { outline: 2px solid var(--v2-brand, #059669); outline-offset: 1px; background: var(--v2-bg, #fff); }
   .cps-h { margin: 14px 2px 4px; font-size: 12px; font-weight: 600; color: var(--v2-mute, #64748b); }
   .cps-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
   .cps-row { all: unset; box-sizing: border-box; width: 100%; display: grid; gap: 2px; padding: 12px 4px; min-height: 52px; border-bottom: 1px solid var(--v2-line, #e2e8f0); cursor: pointer; }

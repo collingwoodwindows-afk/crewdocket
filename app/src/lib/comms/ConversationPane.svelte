@@ -3896,7 +3896,10 @@
          repaint per character on the phone's busiest surface. The shadow
          still paints, it just no longer animates; only border-color eases. */
   .ce-input:focus:not(:focus-visible) { outline: none; }
-  .ce-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+  /* One ring: the border + glow above IS the focus state (a tap on a text
+     box always counts as focus-visible, so an outline here drew a second
+     green line inside the first). */
+  .ce-input:focus-visible { outline: none; }
   /* Note mode declares itself with a hairline, not a tinted field. */
   .ce-area.note-mode .ce-input {
     border-color: color-mix(in srgb, var(--amber) 40%, transparent);
