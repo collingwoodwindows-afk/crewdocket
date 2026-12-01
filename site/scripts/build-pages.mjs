@@ -11,7 +11,7 @@ import { footer } from './build-trades.mjs';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const MARK = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg>';
+const MARK = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#065F46"/><g stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 22.5l4.5 4.5 8-9" stroke="#6EE7B7"/><path d="M36 22.5h11M17 35h30" stroke="#FFFFFF"/><path d="M17 46h19" stroke="#FFFFFF" stroke-opacity="0.55"/></g></svg>';
 export const CHECK = '<svg aria-hidden="true"><use href="#i-check"/></svg>';
 export const ARROW = '<svg aria-hidden="true"><use href="#i-arrow"/></svg>';
 

@@ -1,22 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-labelledby="cdMarkMonoTitle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-labelledby="cdMarkMonoTitle">
   <title id="cdMarkMonoTitle">CrewDocket</title>
-  <!-- THE RELEASED LINE, one colour. Geometry identical to mark.svg, to the
-       unit. The cobalt is gone and there are no opacity tiers anywhere:
-       every stroke is currentColor at full strength. The released row is
-       still legible because it is the row with no rail beside it, which is
-       a shape difference and not a colour one. If it reads here, the mark
-       does not depend on the accent. That is the only reason this file
-       exists, so do not add a second colour or a faded row to it.
-
-       currentColor takes the colour of the text it sits in. Inline this
-       file, or set colour on the element wrapping it. Loaded through an
-       img tag there is nothing to inherit and it comes out black, which is
-       right on white and invisible on the dark site. On dark grounds,
-       inline it and set the colour, or use mark.svg.
-
-       XML COMMENT WARNING: two hyphens in a row inside an XML comment make
-       a browser reject this ENTIRE file. Never write CSS custom property
-       names in here with their leading dashes. -->
-  <path class="cd-mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-  <path class="cd-mark-line" d="M14 6h12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 22.5l4.5 4.5 8-9"/>
+    <path d="M36 22.5h11M17 35h30M17 46h19"/>
+  </g>
 </svg>

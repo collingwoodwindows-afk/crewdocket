@@ -389,7 +389,7 @@
   .pf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-2); }
   .pf-brand { display: flex; align-items: center; gap: var(--s-3); }
   .pf-mark { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 26px 26px no-repeat, linear-gradient(180deg, #F1F5F9, #EEF2F6); }
+    background: url("/crewdocket-mark.svg") center / contain no-repeat; }
   .pf-eyebrow { margin: 0; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
   h1 { margin: 2px 0 0; font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 650; letter-spacing: -0.03em; color: var(--ink-0); }
   h2 { margin: 0 0 var(--s-3); font-size: var(--t-md); font-weight: 600; letter-spacing: -0.015em; color: var(--ink-0); }
