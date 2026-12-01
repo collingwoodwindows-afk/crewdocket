@@ -225,7 +225,11 @@ async function main() {
   const data = JSON.parse(readFileSync(a.data, 'utf8'));
   const quotes = JSON.parse(readFileSync(a.quotes, 'utf8'));
   const admin = createRequire(fileURLToPath(new URL('../../../functions/package.json', import.meta.url)))('firebase-admin');
-  if (!admin.apps.length) admin.initializeApp({ projectId: a.project });
+  if (!admin.apps.length) {
+    // Live: the owner's own Firebase CLI login (no key file). Emulator: none needed.
+    const credential = emulated ? undefined : (await import('./cli-credential.mjs')).cliCredential(a.account || 'collingwoodwindows@gmail.com');
+    admin.initializeApp({ projectId: a.project, ...(credential ? { credential } : {}) });
+  }
   const db = admin.firestore();
 
   const sharedSnap = await db.doc(`orgs/${a.org}/meta/shared`).get();
