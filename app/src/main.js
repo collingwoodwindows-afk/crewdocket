@@ -717,12 +717,25 @@ window.addEventListener('unhandledrejection', (event) => {
 // honest moment to say "there's a newer version" — so it says it, quietly,
 // and lets the user choose when to take it. No ambush reload mid-invoice.
 if ('serviceWorker' in navigator) {
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { window.__cwcTouched = true; }, { once: true, capture: true });
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (!event.data || event.data.type !== 'CWC_SW_UPDATED') return;
     // A page that just loaded IS the new build — the worker activating right
     // behind it isn't news. Only an update that lands on a session already in
     // progress is worth interrupting for.
-    if (performance.now() < 15000) return;
+    // BUT the page answered from the old worker's cache is the OLD build. In
+    // those first seconds, before anyone has typed or tapped, swap to the new
+    // one at once (once per session) — otherwise a deploy only reaches people
+    // on their NEXT launch, and Sam watched fixes "not land" for a whole night.
+    if (performance.now() < 15000) {
+      let reloaded = false;
+      try { reloaded = sessionStorage.getItem('cwc:swReload') === event.data.version; } catch { /* private mode */ }
+      if (!reloaded && !window.__cwcTouched) {
+        try { sessionStorage.setItem('cwc:swReload', event.data.version || '1'); } catch { /* private mode */ }
+        location.reload();
+      }
+      return;
+    }
     showUpdateReady();
   });
 }

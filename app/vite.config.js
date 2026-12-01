@@ -47,6 +47,33 @@ function stripHtmlComments(html) {
   return out;
 }
 
+// THE SERVICE WORKER MUST CHANGE ON EVERY BUILD. sw.js answers a page load
+// from its cache and only learns about a new build when sw.js itself changes
+// (the browser compares it byte for byte). Its VERSION was a hand-edited
+// string that stopped being edited on 2026-10-13 — every deploy after that
+// reached nobody whose browser already had the app, until they cleared it.
+// This stamps a fresh VERSION into dist/sw.js at the end of every build.
+function stampServiceWorker() {
+  let outDir = 'dist';
+  return {
+    name: 'stamp-sw',
+    apply: 'build',
+    configResolved(config) { outDir = config.build.outDir; },
+    async closeBundle() {
+      const { readFileSync, writeFileSync, existsSync } = await import('node:fs');
+      const { resolve } = await import('node:path');
+      const { fileURLToPath } = await import('node:url');
+      const f = resolve(fileURLToPath(new URL('.', import.meta.url)), outDir, 'sw.js');
+      if (!existsSync(f)) return;
+      const stamp = 'cwc-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+      const src = readFileSync(f, 'utf8');
+      const out = src.replace(/const VERSION = '[^']*';/, `const VERSION = '${stamp}';`);
+      if (out === src) throw new Error('stamp-sw: no VERSION line in sw.js');
+      writeFileSync(f, out);
+    }
+  };
+}
+
 // main.js reaches App through a dynamic import, which vite does not preload.
 // Name App's static graph in the document so the browser fetches it in the
 // first round trip instead of after the entry chunk parses. CSS goes in as
@@ -113,7 +140,7 @@ function bootGraph() {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [svelte(), bootGraph()],
+  plugins: [svelte(), bootGraph(), stampServiceWorker()],
   // DEV ONLY. The sample server (5320) and the emulator server (5321, --mode
   // emulators) run side by side from this folder; sharing one deps cache, a
   // re-bundle by either left the other's open pages asking for a bundle hash
