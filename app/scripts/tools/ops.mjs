@@ -13,7 +13,7 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
-import { cliCredential } from './cli-credential.mjs';
+import { useCliLogin } from './cli-credential.mjs';
 
 const require = createRequire(fileURLToPath(new URL('../../../functions/package.json', import.meta.url)));
 const admin = require('firebase-admin');
@@ -86,7 +86,8 @@ async function invites(db, org, people) {
 
 async function main() {
   const a = args(process.argv.slice(2));
-  admin.initializeApp({ projectId: PROJECT, credential: cliCredential(a.account || 'collingwoodwindows@gmail.com') });
+  useCliLogin(a.account || 'collingwoodwindows@gmail.com');
+  admin.initializeApp({ projectId: PROJECT });
   const db = admin.firestore();
   const cmd = a._[0];
   if (cmd === 'orgs') return orgs(db);

@@ -227,8 +227,8 @@ async function main() {
   const admin = createRequire(fileURLToPath(new URL('../../../functions/package.json', import.meta.url)))('firebase-admin');
   if (!admin.apps.length) {
     // Live: the owner's own Firebase CLI login (no key file). Emulator: none needed.
-    const credential = emulated ? undefined : (await import('./cli-credential.mjs')).cliCredential(a.account || 'collingwoodwindows@gmail.com');
-    admin.initializeApp({ projectId: a.project, ...(credential ? { credential } : {}) });
+    if (!emulated) (await import('./cli-credential.mjs')).useCliLogin(a.account || 'collingwoodwindows@gmail.com');
+    admin.initializeApp({ projectId: a.project });
   }
   const db = admin.firestore();
 
