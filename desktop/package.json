@@ -1,0 +1,27 @@
+{
+  "name": "crewdocket-desktop",
+  "productName": "CrewDocket",
+  "version": "1.0.0",
+  "description": "CrewDocket for Windows and Mac",
+  "author": "CrewDocket <crewdocket@gmail.com>",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.crewdocket.desktop",
+    "productName": "CrewDocket",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "build/icon.png"],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "CrewDocket" },
+    "mac": { "target": "dmg", "icon": "build/icon.png", "category": "public.app-category.business" }
+  }
+}
