@@ -136,6 +136,10 @@ ok(/no mobile number/.test(pv('send_text', { client_id: 4, message: 'hi' }).erro
 eq('text', pv('send_text', { client_id: 2, message: 'See you Friday!' }).summary, 'Text Priya Nand: “See you Friday!”');
 eq('expense', pv('log_expense', { amount: 84.5, category: 'fuel', note: 'Truck', tax: 9.72 }).summary, 'Log $84.50 for fuel — Truck (Tue, Oct 13) · $9.72 tax');
 ok(/future/.test(pv('log_expense', { amount: 5, category: 'fuel', date: '2026-12-01' }).error), 'expense: not in the future');
+ok(/already marked done/.test(pv('mark_job_done', { job_id: 1 }).error), 'done: not twice');
+ok(/in the future/.test(pv('mark_job_done', { job_id: 6 }).error), 'done: not a future job');
+ok(/No booked job/.test(pv('mark_job_done', { job_id: 8 }).error), 'done: not a cancelled job');
+eq('done', T.previewFor('mark_job_done', { job_id: 6 }, { ...ctx, today: '2026-10-16' }).summary, 'Mark Theo Brandt done — Core aeration (Fri, Oct 16) · $90.00');
 
 ok(/Today is Tuesday 2026-10-13 \(America\/Toronto\)/.test(T.contextLine({ business: 'Northfield Lawn', today, timeZone: 'America/Toronto', crew: ['Jules'] })), 'the conversation\'s first line: business, today, zone, crew');
 

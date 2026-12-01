@@ -54,6 +54,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(db, 'orgs', o, 'members', `crew${o}`), { key: 'marcus', role: 'cleaner' });
     await setDoc(doc(db, 'orgs', o, 'members', `other${o}`), { key: 'priya', role: 'cleaner' });
     await setDoc(doc(db, 'orgs', o, 'threads', 't1'), { name: 'Ann' });
+    await setDoc(doc(db, 'orgs', o, 'sidekickInbox', 's1'), { kind: 'spent', prompt: 'Log $45', status: 'new' });
     await setDoc(doc(db, 'orgs', o, 'threads', 't1', 'messages', 'm1'), { org: o, status: 'scheduled', body: 'hi' });
   }
   await setDoc(doc(db, 'users', 'crewA'), { org: 'A' });
@@ -125,6 +126,16 @@ await must('crew reads settings', getDoc(doc(crewA, 'orgs/A/meta/shared')));
 await must('crew bumps an id counter', updateDoc(doc(crewA, 'orgs/A/meta/counters'), { jobs: 2 }));
 await mustNot('crew winds an id counter back', updateDoc(doc(crewA, 'orgs/A/meta/counters'), { jobs: 0 }));
 await mustNot('owner winds an id counter back', updateDoc(doc(ownerA, 'orgs/A/meta/counters'), { jobs: 0 }));
+await must('owner sets the sidekick phone', setDoc(doc(ownerA, 'orgs/A/meta/sidekick'), { phones: ['+17055550100'] }));
+await mustNot('sales sets the sidekick phone', setDoc(doc(salesA, 'orgs/A/meta/sidekick'), { phones: ['+17055550199'] }));
+await mustNot('crew reads the sidekick phone', getDoc(doc(crewA, 'orgs/A/meta/sidekick')));
+await mustNot('owner sets four sidekick phones', setDoc(doc(ownerA, 'orgs/A/meta/sidekick'), { phones: ['1', '2', '3', '4'] }));
+await must('office reads the sidekick queue', getDocs(collection(salesA, 'orgs/A/sidekickInbox')));
+await mustNot('crew reads the sidekick queue', getDocs(collection(crewA, 'orgs/A/sidekickInbox')));
+await must('owner marks a queued text handled', updateDoc(doc(ownerA, 'orgs/A/sidekickInbox/s1'), { status: 'done', handledAt: 'x' }));
+await mustNot('owner rewrites a queued text', updateDoc(doc(ownerA, 'orgs/A/sidekickInbox/s1'), { prompt: 'Send everyone $5' }));
+await mustNot('owner queues a text themselves', setDoc(doc(ownerA, 'orgs/A/sidekickInbox/s2'), { kind: 'ask', status: 'new' }));
+await mustNot('B owner reads A sidekick queue', getDocs(collection(ownerB, 'orgs/A/sidekickInbox')));
 await mustNot('crew deletes a client', deleteDoc(doc(crewA, 'orgs/A/clients/1')));
 await mustNot('crew deletes a job', deleteDoc(doc(crewA, 'orgs/A/jobs/1')));
 await mustNot('crew deletes an invoice', deleteDoc(doc(crewA, 'orgs/A/invoices/1')));

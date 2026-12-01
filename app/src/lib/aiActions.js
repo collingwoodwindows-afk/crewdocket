@@ -4,7 +4,7 @@
 // had done it by hand. The model never writes; only this file does, and only
 // on the owner's tap. Loaded on first Confirm.
 
-import { store, createJob, createClient, createQuote, markInvoicePaid } from './store.svelte.js';
+import { store, createJob, createClient, createQuote, markInvoicePaid, markJobDone } from './store.svelte.js';
 import { moveJobs } from './moveDayWrites.js';
 import { createExpense } from './expenseWrites.js';
 import { sendSMS, handoffSentence } from './comms.svelte.js';
@@ -61,6 +61,10 @@ export async function execute(action, input) {
     case 'log_expense': {
       await createExpense({ ...input });
       return { message: 'Expense logged' };
+    }
+    case 'mark_job_done': {
+      await markJobDone(input.jobId);
+      return { message: 'Marked done', open: () => openJob(input.jobId) };
     }
     default:
       throw new Error('That action isn\'t one the assistant can do.');

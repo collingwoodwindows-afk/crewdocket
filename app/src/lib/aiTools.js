@@ -13,7 +13,7 @@ import { invoiceBalance, invoiceDue } from './format.js';
 import { isInvoicePaid, isJobDone } from './pay.js';
 
 export const READ_TOOLS = ['search_clients', 'client_overview', 'schedule', 'money_owed', 'revenue', 'pipeline', 'open_days', 'price_book', 'crew_list', 'expenses_summary'];
-export const WRITE_TOOLS = ['book_job', 'move_jobs', 'create_client', 'create_quote', 'mark_invoice_paid', 'send_text', 'log_expense'];
+export const WRITE_TOOLS = ['book_job', 'move_jobs', 'create_client', 'create_quote', 'mark_invoice_paid', 'send_text', 'log_expense', 'mark_job_done'];
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const day = (s) => String(s || '').slice(0, 10);
@@ -322,7 +322,15 @@ function previewExpense(i, ctx) {
   return { ok: true, input: { amount, category, note: String(i.note || '').slice(0, 200), date, tax }, summary: `Log ${money(amount)} for ${CATEGORIES[category]}${i.note ? ' — ' + String(i.note).slice(0, 60) : ''} (${spoken(date)})${tax ? ` · ${money(tax)} tax` : ''}` };
 }
 
-const PREVIEWS = { book_job: previewBook, move_jobs: previewMove, create_client: previewClient, create_quote: previewQuote, mark_invoice_paid: previewPaid, send_text: previewText, log_expense: previewExpense };
+function previewDone(i, ctx) {
+  const j = (ctx.jobs || []).find((x) => String(x.id) === String(i.job_id));
+  if (!j || off(j)) return fail(`No booked job with id ${i.job_id}.`);
+  if (isJobDone(j)) return fail('That job is already marked done.');
+  if (day(j.date) > ctx.today) return fail('That job is in the future — move it first if it was done early.');
+  return { ok: true, input: { jobId: j.id }, summary: `Mark ${clientName(ctx, j.clientId, j.clientName)} done — ${j.service || 'job'} (${spoken(day(j.date))})${Number(j.total) > 0 ? ' · ' + money(j.total) : ''}` };
+}
+
+const PREVIEWS = { mark_job_done: previewDone, book_job: previewBook, move_jobs: previewMove, create_client: previewClient, create_quote: previewQuote, mark_invoice_paid: previewPaid, send_text: previewText, log_expense: previewExpense };
 
 /** Check a write tool's request and word it for a Confirm card: { ok, input, summary } or { ok: false, error }. */
 export function previewFor(name, input, ctx) {

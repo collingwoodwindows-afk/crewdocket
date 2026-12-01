@@ -29,6 +29,8 @@ const { defineString, defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 const T = require('./lib/texting.js');
+const S = require('./lib/sidekick.js');
+const B = require('./lib/brief.js');
 const { createTwilio } = require('./lib/twilio-rest.js');
 const { cors, requireMember } = require('./lib/http.js');
 const { sendPush, PUSH_SECRETS } = require('./push-fns.js');
@@ -336,6 +338,45 @@ exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (r
 // ─── twilioInbound ────────────────────────────────────────────────────────
 const EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>';
 
+// ─── The truck sidekick ───
+// Reads answer by text at once; anything that changes the books is queued in
+// orgs/{org}/sidekickInbox for a Confirm on Tell CrewDocket (lib/sidekick.js).
+async function sidekick({ org, from, body, sid, media, mediaCount, tz }) {
+  const cmd = S.parse(body, mediaCount);
+  if (cmd.kind === 'help') return S.HELP;
+  if (cmd.kind === 'day') {
+    const today = B.localParts(Date.now(), typeof tz === 'string' && tz ? tz : 'America/Toronto').date;
+    const date = cmd.when === 'tomorrow' ? B.addDays(today, 1) : today;
+    const snap = await db().collection(`orgs/${org}/jobs`).where('date', '==', date).get();
+    const jobs = snap.docs.map((d) => d.data());
+    const ids = [...new Set(jobs.filter((j) => !j.clientName && j.clientId != null).map((j) => String(j.clientId)))].slice(0, 30);
+    const names = new Map();
+    for (const id of ids) {
+      const c = (await db().doc(`orgs/${org}/clients/${id}`).get()).data();
+      if (c && c.name) names.set(id, c.name);
+    }
+    return S.dayReply(jobs, cmd.when, names);
+  }
+  let mediaUrls = [];
+  if (media.length) {
+    try {
+      const { rehostMediaUrls } = require('./lib/media-rehost.js');
+      mediaUrls = await rehostMediaUrls(media, {
+        accountSid: masterSid(), authToken: TWILIO_MASTER_TOKEN.value(),
+        bucket: admin.storage().bucket(), org, threadId: 'sidekick', sid, logger
+      });
+    } catch (e) {
+      logger.warn('sidekick: photo copy unavailable', { org, err: e.message });
+      return 'Couldn’t save that photo. Open CrewDocket and paste it on Tell CrewDocket.';
+    }
+  }
+  const ref = db().collection(`orgs/${org}/sidekickInbox`).doc(sid || db().collection('_').doc().id);
+  if (sid && (await ref.get()).exists) return S.queuedReply(cmd);   // a Twilio retry
+  await ref.set({ kind: cmd.kind, prompt: S.promptFor(cmd), text: String(body || '').slice(0, 600), mediaUrls, fromTail: T.phoneTail(from), status: 'new', ts: FieldValue.serverTimestamp() }, { merge: true });
+  logger.info('sidekick: queued', { org, kind: cmd.kind, media: mediaUrls.length });
+  return S.queuedReply(cmd);
+}
+
 exports.twilioInbound = onRequest({ secrets: [...SECRETS, ...PUSH_SECRETS], invoker: 'public' }, async (req, res) => {
   const twiml = () => res.status(200).type('text/xml').send(EMPTY_TWIML);
   if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
@@ -369,6 +410,15 @@ exports.twilioInbound = onRequest({ secrets: [...SECRETS, ...PUSH_SECRETS], invo
     const mediaCount = parseInt(p.NumMedia || '0', 10) || 0;
     const media = [];
     for (let i = 0; i < mediaCount; i++) if (p['MediaUrl' + i]) media.push(String(p['MediaUrl' + i]));
+
+    // The owner texting their own number from the truck: the sidekick, not a
+    // customer thread. Only phones the owner listed on Tell CrewDocket count.
+    const sk = (await db().doc(`orgs/${org}/meta/sidekick`).get()).data() || {};
+    if (S.isSidekick(from, sk.phones, T.normalizePhone)) {
+      const shared = (await db().doc(`orgs/${org}/meta/shared`).get()).data() || {};
+      const reply = await sidekick({ org, from, body, sid, media, mediaCount, tz: shared.settings && shared.settings.business && shared.settings.business.timeZone });
+      return res.status(200).type('text/xml').send(S.twimlMessage(reply));
+    }
     const hint = T.detectConsentKeyword(body);
 
     // Photos: copied into the business's own storage now, because Twilio's
@@ -501,4 +551,30 @@ exports.twilioStatus = onRequest({ secrets: SECRETS, invoker: 'public' }, async 
     logger.error('twilioStatus failed', { err: e.message });
     return res.status(500).send('Error');
   }
+});
+
+// The photos on a queued sidekick text, as data URLs for the AI on Tell
+// CrewDocket. The bucket has no CORS for the browser to fetch the stored
+// copies itself, and the AI wants the bytes anyway.
+exports.sidekickImages = onCall({ memory: '512MiB' }, async (request) => {
+  const me = requireMember(request);
+  if (!['owner', 'admin', 'sales'].includes(me.role)) throw new HttpsError('permission-denied', 'For the office.');
+  const id = String(request.data?.id || '');
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new HttpsError('invalid-argument', 'Bad id');
+  const item = (await db().doc(`orgs/${me.org}/sidekickInbox/${id}`).get()).data();
+  if (!item) throw new HttpsError('not-found', 'That text is gone.');
+  const bucket = admin.storage().bucket();
+  const images = [];
+  for (const url of (item.mediaUrls || []).slice(0, 4)) {
+    const m = /\/o\/([^?]+)/.exec(String(url));
+    const path = m ? decodeURIComponent(m[1]) : '';
+    if (!path.startsWith(`orgs/${me.org}/`)) continue;
+    const file = bucket.file(path);
+    const [meta] = await file.getMetadata();
+    const type = String(meta.contentType || '');
+    if (!/^image\/(jpeg|png|gif|webp)$/.test(type) || Number(meta.size) > 4.5e6) continue;
+    const [buf] = await file.download();
+    images.push(`data:${type};base64,${buf.toString('base64')}`);
+  }
+  return { ok: true, images };
 });

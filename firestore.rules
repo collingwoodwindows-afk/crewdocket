@@ -120,6 +120,15 @@ service cloud.firestore {
           && counterKept('campaigns') && counterKept('smsDrafts') && counterKept('recurringSeries')
           && counterKept('cleanerExtras') && counterKept('payoutRecords') && counterKept('expenses');
       }
+      // The owner's own cell numbers for the truck sidekick (texting the
+      // business number from one of these is a command, not a customer).
+      match /meta/sidekick {
+        allow read: if owner(o);
+        allow write: if owner(o)
+          && request.resource.data.keys().hasOnly(['phones', 'updatedAt'])
+          && request.resource.data.phones is list
+          && request.resource.data.phones.size() <= 3;
+      }
       match /meta/counters {
         allow read, create: if inOrg(o);
         allow update: if inOrg(o) && countersOnlyGrow();
@@ -165,6 +174,16 @@ service cloud.firestore {
       match /usage/{period} {
         allow read: if owner(o);
         allow write: if false;
+      }
+      // The truck sidekick's queue: texts from the owner's own phone waiting
+      // for a Confirm. Written by twilioInbound; the office may only mark one
+      // handled (status) — never write what the text said.
+      match /sidekickInbox/{d} {
+        allow read: if manager(o);
+        allow update: if manager(o)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'handledAt'])
+          && request.resource.data.status in ['done', 'dismissed'];
+        allow create, delete: if false;
       }
       match /threads/{t} {
         allow read, write: if inOrg(o);

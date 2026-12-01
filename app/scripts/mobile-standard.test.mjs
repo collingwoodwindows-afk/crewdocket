@@ -374,8 +374,11 @@ console.log(JSON.stringify(counts, null, 2));
 //                       (/ and /dashboard, /comms and /messages, /admin and
 //                       /profit) ONE loader each, so their preload lists ship
 //                       once instead of twice (−45 B). Measured 272294.
-const BOOT_BUDGET_GZ = 272294;
-const BOOT_BUDGET_DATE = '2026-11-30, /tell route (+47 B net after alias-loader dedupe)';
+//   272358  2026-11-30  +64 B: the hash-noise allowance again. 272294 was a
+//                       bare reading with none; the next build with no
+//                       boot-path source change read 272309.
+const BOOT_BUDGET_GZ = 272358;
+const BOOT_BUDGET_DATE = '2026-11-30, /tell route (+47 B net) + 64 B hash-noise allowance';
 const BOOT_BUDGET_SLACK = 0.95;
 const CUSTOMER_BRANCH = ['PublicApp', 'QuotePublic', 'InvoicePublic'];
 const BUILT = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');

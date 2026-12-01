@@ -81,7 +81,9 @@ const TOOLS = [
     input_schema: { type: 'object', properties: {
       amount: { type: 'number', description: 'What it cost, tax included.' },
       category: { type: 'string', enum: ['materials', 'fuel', 'disposal', 'equipment', 'vehicle', 'insurance', 'marketing', 'other'] },
-      note: { type: 'string' }, date, tax: { type: 'number', description: 'The GST/HST on the receipt, if known.' } }, required: ['amount', 'category'] } }
+      note: { type: 'string' }, date, tax: { type: 'number', description: 'The GST/HST on the receipt, if known.' } }, required: ['amount', 'category'] } },
+  { name: 'mark_job_done', description: 'Prepare marking a booked job done for the owner to confirm. Find the job with schedule or client_overview first.',
+    input_schema: { type: 'object', properties: { job_id: id('job') }, required: ['job_id'] } }
 ];
 
 const READ_TOOLS = TOOLS.slice(0, 10).map((t) => t.name);

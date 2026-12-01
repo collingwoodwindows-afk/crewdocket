@@ -175,3 +175,11 @@ Anthropic). AI runs on Sonnet 5.5.
   crew week strip shows jobs not dollars; My Pay trend in words; home-screen
   and phone-alerts guides; home page What's new strip; Monday brief (B6) live.
 - 2026-10-13 Free tools (C2: tax + job price calculators); public sample business (D2).
+
+## Truck sidekick (2026-11-30)
+- Owner adds their own cell on Tell CrewDocket (orgs/{org}/meta/sidekick.phones, owner-only, max 3).
+- Texting the business number from that cell: `today`/`tomorrow` answer at once by text (reads jobs server-side); `done X`, `spent $X item`, screenshots and anything else queue in orgs/{org}/sidekickInbox and reply "Tap Confirm in CrewDocket".
+- Tell CrewDocket lists the queue ("From your texts" → Line it up): photos come back through the sidekickImages callable (bucket has no browser CORS), then the AI makes confirm cards. No write happens from a text.
+- New AI write tool mark_job_done (server schema + client preview + markJobDone).
+- Pure logic in functions/lib/sidekick.js, tests in functions/test/sidekick.test.cjs. Needs a claimed texting number and ANTHROPIC_API_KEY for the AI half.
+- Inbound email leads still TODO (needs Postmark/Mailgun inbound domain).

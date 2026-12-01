@@ -9,7 +9,9 @@
   // the big, obvious door to it, linked from the home screen.
   import { onMount, tick } from 'svelte';
   import { ai } from '../lib/ai.svelte.js';
-  import { canManage } from '../lib/store.svelte.js';
+  import { canManage, store } from '../lib/store.svelte.js';
+  import { sidekick, watchInbox, runItem, dismissItem, loadPhones, savePhones, toE164 } from '../lib/sidekick.svelte.js';
+  import { formatPhone } from '../lib/format.js';
   import { navigate } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
 
@@ -21,6 +23,27 @@
   let fileInput;
   let pendingPrompt = '';             // prompt to send with the next picked photo
   let recog = null;
+  let phoneDraft = $state('');
+  let phoneOpen = $state(false);
+  let phoneBusy = $state(false);
+  const isOwner = $derived(['owner', 'admin'].includes(store.currentUser?.role));
+  const bizNumber = $derived(typeof store.settings?.texting?.number === 'string' ? store.settings.texting.number : '');
+  const KIND = { done: 'Mark done', spent: 'Expense', photo: 'Screenshot', ask: 'Text' };
+
+  async function savePhone() {
+    if (!toE164(phoneDraft)) { toast.error('Enter a 10-digit cell number.'); return; }
+    phoneBusy = true;
+    try { await savePhones([...(sidekick.phones || []), phoneDraft]); phoneDraft = ''; phoneOpen = false; toast.success('Saved — text your business number from that phone'); }
+    catch { toast.error('Couldn’t save that number. Try again.'); }
+    finally { phoneBusy = false; }
+  }
+  async function removePhone(p) {
+    try { await savePhones((sidekick.phones || []).filter((x) => x !== p)); } catch { toast.error('Couldn’t remove it. Try again.'); }
+  }
+  async function runQueued(item) {
+    try { await runItem(item); } catch { toast.error('Couldn’t open that text. Try again.'); }
+    scrollEnd();
+  }
 
   const SpeechRec = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
@@ -100,8 +123,10 @@
   onMount(() => {
     if (!canManage()) { navigate('/'); return; }
     ai.probe().then((on) => { configured = on; });
+    const stopInbox = watchInbox();
+    if (['owner', 'admin'].includes(store.currentUser?.role)) loadPhones();
     scrollEnd();
-    return () => recog?.stop();
+    return () => { recog?.stop(); stopInbox(); };
   });
 </script>
 
@@ -118,12 +143,49 @@
     <p class="tell-off" role="status">The AI switches on once CrewDocket’s AI key is added. The prompts below will work then.</p>
   {/if}
 
+  {#if sidekick.items.length}
+    <section class="queue" aria-label="From your texts">
+      <h2 class="queue-h">From your texts</h2>
+      {#each sidekick.items as it (it.id)}
+        <div class="q">
+          <span class="q-k">{KIND[it.kind] || 'Text'}{it.mediaUrls?.length ? ' · 📷' : ''}</span>
+          <p class="q-t">{it.text || 'Screenshot'}</p>
+          <div class="card-acts">
+            <button class="card-go" type="button" disabled={!!sidekick.running || ai.busy || configured === false} onclick={() => runQueued(it)}>{sidekick.running === it.id ? 'Reading…' : 'Line it up'}</button>
+            <button class="card-no" type="button" onclick={() => dismissItem(it)}>Dismiss</button>
+          </div>
+        </div>
+      {/each}
+    </section>
+  {/if}
+
   <div class="tell-stream" bind:this={stream} aria-live="polite">
     {#if !ai.messages.length}
       <div class="tell-empty">
         <p class="tell-eg">Try: “Book Dave Miller for gutters Tuesday at 10am for $220”</p>
         <p class="tell-eg">“Move tomorrow’s jobs to Friday”</p>
-        <p class="tell-eg">“Mark Smith done and send the invoice”</p>
+        <p class="tell-eg">“Mark Smith done”</p>
+        {#if isOwner && sidekick.phones}
+          <div class="truck">
+            <h2 class="queue-h">Text it from the truck</h2>
+            {#if bizNumber}
+              <p class="truck-p">From your own cell, text {formatPhone(bizNumber)}: <b>today</b>, <b>tomorrow</b>, <b>done Smith</b>, <b>spent $45 gas</b>, or a screenshot. Reads come straight back; changes wait here for your tap.</p>
+            {:else}
+              <p class="truck-p">Once your business has a texting number (Settings → Texting), you can text it commands from your own cell.</p>
+            {/if}
+            {#each sidekick.phones as ph (ph)}
+              <p class="truck-ph">{formatPhone(ph)} <button type="button" class="linkish" onclick={() => removePhone(ph)}>Remove</button></p>
+            {/each}
+            {#if phoneOpen}
+              <div class="truck-add">
+                <input type="tel" inputmode="tel" autocomplete="tel" bind:value={phoneDraft} placeholder="Your cell number" aria-label="Your cell number" />
+                <button class="card-go" type="button" disabled={phoneBusy} onclick={savePhone}>Save</button>
+              </div>
+            {:else if sidekick.phones.length < 3}
+              <button type="button" class="card-no" onclick={() => (phoneOpen = true)}>{sidekick.phones.length ? 'Add another cell' : 'Add my cell number'}</button>
+            {/if}
+          </div>
+        {/if}
       </div>
     {/if}
     {#each ai.messages as m, i (i)}
@@ -210,4 +272,17 @@
   .send { background: var(--accent-solid, #2563eb); color: #fff; }
   .send:disabled { opacity: .4; cursor: default; }
   .chip:focus-visible, .ib:focus-visible, .send:focus-visible, .card-go:focus-visible, .card-no:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .queue { display: grid; gap: 8px; padding: 4px 0 8px; }
+  .queue-h { margin: 0; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 600; }
+  .q { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; }
+  .q-k { font-size: var(--t-xs); color: var(--ink-3); }
+  .q-t { margin: 4px 0 10px; color: var(--ink-0); font-size: var(--t-sm); white-space: pre-wrap; }
+  .truck { margin-top: var(--s-4); display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: var(--s-4); }
+  .truck-p { margin: 0; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.5; }
+  .truck-p b { color: var(--ink-0); font-weight: 600; }
+  .truck-ph { margin: 0; color: var(--ink-1); font-size: var(--t-sm); }
+  .truck-add { display: flex; gap: 8px; }
+  .truck-add input { flex: 1; min-height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: transparent; color: var(--ink-0); font: inherit; font-size: 16px; padding: 0 12px; }
+  .linkish { appearance: none; background: none; border: 0; color: var(--ink-3); text-decoration: underline; font: inherit; font-size: var(--t-xs); cursor: pointer; margin-left: 6px; min-height: 32px; }
+  .truck .card-no { justify-self: start; }
 </style>
