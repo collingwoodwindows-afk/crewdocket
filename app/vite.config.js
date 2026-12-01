@@ -120,7 +120,11 @@ export default defineConfig(({ mode }) => ({
   // that no longer existed ("504 Outdated Optimize Dep" → "Couldn't open").
   cacheDir: mode === 'emulators' ? 'node_modules/.vite-emulators' : 'node_modules/.vite',
   base: '/',
-  server: { port: Number(process.env.PORT) || 5320 },
+  server: {
+    port: Number(process.env.PORT) || 5320,
+    // v0 workspace preview hostname; Vite 403s unknown hosts otherwise.
+    allowedHosts: ['redesign-crewdocket-landing-pag-crewdocket-app-94673eb01db92d01.v0.build'],
+  },
   // DEV ONLY. These are reached only from lazy chunks, so the dev server
   // found them mid-session, re-bundled its deps, and every page already open
   // asked for the old bundle and got "504 Outdated Optimize Dep" — a lazy
