@@ -59,6 +59,7 @@ async function createBusiness(db, a) {
   const batch = db.batch();
   for (const [path, data] of plan.writes) batch.set(db.doc(path), data);
   await batch.commit();
+  if (a['extra-file']) a.extra = (await import('node:fs')).readFileSync(a['extra-file'], 'utf8');
   if (a.extra) await db.doc(`orgs/${orgRef.id}/meta/shared`).set({ settings: { business: JSON.parse(a.extra) } }, { merge: true });
   await admin.auth().setCustomUserClaims(u.uid, { ...(u.customClaims || {}), ...plan.claims });
   console.log(`Created ${orgRef.id} "${a.name}" owned by ${u.email} (claims ${JSON.stringify(plan.claims)})`);
