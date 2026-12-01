@@ -47,6 +47,21 @@ async function orgs(db) {
   }
 }
 
+async function orgDetail(db, id) {
+  const ref = db.doc(`orgs/${id}`);
+  const cols = await ref.listCollections();
+  for (const c of cols) console.log(`  ${c.id}: ${(await c.count().get()).data().count}`);
+  const members = await db.collection(`orgs/${id}/members`).get();
+  for (const m of members.docs) console.log(`  member ${m.id} ${JSON.stringify(m.data()).slice(0, 160)}`);
+  const sh = (await db.doc(`orgs/${id}/meta/shared`).get()).data();
+  if (sh) console.log(`  shared.settings.business: ${JSON.stringify((sh.settings || {}).business || {}).slice(0, 200)}  roster ${(sh.crewRoster || []).length}`);
+}
+
+async function user(email) {
+  const u = await admin.auth().getUserByEmail(email);
+  console.log(`${u.uid}  ${u.email}  claims ${JSON.stringify(u.customClaims || {})}  providers ${u.providerData.map((p) => p.providerId).join(',')}  last sign-in ${u.metadata.lastSignInTime}`);
+}
+
 async function invites(db, org, people) {
   const rand = (n) => crypto.randomInt(n);
   const sharedRef = db.doc(`orgs/${org}/meta/shared`);
@@ -94,6 +109,8 @@ async function main() {
   const db = admin.firestore();
   const cmd = a._[0];
   if (cmd === 'orgs') return orgs(db);
+  if (cmd === 'org') return orgDetail(db, a._[1]);
+  if (cmd === 'user') { for (const e of a._.slice(1)) await user(e).catch((x) => console.log(e, x.message)); return; }
   if (cmd === 'invites') {
     if (!a.org || !a.people) throw new Error('invites needs --org and --people');
     return invites(db, a.org, String(a.people).split(','));
