@@ -10,7 +10,10 @@
     // The tablist itself needs a name — a screen reader announcing "tab
     // list" with no label tells the user nothing about what they're moving
     // through. Callers can override; the default is honest for the drills.
-    label = 'Sections'
+    label = 'Sections',
+    // 'underline' for sections that swap content (drills); 'pill' for a
+    // choice inside a form (role, pay basis) — it reads as a toggle.
+    variant = 'underline'
   } = $props();
 
   let containerEl;
@@ -152,6 +155,7 @@
 
 <div
   class="seg"
+  class:pill={variant === 'pill'}
   bind:this={containerEl}
   role="tablist"
   aria-label={label}
@@ -300,4 +304,11 @@
     .tab { padding-left: 10px; padding-right: 10px; }
     .tab:first-child { padding-left: 0; }
   }
+
+  /* ── Pill variant: a toggle inside a form ── */
+  .seg.pill { display: inline-flex; width: 100%; gap: 4px; padding: 4px; border: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); border-radius: 11px; background: color-mix(in srgb, var(--ink-0) 3%, transparent); }
+  .seg.pill .indicator { display: none; }
+  .seg.pill .tab { flex: 1 1 0; justify-content: center; min-height: 38px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--ink-2); }
+  .seg.pill .tab:first-child { padding-left: 12px; }
+  .seg.pill .tab[data-active="true"] { background: var(--bg-0, #fff); color: var(--ink-0); box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 0 0 1px var(--line-2); }
 </style>

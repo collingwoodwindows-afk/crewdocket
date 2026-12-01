@@ -471,9 +471,9 @@
      were 10px — the only sub-law labels left in the overlay family, and
      the ones sitting over a money field. */
   .field-label {
-    font-size: var(--t-label);
+    font-size: 13px;
     font-weight: 600;
-    color: var(--ink-3);
+    color: var(--ink-1);
     text-transform: none;
     letter-spacing: 0;
   }
@@ -483,13 +483,17 @@
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
-    background: rgba(15, 23, 42, 0.048);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    padding: 4px 12px;
-    transition: border-color var(--d-fast) var(--ease-out);
+    background: var(--bg-0, #fff);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    padding: 2px 16px;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+    transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
   }
-  .amount-wrap:focus-within { border-color: var(--accent); }
+  .amount-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .amount-input:focus, .amount-input:focus-visible { outline: none !important; box-shadow: none !important; }
+  .amount-input::-webkit-outer-spin-button, .amount-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .amount-input { -moz-appearance: textfield; background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 0; }
   .amount-prefix { color: var(--ink-2); font-size: var(--t-lg); font-weight: 600; margin-right: 6px; }
   .amount-input {
     appearance: none;
@@ -516,12 +520,12 @@
   }
   .quick-btn {
     appearance: none;
-    background: rgba(15, 23, 42, 0.036);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    color: var(--ink-2);
+    background: var(--bg-0, #fff);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--ink-1);
     font: inherit;
-    font-size: var(--t-xs);
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.01em;
     padding: 7px 12px;
@@ -531,8 +535,8 @@
     font-variant-numeric: tabular-nums;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .quick-btn:hover { background: rgba(15, 23, 42, 0.072); color: var(--ink-0); }
-  .quick-btn.active { background: var(--accent-fill); border-color: var(--accent-edge); color: var(--ink-0); }
+  .quick-btn:hover { border-color: var(--line-3); color: var(--ink-0); }
+  .quick-btn.active { background: var(--accent-fill); border-color: var(--accent); color: var(--accent-ink, var(--ink-0)); }
   .quick-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .quick-note { font-variant-numeric: normal; }
 
@@ -541,8 +545,8 @@
      amber — that's the state worth catching before the confirm tap. */
   .after-line {
     margin: 0;
-    font-size: var(--t-xs);
-    line-height: 1.45;
+    font-size: 13px;
+    line-height: 1.5;
     color: var(--ink-2);
   }
   .after-line strong { color: var(--ink-0); font-weight: 600; }
@@ -550,48 +554,55 @@
   .after-line.over strong { color: var(--ink-0); font-weight: 600; }
   .cash-line {
     margin: 0;
-    font-size: var(--t-xs);
-    line-height: 1.45;
+    font-size: 13px;
+    line-height: 1.5;
     color: var(--ink-3);
   }
 
   .method-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ink-0) 3%, transparent);
   }
   .method-btn {
     appearance: none;
-    background: rgba(15, 23, 42, 0.036);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    color: var(--ink-1);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--ink-2);
     padding: 8px 10px;
+    min-height: 38px;
     font: inherit;
-    font-size: var(--t-xs);
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: all var(--d-fast) var(--ease-out);
   }
-  .method-btn:hover { background: rgba(15, 23, 42, 0.072); }
+  .method-btn:hover { color: var(--ink-0); }
   .method-btn.active {
-    background: var(--accent-fill);
-    border-color: var(--accent-edge);
+    background: var(--bg-0, #fff);
     color: var(--ink-0);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--line-2);
   }
   .text-input {
     appearance: none;
-    background: rgba(15, 23, 42, 0.048);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
+    background: var(--bg-0, #fff);
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
     color: var(--ink-0);
-    padding: 10px 12px;
+    min-height: 44px;
+    padding: 10px 14px;
     font: inherit;
-    font-size: var(--t-sm);
+    font-size: 14px;
     outline: none;
-    transition: border-color var(--d-fast) var(--ease-out);
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+    transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
   }
-  .text-input:focus { border-color: var(--accent-edge); }
+  .text-input:focus, .text-input:focus-visible { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
   .po-foot {
     padding: var(--s-4) var(--s-5);
@@ -607,7 +618,7 @@
      confirm tap will do. Left-anchored, wraps under the buttons at 375px. */
   .po-sum {
     margin-right: auto;
-    font-size: var(--t-xs);
+    font-size: 13px;
     line-height: 1.45;
     color: var(--ink-2);
     min-width: 0;

@@ -71,17 +71,13 @@
   .field-control {
     position: relative;
     display: flex;
-    background: rgba(15, 23, 42, 0.036);
-    border: 1px solid var(--line);
+    background: var(--bg-0, #fff);
+    border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
   }
   .field-control:hover { border-color: var(--line-2); }
-  .field-control:focus-within {
-    border-color: var(--accent);
-    background: rgba(5, 150, 105, 0.05);
-    box-shadow: 0 0 0 3px var(--accent-glow);
-  }
+  .field-control:focus-within { border-color: var(--accent); background: var(--bg-0, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   .field.has-error .field-control { border-color: var(--negative); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.20); }
   .field-input {
     flex: 1;

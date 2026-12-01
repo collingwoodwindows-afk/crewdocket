@@ -728,8 +728,8 @@
 
   .qa-input {
     width: 100%;
-    background: rgba(15, 23, 42, 0.036);
-    border: 1px solid var(--line);
+    background: var(--bg-0, #fff);
+    border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     color: var(--ink-0);
     font: inherit;
@@ -737,7 +737,7 @@
     margin-top: 6px;
     transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
   }
-  .qa-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-fill); }
+  .qa-input:focus { border-color: var(--accent); background: var(--bg-0, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   /* A hairline list in the sheet, not a bordered box with its own
      scrollbar: a scroller inside a scrolling sheet is a gesture fight on a
      phone, and the list is short enough (5 recent, 8 matches) not to need one. */

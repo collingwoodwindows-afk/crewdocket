@@ -157,13 +157,13 @@
               hint="Jobs and pay are matched on this name, so use the one the team uses." />
             <div class="inv-row">
               <span class="inv-label">Role</span>
-              <SegmentedTabs bind:value={role} tabs={roleTabs} label="Role" />
+              <SegmentedTabs bind:value={role} tabs={roleTabs} label="Role" variant="pill" />
               <p class="inv-help">{roleHelp[role]}</p>
             </div>
             {#if role === 'cleaner' && canSetPay}
               <div class="inv-row">
                 <span class="inv-label">Pay</span>
-                <SegmentedTabs value={payBasis} onchange={pickPay} tabs={[{ key: 'share', label: 'Share of each job' }, { key: 'hourly', label: 'By the hour' }]} label="How they are paid" />
+                <SegmentedTabs value={payBasis} onchange={pickPay} tabs={[{ key: 'share', label: 'Share of each job' }, { key: 'hourly', label: 'By the hour' }]} label="How they are paid" variant="pill" />
                 <label class="inv-pay" for="inv-pay">
                   {#if payBasis === 'hourly'}<span class="inv-affix">$</span>{/if}
                   <input id="inv-pay" class="inv-pay-in" type="text" inputmode="decimal" bind:value={payValue} placeholder={payBasis === 'hourly' ? '25' : ''} />
@@ -226,13 +226,14 @@
   .inv { display: flex; flex-direction: column; gap: var(--s-4); }
   .inv-form { display: flex; flex-direction: column; gap: var(--s-4); }
   .inv-row { display: flex; flex-direction: column; gap: var(--s-2); }
-  .inv-pay { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-md); }
-  .inv-pay:focus-within { border-color: var(--accent-solid); }
+  .inv-pay { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-0, #fff); box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04); }
+  .inv-pay:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .inv-pay-in:focus-visible { outline: none; }
   .inv-pay-in { font: inherit; font-size: 16px; width: 6ch; background: none; border: 0; outline: none; color: var(--ink-0); font-variant-numeric: tabular-nums; }
   .inv-affix { color: var(--ink-3); font-size: var(--t-sm); }
   .inv-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); }
   .inv-lede { margin: 0; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
-  .inv-help { margin: 0; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; display: flex; gap: 6px; align-items: flex-start; }
+  .inv-help { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; display: flex; gap: 6px; align-items: flex-start; }
   .inv-error { margin: 0; font-size: var(--t-sm); color: var(--red); }
   .inv-done { display: flex; flex-direction: column; gap: var(--s-3); }
   .inv-code {

@@ -135,9 +135,9 @@
     width: 100%;
   }
   .field-label {
-    font-size: var(--t-xs);
+    font-size: 13px;
     font-weight: 600;
-    color: var(--ink-2);
+    color: var(--ink-1);
     text-transform: none;
     letter-spacing: 0.01em;
   }
@@ -147,10 +147,13 @@
     align-items: center;
     /* Recessed well — a dark inset so the field reads as something you type
        INTO, tactile and premium, rather than a flat raised strip. */
-    background: rgba(15, 23, 42, 0.108);
+    /* Clean field: page-white fill, one hairline, a whisper of lift. The
+       old recessed grey well read as disabled next to white cards. */
+    min-height: 44px;
+    background: var(--bg-0, #fff);
     border: 1px solid var(--line-2);
-    border-radius: var(--r-md);
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.056);
+    border-radius: 10px;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
     transition:
       border-color var(--d-fast) var(--ease-out),
       box-shadow var(--d-fast) var(--ease-out),
@@ -166,11 +169,8 @@
      a shadow on the wrapper so the icon and the well are enclosed. */
   .field-control:focus-within {
     border-color: var(--accent);
-    background: rgba(5, 150, 105, 0.06);
-    box-shadow:
-      inset 0 1px 2px rgba(15, 23, 42, 0.132),
-      0 0 0 2px var(--focus-ring),
-      0 0 0 5px var(--accent-fill);
+    background: var(--bg-0, #fff);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .field.has-error .field-control {
     border-color: var(--negative);
@@ -214,7 +214,7 @@
   .field-input.with-icon { padding-left: 38px; }
   .field-input::placeholder { color: var(--ink-3); }
   .field-msg {
-    font-size: var(--t-xs);
+    font-size: 13px;
     font-weight: 500;
   }
   .field-hint  { color: var(--ink-3); }

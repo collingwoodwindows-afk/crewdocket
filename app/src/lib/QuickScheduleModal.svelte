@@ -631,8 +631,8 @@
   .optional { color: var(--ink-3); font-weight: 600; opacity: 0.7; }
   .text-input {
     appearance: none;
-    background: rgba(15, 23, 42, 0.048);
-    border: 1px solid var(--line);
+    background: var(--bg-0, #fff);
+    border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     color: var(--ink-0);
     padding: 10px 12px;
@@ -641,7 +641,7 @@
     outline: none;
     transition: border-color var(--d-fast) var(--ease-out);
   }
-  .text-input:focus { border-color: var(--accent-edge); }
+  .text-input:focus { border-color: var(--accent); background: var(--bg-0, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
   .chip-row {
     display: flex;

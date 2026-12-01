@@ -2495,8 +2495,8 @@
 
   .cc-input {
     width: 100%;
-    background: rgba(15, 23, 42, 0.036);
-    border: 1px solid var(--line);
+    background: var(--bg-0, #fff);
+    border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     color: var(--ink-0);
     font: inherit; font-size: var(--t-sm);
@@ -2510,7 +2510,7 @@
      other focused field in the app, and painted on a mouse click too, so
      arriving by keyboard looked no different from arriving by pointer. The
      glow stays for the pointer; the keyboard gets the real ring back. */
-  .cc-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-fill); }
+  .cc-input:focus { border-color: var(--accent); background: var(--bg-0, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   .cc-input:focus:not(:focus-visible) { outline: none; }
   .cc-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 

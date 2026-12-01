@@ -965,159 +965,75 @@
         />
       {/if}
     {:else}
-      <div class="roster-grid">
+      <!-- PAY LEDGER — one row per person, every figure in a fixed column so
+           the eye reads DOWN a column (who holds cash, who is owed) instead
+           of hunting across cards of uneven height. Identity, phone and app
+           access share the first cell; the only loud thing in a row is the
+           settle button, and it only exists when money is actually owed. -->
+      <div class="led" role="table" aria-label="Crew pay ledger">
+        <div class="led-row led-head" role="row">
+          <span role="columnheader" class="lc-person">Person</span>
+          <span role="columnheader" class="lc-n">Jobs done</span>
+          <span role="columnheader" class="lc-n">Cash held</span>
+          <span role="columnheader" class="lc-n">Ready</span>
+          <span role="columnheader" class="lc-n">Net owed</span>
+          <span role="columnheader" class="lc-act"><span class="sr-only">Action</span></span>
+        </div>
         {#each rosterCards as p (p._role + ':' + p.key)}
           {@const owed = p._netOwed || 0}
-          <!-- Which drill this card owns, so held/seen can't mark a cleaner
-               because a salesperson of the same key is open. -->
           {@const drillKey = p._role === 'cleaner' ? 'cleanerKey' : 'salesKey'}
           {@const isHeld = drills[drillKey] === p.key}
           {@const isSeen = drills[drillKey] === null && lastOpened[drillKey] === p.key}
-          <article
-            class="crew-card"
-            class:on-today={p._todayCount > 0}
-            class:is-open={isHeld}
-            class:is-seen={isSeen}
-            style="--avatar: {colorFor(p.label)}"
-          >
-            <button
-              class="card-open"
-              type="button"
-              aria-current={isHeld ? 'true' : undefined}
-              onclick={() => p._role === 'cleaner' ? openCleaner(p.key) : openSales(p.key)}
-              aria-label="Open {p.label}"
-            >
-              <!-- Identity row: flat monogram + name + role + rate -->
-              <header class="card-head">
-                <span class="avatar" aria-hidden="true">
-                  {initials(p.label)}
-                  {#if p._todayCount > 0}<span class="avatar-live" title="On today"></span>{/if}
+          {@const uid = canInvite ? loginOf(p) : null}
+          {@const ph = rosterPhone(p)}
+          <div class="led-row" role="row" class:is-open={isHeld} class:is-seen={isSeen} style="--avatar: {colorFor(p.label)}">
+            <div class="lc-person" role="cell">
+              <button class="led-open" type="button" aria-current={isHeld ? 'true' : undefined}
+                onclick={() => p._role === 'cleaner' ? openCleaner(p.key) : openSales(p.key)} aria-label="Open {p.label}">
+                <span class="led-av" aria-hidden="true">{initials(p.label)}{#if p._todayCount > 0}<span class="led-live"></span>{/if}</span>
+                <span class="led-id">
+                  <span class="led-name">{p.label}{#if p._todayCount > 0}<span class="led-today">On today</span>{/if}</span>
+                  <span class="led-meta">{p._role === 'cleaner' ? Worker : 'Sales'} · <span class="num">{p._rateLabel || '—'}</span></span>
                 </span>
-                <span class="card-id">
-                  <span class="card-name">{p.label}</span>
-                  <span class="card-meta">
-                    <span class="role-chip">{p._role === 'cleaner' ? Worker : 'Sales'}</span>
-                    <span class="rate-chip">{p._rateLabel || '—'}</span>
-                  </span>
-                </span>
-                {#if p._todayCount > 0}
-                  <span class="today-flag">On today</span>
-                {/if}
-              </header>
-
-              <!-- (The per-card 260×32 earnings trace is gone — an axis-less
-                   squiggle nobody read. The card's stat grid carries the
-                   facts; the person's real trend lives in their drill.) -->
-
-              <!-- Stat grid: jobs done · cash held · ready -->
-              <div class="card-stats">
-                <div class="cs">
-                  <span class="cs-k">Jobs done</span>
-                  <span class="cs-v">{p._doneCount || 0}</span>
-                </div>
-                <div class="cs">
-                  <span class="cs-k">Cash held</span>
-                  <span class="cs-v cs-cash">
-                    {#if (p._cashHeld || 0) > 0}
-                      <!-- The figure, like the two cells beside it. A cash chip here read
-                           "Cash held · Cash $450" — the label said it already. -->
-                      {money(p._cashHeld)}
-                    {:else}
-                      <span class="cs-dash">—</span>
-                    {/if}
-                  </span>
-                </div>
-                <div class="cs">
-                  <span class="cs-k">Ready</span>
-                  <span class="cs-v cs-ready">
-                    {money(p._ready || 0)}
-                    {#if p._arPending > 0}
-                      <span class="ar-tag" title="Done but client hasn't paid yet — moves to Ready once the invoice clears">+{money(p._arPending)} waiting</span>
-                    {/if}
-                  </span>
-                </div>
-              </div>
-            </button>
-
-            <!-- Phone row — the roster's quiet surface. Shows the number when
-                 the phone book has one, or an "Add phone" ghost that swaps to
-                 an inline tel input (Enter/blur saves, Escape cancels). Lives
-                 outside .card-open — no nested interactive controls. -->
-            <div class="phone-row">
-              {#if phoneEditKey === cardKey(p)}
-                <input
-                  class="phone-input"
-                  type="tel"
-                  inputmode="tel"
-                  autocomplete="off"
-                  placeholder={examplePhone() || 'Their mobile'}
-                  bind:value={phoneDraft}
-                  use:focusInput
-                  onblur={() => commitPhone(p)}
-                  onkeydown={phoneKeydown}
-                  aria-label="Phone number for {p.label} — Enter saves, Escape cancels"
-                />
-              {:else}
-                {@const ph = rosterPhone(p)}
-                {#if ph}
-                  <button class="phone-chip" type="button" onclick={() => startPhoneEdit(p)} aria-label="Edit {p.label}'s phone — {formatPhone(ph)}">
-                    <Icon name="phone" size={12} />
-                    <span class="phone-num">{formatPhone(ph)}</span>
-                    <span class="phone-edit-hint">Edit</span>
-                  </button>
+              </button>
+              <div class="led-sub">
+                {#if phoneEditKey === cardKey(p)}
+                  <input class="led-phone-input" type="tel" inputmode="tel" autocomplete="off"
+                    placeholder={examplePhone() || 'Their mobile'} bind:value={phoneDraft} use:focusInput
+                    onblur={() => commitPhone(p)} onkeydown={phoneKeydown}
+                    aria-label="Phone number for {p.label} — Enter saves, Escape cancels" />
+                {:else if ph}
+                  <button class="led-link num" type="button" onclick={() => startPhoneEdit(p)} aria-label="Edit {p.label}'s phone — {formatPhone(ph)}"><Icon name="phone" size={12} />{formatPhone(ph)}</button>
                 {:else}
-                  <button class="phone-add" type="button" onclick={() => startPhoneEdit(p)} aria-label="Add a phone number for {p.label}">
-                    <Icon name="phone" size={12} /> Add phone
-                  </button>
+                  <button class="led-link" type="button" onclick={() => startPhoneEdit(p)} aria-label="Add a phone number for {p.label}"><Icon name="phone" size={12} />Add phone</button>
                 {/if}
-              {/if}
+                {#if canInvite}
+                  <span class="led-dot" aria-hidden="true"></span>
+                  {#if uid}
+                    <button class="led-link" type="button" onclick={() => openInvite({ name: p.label, reissueFor: uid })} title="Send a new join code if they changed phones"><Icon name="smartphone" size={12} />On the app</button>
+                  {:else}
+                    <button class="led-link warm" type="button" onclick={() => openInvite({ name: p.label, phone: ph })}>Send join code</button>
+                  {/if}
+                {/if}
+              </div>
             </div>
-
-            {#if canInvite}
-              {@const uid = loginOf(p)}
-              <div class="app-access">
-                {#if uid}
-                  <span class="access-state"><Icon name="smartphone" size={12} /> On the app</span>
-                  <button class="access-btn" type="button" onclick={() => openInvite({ name: p.label, reissueFor: uid })}>New phone?</button>
-                {:else}
-                  <span class="access-state dim">Not on the app yet</span>
-                  <button class="access-btn" type="button" onclick={() => openInvite({ name: p.label, phone: rosterPhone(p) })}>Send join code</button>
-                {/if}
-              </div>
-            {/if}
-
-            <!-- Net-owed footer + settle action. Who is owed most is carried by
-                 the roster's order (most-owed first), not by a fill-bar. -->
-            <footer class="card-foot">
-              <div class="foot-figure">
-                <span class="foot-k">Net owed</span>
-                {#if owed > 0}
-                  <span class="foot-v amber">{money(owed)}</span>
-                {:else if owed < 0}
-                  <span class="foot-v holds">−{money(Math.abs(owed))}</span>
-                {:else}
-                  <span class="foot-v square">Even</span>
-                {/if}
-              </div>
+            <span class="lc-n num" role="cell" data-k="Jobs done">{p._doneCount || 0}</span>
+            <span class="lc-n num" role="cell" data-k="Cash held">{#if (p._cashHeld || 0) > 0}{money(p._cashHeld)}{:else}<span class="led-nil">—</span>{/if}</span>
+            <span class="lc-n num" role="cell" data-k="Ready">
+              {money(p._ready || 0)}
+              {#if p._arPending > 0}<small class="led-wait" title="Done, but the client hasn't paid yet — moves to Ready once the invoice clears">+{money(p._arPending)} waiting</small>{/if}
+            </span>
+            <span class="lc-n num led-owed" role="cell" data-k="Net owed" class:neg={owed < 0} class:nil={owed === 0}>
+              {#if owed > 0}{money(owed)}{:else if owed < 0}−{money(Math.abs(owed))}<small class="led-wait">holds it back</small>{:else}Even{/if}
+            </span>
+            <span class="lc-act" role="cell">
               {#if owed > 0}
-                <button
-                  class="settle-btn"
-                  type="button"
+                <button class="led-settle" type="button"
                   onclick={() => openPayoutFor({ label: p.label, stats: { netOwed: owed, cashCollected: p._cashHeld || 0 } })}
-                  title="Settle · pay {p.label}"
-                  aria-label="Settle up with {p.label} for {money(owed)}"
-                >
-                  Settle · {money(owed)}
-                </button>
-              {:else if owed < 0}
-                <span class="owed-back-tag" title="{p.label} is holding more cash than they're owed">Holds {money(Math.abs(owed))} back</span>
-              {:else}
-                <!-- "All settled" claimed a settling that never happened —
-                     nobody has been paid, there's just nothing ready yet. -->
-                <span class="square-tag">Nothing owed</span>
+                  aria-label="Settle up with {p.label} for {money(owed)}">Settle</button>
               {/if}
-            </footer>
-          </article>
+            </span>
+          </div>
         {/each}
       </div>
     {/if}
@@ -2450,4 +2366,54 @@
   .settle-btn { flex: 1; max-width: 220px; min-height: 42px; border: 0; border-radius: 12px; background: var(--v2-brand); color: var(--v2-bg); font-size: 14px; font-weight: 600; box-shadow: var(--v2-sh2); }
   .settle-btn:hover { background: var(--v2-brand-ink); }
   .settle-btn:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
+
+  /* ═══ PAY LEDGER ═══ */
+  .led { display: flex; flex-direction: column; border: 1px solid var(--panel-line, var(--line-1)); border-radius: 14px; background: var(--panel, var(--bg-1)); overflow: hidden; }
+  .led-row { display: grid; grid-template-columns: minmax(240px, 2.4fr) repeat(4, minmax(92px, 1fr)) 104px; align-items: center; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--line-1); transition: background-color .15s; }
+  .led-row:first-child { border-top: 0; }
+  .led-row:not(.led-head):hover { background: color-mix(in srgb, var(--accent) 3%, transparent); }
+  .led-row.is-open { background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+  .led-head { padding-block: 10px; background: var(--bg-2, color-mix(in srgb, var(--ink-0) 2%, transparent)); font-size: 12px; font-weight: 500; color: var(--ink-3); }
+  .lc-n { text-align: right; font-size: 15px; font-weight: 600; color: var(--ink-0); display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .led-head .lc-n { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+  .lc-act { display: flex; justify-content: flex-end; }
+  .lc-person { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .led-open { all: unset; cursor: pointer; display: flex; align-items: center; gap: 12px; min-width: 0; border-radius: 8px; }
+  .led-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .led-open:hover .led-name { color: var(--accent); }
+  .led-av { position: relative; flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--on-accent, #fff); background: var(--avatar); }
+  .led-live { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--panel, var(--bg-1)); }
+  .led-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .led-name { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink-0); transition: color .15s; }
+  .led-today { font-size: 11px; font-weight: 600; color: var(--green); padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--green) 10%, transparent); }
+  .led-meta { font-size: 13px; color: var(--ink-3); }
+  .led-sub { display: flex; align-items: center; gap: 8px; padding-left: 48px; font-size: 12.5px; color: var(--ink-3); min-height: 22px; }
+  .led-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4, var(--ink-3)); }
+  .led-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: var(--ink-3); border-radius: 4px; }
+  .led-link:hover { color: var(--ink-0); }
+  .led-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .led-link.warm { color: var(--accent); font-weight: 600; }
+  .led-phone-input { height: 26px; padding: 0 8px; font: inherit; font-size: 13px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-0, transparent); color: var(--ink-0); width: 180px; }
+  .led-phone-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .led-nil { color: var(--ink-4, var(--ink-3)); font-weight: 500; }
+  .led-wait { font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
+  .led-owed { font-size: 16px; }
+  .led-owed.nil { color: var(--ink-3); font-weight: 500; }
+  .led-owed.neg { color: var(--ink-2); }
+  .led-settle { all: unset; cursor: pointer; height: 34px; padding: 0 16px; border-radius: 9px; background: var(--accent); color: var(--on-accent, #fff); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; transition: filter .15s, transform .1s; }
+  .led-settle:hover { filter: brightness(1.06); }
+  .led-settle:active { transform: translateY(1px); }
+  .led-settle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 900px) {
+    .led-head { display: none; }
+    .led-row { grid-template-columns: repeat(3, 1fr); gap: 12px 10px; padding: 16px; }
+    .lc-person { grid-column: 1 / -1; }
+    .led-sub { padding-left: 48px; flex-wrap: wrap; }
+    .lc-n { align-items: flex-start; text-align: left; font-size: 15px; }
+    .lc-n::before { content: attr(data-k); font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
+    .led-owed { grid-column: 1 / 3; }
+    .lc-act { grid-column: 3; align-self: end; }
+  }
+  .cw-delta, .cw-delta.down, .cw-delta.up { color: var(--ink-3) !important; background: transparent !important; border: 0 !important; padding: 0 !important; font-weight: 500 !important; }
 </style>
