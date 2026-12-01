@@ -150,6 +150,23 @@
     scrollEnd();
   }
 
+  // Several cards at once (book her + text her): one tap does them in order,
+  // and stops at the first one that fails so nothing runs on a bad step.
+  let allBusy = $state(false);
+  async function confirmAll() {
+    if (allBusy) return;
+    allBusy = true;
+    let n = 0;
+    try {
+      for (const p of [...ai.pendingPreviews]) {
+        await ai.confirmAction(p.id);
+        if (ai.pendingPreviews.some((x) => x.id === p.id)) break;   // that one failed
+        n++;
+      }
+      if (n) toast.success(n === 1 ? 'Done' : `All ${n} done`);
+    } finally { allBusy = false; scrollEnd(); }
+  }
+
   const textOf = (m) => (m.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
   const imgsOf = (m) => (m.content || []).filter((b) => b.type === 'image').length;
 
@@ -285,6 +302,9 @@
             <ProposalCard preview={p} busy={ai.busy} onconfirm={() => confirm(p.id)} oncancel={() => ai.cancelPreview(p.id)} onedit={() => editPreview(p)} />
           </div>
         {/each}
+        {#if ai.pendingPreviews.length > 1}
+          <button type="button" class="tl-all" disabled={ai.busy || allBusy} onclick={confirmAll}>{allBusy ? 'Doing them…' : `Confirm all ${ai.pendingPreviews.length}`}</button>
+        {/if}
         {#if ai.busy}<div class="tl-msg ai thinking" aria-label="Working on it"><span></span><span></span><span></span></div>{/if}
         {#if ai.error}<div class="tl-msg ai err" role="alert">{ai.error} <button type="button" class="tl-link" onclick={() => ai.clearError()}>OK</button></div>{/if}
       </div>
@@ -467,4 +487,6 @@
   .tl-steps ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .tl-steps li { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--v2-ink-2, #334155); }
   .tl-steps li svg { color: var(--v2-brand, #047857); flex: none; }
+  .tl-all { align-self: stretch; min-height: 48px; border: 0; border-radius: 14px; background: var(--v2-brand, #059669); color: #fff; font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; box-shadow: var(--v2-sh2); }
+  .tl-all:disabled { opacity: .6; cursor: progress; }
 </style>

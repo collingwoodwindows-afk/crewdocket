@@ -61,7 +61,7 @@
 </script>
 
 <Modal bind:open {title} size="md">
-  <input class="cps-q" type="search" bind:this={input} bind:value={q} placeholder="Search name, phone, address…" autocomplete="off" enterkeyhint="search"
+  <input class="cps-q" type="search" bind:this={input} bind:value={q} placeholder="Search name, phone, address…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"
     onkeydown={(e) => { if (e.key === 'Enter' && list.length) { e.preventDefault(); choose(list[0]); } }} />
   {#if !q.trim() && list.length}<p class="cps-h">Recent</p>{/if}
   <ul class="cps-list">
