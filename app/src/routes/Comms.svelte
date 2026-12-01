@@ -3698,6 +3698,7 @@
     .tri-phone { display: block; padding: 0 12px 8px; }
   }
   :global(main) .comms-band.command-band { padding: 8px 28px 0; }
+  @media (max-width: 720px) { :global(main) .comms-band.command-band { padding: 8px 14px 0; } }   /* lines up with the inbox rows under it */
   .cmd-vitals { display: none; }
 
   /* ── v2 folder rail: four primary folders + More ── */

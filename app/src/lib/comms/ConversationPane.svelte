@@ -1347,6 +1347,9 @@
   // conversation that happens to read the same cannot inherit the mark.
   let draftInserted = $state('');
   let draftInsertedFor = $state('');
+
+  // True while the drafted-reply strip ("Use it") is on screen; mirrors its {#if}.
+  const draftShowing = $derived(!!draftedReply && compose.trim() !== draftedReply.trim() && !(draftInsertedFor === comms.activeThreadId && compose.trim()));
   const composeIsDraft = $derived(
     composeMode === 'sms' &&
     !!draftInserted &&
@@ -2523,7 +2526,10 @@
       <!-- A smart reply exists only to become a text. With texts blocked it is
            an affordance that cannot work, so it goes — rather than filling the
            composer with words that will be refused. -->
-      {#if composeMode === 'sms' && !sendBlocked && (smartReplies.length > 0 || smartRepliesForActive.length > 0)}
+      <!-- One suggestion at a time: when a whole reply is already drafted
+           above (Use it), the quick-reply chips would be a second, competing
+           row of suggestions over the box. They come back once it's used. -->
+      {#if composeMode === 'sms' && !sendBlocked && !draftShowing && (smartReplies.length > 0 || smartRepliesForActive.length > 0)}
         <div class="smart-replies">
           {#if smartReplies.length > 0}
             {#each smartReplies as r (r.key)}

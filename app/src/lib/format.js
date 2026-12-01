@@ -689,11 +689,26 @@ export function dayInSentence(input) {
   return /^(Today|Tomorrow|Yesterday)$/.test(d) ? d.toLowerCase() : d;
 }
 
+// relativeDay runs for every row of every list (inbox, schedule, money), and
+// toLocaleDateString builds a fresh formatter each call — it was the single
+// biggest cost of drawing a 250-conversation inbox. The answer only depends
+// on (day, today), so it's remembered; the cache resets when the day turns.
+const _relDayCache = new Map();
+let _relDayFor = '';
 export function relativeDay(input) {
   const ds = toDateString(input);
   if (!ds) return '';
   const today = todayISO();
   if (ds === today) return 'Today';
+  if (_relDayFor !== today) { _relDayCache.clear(); _relDayFor = today; }
+  const hit = _relDayCache.get(ds);
+  if (hit !== undefined) return hit;
+  const out = relativeDayUncached(ds, today);
+  if (_relDayCache.size > 4000) _relDayCache.clear();
+  _relDayCache.set(ds, out);
+  return out;
+}
+function relativeDayUncached(ds, today) {
   const d1 = new Date(ds + 'T12:00:00');
   const d0 = new Date(today + 'T12:00:00');
   if (isNaN(d1.getTime())) return '';
