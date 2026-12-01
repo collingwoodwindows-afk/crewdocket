@@ -5,7 +5,7 @@ const THREAD: { from: 'me' | 'cd'; text: string; image?: boolean }[] = [
   { from: 'me', text: 'today' },
   { from: 'cd', text: '3 stops: 9a Mike Chen, 12 Elm St · 11:30a Priya Patel, 88 Ross Ave · 2p Dan Okafor, 4 Pine Ct. $640 booked.' },
   { from: 'me', text: 'Screenshot from Sarah K.', image: true },
-  { from: 'cd', text: 'Booked Sarah Kowalski Thu 1pm, windows + gutters, $322.05 incl. HST. crewdocket.com/j/8F2K' },
+  { from: 'cd', text: 'Booked Sarah Kowalski Thu 1pm, windows + gutters, $322.05 incl. HST. crewdocket.com/s/8F2K' },
   { from: 'me', text: 'done Chen' },
   { from: 'cd', text: 'Done. Invoice #1041 for $203.40 texted to Mike with e-Transfer to pay@riversidewc.ca' },
   { from: 'me', text: 'spent $84.75 gas' },
@@ -27,7 +27,7 @@ export function TruckSidekick() {
           id="sidekick-title"
           eyebrow="Truck Sidekick + Inbound leads"
           title="Text it from the truck. Leads file themselves."
-          description="Every workspace gets its own business number and its own lead email address. Both feed the same AI that runs your Command screen."
+          description="Every workspace gets its own business texting number and its own quote link for your website. Both feed the same AI that runs your Command screen."
         />
 
         <div className="mt-14 grid gap-5 lg:grid-cols-2">
@@ -77,29 +77,26 @@ export function TruckSidekick() {
           <article className="flex flex-col overflow-hidden rounded-3xl border border-border bg-subtle">
             <div className="border-b border-border bg-background px-6 py-4">
               <h3 className="font-semibold tracking-tight">Inbound lead inbox</h3>
-              <p className="text-sm text-muted-foreground">No form builder. No Formspree. Leads arrive already priced.</p>
+              <p className="text-sm text-muted-foreground">No form builder. No Formspree. Requests land in Sales with a quote drafted.</p>
             </div>
             <div className="flex flex-1 flex-col gap-3 p-6">
               <div className="rounded-2xl border border-border bg-background p-4">
                 <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   <Mail className="size-3.5" aria-hidden />
-                  Your lead address
+                  Your quote link
                 </p>
-                <p className="mt-1.5 font-mono text-[15px] font-medium">riverside@leads.crewdocket.com</p>
+                <p className="mt-1.5 font-mono text-[15px] font-medium">app.crewdocket.com/r/riverside</p>
                 <p className="mt-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   <Code2 className="size-3.5" aria-hidden />
-                  Or paste one line on your website
+                  Put it on your website, Google profile and Facebook
                 </p>
-                <pre className="mt-1.5 overflow-x-auto rounded-lg bg-slate-900 px-3 py-2.5 font-mono text-[12px] text-slate-100">
-                  {'<script src="https://crewdocket.com/f/riverside.js" async></script>'}
-                </pre>
               </div>
 
               <div className="rounded-2xl border border-border bg-background p-4">
                 <p className="flex items-center justify-between text-xs text-muted-foreground">
                   <span className="flex items-center gap-2 font-medium">
                     <Inbox className="size-3.5" aria-hidden />
-                    From: tom.reyes@gmail.com
+                    Tom Reyes · via your quote link
                   </span>
                   <span>7:48 AM</span>
                 </p>

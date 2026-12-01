@@ -1,6 +1,7 @@
 import { SiteHeader } from '@/components/landing/site-header'
 import { Hero } from '@/components/landing/hero'
 import { HowItWorks } from '@/components/landing/how-it-works'
+import { AskAnything } from '@/components/landing/ask-anything'
 import { ProductTour } from '@/components/landing/product-tour'
 import { ActionFeed } from '@/components/landing/action-feed'
 import { TruckSidekick } from '@/components/landing/truck-sidekick'
@@ -22,6 +23,7 @@ export default function Page() {
       <main id="main">
         <Hero />
         <HowItWorks />
+        <AskAnything />
         <ProductTour />
         <ActionFeed />
         <TruckSidekick />

@@ -28,7 +28,7 @@ const SCREENS: Screen[] = [
     points: ['Route with live progress', 'Next stop with notes and crew', 'Before-you-leave checklist'],
     desk: '/app/desk-today.png',
     phone: '/app/phone-today.png',
-    url: 'app.crewdocket.ca/today',
+    url: 'app.crewdocket.com/today',
   },
   {
     key: 'schedule',
@@ -39,7 +39,7 @@ const SCREENS: Screen[] = [
     points: ['Week and day views', 'One-tap rain-day moves', 'Crew colour on every job'],
     desk: '/app/desk-schedule.png',
     phone: '/app/phone-schedule.png',
-    url: 'app.crewdocket.ca/schedule',
+    url: 'app.crewdocket.com/schedule',
   },
   {
     key: 'money',
@@ -50,7 +50,7 @@ const SCREENS: Screen[] = [
     points: ['Interac e-Transfer built in', 'HST, GST and PST done right', 'Overdue chase in one tap'],
     desk: '/app/desk-money.png',
     phone: '/app/phone-money.png',
-    url: 'app.crewdocket.ca/money',
+    url: 'app.crewdocket.com/money',
   },
   {
     key: 'crew',
@@ -61,7 +61,7 @@ const SCREENS: Screen[] = [
     points: ['Percentage or hourly pay', 'Cash-in-hand offsets', 'Settle and copy the summary'],
     desk: '/app/desk-crew.png',
     phone: '/app/phone-crew.png',
-    url: 'app.crewdocket.ca/crew',
+    url: 'app.crewdocket.com/crew',
   },
   {
     key: 'clients',
@@ -71,7 +71,7 @@ const SCREENS: Screen[] = [
     body: 'CrewDocket learns each client’s usual gap between cleans and flags the ones coming due, with call, text and book right there.',
     points: ['Due-again rhythm per client', 'Lifetime value and owed', 'One-tap rebook'],
     desk: '/app/desk-clients.png',
-    url: 'app.crewdocket.ca/clients',
+    url: 'app.crewdocket.com/clients',
   },
   {
     key: 'comms',
@@ -81,7 +81,7 @@ const SCREENS: Screen[] = [
     body: 'It reads the inbox for you: unhappy clients, damage reports and referrals rise to the top with a drafted reply.',
     points: ['Texts and email in one inbox', 'Drafted replies to approve', 'Client history beside the thread'],
     desk: '/app/desk-comms.png',
-    url: 'app.crewdocket.ca/comms',
+    url: 'app.crewdocket.com/comms',
   },
   {
     key: 'sales',
@@ -91,7 +91,7 @@ const SCREENS: Screen[] = [
     body: 'New, talking, quoted, won. Anyone who goes quiet gets flagged before the job goes cold.',
     points: ['Pipeline you can scan', 'Cold-lead nudges', 'Quotes accepted from a phone'],
     desk: '/app/desk-sales.png',
-    url: 'app.crewdocket.ca/quotes',
+    url: 'app.crewdocket.com/quotes',
   },
 ]
 

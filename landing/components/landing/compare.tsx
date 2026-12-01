@@ -12,7 +12,7 @@ const ROWS: { label: string; us: string; them: string; themOk?: boolean }[] = [
   { label: 'Price', us: '$49 CAD / month, flat', them: '$199+ USD / month for teams' },
   { label: 'Screenshot to booking', us: 'Paste and confirm, about 10 seconds', them: 'Typed in by hand, field by field' },
   { label: 'Canadian HST, GST & PST', us: 'Built in for every province and territory', them: 'Set up tax rates yourself', themOk: true },
-  { label: 'Interac e-Transfer invoices', us: 'Native, with one-tap copy for customers', them: 'Card payments first; e-Transfer tracked manually' },
+  { label: 'Interac e-Transfer invoices', us: 'Native, with one-tap copy for customers. Cards too, when you want them', them: 'Card payments first; e-Transfer tracked manually' },
   { label: 'Crew members', us: 'Unlimited, no per-user fees', them: 'Per-user limits by plan' },
   { label: 'Text commands from the truck', us: 'today, done, spent — by SMS', them: 'Open the app' },
 ]

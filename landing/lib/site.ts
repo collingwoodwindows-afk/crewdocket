@@ -4,6 +4,7 @@ export const CONTACT_EMAIL = 'crewdocket@gmail.com'
 
 export const NAV_LINKS = [
   { href: '#how', label: 'How it works' },
+  { href: '#assistant', label: 'Assistant' },
   { href: '#features', label: 'Features' },
   { href: '#compare', label: 'Compare' },
   { href: '#pricing', label: 'Pricing' },

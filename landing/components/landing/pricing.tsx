@@ -4,13 +4,15 @@ import { APP_URL } from '@/lib/site'
 
 const INCLUDED = [
   'Unlimited crew members',
-  'AI Command screen and action feed',
+  'AI assistant that books, sends and chases for you',
   'Your own business SMS number',
   'Lead inbox and website quote form',
   'Quotes, scheduling, crew pay and invoices',
   'Provincial HST, GST and PST',
-  'Interac e-Transfer invoices',
+  'Interac e-Transfer and card payments',
   '1-click CSV import from Jobber or QuickBooks',
+  'Phone app with notifications, plus a Windows app',
+  'A confirm on every money action, and Undo',
 ]
 
 export function Pricing() {
@@ -22,7 +24,7 @@ export function Pricing() {
             id="pricing-title"
             eyebrow="Pricing"
             title="One price for the whole business."
-            description="No per-seat fees, no add-ons, no contract. Free while we're in early access, then one flat monthly price."
+            description="No per-seat fees, no add-ons, no contract. Try everything free for 30 days, then one flat monthly price."
           />
           <ul className="flex flex-col gap-3 text-sm">
             {['Cancel anytime, export your data anytime', 'Prices in Canadian dollars', 'Add your whole crew at no extra cost'].map((t) => (
@@ -37,9 +39,9 @@ export function Pricing() {
         <div className="shadow-soft rounded-3xl border border-border bg-background p-2">
           <div className="rounded-[1.25rem] bg-primary-soft p-7">
             <div className="flex items-center justify-between">
-              <p className="font-semibold">Early access</p>
+              <p className="font-semibold">Free trial</p>
               <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-primary-strong ring-1 ring-primary/20">
-                Free right now
+                30 days free
               </span>
             </div>
             <p className="mt-6 flex items-baseline gap-2">

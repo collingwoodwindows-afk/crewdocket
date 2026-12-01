@@ -4,8 +4,8 @@ import { CONTACT_EMAIL } from '@/lib/site'
 
 const FAQS = [
   {
-    q: 'Is it really free right now?',
-    a: "Yes. Everything is free during early access, with no card required. When early access ends it's $49 CAD a month for the whole business, and we'll tell you well before then.",
+    q: 'What does it cost?',
+    a: "Everything is free for your first 30 days, with no card required. After that it's $49 CAD a month for the whole business, crew included. Cancel anytime and take your data with you.",
   },
   {
     q: 'Do I really never have to type?',

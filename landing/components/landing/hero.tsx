@@ -73,7 +73,7 @@ export function Hero() {
           </div>
 
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {['Free during early access', 'Unlimited crew', 'HST, GST & PST built in'].map((t) => (
+            {['30 days free, no card', 'Unlimited crew', 'HST, GST & PST built in'].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="size-4 text-primary" aria-hidden />
                 {t}
