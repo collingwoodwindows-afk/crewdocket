@@ -544,7 +544,7 @@
           { key: 'pay',      label: 'Pay' },
           { key: 'activity', label: 'Activity' }
         ]}
-        facts={[
+        facts={tab !== 'overview' ? [] : [
           // Reference, not alarms — same rule as the other drills' rails.
           // The hero already carries the balance; these are the four numbers
           // Sam reaches for before phoning a crew member.
@@ -643,33 +643,10 @@
                 </p>
               </section>
             {:else}
-            <div class="grid-2">
-              <section class="block">
-                <h4>Workload</h4>
-                <div class="tiles tiles-3">
-                  <div class="tile">
-                    <span class="tl-label">Today</span>
-                    <span class="tl-value mono num">{todayJobs.length}</span>
-                    <span class="tl-sub">{todayJobs.filter(j => j.status === 'confirmed').length} confirmed · {todayJobs.filter(isJobDone).length} done</span>
-                  </div>
-                  <div class="tile">
-                    <span class="tl-label">This week</span>
-                    <span class="tl-value mono num">{weekDone.length}</span>
-                    <span class="tl-sub mono num">{money(weekEarned)}</span>
-                  </div>
-                  <div class="tile">
-                    <span class="tl-label">This month</span>
-                    <span class="tl-value mono num">{monthDone.length}</span>
-                    <span class="tl-sub mono num">{money(monthEarned)}</span>
-                  </div>
-                </div>
-              </section>
-
               <section class="block">
                 <h4>Recent earnings</h4>
                 <!-- The numbers, not a curve: last three 7-day buckets with
-                     the week-over-week delta, then the 12-week total. Same
-                     label / value rhythm as the Workload tiles beside it. -->
+                     the week-over-week delta, then the 12-week total. -->
                 <ul class="wk-rows">
                   <li class="wk-row">
                     <span class="wk-main">
@@ -710,7 +687,7 @@
                 </ul>
                 <p class="dim mono num">{money(twelveWkAvg)}/wk average · {money(stats.lifetimeEarned)} lifetime</p>
               </section>
-            </div>
+
 
             {#if isOwnerView && myProfit}
               <!-- ── The other side of the pay question ──
