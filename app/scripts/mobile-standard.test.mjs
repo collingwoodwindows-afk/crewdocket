@@ -385,8 +385,9 @@ console.log(JSON.stringify(counts, null, 2));
 //                       page in its first seconds (main.js), so a deploy
 //                       reaches everyone at once. Measured 277091.
 //   278454  2026-12-01  money confirms + every-device update + v2 wiring
+//   278576  2026-12-01  phones resumed from the background take a waiting update (main.js)
 //                       (store / main / shared chunks). Measured 278390.
-const BOOT_BUDGET_GZ = 278454;
+const BOOT_BUDGET_GZ = 278576;
 const BOOT_BUDGET_DATE = '2026-12-01, money confirms + SW takeover + v2 wiring (+64 B allowance)';
 const BOOT_BUDGET_SLACK = 0.95;
 const CUSTOMER_BRANCH = ['PublicApp', 'QuotePublic', 'InvoicePublic'];

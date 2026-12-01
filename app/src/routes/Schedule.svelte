@@ -159,6 +159,7 @@
       <button class="btn" disabled={offset === 0} onclick={() => go(-offset)}>Today</button>
       <button class="btn ic" aria-label="Next week" onclick={() => go(1)}><Icon name="arrow-right" size={16} /></button>
       <button class="btn" onclick={() => window.dispatchEvent(new CustomEvent('open:daysheet', { detail: { date: picked } }))}><Icon name="sun" size={16} />Day sheet</button>
+      {#if isAdmin}<button class="btn" title="Rain day: move a whole day's jobs" onclick={() => window.dispatchEvent(new CustomEvent('moveday:open', { detail: { date: picked } }))}><Icon name="cloud" size={16} />Move day</button>{/if}
       {#if isAdmin}<button class="btn p" onclick={newJob}><Icon name="plus" size={16} />Job</button>{/if}
     </div>
   </header>

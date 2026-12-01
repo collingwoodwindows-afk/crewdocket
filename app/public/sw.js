@@ -468,6 +468,15 @@ self.addEventListener('activate', (event) => {
     // chunks were just deleted from hosting. Tell them, so the app can offer
     // a calm "update ready" instead of ambushing the user with a surprise
     // reload the moment they open a route.
+    // ONE-TIME RESCUE. Builds before Dec 1 shipped with VERSION frozen at
+    // 'cwc-2026-10-13-231' and page code that never reloads itself, so phones
+    // holding one stayed on the old look. If that cache is what we swept,
+    // reload those windows from here; their own code can't.
+    if (stale.includes('cwc-2026-10-13-231')) {
+      const windows = await self.clients.matchAll({ type: 'window' });
+      for (const client of windows) { try { await client.navigate(client.url); } catch (e) { /* not ours */ } }
+      return;
+    }
     if (stale.length) {
       const windows = await self.clients.matchAll({ type: 'window' });
       for (const client of windows) {

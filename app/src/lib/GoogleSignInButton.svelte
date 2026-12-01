@@ -8,12 +8,22 @@
   const onerror = (e) => { err = e; };
   const onbusy = (v) => { disabled = v; };
 
+  // Load the Google code right after first paint, NOT on tap. Phones (iOS
+  // Safari above all) only allow a popup straight from a tap; waiting on a
+  // network import first spends that permission and the window is blocked,
+  // which read on a phone as "Google sign-in does nothing".
+  import { onMount } from 'svelte';
+  let mod = null;      // the promise
+  let ready = null;    // the loaded module, so a tap can use it with no await
+  const load = () => (mod ||= import('./googleSignup.js').then((m) => (ready = m)));
+  onMount(() => { const t = setTimeout(load, 300); return () => clearTimeout(t); });
+
   async function go() {
     if (disabled) return;
     onerror(null);
     onbusy(true);
     try {
-      const { googleSignIn } = await import('./googleSignup.js');
+      const { googleSignIn } = ready || (await load());
       await googleSignIn();
       // The auth listener takes it from here.
     } catch (err) {

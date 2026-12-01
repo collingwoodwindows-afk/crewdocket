@@ -964,6 +964,8 @@
     ] },
     { label: 'Customers', items: [
       { id: 'set-booking',   label: 'Online booking' },
+      { id: 'set-leadform',  label: 'Website quote form' },
+      { id: 'set-calendar',  label: 'Calendar sync' },
       { id: 'set-payments',  label: 'Card payments' },
       { id: 'set-referrals', label: 'Referrals' },
       { id: 'set-followups', label: 'Follow-up timing' }
@@ -1084,6 +1086,9 @@
     if (!phone) return;
     queueMicrotask(() => { try { document.querySelector('main.main')?.scrollTo({ top: 0 }); } catch (_) {} });
   });
+  import LeadFormPanel from '../lib/LeadFormPanel.svelte';
+  import CalendarSubscribe from '../lib/CalendarSubscribe.svelte';
+  let leadFormOpen = $state(false);
 </script>
 
 {#if !allowed}
@@ -1415,6 +1420,28 @@
     {/snippet}
     <CardPaymentsSettings />
   </Panel>
+
+  <!-- ───────── Website quote form + calendar sync (from the old Leads / Calendar pages) ───────── -->
+  <Panel span={12} class={sectCls('set-leadform')}>
+    {#snippet header()}
+      <div class="phead" id="set-leadform">
+        <span class="eyebrow">Getting work</span>
+        <h2 class="phead-title">Website quote form</h2>
+      </div>
+    {/snippet}
+    <p class="pb-note" style="margin:0 0 12px">The link customers use to ask you for a quote. Put it on your website, Google profile and Facebook; every request lands in Sales.</p>
+    <button class="btn" type="button" onclick={() => (leadFormOpen = true)}>Get the link and set it up</button>
+  </Panel>
+  <Panel span={12} class={sectCls('set-calendar')}>
+    {#snippet header()}
+      <div class="phead" id="set-calendar">
+        <span class="eyebrow">Schedule</span>
+        <h2 class="phead-title">Calendar sync</h2>
+      </div>
+    {/snippet}
+    <CalendarSubscribe />
+  </Panel>
+  <LeadFormPanel bind:open={leadFormOpen} />
 
   <!-- ───────── Online booking ───────── -->
   <Panel span={12} class={sectCls('set-booking')}>

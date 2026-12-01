@@ -4,6 +4,12 @@
   import { openLead, openQuote } from '../lib/drills.svelte.js';
   import Icon from '../lib/Icon.svelte';
   import { QUICK_ITEMS } from '../lib/quickAdd.js';
+  import LeadImport from '../lib/LeadImport.svelte';
+  import LeadFormPanel from '../lib/LeadFormPanel.svelte';
+  // The website quote form (its link and setup) and lead import lived on the
+  // old Leads page; they open from here now.
+  let formOpen = $state(false);
+  let importOpen = $state(false);
   import { navigate } from '../lib/router.svelte.js';
 
   const isAdmin = $derived(canManage());
@@ -95,6 +101,8 @@
     </div>
     {#if isAdmin}
       <div class="hero-acts">
+        <button class="btn" onclick={() => (formOpen = true)} title="The link customers use to ask you for a quote"><Icon name="link" size={16} />Website form</button>
+        <button class="btn" onclick={() => (importOpen = true)}><Icon name="inbox" size={16} />Import</button>
         <button class="btn" onclick={() => fire('quickadd:lead')}><Icon name="plus" size={16} />Lead</button>
         <button class="btn p" onclick={() => fire('quickadd:quote')}><Icon name="plus" size={16} />New quote</button>
       </div>
@@ -165,6 +173,8 @@
     {/if}
   {/if}
 </div>
+
+{#if isAdmin}<LeadImport bind:open={importOpen} /><LeadFormPanel bind:open={formOpen} onimport={() => (importOpen = true)} />{/if}
 
 <style>
   .nudge { border-color: color-mix(in srgb, var(--v2-warn) 30%, var(--v2-line)); }

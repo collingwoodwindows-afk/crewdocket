@@ -7,6 +7,8 @@
   import ChaseQueue from '../lib/ChaseQueue.svelte';
   import Icon from '../lib/Icon.svelte';
   import { QUICK_ITEMS } from '../lib/quickAdd.js';
+  import ETransferMatch from '../lib/ETransferMatch.svelte';
+  let etOpen = $state(false);
 
   const isAdmin = $derived(canManage());
   // Void / deleted bills are not money owed or earned.
@@ -98,6 +100,7 @@
     </div>
     {#if isAdmin}
       <div class="hero-acts">
+        <button class="btn" onclick={() => (etOpen = true)} title="Paste the Interac notification emails and match them to open invoices"><Icon name="inbox" size={16} />Match e-transfers</button>
         <button class="btn" onclick={() => (chaseOpen = true)}><Icon name="clock" size={16} />Chase queue</button>
         <button class="btn p" onclick={newInvoice}><Icon name="plus" size={16} />New invoice</button>
       </div>
@@ -203,4 +206,4 @@
   {/if}
 </div>
 
-{#if isAdmin}<ChaseQueue bind:open={chaseOpen} />{/if}
+{#if isAdmin}<ChaseQueue bind:open={chaseOpen} /><ETransferMatch bind:open={etOpen} />{/if}

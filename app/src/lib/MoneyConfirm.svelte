@@ -1,33 +1,46 @@
 <script>
-  // The dialog behind lib/moneyConfirm.svelte.js. Mounted once, in App.
+  // The dialog behind lib/moneyConfirm.svelte.js. Mounted once, in the Shell.
+  // A NATIVE <dialog> opened with showModal(): it goes on the browser's top
+  // layer, above every other popup. A plain fixed div sat UNDER the Pay /
+  // Settle modals (themselves top-layer dialogs), so its Yes button could not
+  // be tapped and the payment hung.
   import { onMount } from 'svelte';
   import { moneyAsk, answerMoney, registerMoneyDialog } from './moneyConfirm.svelte.js';
+  let dlg = $state(null);
   let yesBtn = $state(null);
-  onMount(() => registerMoneyDialog());
-  $effect(() => { if (moneyAsk.open) queueMicrotask(() => yesBtn?.focus()); });
-  function onKey(e) {
-    if (!moneyAsk.open) return;
-    if (e.key === 'Escape') { e.preventDefault(); answerMoney(false); }
-  }
+  // Lives straight under <body>: an open popup (Modal.svelte) makes the rest of
+  // the app inert, and a confirm inside the app would be inert with it.
+  onMount(() => {
+    const off = registerMoneyDialog();
+    if (dlg && dlg.parentNode !== document.body) document.body.appendChild(dlg);
+    return () => { off(); try { dlg?.remove(); } catch { /* gone */ } };
+  });
+  $effect(() => {
+    if (!dlg) return;
+    if (moneyAsk.open && !dlg.open) { try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } queueMicrotask(() => yesBtn?.focus()); }
+    if (!moneyAsk.open && dlg.open) dlg.close();
+  });
 </script>
 
-<svelte:window onkeydown={onKey} />
-
-{#if moneyAsk.open}
-  <div class="mc-scrim" role="presentation" onclick={() => answerMoney(false)}></div>
-  <div class="mc" role="alertdialog" aria-modal="true" aria-labelledby="mc-t" aria-describedby="mc-b">
-    <h2 id="mc-t">{moneyAsk.title}</h2>
-    {#if moneyAsk.body}<p id="mc-b">{moneyAsk.body}</p>{/if}
-    <div class="mc-acts">
-      <button type="button" class="mc-no" onclick={() => answerMoney(false)}>Cancel</button>
-      <button type="button" class="mc-yes" class:danger={moneyAsk.danger} bind:this={yesBtn} onclick={() => answerMoney(true)}>{moneyAsk.confirmLabel}</button>
+<dialog bind:this={dlg} class="mc" aria-labelledby="mc-t" aria-describedby="mc-b"
+  oncancel={(e) => { e.preventDefault(); answerMoney(false); }}
+  onclick={(e) => { if (e.target === dlg) answerMoney(false); }}>
+  {#if moneyAsk.open}
+    <div class="mc-in" role="alertdialog" aria-modal="true">
+      <h2 id="mc-t">{moneyAsk.title}</h2>
+      {#if moneyAsk.body}<p id="mc-b">{moneyAsk.body}</p>{/if}
+      <div class="mc-acts">
+        <button type="button" class="mc-no" onclick={() => answerMoney(false)}>Cancel</button>
+        <button type="button" class="mc-yes" class:danger={moneyAsk.danger} bind:this={yesBtn} onclick={() => answerMoney(true)}>{moneyAsk.confirmLabel}</button>
+      </div>
     </div>
-  </div>
-{/if}
+  {/if}
+</dialog>
 
 <style>
-  .mc-scrim { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); z-index: 9998; }
-  .mc { position: fixed; z-index: 9999; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); background: var(--bg-1, #fff); color: var(--ink-0, #0f172a); border-radius: 16px; padding: 22px 22px 18px; box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28); }
+  .mc { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; }
+  .mc::backdrop { background: rgba(15, 23, 42, 0.42); }
+  .mc-in { width: min(420px, calc(100vw - 32px)); background: var(--bg-1, #fff); color: var(--ink-0, #0f172a); border-radius: 16px; padding: 22px 22px 18px; box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28); }
   .mc h2 { margin: 0 0 6px; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
   .mc p { margin: 0; color: var(--ink-2, #475569); font-size: 14px; line-height: 1.5; }
   .mc-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }

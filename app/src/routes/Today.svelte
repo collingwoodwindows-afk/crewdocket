@@ -5,6 +5,8 @@
   import { openJob, openInvoice, openLead, openQuote } from '../lib/drills.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   import Icon from '../lib/Icon.svelte';
+  import VerifyEmailHint from '../lib/VerifyEmailHint.svelte';
+  import InstallHint from '../lib/InstallHint.svelte';
 
   const isAdmin = $derived(canManage());
   const jobs = $derived((isAdmin ? store.jobs : scopedJobs()).filter((j) => !j.contractorId));
@@ -99,6 +101,8 @@
 </script>
 
 <div class="v2 rise">
+  <VerifyEmailHint />
+  <InstallHint />
   <header class="hero">
     <div>
       <p class="eyebrow"><Icon name="sun" size={14} />{dateLine}</p>

@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { store, backfillCashCollectors, upsertCrewMember, isCrewKey } from '../lib/store.svelte.js';
+  import { store, upsertCrewMember, isCrewKey } from '../lib/store.svelte.js';
   import { formatPhone, normalizePhone } from '../lib/comms.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   // `drills` / `lastOpened` are READ here, not only written: the person card
@@ -51,6 +51,7 @@
   } from '../lib/crewStatement.js';
   import PayoutModal from '../lib/PayoutModal.svelte';
   import InviteModal from '../lib/InviteModal.svelte';
+  import CrewReview from '../lib/CrewReview.svelte';
 
   // Crew-page payout state — admin can settle up without opening the drill.
   // `cash` rides along so the modal can say out loud that the suggested
@@ -432,10 +433,12 @@
   // jumps into the Jobs page filtered to orphans for bulk-assignment.
   const orphans = $derived.by(() => orphanJobsStats(store.jobs));
 
-  function goToOrphans() {
-    // Hash-route navigation with a filter param the Jobs page picks up.
-    location.hash = '/jobs?filter=orphans';
-  }
+  // Both radar panels open the review sheet. The cash one used to run the
+  // all-at-once backfill on any tap of the card, which is how two of Duk's
+  // jobs got marked as cash he collected by accident.
+  let reviewOpen = $state(false);
+  let reviewMode = $state('cleaner');
+  function openReview(m) { reviewMode = m; reviewOpen = true; }
 
   // Cash-orphan radar — done+cash+paid jobs where cashCollector is unset
   // but a cleaner IS assigned. Each one is cash the cleaner pocketed that
@@ -459,28 +462,6 @@
     }
     return { count, total, byCleaner };
   });
-
-  let backfillBusy = $state(false);
-  async function runBackfill() {
-    if (backfillBusy) return;
-    backfillBusy = true;
-    try {
-      const s = await backfillCashCollectors();
-      if (!s) return;   // cancelled at the confirm
-      if (s.jobsFixed === 0) {
-        toast.info('No cash to backfill — every cash job already has a collector.');
-      } else {
-        const breakdown = Object.entries(s.byCleaner)
-          .map(([who, amt]) => who + ' ' + money(amt))
-          .join(' · ');
-        toast.success(`Backfilled ${s.jobsFixed} cash jobs · ${money(s.totalCash)} total · ${breakdown}`);
-      }
-    } catch (e) {
-      toast.error(actionFailed('backfill the cash collectors', e));
-    } finally {
-      backfillBusy = false;
-    }
-  }
 
   // ─── Unified Team table ───
   // Cleaners + salespeople projected into one row shape so a single
@@ -852,7 +833,7 @@
         <span class="eyebrow radar-eye">Missing {worker}</span>
         <span class="radar-num amb">{orphans.count}</span>
       {/snippet}
-      <button class="radar-btn" type="button" onclick={goToOrphans} aria-label="View {orphans.count} jobs missing {worker} attribution">
+      <button class="radar-btn" type="button" onclick={() => openReview('cleaner')} aria-label="Review {orphans.count} jobs missing a {worker}">
         <p class="radar-body">
           <strong>{orphans.count} job{orphans.count === 1 ? '' : 's'}</strong> with no {worker} ·
           {money(orphans.total)} in work · {orphans.doneCount} done · {orphans.paidCount} client-paid
@@ -869,13 +850,13 @@
         <span class="eyebrow radar-eye">Cash missing collector</span>
         <span class="radar-num pos">{money(cashOrphans.total)}</span>
       {/snippet}
-      <button class="radar-btn" type="button" onclick={runBackfill} disabled={backfillBusy} aria-label="Backfill {cashOrphans.count} cash payments">
+      <button class="radar-btn" type="button" onclick={() => openReview('cash')} aria-label="Review {cashOrphans.count} cash payments with no collector">
         <p class="radar-body">
           <strong>{cashOrphans.count} cash payment{cashOrphans.count === 1 ? '' : 's'}</strong> with no collector ·
           {Object.entries(cashOrphans.byCleaner).map(([who, amt]) => who + ' ' + money(amt)).join(' · ')}
           <span class="dim">— won't reduce what's owed back</span>
         </p>
-        <span class="radar-cta">{backfillBusy ? 'Working…' : 'Auto-fix all'} <Icon name="arrow-right" size={12} /></span>
+        <span class="radar-cta">Review one by one <Icon name="arrow-right" size={12} /></span>
       </button>
     </Panel>
   {/if}
@@ -1230,6 +1211,7 @@
   </Panel>
   {/if}
 
+  <CrewReview bind:open={reviewOpen} mode={reviewMode} {worker} />
   <InviteModal bind:open={inviteOpen} name={invitePreset.name} phone={invitePreset.phone} reissueFor={invitePreset.reissueFor} />
 
   <PayoutModal

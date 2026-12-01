@@ -718,6 +718,16 @@ window.addEventListener('unhandledrejection', (event) => {
 // and lets the user choose when to take it. No ambush reload mid-invoice.
 if ('serviceWorker' in navigator) {
   for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { window.__cwcTouched = true; }, { once: true, capture: true });
+  // A phone app is rarely LAUNCHED: it's resumed from the background, so the
+  // "first 15 seconds" rule below never fired and phones sat on an old build
+  // for days. Coming back after a while counts as a fresh start too, as long
+  // as nothing is being typed.
+  let resumedAt = 0, hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 120000) resumedAt = Date.now();
+  });
+  const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || !!a?.isContentEditable; };
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (!event.data || event.data.type !== 'CWC_SW_UPDATED') return;
     // A page that just loaded IS the new build — the worker activating right
@@ -727,10 +737,11 @@ if ('serviceWorker' in navigator) {
     // those first seconds, before anyone has typed or tapped, swap to the new
     // one at once (once per session) — otherwise a deploy only reaches people
     // on their NEXT launch, and Sam watched fixes "not land" for a whole night.
-    if (performance.now() < 15000) {
+    const justResumed = resumedAt && Date.now() - resumedAt < 20000 && !typing() && !document.querySelector('dialog[open]');
+    if (performance.now() < 15000 || justResumed) {
       let reloaded = false;
       try { reloaded = sessionStorage.getItem('cwc:swReload') === event.data.version; } catch { /* private mode */ }
-      if (!reloaded && !window.__cwcTouched) {
+      if (!reloaded && (justResumed || !window.__cwcTouched)) {
         try { sessionStorage.setItem('cwc:swReload', event.data.version || '1'); } catch { /* private mode */ }
         location.reload();
       }

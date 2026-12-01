@@ -25,9 +25,16 @@ export const USE_EMULATORS = isDevServer() && envStr('VITE_EMULATORS') === '1';
 export const EMULATOR_HOST = '127.0.0.1';
 export const EMULATOR_PORTS = Object.freeze({ auth: 9099, firestore: 8080, functions: 5001, storage: 9199 });
 
+// Google sign-in runs its helper page on authDomain. On a phone (iOS Safari,
+// and every home-screen install) a helper on a DIFFERENT site than the app
+// can't hand the login back, so Google sign-in silently went nowhere. Served
+// from one of our own hosting domains, the helper is same-site. All three are
+// authorized redirect URIs on the OAuth client.
+const SAME_SITE_AUTH = ['app.crewdocket.com', 'crewdocket.web.app', 'crewdocket.firebaseapp.com'];
+const here = typeof location !== 'undefined' ? location.hostname : '';
 const LIVE_CONFIG = {
   apiKey:            'AIzaSyAP5MOko5gJ6PDtPa0vkj8JBJqvJlHSpvk',
-  authDomain:        'crewdocket.firebaseapp.com',
+  authDomain:        SAME_SITE_AUTH.includes(here) ? here : 'crewdocket.firebaseapp.com',
   projectId:         'crewdocket',
   storageBucket:     'crewdocket.firebasestorage.app',
   messagingSenderId: '200178989458',
