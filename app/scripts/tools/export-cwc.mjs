@@ -21,26 +21,28 @@ import { execSync } from 'node:child_process';
 
 const PROJECT = 'cwc-pro-34d0f';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-/** A Firestore REST value → plain JSON. Pure. */
-export function fromRestValue(v) {
+/** A Firestore REST value → plain JSON. Pure. With keepTs, timestamps come out
+ *  as { __ts: iso } so an import can write them back as real timestamps (the
+ *  app sorts texts by them; a string would sort apart from every new one). */
+export function fromRestValue(v, keepTs = false) {
   if (!v || typeof v !== 'object') return null;
   if ('nullValue' in v) return null;
   if ('booleanValue' in v) return v.booleanValue;
   if ('integerValue' in v) return Number(v.integerValue);
   if ('doubleValue' in v) return Number(v.doubleValue);
   if ('stringValue' in v) return v.stringValue;
-  if ('timestampValue' in v) return v.timestampValue;
+  if ('timestampValue' in v) return keepTs ? { __ts: v.timestampValue } : v.timestampValue;
   if ('referenceValue' in v) return v.referenceValue;
   if ('bytesValue' in v) return v.bytesValue;
   if ('geoPointValue' in v) return { ...v.geoPointValue };
-  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromRestValue);
-  if ('mapValue' in v) return fromRestFields(v.mapValue.fields || {});
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map((x) => fromRestValue(x, keepTs));
+  if ('mapValue' in v) return fromRestFields(v.mapValue.fields || {}, keepTs);
   return null;
 }
 /** A REST document's `fields` → a plain object. Pure. */
-export function fromRestFields(fields) {
+export function fromRestFields(fields, keepTs = false) {
   const out = {};
-  for (const [k, v] of Object.entries(fields || {})) out[k] = fromRestValue(v);
+  for (const [k, v] of Object.entries(fields || {})) out[k] = fromRestValue(v, keepTs);
   return out;
 }
 /** A whole REST document (or a backup of one) → plain object, or the input if it's already plain. */
@@ -75,7 +77,7 @@ async function listCollection(token, path) {
   let page = '';
   do {
     const j = await get(token, `${BASE}/${enc(path)}?pageSize=300${page ? '&pageToken=' + encodeURIComponent(page) : ''}`);
-    for (const d of j.documents || []) docs.push({ id: d.name.split('/').pop(), ...fromRestFields(d.fields) });
+    for (const d of j.documents || []) docs.push({ id: decodeURIComponent(d.name.split('/').pop()), ...fromRestFields(d.fields, true) });
     page = j.nextPageToken || '';
   } while (page);
   return docs;
