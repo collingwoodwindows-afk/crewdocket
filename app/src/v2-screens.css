@@ -130,7 +130,7 @@
 .v2 .days button.on b { color: var(--v2-bg); }
 .v2 .days button i { width: 5px; height: 5px; border-radius: 50%; background: var(--v2-brand); margin-top: 2px; }
 .v2 .days button i.none { background: transparent; }
-.v2 .phone-only { display: none; }
+.v2 .phone-only, .v2 .phone-only.stack { display: none; }
 
 /* Money */
 .v2 .chart { display: flex; align-items: flex-end; gap: 10px; height: 190px; margin-top: 18px; }
