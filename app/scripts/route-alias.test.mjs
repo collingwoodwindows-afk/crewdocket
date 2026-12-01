@@ -21,7 +21,7 @@ const failures = [];
 function ok(cond, name) { if (cond) pass++; else failures.push(name); }
 
 const app = read('App.svelte');
-ok(/'\/profit':\s+\(\) => import\('\.\/routes\/Admin\.svelte'\)/.test(app), '/profit loads the Profit page');
+ok(/const adminRoute = \(\) => import\('\.\/routes\/Admin\.svelte'\)/.test(app) && /'\/profit':\s+adminRoute/.test(app), '/profit loads the Profit page');
 ok(/'\/admin': '\/profit', '\/profit': '\/admin'/.test(app), '…as one page with /admin');
 ok(/const ALIASES = \{ '\/messages': '\/comms', '\/profit': '\/admin' \};/.test(read('lib/router.svelte.js')), 'the nav lights up Profit on /profit');
 

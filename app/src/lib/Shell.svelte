@@ -75,6 +75,7 @@
   // MONEY (what's owed in + out) · PROJECTS (multi-day tracks).
   const adminNav = [
     { path: '/dashboard', label: 'Home',      icon: 'dashboard', group: 'Operate' },
+    { path: '/tell',      label: 'Tell CrewDocket', icon: 'sparkle', group: 'Operate' },
     { path: '/calendar',  label: 'Calendar',  icon: 'calendar',  group: 'Operate' },
     { path: '/jobs',      label: 'Jobs',      icon: 'jobs',      group: 'Operate' },
     { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'Operate' },

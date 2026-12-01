@@ -46,9 +46,14 @@
   // Every route, the dashboard included, loads on demand as its own chunk.
   // The dashboard used to ship inside this file — 37 KB of stylesheet alone —
   // which meant a login screen waited on the code behind it.
+  // Aliased routes share ONE loader: two import() sites for the same module
+  // ship its whole preload list twice in this boot chunk.
+  const dashboardRoute = () => import('./routes/Dashboard.svelte');
+  const commsRoute = () => import('./routes/Comms.svelte');
+  const adminRoute = () => import('./routes/Admin.svelte');
   const LAZY_ROUTES = {
-    '/':            () => import('./routes/Dashboard.svelte'),
-    '/dashboard':   () => import('./routes/Dashboard.svelte'),
+    '/':            dashboardRoute,
+    '/dashboard':   dashboardRoute,
     '/calendar':    () => import('./routes/Calendar.svelte'),
     '/clients':     () => import('./routes/Clients.svelte'),
     '/jobs':        () => import('./routes/Jobs.svelte'),
@@ -56,15 +61,16 @@
     '/leads':       () => import('./routes/Leads.svelte'),
     '/quotes':      () => import('./routes/Quotes.svelte'),
     '/campaigns':   () => import('./routes/Campaigns.svelte'),
-    '/comms':       () => import('./routes/Comms.svelte'),
+    '/comms':       commsRoute,
     '/drafts':      () => import('./routes/Drafts.svelte'),
-    '/messages':    () => import('./routes/Comms.svelte'),   // legacy alias
+    '/messages':    commsRoute,   // legacy alias
     '/crew':        () => import('./routes/Crew.svelte'),
     '/my-pay':      () => import('./routes/MyPay.svelte'),
-    '/admin':       () => import('./routes/Admin.svelte'),
-    '/profit':      () => import('./routes/Admin.svelte'),   // what the nav calls it
+    '/admin':       adminRoute,
+    '/profit':      adminRoute,   // what the nav calls it
     // Owner-only. The route component redirects a non-admin on mount, same as
     // /admin; this map is only about which chunk to fetch.
+    '/tell':        () => import('./routes/Tell.svelte'),
     '/settings':    () => import('./routes/Settings.svelte')
   };
   // Two paths, one component — resolving either fills both so a jump between

@@ -368,8 +368,14 @@ console.log(JSON.stringify(counts, null, 2));
 //                       to <body> and lifts by the visual-viewport inset.
 //                       Toaster rides boot because sign-in errors are
 //                       toasts; the fix belongs with it. Measured 289430.
-const BOOT_BUDGET_GZ = 272247;
-const BOOT_BUDGET_DATE = '2026-10-12, inbound notifier loads after sign-in (−17.3 KB), +64 B hash-noise allowance';
+//   272294  2026-11-30  +47 B net: the /tell route (Tell CrewDocket). A new
+//                       lazy route costs its chunk names in App's preload
+//                       table (+92 B). Paid down by giving the aliased routes
+//                       (/ and /dashboard, /comms and /messages, /admin and
+//                       /profit) ONE loader each, so their preload lists ship
+//                       once instead of twice (−45 B). Measured 272294.
+const BOOT_BUDGET_GZ = 272294;
+const BOOT_BUDGET_DATE = '2026-11-30, /tell route (+47 B net after alias-loader dedupe)';
 const BOOT_BUDGET_SLACK = 0.95;
 const CUSTOMER_BRANCH = ['PublicApp', 'QuotePublic', 'InvoicePublic'];
 const BUILT = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');

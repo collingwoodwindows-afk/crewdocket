@@ -13,6 +13,7 @@
   import WeekStrip from '../lib/WeekStrip.svelte';
   import InstallHint from '../lib/InstallHint.svelte';
   import VerifyEmailHint from '../lib/VerifyEmailHint.svelte';
+  import { navigate } from '../lib/router.svelte.js';
   import JobDots from '../lib/JobDots.svelte';
   import ListSkeleton from '../lib/ListSkeleton.svelte';
   import Icon from '../lib/Icon.svelte';
@@ -1372,6 +1373,14 @@
   <!-- iPhone in Safari, not yet installed: the two taps that fix it. Once. -->
   <VerifyEmailHint />
   <InstallHint />
+
+  {#if isAdmin}
+    <!-- The front door to "Tell CrewDocket": one tap from home, on every screen size. -->
+    <button type="button" class="tell-door" onclick={() => navigate('/tell')}>
+      <span class="tell-door-q">Tell CrewDocket what to do…</span>
+      <span class="tell-door-h">Type, talk or paste a screenshot</span>
+    </button>
+  {/if}
 
   <!-- ───────── Metric row ─────────
        The SAME instrument the four cockpit pages carry: four headline numbers
@@ -2801,4 +2810,9 @@
   /* DAY ONE: the schedule panel is the one start on the page — its header
      ("Today's schedule · Nothing booked") said the hero's line again. */
   :global(.dash-first .panel-head) { display: none !important; }
+  .tell-door { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; appearance: none; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--line-2); border-radius: 16px; background: var(--bg-1, transparent); padding: 14px 16px; margin: 0 0 var(--s-4); min-height: 56px; }
+  .tell-door:hover { border-color: var(--ink-3); }
+  .tell-door:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .tell-door-q { color: var(--ink-0); font-size: var(--t-md, 16px); font-weight: 500; }
+  .tell-door-h { color: var(--ink-3); font-size: var(--t-xs); }
 </style>
