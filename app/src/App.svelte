@@ -48,7 +48,7 @@
   // which meant a login screen waited on the code behind it.
   // Aliased routes share ONE loader: two import() sites for the same module
   // ship its whole preload list twice in this boot chunk.
-  const dashboardRoute = () => import('./routes/Dashboard.svelte');
+  const dashboardRoute = () => import('./routes/Today.svelte');
   const commsRoute = () => import('./routes/Comms.svelte');
   const adminRoute = () => import('./routes/Admin.svelte');
   const LAZY_ROUTES = {

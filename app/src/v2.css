@@ -312,3 +312,68 @@
   :root .main.page-enter > * > * { animation: none; }
   :root .stat-cell.stat-cell:hover { transform: none; }
 }
+
+/* ── Home v2 structure ─────────────────────────────────────────── */
+.home-hello {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; padding: 8px 2px 4px;
+}
+.home-hello-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.home-hello .eyebrow { color: var(--brand, #059669); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+.home-greet {
+  margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05;
+  font-weight: 650; letter-spacing: -0.035em; color: var(--text, #0f172a);
+  text-wrap: balance;
+}
+.home-hello .hero-alert {
+  border-radius: 999px; padding: 8px 14px; background: #fff;
+  border: 1px solid rgba(15,23,42,.08);
+  box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 4px 12px -4px rgba(15,23,42,.08);
+}
+
+/* The band stops being one card; money and week become two cards. */
+.command-band.home-band {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: stretch;
+}
+.home-band > .cb-main, .home-band > .cb-side {
+  background: #fff; border: 1px solid rgba(15,23,42,.07); border-radius: 20px;
+  padding: 24px 26px;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 32px -16px rgba(15,23,42,.14);
+  min-width: 0;
+}
+.home-band > .cb-side { border-left: 1px solid rgba(15,23,42,.07) !important; display: flex; flex-direction: column; }
+.home-band .cb-label { font-size: 13px; font-weight: 600; color: var(--text-2, #475569); margin: 0 0 6px; }
+.home-band .cb-money { font-size: clamp(44px, 4.6vw, 64px); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+
+/* Week as a bar chart: bar on top, figure and day underneath. */
+.home-band .cb-week { display: flex; flex-direction: column; flex: 1; gap: 14px; }
+.home-band .week-cells {
+  flex: 1; display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px; align-items: end; border: 0 !important;
+}
+.home-band .week-cell {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 6px; border: 0 !important; padding: 0 !important; min-height: 120px;
+}
+.home-band .wc-bar {
+  order: -1; width: 100%; max-width: 44px; border-radius: 8px 8px 4px 4px;
+  height: max(6px, calc(var(--h, 0%) * .9)); min-height: 6px; max-height: 96px;
+  background: rgba(15,23,42,.07); transition: height .6s cubic-bezier(.2,.8,.2,1);
+}
+.home-band .week-cell .wc-bar { height: calc(6px + var(--h, 0%) * 0.9); }
+.home-band .week-cell:not(:has(.wc-amt.zero)) .wc-bar { background: rgba(5,150,105,.28); }
+.home-band .week-cell.is-today .wc-bar { background: var(--brand, #059669); box-shadow: 0 6px 16px -6px rgba(5,150,105,.6); }
+.home-band .wc-amt { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.home-band .wc-day { font-size: 12px; color: var(--text-3, #64748b); order: 2; }
+.home-band .week-cell.is-today .wc-day { color: var(--brand, #059669); font-weight: 600; }
+.home-band .week-cell :is(.job-dots, [class*="dots"]) { display: none; }
+
+@media (max-width: 900px) {
+  .command-band.home-band { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .home-hello { padding-top: 4px; }
+  .home-band > .cb-main { padding: 20px; border-radius: 18px; }
+}

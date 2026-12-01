@@ -1248,24 +1248,27 @@
        and when (eyebrow) → what is being measured (label) → the number →
        how it's pacing → the week, in numbers. The greeting is a courtesy,
        so it rides the eyebrow instead of claiming a headline. -->
-  <header class="command-band" data-span="12">
+  <!-- v2: the greeting is the page's headline; the money and the week sit
+       below it as two separate cards. -->
+  <div class="home-hello" data-span="12">
+    <div class="home-hello-text">
+      <span class="eyebrow">{todayWeekday}</span>
+      <h1 class="home-greet">{greeting}, {greetName}.</h1>
+    </div>
+    <!-- The SAME number the rail below carries, because it is the same
+         set of facts. On a phone this chip is the only "something needs you"
+         signal above the fold. -->
+    {#if isAdmin && insightCount > 0}
+      <button class="hero-alert" type="button" onclick={onAlert} title="{insightCount} open — see Needs attention below">
+        <span class="hero-alert-dot" aria-hidden="true"></span>
+        {insightCount} need{insightCount === 1 ? 's' : ''} action
+      </button>
+    {/if}
+  </div>
+
+  <header class="command-band home-band" data-span="12">
     <div class="cb-main">
-      <div class="cb-eyebrow-row">
-        <span class="eyebrow">{greeting}, {greetName} · <span class="nw">{todayWeekday}</span></span>
-        <!-- The SAME number the rail below carries, because it is the same
-             set of facts. It kept its own tally before, over five bins, one of
-             which has never had a row on this page — so the chip and the rail
-             disagreed by design. On a phone this chip is the only "something
-             needs you" signal above the fold, which is what earns it a place
-             beside a count that is also visible in the right column. -->
-        {#if isAdmin && insightCount > 0}
-          <button class="hero-alert" type="button" onclick={onAlert} title="{insightCount} open — see Needs attention below">
-            <span class="hero-alert-dot" aria-hidden="true"></span>
-            {insightCount} need{insightCount === 1 ? 's' : ''} action
-          </button>
-        {/if}
-      </div>
-      <h1 class="cb-label">{heroNext ? 'Next on the board · ' + relativeDay(heroNext.date) : isAdmin ? 'On the board today' : 'Your pay today'}</h1>
+      <h2 class="cb-label">{heroNext ? 'Next on the board · ' + relativeDay(heroNext.date) : isAdmin ? 'On the board today' : 'Your pay today'}</h2>
       <div class="cb-money-row">
         {#if heroState}
           <!-- No day, no measurement: the slot names the state (or the fact
@@ -1346,6 +1349,7 @@
             {#each heroWeek as day, di (di)}
               <li class="week-cell" class:is-today={day.today}
                 title="{day.label} · {money(day.amt)} · {day.count} job{day.count === 1 ? '' : 's'}">
+                <span class="wc-bar" aria-hidden="true" style="--h:{Math.round(100 * day.amt / Math.max(1, ...heroWeek.map((d) => d.amt)))}"></span>
                 <span class="wc-day">{day.label}</span>
                 <!-- Two renderings of the SAME figure, CSS-swapped at 720px:
                      a ~48px phone cell cannot hold "$12,500" at 11px, and the
