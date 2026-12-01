@@ -34,13 +34,16 @@ function args(argv) {
 }
 
 async function orgs(db) {
-  const snap = await db.collection('orgs').get();
-  for (const d of snap.docs) {
-    const o = d.data();
+  // listDocuments also finds businesses whose top doc is missing (only subcollections).
+  const refs = await db.collection('orgs').listDocuments();
+  for (const ref of refs) {
+    const d = await ref.get();
+    const o = d.data() || {};
+    if (!d.exists) { console.log(`${ref.id}  (no business doc — leftovers only)`); continue; }
     let email = '';
     try { email = o.ownerUid ? (await admin.auth().getUser(o.ownerUid)).email || '' : ''; } catch { email = '(no such user)'; }
     const [c, j] = await Promise.all(['clients', 'jobs'].map((x) => db.collection(`orgs/${d.id}/${x}`).count().get()));
-    console.log(`${d.id}  ${String(o.name || '').padEnd(32)} ${email.padEnd(32)} clients ${c.data().count}  jobs ${j.data().count}`);
+    console.log(`${d.id}  ${String(o.name || o.businessName || JSON.stringify(Object.keys(o))).padEnd(32)} ${email.padEnd(32)} clients ${c.data().count}  jobs ${j.data().count}`);
   }
 }
 
