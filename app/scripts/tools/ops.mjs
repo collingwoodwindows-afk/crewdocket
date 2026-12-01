@@ -166,6 +166,24 @@ async function main() {
     }
     return;
   }
+  if (cmd === 'unpay') {
+    // Put jobs + their invoices back to how they were in the CWC export
+    // (payment fields only). --jobs 1,2 --export <cwc-data.json>
+    const FieldValue = admin.firestore.FieldValue;
+    const src = JSON.parse((await import('node:fs')).readFileSync(a.export, 'utf8'));
+    const PAY = ['paid', 'payStatus', 'payMethod', 'paidAt', 'paidBy', 'cashCollector', 'cashCollectedBy', 'chase'];
+    for (const id of String(a.jobs).split(',').map(Number)) {
+      const job = src.jobs.find((j) => j.id === id);
+      const inv = src.invoices.find((i) => i.jobId === id);
+      for (const [path, orig] of [[`orgs/${a.org}/jobs/${id}`, job], inv ? [`orgs/${a.org}/invoices/${inv.id}`, inv] : null].filter(Boolean)) {
+        const upd = {};
+        for (const k of PAY) upd[k] = orig && k in orig ? orig[k] : FieldValue.delete();
+        await db.doc(path).update(upd);
+        console.log(`restored ${path}: ${JSON.stringify(Object.fromEntries(PAY.filter((k) => orig && k in orig).map((k) => [k, orig[k]])))}`);
+      }
+    }
+    return;
+  }
   if (cmd === 'doc') { console.log(JSON.stringify((await db.doc(a._[1]).get()).data() || null, null, 1)); return; }
   if (cmd === 'create-business') return createBusiness(db, a);
   if (cmd === 'org') return orgDetail(db, a._[1]);
