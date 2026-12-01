@@ -64,7 +64,7 @@
     { icon: 'quote', hint: 'Nudge the ones that went quiet', label: 'Quotes gone quiet', say: 'Which quotes have had no answer for 3 days or more? Draft a short friendly follow-up text for each to confirm.' }
   ];
 
-  async function scrollEnd() { await tick(); stream?.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' }); }
+  async function scrollEnd() { if (!ai.messages.length) return; await tick(); stream?.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' }); }
 
   async function send(msg = text) {
     const t = String(msg || '').trim();
@@ -147,213 +147,277 @@
 
 <svelte:window onpaste={onPaste} />
 
-<div class="tell">
-  <header class="tell-head">
-    <h1>Tell CrewDocket what to do</h1>
-    <p>Type it, say it, or paste a screenshot. Nothing changes until you tap <b>Confirm</b>.</p>
-    {#if ai.messages.length}<button class="tell-reset" type="button" onclick={() => ai.reset()}>Start over</button>{/if}
+<div class="tl">
+  <header class="tl-head">
+    <div class="tl-id">
+      <p class="tl-eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg>Tell CrewDocket</p>
+      <h1 class="tl-title">Say it like you&rsquo;d text your office.</h1>
+      <p class="tl-sub">Type, talk, or paste a screenshot. You approve every change before anything is sent.</p>
+    </div>
+    {#if ai.messages.length}<button class="tl-btn" type="button" onclick={() => ai.reset()}>Start over</button>{/if}
   </header>
 
   {#if configured === false}
-    <p class="tell-off" role="status"><span class="tell-off-dot" aria-hidden="true"></span>The assistant switches on once CrewDocket’s AI key is added. Everything below will work then.</p>
+    <p class="tl-off" role="status"><span class="tl-off-dot" aria-hidden="true"></span>The assistant switches on once CrewDocket&rsquo;s AI key is added. Everything here will work then.</p>
   {/if}
 
-  {#if sidekick.items.length}
-    <section class="queue" aria-label="From your texts">
-      <h2 class="queue-h">From your texts</h2>
-      {#each sidekick.items as it (it.id)}
-        <div class="q">
-          <span class="q-k">{KIND[it.kind] || 'Text'}{it.mediaUrls?.length ? ' · with photo' : ''}</span>
-          <p class="q-t">{it.text || 'Screenshot'}</p>
-          <div class="card-acts">
-            <button class="card-go" type="button" disabled={!!sidekick.running || ai.busy || configured === false} onclick={() => runQueued(it)}>{sidekick.running === it.id ? 'Reading…' : 'Line it up'}</button>
-            <button class="card-no" type="button" onclick={() => dismissItem(it)}>Dismiss</button>
+  <div class="tl-stream" bind:this={stream} aria-live="polite">
+    {#if sidekick.items.length}
+      <section class="tl-card tl-queue" aria-label="From your texts">
+        <div class="tl-card-h"><h2>From your texts</h2><span class="tl-count">{sidekick.items.length}</span></div>
+        {#each sidekick.items as it (it.id)}
+          <div class="tl-q">
+            <div class="tl-q-body">
+              <span class="tl-pill">{KIND[it.kind] || 'Text'}{it.mediaUrls?.length ? ' · with photo' : ''}</span>
+              <p>{it.text || 'Screenshot'}</p>
+            </div>
+            <div class="tl-acts">
+              <button class="tl-btn p" type="button" disabled={!!sidekick.running || ai.busy || configured === false} onclick={() => runQueued(it)}>{sidekick.running === it.id ? 'Reading…' : 'Line it up'}</button>
+              <button class="tl-btn ghost" type="button" onclick={() => dismissItem(it)}>Dismiss</button>
+            </div>
           </div>
-        </div>
-      {/each}
-    </section>
-  {/if}
+        {/each}
+      </section>
+    {/if}
 
-  <div class="tell-stream" bind:this={stream} aria-live="polite">
     {#if !ai.messages.length}
-      <div class="tell-empty">
-        <div class="grid" role="group" aria-label="Start with one tap">
+      <section class="tl-start" aria-label="Start with one tap">
+        <h2 class="tl-label">Start with one tap</h2>
+        <div class="tl-chips">
           {#each CHIPS as c (c.label)}
-            <button type="button" class="tile" onclick={() => chip(c)} disabled={ai.busy}>
-              <span class="tile-i" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{@html ICON[c.icon]}</svg></span>
-              <span class="tile-l">{c.label}</span>
-              <span class="tile-h">{c.hint}</span>
+            <button type="button" class="tl-chip" onclick={() => chip(c)} disabled={ai.busy}>
+              <span class="tl-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{@html ICON[c.icon]}</svg></span>
+              <span class="tl-chip-t"><b>{c.label}</b><span>{c.hint}</span></span>
             </button>
           {/each}
         </div>
-        <p class="tell-eg">Or just say it: <q>Book Dave Miller for gutters Tuesday at 10am for $220</q> · <q>Move tomorrow’s jobs to Friday</q> · <q>Mark Smith done</q></p>
-        {#if isOwner && sidekick.phones}
-          <div class="truck">
-            <h2 class="truck-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Text it from the truck</h2>
+      </section>
+
+      <section class="tl-card tl-example" aria-label="How a plan looks">
+        <div class="tl-card-h"><h2>How it works</h2><span class="tl-pill soft">Example</span></div>
+        <div class="tl-thread">
+          <div class="tl-msg me">Rain Friday. Move Hana and Wendy to next week and let them know.</div>
+          <div class="tl-msg ai">
+            <div class="tl-who"><span class="tl-mark" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>CrewDocket · plan ready</div>
+            <p>Friday shows rain from 9am. These are the next dry mornings that fit each client&rsquo;s usual time:</p>
+            <div class="tl-plan">
+              <div><span class="tl-av">HV</span><span class="tl-grow"><b>Hana Vogel</b><span><s>Fri Dec 4</s> <span class="tl-arrow">→</span> Thu Dec 10, 10am</span></span><span class="tl-pill g">Text</span></div>
+              <div><span class="tl-av">WL</span><span class="tl-grow"><b>Wendy Latimer</b><span><s>Fri Dec 4</s> <span class="tl-arrow">→</span> Fri Dec 11, 11am</span></span><span class="tl-pill g">Text</span></div>
+            </div>
+            <div class="tl-acts"><span class="tl-btn p fake" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Approve and send 2 texts</span><span class="tl-note">Nothing is sent until you tap it.</span></div>
+          </div>
+        </div>
+      </section>
+
+      {#if isOwner && sidekick.phones}
+        <section class="tl-card tl-truck" aria-label="Text it from the truck">
+          <div class="tl-truck-i" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div class="tl-grow">
+            <h2>Text it from the truck</h2>
             {#if bizNumber}
-              <p class="truck-p">From your own cell, text {formatPhone(bizNumber)}: <b>today</b>, <b>tomorrow</b>, <b>done Smith</b>, <b>spent $45 gas</b>, or a screenshot. Reads come straight back; changes wait here for your tap.</p>
+              <p>From your own cell, text <b>{formatPhone(bizNumber)}</b>: <q>today</q>, <q>tomorrow</q>, <q>done Smith</q>, <q>spent $45 gas</q>, or a screenshot. Answers come straight back. Changes wait here for your tap.</p>
             {:else}
-              <p class="truck-p">Once your business has a texting number (Settings → Texting), you can text it commands from your own cell.</p>
+              <p>Once your business has a texting number (Settings, then Texting), you can text it commands from your own cell.</p>
             {/if}
             {#each sidekick.phones as ph (ph)}
-              <p class="truck-ph">{formatPhone(ph)} <button type="button" class="linkish" onclick={() => removePhone(ph)}>Remove</button></p>
+              <p class="tl-ph">{formatPhone(ph)} <button type="button" class="tl-link" onclick={() => removePhone(ph)}>Remove</button></p>
             {/each}
             {#if phoneOpen}
-              <div class="truck-add">
+              <div class="tl-add">
                 <input type="tel" inputmode="tel" autocomplete="tel" bind:value={phoneDraft} placeholder="Your cell number" aria-label="Your cell number" />
-                <button class="card-go" type="button" disabled={phoneBusy} onclick={savePhone}>Save</button>
+                <button class="tl-btn p" type="button" disabled={phoneBusy} onclick={savePhone}>Save</button>
               </div>
             {:else if sidekick.phones.length < 3}
-              <button type="button" class="card-no" onclick={() => (phoneOpen = true)}>{sidekick.phones.length ? 'Add another cell' : 'Add my cell number'}</button>
+              <button type="button" class="tl-btn" onclick={() => (phoneOpen = true)}>{sidekick.phones.length ? 'Add another cell' : 'Add my cell number'}</button>
             {/if}
           </div>
-        {/if}
+        </section>
+      {/if}
+    {:else}
+      <div class="tl-thread live">
+        {#each ai.messages as m, i (i)}
+          {#if m.role === 'user'}
+            <div class="tl-msg me">{#if imgsOf(m)}<span class="tl-img">{imgsOf(m)} photo{imgsOf(m) === 1 ? '' : 's'}</span>{/if}{textOf(m)}</div>
+          {:else if textOf(m)}
+            <div class="tl-msg ai" class:done={m.confirmedAction} class:cancelled={m.cancelled}>
+              <div class="tl-who"><span class="tl-mark" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>{m.confirmedAction ? 'CrewDocket · done' : 'CrewDocket'}</div>
+              <p>{textOf(m)}</p>
+            </div>
+          {/if}
+        {/each}
+        {#each ai.pendingPreviews as p (p.id)}
+          <div class="tl-msg ai plan-ready">
+            <div class="tl-who"><span class="tl-mark" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>CrewDocket · plan ready</div>
+            <div class="tl-plan one"><div><span class="tl-grow"><b>{p.summary}</b></span></div></div>
+            <div class="tl-acts">
+              <button class="tl-btn p" type="button" onclick={() => confirm(p.id)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Approve</button>
+              <button class="tl-btn" type="button" onclick={() => ai.cancelPreview(p.id)}>Cancel</button>
+            </div>
+          </div>
+        {/each}
+        {#if ai.busy}<div class="tl-msg ai thinking" aria-label="Working on it"><span></span><span></span><span></span></div>{/if}
+        {#if ai.error}<div class="tl-msg ai err" role="alert">{ai.error} <button type="button" class="tl-link" onclick={() => ai.clearError()}>OK</button></div>{/if}
       </div>
     {/if}
-    {#each ai.messages as m, i (i)}
-      {#if m.role === 'user'}
-        <div class="msg me">{#if imgsOf(m)}<span class="msg-img"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> {imgsOf(m)} photo{imgsOf(m) === 1 ? '' : 's'}</span>{/if}{textOf(m)}</div>
-      {:else if textOf(m)}
-        <div class="msg ai" class:done={m.confirmedAction} class:cancelled={m.cancelled}>{textOf(m)}</div>
-      {/if}
-    {/each}
-    {#each ai.pendingPreviews as p (p.id)}
-      <div class="card">
-        <span class="card-k"><span class="card-dot" aria-hidden="true"></span>Ready when you are</span>
-        <p class="card-s">{p.summary}</p>
-        <div class="card-acts">
-          <button class="card-go" type="button" onclick={() => confirm(p.id)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Confirm &amp; do it</button>
-          <button class="card-no" type="button" onclick={() => ai.cancelPreview(p.id)}>Cancel</button>
-        </div>
-      </div>
-    {/each}
-    {#if ai.busy}<div class="msg ai thinking" aria-label="Working on it"><span></span><span></span><span></span></div>{/if}
-    {#if ai.error}<div class="msg ai err" role="alert">{ai.error} <button type="button" onclick={() => ai.clearError()}>OK</button></div>{/if}
   </div>
 
-  <div class="tell-bar">
+  <div class="tl-dock">
     {#if ai.messages.length}
-    <div class="chips" role="group" aria-label="Quick prompts">
-      {#each CHIPS as c (c.label)}
-        <button type="button" class="chip" onclick={() => chip(c)} disabled={ai.busy}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html ICON[c.icon]}</svg>{c.label}</button>
-      {/each}
-    </div>
-    {/if}
-    {#if images.length}
-      <div class="att">
-        {#each images as im, k (k)}
-          <span class="att-i"><img src={im.dataUrl} alt="Attached" /><button type="button" aria-label="Remove photo" onclick={() => images.splice(k, 1)}>×</button></span>
+      <div class="tl-mini" role="group" aria-label="Quick prompts">
+        {#each CHIPS as c (c.label)}
+          <button type="button" class="tl-minichip" onclick={() => chip(c)} disabled={ai.busy}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html ICON[c.icon]}</svg>{c.label}</button>
         {/each}
       </div>
     {/if}
-    <div class="bar">
-      <button class="ib" type="button" aria-label="Add a photo or screenshot" onclick={() => { pendingPrompt = ''; fileInput?.click(); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
-      <textarea rows="1" bind:value={text} onkeydown={onKey} placeholder="Tell it what to do…" aria-label="Tell CrewDocket what to do"></textarea>
-      <button class="ib" class:on={listening} type="button" aria-label={listening ? 'Stop listening' : 'Talk'} onclick={toggleMic}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></button>
-      <button class="send" type="button" aria-label="Send" onclick={() => send()} disabled={ai.busy || (!text.trim() && !images.length)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+    {#if images.length}
+      <div class="tl-att">
+        {#each images as im, k (k)}
+          <span class="tl-att-i"><img src={im.dataUrl} alt="Attached screenshot {k + 1}" /><button type="button" aria-label="Remove photo" onclick={() => images.splice(k, 1)}>×</button></span>
+        {/each}
+      </div>
+    {/if}
+    <div class="tl-composer" class:listening>
+      <span class="tl-mark lg" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>
+      <textarea rows="1" bind:value={text} onkeydown={onKey} placeholder={listening ? 'Listening…' : 'What needs doing?'} aria-label="Tell CrewDocket what to do"></textarea>
+      <button class="tl-ib" type="button" aria-label="Add a photo or screenshot" onclick={() => { pendingPrompt = ''; fileInput?.click(); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+      <button class="tl-ib" class:on={listening} type="button" aria-label={listening ? 'Stop listening' : 'Talk'} aria-pressed={listening} onclick={toggleMic}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></button>
+      <button class="tl-send" type="button" aria-label="Send" onclick={() => send()} disabled={ai.busy || (!text.trim() && !images.length)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
     </div>
+    <p class="tl-foot">You approve every change. Nothing is sent without you.</p>
     <input bind:this={fileInput} type="file" accept="image/*" multiple hidden onchange={onPick} />
   </div>
 </div>
 
 <style>
-  .tell { display: flex; flex-direction: column; height: calc(100dvh - var(--shell-top, 64px) - var(--tabbar-h, 0px)); max-width: 820px; margin: 0 auto; padding: 0 var(--s-5); }
-  .tell-head { position: relative; padding: var(--s-7) 0 var(--s-4); }
-  .tell-head h1 { margin: 0; font-size: var(--t-2xl); font-weight: 600; color: var(--ink-0); letter-spacing: -0.025em; line-height: 1.15; text-wrap: balance; }
-  .tell-head p { margin: 8px 0 0; color: var(--ink-3); font-size: var(--t-base); line-height: 1.5; }
-  .tell-head p b { color: var(--ink-1); font-weight: 600; }
-  .tell-reset { position: absolute; right: 0; top: var(--s-7); appearance: none; background: var(--fill-rest); border: 1px solid var(--line-2); color: var(--ink-2); border-radius: var(--r-md); min-height: 34px; padding: 0 12px; font: inherit; font-size: var(--t-sm); cursor: pointer; transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
-  .tell-reset:hover { background: var(--fill-hover); color: var(--ink-0); }
-  .tell-off { display: flex; align-items: center; gap: 10px; margin: 0 0 var(--s-3); padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--amber) 28%, transparent); background: color-mix(in srgb, var(--amber) 7%, transparent); border-radius: var(--r-lg); color: var(--ink-1); font-size: var(--t-sm); line-height: 1.5; }
-  .tell-off-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 18%, transparent); }
+  .tl { --ink: var(--v2-ink, #0F172A); --ink2: var(--v2-ink-2, #334155); --mute: var(--v2-mute, #64748B); --line: var(--v2-line, rgba(15,23,42,.08)); --line2: var(--v2-line-2, rgba(15,23,42,.13)); --soft: var(--v2-soft, #F1F5F9); --bg: var(--v2-bg, #fff); --brand: var(--v2-brand, #059669); --brand-ink: var(--v2-brand-ink, #047857); --brand-soft: var(--v2-brand-soft, #ECFDF5); --warn: var(--v2-warn, #B45309); --warn-soft: var(--v2-warn-soft, #FFFBEB);
+    display: flex; flex-direction: column; height: calc(100dvh - var(--shell-top, 64px) - var(--tabbar-h, 0px)); max-width: 880px; margin: 0 auto; padding: 0 32px; color: var(--ink); }
+  .tl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 40px 0 20px; }
+  .tl-id { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .tl-eyebrow { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+  .tl-title { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; text-wrap: balance; }
+  .tl-sub { margin: 0; color: var(--mute); font-size: 15px; line-height: 1.55; max-width: 56ch; text-wrap: pretty; }
+  .tl-off { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 11px 14px; border-radius: 14px; background: var(--warn-soft); color: var(--ink2); font-size: 14px; line-height: 1.5; }
+  .tl-off-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 
-  .tell-stream { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: var(--s-2) 0 var(--s-4); scrollbar-width: thin; }
-  .tell-empty { display: grid; gap: var(--s-5); padding-top: var(--s-2); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-  .tile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center; text-align: left; appearance: none; border: 1px solid var(--line-2); background: var(--bg-1); box-shadow: var(--panel-edge); color: var(--ink-0); border-radius: var(--r-xl); padding: 14px; font: inherit; cursor: pointer; transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out); }
-  .tile:hover:not(:disabled) { border-color: var(--line-3); background: var(--bg-2); }
-  .tile:active:not(:disabled) { transform: translateY(1px); }
-  .tile:disabled { opacity: .5; cursor: default; }
-  .tile-i { grid-row: span 2; width: 36px; height: 36px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--accent-fill); color: var(--accent-2); border: 1px solid var(--accent-edge); }
-  .tile-l { font-size: var(--t-base); font-weight: 600; letter-spacing: -0.01em; }
-  .tile-h { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.4; }
-  .tell-eg { margin: 0; color: var(--ink-3); font-size: var(--t-sm); line-height: 1.7; }
-  .tell-eg q { color: var(--ink-1); quotes: '“' '”'; }
+  .tl-stream { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 4px 2px 20px; scrollbar-width: thin; }
+  .tl-label { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--mute); }
+  .tl-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tl-chip { appearance: none; font: inherit; text-align: left; color: var(--ink); display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); box-shadow: var(--v2-sh1); cursor: pointer; transition: box-shadow .2s var(--v2-ease), transform .2s var(--v2-ease), border-color .2s; }
+  .tl-chip:hover:not(:disabled) { box-shadow: var(--v2-sh2); transform: translateY(-1px); border-color: var(--line2); }
+  .tl-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .tl-chip:disabled { opacity: .5; cursor: default; }
+  .tl-ico { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line); color: var(--ink2); }
+  .tl-chip-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tl-chip-t b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .tl-chip-t span { font-size: 12.5px; color: var(--mute); line-height: 1.4; }
 
-  .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: var(--t-base); line-height: 1.5; white-space: pre-wrap; animation: msg-in var(--d-norm) var(--ease-out); }
-  .msg.me { align-self: flex-end; background: var(--accent-solid); color: var(--ink-0); border-bottom-right-radius: 6px; }
-  .msg.ai { align-self: flex-start; background: var(--bg-2); color: var(--ink-1); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
-  .msg.done { border-color: color-mix(in srgb, var(--green) 45%, transparent); background: color-mix(in srgb, var(--green) 8%, var(--bg-2)); color: var(--ink-0); }
-  .msg.cancelled { opacity: .55; }
-  .msg.thinking { display: inline-flex; gap: 4px; align-items: center; padding: 14px 16px; }
-  .msg.thinking span { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); animation: dot 1.2s var(--ease-in-out) infinite; }
-  .msg.thinking span:nth-child(2) { animation-delay: .15s; }
-  .msg.thinking span:nth-child(3) { animation-delay: .3s; }
-  .msg.err { border-color: color-mix(in srgb, var(--red) 40%, transparent); }
-  .msg.err button { margin-left: 8px; background: none; border: 0; color: var(--ink-0); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
-  .msg-img { display: inline-flex; gap: 4px; align-items: center; opacity: .85; margin-right: 6px; }
+  .tl-card { border: 1px solid var(--line); background: var(--bg); border-radius: var(--v2-r, 18px); box-shadow: var(--v2-sh2); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .tl-card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tl-card h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .tl-count { font-size: 12px; font-weight: 600; color: var(--brand-ink); background: var(--brand-soft); border-radius: 99px; padding: 2px 8px; }
+  .tl-pill { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--soft); color: var(--ink2); white-space: nowrap; }
+  .tl-pill.g { background: var(--brand-soft); color: var(--brand-ink); }
+  .tl-pill.soft { color: var(--mute); }
 
-  .card { align-self: stretch; border: 1px solid var(--line-2); border-radius: var(--r-2xl); padding: 18px; background: var(--bg-1); box-shadow: var(--shadow-3); animation: msg-in var(--d-slow) var(--ease-out); }
-  .card-k { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 600; }
-  .card-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
-  .card-s { margin: 10px 0 16px; color: var(--ink-0); font-size: var(--t-md); line-height: 1.5; letter-spacing: -0.005em; }
-  .card-acts { display: flex; gap: 8px; flex-wrap: wrap; }
-  .card-go { display: inline-flex; gap: 8px; align-items: center; appearance: none; border: 0; border-radius: var(--r-md); background: var(--accent-solid); color: var(--ink-0); font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; cursor: pointer; box-shadow: 0 1px 0 rgba(15, 23, 42, 0.144) inset, 0 4px 14px -4px var(--accent-glow); transition: background var(--d-fast) var(--ease-out); }
-  .card-go:hover { background: var(--accent-solid-hover); }
-  .card-go:active { background: var(--accent-solid-press); }
-  .card-no { appearance: none; background: var(--fill-rest); border: 1px solid var(--line-2); color: var(--ink-1); border-radius: var(--r-md); font: inherit; min-height: 44px; padding: 0 16px; cursor: pointer; transition: background var(--d-fast) var(--ease-out); }
-  .card-no:hover { background: var(--fill-hover); color: var(--ink-0); }
+  .tl-q { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .tl-q:first-of-type { border-top: 0; padding-top: 0; }
+  .tl-q-body { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+  .tl-q-body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 
-  .tell-bar { padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--bg-0) 28%); }
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; mask-image: linear-gradient(to right, #000 92%, transparent); }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip { flex: none; display: inline-flex; gap: 6px; align-items: center; appearance: none; border: 1px solid var(--line-2); background: var(--bg-1); color: var(--ink-1); border-radius: var(--r-pill); min-height: 34px; padding: 0 12px; font: inherit; font-size: var(--t-sm); cursor: pointer; white-space: nowrap; transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
-  .chip svg { color: var(--ink-3); }
-  .chip:hover:not(:disabled) { background: var(--bg-2); color: var(--ink-0); }
-  .chip:disabled { opacity: .5; }
-  .att { display: flex; gap: 8px; padding-bottom: 10px; }
-  .att-i { position: relative; }
-  .att-i img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--line-2); }
-  .att-i button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--ink-0); color: var(--bg-0); cursor: pointer; line-height: 1; }
-  .bar { display: flex; gap: 4px; align-items: flex-end; border: 1px solid var(--line-2); border-radius: var(--r-2xl); padding: 6px; background: var(--bg-2); box-shadow: var(--shadow-2); transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out); }
-  .bar:focus-within { border-color: var(--accent-edge); box-shadow: var(--shadow-2), 0 0 0 4px var(--accent-fill); }
-  .bar textarea { flex: 1; resize: none; border: 0; background: transparent; color: var(--ink-0); font: inherit; font-size: 16px; line-height: 1.45; padding: 11px 6px; max-height: 160px; outline: none; field-sizing: content; }
-  .bar textarea::placeholder { color: var(--ink-3); }
-  .ib, .send { flex: none; width: 44px; height: 44px; border-radius: var(--r-lg); border: 0; display: grid; place-items: center; cursor: pointer; background: transparent; color: var(--ink-2); transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), opacity var(--d-fast); }
-  .ib:hover { background: var(--fill-hover); color: var(--ink-0); }
-  .ib.on { color: var(--ink-0); background: var(--danger-solid); animation: pulse 1.4s var(--ease-in-out) infinite; }
-  .send { background: var(--accent-solid); color: var(--ink-0); }
-  .send:hover:not(:disabled) { background: var(--accent-solid-hover); }
-  .send:disabled { opacity: .35; cursor: default; }
-  .tile:focus-visible, .chip:focus-visible, .ib:focus-visible, .send:focus-visible, .card-go:focus-visible, .card-no:focus-visible, .tell-reset:focus-visible, .linkish:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .tl-thread { display: flex; flex-direction: column; gap: 12px; }
+  .tl-msg { max-width: 80%; padding: 12px 15px; border-radius: 18px; font-size: 14px; line-height: 1.55; animation: tl-in .32s var(--v2-ease) both; }
+  .tl-msg p { margin: 0; white-space: pre-wrap; }
+  .tl-msg.me { align-self: flex-end; background: var(--ink); color: var(--bg); border-bottom-right-radius: 6px; white-space: pre-wrap; }
+  .tl-msg.ai { align-self: flex-start; max-width: 88%; background: var(--soft); border: 1px solid var(--line); border-bottom-left-radius: 6px; color: var(--ink); }
+  .tl-msg.ai.done { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 25%, transparent); }
+  .tl-msg.ai.cancelled { opacity: .55; }
+  .tl-msg.ai.plan-ready { background: var(--bg); box-shadow: var(--v2-sh2); }
+  .tl-msg.err { border-color: color-mix(in srgb, #DC2626 35%, transparent); }
+  .tl-img { display: inline-block; margin-right: 8px; font-size: 12px; opacity: .75; }
+  .tl-who { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mute); margin-bottom: 8px; }
+  .tl-mark { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--brand); color: var(--bg); flex: none; }
+  .tl-mark.lg { width: 30px; height: 30px; border-radius: 9px; }
+  .tl-plan { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+  .tl-plan > div { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 13px; }
+  .tl-plan.one { margin-top: 0; }
+  .tl-av { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line); font-size: 11px; font-weight: 600; color: var(--ink2); }
+  .tl-grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .tl-grow b { font-weight: 600; }
+  .tl-grow > span { color: var(--ink2); }
+  .tl-plan s { color: var(--mute); }
+  .tl-arrow { color: var(--mute); }
+  .tl-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tl-note { font-size: 12.5px; color: var(--mute); }
 
-  .queue { display: grid; gap: 8px; padding: 4px 0 8px; }
-  .queue-h { margin: 0; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 600; }
-  .q { border: 1px solid var(--line-2); border-radius: var(--r-xl); padding: 14px; background: var(--bg-1); }
-  .q-k { font-size: var(--t-xs); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
-  .q-t { margin: 6px 0 12px; color: var(--ink-0); font-size: var(--t-base); line-height: 1.5; white-space: pre-wrap; }
+  .tl-btn { appearance: none; font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); font-size: 13.5px; font-weight: 600; cursor: pointer; box-shadow: var(--v2-sh1); transition: background .15s, border-color .15s, transform .15s; white-space: nowrap; }
+  .tl-btn:hover:not(:disabled) { background: var(--soft); }
+  .tl-btn:active:not(:disabled) { transform: translateY(1px); }
+  .tl-btn:disabled { opacity: .5; cursor: default; }
+  .tl-btn.p { background: var(--brand); border-color: var(--brand); color: var(--bg); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--brand) 60%, transparent); }
+  .tl-btn.p:hover:not(:disabled) { background: var(--brand-ink); }
+  .tl-btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--mute); }
+  .tl-btn.fake { cursor: default; }
+  .tl-btn:focus-visible, .tl-ib:focus-visible, .tl-send:focus-visible, .tl-minichip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .tl-link { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--brand-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-  .truck { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px; background: var(--fill-rest); }
-  .truck-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--t-base); font-weight: 600; color: var(--ink-0); letter-spacing: -0.01em; }
-  .truck-h svg { color: var(--accent-2); }
-  .truck-p { margin: 0; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.55; }
-  .truck-p b { color: var(--ink-0); font-weight: 600; }
-  .truck-ph { margin: 0; color: var(--ink-1); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
-  .truck-add { display: flex; gap: 8px; }
-  .truck-add input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-2); color: var(--ink-0); font: inherit; font-size: 16px; padding: 0 12px; }
-  .truck-add input:focus { outline: none; border-color: var(--accent-edge); box-shadow: 0 0 0 3px var(--accent-fill); }
-  .linkish { appearance: none; background: none; border: 0; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: var(--t-xs); cursor: pointer; margin-left: 6px; min-height: 32px; }
-  .linkish:hover { color: var(--ink-1); }
-  .truck .card-no { justify-self: start; }
+  .tl-truck { flex-direction: row; align-items: flex-start; gap: 14px; }
+  .tl-truck-i { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-ink); }
+  .tl-truck .tl-grow { gap: 8px; align-items: flex-start; }
+  .tl-truck p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
+  .tl-truck q { color: var(--ink); font-weight: 600; quotes: '“' '”'; }
+  .tl-ph { font-variant-numeric: tabular-nums; display: flex; gap: 12px; }
+  .tl-add { display: flex; gap: 8px; width: 100%; max-width: 360px; }
+  .tl-add input { flex: 1; min-width: 0; min-height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--bg); font: inherit; font-size: 14px; color: var(--ink); }
+  .tl-add input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 
-  @keyframes msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @keyframes dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger-solid) 50%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
-  @media (prefers-reduced-motion: reduce) { .msg, .card, .msg.thinking span, .ib.on { animation: none; } }
-  @media (max-width: 640px) {
-    .tell { height: auto; min-height: calc(100dvh - var(--shell-top, 64px) - var(--tabbar-h, 0px)); }
-    .tell-stream { overflow: visible; }
-    .tell-bar { position: sticky; bottom: 0; z-index: 2; padding-bottom: 12px; }
+  .tl-dock { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 0 18px; background: linear-gradient(to bottom, transparent, var(--v2-canvas, #F7F9FB) 30%); }
+  .tl-mini { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .tl-mini::-webkit-scrollbar { display: none; }
+  .tl-minichip { appearance: none; font: inherit; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink2); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+  .tl-minichip:hover:not(:disabled) { border-color: var(--line2); color: var(--ink); }
+  .tl-att { display: flex; gap: 8px; }
+  .tl-att-i { position: relative; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .tl-att-i img { width: 100%; height: 100%; object-fit: cover; }
+  .tl-att-i button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1; cursor: pointer; }
+  .tl-composer { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 10px; border-radius: 20px; border: 1px solid var(--line2); background: var(--bg); box-shadow: var(--v2-sh3); transition: border-color .2s, box-shadow .2s; }
+  .tl-composer:focus-within { border-color: color-mix(in srgb, var(--brand) 45%, transparent); box-shadow: var(--v2-sh3), 0 0 0 4px color-mix(in srgb, var(--brand) 12%, transparent); }
+  .tl-composer.listening { border-color: var(--brand); }
+  .tl-composer textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; line-height: 1.5; color: var(--ink); padding: 8px 4px; max-height: 140px; field-sizing: content; }
+  .tl-composer textarea::placeholder { color: var(--mute); }
+  .tl-ib { appearance: none; flex: none; width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; color: var(--mute); display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s; }
+  .tl-ib:hover { background: var(--soft); color: var(--ink); }
+  .tl-ib.on { background: var(--brand-soft); color: var(--brand-ink); animation: tl-pulse 1.4s ease-in-out infinite; }
+  .tl-send { appearance: none; flex: none; width: 42px; height: 42px; border-radius: 14px; border: 0; background: var(--ink); color: var(--bg); display: grid; place-items: center; cursor: pointer; transition: background .15s, opacity .15s, transform .15s; }
+  .tl-send:not(:disabled):hover { background: var(--brand); }
+  .tl-send:disabled { opacity: .3; cursor: default; }
+  .tl-foot { margin: 0; text-align: center; font-size: 12px; color: var(--mute); }
+
+  .thinking { display: inline-flex; gap: 4px; align-items: center; padding: 14px 16px; }
+  .thinking span { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); animation: tl-dot 1.2s ease-in-out infinite; }
+  .thinking span:nth-child(2) { animation-delay: .15s; }
+  .thinking span:nth-child(3) { animation-delay: .3s; }
+  @keyframes tl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes tl-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  @keyframes tl-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 14%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .tl-msg, .tl-ib.on, .thinking span { animation: none; } }
+
+  @media (max-width: 900px) { .tl-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) {
+    .tl { padding: 0 16px; }
+    .tl-head { padding: 20px 0 14px; }
+    .tl-title { font-size: 28px; }
+    .tl-sub { font-size: 14px; }
+    .tl-chips { grid-template-columns: 1fr; gap: 8px; }
+    .tl-chip { padding: 12px; }
+    .tl-card { padding: 16px; }
+    .tl-msg { max-width: 92%; }
+    .tl-msg.ai { max-width: 100%; }
+    .tl-q { flex-direction: column; align-items: stretch; }
+    .tl-dock { padding-bottom: 10px; }
+    .tl-foot { display: none; }
+    .tl-composer { gap: 4px; padding: 6px 6px 6px 8px; }
+    .tl-mark.lg { display: none; }
+    .tl-ib { width: 36px; height: 36px; }
+    .tl-start { order: 0; }
   }
-  @media (max-width: 640px) { .tell { padding: 0 var(--s-4); } .tell-head { padding-top: var(--s-5); } .tell-reset { top: var(--s-5); } .grid { grid-template-columns: 1fr 1fr; } .tile { grid-template-columns: 1fr; padding: 12px; } .tile-i { grid-row: auto; margin-bottom: 6px; } }
 </style>
