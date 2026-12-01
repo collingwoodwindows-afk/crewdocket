@@ -197,3 +197,11 @@ Go-live, in order (one evening, ~1 hour):
 6. Crew: Settings → Team → join codes for Duk, Chris, Shiro, Kevin; set Ian's role to sales.
 7. Check: Comms shows the conversations, opted-out numbers show as opted out, an old invoice opens, next invoice number follows the old ones.
 8. Leave CWC Pro up read-only (old invoice/quote links customers have still open there; old text photos live in its storage).
+
+## 2026-12-01 go-live
+- v0 landing (landing/, Next static export) is crewdocket.com's home page; `cd landing && npm run site` rebuilds it into site/, then deploy hosting:docket-landing. Old trade/help/tool pages unchanged (still the dark style).
+- CWC moved: business YbX6PFH0WMQd6O6yIYX5 "Collingwood Window Cleaning" (owner collingwoodwindows@gmail.com, Google sign-in). 1,894 records + 235 text threads imported from the 2026-12-01 export.
+- Crew join codes made 2026-12-01 (expire 2026-12-08): Desktop "CrewDocket crew logins.txt". New ones: Settings → Team, or `node app/scripts/tools/ops.mjs invites --org <id> --people "Name[:role]"`.
+- Desktop app: desktop/ (Electron shell around app.crewdocket.com). `cd desktop && npm run dist` → dist/CrewDocket Setup 1.0.0.exe (unsigned: SmartScreen asks once).
+- PENDING Sam's OK: deploy textingAdoptNumber + leadReplyDraft, then move the CWC line +1 249-499-5255 from the master Twilio account into the business (`ops.mjs call textingAdoptNumber --as collingwoodwindows@gmail.com --data-file n.json` with {"number":"+12494995255"}). Until then CWC Pro still owns that line.
+- Old-schema orgs (12, companyName/wxLat fields) in the crewdocket project are leftovers from the pre-fork version; nothing reads them.
