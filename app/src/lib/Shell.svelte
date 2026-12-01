@@ -381,32 +381,10 @@
   // The state is also mirrored to body.kb-open so surfaces outside this
   // component (the Comms composer, the quick-add FAB) can yield to the
   // keyboard off the same signal instead of re-deriving it.
-  // ─── Smart tab bar (phones) ─────────────────────────────────────────────
-  // Scrolling DOWN a page tucks the bar away and hands its height to the
-  // content; any scroll UP (or reaching the top, or changing page) brings it
-  // straight back. Full-screen pages (chat, inbox) don't scroll the page, so
-  // the bar stays put there.
-  let navTuck = $state(false);
+  // The tab bar stays put. (A hide-on-scroll version flickered in and out
+  // with iOS momentum and rubber-band scrolling — removed 2026-12-01.)
   let mainEl = $state(null);
   let navEl = $state(null);
-  $effect(() => { route.pathname; navTuck = false; });
-  $effect(() => {
-    if (!mainEl) return;
-    let last = mainEl.scrollTop, raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = mainEl.scrollTop, d = y - last;
-        if (isFullBleed || y < 48) navTuck = false;
-        else if (d > 8) navTuck = true;
-        else if (d < -8) navTuck = false;
-        if (Math.abs(d) > 8 || y < 48) last = y;
-      });
-    };
-    mainEl.addEventListener('scroll', onScroll, { passive: true });
-    return () => { mainEl?.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
-  });
   $effect(() => {
     if (!navEl || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => { navEl && document.documentElement.style.setProperty('--bn-h', navEl.offsetHeight + 'px'); });
@@ -425,14 +403,18 @@
     const fit = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const covered = window.innerHeight - vv.height > 80;   // a keyboard, not a toolbar wobble
+        // Only while typing: Safari's address bar shrinking on scroll also
+        // changes the visible height, and resizing the app for THAT made the
+        // page jump mid-scroll.
+        const a = document.activeElement;
+        const typing = !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+        const covered = typing && window.innerHeight - vv.height > 120;
         if (covered) { root.style.setProperty('--app-h', Math.round(vv.height) + 'px'); window.scrollTo(0, 0); }
         else root.style.removeProperty('--app-h');
       });
     };
     vv.addEventListener('resize', fit);
-    vv.addEventListener('scroll', fit);
-    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); cancelAnimationFrame(raf); root.style.removeProperty('--app-h'); };
+    return () => { vv.removeEventListener('resize', fit); cancelAnimationFrame(raf); root.style.removeProperty('--app-h'); };
   });
 
   let kbUp = $state(false);
@@ -668,7 +650,7 @@
   }
 </script>
 
-<div class="shell" class:kb-up={kbUp} class:nav-tuck={navTuck}>
+<div class="shell" class:kb-up={kbUp}>
 
   <!-- SKIP TO CONTENT — WCAG 2.4.1 (Bypass Blocks).
        The CSS has been sitting in app.css since the sidebar was built
@@ -2152,8 +2134,7 @@
        a sticky Save bar measures from, and it parked the bar 130px above the
        tab bar with the list showing underneath. */
     .main.guide-clear:not(.bleed) { padding-bottom: 160px; }
-    .bottom-nav { display: flex; transition: transform 220ms cubic-bezier(.2,.8,.2,1), margin-bottom 220ms cubic-bezier(.2,.8,.2,1); }
-    .nav-tuck .bottom-nav { transform: translateY(100%); margin-bottom: calc(-1 * var(--bn-h, 72px)); }
+    .bottom-nav { display: flex; }
     /* Keyboard up (an editable holds focus): the tab bar yields. On a
        resizing viewport it was sitting ON TOP of the keyboard — five nav
        targets one row above the space bar, stealing height from a composer

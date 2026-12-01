@@ -97,9 +97,9 @@
 
 /* ── Shell: top bar ─────────────────────────────────────────────────────── */
 :root .topbar.topbar {
-  background: color-mix(in srgb, var(--v2-bg) 78%, transparent);
-  backdrop-filter: saturate(1.6) blur(14px);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  background: var(--v2-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-bottom: 1px solid var(--v2-line);
   box-shadow: none;
 }
@@ -265,10 +265,13 @@
 
 /* ── Mobile: bottom tabs as a frosted floating bar ──────────────────────── */
 @media (max-width: 860px) {
+  /* Solid, not frosted: nothing scrolls under these bars (they sit beside the
+     page, not over it), so the blur bought nothing and made iPhones repaint —
+     and flicker — the bars on every scroll frame. */
   :root .bottom-nav.bottom-nav {
-    background: color-mix(in srgb, var(--v2-bg) 82%, transparent);
-    backdrop-filter: saturate(1.6) blur(16px);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    background: var(--v2-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-top: 1px solid var(--v2-line);
     box-shadow: 0 -8px 24px -16px rgba(15, 23, 42, 0.18);
   }
