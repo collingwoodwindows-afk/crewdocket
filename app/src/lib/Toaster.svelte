@@ -253,12 +253,12 @@
   .toast {
     pointer-events: auto;
     /* Solid: at 0.96 the row under a toast still read through it. */
-    background: rgb(18,18,21);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-md);
-    color: var(--ink-0);
+    background: var(--v2-bg, #fff);
+    border: 1px solid var(--v2-line-2, rgba(15,23,42,.13));
+    border-radius: 14px;
+    color: var(--v2-ink, #0F172A);
     padding: 4px 6px 4px 4px;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09);
+    box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 16px 40px -12px rgba(15,23,42,.22);
     display: flex;
     align-items: center;
     gap: 4px;

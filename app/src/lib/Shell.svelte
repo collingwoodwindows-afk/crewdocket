@@ -73,24 +73,18 @@
   // v3 IA — nav grouped by the owner's mental model, not a flat list:
   // OPERATE (the daily loop) · SELL (pipeline -> relationship) ·
   // MONEY (what's owed in + out) · PROJECTS (multi-day tracks).
+  // Mirrors the v2 design: the daily three unlabelled, then People, then
+  // the assistant. Comms joins People (it is who you talk to); Sales stands
+  // in for the design's Quotes and owns /leads + /quotes.
   const adminNav = [
-    { path: '/dashboard', label: 'Today',     icon: 'home',      group: 'Daily' },
-    { path: '/schedule',  label: 'Schedule',  icon: 'calendar',  group: 'Daily', also: ['/calendar', '/jobs'] },
-    { path: '/money',     label: 'Money',     icon: 'wallet',    group: 'Daily', also: ['/invoices'] },
-    { path: '/tell',      label: 'Tell CrewDocket', icon: 'sparkle', group: 'Daily' },
-    { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'Operate' },
-    // The mass-SMS record book. Admin nav only — a crew member never sees it
-    // — and no bottom tab: five is the ceiling on a 375px bar.
-    { path: '/campaigns', label: 'Campaigns', icon: 'send',      group: 'Operate' },
-    // Written-not-sent replies. Has no bottom tab (five is the ceiling), so
-    // the drawer is its only route in — which is exactly why it is here and
-    // not left buried inside a campaign record.
-    { path: '/drafts',    label: 'Drafts',    icon: 'edit',      group: 'Operate' },
-    { path: '/sales',     label: 'Sales',     icon: 'leads',     group: 'Sell', also: ['/leads', '/quotes'] },
-    { path: '/clients',   label: 'Clients',   icon: 'clients',   group: 'Sell' },
-    { path: '/crew',      label: 'Crew',      icon: 'crew',      group: 'Money' },
-    // Sam-only — profit cockpit (route guards on mount via isAdminView()).
-    { path: '/admin',     label: 'Profit',    icon: 'dollar',    group: 'Money' }
+    { path: '/dashboard', label: 'Today',     icon: 'home' },
+    { path: '/schedule',  label: 'Schedule',  icon: 'calendar',  also: ['/calendar', '/jobs'] },
+    { path: '/money',     label: 'Money',     icon: 'wallet',    also: ['/invoices', '/admin'] },
+    { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'People', also: ['/campaigns', '/drafts'] },
+    { path: '/clients',   label: 'Clients',   icon: 'clients',   group: 'People' },
+    { path: '/crew',      label: 'Crew',      icon: 'crew',      group: 'People', also: ['/my-pay'] },
+    { path: '/sales',     label: 'Quotes',    icon: 'leads',     group: 'People', also: ['/leads', '/quotes'] },
+    { path: '/tell',      label: 'Tell CrewDocket', icon: 'sparkle', group: 'Assistant' }
   ];
 
   const cleanerNav = [
@@ -136,9 +130,8 @@
   const adminMobile = [
     { path: '/dashboard', label: 'Today',    icon: 'home' },
     { path: '/schedule',  label: 'Schedule', icon: 'calendar', also: ['/calendar', '/jobs', '/commercial', '/contractors'] },
-    { path: '/money',     label: 'Money',    icon: 'wallet',   also: ['/invoices', '/crew', '/admin', '/quotes'] },
-    { path: '/tell',      label: 'Tell',     icon: 'sparkle' },
-    { path: '/comms',     label: 'Comms',    icon: 'messages', also: ['/campaigns', '/drafts'] }
+    { path: '/tell',      label: 'Tell',     icon: 'sparkle', fab: true },
+    { path: '/money',     label: 'Money',    icon: 'wallet',   also: ['/invoices', '/admin'] }
   ];
   const cleanerMobile = [
     { path: '/dashboard', label: 'Today',    icon: 'home' },
@@ -591,7 +584,12 @@
   // Pages in no nav array (reachable via the more-sheet / palette only)
   // still need a name in the phone topbar. Rendered ≤960 only — see the
   // crumb markup — so the desktop crumb stays exactly as it was.
-  const OFF_NAV_TITLES = { '/settings': 'Settings', '/my-pay': 'My Pay' };
+  const OFF_NAV = [
+    { path: '/settings', label: 'Settings' },
+    { path: '/my-pay',   label: 'My Pay' },
+    { path: '/admin',    label: 'Profit' }
+  ];
+  const OFF_NAV_TITLES = Object.fromEntries(OFF_NAV.map((n) => [n.path, n.label]));
   const offNavTitle = $derived(currentNavItem ? '' : (OFF_NAV_TITLES[route.pathname] || ''));
 
   // The person's own initials ("RT" for Robin Test). The owner's read "SC"
@@ -922,6 +920,8 @@
         <a
           href="#{item.path}"
           class="bn-link"
+          class:bn-fab={item.fab}
+          aria-label={item.fab ? 'Tell CrewDocket' : undefined}
           class:active={isActive(item.path) || (item.also || []).some(isActive)}
           aria-current={isActive(item.path) ? 'page' : undefined}
           onclick={(e) => go(item.path, e)}
@@ -939,6 +939,23 @@
           <span class="bn-label">{item.label}</span>
         </a>
       {/each}
+      {#if moreDests.length}
+        {@const moreCount = moreDests.reduce((n, d) => n + (badgeFor(d.path) || 0), 0)}
+        <button
+          type="button"
+          class="bn-link"
+          class:active={moreDests.some(d => isActive(d.path))}
+          aria-haspopup="dialog"
+          aria-expanded={moreOpen}
+          onclick={() => moreOpen = true}
+        >
+          <span class="bn-icon">
+            <Icon name="more" size={20} />
+            {#if moreCount}<span class="bn-badge num">{moreCount > 9 ? '9+' : moreCount}</span>{/if}
+          </span>
+          <span class="bn-label">More</span>
+        </button>
+      {/if}
     </nav>
   </div>
 
@@ -2524,4 +2541,12 @@
     .bn-link { flex-direction: row; gap: 14px; padding: 0 4px; min-height: 44px; }
   }
 
+
+  /* v2 tab bar: the assistant is the raised centre button. */
+  button.bn-link { appearance: none; background: none; border: 0; font-family: inherit; font-size: var(--t-label); font-weight: 600; line-height: inherit; cursor: pointer; }
+  .bn-link.bn-fab { flex: 0 0 auto; justify-content: center; }
+  .bn-link.bn-fab .bn-label { display: none; }
+  .bn-link.bn-fab .bn-icon { width: 52px; height: 52px; margin-top: -18px; border-radius: 18px; display: grid; place-items: center; background: var(--v2-brand, #059669); color: #fff; box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--v2-brand, #059669) 70%, transparent), 0 0 0 5px var(--v2-bg, #fff); }
+  .bn-link.bn-fab.active .bn-icon { background: var(--v2-brand-ink, #047857); }
+  .bn-link.bn-fab::before { display: none !important; }
 </style>

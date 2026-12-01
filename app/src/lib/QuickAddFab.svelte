@@ -174,4 +174,8 @@
     .fab-wrap { right: calc(var(--s-4) + env(safe-area-inset-right, 0px)); }
     .fab { width: 52px; height: 52px; }
   }
+
+  /* Phones: the tab bar's raised centre button (Tell CrewDocket) is the one
+     floating action, as in the v2 design. Quick add stays in the topbar. */
+  @media (max-width: 960px) { .fab-wrap { display: none; } }
 </style>
