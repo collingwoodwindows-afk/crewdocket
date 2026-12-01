@@ -13,6 +13,10 @@
   let date = $state(todayISO());
   let DaySheet = $state(null);
   let ChaseQueue = $state(null);
+  // Tomorrow board ('open:nightboard'): who's confirmed for tomorrow, who
+  // still needs the confirmation text, weather risk. Was on the old dashboard.
+  let nightOpen = $state(false);
+  let NightBoard = $state(null);
 
   onMount(() => {
     const onDay = async (e) => {
@@ -25,12 +29,19 @@
       ChaseQueue ??= (await import('./ChaseQueue.svelte')).default;
       chaseOpen = true;
     };
+    const onNight = async () => {
+      if (!canManage()) return;
+      NightBoard ??= (await import('./NightBoard.svelte')).default;
+      nightOpen = true;
+    };
+    window.addEventListener('open:nightboard', onNight);
     window.addEventListener('open:daysheet', onDay);
     window.addEventListener('open:chasequeue', onChase);
-    return () => { window.removeEventListener('open:daysheet', onDay); window.removeEventListener('open:chasequeue', onChase); };
+    return () => { window.removeEventListener('open:daysheet', onDay); window.removeEventListener('open:chasequeue', onChase); window.removeEventListener('open:nightboard', onNight); };
   });
 </script>
 
 <ClientPickSheet />
 {#if DaySheet}<DaySheet {date} bind:open={dayOpen} />{/if}
 {#if ChaseQueue}<ChaseQueue bind:open={chaseOpen} />{/if}
+{#if NightBoard}<NightBoard bind:open={nightOpen} />{/if}

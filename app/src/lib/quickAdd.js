@@ -91,6 +91,7 @@ export const QUICK_ITEMS = {
   campaign: { key: 'campaign', label: 'New campaign', hint: 'Templated mass text',     icon: 'send',     onclick: () => fire('bulksms:open') },
   expense:  { key: 'expense',  label: 'Log expense',  hint: 'Materials, fuel, dump fees', icon: 'dollar', onclick: () => fire('quickadd:expense') },
   daysheet: { key: 'daysheet', label: 'Day sheet',    hint: 'Today’s stops, in order', icon: 'sun',      onclick: () => brainSheet('open:daysheet') },
+  tomorrow: { key: 'tomorrow', label: 'Tomorrow',     hint: 'Confirm tomorrow’s stops', icon: 'calendar', onclick: () => brainSheet('open:nightboard') },
   chase:    { key: 'chase',    label: 'Chase queue',  hint: 'Who to follow up today', icon: 'bell',     onclick: () => brainSheet('open:chasequeue') },
   // No sparkle: without an AI key this is a lookup tool, and the sparkle is
   // kept for real AI only.
@@ -117,7 +118,7 @@ export function discItems(pathname, withAssistant) {
   // disc is what a manager has in their thumb there. So does New quote: the
   // neighbour who asks "what would mine cost?" is quoted from the driveway,
   // and on a phone this disc is the only create door there is.
-  const base = sendable([QUICK_ITEMS.job, QUICK_ITEMS.quote, QUICK_ITEMS.client, QUICK_ITEMS.expense, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.chase]);
+  const base = sendable([QUICK_ITEMS.job, QUICK_ITEMS.quote, QUICK_ITEMS.client, QUICK_ITEMS.expense, QUICK_ITEMS.campaign, QUICK_ITEMS.daysheet, QUICK_ITEMS.tomorrow, QUICK_ITEMS.chase]);
   if (withAssistant) base.push(QUICK_ITEMS.assistant);
   return promote(base, pathname);
 }
@@ -133,6 +134,7 @@ export function toolbarItems(pathname) {
     ...promote(creates, pathname),
     { key: 'sep-sheets', sep: true },
     QUICK_ITEMS.daysheet,
+    QUICK_ITEMS.tomorrow,
     QUICK_ITEMS.chase
   ];
 }

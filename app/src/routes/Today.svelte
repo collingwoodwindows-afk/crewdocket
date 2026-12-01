@@ -31,6 +31,10 @@
   const collected = $derived(total(doneJobs));
 
   const weekEnd = $derived(isoOffsetDays(todayISO(), 6));
+  // Tomorrow, for the "lock in tomorrow" row (opens the Tomorrow board).
+  const tomorrowISO = $derived(isoOffsetDays(todayISO(), 1));
+  const tomorrowJobs = $derived(jobs.filter((j) => String(j.date || '').slice(0, 10) === tomorrowISO && !isJobDone(j) && j.status !== 'cancelled'));
+  const tomorrowToConfirm = $derived(tomorrowJobs.filter((j) => j.status !== 'confirmed').length);
   const weekTotal = $derived(total(jobs.filter((j) => j.date >= today && j.date <= weekEnd)));
   const unpaid = $derived(invoices.filter((i) => !isInvoicePaid(i)));
   const owed = $derived(unpaid.reduce((s, i) => s + (Number(invoiceDue(i)) || 0), 0));
@@ -120,6 +124,14 @@
     Tell CrewDocket what to do…
     <kbd>/</kbd>
   </button>
+
+  {#if isAdmin && tomorrowJobs.length}
+    <button type="button" class="tmrw" onclick={() => window.dispatchEvent(new CustomEvent('open:nightboard'))}>
+      <Icon name="calendar" size={16} />
+      <span class="grow"><b>Tomorrow · {tomorrowJobs.length} {tomorrowJobs.length === 1 ? 'stop' : 'stops'}</b>{tomorrowToConfirm ? ` · ${tomorrowToConfirm} to confirm` : ' · all confirmed'}</span>
+      <Icon name="arrow-right" size={14} />
+    </button>
+  {/if}
 
   {#if loading}
     <div class="card skel" aria-busy="true">Loading your day…</div>
@@ -219,3 +231,9 @@
     </section>
   {/if}
 </div>
+
+<style>
+  .tmrw { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--v2-line); border-radius: 14px; background: var(--v2-bg); color: var(--v2-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; box-shadow: var(--v2-sh1); }
+  .tmrw .grow { flex: 1; min-width: 0; color: var(--v2-mute); }
+  .tmrw b { color: var(--v2-ink); font-weight: 600; }
+</style>

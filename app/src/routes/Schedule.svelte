@@ -59,6 +59,9 @@
   const weekTotal = $derived(sum(weekJobs));
   const unconfirmed = $derived(weekJobs.filter((j) => !isJobDone(j) && j.status !== 'confirmed'));
   const unassigned = $derived(weekJobs.filter((j) => !isJobDone(j) && !crewList(j).length));
+  // Review sheet: every open job this week that's unconfirmed or has no crew.
+  let reviewOpen = $state(false);
+  const toReview = $derived(weekJobs.filter((j) => !isJobDone(j) && (j.status !== 'confirmed' || !crewList(j).length)));
   const openDays = $derived(days.filter((d) => d >= today && jobsOn(d).length === 0));
 
   const listDays = $derived(days.filter((d) => jobsOn(d).length));
@@ -207,6 +210,27 @@
   const newJob = (date) => window.dispatchEvent(new CustomEvent('quickadd:job', typeof date === 'string' ? { detail: { date } } : undefined));
   const go = (n) => { offset += n; picked = isoOffsetDays(todayISO(), offset * 7); };
   const pickedJobs = $derived(jobsOn(picked));
+  import JobsReview from '../lib/JobsReview.svelte';
+  import { dueSeries, bookTarget, freqLabel } from '../lib/recurring.js';
+  import { bookSeriesOccurrence } from '../lib/store.svelte.js';
+  import { actionFailed } from '../lib/firestore.js';
+  // Regulars due: standing plans whose next visit is within two weeks (or
+  // overdue) and not booked yet. One tap books the visit on the plan's day.
+  const due = $derived(isAdmin ? dueSeries(store.recurringSeries || [], 14) : []);
+  let dueAll = $state(false);
+  let bookingId = $state(null);
+  const clientName = (id) => (store.clients || []).find((c) => c.id === id)?.name || 'Client';
+  async function bookDue(s) {
+    if (bookingId) return;
+    bookingId = s.id;
+    try {
+      const day = bookTarget(s);
+      const jobId = await bookSeriesOccurrence(s.id, day);
+      toast.success(`Booked ${clientName(s.clientId)} · ${dow(day)} ${dnum(day)}`);
+      if (jobId) setTimeout(() => openJob(jobId), 150);
+    } catch (e) { toast.error(actionFailed('book that visit', e)); }
+    finally { bookingId = null; }
+  }
 </script>
 
 <div class="v2 rise">
@@ -224,6 +248,7 @@
       <button class="btn" disabled={offset === 0} onclick={() => go(-offset)}>Today</button>
       <button class="btn ic" aria-label="Next week" onclick={() => go(1)}><Icon name="arrow-right" size={16} /></button>
       <button class="btn" onclick={() => window.dispatchEvent(new CustomEvent('open:daysheet', { detail: { date: picked } }))}><Icon name="sun" size={16} />Day sheet</button>
+      {#if isAdmin}<button class="btn" onclick={() => window.dispatchEvent(new CustomEvent('open:nightboard'))}><Icon name="calendar" size={16} />Tomorrow</button>{/if}
       {#if isAdmin}<button class="btn" title="Rain day: move a whole day's jobs" onclick={() => window.dispatchEvent(new CustomEvent('moveday:open', { detail: { date: picked } }))}><Icon name="cloud" size={16} />Move day</button>{/if}
       {#if isAdmin}<button class="btn p" onclick={newJob}><Icon name="plus" size={16} />Job</button>{/if}
     </div>
@@ -236,13 +261,28 @@
         {#if unassigned.length}<b>{unassigned.length} {unassigned.length === 1 ? 'job has' : 'jobs have'} no crew.</b>{/if}
         {#if unconfirmed.length} {unconfirmed.length} still to confirm with the client.{/if}
       </span>
-      <button class="btn" onclick={() => navigate('/tell')}>Ask CrewDocket</button>
+      <button class="btn" onclick={() => (reviewOpen = true)}>Review</button>
     </div>
   {:else if !loading && openDays.length && offset >= 0}
     <div class="note-in ok">
       <Icon name="check-circle" size={16} />
       <span class="grow"><b>Everything this week is confirmed and crewed.</b> {openDays.length} open {openDays.length === 1 ? 'day' : 'days'} if you want to book more.</span>
     </div>
+  {/if}
+
+  {#if due.length}
+    <section class="card due" aria-label="Regulars due">
+      <div class="head"><h2>Regulars due</h2><span class="sub">{due.length} {due.length === 1 ? 'plan' : 'plans'}</span></div>
+      <ul class="due-list">
+        {#each (dueAll ? due : due.slice(0, 4)) as d (d.series.id)}
+          <li>
+            <span class="grow"><b>{clientName(d.series.clientId)}</b><small>{freqLabel(d.series.frequency)} · {d.status.label}{d.series.total ? ' · ' + money(Number(d.series.total)) : ''}</small></span>
+            <button class="btn" disabled={bookingId === d.series.id} onclick={() => bookDue(d.series)}>{bookingId === d.series.id ? 'Booking…' : 'Book ' + dow(bookTarget(d.series))}</button>
+          </li>
+        {/each}
+      </ul>
+      {#if due.length > 4 && !dueAll}<button class="due-more" onclick={() => (dueAll = true)}>Show all {due.length}</button>{/if}
+    </section>
   {/if}
 
   {#if loading}
@@ -340,6 +380,8 @@
   </section>
 {/snippet}
 
+<JobsReview bind:open={reviewOpen} jobs={toReview} />
+
 <style>
   :global(.v2 .can-drag) { cursor: grab; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
   :global(.v2 .job.dragging) { opacity: 0.45; }
@@ -347,4 +389,11 @@
   :global(.v2 .ev.dragging) { opacity: 0.45; }
   .dropline { position: absolute; left: 2px; right: 2px; height: 0; border-top: 2px solid var(--v2-brand, #047857); z-index: 3; pointer-events: none; font-size: 10.5px; font-weight: 600; color: var(--v2-brand, #047857); padding-left: 4px; line-height: 1.6; }
   :global(.v2 .anytime.drop) { outline: 1px dashed var(--v2-line-2, #cbd5e1); outline-offset: -3px; }
+  .due-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+  .due-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--v2-line); }
+  .due-list li:first-child { border-top: 0; }
+  .due-list .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .due-list b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .due-list small { font-size: 12px; color: var(--v2-mute); }
+  .due-more { all: unset; cursor: pointer; margin-top: 6px; min-height: 40px; display: inline-flex; align-items: center; color: var(--v2-brand-ink, #047857); font-weight: 600; font-size: 14px; }
 </style>

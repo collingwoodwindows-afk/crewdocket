@@ -90,6 +90,8 @@
   // any page. A bare 'quickadd:invoice' event only reached the old Invoices
   // page, so this button did nothing.
   const newInvoice = () => QUICK_ITEMS.invoice.onclick();
+  import InvoiceSearch from '../lib/InvoiceSearch.svelte';
+  let searchOpen = $state(false);
 </script>
 
 <div class="v2 rise">
@@ -100,6 +102,7 @@
     </div>
     {#if isAdmin}
       <div class="hero-acts">
+        <button class="btn" onclick={() => (searchOpen = true)}><Icon name="search" size={16} />All invoices</button>
         <button class="btn" onclick={() => (etOpen = true)} title="Paste the Interac notification emails and match them to open invoices"><Icon name="inbox" size={16} />Match e-transfers</button>
         <button class="btn" onclick={() => (chaseOpen = true)}><Icon name="clock" size={16} />Chase queue</button>
         <button class="btn p" onclick={newInvoice}><Icon name="plus" size={16} />New invoice</button>
@@ -207,6 +210,7 @@
 </div>
 
 {#if isAdmin}<ChaseQueue bind:open={chaseOpen} /><ETransferMatch bind:open={etOpen} />{/if}
+<InvoiceSearch bind:open={searchOpen} />
 
 <style>
   .m-st { display: none; font-style: normal; }
