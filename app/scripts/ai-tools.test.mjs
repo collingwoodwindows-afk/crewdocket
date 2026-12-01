@@ -115,6 +115,8 @@ ok(/search_clients first/.test(pv('book_job', { client_id: 99, date: '2026-10-20
 ok(/passed/.test(pv('book_job', { client_id: 2, date: '2026-10-01', service: 'x' }).error), 'book: not in the past');
 const nb = pv('book_job', { new_client: { name: 'Jen', phone: '705-555-0199', address: '12 Elm St' }, date: '2026-10-20', service: 'Windows', price: 180 });
 ok(nb.ok && nb.input.clientId == null && nb.input.newClient.name === 'Jen' && nb.input.total === 180, 'book: a new customer rides on the same card (first name is enough)');
+{ const tx = pv('send_text', { to_phone: '705-555-0177', to_name: 'Sarah', message: 'See you Thursday at 10!' }); ok(tx.ok && tx.input.clientId == null && tx.input.phone === '705-555-0177' && /Sarah/.test(tx.summary), 'text: a new customer can be texted by number on the same reply'); }
+ok(!pv('send_text', { message: 'hi' }).ok, 'text: nobody to send to is refused');
 ok(pv('book_job', { new_client: { phone: '705-555-0123' }, date: '2026-10-20', service: 'x' }).input.clientName === '705-555-0123', 'book: a number alone is a customer, named by the number');
 ok(/new_client/.test(pv('book_job', { date: '2026-10-20', service: 'x' }).error), 'book: no customer at all says how to give one');
 const nq = pv('create_quote', { new_client: { name: 'Jen' }, lines: [{ description: 'Gutters', qty: 1, price: 220 }] });

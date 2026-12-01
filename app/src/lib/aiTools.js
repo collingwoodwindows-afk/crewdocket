@@ -348,14 +348,19 @@ function previewPaid(i, ctx) {
 }
 
 function previewText(i, ctx) {
-  const c = clientMap(ctx).get(String(i.client_id));
-  if (!c) return fail(`No customer with id ${i.client_id}.`);
+  // A number not in the book yet (the customer being booked on the card next
+  // to this one): text the number. Opt-outs are still checked by number.
+  let c = i.client_id != null ? clientMap(ctx).get(String(i.client_id)) : null;
+  if (!c && i.client_id == null && digits(i.to_phone).length >= 10) {
+    c = { id: null, name: String(i.to_name || '').trim() || String(i.to_phone).trim(), phone: String(i.to_phone).trim() };
+  }
+  if (!c) return fail(i.client_id != null ? `No customer with id ${i.client_id}.` : 'Who to? Give client_id, or to_phone for someone not in the book.');
   if (digits(c.phone).length < 10) return fail(`${c.name} has no mobile number on file.`);
   if (typeof ctx.blocked === 'function' && ctx.blocked(c)) return fail(`${c.name} has opted out of texts — call them instead.`);
   const body = String(i.message || '').trim();
   if (!body) return fail('What should the text say?');
   if (body.length > 600) return fail('Keep it under 600 characters.');
-  return { ok: true, input: { clientId: c.id, phone: c.phone, body }, summary: `Text ${c.name}: “${body}”` };
+  return { ok: true, input: { clientId: c.id, phone: c.phone, body, ...(c.id == null ? { toName: c.name } : {}) }, summary: `Text ${c.name}: “${body}”` };
 }
 
 function previewExpense(i, ctx) {
@@ -610,7 +615,7 @@ export function cardFor(name, input, ctx) {
     case 'send_quote': { const q = (ctx.quotes || []).find((x) => x.id === i.quoteId); add('Quote', `#${i.num}`); add('To', `${c(i.clientId)?.name || q?.contactName || ''} · ${i.phone}`); amount = q ? quoteAmount(q) : null; break; }
     case 'send_invoice': { const inv = (ctx.invoices || []).find((x) => x.id === i.invoiceId); add('Bill', `#${i.num}`); add('To', `${c(i.clientId)?.name || ''} · ${i.phone}`); amount = inv ? invoiceBalance(inv) : null; break; }
     case 'set_lead_status': { const l = (ctx.leads || []).find((x) => String(x.id) === String(i.leadId)); add('Request', l?.name); add('Mark', i.status); add('Reason', i.reason); break; }
-    case 'send_text': add('To', `${c(i.clientId)?.name || ''} · ${i.phone}`); add('Message', i.body); break;
+    case 'send_text': add('To', `${c(i.clientId)?.name || i.toName || ''} · ${i.phone}`); add('Message', i.body); break;
     case 'log_expense': add('Category', CATEGORIES[i.category]); add('Date', spoken(i.date)); add('Note', i.note); add('Tax', i.tax ? money_(i.tax) : ''); amount = i.amount; break;
     case 'mark_job_done': { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('Job', x && `${x.service || 'Job'} · ${spoken(day(x.date))}`); amount = Number(x?.total) || null; break; }
   }

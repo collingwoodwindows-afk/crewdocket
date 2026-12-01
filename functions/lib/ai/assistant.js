@@ -29,6 +29,7 @@ const SYSTEM = [
   '- Missing details get sensible defaults, not questions: no time → leave it open; no crew → unassigned; no notes → none; "next Tuesday" → work out the date.',
   '- Ask a question ONLY when the job cannot be made without it (no idea which day at all, or two customers could be meant), and then ask everything in one short question. Never ask before trying the tools.',
   '- Never say you need confirmation before you can prepare something: prepare it; the card IS the confirmation.',
+  '- When you book a job from a conversation with the customer (a screenshot or a pasted thread), also prepare a short confirmation text to them with send_text in the same reply (day, time, what, price if one was agreed), so one tap books it and lets them know. Skip it if the owner says not to text, or if the thread shows they were already confirmed.',
   '- The first message gives today\'s date, the weekday and the business\'s time zone. Use YYYY-MM-DD in tools; say dates the way people do ("Tuesday the 20th").',
   '- Be brief — the owner is usually on a phone between jobs. Lead with the answer, then only the details that matter. Money as $1,234.56. Plain text only — no markdown symbols, headings or tables; for several items put each on its own line starting with "• ".',
   '- Texts to customers: friendly and plain, first name, signed with the business name, under 300 characters, and no promise the owner hasn\'t made.',
@@ -88,8 +89,8 @@ const TOOLS = [
       note: { type: 'string', description: 'A note to the customer on the quote.' } }, required: ['lines'] } },
   { name: 'mark_invoice_paid', description: 'Prepare marking a bill paid for the owner to confirm.',
     input_schema: { type: 'object', properties: { invoice_number: { type: 'integer' }, method: { type: 'string', enum: ['cash', 'etransfer', 'cheque', 'card'] } }, required: ['invoice_number', 'method'] } },
-  { name: 'send_text', description: 'Prepare a text to a customer for the owner to confirm and send.',
-    input_schema: { type: 'object', properties: { client_id: id('customer'), message: { type: 'string' } }, required: ['client_id', 'message'] } },
+  { name: 'send_text', description: 'Prepare a text to a customer for the owner to confirm and send. For someone not in the book yet (e.g. the new customer on a book_job card), give to_phone (and to_name if known) instead of client_id.',
+    input_schema: { type: 'object', properties: { client_id: id('customer'), to_phone: { type: 'string' }, to_name: { type: 'string' }, message: { type: 'string' } }, required: ['message'] } },
   { name: 'log_expense', description: 'Prepare logging money spent for the owner to confirm.',
     input_schema: { type: 'object', properties: {
       amount: { type: 'number', description: 'What it cost, tax included.' },
