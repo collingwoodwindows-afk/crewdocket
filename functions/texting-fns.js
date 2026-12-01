@@ -204,6 +204,46 @@ exports.textingClaimNumber = onCall({ secrets: SECRETS }, async (request) => {
   return { ok: true, number };
 });
 
+// ─── textingAdoptNumber ───
+// A platform admin moving a number they ALREADY own on the master Twilio
+// account (e.g. the CWC Pro business line) into one of their own businesses,
+// so customers keep texting the same number. Platform-admin + owner of the
+// target business only; everyone else claims a new number.
+const PLATFORM_ADMIN_UIDS = defineString('PLATFORM_ADMIN_UIDS', { default: '' });
+exports.textingAdoptNumber = onCall({ secrets: SECRETS }, async (request) => {
+  const me = requireMember(request);
+  const admins = String(PLATFORM_ADMIN_UIDS.value() || '').split(',').map((u) => u.trim());
+  if (me.role !== 'owner' || !admins.includes(me.uid)) throw new HttpsError('permission-denied', 'Only the platform owner can move an existing number.');
+  const wanted = T.normalizePhone(request.data?.number);
+  if (!wanted) throw new HttpsError('invalid-argument', 'invalid-number');
+  const taken = (await numberRef(wanted).get()).data();
+  if (taken && taken.org && taken.org !== me.org) throw new HttpsError('already-exists', 'That number belongs to another business here.');
+
+  const ref = accountRef(me.org);
+  const existing = (await ref.get()).data() || {};
+  if (existing.number && existing.status === 'active' && existing.number !== wanted) {
+    throw new HttpsError('already-exists', 'has-number', { number: existing.number });
+  }
+  const tw = twilio();
+  const owned = (await tw.listNumbers(masterSid(), wanted))[0];
+  if (!owned) throw new HttpsError('not-found', 'That number is not on the main Twilio account.');
+  const orgName = ((await db().doc(`orgs/${me.org}`).get()).data() || {}).name || 'Business';
+  let subSid = existing.subSid || null;
+  if (!subSid) {
+    subSid = (await tw.createSubaccount(T.subaccountName(orgName, me.org))).sid;
+    await ref.set({ subSid, status: 'pending', createdAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+  const moved = await tw.moveNumber(masterSid(), owned.sid, { toSid: subSid, smsUrl: `${fnBase()}/twilioInbound`, friendlyName: orgName.slice(0, 64) });
+  const now = FieldValue.serverTimestamp();
+  const batch = db().batch();
+  batch.set(numberRef(wanted), { org: me.org, subSid, numberSid: moved.sid || owned.sid, at: now, adopted: true });
+  batch.set(ref, { subSid, number: wanted, numberSid: moved.sid || owned.sid, status: 'active', dailyCap: T.DEFAULT_DAILY_CAP, claimedAt: now, claimedBy: me.uid, adopted: true }, { merge: true });
+  batch.update(db().doc(`orgs/${me.org}/meta/shared`), { 'settings.texting': { number: wanted, status: 'active' } });
+  await batch.commit();
+  logger.info('textingAdoptNumber: moved in', { org: me.org, tail: T.phoneTail(wanted) });
+  return { ok: true, number: wanted };
+});
+
 // ─── twilioSend ───────────────────────────────────────────────────────────
 exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (req, res) => {
   if (cors(req, res, { headers: 'Content-Type, Authorization' })) return;

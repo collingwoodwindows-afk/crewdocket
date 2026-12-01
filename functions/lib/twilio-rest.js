@@ -90,6 +90,17 @@ function createTwilio({ accountSid, authToken, apiBase = 'https://api.twilio.com
         PhoneNumber: phoneNumber, SmsUrl: smsUrl, SmsMethod: 'POST', FriendlyName: friendlyName
       });
     },
+    /** Numbers an account already owns, optionally one exact number. */
+    async listNumbers(sid, phoneNumber) {
+      const json = await call('GET', `${acct(sid)}/IncomingPhoneNumbers.json`, { PhoneNumber: phoneNumber || undefined, PageSize: 50 });
+      return (json && json.incoming_phone_numbers) || [];
+    },
+    /** Move a number the master owns into one of its subaccounts, and point its texts at our webhook. */
+    moveNumber(fromSid, numberSid, { toSid, smsUrl, friendlyName }) {
+      return call('POST', `${acct(fromSid)}/IncomingPhoneNumbers/${encodeURIComponent(numberSid)}.json`, {
+        AccountSid: toSid, SmsUrl: smsUrl, SmsMethod: 'POST', FriendlyName: friendlyName
+      });
+    },
     releaseNumber(sid, numberSid) {
       return call('DELETE', `${acct(sid)}/IncomingPhoneNumbers/${encodeURIComponent(numberSid)}.json`);
     },

@@ -76,6 +76,20 @@ async function createBusiness(db, a) {
   console.log(`Ready: ${orgId} "${a.name}" owned by ${u.email} (claims ${JSON.stringify(claims)})`);
 }
 
+// Call one of our callables AS a business owner (their own account; the
+// owner asked for it): a custom token → an ID token → the callable.
+async function callAs(email, name, data) {
+  const u = await admin.auth().getUserByEmail(email);
+  const custom = await admin.auth().createCustomToken(u.uid);
+  const key = 'AIzaSyAP5MOko5gJ6PDtPa0vkj8JBJqvJlHSpvk';   // the web app's public key (app/src/lib/env.js)
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: custom, returnSecureToken: true }) });
+  const j = await r.json();
+  if (!j.idToken) throw new Error('sign-in failed: ' + JSON.stringify(j.error || j));
+  const res = await fetch(`https://us-central1-${PROJECT}.cloudfunctions.net/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${j.idToken}` }, body: JSON.stringify({ data }) });
+  const out = await res.json();
+  console.log(JSON.stringify(out));
+}
+
 async function orgDetail(db, id) {
   const ref = db.doc(`orgs/${id}`);
   const cols = await ref.listCollections();
@@ -138,6 +152,7 @@ async function main() {
   const db = admin.firestore();
   const cmd = a._[0];
   if (cmd === 'orgs') return orgs(db);
+  if (cmd === 'call') return callAs(a.as, a._[1], a['data-file'] ? JSON.parse((await import('node:fs')).readFileSync(a['data-file'], 'utf8').replace(/^\uFEFF/, '')) : {});
   if (cmd === 'doc') { console.log(JSON.stringify((await db.doc(a._[1]).get()).data() || null, null, 1)); return; }
   if (cmd === 'create-business') return createBusiness(db, a);
   if (cmd === 'org') return orgDetail(db, a._[1]);
