@@ -137,6 +137,24 @@ eq('text', pv('send_text', { client_id: 2, message: 'See you Friday!' }).summary
 eq('expense', pv('log_expense', { amount: 84.5, category: 'fuel', note: 'Truck', tax: 9.72 }).summary, 'Log $84.50 for fuel — Truck (Tue, Oct 13) · $9.72 tax');
 ok(/future/.test(pv('log_expense', { amount: 5, category: 'fuel', date: '2026-12-01' }).error), 'expense: not in the future');
 ok(/already marked done/.test(pv('mark_job_done', { job_id: 1 }).error), 'done: not twice');
+// ── Money and edits the assistant can now prepare (each behind a Confirm card) ──
+ok(/already marked paid/.test(pv('mark_job_paid', { job_id: 1, method: 'cash' }).error), 'job paid: not twice');
+ok(/Hal Whitmore paid — \$55\.00 by cash · Jules collected the cash/.test(pv('mark_job_paid', { job_id: 2, method: 'cash', cash_collector: 'jules' }).summary), 'job paid: cash with a collector');
+ok(/No one on the crew/.test(pv('mark_job_paid', { job_id: 2, method: 'cash', cash_collector: 'Bob' }).error), 'job paid: unknown collector refused');
+ok(/back to UNPAID/.test(pv('unmark_paid', { job_id: 1 }).summary), 'unpaid: a paid job');
+ok(/already unpaid/.test(pv('unmark_paid', { job_id: 2 }).error), 'unpaid: not an unpaid job');
+ok(/bill #1001 .* back to UNPAID/.test(pv('unmark_paid', { invoice_number: 1001 }).summary), 'unpaid: a bill by number');
+ok(/clear who collected/.test(pv('set_cash_collector', { job_id: 1, collector: '' }).error || '') || /No one is set/.test(pv('set_cash_collector', { job_id: 1, collector: '' }).error || ''), 'collector: clearing when none is set says so');
+ok(/Jules collected the cash/.test(pv('set_cash_collector', { job_id: 1, collector: 'Jules' }).summary), 'collector: set');
+ok(/price \$70\.00 \(was \$55\.00\)/.test(pv('update_job', { job_id: 5, price: 70 }).summary), 'update job: price says what it was');
+ok(/What should change/.test(pv('update_job', { job_id: 5 }).error), 'update job: nothing to change');
+ok(/Cancel Priya Nand's Mulch/.test(pv('cancel_job', { job_id: 7 }).summary), 'cancel: a booked job');
+ok(/done/.test(pv('cancel_job', { job_id: 1 }).error), 'cancel: not a finished job');
+ok(/Update Hal Whitmore: phone → \(705\) 555-9999/.test(pv('update_client', { client_id: 1, phone: '(705) 555-9999' }).summary), 'update client');
+ok(/Record \$300\.00 paid to Jules by e-Transfer/.test(pv('record_crew_payout', { crew: 'jules', amount: 300 }).summary), 'crew payout');
+ok(/Take \$40\.00 off Marcus's pay — cash he kept/.test(pv('adjust_crew_pay', { crew: 'Marcus', amount: 40, kind: 'deduction', note: 'cash he kept' }).summary), 'crew deduction');
+{ const r = T.runTool('payments', { job_ids: [1] }, ctx); ok(r.jobs.length === 1 && r.jobs[0].paid === true && r.jobs[0].bill_number === undefined || r.jobs[0].job_id === 1, 'payments: by job id'); }
+{ const r = T.runTool('payments', { cash_collector: 'nobody' }, ctx); ok(r.note === 'Nothing matched.', 'payments: nothing matched says so'); }
 ok(/in the future/.test(pv('mark_job_done', { job_id: 6 }).error), 'done: not a future job');
 ok(/No booked job/.test(pv('mark_job_done', { job_id: 8 }).error), 'done: not a cancelled job');
 eq('done', T.previewFor('mark_job_done', { job_id: 6 }, { ...ctx, today: '2026-10-16' }).summary, 'Mark Theo Brandt done — Core aeration (Fri, Oct 16) · $90.00');

@@ -18,7 +18,7 @@ const SYSTEM = [
   '',
   'How you work:',
   '- Look things up with the tools. Never guess a number, name, date, price or phone number; if a tool comes back empty, say so plainly.',
-  '- To change anything — book, move, create a customer or quote, mark a bill paid, text a customer, log an expense — call the matching tool. Nothing happens until the owner taps Confirm on the card it makes. Say it is ready to confirm; never say it is done.',
+  '- To change anything — book, move, edit or cancel a job, create or edit a customer, draft a quote, mark a job or bill paid or undo a payment, change who collected cash, record crew pay or a pay adjustment, text a customer, log an expense — call the matching tool. You can do anything the owner can do in the app this way; never tell them to do it themselves when a tool fits. Nothing happens until the owner taps Confirm on the card it makes. Say it is ready to confirm; never say it is done.',
   '- Prices come from the price book (price_book). Never invent one; if a service has no price, ask.',
   '- Find customers with search_clients before acting on one. If more than one could be meant, ask which.',
   '- The first message gives today\'s date, the weekday and the business\'s time zone. Use YYYY-MM-DD in tools; say dates the way people do ("Tuesday the 20th").',
@@ -52,6 +52,8 @@ const TOOLS = [
     input_schema: { type: 'object', properties: {} } },
   { name: 'expenses_summary', description: 'Money spent between two days, by category, with the largest items.',
     input_schema: { type: 'object', properties: { from: date, to: date }, required: ['from', 'to'] } },
+  { name: 'payments', description: 'How jobs and bills were paid and by whom: paid or not, method (cash, e-transfer, cheque, card), when, who marked it, and which crew member collected the cash. Give job ids, bill numbers, a customer, or changed_in_last_hours to see what was marked recently (e.g. something tapped by mistake).',
+    input_schema: { type: 'object', properties: { job_ids: { type: 'array', items: { type: 'integer' } }, invoice_numbers: { type: 'array', items: { type: 'integer' } }, client_id: id('customer'), changed_in_last_hours: { type: 'number' }, cash_collector: { type: 'string', description: 'Only jobs whose cash this crew member collected.' } } } },
 
   { name: 'book_job', description: 'Prepare a new job for the owner to confirm. Use the price book for the price unless the owner gave one.',
     input_schema: { type: 'object', properties: {
@@ -83,11 +85,28 @@ const TOOLS = [
       category: { type: 'string', enum: ['materials', 'fuel', 'disposal', 'equipment', 'vehicle', 'insurance', 'marketing', 'other'] },
       note: { type: 'string' }, date, tax: { type: 'number', description: 'The GST/HST on the receipt, if known.' } }, required: ['amount', 'category'] } },
   { name: 'mark_job_done', description: 'Prepare marking a booked job done for the owner to confirm. Find the job with schedule or client_overview first.',
-    input_schema: { type: 'object', properties: { job_id: id('job') }, required: ['job_id'] } }
+    input_schema: { type: 'object', properties: { job_id: id('job') }, required: ['job_id'] } },
+  { name: 'mark_job_paid', description: 'Prepare marking a job paid (and its bill) for the owner to confirm. For cash, say which crew member collected it, or none if the owner did.',
+    input_schema: { type: 'object', properties: { job_id: id('job'), method: { type: 'string', enum: ['cash', 'etransfer', 'cheque', 'card'] }, cash_collector: { type: 'string' } }, required: ['job_id', 'method'] } },
+  { name: 'unmark_paid', description: 'Prepare marking a job or bill back to unpaid (undo a payment marked by mistake) for the owner to confirm. Give a job id or a bill number.',
+    input_schema: { type: 'object', properties: { job_id: id('job'), invoice_number: { type: 'integer' } } } },
+  { name: 'set_cash_collector', description: 'Prepare changing or clearing who collected the cash on a paid cash job, for the owner to confirm. Empty collector clears it (the owner kept the cash / not confirmed yet).',
+    input_schema: { type: 'object', properties: { job_id: id('job'), collector: { type: 'string', description: 'A crew member\'s name, or empty to clear.' } }, required: ['job_id'] } },
+  { name: 'update_job', description: 'Prepare changing a job (day, time, price, service, crew member, notes) for the owner to confirm. Only the fields given change.',
+    input_schema: { type: 'object', properties: { job_id: id('job'), date, time: { type: 'string', description: 'HH:MM, 24-hour.' }, price: { type: 'number' }, service: { type: 'string' }, crew: { type: 'string', description: 'A crew member\'s name, or empty to unassign.' }, notes: { type: 'string' } }, required: ['job_id'] } },
+  { name: 'cancel_job', description: 'Prepare removing a booked job that is not happening, for the owner to confirm.',
+    input_schema: { type: 'object', properties: { job_id: id('job') }, required: ['job_id'] } },
+  { name: 'update_client', description: 'Prepare changing a customer\'s name, phone, email, address or notes for the owner to confirm. Only the fields given change.',
+    input_schema: { type: 'object', properties: { client_id: id('customer'), name: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, address: { type: 'string' }, notes: { type: 'string' } }, required: ['client_id'] } },
+  { name: 'record_crew_payout', description: 'Prepare recording money paid to a crew member (their pay) for the owner to confirm.',
+    input_schema: { type: 'object', properties: { crew: { type: 'string' }, amount: { type: 'number' }, method: { type: 'string', enum: ['e-Transfer', 'cash', 'cheque'] }, note: { type: 'string' }, date }, required: ['crew', 'amount'] } },
+  { name: 'adjust_crew_pay', description: 'Prepare a bonus or a deduction on a crew member\'s pay (e.g. cash they kept, gas money) for the owner to confirm.',
+    input_schema: { type: 'object', properties: { crew: { type: 'string' }, amount: { type: 'number', description: 'Positive dollars.' }, kind: { type: 'string', enum: ['bonus', 'deduction'] }, note: { type: 'string' }, date }, required: ['crew', 'amount', 'kind'] } }
 ];
 
-const READ_TOOLS = TOOLS.slice(0, 10).map((t) => t.name);
-const WRITE_TOOLS = TOOLS.slice(10).map((t) => t.name);
+const READ_NAMES = new Set(['search_clients', 'client_overview', 'schedule', 'money_owed', 'revenue', 'pipeline', 'open_days', 'price_book', 'crew_list', 'expenses_summary', 'payments']);
+const READ_TOOLS = TOOLS.filter((t) => READ_NAMES.has(t.name)).map((t) => t.name);
+const WRITE_TOOLS = TOOLS.filter((t) => !READ_NAMES.has(t.name)).map((t) => t.name);
 
 // ── Checking what the app sends ─────────────────────────────────────────────
 const MAX_MESSAGES = 80;

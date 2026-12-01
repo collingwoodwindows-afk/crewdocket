@@ -10,10 +10,10 @@
 //           crew, today, weatherFor?, workdays?, perDay?, blocked? }
 
 import { invoiceBalance, invoiceDue } from './format.js';
-import { isInvoicePaid, isJobDone } from './pay.js';
+import { isInvoicePaid, isJobDone, isJobPaid } from './pay.js';
 
-export const READ_TOOLS = ['search_clients', 'client_overview', 'schedule', 'money_owed', 'revenue', 'pipeline', 'open_days', 'price_book', 'crew_list', 'expenses_summary'];
-export const WRITE_TOOLS = ['book_job', 'move_jobs', 'create_client', 'create_quote', 'mark_invoice_paid', 'send_text', 'log_expense', 'mark_job_done'];
+export const READ_TOOLS = ['search_clients', 'client_overview', 'schedule', 'money_owed', 'revenue', 'pipeline', 'open_days', 'price_book', 'crew_list', 'expenses_summary', 'payments'];
+export const WRITE_TOOLS = ['book_job', 'move_jobs', 'create_client', 'create_quote', 'mark_invoice_paid', 'send_text', 'log_expense', 'mark_job_done', 'mark_job_paid', 'unmark_paid', 'set_cash_collector', 'update_job', 'cancel_job', 'update_client', 'record_crew_payout', 'adjust_crew_pay'];
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const day = (s) => String(s || '').slice(0, 10);
@@ -201,7 +201,38 @@ function expensesSummary({ from, to }, ctx) {
   };
 }
 
-const READERS = { search_clients: searchClients, client_overview: clientOverview, schedule, money_owed: moneyOwed, revenue, pipeline, open_days: openDays, price_book: priceBook, crew_list: crewList, expenses_summary: expensesSummary };
+
+// Who paid what, how, and who collected the cash — including what was marked
+// recently, so a mis-tap can be found and undone.
+function payments({ job_ids, invoice_numbers, client_id, changed_in_last_hours, cash_collector }, ctx) {
+  const cm = clientMap(ctx);
+  const since = Number(changed_in_last_hours) > 0 ? Date.now() - Number(changed_in_last_hours) * 3600000 : null;
+  const t = (v) => { const n = Date.parse(v || ''); return Number.isNaN(n) ? 0 : n; };
+  const jIds = new Set((job_ids || []).map(String));
+  const nums = new Set((invoice_numbers || []).map(Number));
+  const invByJob = new Map((ctx.invoices || []).filter((i) => !invOff(i) && i.jobId != null).map((i) => [String(i.jobId), i]));
+  const jobs = (ctx.jobs || []).filter((j) => !off(j) && (
+    jIds.has(String(j.id)) ||
+    (client_id != null && String(j.clientId) === String(client_id)) ||
+    (since && Math.max(t(j.paidAt), t(j.lastEditedAt)) >= since && (isJobPaid(j) || j.cashCollector)) ||
+    (cash_collector && norm(j.cashCollector) === norm(cash_collector)) ||
+    (nums.size && invByJob.get(String(j.id)) && nums.has(Number(invByJob.get(String(j.id)).num)))
+  ));
+  const rows = jobs.slice(0, 40).map((j) => {
+    const inv = invByJob.get(String(j.id));
+    return {
+      job_id: j.id, date: day(j.date), client: cm.get(String(j.clientId))?.name || j.clientName || '', service: j.service || '', total: r2(j.total), crew: j.cleaner || '',
+      paid: isJobPaid(j), method: j.payMethod || inv?.payMethod || '', paid_at: j.paidAt || inv?.paidAt || null, marked_by: inv?.paidBy || j.lastEditedBy || '',
+      cash_collected_by: j.cashCollector || null, last_changed: j.lastEditedAt || null,
+      ...(inv ? { bill_number: inv.num ?? inv.id, bill_paid: isInvoicePaid(inv) } : {})
+    };
+  });
+  const loose = (ctx.invoices || []).filter((i) => !invOff(i) && i.jobId == null && (nums.has(Number(i.num)) || (since && t(i.paidAt) >= since)))
+    .slice(0, 20).map((i) => ({ bill_number: i.num ?? i.id, client: cm.get(String(i.clientId))?.name || i.clientName || '', total: r2(i.grand ?? i.total), paid: isInvoicePaid(i), method: i.payMethod || '', paid_at: i.paidAt || null, marked_by: i.paidBy || '', cash_collected_by: i.cashCollector || null }));
+  return { jobs: rows, bills_without_a_job: loose, ...(rows.length + loose.length === 0 ? { note: 'Nothing matched.' } : {}) };
+}
+
+const READERS = { payments, search_clients: searchClients, client_overview: clientOverview, schedule, money_owed: moneyOwed, revenue, pipeline, open_days: openDays, price_book: priceBook, crew_list: crewList, expenses_summary: expensesSummary };
 
 /** Answer a read tool. Always returns a plain object (an `error` the model can act on, never a throw). */
 export function runTool(name, input, ctx) {
@@ -330,7 +361,102 @@ function previewDone(i, ctx) {
   return { ok: true, input: { jobId: j.id }, summary: `Mark ${clientName(ctx, j.clientId, j.clientName)} done — ${j.service || 'job'} (${spoken(day(j.date))})${Number(j.total) > 0 ? ' · ' + money(j.total) : ''}` };
 }
 
-const PREVIEWS = { mark_job_done: previewDone, book_job: previewBook, move_jobs: previewMove, create_client: previewClient, create_quote: previewQuote, mark_invoice_paid: previewPaid, send_text: previewText, log_expense: previewExpense };
+
+const crewNamed = (ctx, name) => (ctx.crew || []).find((p) => norm(p.name) === norm(name)) || null;
+const jobById = (ctx, id) => (ctx.jobs || []).find((x) => String(x.id) === String(id) && !off(x)) || null;
+const invFor = (ctx, job) => (ctx.invoices || []).find((i) => !invOff(i) && String(i.jobId) === String(job.id)) || null;
+
+function previewJobPaid(i, ctx) {
+  const j = jobById(ctx, i.job_id);
+  if (!j) return fail(`No booked job with id ${i.job_id}.`);
+  if (isJobPaid(j)) return fail('That job is already marked paid.');
+  const method = PAY_METHODS[i.method];
+  if (!method) return fail('How was it paid: cash, etransfer, cheque or card?');
+  let collector = null;
+  if (i.method === 'cash' && i.cash_collector) {
+    const p = crewNamed(ctx, i.cash_collector);
+    if (!p) return fail(`No one on the crew is called ${i.cash_collector}.`);
+    collector = p.name;
+  }
+  return { ok: true, input: { jobId: j.id, method: i.method, cashCollector: collector }, summary: `Mark ${clientName(ctx, j.clientId, j.clientName)} paid — ${money(j.total)} by ${method}${collector ? ` · ${collector} collected the cash` : ''} (${spoken(day(j.date))})` };
+}
+
+function previewUnpaid(i, ctx) {
+  if (i.job_id != null) {
+    const j = jobById(ctx, i.job_id);
+    if (!j) return fail(`No job with id ${i.job_id}.`);
+    if (!isJobPaid(j)) return fail('That job is already unpaid.');
+    return { ok: true, input: { jobId: j.id }, summary: `Mark ${clientName(ctx, j.clientId, j.clientName)} back to UNPAID — ${money(j.total)} (${spoken(day(j.date))}), and its bill` };
+  }
+  const n = Number(i.invoice_number);
+  const inv = (ctx.invoices || []).find((x) => !invOff(x) && Number(x.num ?? x.id) === n);
+  if (!inv) return fail('Give a job id or a bill number.');
+  if (!isInvoicePaid(inv)) return fail(`Bill #${n} is already unpaid.`);
+  return { ok: true, input: { invoiceId: inv.id, num: n }, summary: `Mark bill #${n} (${clientName(ctx, inv.clientId, inv.clientName)}) back to UNPAID` };
+}
+
+function previewCollector(i, ctx) {
+  const j = jobById(ctx, i.job_id);
+  if (!j) return fail(`No job with id ${i.job_id}.`);
+  const name = String(i.collector || '').trim();
+  let who = null;
+  if (name) { const p = crewNamed(ctx, name); if (!p) return fail(`No one on the crew is called ${name}.`); who = p.name; }
+  if (norm(j.cashCollector) === norm(who)) return fail(who ? `${who} is already the collector.` : 'No one is set as collector already.');
+  return { ok: true, input: { jobId: j.id, collector: who }, summary: who ? `${clientName(ctx, j.clientId, j.clientName)} (${money(j.total)}): ${who} collected the cash` : `${clientName(ctx, j.clientId, j.clientName)} (${money(j.total)}): clear who collected the cash${j.cashCollector ? ` (was ${j.cashCollector})` : ''}` };
+}
+
+function previewUpdateJob(i, ctx) {
+  const j = jobById(ctx, i.job_id);
+  if (!j) return fail(`No job with id ${i.job_id}.`);
+  const fields = {};
+  const say = [];
+  if (i.date != null) { if (!isDay(i.date)) return fail('Give the day as YYYY-MM-DD.'); fields.date = i.date; say.push(`to ${spoken(i.date)}`); }
+  if (i.time != null && i.time !== '') { if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(i.time)) return fail('Give the time as HH:MM, 24-hour.'); fields.time = i.time.padStart(5, '0'); say.push(`at ${clock(fields.time)}`); }
+  if (i.price != null) { if (!(Number(i.price) >= 0)) return fail('Give the price in dollars.'); fields.total = r2(i.price); say.push(`price ${money(fields.total)} (was ${money(j.total)})`); }
+  if (i.service) { fields.service = String(i.service).slice(0, 80); say.push(`service “${fields.service}”`); }
+  if (i.crew != null) { const nm = String(i.crew).trim(); if (nm) { const p = crewNamed(ctx, nm); if (!p) return fail(`No one on the crew is called ${nm}.`); fields.cleaner = p.name; say.push(`crew ${p.name}`); } else { fields.cleaner = ''; say.push('no crew assigned'); } }
+  if (i.notes != null) { fields.notes = String(i.notes).slice(0, 1000); say.push('new notes'); }
+  if (!say.length) return fail('What should change?');
+  return { ok: true, input: { jobId: j.id, fields }, summary: `Change ${clientName(ctx, j.clientId, j.clientName)}'s ${j.service || 'job'} (${spoken(day(j.date))}): ${say.join(', ')}` };
+}
+
+function previewCancel(i, ctx) {
+  const j = jobById(ctx, i.job_id);
+  if (!j) return fail(`No booked job with id ${i.job_id}.`);
+  if (isJobDone(j)) return fail('That job is done — it can\'t be cancelled.');
+  return { ok: true, input: { jobId: j.id }, summary: `Cancel ${clientName(ctx, j.clientId, j.clientName)}'s ${j.service || 'job'} on ${spoken(day(j.date))}${Number(j.total) ? ' (' + money(j.total) + ')' : ''}` };
+}
+
+function previewUpdateClient(i, ctx) {
+  const c = clientMap(ctx).get(String(i.client_id));
+  if (!c) return fail(`No customer with id ${i.client_id}.`);
+  const fields = {};
+  for (const k of ['name', 'phone', 'email', 'address', 'notes']) if (i[k] != null && String(i[k]).trim() !== String(c[k] || '').trim()) fields[k] = String(i[k]).trim().slice(0, k === 'notes' ? 2000 : 200);
+  if (!Object.keys(fields).length) return fail('Nothing would change.');
+  return { ok: true, input: { clientId: c.id, fields }, summary: `Update ${c.name}: ${Object.entries(fields).map(([k, v]) => k === 'notes' ? 'notes' : `${k} → ${v}`).join(', ')}` };
+}
+
+function previewPayout(i, ctx) {
+  const p = crewNamed(ctx, i.crew);
+  if (!p) return fail(`No one on the crew is called ${i.crew}.`);
+  const amount = r2(i.amount);
+  if (!(amount > 0) || amount > 50000) return fail('Give the amount paid, in dollars.');
+  const method = ['e-Transfer', 'cash', 'cheque'].includes(i.method) ? i.method : 'e-Transfer';
+  const date = isDay(i.date) ? i.date : ctx.today;
+  return { ok: true, input: { crewMember: p.name, amount, method, note: String(i.note || '').slice(0, 200), date }, summary: `Record ${money(amount)} paid to ${p.name} by ${method} (${spoken(date)})${i.note ? ' — ' + String(i.note).slice(0, 60) : ''}` };
+}
+
+function previewAdjust(i, ctx) {
+  const p = crewNamed(ctx, i.crew);
+  if (!p) return fail(`No one on the crew is called ${i.crew}.`);
+  const amount = r2(Math.abs(Number(i.amount)));
+  if (!(amount > 0) || amount > 20000) return fail('Give the amount in dollars.');
+  const deduct = i.kind === 'deduction';
+  const date = isDay(i.date) ? i.date : ctx.today;
+  return { ok: true, input: { cleanerName: p.name, amount, type: deduct ? 'deduct' : 'extra', note: String(i.note || '').slice(0, 200), date }, summary: `${deduct ? 'Take' : 'Add'} ${money(amount)} ${deduct ? 'off' : 'to'} ${p.name}'s pay${i.note ? ' — ' + String(i.note).slice(0, 60) : ''}` };
+}
+
+const PREVIEWS = { mark_job_paid: previewJobPaid, unmark_paid: previewUnpaid, set_cash_collector: previewCollector, update_job: previewUpdateJob, cancel_job: previewCancel, update_client: previewUpdateClient, record_crew_payout: previewPayout, adjust_crew_pay: previewAdjust, mark_job_done: previewDone, book_job: previewBook, move_jobs: previewMove, create_client: previewClient, create_quote: previewQuote, mark_invoice_paid: previewPaid, send_text: previewText, log_expense: previewExpense };
 
 /** Check a write tool's request and word it for a Confirm card: { ok, input, summary } or { ok: false, error }. */
 export function previewFor(name, input, ctx) {

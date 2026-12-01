@@ -4,7 +4,7 @@
 // had done it by hand. The model never writes; only this file does, and only
 // on the owner's tap. Loaded on first Confirm.
 
-import { store, createJob, createClient, createQuote, markInvoicePaid, markJobDone } from './store.svelte.js';
+import { store, createJob, createClient, createQuote, markInvoicePaid, markJobDone, markJobPaid, unmarkJobPaid, unmarkInvoicePaid, updateJob, deleteJob, updateClient, updateInvoice, createPayoutRecord, createCleanerExtra } from './store.svelte.js';
 import { moveJobs } from './moveDayWrites.js';
 import { createExpense } from './expenseWrites.js';
 import { sendSMS, handoffSentence } from './comms.svelte.js';
@@ -65,6 +65,43 @@ export async function execute(action, input) {
     case 'mark_job_done': {
       await markJobDone(input.jobId);
       return { message: 'Marked done', open: () => openJob(input.jobId) };
+    }
+    // Everything below: the Confirm card WAS the confirmation, so the store's
+    // own money confirm is skipped ({ confirmed: true }).
+    case 'mark_job_paid': {
+      await markJobPaid(input.jobId, input.method, { cashCollector: input.cashCollector || null, confirmed: true });
+      return { message: 'Marked paid', open: () => openJob(input.jobId) };
+    }
+    case 'unmark_paid': {
+      if (input.jobId != null) await unmarkJobPaid(input.jobId, { confirmed: true });
+      else await unmarkInvoicePaid(input.invoiceId, { confirmed: true });
+      return { message: 'Back to unpaid', open: input.jobId != null ? () => openJob(input.jobId) : null };
+    }
+    case 'set_cash_collector': {
+      await updateJob(input.jobId, { cashCollector: input.collector || null });
+      const inv = (store.invoices || []).find((i) => String(i.jobId) === String(input.jobId));
+      if (inv) await updateInvoice(inv.id, { cashCollector: input.collector || null });
+      return { message: input.collector ? `${input.collector} collected` : 'Collector cleared', open: () => openJob(input.jobId) };
+    }
+    case 'update_job': {
+      await updateJob(input.jobId, input.fields);
+      return { message: 'Job updated', open: () => openJob(input.jobId) };
+    }
+    case 'cancel_job': {
+      await deleteJob(input.jobId);
+      return { message: 'Job cancelled' };
+    }
+    case 'update_client': {
+      await updateClient(input.clientId, input.fields);
+      return { message: 'Customer updated', open: () => openClient(input.clientId) };
+    }
+    case 'record_crew_payout': {
+      await createPayoutRecord({ ...input, confirmed: true });
+      return { message: `Recorded pay for ${input.crewMember}` };
+    }
+    case 'adjust_crew_pay': {
+      await createCleanerExtra({ ...input, confirmed: true });
+      return { message: input.type === 'deduct' ? 'Deduction logged' : 'Bonus logged' };
     }
     default:
       throw new Error('That action isn\'t one the assistant can do.');
