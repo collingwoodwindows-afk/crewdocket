@@ -47,6 +47,22 @@ async function orgs(db) {
   }
 }
 
+// The same business a signup makes (functions createOrg → lib/orgs.planOrg),
+// for an existing login (e.g. the owner's Google account) that has none yet.
+async function createBusiness(db, a) {
+  const u = await admin.auth().getUserByEmail(a.email);
+  if (u.customClaims && u.customClaims.org) throw new Error(`${a.email} is already in business ${u.customClaims.org}`);
+  const checked = O.validateSignup({ businessName: a.name, email: u.email, ownerName: a.owner || u.displayName || '', trade: a.trade || 'window-cleaning', phone: a.phone || '', timeZone: 'America/Toronto', password: '' }, { passwordless: true });
+  if (checked.error) throw new Error('signup check: ' + checked.error);
+  const orgRef = db.collection('orgs').doc();
+  const plan = O.planOrg({ orgId: orgRef.id, uid: u.uid, value: checked.value });
+  const batch = db.batch();
+  for (const [path, data] of plan.writes) batch.set(db.doc(path), data);
+  await batch.commit();
+  await admin.auth().setCustomUserClaims(u.uid, { ...(u.customClaims || {}), ...plan.claims });
+  console.log(`Created ${orgRef.id} "${a.name}" owned by ${u.email} (claims ${JSON.stringify(plan.claims)})`);
+}
+
 async function orgDetail(db, id) {
   const ref = db.doc(`orgs/${id}`);
   const cols = await ref.listCollections();
@@ -109,6 +125,8 @@ async function main() {
   const db = admin.firestore();
   const cmd = a._[0];
   if (cmd === 'orgs') return orgs(db);
+  if (cmd === 'doc') { console.log(JSON.stringify((await db.doc(a._[1]).get()).data() || null, null, 1)); return; }
+  if (cmd === 'create-business') return createBusiness(db, a);
   if (cmd === 'org') return orgDetail(db, a._[1]);
   if (cmd === 'user') { for (const e of a._.slice(1)) await user(e).catch((x) => console.log(e, x.message)); return; }
   if (cmd === 'invites') {
