@@ -72,7 +72,7 @@
   $effect(() => {
     if (!stream) return;
     const onScroll = () => { stick = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 120; };
-    const pin = () => { if (stick) stream.scrollTop = stream.scrollHeight; };
+    const pin = () => { if (stick && ai.messages.length) stream.scrollTop = stream.scrollHeight; };
     stream.addEventListener('scroll', onScroll, { passive: true });
     const mo = new MutationObserver(() => requestAnimationFrame(pin));
     mo.observe(stream, { childList: true, subtree: true, characterData: true });

@@ -414,6 +414,27 @@
     return () => ro.disconnect();
   });
 
+  // iPhone keyboards cover the page without shrinking it, so a full-screen
+  // page (the assistant chat, an inbox thread) had its text box hidden behind
+  // the keys. Track the VISIBLE height and size the app to it.
+  $effect(() => {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    if (!vv) return;
+    const root = document.documentElement;
+    let raf = 0;
+    const fit = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const covered = window.innerHeight - vv.height > 80;   // a keyboard, not a toolbar wobble
+        if (covered) { root.style.setProperty('--app-h', Math.round(vv.height) + 'px'); window.scrollTo(0, 0); }
+        else root.style.removeProperty('--app-h');
+      });
+    };
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); cancelAnimationFrame(raf); root.style.removeProperty('--app-h'); };
+  });
+
   let kbUp = $state(false);
   const EDITABLE_SEL =
     'input:not([type="checkbox"]):not([type="radio"]):not([type="range"])' +
@@ -1561,7 +1582,7 @@
     flex-direction: column;
     min-width: 0;
     height: 100vh;
-    height: 100dvh;
+    height: var(--app-h, 100dvh);
     overflow: hidden;
   }
   /* ─── Topbar — Atlas minimal. A calm solid band with one bottom hairline.
