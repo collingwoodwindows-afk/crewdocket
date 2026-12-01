@@ -75,6 +75,11 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
+              <a href="/download/CrewDocket-Setup.exe" download className="hover:text-foreground">
+                Desktop app for Windows
+              </a>
+            </li>
+            <li>
               <a href="https://crewdocket-demo.web.app/" className="hover:text-foreground">
                 Try a sample business
               </a>

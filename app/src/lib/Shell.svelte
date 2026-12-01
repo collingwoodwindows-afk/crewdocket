@@ -385,12 +385,6 @@
   // with iOS momentum and rubber-band scrolling — removed 2026-12-01.)
   let mainEl = $state(null);
   let navEl = $state(null);
-  $effect(() => {
-    if (!navEl || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => { navEl && document.documentElement.style.setProperty('--bn-h', navEl.offsetHeight + 'px'); });
-    ro.observe(navEl);
-    return () => ro.disconnect();
-  });
 
   // iPhone keyboards cover the page without shrinking it, so a full-screen
   // page (the assistant chat, an inbox thread) had its text box hidden behind
@@ -2091,7 +2085,14 @@
      tab bar appears and the topbar goes on a diet. 720px is sheet and
      recomposition territory. Nothing here keys off any other width. */
   @media (max-width: 960px) {
-    .shell { grid-template-columns: minmax(0, 1fr); }
+    /* Pinned to the screen's edges instead of sized by 100dvh. iOS sometimes
+       reports a stale dynamic viewport height (most often when the home-
+       screen app comes back from the background), which left the tab bar
+       floating above the bottom of the screen. Edges can't be stale. While
+       the keyboard is up, Shell sets --app-h and the app takes that height. */
+    .shell { grid-template-columns: minmax(0, 1fr); position: fixed; inset: 0; min-height: 0; }
+    .content { height: 100%; }
+    :global(html[style*="--app-h"]) .shell { bottom: auto; height: var(--app-h); }
     /* The desktop rail is desktop-only. Its old second life as a fixed left
        drawer was the canonical squeezed-desktop pattern — navigation below
        960 is the tab bar + the more-sheet (topbar avatar). */
