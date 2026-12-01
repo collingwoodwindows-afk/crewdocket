@@ -123,7 +123,10 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: Number(process.env.PORT) || 5320,
     // v0 workspace preview hostname; Vite 403s unknown hosts otherwise.
-    allowedHosts: ['redesign-crewdocket-landing-pag-crewdocket-app-94673eb01db92d01.v0.build'],
+    allowedHosts: [
+    'redesign-crewdocket-landing-pag-crewdocket-app-94673eb01db92d01.v0.build',
+    'sb-1ugagxoo24v1.vercel.run',
+  ],
   },
   // DEV ONLY. These are reached only from lazy chunks, so the dev server
   // found them mid-session, re-bundled its deps, and every page already open
