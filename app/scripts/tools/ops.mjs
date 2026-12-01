@@ -153,6 +153,19 @@ async function main() {
   const cmd = a._[0];
   if (cmd === 'orgs') return orgs(db);
   if (cmd === 'call') return callAs(a.as, a._[1], a['data-file'] ? JSON.parse((await import('node:fs')).readFileSync(a['data-file'], 'utf8').replace(/^\uFEFF/, '')) : {});
+  if (cmd === 'recent') {
+    // Everything in a business touched in the last --min minutes (default 30), any collection.
+    const since = Date.now() - (Number(a.min) || 30) * 60000;
+    for (const col of await db.doc(`orgs/${a.org}`).listCollections()) {
+      const snap = await col.get();
+      for (const d of snap.docs) {
+        const x = d.data();
+        const t = [x.lastEditedAt, x.updatedAt, x.paidAt, x.createdAt, x.at, x.savedAt].map((v) => (v && v.toMillis ? v.toMillis() : Date.parse(v))).filter((n) => n > 0);
+        if (t.some((n) => n >= since)) console.log(`${col.id}/${d.id}  ${JSON.stringify(x).slice(0, 700)}`);
+      }
+    }
+    return;
+  }
   if (cmd === 'doc') { console.log(JSON.stringify((await db.doc(a._[1]).get()).data() || null, null, 1)); return; }
   if (cmd === 'create-business') return createBusiness(db, a);
   if (cmd === 'org') return orgDetail(db, a._[1]);
