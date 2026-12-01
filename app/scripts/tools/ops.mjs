@@ -52,17 +52,28 @@ async function orgs(db) {
 async function createBusiness(db, a) {
   const u = await admin.auth().getUserByEmail(a.email);
   if (u.customClaims && u.customClaims.org) throw new Error(`${a.email} is already in business ${u.customClaims.org}`);
-  const checked = O.validateSignup({ businessName: a.name, email: u.email, ownerName: a.owner || u.displayName || '', trade: a.trade || 'window-cleaning', phone: a.phone || '', timeZone: 'America/Toronto', password: '' }, { passwordless: true });
-  if (checked.error) throw new Error('signup check: ' + checked.error);
-  const orgRef = db.collection('orgs').doc();
-  const plan = O.planOrg({ orgId: orgRef.id, uid: u.uid, value: checked.value });
-  const batch = db.batch();
-  for (const [path, data] of plan.writes) batch.set(db.doc(path), data);
-  await batch.commit();
-  if (a['extra-file']) a.extra = (await import('node:fs')).readFileSync(a['extra-file'], 'utf8');
-  if (a.extra) await db.doc(`orgs/${orgRef.id}/meta/shared`).set({ settings: { business: JSON.parse(a.extra) } }, { merge: true });
-  await admin.auth().setCustomUserClaims(u.uid, { ...(u.customClaims || {}), ...plan.claims });
-  console.log(`Created ${orgRef.id} "${a.name}" owned by ${u.email} (claims ${JSON.stringify(plan.claims)})`);
+  if (a['extra-file']) a.extra = (await import('node:fs')).readFileSync(a['extra-file'], 'utf8').replace(/^\uFEFF/, '');
+  const extra = a.extra ? JSON.parse(a.extra) : null;   // checked before anything is written
+  // A business half-made for this login (claims never set) is finished, not doubled.
+  const prior = await db.collection('orgs').where('ownerUid', '==', u.uid).limit(1).get();
+  let orgId;
+  if (!prior.empty) {
+    orgId = prior.docs[0].id;
+    console.log(`Finishing ${orgId}, already made for this login.`);
+  } else {
+    const checked = O.validateSignup({ businessName: a.name, email: u.email, ownerName: a.owner || u.displayName || '', trade: a.trade || 'window-cleaning', phone: a.phone || '', timeZone: 'America/Toronto', password: '' }, { passwordless: true });
+    if (checked.error) throw new Error('signup check: ' + checked.error);
+    orgId = db.collection('orgs').doc().id;
+    const plan = O.planOrg({ orgId, uid: u.uid, value: checked.value });
+    const batch = db.batch();
+    for (const [path, data] of plan.writes) batch.set(db.doc(path), data);
+    await batch.commit();
+  }
+  if (extra) await db.doc(`orgs/${orgId}/meta/shared`).set({ settings: { business: extra } }, { merge: true });
+  const key = (await db.doc(`orgs/${orgId}/members/${u.uid}`).get()).get('key');
+  const claims = { org: orgId, role: 'owner', key };
+  await admin.auth().setCustomUserClaims(u.uid, { ...(u.customClaims || {}), ...claims });
+  console.log(`Ready: ${orgId} "${a.name}" owned by ${u.email} (claims ${JSON.stringify(claims)})`);
 }
 
 async function orgDetail(db, id) {
