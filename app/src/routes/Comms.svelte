@@ -47,6 +47,7 @@
   // thread DOC, and the sandbox never touches the production project.
   import { DEMO } from '../lib/demo.js';
   import EmailDeck from '../lib/comms/EmailDeck.svelte';
+  import TriageDeck from '../lib/comms/TriageDeck.svelte';
   import { route, navigate } from '../lib/router.svelte.js';
   import { store, canManage, patchData } from '../lib/store.svelte.js';
   import { money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor, greetClient, colorFor, initials } from '../lib/format.js';
@@ -850,6 +851,18 @@
   });
 
   function openFromRadar(id) { openThread(id); }
+
+  // The assistant's deck: everyone the ranking says is waiting on you, best
+  // first. Same intel the list sorts by — the deck never disagrees with it.
+  const triageItems = $derived.by(() => {
+    const now = Date.now();
+    return comms.threads
+      .filter(t => !t.archived && t.lastMsgDirection === 'in' && !(t.snoozedUntil && t.snoozedUntil > now))
+      .map(t => ({ t, intel: inboxIntel[t.id] || null }))
+      .filter(x => x.intel)
+      .sort((a, b) => (b.intel.score || 0) - (a.intel.score || 0))
+      .slice(0, 6);
+  });
 
   /* ═══════════════════════════════════════════════════════════════════════
      THE INBOX'S ANSWER — who needs me, in what order, and why
@@ -1702,8 +1715,12 @@
          (see .cmd-fold in the stylesheet). Inert on desktop. -->
     <div class="cmd-fold">
     <div class="cmd-top">
-      <div class="cmd-id">
-        <h1 class="cmd-title">Messages</h1>
+      <div class="cmd-id v2-id">
+        <p class="v2-eyebrow"><Icon name="comms" size={14} />Comms · Inbox</p>
+        <h1 class="cmd-title v2-title">
+          {#if counts.unread}{counts.unread} waiting on you.{:else}All caught up.{/if}
+          <span class="v2-m">{comms.threads.length} conversations</span>
+        </h1>
         <div class="cmd-vitals">
           {#each headerMetrics as m (m.label)}
             <span class="vital" data-tone={m.tone}>
@@ -1746,6 +1763,7 @@
         </Button>
       </div>
     </div>
+    <div class="tri-desk"><TriageDeck items={triageItems} total={comms.threads.length} onOpen={(id) => openThread(id)} /></div>
     </div><!-- /.cmd-fold -->
 
     <!-- Row 2: folder switcher — quiet editorial text-tabs on a hairline
@@ -1905,6 +1923,7 @@
       bind:this={threadsCellEl}
       inert={(isPhone && mobilePane === 'convo') || undefined}
     >
+      <div class="tri-phone"><TriageDeck items={triageItems} total={comms.threads.length} onOpen={(id) => openThread(id)} /></div>
       <!-- ───────── Reply radar ─────────
            Pinned lanes above the inbox: who's waiting on us (oldest first,
            age-toned) and who went quiet with money on the table. Quiet
@@ -3649,4 +3668,20 @@
     /* The rail sheet owns the whole screen on small phones. */
     .rail-sheet { width: 100vw; border-left: none; }
   }
+
+  .v2-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .v2-eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--v2-brand, #0a8f5e); }
+  .cmd-title.v2-title { margin: 0; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; color: var(--v2-ink, #0f172a); }
+  .v2-title .v2-m { display: block; color: var(--v2-muted, #64748b); }
+  @media (max-width: 720px) { .cmd-title.v2-title { font-size: 26px; } .v2-title .v2-m { font-size: 20px; } }
+
+  /* The assistant deck: in the band on desktop, atop the scrolling list on
+     phones (where the band's fold is hidden). */
+  .tri-phone { display: none; }
+  @media (max-width: 720px) {
+    .tri-desk { display: none; }
+    .tri-phone { display: block; padding: 0 12px 8px; }
+  }
+  :global(main) .comms-band.command-band { padding: 8px 28px 0; }
+  .cmd-vitals { display: none; }
 </style>
