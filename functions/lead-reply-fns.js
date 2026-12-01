@@ -37,7 +37,7 @@ exports.leadReplyDraft = onDocumentCreated({ document: 'orgs/{org}/leads/{id}', 
   let response;
   try {
     response = await AI.client({ timeout: 60000 }).beta.messages.create({
-      model: AI.model(),
+      model: AI.fastModel(),   // a short friendly reply: the cheap model does it fine
       max_tokens: 2000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
