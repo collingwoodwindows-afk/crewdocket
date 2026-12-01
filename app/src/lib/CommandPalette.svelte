@@ -114,12 +114,7 @@
   // the action silently does nothing. (It used to hop to /dashboard: both
   // rows were dead from every page except the calendar.)
   function openBrainSheet(evName) {
-    if (route.pathname === '/calendar') {
-      window.dispatchEvent(new CustomEvent(evName));
-    } else {
-      navigate('/calendar');
-      setTimeout(() => window.dispatchEvent(new CustomEvent(evName)), 350);
-    }
+    window.dispatchEvent(new CustomEvent(evName));   // GlobalSheets.svelte answers on any screen
   }
 
   // Action set is role-aware: owner-only actions hide for non-admins.

@@ -18,9 +18,10 @@ import { livePriceBook } from './catalog.js';
 import { todayISO } from './format.js';
 import { weatherFor } from './weather.svelte.js';
 import { reachOf } from './consent.js';
-import { businessName } from './business.js';
+import { businessName, taxLabel } from './business.js';
+import { hstRate } from './settings.svelte.js';
 import { tradeName } from './trades.js';
-import { READ_TOOLS, WRITE_TOOLS, runTool, previewFor, contextLine } from './aiTools.js';
+import { READ_TOOLS, WRITE_TOOLS, runTool, previewFor, contextLine, stepLabel } from './aiTools.js';
 
 const STORAGE_KEY = 'cd_ai_thread_v2';
 const MAX_STEPS = 8;
@@ -56,6 +57,7 @@ function context() {
     leads: store.leads || [], expenses: store.expenses || [], series: store.recurringSeries || [],
     book: livePriceBook(), crew: (store.cleaners || []).map((c) => ({ name: c.name, role: c.role || 'crew' })),
     today: todayISO(), weatherFor, workdays: days,
+    taxRate: (() => { try { return hstRate(); } catch { return 0.13; } })(), taxName: (() => { try { return taxLabel() || 'HST'; } catch { return 'HST'; } })(),
     blocked: (c) => reachOf({ record: c, clients: store.clients || [], leads: store.leads || [] }).blocked
   };
 }
@@ -112,7 +114,7 @@ function createAi() {
     if (notes.length) { lead.push({ type: 'text', text: `[Since my last message: ${notes.join(' ')}]` }); notes = []; }
     pushUser([...lead, ...imgBlocks, { type: 'text', text: text || 'What do you see in this?' }]);
     messages.push({ role: 'user', content: [...imgBlocks, ...(text ? [{ type: 'text', text }] : [])] });
-    messages.push({ role: 'assistant', content: [], toolEvents: [] });
+    messages.push({ role: 'assistant', content: [], toolEvents: [], steps: imgBlocks.length ? [`Read the ${imgBlocks.length === 1 ? 'screenshot' : imgBlocks.length + ' photos'}`] : [] });
     const ui = messages[messages.length - 1];
     busy = true;
     save();
@@ -134,11 +136,15 @@ function createAi() {
           if (READ_TOOLS.includes(call.name)) {
             const out = runTool(call.name, call.input, ctx);
             ui.toolEvents.push({ name: call.name, input: call.input, result: out.error ? { error: out.error } : {} });
+            const lbl = stepLabel(call.name, call.input, out, ctx);
+            if (lbl && !(ui.steps ||= []).includes(lbl)) ui.steps.push(lbl);
             results.push({ type: 'tool_result', tool_use_id: call.id, content: JSON.stringify(out), ...(out.error ? { is_error: true } : {}) });
           } else if (WRITE_TOOLS.includes(call.name)) {
             const p = previewFor(call.name, call.input, ctx);
             if (p.ok) {
-              pendingPreviews.push({ id: `${Date.now()}-${call.id}`, action: call.name, input: p.input, summary: p.summary });
+              pendingPreviews.push({ id: `${Date.now()}-${call.id}`, action: call.name, input: p.input, summary: p.summary, card: p.card || null });
+              for (const r of (p.card?.rows || []).filter((r) => r.tag === 'New')) { const l = `New client: ${r.value}`; if (!(ui.steps ||= []).includes(l)) ui.steps.push(l); }
+              if (p.card?.money) { const l = `Priced with ${p.card.money.taxName.replace(/ (\d)/, ' $1')}`; if (!ui.steps.includes(l)) ui.steps.push(l); }
               ui.toolEvents.push({ name: call.name, input: call.input, result: { preview: true } });
               results.push({ type: 'tool_result', tool_use_id: call.id, content: JSON.stringify({ status: 'waiting_for_owner', card: p.summary, note: 'Not done yet: the owner sees this as a Confirm card. Tell them it is ready to confirm.' }) });
             } else {

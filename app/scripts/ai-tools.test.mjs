@@ -155,6 +155,26 @@ ok(/Record \$300\.00 paid to Jules by e-Transfer/.test(pv('record_crew_payout', 
 ok(/Take \$40\.00 off Marcus's pay — cash he kept/.test(pv('adjust_crew_pay', { crew: 'Marcus', amount: 40, kind: 'deduction', note: 'cash he kept' }).summary), 'crew deduction');
 { const r = T.runTool('payments', { job_ids: [1] }, ctx); ok(r.jobs.length === 1 && r.jobs[0].paid === true && r.jobs[0].bill_number === undefined || r.jobs[0].job_id === 1, 'payments: by job id'); }
 { const r = T.runTool('payments', { cash_collector: 'nobody' }, ctx); ok(r.note === 'Nothing matched.', 'payments: nothing matched says so'); }
+ok(/Mark Priya Nand \(Fri, Oct 16\) confirmed with the customer/.test(pv('confirm_jobs', { job_ids: [5] }).summary) || /already confirmed/.test(pv('confirm_jobs', { job_ids: [5] }).error || ''), 'confirm: job 5 (already confirmed in the fixture is fine)');
+ok(/Mark Theo Brandt \(Fri, Oct 16\) confirmed/.test(pv('confirm_jobs', { job_ids: [6] }).summary), 'confirm: a scheduled job');
+ok(/Which jobs/.test(pv('confirm_jobs', { job_ids: [999] }).error), 'confirm: unknown job refused');
+ok(/Put Marcus on 2 jobs/.test(pv('assign_crew', { job_ids: [5, 7], crew: 'marcus' }).summary), 'assign: several jobs');
+ok(/Book quote #2003 for Hal Whitmore — Tue, Oct 20 at 10am · \$200\.00 · Jules/.test(pv('book_quote', { quote_number: 2003, date: '2026-10-20', time: '10:00', crew: 'jules' }).summary), 'book quote: accepted quote');
+ok(/passed/.test(pv('book_quote', { quote_number: 2003, date: '2026-01-01' }).error), 'book quote: not in the past');
+ok(/Mark quote #2001 .* ACCEPTED/.test(pv('set_quote_status', { quote_number: 2001, status: 'accepted' }).summary), 'quote status');
+ok(/already declined/.test(pv('set_quote_status', { quote_number: 2004, status: 'declined' }).error), 'quote status: not twice');
+ok(/Text Priya Nand quote #2001/.test(pv('send_quote', { quote_number: 2001 }).summary), 'send quote');
+ok(/Text Hal Whitmore bill #1002/.test(pv('send_invoice', { invoice_number: 1002 }).summary), 'send bill');
+ok(/Make Wren Okafor a customer — Fall cleanup/.test(pv('convert_lead', { lead_id: 1 }).summary), 'convert lead');
+ok(/Mark Old lost — no answer/.test(pv('set_lead_status', { lead_id: 2, status: 'lost', reason: 'no answer' }).summary), 'lead status');
+{ const p = T.previewFor('book_job', { client_id: 2, date: '2026-10-20', time: '13:00', service: 'Mulch', price: 285, crew: 'jules' }, { ...ctx, taxRate: 0.13, taxName: 'HST' });
+  ok(p.card.title === 'New booking' && p.card.verb === 'Confirm & book', 'card: booking title + verb', JSON.stringify(p.card));
+  ok(p.card.rows.some((r) => r.label === 'Client' && r.value === 'Priya Nand') && p.card.rows.some((r) => r.label === 'Address' && r.value === '22 Orchard Cres'), 'card: client + address rows');
+  ok(p.card.money && p.card.money.sub === 285 && p.card.money.tax === 37.05 && p.card.money.total === 322.05 && p.card.money.taxName === 'HST 13%', 'card: subtotal, HST 13%, total', JSON.stringify(p.card.money)); }
+{ const p = T.previewFor('create_client', { name: 'Sarah Kowalski', phone: '705 555 0111', address: '48 Bayfield St' }, ctx); ok(p.card.rows[0].tag === 'New', 'card: a new client is tagged NEW'); }
+ok(T.stepLabel('search_clients', { query: 'priya' }, { clients: [{ name: 'Priya Nand' }] }, ctx) === 'Found Priya Nand', 'step: found one client');
+ok(T.stepLabel('price_book', {}, {}, ctx) === 'Priced it from your price book', 'step: priced');
+
 ok(/in the future/.test(pv('mark_job_done', { job_id: 6 }).error), 'done: not a future job');
 ok(/No booked job/.test(pv('mark_job_done', { job_id: 8 }).error), 'done: not a cancelled job');
 eq('done', T.previewFor('mark_job_done', { job_id: 6 }, { ...ctx, today: '2026-10-16' }).summary, 'Mark Theo Brandt done — Core aeration (Fri, Oct 16) · $90.00');

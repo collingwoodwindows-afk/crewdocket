@@ -91,7 +91,10 @@
       list.push({ label: `Chase ${late.length} late ${late.length === 1 ? 'invoice' : 'invoices'}`, meta: money(late.reduce((s, i) => s + (Number(invoiceDue(i)) || 0), 0)), go: () => navigate('/money') });
     return list.slice(0, 5);
   });
-  let checked = $state({});
+  // Ticked to-dos stay ticked for the day on this device (they reset tomorrow).
+  const TICK_KEY = 'crewdocket.todayTicks.' + todayISO();
+  let checked = $state((() => { try { return JSON.parse(localStorage.getItem(TICK_KEY) || '{}'); } catch { return {}; } })());
+  $effect(() => { try { localStorage.setItem(TICK_KEY, JSON.stringify(checked)); } catch { /* private mode */ } });
   const doneCount = $derived(todos.filter((t) => checked[t.label]).length);
 </script>
 

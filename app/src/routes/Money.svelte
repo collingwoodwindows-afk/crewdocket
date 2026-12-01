@@ -6,9 +6,12 @@
   import { navigate } from '../lib/router.svelte.js';
   import ChaseQueue from '../lib/ChaseQueue.svelte';
   import Icon from '../lib/Icon.svelte';
+  import { QUICK_ITEMS } from '../lib/quickAdd.js';
 
   const isAdmin = $derived(canManage());
-  const invoices = $derived(isAdmin ? store.invoices : scopedInvoices());
+  // Void / deleted bills are not money owed or earned.
+  const live = (i) => i && i.void !== true && i.deleted !== true && !i.deletedAt && String(i.status || '').toLowerCase() !== 'void';
+  const invoices = $derived((isAdmin ? store.invoices : scopedInvoices()).filter(live));
   const loading = $derived(store.loadState === 'loading');
   const clientById = $derived(new Map((store.clients || []).map((c) => [c.id, c])));
   const nameOf = (i) => i.clientName || clientById.get(i.clientId)?.name || store.jobs.find((j) => j.id === i.jobId)?.clientName || 'Client';
@@ -81,7 +84,10 @@
   const initials = (name) =>
     String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-  const newInvoice = () => window.dispatchEvent(new CustomEvent('quickadd:invoice'));
+  // The shared create path (quickAdd.js): makes the draft and opens it, from
+  // any page. A bare 'quickadd:invoice' event only reached the old Invoices
+  // page, so this button did nothing.
+  const newInvoice = () => QUICK_ITEMS.invoice.onclick();
 </script>
 
 <div class="v2 rise">

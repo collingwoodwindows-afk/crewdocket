@@ -13,7 +13,7 @@ import { invoiceBalance, invoiceDue } from './format.js';
 import { isInvoicePaid, isJobDone, isJobPaid } from './pay.js';
 
 export const READ_TOOLS = ['search_clients', 'client_overview', 'schedule', 'money_owed', 'revenue', 'pipeline', 'open_days', 'price_book', 'crew_list', 'expenses_summary', 'payments'];
-export const WRITE_TOOLS = ['book_job', 'move_jobs', 'create_client', 'create_quote', 'mark_invoice_paid', 'send_text', 'log_expense', 'mark_job_done', 'mark_job_paid', 'unmark_paid', 'set_cash_collector', 'update_job', 'cancel_job', 'update_client', 'record_crew_payout', 'adjust_crew_pay'];
+export const WRITE_TOOLS = ['book_job', 'move_jobs', 'create_client', 'create_quote', 'mark_invoice_paid', 'send_text', 'log_expense', 'mark_job_done', 'mark_job_paid', 'unmark_paid', 'set_cash_collector', 'update_job', 'cancel_job', 'update_client', 'record_crew_payout', 'adjust_crew_pay', 'confirm_jobs', 'assign_crew', 'book_quote', 'set_quote_status', 'send_quote', 'send_invoice', 'convert_lead', 'set_lead_status'];
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const day = (s) => String(s || '').slice(0, 10);
@@ -456,13 +456,180 @@ function previewAdjust(i, ctx) {
   return { ok: true, input: { cleanerName: p.name, amount, type: deduct ? 'deduct' : 'extra', note: String(i.note || '').slice(0, 200), date }, summary: `${deduct ? 'Take' : 'Add'} ${money(amount)} ${deduct ? 'off' : 'to'} ${p.name}'s pay${i.note ? ' — ' + String(i.note).slice(0, 60) : ''}` };
 }
 
-const PREVIEWS = { mark_job_paid: previewJobPaid, unmark_paid: previewUnpaid, set_cash_collector: previewCollector, update_job: previewUpdateJob, cancel_job: previewCancel, update_client: previewUpdateClient, record_crew_payout: previewPayout, adjust_crew_pay: previewAdjust, mark_job_done: previewDone, book_job: previewBook, move_jobs: previewMove, create_client: previewClient, create_quote: previewQuote, mark_invoice_paid: previewPaid, send_text: previewText, log_expense: previewExpense };
+const quoteByNum = (ctx, n) => (ctx.quotes || []).find((q) => q && !q.deletedAt && Number(q.num ?? q.id) === Number(n)) || null;
+const invByNum = (ctx, n) => (ctx.invoices || []).find((x) => !invOff(x) && Number(x.num ?? x.id) === Number(n)) || null;
+const leadById = (ctx, id) => (ctx.leads || []).find((l) => l && !l.deletedAt && String(l.id) === String(id)) || null;
+const jobsFor = (ctx, ids) => {
+  const list = [...new Set((Array.isArray(ids) ? ids : []).map(String))].map((id) => jobById(ctx, id));
+  return list.includes(null) || !list.length ? null : list;
+};
+
+function previewConfirmJobs(i, ctx) {
+  const jobs = jobsFor(ctx, i.job_ids);
+  if (!jobs) return fail('Which jobs? Give their ids from schedule.');
+  const yes = i.confirmed !== false;
+  const todo = jobs.filter((j) => (j.status === 'confirmed') !== yes && !isJobDone(j));
+  if (!todo.length) return fail(yes ? 'Those are already confirmed.' : 'Those are already unconfirmed.');
+  const names = todo.map((j) => `${clientName(ctx, j.clientId, j.clientName)} (${spoken(day(j.date))})`);
+  return { ok: true, input: { jobIds: todo.map((j) => j.id), confirmed: yes }, summary: `Mark ${todo.length === 1 ? names[0] : todo.length + ' jobs'} ${yes ? 'confirmed with the customer' : 'NOT confirmed'}${todo.length > 1 ? ': ' + names.slice(0, 4).join(', ') + (names.length > 4 ? '…' : '') : ''}` };
+}
+
+function previewAssign(i, ctx) {
+  const jobs = jobsFor(ctx, i.job_ids);
+  if (!jobs) return fail('Which jobs? Give their ids from schedule.');
+  const nm = String(i.crew || '').trim();
+  let who = '';
+  if (nm) { const p = crewNamed(ctx, nm); if (!p) return fail(`No one on the crew is called ${nm}.`); who = p.name; }
+  return { ok: true, input: { jobIds: jobs.map((j) => j.id), cleaner: who }, summary: `${who ? `Put ${who} on` : 'Unassign'} ${jobs.length === 1 ? `${clientName(ctx, jobs[0].clientId, jobs[0].clientName)} (${spoken(day(jobs[0].date))})` : jobs.length + ' jobs'}` };
+}
+
+function previewBookQuote(i, ctx) {
+  const q = quoteByNum(ctx, i.quote_number);
+  if (!q) return fail(`No quote #${i.quote_number}.`);
+  if (q.convertedJobId != null) return fail(`Quote #${i.quote_number} is already booked (job ${q.convertedJobId}).`);
+  if (q.clientId == null) return fail('That quote has no customer on it yet — add one to the quote first.');
+  if (!isDay(i.date)) return fail('Give the day as YYYY-MM-DD.');
+  if (i.date < ctx.today) return fail('That day has passed — pick today or later.');
+  if (i.time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(i.time)) return fail('Give the time as HH:MM, 24-hour.');
+  let who = '';
+  if (i.crew) { const p = crewNamed(ctx, i.crew); if (!p) return fail(`No one on the crew is called ${i.crew}.`); who = p.name; }
+  const total = r2(Number(q.subtotal) > 0 ? q.subtotal : quoteAmount(q));
+  const service = String(q.service || (q.items || []).map((x) => x.description || x.desc).filter(Boolean).join(', ') || 'Quoted work').slice(0, 120);
+  return { ok: true, input: { quoteId: q.id, clientId: q.clientId, date: i.date, time: (i.time || '09:00').padStart(5, '0'), cleaner: who, total, service, invoiceId: q.convertedInvoiceId ?? null },
+    summary: `Book quote #${i.quote_number} for ${clientName(ctx, q.clientId, q.clientName)} — ${spoken(i.date)} at ${clock((i.time || '09:00').padStart(5, '0'))} · ${money(total)}${who ? ' · ' + who : ''}` };
+}
+
+function previewQuoteStatus(i, ctx) {
+  const q = quoteByNum(ctx, i.quote_number);
+  if (!q) return fail(`No quote #${i.quote_number}.`);
+  if (!['accepted', 'declined'].includes(i.status)) return fail('Accepted or declined?');
+  if (String(q.status).toLowerCase() === i.status) return fail(`Quote #${i.quote_number} is already ${i.status}.`);
+  return { ok: true, input: { quoteId: q.id, status: i.status }, summary: `Mark quote #${i.quote_number} (${clientName(ctx, q.clientId, q.clientName || q.contactName)}, ${money(quoteAmount(q))}) ${i.status.toUpperCase()}` };
+}
+
+function previewSendQuote(i, ctx) {
+  const q = quoteByNum(ctx, i.quote_number);
+  if (!q) return fail(`No quote #${i.quote_number}.`);
+  const c = clientMap(ctx).get(String(q.clientId));
+  const phone = c?.phone || q.clientPhone || q.contactPhone || '';
+  if (digits(phone).length < 10) return fail('That quote\'s customer has no mobile number.');
+  if (c && typeof ctx.blocked === 'function' && ctx.blocked(c)) return fail(`${c.name} has opted out of texts.`);
+  return { ok: true, input: { quoteId: q.id, num: Number(q.num ?? q.id), phone, clientId: c?.id ?? null }, summary: `Text ${c?.name || q.contactName || 'the customer'} quote #${i.quote_number} (${money(quoteAmount(q))}) with the link to view and accept` };
+}
+
+function previewSendInvoice(i, ctx) {
+  const inv = invByNum(ctx, i.invoice_number);
+  if (!inv) return fail(`No bill #${i.invoice_number}.`);
+  const c = clientMap(ctx).get(String(inv.clientId));
+  if (!c || digits(c.phone).length < 10) return fail('That bill\'s customer has no mobile number.');
+  if (typeof ctx.blocked === 'function' && ctx.blocked(c)) return fail(`${c.name} has opted out of texts.`);
+  return { ok: true, input: { invoiceId: inv.id, num: Number(inv.num ?? inv.id), phone: c.phone, clientId: c.id }, summary: `Text ${c.name} bill #${i.invoice_number} — ${money(invoiceBalance(inv))}${isInvoicePaid(inv) ? ' (paid — goes as a receipt)' : ''}` };
+}
+
+function previewConvertLead(i, ctx) {
+  const l = leadById(ctx, i.lead_id);
+  if (!l) return fail(`No request with id ${i.lead_id}.`);
+  if (l._convertedTo != null) return fail(`Already a customer (id ${l._convertedTo}).`);
+  return { ok: true, input: { leadId: l.id }, summary: `Make ${l.name || l.phone || 'this request'} a customer${l.service ? ' — ' + l.service : ''}` };
+}
+
+function previewLeadStatus(i, ctx) {
+  const l = leadById(ctx, i.lead_id);
+  if (!l) return fail(`No request with id ${i.lead_id}.`);
+  if (!['contacted', 'quoted', 'lost', 'new'].includes(i.status)) return fail('Contacted, quoted, lost or new?');
+  return { ok: true, input: { leadId: l.id, status: i.status, reason: String(i.reason || '').slice(0, 200) || null }, summary: `Mark ${l.name || 'the request'} ${i.status}${i.reason ? ' — ' + String(i.reason).slice(0, 60) : ''}` };
+}
+
+const PREVIEWS = { confirm_jobs: previewConfirmJobs, assign_crew: previewAssign, book_quote: previewBookQuote, set_quote_status: previewQuoteStatus, send_quote: previewSendQuote, send_invoice: previewSendInvoice, convert_lead: previewConvertLead, set_lead_status: previewLeadStatus, mark_job_paid: previewJobPaid, unmark_paid: previewUnpaid, set_cash_collector: previewCollector, update_job: previewUpdateJob, cancel_job: previewCancel, update_client: previewUpdateClient, record_crew_payout: previewPayout, adjust_crew_pay: previewAdjust, mark_job_done: previewDone, book_job: previewBook, move_jobs: previewMove, create_client: previewClient, create_quote: previewQuote, mark_invoice_paid: previewPaid, send_text: previewText, log_expense: previewExpense };
+
+
+// ── The Confirm card's contents (the landing demo's "Needs your OK" card) ──
+// title, rows [{label, value, tag?}], money {sub, tax, total, taxName} or
+// amount, and the button's verb. Pure: built from the checked input + ctx.
+const CARD_META = {
+  book_job: ['New booking', 'Confirm & book'], move_jobs: ['Move jobs', 'Confirm move'], create_client: ['New client', 'Add client'],
+  create_quote: ['New quote', 'Create quote'], mark_invoice_paid: ['Mark bill paid', 'Mark paid'], send_text: ['Text a customer', 'Send text'],
+  log_expense: ['Log expense', 'Log it'], mark_job_done: ['Mark job done', 'Mark done'], mark_job_paid: ['Mark job paid', 'Mark paid'],
+  unmark_paid: ['Undo payment', 'Mark unpaid'], set_cash_collector: ['Cash collected', 'Save'], update_job: ['Change job', 'Save changes'],
+  cancel_job: ['Cancel job', 'Cancel job'], update_client: ['Update client', 'Save changes'], record_crew_payout: ['Crew pay', 'Record pay'],
+  adjust_crew_pay: ['Pay adjustment', 'Log it'], confirm_jobs: ['Confirm with customer', 'Mark confirmed'], assign_crew: ['Assign crew', 'Assign'],
+  book_quote: ['Book accepted quote', 'Confirm & book'], set_quote_status: ['Quote decision', 'Save'], send_quote: ['Send quote', 'Send quote'],
+  send_invoice: ['Send bill', 'Send bill'], convert_lead: ['New client', 'Add client'], set_lead_status: ['Update request', 'Save']
+};
+const when = (d, t) => [d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '', t ? clock(t) : ''].filter(Boolean).join(' · ');
+function moneyBlock(sub, ctx) {
+  const rate = Number(ctx.taxRate) >= 0 ? Number(ctx.taxRate) : 0.13;
+  const tax = r2(sub * rate);
+  return { sub: r2(sub), tax, total: r2(sub + tax), taxName: `${ctx.taxName || 'HST'} ${Math.round(rate * 1000) / 10}%` };
+}
+export function cardFor(name, input, ctx) {
+  const [title, verb] = CARD_META[name] || ['Confirm', 'Confirm'];
+  const rows = [];
+  const add = (label, value, tag) => { if (value !== undefined && value !== null && String(value) !== '') rows.push({ label, value: String(value), ...(tag ? { tag } : {}) }); };
+  const c = (id) => clientMap(ctx).get(String(id));
+  const j = (id) => (ctx.jobs || []).find((x) => String(x.id) === String(id));
+  let money = null, amount = null;
+  const i = input || {};
+  switch (name) {
+    case 'book_job': add('Client', i.clientName); add('Address', c(i.clientId)?.address); add('When', when(i.date, i.time)); add('Service', i.service); add('Crew', i.cleaner || 'Unassigned'); add('Notes', i.notes); if (Number(i.total) > 0) money = moneyBlock(i.total, ctx); break;
+    case 'book_quote': add('Client', c(i.clientId)?.name); add('Address', c(i.clientId)?.address); add('When', when(i.date, i.time)); add('Service', i.service); add('Crew', i.cleaner || 'Unassigned'); if (Number(i.total) > 0) money = moneyBlock(i.total, ctx); break;
+    case 'move_jobs': add('Jobs', (i.jobIds || []).map((id) => clientName(ctx, j(id)?.clientId, j(id)?.clientName)).join(', ')); add('To', when(i.date, i.time)); break;
+    case 'create_client': case 'convert_lead': {
+      const l = name === 'convert_lead' ? (ctx.leads || []).find((x) => String(x.id) === String(i.leadId)) : i;
+      add('Client', l?.name, 'New'); add('Phone', l?.phone); add('Email', l?.email); add('Address', l?.address); add('Service', l?.service); break;
+    }
+    case 'create_quote': add('Client', i.clientName || 'No client yet'); for (const it of (i.items || []).slice(0, 8)) add(`${it.qty > 1 ? it.qty + ' × ' : ''}${it.description}`.slice(0, 40), it.rate ? money_(it.amount) : 'to price'); money = moneyBlock((i.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0), ctx); break;
+    case 'mark_invoice_paid': { const inv = (ctx.invoices || []).find((x) => x.id === i.invoiceId); add('Bill', `#${i.num}`); add('Client', clientName(ctx, inv?.clientId, inv?.clientName)); add('Paid by', PAY_METHODS[i.method]); if (inv) amount = invoiceBalance(inv); break; }
+    case 'mark_job_paid': { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('Job', x && `${x.service || 'Job'} · ${spoken(day(x.date))}`); add('Paid by', PAY_METHODS[i.method]); add('Cash with', i.cashCollector); amount = Number(x?.total) || null; break; }
+    case 'unmark_paid': { if (i.jobId != null) { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('Job', x && `${x.service || 'Job'} · ${spoken(day(x.date))}`); amount = Number(x?.total) || null; } else add('Bill', `#${i.num}`); add('Goes back to', 'Unpaid'); break; }
+    case 'set_cash_collector': { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('Was', x?.cashCollector || 'Nobody'); add('Now', i.collector || 'Nobody'); amount = Number(x?.total) || null; break; }
+    case 'update_job': { const x = j(i.jobId); const f = i.fields || {}; add('Client', clientName(ctx, x?.clientId, x?.clientName)); if (f.date || f.time) add('When', when(f.date || day(x?.date), f.time || x?.time)); if (f.total != null) add('Price', `${money_(f.total)} (was ${money_(x?.total)})`); add('Service', f.service); if (f.cleaner != null) add('Crew', f.cleaner || 'Unassigned'); if (f.notes != null) add('Notes', f.notes); break; }
+    case 'cancel_job': { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('When', x && when(day(x.date), x.time)); add('Service', x?.service); amount = Number(x?.total) || null; break; }
+    case 'update_client': { add('Client', c(i.clientId)?.name); for (const [k, v] of Object.entries(i.fields || {})) add(k[0].toUpperCase() + k.slice(1), v); break; }
+    case 'record_crew_payout': add('Crew', i.crewMember); add('Method', i.method); add('Date', spoken(i.date)); add('Note', i.note); amount = i.amount; break;
+    case 'adjust_crew_pay': add('Crew', i.cleanerName); add('Type', i.type === 'deduct' ? 'Deduction' : 'Bonus'); add('Date', spoken(i.date)); add('Note', i.note); amount = i.type === 'deduct' ? -i.amount : i.amount; break;
+    case 'confirm_jobs': for (const id of (i.jobIds || []).slice(0, 8)) { const x = j(id); add(clientName(ctx, x?.clientId, x?.clientName), x && when(day(x.date), x.time)); } add('Status', i.confirmed ? 'Confirmed' : 'Not confirmed'); break;
+    case 'assign_crew': for (const id of (i.jobIds || []).slice(0, 8)) { const x = j(id); add(clientName(ctx, x?.clientId, x?.clientName), x && when(day(x.date), x.time)); } add('Crew', i.cleaner || 'Unassigned'); break;
+    case 'set_quote_status': { const q = (ctx.quotes || []).find((x) => x.id === i.quoteId); add('Quote', `#${q?.num ?? q?.id}`); add('Client', clientName(ctx, q?.clientId, q?.clientName)); add('Mark', i.status === 'accepted' ? 'Accepted' : 'Declined'); amount = q ? quoteAmount(q) : null; break; }
+    case 'send_quote': { const q = (ctx.quotes || []).find((x) => x.id === i.quoteId); add('Quote', `#${i.num}`); add('To', `${c(i.clientId)?.name || q?.contactName || ''} · ${i.phone}`); amount = q ? quoteAmount(q) : null; break; }
+    case 'send_invoice': { const inv = (ctx.invoices || []).find((x) => x.id === i.invoiceId); add('Bill', `#${i.num}`); add('To', `${c(i.clientId)?.name || ''} · ${i.phone}`); amount = inv ? invoiceBalance(inv) : null; break; }
+    case 'set_lead_status': { const l = (ctx.leads || []).find((x) => String(x.id) === String(i.leadId)); add('Request', l?.name); add('Mark', i.status); add('Reason', i.reason); break; }
+    case 'send_text': add('To', `${c(i.clientId)?.name || ''} · ${i.phone}`); add('Message', i.body); break;
+    case 'log_expense': add('Category', CATEGORIES[i.category]); add('Date', spoken(i.date)); add('Note', i.note); add('Tax', i.tax ? money_(i.tax) : ''); amount = i.amount; break;
+    case 'mark_job_done': { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('Job', x && `${x.service || 'Job'} · ${spoken(day(x.date))}`); amount = Number(x?.total) || null; break; }
+  }
+  return { title, verb, rows, ...(money ? { money } : {}), ...(amount != null && !money ? { amount: r2(amount) } : {}) };
+}
+const money_ = (n) => money(n);
+
+/** What the checklist above a reply says a lookup did ("Found Sarah Kowalski"). */
+export function stepLabel(name, input, out, ctx) {
+  if (out && out.error) return null;
+  switch (name) {
+    case 'search_clients': return out?.clients?.length ? (out.clients.length === 1 ? `Found ${out.clients[0].name}` : `Found ${out.clients.length} matching clients`) : `No client matching “${input?.query || ''}”`;
+    case 'client_overview': return `Pulled up ${clientName(ctx, input?.client_id)}`;
+    case 'schedule': return `Checked the schedule${input?.from ? ' · ' + spoken(input.from) + (input.to && input.to !== input.from ? '–' + spoken(input.to) : '') : ''}`;
+    case 'money_owed': return 'Checked who owes money';
+    case 'revenue': return 'Added up revenue';
+    case 'pipeline': return 'Checked quotes and requests';
+    case 'open_days': return 'Found open days';
+    case 'price_book': return 'Priced it from your price book';
+    case 'crew_list': return 'Checked the crew';
+    case 'expenses_summary': return 'Added up expenses';
+    case 'payments': return 'Checked payments';
+    default: return null;
+  }
+}
 
 /** Check a write tool's request and word it for a Confirm card: { ok, input, summary } or { ok: false, error }. */
 export function previewFor(name, input, ctx) {
   const fn = PREVIEWS[name];
   if (!fn) return fail(`Unknown action ${name}.`);
-  try { return fn(input && typeof input === 'object' ? input : {}, ctx); }
+  try {
+    const p = fn(input && typeof input === 'object' ? input : {}, ctx);
+    if (p.ok) { try { p.card = cardFor(name, p.input, ctx); } catch { /* the summary still shows */ } }
+    return p;
+  }
   catch (e) { return fail('Couldn\'t prepare that: ' + String(e?.message || e).slice(0, 120)); }
 }
 

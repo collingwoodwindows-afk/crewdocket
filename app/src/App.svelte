@@ -56,6 +56,7 @@
     '/dashboard':   dashboardRoute,
     '/schedule':    () => import('./routes/Schedule.svelte'),
     '/money':       () => import('./routes/Money.svelte'),
+    // Old addresses land on the v2 screens (Sam, 2026-12-01: new design only).
     '/calendar':    () => import('./routes/Schedule.svelte'),
     '/clients':     () => import('./routes/Clients.svelte'),
     '/jobs':        () => import('./routes/Schedule.svelte'),

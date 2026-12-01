@@ -4,7 +4,7 @@
 // had done it by hand. The model never writes; only this file does, and only
 // on the owner's tap. Loaded on first Confirm.
 
-import { store, createJob, createClient, createQuote, markInvoicePaid, markJobDone, markJobPaid, unmarkJobPaid, unmarkInvoicePaid, updateJob, deleteJob, updateClient, updateInvoice, createPayoutRecord, createCleanerExtra } from './store.svelte.js';
+import { store, createJob, createClient, createQuote, markInvoicePaid, markJobDone, markJobPaid, unmarkJobPaid, unmarkInvoicePaid, updateJob, deleteJob, updateClient, updateInvoice, createPayoutRecord, createCleanerExtra, bulkPatchJobs, quickScheduleJob, updateQuote, setQuoteStatus, mintQuoteShare, mintInvoiceShare, shareIdForQuote, shareIdForInvoice, markInvoiceSent, convertLeadToClient, setLeadStatus, viewerName, patchData } from './store.svelte.js';
 import { moveJobs } from './moveDayWrites.js';
 import { createExpense } from './expenseWrites.js';
 import { sendSMS, handoffSentence } from './comms.svelte.js';
@@ -102,6 +102,70 @@ export async function execute(action, input) {
     case 'adjust_crew_pay': {
       await createCleanerExtra({ ...input, confirmed: true });
       return { message: input.type === 'deduct' ? 'Deduction logged' : 'Bonus logged' };
+    }
+    case 'confirm_jobs': {
+      const now = new Date().toISOString();
+      const f = input.confirmed ? { status: 'confirmed', confirmedAt: now, confirmedBy: viewerName() } : { status: 'scheduled', confirmedAt: null, confirmedBy: null };
+      await bulkPatchJobs(input.jobIds.map((id) => ({ id, fields: f })));
+      return { message: input.confirmed ? `Confirmed ${input.jobIds.length === 1 ? '' : input.jobIds.length + ' jobs'}`.trim() : 'Marked unconfirmed' };
+    }
+    case 'assign_crew': {
+      await bulkPatchJobs(input.jobIds.map((id) => ({ id, fields: { cleaner: input.cleaner } })));
+      return { message: input.cleaner ? `${input.cleaner} is on it` : 'Unassigned' };
+    }
+    case 'book_quote': {
+      const jobId = await quickScheduleJob({ clientId: input.clientId, date: input.date, time: input.time, cleaner: input.cleaner, total: input.total, service: input.service, quoteId: input.quoteId });
+      if (input.invoiceId != null) {
+        await patchData((raw) => {
+          let touched = false;
+          const invoices = (raw.invoices || []).map((i) => (Number(i?.id) === Number(input.invoiceId) && i?.jobId == null ? (touched = true, { ...i, jobId }) : i));
+          return touched ? { invoices } : {};
+        });
+      }
+      await updateQuote(input.quoteId, { convertedJobId: jobId });
+      return { message: 'Booked', open: () => openJob(jobId) };
+    }
+    case 'set_quote_status': {
+      await setQuoteStatus(input.quoteId, input.status);
+      return { message: `Quote ${input.status}`, open: () => openQuote(input.quoteId) };
+    }
+    case 'send_quote': {
+      await mintQuoteShare(input.num);
+      const q = (store.quotes || []).find((x) => x.id === input.quoteId);
+      const c = (store.clients || []).find((x) => String(x.id) === String(input.clientId));
+      const { shareLink } = await import('./env.js');
+      const { businessName } = await import('./business.js');
+      const { greetClient, greetName, moneyExact } = await import('./format.js');
+      const url = shareLink(shareIdForQuote(q));
+      const hi = c ? greetClient(c) : greetName(q?.contactName || '');
+      const body = `Hi ${hi}, here's your quote from ${businessName()}:\n${url}\n\nTap to view and accept right from your phone. Reply with any questions - thanks!`;
+      const res = await sendSMS({ toPhone: input.phone, body, clientId: input.clientId, handoff: true });
+      if (q && !['accepted', 'declined'].includes(String(q.status))) await updateQuote(q.id, { status: 'sent', sentAt: new Date().toISOString() });
+      return { message: res?.handedOff ? handoffSentence(res, input.phone) : 'Quote sent' };
+    }
+    case 'send_invoice': {
+      await mintInvoiceShare(input.num);
+      const inv = (store.invoices || []).find((x) => x.id === input.invoiceId);
+      const c = (store.clients || []).find((x) => String(x.id) === String(input.clientId));
+      const { shareLink } = await import('./env.js');
+      const { businessName, paymentLine } = await import('./business.js');
+      const { greetClient, moneyExact, invoiceBalance } = await import('./format.js');
+      const url = shareLink(shareIdForInvoice(inv));
+      const paid = inv && (inv.paid === true || inv.payStatus === 'paid');
+      const body = paid
+        ? `Hi ${greetClient(c)}, thanks - your payment for invoice #${input.num} is received.\nYour receipt: ${url}`
+        : `Hi ${greetClient(c)}, here's your invoice from ${businessName()} for ${moneyExact(invoiceBalance(inv))}:\n${url}\n\n${paymentLine()} Reply with any questions - thanks!`;
+      const res = await sendSMS({ toPhone: input.phone, body, clientId: input.clientId, handoff: true });
+      if (!paid) await markInvoiceSent(input.invoiceId, 'sms');
+      return { message: res?.handedOff ? handoffSentence(res, input.phone) : 'Bill sent' };
+    }
+    case 'convert_lead': {
+      const id = await convertLeadToClient(input.leadId);
+      return { message: 'Now a customer', open: () => openClient(id) };
+    }
+    case 'set_lead_status': {
+      await setLeadStatus(input.leadId, input.status, input.reason);
+      return { message: `Marked ${input.status}` };
     }
     default:
       throw new Error('That action isn\'t one the assistant can do.');

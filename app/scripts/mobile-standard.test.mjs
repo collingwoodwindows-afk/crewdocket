@@ -384,8 +384,10 @@ console.log(JSON.stringify(counts, null, 2));
 //   277200  2026-12-01  +160 B: a fresh service worker takes over a stale
 //                       page in its first seconds (main.js), so a deploy
 //                       reaches everyone at once. Measured 277091.
-const BOOT_BUDGET_GZ = 277200;
-const BOOT_BUDGET_DATE = '2026-12-01, v0 redesign + money confirms + SW takeover';
+//   278454  2026-12-01  money confirms + every-device update + v2 wiring
+//                       (store / main / shared chunks). Measured 278390.
+const BOOT_BUDGET_GZ = 278454;
+const BOOT_BUDGET_DATE = '2026-12-01, money confirms + SW takeover + v2 wiring (+64 B allowance)';
 const BOOT_BUDGET_SLACK = 0.95;
 const CUSTOMER_BRANCH = ['PublicApp', 'QuotePublic', 'InvoicePublic'];
 const BUILT = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');

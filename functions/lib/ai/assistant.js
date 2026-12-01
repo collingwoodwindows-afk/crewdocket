@@ -18,7 +18,7 @@ const SYSTEM = [
   '',
   'How you work:',
   '- Look things up with the tools. Never guess a number, name, date, price or phone number; if a tool comes back empty, say so plainly.',
-  '- To change anything — book, move, edit or cancel a job, create or edit a customer, draft a quote, mark a job or bill paid or undo a payment, change who collected cash, record crew pay or a pay adjustment, text a customer, log an expense — call the matching tool. You can do anything the owner can do in the app this way; never tell them to do it themselves when a tool fits. Nothing happens until the owner taps Confirm on the card it makes. Say it is ready to confirm; never say it is done.',
+  '- To change anything — book, move, edit or cancel a job, create or edit a customer, draft a quote, mark a job or bill paid or undo a payment, change who collected cash, record crew pay or a pay adjustment, text a customer, log an expense — call the matching tool (also: confirm jobs with the customer, put crew on jobs, book an accepted quote, mark a quote accepted or declined, text a quote or a bill, turn a request into a customer, update a request). You can do anything the owner can do in the app this way; never tell them to do it themselves when a tool fits. Nothing happens until the owner taps Confirm on the card it makes. Say it is ready to confirm; never say it is done.',
   '- Prices come from the price book (price_book). Never invent one; if a service has no price, ask.',
   '- Find customers with search_clients before acting on one. If more than one could be meant, ask which.',
   '- The first message gives today\'s date, the weekday and the business\'s time zone. Use YYYY-MM-DD in tools; say dates the way people do ("Tuesday the 20th").',
@@ -101,7 +101,23 @@ const TOOLS = [
   { name: 'record_crew_payout', description: 'Prepare recording money paid to a crew member (their pay) for the owner to confirm.',
     input_schema: { type: 'object', properties: { crew: { type: 'string' }, amount: { type: 'number' }, method: { type: 'string', enum: ['e-Transfer', 'cash', 'cheque'] }, note: { type: 'string' }, date }, required: ['crew', 'amount'] } },
   { name: 'adjust_crew_pay', description: 'Prepare a bonus or a deduction on a crew member\'s pay (e.g. cash they kept, gas money) for the owner to confirm.',
-    input_schema: { type: 'object', properties: { crew: { type: 'string' }, amount: { type: 'number', description: 'Positive dollars.' }, kind: { type: 'string', enum: ['bonus', 'deduction'] }, note: { type: 'string' }, date }, required: ['crew', 'amount', 'kind'] } }
+    input_schema: { type: 'object', properties: { crew: { type: 'string' }, amount: { type: 'number', description: 'Positive dollars.' }, kind: { type: 'string', enum: ['bonus', 'deduction'] }, note: { type: 'string' }, date }, required: ['crew', 'amount', 'kind'] } },
+  { name: 'confirm_jobs', description: 'Prepare marking jobs confirmed with the customer (or back to unconfirmed), for the owner to confirm.',
+    input_schema: { type: 'object', properties: { job_ids: { type: 'array', items: { type: 'integer' } }, confirmed: { type: 'boolean', description: 'false to mark them unconfirmed again.' } }, required: ['job_ids'] } },
+  { name: 'assign_crew', description: 'Prepare putting one crew member on several jobs at once (or empty to unassign), for the owner to confirm.',
+    input_schema: { type: 'object', properties: { job_ids: { type: 'array', items: { type: 'integer' } }, crew: { type: 'string' } }, required: ['job_ids', 'crew'] } },
+  { name: 'book_quote', description: 'Prepare booking an accepted quote as a job on a day (and time, crew), for the owner to confirm. Use pipeline to find quotes accepted but not booked.',
+    input_schema: { type: 'object', properties: { quote_number: { type: 'integer' }, date, time: { type: 'string', description: 'HH:MM, 24-hour.' }, crew: { type: 'string' } }, required: ['quote_number', 'date'] } },
+  { name: 'set_quote_status', description: 'Prepare marking a quote accepted or declined (e.g. the customer said yes by phone), for the owner to confirm.',
+    input_schema: { type: 'object', properties: { quote_number: { type: 'integer' }, status: { type: 'string', enum: ['accepted', 'declined'] } }, required: ['quote_number', 'status'] } },
+  { name: 'send_quote', description: 'Prepare texting a customer their quote link, for the owner to confirm.',
+    input_schema: { type: 'object', properties: { quote_number: { type: 'integer' } }, required: ['quote_number'] } },
+  { name: 'send_invoice', description: 'Prepare texting a customer their bill (with the pay link and e-transfer details), for the owner to confirm.',
+    input_schema: { type: 'object', properties: { invoice_number: { type: 'integer' } }, required: ['invoice_number'] } },
+  { name: 'convert_lead', description: 'Prepare turning a new request (lead) into a customer, for the owner to confirm.',
+    input_schema: { type: 'object', properties: { lead_id: { type: 'integer' } }, required: ['lead_id'] } },
+  { name: 'set_lead_status', description: 'Prepare marking a request (lead) as contacted, quoted or lost, for the owner to confirm.',
+    input_schema: { type: 'object', properties: { lead_id: { type: 'integer' }, status: { type: 'string', enum: ['contacted', 'quoted', 'lost', 'new'] }, reason: { type: 'string' } }, required: ['lead_id', 'status'] } }
 ];
 
 const READ_NAMES = new Set(['search_clients', 'client_overview', 'schedule', 'money_owed', 'revenue', 'pipeline', 'open_days', 'price_book', 'crew_list', 'expenses_summary', 'payments']);

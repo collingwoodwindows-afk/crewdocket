@@ -3,6 +3,8 @@
   import { store, canManage } from '../lib/store.svelte.js';
   import { openLead, openQuote } from '../lib/drills.svelte.js';
   import Icon from '../lib/Icon.svelte';
+  import { QUICK_ITEMS } from '../lib/quickAdd.js';
+  import { navigate } from '../lib/router.svelte.js';
 
   const isAdmin = $derived(canManage());
   const loading = $derived(store.loadState === 'loading');
@@ -80,7 +82,9 @@
 
   let phoneCol = $state('new');
   const openRow = (r) => (r.kind === 'lead' ? openLead(r.id) : openQuote(r.id));
-  const fire = (name) => window.dispatchEvent(new CustomEvent(name));
+  // The shared create path (quickAdd.js) — a bare event only reached the old
+  // Leads / Quotes pages, so these buttons did nothing here.
+  const fire = (name) => ({ 'quickadd:lead': QUICK_ITEMS.lead, 'quickadd:quote': QUICK_ITEMS.quote }[name]?.onclick() ?? window.dispatchEvent(new CustomEvent(name)));
 </script>
 
 <div class="v2 rise">

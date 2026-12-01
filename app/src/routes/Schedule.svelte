@@ -100,7 +100,8 @@
     return h >= START_H && h <= END_H ? (h - START_H) * HH : null;
   });
 
-  const newJob = () => window.dispatchEvent(new CustomEvent('quickadd:job'));
+  // A day in hand (an open slot, the picked day) goes into the form.
+  const newJob = (date) => window.dispatchEvent(new CustomEvent('quickadd:job', typeof date === 'string' ? { detail: { date } } : undefined));
   const go = (n) => { offset += n; picked = isoOffsetDays(todayISO(), offset * 7); };
   const pickedJobs = $derived(jobsOn(picked));
 </script>
@@ -119,6 +120,7 @@
       <button class="btn ic" aria-label="Previous week" onclick={() => go(-1)}><Icon name="arrow-left" size={16} /></button>
       <button class="btn" disabled={offset === 0} onclick={() => go(-offset)}>Today</button>
       <button class="btn ic" aria-label="Next week" onclick={() => go(1)}><Icon name="arrow-right" size={16} /></button>
+      <button class="btn" onclick={() => window.dispatchEvent(new CustomEvent('open:daysheet', { detail: { date: picked } }))}><Icon name="sun" size={16} />Day sheet</button>
       {#if isAdmin}<button class="btn p" onclick={newJob}><Icon name="plus" size={16} />Job</button>{/if}
     </div>
   </header>
@@ -176,7 +178,7 @@
               </button>
             {/each}
             {#if isAdmin && !jobsOn(d).length && d >= today}
-              <button class="slot" style="top:{HH + 3}px;height:{HH * 3 - 6}px" onclick={newJob}>Open · book a job</button>
+              <button class="slot" style="top:{HH + 3}px;height:{HH * 3 - 6}px" onclick={() => newJob(d)}>Open · book a job</button>
             {/if}
           </div>
         {/each}

@@ -67,6 +67,15 @@
 
   async function scrollEnd() { if (!ai.messages.length) return; await tick(); stream?.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' }); }
 
+  // Edit on a card: drop it and let the owner say what to change; the model
+  // still has the conversation, so "make it 2pm" is enough.
+  let composer = $state(null);
+  function editPreview(p) {
+    ai.cancelPreview(p.id);
+    text = 'Change it: ';
+    queueMicrotask(() => { composer?.focus(); try { composer.selectionStart = composer.selectionEnd = text.length; } catch { /* old browsers */ } });
+  }
+
   async function send(msg = text) {
     const t = String(msg || '').trim();
     if ((!t && !images.length) || ai.busy) return;
@@ -239,7 +248,16 @@
         {#each ai.messages as m, i (i)}
           {#if m.role === 'user'}
             <div class="tl-msg me">{#if imgsOf(m)}<span class="tl-img">{imgsOf(m)} photo{imgsOf(m) === 1 ? '' : 's'}</span>{/if}{textOf(m)}</div>
-          {:else if textOf(m)}
+          {:else}
+            {#if m.steps?.length}
+              <!-- What it did, as the landing demo shows it: one green check per step. -->
+              <div class="tl-steps" aria-label="What CrewDocket did">
+                <span class="tl-mark" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>
+                <ul>{#each m.steps as st (st)}<li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>{st}</li>{/each}</ul>
+              </div>
+            {/if}
+          {/if}
+          {#if m.role !== 'user' && textOf(m)}
             <div class="tl-msg ai" class:done={m.confirmedAction} class:cancelled={m.cancelled}>
               <div class="tl-who"><span class="tl-mark" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>{m.confirmedAction ? 'CrewDocket · done' : 'CrewDocket'}</div>
               <p>{textOf(m)}</p>
@@ -249,7 +267,7 @@
         {#each ai.pendingPreviews as p (p.id)}
           <div class="tl-msg ai plan-ready">
             <div class="tl-who"><span class="tl-mark" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>CrewDocket · plan ready</div>
-            <ProposalCard preview={p} busy={ai.busy} onconfirm={() => confirm(p.id)} oncancel={() => ai.cancelPreview(p.id)} />
+            <ProposalCard preview={p} busy={ai.busy} onconfirm={() => confirm(p.id)} oncancel={() => ai.cancelPreview(p.id)} onedit={() => editPreview(p)} />
           </div>
         {/each}
         {#if ai.busy}<div class="tl-msg ai thinking" aria-label="Working on it"><span></span><span></span><span></span></div>{/if}
@@ -275,7 +293,7 @@
     {/if}
     <div class="tl-composer" class:listening>
       <span class="tl-mark lg" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>
-      <textarea rows="1" bind:value={text} onkeydown={onKey} placeholder={listening ? 'Listening…' : 'What needs doing?'} aria-label="Tell CrewDocket what to do"></textarea>
+      <textarea rows="1" bind:this={composer} bind:value={text} onkeydown={onKey} placeholder={listening ? 'Listening…' : 'What needs doing?'} aria-label="Tell CrewDocket what to do"></textarea>
       <button class="tl-ib" type="button" aria-label="Add a photo or screenshot" onclick={() => { pendingPrompt = ''; fileInput?.click(); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
       <button class="tl-ib" class:on={listening} type="button" aria-label={listening ? 'Stop listening' : 'Talk'} aria-pressed={listening} onclick={toggleMic}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></button>
       <button class="tl-send" type="button" aria-label="Send" onclick={() => send()} disabled={ai.busy || (!text.trim() && !images.length)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
@@ -418,4 +436,8 @@
     .tl-ib { width: 36px; height: 36px; }
     .tl-start { order: 0; }
   }
+  .tl-steps { display: flex; gap: 10px; align-items: flex-start; padding: 2px 0 4px; }
+  .tl-steps ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .tl-steps li { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--v2-ink-2, #334155); }
+  .tl-steps li svg { color: var(--v2-brand, #047857); flex: none; }
 </style>

@@ -8,7 +8,10 @@
   import { hstRate } from './settings.svelte.js';
   import { taxLabel } from './business.js';
 
-  let { preview, busy = false, onconfirm, oncancel } = $props();
+  let { preview, busy = false, onconfirm, oncancel, onedit } = $props();
+  // The card the assistant built (lib/aiTools.js cardFor): title, rows, money,
+  // verb. The older propose_* mapping below stays only as a fallback.
+  const card = $derived(preview.card || null);
 
   const META = {
     propose_create_client:     { title: 'New client',        verb: 'Add client' },
@@ -23,7 +26,7 @@
     propose_record_payout:     { title: 'Record payout',     verb: 'Record payout' }
   };
 
-  const meta = $derived(META[preview.action] || { title: 'Confirm action', verb: 'Confirm' });
+  const meta = $derived(card ? { title: card.title, verb: card.verb } : (META[preview.action] || { title: 'Confirm action', verb: 'Confirm' }));
   const input = $derived(preview.input || {});
 
   const clientById = $derived(new Map((store.clients || []).map(c => [c.id, c])));
@@ -41,6 +44,7 @@
   const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : '');
 
   const rows = $derived.by(() => {
+    if (card) return card.rows || [];
     const i = input;
     const r = [];
     const add = (label, value, tag) => { if (value !== undefined && value !== null && value !== '') r.push({ label, value: String(value), tag }); };
@@ -112,6 +116,7 @@
   // Money block — a real breakdown where the tool carries a price.
   const quoteLines = $derived(preview.action === 'propose_create_quote' && Array.isArray(input.lines) ? input.lines : []);
   const totals = $derived.by(() => {
+    if (card) return card.money ? { total: card.money.sub, hst: card.money.tax, grand: card.money.total, withTax: true } : null;
     const i = input;
     if (preview.action === 'propose_create_job' && Number(i.total) > 0) {
       return { ...invoiceTotals(Number(i.total), true, hstRate()), withTax: true };
@@ -122,12 +127,12 @@
     }
     return null;
   });
-  const flatAmount = $derived(
+  const flatAmount = $derived(card ? (card.amount ?? null) :
     (preview.action === 'propose_record_payout' || preview.action === 'propose_add_cleaner_extra') && input.amount != null
       ? Number(input.amount) * (input.type === 'deduct' ? -1 : 1)
       : null
   );
-  const taxName = $derived(`${taxLabel() || 'HST'} ${Math.round(hstRate() * 1000) / 10}%`);
+  const taxName = $derived(card?.money?.taxName || `${taxLabel() || 'HST'} ${Math.round(hstRate() * 1000) / 10}%`);
 </script>
 
 <article class="pc" aria-label={meta.title}>
@@ -172,7 +177,7 @@
   {/if}
 
   <footer class="pc-acts">
-    <button class="pc-btn" type="button" onclick={oncancel}>Cancel</button>
+    <button class="pc-btn" type="button" onclick={onedit || oncancel}>{onedit ? 'Edit' : 'Cancel'}</button>
     <button class="pc-btn pc-primary" type="button" disabled={busy} onclick={onconfirm}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
       {meta.verb}

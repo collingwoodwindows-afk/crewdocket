@@ -24,12 +24,8 @@ function fire(evName, detail) {
 // Day sheet + Chase queue are Calendar's sheets: open them there, navigating
 // first when the operator is somewhere else.
 function brainSheet(evName) {
-  if (route.pathname === '/calendar') {
-    window.dispatchEvent(new CustomEvent(evName));
-  } else {
-    navigate('/calendar');
-    setTimeout(() => window.dispatchEvent(new CustomEvent(evName)), 350);
-  }
+  // GlobalSheets.svelte (in the Shell) opens these on any screen.
+  window.dispatchEvent(new CustomEvent(evName));
 }
 
 // HANDSHAKE, not duplication: each contextual create dispatches a CANCELABLE
