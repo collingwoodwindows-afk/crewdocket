@@ -1,7 +1,8 @@
 <script>
   import { money, todayISO, isoOffsetDays } from '../lib/format.js';
   import { isJobDone } from '../lib/pay.js';
-  import { store, scopedJobs, scopedClients, canManage } from '../lib/store.svelte.js';
+  import { store, scopedJobs, scopedClients, canManage, rescheduleJob } from '../lib/store.svelte.js';
+  import { toast } from '../lib/toast.svelte.js';
   import { openJob } from '../lib/drills.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   import Icon from '../lib/Icon.svelte';
@@ -101,6 +102,43 @@
   });
 
   // A day in hand (an open slot, the picked day) goes into the form.
+  // ── Drag to reschedule (desktop week grid) ──
+  // Drop a job on another day, or another time in a day; snaps to 15 minutes.
+  // One undo puts it back exactly where it was.
+  let dragId = $state(null);
+  let dropAt = $state(null);   // { day, top } preview while dragging over a column
+  const snap = (y) => Math.max(0, Math.min((END_H - START_H) * 4 - 1, Math.round(y / (HH / 4))));
+  const timeAt = (q) => { const m = START_H * 60 + q * 15; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  function dragStart(e, j) {
+    if (!isAdmin || isJobDone(j)) { e.preventDefault(); return; }
+    dragId = j.id;
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', String(j.id)); } catch { /* old browsers */ }
+  }
+  function overCol(e, d) {
+    if (dragId == null) return;
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect();
+    dropAt = { day: d, top: snap(e.clientY - r.top) * (HH / 4) };
+  }
+  async function dropOn(e, d, timed) {
+    if (dragId == null) return;
+    e.preventDefault();
+    const id = dragId; dragId = null;
+    const j = store.jobs.find((x) => x.id === id);
+    if (!j) { dropAt = null; return; }
+    let time = j.time || '';
+    if (timed) { const r = e.currentTarget.getBoundingClientRect(); time = timeAt(snap(e.clientY - r.top)); }
+    dropAt = null;
+    if (String(j.date).slice(0, 10) === d && (time || '') === (j.time || '')) return;
+    const was = { date: String(j.date).slice(0, 10), time: j.time || '' };
+    try {
+      await rescheduleJob(id, { date: d, time });
+      toast.undo(`Moved ${nameOf(j)} to ${dow(d)} ${dnum(d)}${time ? ' · ' + fmt(time) : ''}`, () => rescheduleJob(id, was), { undoVerb: 'move it back' });
+    } catch (err) { toast.error('Couldn’t move that job. Try again.'); }
+  }
+  const dragEnd = () => { dragId = null; dropAt = null; };
+
   const newJob = (date) => window.dispatchEvent(new CustomEvent('quickadd:job', typeof date === 'string' ? { detail: { date } } : undefined));
   const go = (n) => { offset += n; picked = isoOffsetDays(todayISO(), offset * 7); };
   const pickedJobs = $derived(jobsOn(picked));
@@ -158,9 +196,9 @@
 
         <div class="anytime-l">Any time</div>
         {#each days as d (d)}
-          <div class="anytime">
+          <div class="anytime" class:drop={dragId != null} ondragover={(e) => { if (dragId != null) e.preventDefault(); }} ondrop={(e) => dropOn(e, d, false)} role="list">
             {#each jobsOn(d).filter((j) => hoursOf(j.time) == null) as j (j.id)}
-              <button class="ev {evClass(j)}" onclick={() => openJob(j.id)}><b>{nameOf(j)}</b><span>{money(j.total)}</span></button>
+              <button class="ev {evClass(j)}" class:dragging={dragId === j.id} draggable={isAdmin && !isJobDone(j)} ondragstart={(e) => dragStart(e, j)} ondragend={dragEnd} onclick={() => openJob(j.id)}><b>{nameOf(j)}</b><span>{money(j.total)}</span></button>
             {/each}
           </div>
         {/each}
@@ -168,10 +206,11 @@
         <div class="hours">{#each hourLabels as h}<div style="height:{HH}px">{h}</div>{/each}</div>
         {#each days as d (d)}
           {@const timed = jobsOn(d).filter((j) => hoursOf(j.time) != null)}
-          <div class="col" class:t={d === today} style="height:{HH * (END_H - START_H)}px">
+          <div class="col" class:t={d === today} style="height:{HH * (END_H - START_H)}px" ondragover={(e) => overCol(e, d)} ondragleave={() => { if (dropAt?.day === d) dropAt = null; }} ondrop={(e) => dropOn(e, d, true)} role="list">
+            {#if dropAt?.day === d}<div class="dropline" style="top:{dropAt.top}px" aria-hidden="true">{fmt(timeAt(Math.round(dropAt.top / (HH / 4))))}</div>{/if}
             {#if d === today && nowTop != null}<div class="nowline" style="top:{nowTop}px" aria-hidden="true"></div>{/if}
             {#each timed as j (j.id)}
-              <button class="ev {evClass(j)}" style="top:{topOf(j)}px;height:{heightOf(j)}px" onclick={() => openJob(j.id)}>
+              <button class="ev {evClass(j)}" class:dragging={dragId === j.id} style="top:{topOf(j)}px;height:{heightOf(j)}px" draggable={isAdmin && !isJobDone(j)} ondragstart={(e) => dragStart(e, j)} ondragend={dragEnd} onclick={() => openJob(j.id)}>
                 <b>{nameOf(j)}</b>
                 <span class="num">{fmt(j.time)} · {money(j.total)}</span>
                 <span>{isJobDone(j) ? 'Done' : crewOf(j)}</span>
@@ -234,3 +273,10 @@
     </div>
   </section>
 {/snippet}
+
+<style>
+  :global(.v2 .ev[draggable='true']) { cursor: grab; }
+  :global(.v2 .ev.dragging) { opacity: 0.45; }
+  .dropline { position: absolute; left: 2px; right: 2px; height: 0; border-top: 2px solid var(--v2-brand, #047857); z-index: 3; pointer-events: none; font-size: 10.5px; font-weight: 600; color: var(--v2-brand, #047857); padding-left: 4px; line-height: 1.6; }
+  :global(.v2 .anytime.drop) { outline: 1px dashed var(--v2-line-2, #cbd5e1); outline-offset: -3px; }
+</style>
