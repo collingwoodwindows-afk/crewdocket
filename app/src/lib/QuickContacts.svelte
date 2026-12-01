@@ -93,7 +93,7 @@
   }
 
   /* ─── Circle variant (compact rows/cards) ─── */
-  .qc-circle { gap: 4px; }
+  .qc-circle { gap: 4px; flex-wrap: nowrap; }
   .qc-circle .qc-btn {
     display: inline-flex;
     align-items: center;

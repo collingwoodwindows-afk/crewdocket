@@ -437,9 +437,9 @@
   /* Reserved slot — 3 × 28px circles + 2 × 4px gaps = 92px, held whether or
      not this client has a phone or an address. */
   .row-act {
-    flex: none;
-    width: 92px;
-    display: flex;
+  flex: none;
+  min-width: 92px;
+  display: flex;
     justify-content: flex-end;
     align-items: center;
   }

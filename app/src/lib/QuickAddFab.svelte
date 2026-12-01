@@ -167,6 +167,7 @@
        there is exactly one thing in the thumb corner at a time, and while
        something is in hand it is the bar. */
     :global(body.floating-bar) .fab-wrap { display: none; }
+    :global(body.tell-open) .fab-wrap { display: none; }
   }
 
   @media (max-width: 720px) {

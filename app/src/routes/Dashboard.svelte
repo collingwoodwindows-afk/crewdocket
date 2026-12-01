@@ -1376,7 +1376,8 @@
 
   {#if isAdmin}
     <!-- The front door to "Tell CrewDocket": one tap from home, on every screen size. -->
-    <button type="button" class="tell-door" onclick={() => navigate('/tell')}>
+    <button type="button" class="tell-door" data-span="12" onclick={() => navigate('/tell')}>
+      <span class="tell-door-i" aria-hidden="true"><Icon name="sparkle" size={18} /></span>
       <span class="tell-door-q">Tell CrewDocket what to do…</span>
       <span class="tell-door-h">Type, talk or paste a screenshot</span>
     </button>
@@ -2810,9 +2811,11 @@
   /* DAY ONE: the schedule panel is the one start on the page — its header
      ("Today's schedule · Nothing booked") said the hero's line again. */
   :global(.dash-first .panel-head) { display: none !important; }
-  .tell-door { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; appearance: none; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--line-2); border-radius: 16px; background: var(--bg-1, transparent); padding: 14px 16px; margin: 0 0 var(--s-4); min-height: 56px; }
-  .tell-door:hover { border-color: var(--ink-3); }
+  .tell-door { display: flex; align-items: center; gap: 12px; width: 100%; appearance: none; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--line-2); border-radius: var(--r-xl); background: var(--bg-1); box-shadow: var(--panel-edge); padding: 0 18px; min-height: 56px; transition: border-color .15s; }
+  .tell-door:hover { border-color: var(--accent-edge); }
   .tell-door:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .tell-door-q { color: var(--ink-0); font-size: var(--t-md, 16px); font-weight: 500; }
+  .tell-door-i { flex: none; display: inline-flex; color: var(--accent-2); }
+  .tell-door-q { flex: 1; min-width: 0; color: var(--ink-2); font-size: var(--t-md); }
   .tell-door-h { color: var(--ink-3); font-size: var(--t-xs); }
+  @media (max-width: 640px) { .tell-door-h { display: none; } }
 </style>
