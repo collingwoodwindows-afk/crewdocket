@@ -206,10 +206,8 @@
     <span class="who">
       {#if row.actorKnown}
         <b class="actor">{row.actor}</b>
-      {:else}
-        <span class="actor unknown" title="No one is stamped on this event">unknown</span>
       {/if}
-      {#if row.detail}<span class="sep" aria-hidden="true">·</span><span class="detail">{row.detail}</span>{/if}
+      {#if row.detail}{#if row.actorKnown}<span class="sep" aria-hidden="true">·</span>{/if}<span class="detail">{row.detail}</span>{/if}
     </span>
     {#if row.gap}
       <span class="gap">{row.gap}</span>

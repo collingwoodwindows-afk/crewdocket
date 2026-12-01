@@ -36,6 +36,7 @@
   // own bar in the thumb corner).
 
   import { ai } from './ai.svelte.js';
+  import ProposalCard from './ProposalCard.svelte';
   import { jobNoun } from './trades.js';
   import { store, canManage } from './store.svelte.js';
   import {
@@ -1076,21 +1077,7 @@
                can decide. -->
           {#if ai.pendingPreviews.length > 0}
             {#each ai.pendingPreviews as p (p.id)}
-              <div class="ai-preview">
-                <div class="ai-preview-head">
-                  <span class="ai-preview-tag">Confirm</span>
-                  <span class="ai-preview-action">{sentence(p.action)}</span>
-                </div>
-                <p class="ai-preview-summary">{p.summary}</p>
-                <div class="ai-preview-actions">
-                  <button class="ai-btn ai-btn-primary" type="button" disabled={ai.busy} onclick={() => confirmPreview(p.id)}>
-                    <Icon name="check" size={12} /> Confirm
-                  </button>
-                  <button class="ai-btn ai-btn-ghost" type="button" onclick={() => cancelPreview(p.id)}>
-                    Cancel
-                  </button>
-                </div>
-              </div>
+              <ProposalCard preview={p} busy={ai.busy} onconfirm={() => confirmPreview(p.id)} oncancel={() => cancelPreview(p.id)} />
             {/each}
           {/if}
 

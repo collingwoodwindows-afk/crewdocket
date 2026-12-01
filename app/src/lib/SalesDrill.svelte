@@ -86,6 +86,10 @@
   const directCut    = $derived(stats.directCut);
   const onlineRev    = $derived(stats.onlineRev);
   const directRev    = $derived(stats.directRev);
+  const onlinePct    = $derived.by(() => {
+    const t = (stats.onlineRev || 0) + (stats.directRev || 0);
+    return t > 0 ? Math.round(((stats.onlineRev || 0) / t) * 100) : 50;
+  });
   const soldCount    = $derived(stats.soldCount);
   const soldRev      = $derived(stats.soldRev);
   const pipelineCount = $derived(stats.pipelineCount);
@@ -523,7 +527,7 @@
         title={displayName}
         amount={money(Math.abs(netOwed))}
         amountSub={netOwed > 0
-          ? `you owe ${displayName} · ready ${money(commissionPaid)}${commissionOwed > 0 ? ` · ${money(commissionOwed)} AR` : ''}`
+          ? `owed to ${displayName}${commissionOwed > 0 ? ` · ${money(commissionOwed)} more once clients pay` : ''}`
           : netOwed < 0
             ? `${displayName} owes back · cash exceeds commission`
             : `square · paid up to date`}
@@ -553,12 +557,10 @@
               {#snippet children()}Settle up · pay {money(netOwed)}{/snippet}
             </Button>
           {/if}
-          <Button variant={netOwed > 0 ? 'secondary' : 'primary'} size="md" onclick={() => tab = 'pay'}>
-            {#snippet children()}Pay ledger →{/snippet}
-          </Button>
-          <Button variant="ghost" size="md" onclick={() => scope = scope === 'cy' ? 'lt' : 'cy'}>
-            {#snippet children()}{scope === 'cy' ? `Showing ${currentYear} · switch to lifetime` : `Showing lifetime · switch to ${currentYear}`}{/snippet}
-          </Button>
+          <div class="scope-seg" role="group" aria-label="Time range">
+            <button type="button" aria-pressed={scope === 'cy'} onclick={() => scope = 'cy'}>{currentYear}</button>
+            <button type="button" aria-pressed={scope === 'lt'} onclick={() => scope = 'lt'}>Lifetime</button>
+          </div>
         {/snippet}
 
         {#snippet children()}
@@ -906,16 +908,22 @@
               <h4>Online vs direct · {scope === 'cy' ? currentYear : 'lifetime'}</h4>
               <span class="sect-meta">commission split</span>
             </div>
-            <div class="stat-row stat-2">
-              <div class="stat-cell">
-                <span class="st-label">Online · {Math.round((rates?.online || 0) * 100)}%</span>
-                <span class="st-value num mono">{money(onlineCut)}</span>
-                <span class="st-sub num mono">{onlineJobs.length} done · {money(onlineRev)} gross</span>
+            <div class="split">
+              <div class="split-bar" role="img" aria-label="{onlinePct}% online, {100 - onlinePct}% direct by billed revenue">
+                <span class="split-on" style="flex-basis: {onlinePct}%"></span>
+                <span class="split-di" style="flex-basis: {100 - onlinePct}%"></span>
               </div>
-              <div class="stat-cell">
-                <span class="st-label">Direct · {Math.round((rates?.direct || 0) * 100)}%</span>
-                <span class="st-value num mono">{money(directCut)}</span>
-                <span class="st-sub num mono">{directJobs.length} done · {money(directRev)} gross</span>
+              <div class="split-legend">
+                <div class="split-side">
+                  <span class="split-k"><span class="split-dot on" aria-hidden="true"></span>Online <span class="split-rate">{Math.round((rates?.online || 0) * 100)}%</span></span>
+                  <span class="split-v num mono">{money(onlineCut)}</span>
+                  <span class="split-s num mono">{onlineJobs.length} done · {money(onlineRev)} billed · {onlinePct}%</span>
+                </div>
+                <div class="split-side end">
+                  <span class="split-k"><span class="split-dot di" aria-hidden="true"></span>Direct <span class="split-rate">{Math.round((rates?.direct || 0) * 100)}%</span></span>
+                  <span class="split-v num mono">{money(directCut)}</span>
+                  <span class="split-s num mono">{directJobs.length} done · {money(directRev)} billed · {100 - onlinePct}%</span>
+                </div>
               </div>
             </div>
           </section>
@@ -975,24 +983,21 @@
                 pipeline on the Overview tab, where they are deliberately not counted as earned.
               </p>
             {:else}
-              <div class="stat-row stat-3">
-                <div class="stat-cell">
-                  <span class="st-label">Revenue to the business</span>
-                  <span class="st-value num mono">{money(bookTotals.revenue)}</span>
-                  <span class="st-sub">contractor splits already removed</span>
+              {@const rev = Math.max(bookTotals.revenue, 1)}
+              {@const commW = Math.max(0, Math.min(100, (bookTotals.commission / rev) * 100))}
+              {@const keptW = Math.max(0, Math.min(100, (bookTotals.kept / rev) * 100))}
+              <div class="flow" role="img" aria-label="{money(bookTotals.revenue)} revenue: {money(bookTotals.kept)} kept, {money(bookTotals.commission)} commission, the rest paid to crew">
+                <div class="flow-bar" aria-hidden="true">
+                  <span class="fl-kept" style="flex-basis: {keptW}%"></span>
+                  <span class="fl-comm" style="flex-basis: {commW}%"></span>
+                  <span class="fl-crew"></span>
                 </div>
-                <div class="stat-cell">
-                  <span class="st-label">Commission on it</span>
-                  <span class="st-value num mono">{money(bookTotals.commission)}</span>
-                  <span class="st-sub">
-                    {pctOf(bookTotals.commission, bookTotals.revenue) == null ? '—' : pctOf(bookTotals.commission, bookTotals.revenue) + '% of that revenue'}
-                  </span>
-                </div>
-                <div class="stat-cell">
-                  <span class="st-label">Business kept</span>
-                  <span class="st-value num mono">{money(bookTotals.kept)}</span>
-                  <span class="st-sub">after crew and this commission</span>
-                </div>
+                <dl class="flow-legend">
+                  <div><dt>Revenue in</dt><dd class="num mono">{money(bookTotals.revenue)}</dd></div>
+                  <div><dt><span class="fl-dot kept" aria-hidden="true"></span>Business kept</dt><dd class="num mono">{money(bookTotals.kept)}</dd></div>
+                  <div><dt><span class="fl-dot comm" aria-hidden="true"></span>Commission{pctOf(bookTotals.commission, bookTotals.revenue) != null ? ` · ${pctOf(bookTotals.commission, bookTotals.revenue)}%` : ''}</dt><dd class="num mono">{money(bookTotals.commission)}</dd></div>
+                  <div><dt><span class="fl-dot crew" aria-hidden="true"></span>Crew</dt><dd class="num mono">{money(Math.max(0, bookTotals.revenue - bookTotals.kept - bookTotals.commission))}</dd></div>
+                </dl>
               </div>
             {/if}
           </section>
@@ -1144,7 +1149,7 @@
                 <span class="recap-sub">{myPayouts.length} payout{myPayouts.length === 1 ? '' : 's'}</span>
               </button>
             {/if}
-            <div class="recap-eq" aria-hidden="true">=</div>
+            {#if extrasTotal !== 0 || cashCollected > 0 || paidOut > 0}<div class="recap-eq" aria-hidden="true">=</div>{/if}
             <div class="recap-net" data-tone={netOwed > 0 ? 'amber' : netOwed < 0 ? 'red' : 'green'}>
               <span class="recap-label">{netOwed > 0 ? 'Net owed' : netOwed < 0 ? 'Owes back' : 'Square'}</span>
               <span class="recap-value mono num">{money(Math.abs(netOwed))}</span>
@@ -1645,6 +1650,70 @@
     padding: 0 var(--s-2);
   }
   .recap-net { flex: 1.3 1 160px; }
+
+  .scope-seg {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-3);
+  }
+  .scope-seg button {
+    border: 0;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
+  }
+  .scope-seg button[aria-pressed="true"] {
+    background: var(--ink-0);
+    color: var(--bg-3);
+  }
+  .scope-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .split { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-2); }
+  .split-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; }
+  .split-bar span { min-width: 6px; }
+  .split-on { background: var(--accent); border-radius: 999px 0 0 999px; }
+  .split-di { background: var(--ink-1); border-radius: 0 999px 999px 0; }
+  .split-legend { display: flex; justify-content: space-between; gap: var(--s-4); }
+  .split-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .split-side.end { align-items: flex-end; text-align: right; }
+  .split-k { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-label); font-weight: 600; color: var(--ink-1); }
+  .split-rate { font-weight: 500; color: var(--ink-3); }
+  .split-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .split-dot.on { background: var(--accent); }
+  .split-dot.di { background: var(--ink-1); }
+  .split-v { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.02em; color: var(--ink-0); line-height: 1.1; }
+  .split-s { font-size: var(--t-xs); color: var(--ink-3); }
+
+  .flow { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-2); }
+  .flow-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; background: transparent; }
+  .flow-bar span { min-width: 4px; }
+  .fl-kept { background: var(--accent); }
+  .fl-comm { background: var(--amber); }
+  .fl-crew { flex: 1 1 0; background: var(--line-2); }
+  .flow-legend { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
+  .flow-legend div { display: flex; flex-direction: column; gap: 4px; padding-left: var(--s-3); border-left: 1px solid var(--line); }
+  .flow-legend div:first-child { padding-left: 0; border-left: 0; }
+  .flow-legend dt { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-label); color: var(--ink-2); font-weight: 500; }
+  .flow-legend dd { margin: 0; font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); }
+  .flow-legend div:first-child dd { font-family: var(--font-display); font-size: var(--t-xl); letter-spacing: -0.02em; }
+  .fl-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .fl-dot.kept { background: var(--accent); }
+  .fl-dot.comm { background: var(--amber); }
+  .fl-dot.crew { background: var(--line-2); }
+  @media (max-width: 640px) {
+    .flow-legend { grid-template-columns: 1fr 1fr; }
+    .flow-legend div:nth-child(3) { padding-left: 0; border-left: 0; }
+  }
   /* Tone lives in a 6px dot on the net label — the number stays ink. */
   .recap-net .recap-label::before {
     content: '';

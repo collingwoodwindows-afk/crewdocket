@@ -9,6 +9,7 @@
   // the big, obvious door to it, linked from the home screen.
   import { onMount, tick } from 'svelte';
   import { ai } from '../lib/ai.svelte.js';
+  import ProposalCard from '../lib/ProposalCard.svelte';
   import { canManage, store } from '../lib/store.svelte.js';
   import { sidekick, watchInbox, runItem, dismissItem, loadPhones, savePhones, toE164 } from '../lib/sidekick.svelte.js';
   import { formatPhone } from '../lib/format.js';
@@ -248,11 +249,7 @@
         {#each ai.pendingPreviews as p (p.id)}
           <div class="tl-msg ai plan-ready">
             <div class="tl-who"><span class="tl-mark" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg></span>CrewDocket · plan ready</div>
-            <div class="tl-plan one"><div><span class="tl-grow"><b>{p.summary}</b></span></div></div>
-            <div class="tl-acts">
-              <button class="tl-btn p" type="button" onclick={() => confirm(p.id)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Approve</button>
-              <button class="tl-btn" type="button" onclick={() => ai.cancelPreview(p.id)}>Cancel</button>
-            </div>
+            <ProposalCard preview={p} busy={ai.busy} onconfirm={() => confirm(p.id)} oncancel={() => ai.cancelPreview(p.id)} />
           </div>
         {/each}
         {#if ai.busy}<div class="tl-msg ai thinking" aria-label="Working on it"><span></span><span></span><span></span></div>{/if}
@@ -331,7 +328,8 @@
   .tl-msg.ai { align-self: flex-start; max-width: 88%; background: var(--soft); border: 1px solid var(--line); border-bottom-left-radius: 6px; color: var(--ink); }
   .tl-msg.ai.done { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 25%, transparent); }
   .tl-msg.ai.cancelled { opacity: .55; }
-  .tl-msg.ai.plan-ready { background: var(--bg); box-shadow: var(--v2-sh2); }
+  .tl-msg.ai.plan-ready { background: transparent; border: 0; padding: 0; width: min(420px, 100%); display: flex; flex-direction: column; gap: 8px; }
+  .tl-msg.ai.plan-ready .tl-who { padding-left: 2px; }
   .tl-msg.err { border-color: color-mix(in srgb, #DC2626 35%, transparent); }
   .tl-img { display: inline-block; margin-right: 8px; font-size: 12px; opacity: .75; }
   .tl-who { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mute); margin-bottom: 8px; }
