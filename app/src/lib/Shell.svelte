@@ -86,8 +86,7 @@
     // the drawer is its only route in — which is exactly why it is here and
     // not left buried inside a campaign record.
     { path: '/drafts',    label: 'Drafts',    icon: 'edit',      group: 'Operate' },
-    { path: '/leads',     label: 'Leads',     icon: 'leads',     group: 'Sell' },
-    { path: '/quotes',    label: 'Quotes',    icon: 'quote',     group: 'Sell' },
+    { path: '/sales',     label: 'Sales',     icon: 'leads',     group: 'Sell', also: ['/leads', '/quotes'] },
     { path: '/clients',   label: 'Clients',   icon: 'clients',   group: 'Sell' },
     { path: '/crew',      label: 'Crew',      icon: 'crew',      group: 'Money' },
     // Sam-only — profit cockpit (route guards on mount via isAdminView()).
@@ -105,15 +104,13 @@
   // gets a "Commissions" tab instead of "Crew" so they can still see
   // their own payout.
   const salesNav = [
-    { path: '/dashboard', label: 'Home',       icon: 'dashboard', group: 'Operate' },
-    { path: '/calendar',  label: 'Calendar',   icon: 'calendar',  group: 'Operate' },
-    { path: '/jobs',      label: 'Jobs',       icon: 'jobs',      group: 'Operate' },
-    { path: '/comms',     label: 'Comms',      icon: 'messages',  group: 'Operate' },
-    { path: '/drafts',    label: 'Drafts',     icon: 'edit',      group: 'Operate' },
-    { path: '/leads',     label: 'Leads',      icon: 'leads',     group: 'Sell' },
-    { path: '/quotes',    label: 'Quotes',     icon: 'quote',     group: 'Sell' },
+    { path: '/dashboard', label: 'Today',      icon: 'dashboard', group: 'Daily' },
+    { path: '/schedule',  label: 'Schedule',   icon: 'calendar',  group: 'Daily', also: ['/calendar', '/jobs'] },
+    { path: '/sales',     label: 'Sales',      icon: 'leads',     group: 'Daily', also: ['/leads', '/quotes'] },
+    { path: '/comms',     label: 'Comms',      icon: 'messages',  group: 'Daily' },
+    { path: '/drafts',    label: 'Drafts',     icon: 'edit',      group: 'Daily' },
     { path: '/clients',   label: 'Clients',    icon: 'clients',   group: 'Sell' },
-    { path: '/invoices',  label: 'Invoices',   icon: 'invoices',  group: 'Money' },
+    { path: '/money',     label: 'Money',      icon: 'wallet',    group: 'Money', also: ['/invoices'] },
     { path: '/my-pay',    label: 'Commissions', icon: 'dollar',   group: 'Money' }
   ];
 
@@ -544,7 +541,7 @@
       const s = l.status;
       if (!s || s === 'new' || s === 'contacted') warmLeads++;
     }
-    return { '/jobs': due, '/invoices': unpaid, '/quotes': openQuotes, '/leads': warmLeads };
+    return { '/jobs': due, '/invoices': unpaid, '/quotes': openQuotes, '/leads': warmLeads, '/sales': openQuotes + warmLeads, '/schedule': due, '/money': unpaid };
   });
 
   // Comms badge = RED needs-reply threads (inbound-last, unresolved,

@@ -79,7 +79,7 @@ export const ARTICLES = [
     title: 'Send a quote',
     summary: 'Build it from your price book, send it by text or email, and see when it’s opened.',
     keywords: ['quote', 'estimate', 'proposal', 'send', 'accept', 'template', 'templates'],
-    open: { label: 'Open Quotes', path: '/quotes' },
+    open: { label: 'Open Sales', path: '/sales' },
     steps: [
       'Tap **Quick add** → **New quote**, or open the customer in **Clients** and tap **New quote** there. New customer? Type their name in the client box and tap **Add**.',
       'Tap services under **Add a service** — each comes in at your price. Quote the same job often? **Save as template**, and the next new quote offers it under **Start from a template**.',
@@ -235,7 +235,7 @@ export const ARTICLES = [
     title: 'Take requests online',
     summary: 'A request form for your website, Google profile and Facebook — every request lands in Leads.',
     keywords: ['request form', 'website', 'leads', 'online', 'booking', 'enquiry', 'form', 'google', 'facebook'],
-    open: { label: 'Open Leads', path: '/leads' },
+    open: { label: 'Open Sales', path: '/sales' },
     steps: [
       'Go to **Leads** → **Request form** and copy the link.',
       'Put it on your website, your Google business profile and Facebook. No website? The link is a page of its own.',
@@ -307,10 +307,9 @@ export const ROUTE_HELP = {
   '/dashboard': ['book-a-job', 'send-an-invoice', 'regular-customers'],
   '/calendar': ['book-a-job', 'move-a-rain-day', 'calendar-sync'],
   '/jobs': ['book-a-job', 'photos-and-sign-off', 'send-an-invoice'],
-  '/quotes': ['send-a-quote', 'set-your-prices'],
   '/invoices': ['send-an-invoice', 'record-a-payment'],
   '/clients': ['import-your-customers', 'customer-page', 'regular-customers'],
-  '/leads': ['request-form', 'send-a-quote'],
+  '/sales': ['send-a-quote', 'request-form', 'set-your-prices'],
   '/crew': ['add-your-crew', 'calendar-sync'],
   '/admin': ['expenses-and-profit', 'sales-tax'],
   '/settings': ['set-up-your-business', 'set-your-prices', 'keep-a-copy']
