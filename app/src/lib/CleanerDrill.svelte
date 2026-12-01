@@ -49,13 +49,14 @@
     const cash = extraType === 'add' ? (Number(extraCash) || 0) : 0;
     extraBusy = true;
     try {
-      await createCleanerExtra({
+      const made = await createCleanerExtra({
         cleanerName: displayName,
         amount: amt,
         type: extraType === 'deduct' ? 'deduct' : 'extra',
         note: extraNote || '',
         date: extraDate || null
       });
+      if (made === false) return;   // cancelled at the confirm
       // Paired cash-collected deduction — logged in the SAME action so the
       // net is right without remembering a second entry. Mirrors how the
       // away-job cash (Toronto, Dasal, Blue Mountain) already sits on the ledger.
@@ -65,7 +66,8 @@
           amount: cash,
           type: 'deduct',
           note: (extraNote ? extraNote + ' — ' : '') + 'cash collected',
-          date: extraDate || null
+          date: extraDate || null,
+          confirmed: true   // one decision, two entries
         });
       }
       toast.success(
@@ -91,7 +93,7 @@
     const snapshot = (store.cleanerExtras || []).find(e => e?.id === extraId) || null;
     delBusyId = extraId;
     try {
-      await deleteCleanerExtra(extraId);
+      if ((await deleteCleanerExtra(extraId)) === false) return;
       toast.undo('Adjustment removed', () => restoreCleanerExtra(snapshot),
         { undoVerb: 'put the adjustment back' });
     } catch (e) {

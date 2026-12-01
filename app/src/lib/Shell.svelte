@@ -17,6 +17,7 @@
   import ActionMenu from './ActionMenu.svelte';
   import { guide } from './guideState.svelte.js';
   import { toolbarItems } from './quickAdd.js';
+  import MoneyConfirm from './MoneyConfirm.svelte';
   // The overlay kernel — the more-sheet is a real layer like every other:
   // it takes a scroll-lock ticket, joins the dismissal stack, traps Tab and
   // leaves through the shared exit ghost. No parallel machinery.
@@ -1063,6 +1064,9 @@
     </div>
   </div>
 {/if}
+
+<!-- Every money action asks first (lib/moneyConfirm.svelte.js). -->
+<MoneyConfirm />
 
 <style>
   .shell {

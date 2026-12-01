@@ -417,7 +417,7 @@
     if (etBusy || !row?.match) return;
     etBusy = true;
     try {
-      await markInvoicePaid(row.match.id, 'etransfer');
+      if ((await markInvoicePaid(row.match.id, 'etransfer')) === false) return;
       etDone = new Set(etDone).add(row.match.id);
       toast.success('Invoice #' + row.match.num + ' marked paid by e-transfer');
     } catch (e) {
@@ -428,12 +428,14 @@
     if (etBusy) return;
     const rows = etSafe;
     if (rows.length === 0) return;
+    const { confirmMoney } = await import('../lib/moneyConfirm.svelte.js');
+    if (!(await confirmMoney({ title: `Mark ${rows.length} matched invoice${rows.length === 1 ? '' : 's'} paid by e-transfer?`, body: rows.map((r) => '#' + r.match.num).join(', '), confirmLabel: 'Yes, mark paid' }))) return;
     etBusy = true;
     const done = new Set(etDone);
     let n = 0;
     try {
       for (const r of rows) {
-        await markInvoicePaid(r.match.id, 'etransfer');
+        await markInvoicePaid(r.match.id, 'etransfer', { confirmed: true });
         done.add(r.match.id);
         n++;
       }
@@ -506,9 +508,11 @@
   async function bulkMarkPaid() {
     if (!selectedCount) return;
     const ids = Array.from(selected);
+    const { confirmMoney } = await import('../lib/moneyConfirm.svelte.js');
+    if (!(await confirmMoney({ title: `Mark ${ids.length} invoice${ids.length === 1 ? '' : 's'} paid?`, body: `${money(selectedTotal)} total.`, confirmLabel: 'Yes, mark paid' }))) return;
     let done = 0, failed = 0;
     for (const id of ids) {
-      try { await markInvoicePaid(id); done++; }
+      try { await markInvoicePaid(id, 'cash', { confirmed: true }); done++; }
       catch (e) { failed++; console.error('[invoices] bulk mark-paid failed for #' + id, e); }
     }
     // Never report a silent all-fail as success. When every write bounced

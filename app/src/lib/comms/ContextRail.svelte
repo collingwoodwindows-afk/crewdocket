@@ -744,7 +744,7 @@
       ccpOpen = true;
       return;
     }
-    try { await markJobPaid(jobId, method); toast.success(`Paid · ${method}`); }
+    try { if ((await markJobPaid(jobId, method)) !== false) toast.success(`Paid · ${method}`); }
     catch (e) { toast.error(actionFailed('mark the job paid', e)); }
   }
   async function inlineMarkInvoicePaid(invId, method) {
@@ -759,7 +759,7 @@
       ccpOpen = true;
       return;
     }
-    try { await markInvoicePaid(invId, method); toast.success(`Invoice paid · ${method}`); }
+    try { if ((await markInvoicePaid(invId, method)) !== false) toast.success(`Invoice paid · ${method}`); }
     catch (e) { toast.error(actionFailed('mark the invoice paid', e)); }
   }
   async function ccpResolve(collector) {
@@ -767,12 +767,10 @@
     ccpPending = null;
     if (!pending) return;
     try {
-      if (pending.kind === 'job') {
-        await markJobPaid(pending.id, 'cash', { cashCollector: collector || null });
-      } else {
-        await markInvoicePaid(pending.id, 'cash', { cashCollector: collector || null });
-      }
-      toast.success(collector ? `Paid · cash · ${collector} collected` : 'Paid · cash');
+      const out = pending.kind === 'job'
+        ? await markJobPaid(pending.id, 'cash', { cashCollector: collector || null })
+        : await markInvoicePaid(pending.id, 'cash', { cashCollector: collector || null });
+      if (out !== false) toast.success(collector ? `Paid · cash · ${collector} collected` : 'Paid · cash');
     } catch (e) { toast.error(actionFailed('record the cash payment', e)); }
   }
 

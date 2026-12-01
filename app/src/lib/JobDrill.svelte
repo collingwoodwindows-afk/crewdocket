@@ -265,7 +265,8 @@
     slowStep = null;
     const slowTimer = setTimeout(() => { if (busy === step) slowStep = { step, label }; }, 6000);
     try {
-      await fn();
+      const out = await fn();
+      if (out === false) return false;   // cancelled at a confirm
       if (failed?.step === step) failed = null;
       if (okMsg) toast.success(okMsg);
       return true;

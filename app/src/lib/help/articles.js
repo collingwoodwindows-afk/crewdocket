@@ -157,7 +157,7 @@ export const ARTICLES = [
       'The customer opens a page with the invoice, how to pay you, and the job photos.',
       '**Print / Save PDF** gives you a paper or PDF copy.'
     ],
-    tips: ['Turn on card payments in **Settings → Card payments** and any invoice can carry a Pay by card link. E-transfer details always show too.']
+    tips: ['Turn on **Card payments** in **Settings** and any invoice can carry a Pay by card link. E-transfer details always show too.']
   },
   {
     slug: 'record-a-payment', group: 'Getting paid',

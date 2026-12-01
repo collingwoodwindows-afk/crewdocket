@@ -51,7 +51,7 @@ export async function execute(action, input) {
       return { message: `Quote #${num} drafted`, open: () => openQuote(num) };
     }
     case 'mark_invoice_paid': {
-      await markInvoicePaid(input.invoiceId, input.method);
+      await markInvoicePaid(input.invoiceId, input.method, { confirmed: true });   // the AI card was the confirm
       return { message: `Bill #${input.num} marked paid` };
     }
     case 'send_text': {

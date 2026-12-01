@@ -377,8 +377,12 @@ console.log(JSON.stringify(counts, null, 2));
 //   272358  2026-11-30  +64 B: the hash-noise allowance again. 272294 was a
 //                       bare reading with none; the next build with no
 //                       boot-path source change read 272309.
-const BOOT_BUDGET_GZ = 272358;
-const BOOT_BUDGET_DATE = '2026-11-30, /tell route (+47 B net) + 64 B hash-noise allowance';
+//   277040  2026-12-01  v0 redesign (light v2 theme, shell, Today) landed at
+//                       275980 with no ceiling change; +995 B for the money
+//                       confirm guard in store.svelte.js (every paid/unpaid/
+//                       payout/crew-cash write asks first). Measured 276975.
+const BOOT_BUDGET_GZ = 277040;
+const BOOT_BUDGET_DATE = '2026-12-01, v0 redesign + money confirms (+64 B hash-noise allowance)';
 const BOOT_BUDGET_SLACK = 0.95;
 const CUSTOMER_BRANCH = ['PublicApp', 'QuotePublic', 'InvoicePublic'];
 const BUILT = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');

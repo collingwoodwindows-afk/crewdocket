@@ -324,7 +324,7 @@
     if (!inv || !email || depositBusy) return;
     depositBusy = true;
     try {
-      await markInvoicePaid(inv.id, 'etransfer');
+      if ((await markInvoicePaid(inv.id, 'etransfer')) === false) return;   // cancelled
     } catch (err) {
       toast.error(actionFailed('mark invoice #' + inv.num + ' paid', err));
       return;

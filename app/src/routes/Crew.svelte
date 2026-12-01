@@ -466,6 +466,7 @@
     backfillBusy = true;
     try {
       const s = await backfillCashCollectors();
+      if (!s) return;   // cancelled at the confirm
       if (s.jobsFixed === 0) {
         toast.info('No cash to backfill — every cash job already has a collector.');
       } else {

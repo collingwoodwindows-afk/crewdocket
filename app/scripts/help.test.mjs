@@ -76,7 +76,7 @@ ok(ARTICLES.filter((a) => a.crew).every((a) => ['/calendar', '/jobs', '/dashboar
 // ── Only what's live ──────────────────────────────────────────────────────
 const all = ARTICLES.map((a) => [a.title, a.summary, ...a.steps, ...a.tips].join(' ')).join(' ');
 ok(!/\bAI\b|assistant|scan (a|the) receipt|snap to quote|Ask CrewDocket/i.test(all), 'no AI features until they are switched on for everyone');
-ok(/coming soon/i.test(article('send-an-invoice').tips.join(' ')), 'card payments say they are coming, not that they work');
+ok(/Card payments\*\* in \*\*Settings/.test(article('send-an-invoice').tips.join(' ')) && !/coming soon/i.test(article('send-an-invoice').tips.join(' ')), 'card payments: live since 2026-11-30, and the guide says where to turn them on');
 ok(!/business number/i.test(all), 'texting from a business number is not live; the guides do not promise it');
 
 // ── Search finds the obvious guide ────────────────────────────────────────
@@ -120,8 +120,10 @@ for (const p of HELP_PAGES) {
   if (existsSync(f)) ok(unstamp(read(f)) === unstamp(page(p)), `site/${p.file} is current — run node site/scripts/build-help.mjs`);
 }
 const { homeNews } = await import('../../site/scripts/build-help.mjs');
-const home = unstamp(read(join(ROOT, 'site', 'index.html'))).split('\r\n').join('\n');
-ok(home.includes(unstamp(homeNews())), 'the home page shows the newest updates — run node site/scripts/build-help.mjs');
+// The home page is the v0 landing (landing/, a Next static export) since
+// 2026-12-01; it has no news strip. What's-new keeps the updates.
+void homeNews;
+ok(existsSync(join(ROOT, 'site', 'whats-new.html')), 'the updates live on whats-new.html');
 const sitemap = read(join(ROOT, 'site', 'sitemap.xml'));
 for (const p of HELP_PAGES) ok(sitemap.includes(`<loc>https://crewdocket.com/${p.slug}</loc>`), `sitemap lists /${p.slug}`);
 

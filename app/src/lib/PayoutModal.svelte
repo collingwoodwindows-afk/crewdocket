@@ -93,6 +93,7 @@
         note,
         date
       });
+      if (record === false) return;   // cancelled at the confirm
       try { localStorage.setItem(LAST_METHOD_KEY, method); } catch (_) {}
       toast.success(`Paid ${money(amt)} to ${crewMember} (${method})`);
       open = false;

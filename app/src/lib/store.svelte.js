@@ -91,6 +91,7 @@ import { serviceTitleLabel, serviceNoun, defaultJobHours, defaultService as trad
 import { publicBusinessSnapshot } from './business.js';
 import { isEmptyDraft } from './quoteDraft.js';
 import { SvelteMap } from 'svelte/reactivity';
+import { confirmMoney } from './moneyConfirm.svelte.js';
 
 // The service name stamped on NEW rows (jobs, plans, invoice lines) when the
 // caller gives none: the business's trade default. It is data, not a label —
@@ -2560,8 +2561,15 @@ export async function markJobDone(id, { payMethod = null, cashCollector = null, 
  * re-marked from cash to e-Transfer stops counting toward that cleaner's
  * cash-collected total. An unknown id is a no-op.
  */
+const _payWord = (m) => ({ cash: 'cash', etransfer: 'e-transfer', 'e-transfer': 'e-transfer', cheque: 'cheque', card: 'card' }[String(m || '').toLowerCase()] || String(m || 'cash'));
+const _$ = (n) => '$' + (Number(n) || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const _who = (row) => row?.clientName || (store.clients || []).find((c) => c.id === row?.clientId)?.name || 'this customer';
 export async function markJobPaid(id, payMethod = 'cash', opts = {}) {
   const { cashCollector = null } = opts;
+  if (!opts.confirmed) {
+    const j = (store.jobs || []).find((x) => x.id === id);
+    if (!(await confirmMoney({ title: `Mark ${_who(j)} paid?`, body: `${j ? _$(j.total) + ' · ' : ''}${_payWord(payMethod)}${cashCollector ? ' · collected by ' + cashCollector : ''}. This also marks the invoice paid.`, confirmLabel: 'Yes, mark paid' }))) return false;
+  }
   await patchData((raw) => {
     const job = (raw.jobs || []).find(j => j.id === id);
     if (!job) return {};
@@ -2611,7 +2619,11 @@ export async function markJobPaid(id, payMethod = 'cash', opts = {}) {
  * removes the amount from that cleaner's cash-collected total, which is what
  * makes netOwed correct again.
  */
-export async function unmarkJobPaid(id) {
+export async function unmarkJobPaid(id, opts = {}) {
+  if (!opts.confirmed) {
+    const j = (store.jobs || []).find((x) => x.id === id);
+    if (!(await confirmMoney({ title: `Mark ${_who(j)} unpaid?`, body: 'The job and its invoice go back to owing.', confirmLabel: 'Yes, mark unpaid', danger: true }))) return false;
+  }
   await patchData((raw) => {
     const job = (raw.jobs || []).find(j => j.id === id);
     if (!job) return {};
@@ -2659,7 +2671,11 @@ export async function unmarkJobPaid(id) {
  * GUARANTEES: an unknown id is a no-op; an invoice with no linked job leaves
  * `jobs` untouched rather than rewriting it.
  */
-export async function unmarkInvoicePaid(id) {
+export async function unmarkInvoicePaid(id, opts = {}) {
+  if (!opts.confirmed) {
+    const inv = (store.invoices || []).find((x) => x.id === id);
+    if (!(await confirmMoney({ title: `Mark invoice${inv?.num ? ' #' + inv.num : ''} unpaid?`, body: `${_who(inv)} goes back to owing.`, confirmLabel: 'Yes, mark unpaid', danger: true }))) return false;
+  }
   await patchData((raw) => {
     const inv = (raw.invoices || []).find(i => i.id === id);
     if (!inv) return {};
@@ -2982,6 +2998,10 @@ export async function markInvoiceSent(id, via) {
  * An empty `chase` object is never minted; only an existing one is closed.
  */
 export async function markInvoicePaid(id, payMethod = 'cash', opts = {}) {
+  if (!opts.confirmed) {
+    const inv = (store.invoices || []).find((x) => x.id === id);
+    if (!(await confirmMoney({ title: `Mark invoice${inv?.num ? ' #' + inv.num : ''} paid?`, body: `${_who(inv)}${inv ? ' · ' + _$(inv.grand ?? inv.total) : ''} · ${_payWord(payMethod)}.`, confirmLabel: 'Yes, mark paid' }))) return false;
+  }
   // `paidAt` lets a caller stamp the day the money ACTUALLY moved rather than
   // the moment the row was reconciled. The e-transfer matcher settles an
   // invoice days after the deposit landed; without this the receipt the
@@ -3115,7 +3135,20 @@ export async function markInvoicePaid(id, payMethod = 'cash', opts = {}) {
  * @returns { jobsFixed, invoicesFixed, totalCash, byCleaner } — the tally from
  *          the LAST builder run, i.e. what actually went to the server.
  */
-export async function backfillCashCollectors() {
+export async function backfillCashCollectors(opts = {}) {
+  if (!opts.confirmed) {
+    // Say exactly what is about to be attributed, from what's on screen now.
+    const by = {};
+    let n = 0;
+    for (const j of store.jobs || []) {
+      if (String(j.payMethod || '').toLowerCase() === 'cash' && isJobDone(j) && isJobPaid(j) && String(j.cleaner || '').trim() && !String(j.cashCollector || '').trim()) {
+        by[j.cleaner] = (by[j.cleaner] || 0) + (Number(j.total) || 0); n++;
+      }
+    }
+    if (!n) return { jobsFixed: 0, invoicesFixed: 0, totalCash: 0, byCleaner: {} };
+    const who = Object.entries(by).map(([c, v]) => `${c} ${_$(v)}`).join(', ');
+    if (!(await confirmMoney({ title: `Mark ${n} cash job${n === 1 ? '' : 's'} as collected by the crew?`, body: `${who}. That cash then counts against what you owe them.`, confirmLabel: 'Yes, attribute it' }))) return null;
+  }
   // The tally is ASSIGNED per builder run, never accumulated across runs.
   // patchData runs the builder at least twice (once to paint, once per
   // transaction attempt), so `summary.jobsFixed += 1` inside it counted every
@@ -3332,11 +3365,12 @@ export async function stampChase(kind, id, fields = {}) {
  * to cents on the way in. Rejects a zero, negative or non-finite amount.
  * @throws if crewMember is missing or amount isn't a positive number.
  */
-export async function createPayoutRecord({ crewMember, amount, method = 'e-Transfer', note = '', date = null } = {}) {
+export async function createPayoutRecord({ crewMember, amount, method = 'e-Transfer', note = '', date = null, confirmed = false } = {}) {
   const amt = Number(amount);
   if (!crewMember || !Number.isFinite(amt) || amt <= 0) {
     throw new Error('createPayoutRecord: crewMember + positive amount required');
   }
+  if (!confirmed && !(await confirmMoney({ title: `Record ${_$(amt)} paid to ${crewMember}?`, body: `By ${method}. This lowers what you owe ${crewMember}.`, confirmLabel: 'Yes, record it' }))) return false;
   const nowIso  = new Date().toISOString();
   const who     = viewerName();
   // THE OPERATOR'S CALENDAR DAY, not UTC's. `nowIso.slice(0,10)` stamped every
@@ -3420,8 +3454,9 @@ export async function markPayoutAsCutoff(payoutId, isCutoff = true) {
  * rewriting the adjustment ledger. netOwed moves by that amount immediately.
  * @throws if the id isn't found.
  */
-export async function deleteCleanerExtra(extraId) {
+export async function deleteCleanerExtra(extraId, opts = {}) {
   if (!extraId) throw new Error('deleteCleanerExtra: id required');
+  if (!opts.confirmed && !(await confirmMoney({ title: 'Remove this pay adjustment?', body: 'It comes off the crew member\u2019s pay.', confirmLabel: 'Yes, remove it', danger: true }))) return false;
   await patchData((raw) => {
     const arr = Array.isArray(raw.cleanerExtras) ? raw.cleanerExtras : [];
     const next = arr.filter(e => e?.id !== extraId);
@@ -3462,11 +3497,12 @@ export async function restoreCleanerExtra(snapshot) {
  * be an invisible row in a ledger people reconcile by eye).
  * @throws if cleanerName is missing or amount is zero / non-finite.
  */
-export async function createCleanerExtra({ cleanerName, amount, type = 'extra', note = '', date = null } = {}) {
+export async function createCleanerExtra({ cleanerName, amount, type = 'extra', note = '', date = null, confirmed = false } = {}) {
   const amt = Number(amount);
   if (!cleanerName || !Number.isFinite(amt) || amt === 0) {
     throw new Error('createCleanerExtra: cleanerName + non-zero amount required');
   }
+  if (!confirmed && !(await confirmMoney({ title: `${amt > 0 ? 'Add' : 'Take off'} ${_$(Math.abs(amt))} ${amt > 0 ? 'to' : 'from'} ${cleanerName}\u2019s pay?`, body: note ? `\u201c${note}\u201d` : '', confirmLabel: 'Yes, do it' }))) return false;
   const nowIso = new Date().toISOString();
   const who    = viewerName();
   // Operator calendar day — the SAME rule createPayoutRecord uses. These two

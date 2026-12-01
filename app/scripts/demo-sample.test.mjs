@@ -38,7 +38,7 @@ ok(/dispatchEvent\(new CustomEvent\('demo:about'\)\)\}>Sample<\/button>/.test(re
 
 const seed = read('app/src/lib/seed.js');
 ok(/demoWorkspaceSeed/.test(seed), 'the demo seed exists');
-ok(/href="https:\/\/crewdocket-demo\.web\.app\/">Try a sample business<\/a>/.test(read('site/index.html')), 'the home page offers it');
+ok(/https:\/\/crewdocket-demo\.web\.app\//.test(read('landing/components/landing/site-footer.tsx')) && /crewdocket-demo\.web\.app/.test(read('site/index.html')), 'the home page offers it');
 
 console.log(`demo sample: ${pass} passed, ${fail} failed`);
 if (fail) { for (const f of failures) console.log('  ✗ ' + f); process.exit(1); }

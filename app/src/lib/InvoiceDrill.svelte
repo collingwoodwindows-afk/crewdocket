@@ -391,7 +391,7 @@
     }
     busy = 'paid';
     haptic(HAPTIC.commit);
-    try { await markInvoicePaid(invoiceId, method); toast.success(`Paid · ${payMethodLabel(method)}`); }
+    try { if ((await markInvoicePaid(invoiceId, method)) !== false) toast.success(`Paid · ${payMethodLabel(method)}`); }
     catch (e) { toast.error(actionFailed('mark this invoice paid', e)); }
     finally { busy = null; }
   }
@@ -403,16 +403,15 @@
   async function onCashCollected(collector) {
     busy = 'paid';
     try {
-      await markInvoicePaid(invoiceId, pendingPayMethod || 'cash', { cashCollector: collector || null });
-      toast.success(collector ? `Paid · cash · ${collector} collected` : 'Paid · cash');
+      if ((await markInvoicePaid(invoiceId, pendingPayMethod || 'cash', { cashCollector: collector || null })) !== false)
+        toast.success(collector ? `Paid · cash · ${collector} collected` : 'Paid · cash');
     } catch (e) { toast.error(actionFailed('record the cash payment', e)); }
     finally { busy = null; pendingPayMethod = null; }
   }
   async function doUnmarkPaid() {
     busy = 'paid';
     try {
-      await unmarkInvoicePaid(invoiceId);
-      toast.success('Marked unpaid — job updated too');
+      if ((await unmarkInvoicePaid(invoiceId)) !== false) toast.success('Marked unpaid — job updated too');
     } catch (e) { toast.error(actionFailed('mark this invoice unpaid', e)); }
     finally { busy = null; }
   }

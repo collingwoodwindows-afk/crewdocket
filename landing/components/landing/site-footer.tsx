@@ -75,6 +75,11 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
+              <a href="https://crewdocket-demo.web.app/" className="hover:text-foreground">
+                Try a sample business
+              </a>
+            </li>
+            <li>
               <a href="https://crewdocket.com/free-invoice-maker" className="hover:text-foreground">
                 Free invoice maker
               </a>
