@@ -655,7 +655,7 @@ export function previewFor(name, input, ctx) {
 }
 
 /** The first turn of a conversation: who the business is and what today is (written once; never edited). */
-export function contextLine({ business, trade, today, timeZone, crew, role }) {
+export function contextLine({ business, trade, today, timeZone, crew, role, autoText }) {
   const wd = new Date(today + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'long', timeZone: 'UTC' });
-  return `[Context: ${business || 'The business'}${trade ? ' — ' + trade : ''}. Today is ${wd} ${today} (${timeZone || 'America/Toronto'}). I'm the ${role || 'owner'}.${crew && crew.length ? ' Crew: ' + crew.join(', ') + '.' : ''}]`;
+  return `[Context: ${business || 'The business'}${trade ? ' — ' + trade : ''}. Today is ${wd} ${today} (${timeZone || 'America/Toronto'}). I'm the ${role || 'owner'}.${crew && crew.length ? ' Crew: ' + crew.join(', ') + '.' : ''}${autoText ? ' Auto confirmation text: on.' : ''}]`;
 }

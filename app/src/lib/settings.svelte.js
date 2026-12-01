@@ -851,6 +851,25 @@ const CORE_SPECS = Object.freeze([
     retroRisk: 'none',
     retroNote: 'Only affects replies that arrive from now on.',
     conflictsWith: 'FORWARD_INBOUND in the function environment, which still wins as a kill switch'
+  },
+  {
+    // Off by default (Sam, 2026-12-01: "prob don't need that, maybe make it
+    // an option"). On: when the assistant books from a customer conversation
+    // it also drafts the confirmation text on the same Confirm. Off: it only
+    // does that when asked ("book her and text her"). Nothing is ever sent
+    // without the Confirm tap either way.
+    path: 'ai.autoConfirmText',
+    label: 'Assistant drafts a confirmation text when it books',
+    help: 'When you send the assistant a customer conversation to book, it also gets a short "see you Thursday at 10" text ready on the same Confirm. Off: it only drafts a text when you ask.',
+    kind: 'toggle', min: null, max: null,
+    default: false,
+    group: 'comms',
+    sensitivity: 'ops',
+    affects: 'Whether the assistant adds a confirmation text card next to a booking it prepares from a conversation.',
+    frozenBy: null,
+    retroRisk: 'none',
+    retroNote: 'Only affects what the assistant prepares from now on.',
+    conflictsWith: null
   }
 ]);
 

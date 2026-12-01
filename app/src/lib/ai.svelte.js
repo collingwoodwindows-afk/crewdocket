@@ -118,7 +118,7 @@ function createAi() {
     const lead = [];
     if (!api.length) {
       const b = store.settings?.business || {};
-      lead.push({ type: 'text', text: contextLine({ business: businessName(), trade: tradeName(), today: todayISO(), timeZone: b.timeZone, crew: (store.cleaners || []).map((c) => c.name), role: store.currentUser?.role === 'owner' ? 'owner' : (viewerName() || 'office') }) });
+      lead.push({ type: 'text', text: contextLine({ business: businessName(), trade: tradeName(), today: todayISO(), timeZone: b.timeZone, crew: (store.cleaners || []).map((c) => c.name), role: store.currentUser?.role === 'owner' ? 'owner' : (viewerName() || 'office'), autoText: store.settings?.ai?.autoConfirmText === true }) });
     }
     if (notes.length) { lead.push({ type: 'text', text: `[Since my last message: ${notes.join(' ')}]` }); notes = []; }
     pushUser([...lead, ...imgBlocks, { type: 'text', text: text || 'What do you see in this?' }]);
