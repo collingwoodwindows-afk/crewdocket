@@ -797,101 +797,46 @@
        + the reports drill. CARBON: no brass in chrome — accents are cobalt,
        semantic green/amber live only in small chips below. -->
   {#if !crewEmpty}
-  <header class="command-band" data-span="12">
-    <div class="cb-main">
-      <div class="cb-eyebrow-row">
-        <span class="eyebrow">{isAdmin ? 'Payday' : 'Crew'} · {crewKpis.crewSize} crew · {crewKpis.workingToday} working today</span>
+  <header class="cw-hero v2" data-span="12">
+    <div class="cw-lead">
+      <p class="cw-eyebrow"><Icon name="crew" size={14} />{isAdmin ? 'Payday' : 'Crew'} · {crewKpis.crewSize} crew · {crewKpis.workingToday} working today</p>
+      {#if !crewHasHistory}
+        <h1 class="cw-money cw-state">{crewLoading ? 'Opening the ledger…' : 'No pay history yet'}</h1>
+        <p class="cw-sub">{crewLoading ? 'Loading crew pay…' : 'Pay, cash collected and settle-ups land here as the first jobs get done.'}</p>
+      {:else}
+        <h1 class="cw-money num" class:clear={crewKpis.totalOwed === 0}><AnimatedNumber value={crewKpis.totalOwed} format={money} /></h1>
+        <p class="cw-sub">
+          {crewKpis.totalOwed > 0 ? 'Owed to the crew right now.' : crewKpis.totalPaidOut > 0 ? 'All square with the crew.' : 'Nothing owed to the crew yet.'}
+          {#if crewTrend != null}<span class="cw-delta" class:up={crewTrend > 0} class:down={crewTrend < 0}>Crew pay {(Math.round(crewTrend) > 0 ? '+' : '') + Math.round(crewTrend)}% vs last week</span>{/if}
+        </p>
+      {/if}
+      <div class="cw-acts">
         {#if isAdmin}
-          <button class="hero-pill cb-pill" type="button" onclick={copyPaydaySummary} aria-label="Copy payday summary for texting the crew">
-            <Icon name="messages" size={12} /> Copy payday summary
-          </button>
-          <button class="hero-pill cb-pill" type="button" onclick={openOwner} aria-label="Open your profit and loss">
-            Profit &amp; loss <Icon name="arrow-right" size={12} />
-          </button>
-          <!-- Same two actions, folded. On a phone the pills wrapped onto
-               their own line and pushed the hero money below the fold; the
-               overflow menu (which is a bottom sheet on touch) puts them a
-               thumb-reach away instead. CSS decides which one renders — the
-               menu is display:none above the phone breakpoint. -->
-          <span class="cb-more"><ActionMenu items={bandActions} align="right" label="More payday actions" /></span>
+          <button class="cw-primary" type="button" onclick={copyPaydaySummary} aria-label="Copy payday summary for texting the crew"><Icon name="messages" size={16} />Copy payday summary</button>
+          <button class="cw-ghost" type="button" onclick={openOwner}>Profit &amp; loss<Icon name="arrow-right" size={14} /></button>
         {/if}
+        <button class="cw-ghost" type="button" onclick={openReports} aria-label="Open reports period switcher"><Icon name="building" size={14} />Reports</button>
       </div>
-      <div class="cb-money-row">
-        {#if !crewHasHistory}
-          <!-- No ledger yet — the slot names the state instead of asserting
-               "$0.00" in the all-square green (see crewHasHistory above). -->
-          <span class="cb-money cb-money-state">{crewLoading ? 'Opening the ledger…' : 'No pay history yet'}</span>
-        {:else}
-          <span class="cb-money" class:cb-money-green={crewKpis.totalOwed === 0}>
-            <AnimatedNumber value={crewKpis.totalOwed} format={money} />
-          </span>
-        {/if}
-        {#if crewTrend != null}
-          <span class="hero-delta" class:up={crewTrend > 0} class:down={crewTrend < 0} class:flat={crewTrend === 0}>
-            <!-- Whole percent, in words: '-32.4% wk/wk' was shorthand and a decimal nobody acts on. -->
-            <!-- Says what moved: beside "owed now" a bare "-47%" read as the
-                 debt halving. It is crew pay earned, 7 days vs the 7 before. -->
-            crew pay {(Math.round(crewTrend) > 0 ? '+' : '') + Math.round(crewTrend)}% vs last week
-          </span>
-        {/if}
-      </div>
-      <p class="cb-sub">
-        {#if !crewHasHistory}
-          {crewLoading ? 'Loading crew pay…' : 'Pay, cash collected and settle-ups land here as the first jobs get done.'}
-        {:else}
-          <!-- "All square" is a settling's result; with nothing ever paid out
-               it was claiming one that never happened. -->
-          <!-- Three facts. Inline they wrapped on a phone and left a "·"
-               hanging at the end of the first line; there each takes a line. -->
-          <span class="cb-fact">{crewKpis.totalOwed > 0 ? 'Owed to the crew now' : crewKpis.totalPaidOut > 0 ? 'All square with the crew' : 'Nothing owed to the crew yet'}</span>{#if crewKpis.totalCash > 0}<span class="cb-sep">{' · '}</span><span class="cb-fact nw">{money(crewKpis.totalCash)} cash in crew hands</span>{/if}<span class="cb-sep">{' · '}</span><span class="cb-fact nw">{money(heroValue)} {heroLabel.toLowerCase()}</span>
-        {/if}
-      </p>
     </div>
 
-    <div class="cb-side">
+    <div class="cw-ledger" aria-label="Crew money overview">
       {#if crewToday.n > 0}
-        <!-- ZERO CHARTS. The 108px completion dial that used to sit here was
-             the last graph on this page and the last one in routes/ — an SVG
-             donut spending a third of the header to carry ONE percentage the
-             text below it already stated exactly.
-             The phone reading was written months ago and is the whole
-             argument: the fact needed one text row, and the desktop was
-             paying 108px for the same sentence. So the phone reading is now
-             the ONLY reading, at every width. Nothing is lost — same number,
-             same source, same guard (a "0% done" ring over zero jobs is a
-             reading of nothing, so this still waits for the first job).
-             Same verdict already applied to the 12-week trace below, to
-             Admin's sparklines (Admin.svelte:481) and to the Dashboard hero
-             trend: the numbers are the product. -->
-        <p class="ring-line"><strong class="num">{crewToday.done} of {crewToday.n}</strong> crew job{crewToday.n === 1 ? '' : 's'} done today</p>
+        <div class="cw-today">
+          <div class="cw-today-top"><span>Today</span><b class="num">{crewToday.done} of {crewToday.n} done</b></div>
+          <span class="cw-track"><span style="width:{Math.round((crewToday.done / crewToday.n) * 100)}%"></span></span>
+        </div>
       {/if}
-      <div class="cb-trend">
-        <!-- The 12-week header trace is gone (axis-less decoration — the
-             owner's verdict on unread squiggles). The trend FACT survives as
-             the delta chip on the money row, which crewWeekly still feeds;
-             the week-by-week series lives in Reports, one tap away. -->
-        <button class="hero-reports" type="button" onclick={openReports} aria-label="Open reports period switcher">
-          <span class="hr-label"><Icon name="building" size={12} /> Reports</span>
-          <span class="hr-sub">Month · Quarter · YTD · Year</span>
-        </button>
-      </div>
+      {#if crewHasHistory}
+        {#each metricPanels.slice(1) as m (m.label)}
+          <div class="cw-cell">
+            <span class="cw-cl"><i class="dot {m.tone || ''}"></i>{m.label}</span>
+            <b class="num">{m.value}</b>
+            {#if m.sub}<small>{m.sub}</small>{/if}
+          </div>
+        {/each}
+      {/if}
     </div>
   </header>
-
-  <!-- ───────── The money quartet — OPEN stat row ─────────
-       Owed / ready / cash held / paid out sitting directly on the canvas
-       under the header rule, divided by vertical hairlines — an editorial
-       figures row, not a box of tiles. Metric renders tone as a label dot
-       only; the numbers stay ink. -->
-  {#if crewHasHistory}
-  <section class="money-row" data-span="12" aria-label="Crew money overview">
-    {#each metricPanels as m (m.label)}
-      <div class="money-cell">
-        <Metric label={m.label} value={m.value} sub={m.sub} tone={m.tone} delta={m.delta} />
-      </div>
-    {/each}
-  </section>
-  {/if}
   {/if}
 
   <!-- ───────── Radar callouts (admin) ─────────
@@ -2437,4 +2382,72 @@
     .cb-money { font-size: var(--t-2xl); }
     .money-row { grid-template-columns: 1fr 1fr; row-gap: var(--s-4); }
   }
+
+  /* ── v2 payday header ── */
+  .cw-hero { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: stretch; padding: 8px 0 8px; }
+  .cw-lead { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
+  .cw-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--v2-brand); }
+  .cw-money { margin: 0; font-size: clamp(48px, 6vw, 72px); line-height: 1; letter-spacing: -.045em; font-weight: 700; color: var(--v2-ink); }
+  .cw-money.clear { color: var(--v2-brand); }
+  .cw-money.cw-state { font-size: clamp(28px, 3.4vw, 40px); }
+  .cw-sub { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 16px; line-height: 1.5; color: var(--v2-mute); }
+  .cw-delta { padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--v2-soft); color: var(--v2-ink-2); }
+  .cw-delta.up { background: var(--v2-brand-soft); color: var(--v2-brand-ink); }
+  .cw-delta.down { background: var(--v2-warn-soft, var(--v2-soft)); color: var(--v2-warn); }
+  .cw-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .cw-primary, .cw-ghost { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .cw-primary { border: 0; background: var(--v2-brand); color: var(--v2-bg); box-shadow: var(--v2-sh2); }
+  .cw-primary:hover { background: var(--v2-brand-ink); }
+  .cw-ghost { border: 1px solid var(--v2-line); background: var(--v2-bg); color: var(--v2-ink); box-shadow: var(--v2-sh1); }
+  .cw-ghost:hover { border-color: var(--v2-line-2); }
+  .cw-primary:focus-visible, .cw-ghost:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
+  .cw-ledger { display: flex; flex-direction: column; background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: 20px; box-shadow: var(--v2-sh1); overflow: hidden; }
+  .cw-today { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: var(--v2-canvas); border-bottom: 1px solid var(--v2-line); }
+  .cw-today-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--v2-mute); }
+  .cw-today-top b { color: var(--v2-ink); font-weight: 650; }
+  .cw-track { display: block; height: 6px; border-radius: 99px; background: var(--v2-soft); overflow: hidden; }
+  .cw-track span { display: block; height: 100%; border-radius: 99px; background: var(--v2-brand); }
+  .cw-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--v2-line); }
+  .cw-cell:last-child { border-bottom: 0; }
+  .cw-cl { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--v2-ink-2); }
+  .cw-cell b { font-size: 20px; letter-spacing: -.02em; font-weight: 700; color: var(--v2-ink); }
+  .cw-cell small { grid-column: 1 / -1; font-size: 12.5px; color: var(--v2-mute); }
+  .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--v2-line-2); }
+  .dot.green, .dot.cobalt { background: var(--v2-brand); }
+  .dot.amber, .dot.red, .dot.gold { background: var(--v2-warn); }
+  @media (max-width: 960px) {
+    .cw-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .cw-acts > * { flex: 1 1 auto; justify-content: center; }
+  }
+
+  /* ── v2 roster ── */
+  .phead-title { font-size: 22px; font-weight: 700; letter-spacing: -.025em; color: var(--v2-ink); }
+  .add-person { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--v2-line); background: var(--v2-bg); color: var(--v2-ink); font-size: 14px; font-weight: 600; box-shadow: var(--v2-sh1); }
+  .roster-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--v2-soft); border: 0; }
+  .roster-tabs .tab-pill { border: 0; border-radius: 9px; padding: 7px 12px; background: none; font-size: 13px; font-weight: 600; color: var(--v2-mute); }
+  .roster-tabs .tab-pill.active { background: var(--v2-bg); color: var(--v2-ink); box-shadow: var(--v2-sh1); }
+  .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .crew-card { background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: 20px; box-shadow: var(--v2-sh1); overflow: hidden; transition: box-shadow .2s var(--v2-ease, ease), border-color .2s var(--v2-ease, ease); }
+  .crew-card:hover { box-shadow: var(--v2-sh2); }
+  .crew-card.is-open { border-color: var(--v2-brand); box-shadow: 0 0 0 3px var(--v2-brand-soft); }
+  .crew-card.is-seen { border-color: var(--v2-line-2); }
+  .card-open { padding: 18px 18px 14px; }
+  .card-open:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: -3px; border-radius: 20px; }
+  .card-head { gap: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 14px; font-size: 16px; font-weight: 700; color: var(--v2-bg); }
+  .avatar-live { border: 2px solid var(--v2-bg); background: var(--v2-brand); }
+  .card-name { font-size: 17px; font-weight: 650; letter-spacing: -.015em; color: var(--v2-ink); }
+  .role-chip, .rate-chip { font-size: 12.5px; color: var(--v2-mute); }
+  .today-flag { padding: 4px 10px; border-radius: 99px; background: var(--v2-brand-soft); color: var(--v2-brand-ink); font-size: 12px; font-weight: 600; }
+  .card-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .cs, .cs:last-child { align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--v2-soft); }
+  .cs-k { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--v2-mute); }
+  .cs-v { font-size: 17px; font-weight: 700; letter-spacing: -.02em; color: var(--v2-ink); }
+  .ar-tag { display: block; font-size: 11.5px; font-weight: 600; color: var(--v2-warn); }
+  .phone-row { padding: 10px 18px; border-top: 1px solid var(--v2-line); font-size: 13.5px; color: var(--v2-ink-2); }
+  .access-btn { min-height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--v2-line); background: var(--v2-bg); font-size: 13px; font-weight: 600; color: var(--v2-ink); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--v2-line); background: var(--v2-canvas); }
+  .settle-btn { flex: 1; max-width: 220px; min-height: 42px; border: 0; border-radius: 12px; background: var(--v2-brand); color: var(--v2-bg); font-size: 14px; font-weight: 600; box-shadow: var(--v2-sh2); }
+  .settle-btn:hover { background: var(--v2-brand-ink); }
+  .settle-btn:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
 </style>

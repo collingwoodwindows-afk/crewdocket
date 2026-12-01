@@ -413,6 +413,8 @@
     { key: 'archived',  label: 'Archived',  icon: 'archive' }
   ];
 
+  const PRIMARY_FOLDERS = ['inbox', 'action', 'unread', 'email'];
+
   function inFolder(t, folder) {
     if (folder === 'archived')  return !!t.archived;
     if (t.archived) return false;
@@ -1825,7 +1827,7 @@
         aria-label="Folder"
         use:keepActiveInView={{ key: activeFolder + '|' + mobilePane }}
       >
-        {#each FOLDERS as f (f.key)}
+        {#each FOLDERS.filter((f) => PRIMARY_FOLDERS.includes(f.key)) as f (f.key)}
           <button
             class="ftab"
             class:on={activeFolder === f.key}
@@ -1840,6 +1842,19 @@
             {/if}
           </button>
         {/each}
+        <label class="ftab ftab-more" class:on={!PRIMARY_FOLDERS.includes(activeFolder)}>
+          <span class="sr-only">More folders</span>
+          <select
+            value={PRIMARY_FOLDERS.includes(activeFolder) ? '' : activeFolder}
+            onchange={(e) => { if (e.currentTarget.value) setFolder(e.currentTarget.value); }}
+          >
+            <option value="" disabled>More</option>
+            {#each FOLDERS.filter((f) => !PRIMARY_FOLDERS.includes(f.key)) as f (f.key)}
+              <option value={f.key}>{f.label}{counts[f.key] ? ' · ' + counts[f.key] : ''}</option>
+            {/each}
+          </select>
+          <Icon name="chevron-down" size={14} />
+        </label>
       </div>
 
     </div>
@@ -3684,4 +3699,16 @@
   }
   :global(main) .comms-band.command-band { padding: 8px 28px 0; }
   .cmd-vitals { display: none; }
+
+  /* ── v2 folder rail: four primary folders + More ── */
+  .folder-tabs { gap: 4px; padding: 4px; border-radius: 14px; background: var(--v2-soft); box-shadow: none; width: max-content; max-width: 100%; }
+  .ftab { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--v2-mute); }
+  .ftab::after { display: none; }
+  .ftab:hover { color: var(--v2-ink); }
+  .ftab.on { background: var(--v2-bg); color: var(--v2-ink); box-shadow: var(--v2-sh1); }
+  .ftab-n { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--v2-mute); }
+  .ftab-n.warn { color: var(--v2-brand); }
+  .ftab-more { position: relative; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .ftab-more select { appearance: none; border: 0; background: none; font: inherit; color: inherit; padding-right: 2px; cursor: pointer; }
+  .ftab-more select:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 4px; border-radius: 6px; }
 </style>
