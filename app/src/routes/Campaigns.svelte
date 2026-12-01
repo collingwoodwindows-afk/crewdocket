@@ -334,7 +334,7 @@
     color: #fff;
     font: inherit; font-size: var(--t-sm); font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {

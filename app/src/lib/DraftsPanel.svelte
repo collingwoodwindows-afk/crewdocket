@@ -631,9 +631,9 @@
     display: inline-flex; align-items: center; gap: 6px;
     min-height: 44px; padding: 0 14px; border-radius: var(--r-md);
     font-size: var(--t-xs); font-weight: 700; color: var(--ink-2);
-    background: rgba(255,255,255,0.03); border: 1px solid var(--line-2);
+    background: rgba(15, 23, 42, 0.036); border: 1px solid var(--line-2);
   }
-  .df-ghost:hover, .df-chip:hover { color: var(--ink-0); background: rgba(255,255,255,0.06); }
+  .df-ghost:hover, .df-chip:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.072); }
   /* A press has to look different from a hover, and on a phone the hover
      rule never runs at all — so without this pair the only feedback for
      "Rebuild from replies" (a button that then thinks for a second or two)
@@ -643,7 +643,7 @@
      resting transition. Same trick app.css uses for the touch row dip. */
   .df-ghost, .df-chip { transition: background-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
   .df-ghost:not(:disabled):active,
-  .df-chip:active { background: rgba(255,255,255,0.10); color: var(--ink-0); transition-duration: 0s; }
+  .df-chip:active { background: rgba(15, 23, 42, 0.12); color: var(--ink-0); transition-duration: 0s; }
   .df-ghost:disabled { opacity: 0.45; cursor: default; }
 
   .df-bar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
@@ -726,10 +726,10 @@
   .df-row {
     display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
     border: 1px solid var(--line); border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
   }
   .df-row { transition: background-color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out); }
-  .df-row.is-open { border-color: var(--line-2); background: rgba(255,255,255,0.04); }
+  .df-row.is-open { border-color: var(--line-2); background: rgba(15, 23, 42, 0.048); }
   .df-row.is-empty { border-color: rgba(251,191,36,0.30); }
   .df-row.is-stale { border-color: rgba(251,191,36,0.30); }
   .df-row.is-failed { border-color: rgba(248,113,113,0.40); background: rgba(248,113,113,0.04); }
@@ -737,7 +737,7 @@
 
   .df-check {
     appearance: none; width: 26px; height: 26px; min-height: 26px; border-radius: 50%;
-    cursor: pointer; border: 1px solid var(--line-2); background: rgba(255,255,255,0.03);
+    cursor: pointer; border: 1px solid var(--line-2); background: rgba(15, 23, 42, 0.036);
     color: var(--green); display: inline-flex; align-items: center; justify-content: center;
     /* The tick is the only control on this row that decides who gets texted,
        and it was a 26px disc — a third of a fingertip. The disc STAYS 26px
@@ -761,7 +761,7 @@
      operator checks "did I actually pick the right twelve" before pressing a
      button that texts them. */
   .df-check[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-edge); }
-  .df-check:not(:disabled):active { transition-duration: 0s; background: rgba(255,255,255,0.12); }
+  .df-check:not(:disabled):active { transition-duration: 0s; background: rgba(15, 23, 42, 0.144); }
   .df-check:disabled { opacity: 0.3; cursor: default; }
 
   .df-who {
@@ -789,7 +789,7 @@
     padding: 2px 7px; border-radius: var(--r-sm);
     color: var(--ink-2); background: var(--bg-3); border: 1px solid var(--line);
   }
-  .df-tag.is-no { color: var(--ink-3); background: rgba(255,255,255,0.04); border-color: var(--line); }
+  .df-tag.is-no { color: var(--ink-3); background: rgba(15, 23, 42, 0.048); border-color: var(--line); }
   .df-tag.is-todo, .df-tag.is-stale { color: var(--ink-1); }
   .df-tag.is-todo::before, .df-tag.is-stale::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--amber); }
   .df-edited { font-size: var(--t-xs); font-weight: 600; color: var(--cwc-cobalt-2); letter-spacing: 0.04em; }
@@ -800,11 +800,11 @@
     appearance: none; cursor: pointer; text-decoration: none;
     width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
     border-radius: var(--r-sm); color: var(--ink-2);
-    background: rgba(255,255,255,0.04); border: 1px solid var(--line-2);
+    background: rgba(15, 23, 42, 0.048); border: 1px solid var(--line-2);
   }
   .df-btn { transition: background-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
-  .df-btn:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
-  .df-btn:not(:disabled):active { transition-duration: 0s; background: rgba(255,255,255,0.14); color: var(--ink-0); }
+  .df-btn:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
+  .df-btn:not(:disabled):active { transition-duration: 0s; background: rgba(15, 23, 42, 0.168); color: var(--ink-0); }
   .df-btn:disabled { opacity: 0.35; cursor: default; }
   .df-btn-go { color: var(--cwc-cobalt-2); }
 
@@ -825,7 +825,7 @@
   .df-edit textarea {
     width: 100%; resize: vertical; font: inherit; font-size: var(--t-sm); line-height: 1.55;
     padding: 10px 12px; border-radius: var(--r-sm); color: var(--ink-0);
-    background: rgba(0,0,0,0.22); border: 1px solid var(--line-2);
+    background: rgba(15, 23, 42, 0.132); border: 1px solid var(--line-2);
   }
   /* `textarea:focus { outline: none }` used to sit here, and because a class
      selector outranks app.css's `textarea:focus-visible` rule it deleted the

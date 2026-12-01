@@ -218,7 +218,7 @@
     background: var(--panel-fill);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 32px 90px rgba(0,0,0,0.66), 0 10px 30px rgba(0,0,0,0.42);
+    box-shadow: 0 32px 90px rgba(15, 23, 42, 0.132), 0 10px 30px rgba(15, 23, 42, 0.084);
     animation: khUp 220ms var(--ease-out);
   }
   @keyframes khUp { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -231,15 +231,15 @@
   .kh-head :global(svg) { color: var(--cwc-cobalt-2); }
   .kh-close {
     appearance: none; width: 34px; height: 34px; border-radius: var(--r-md);
-    background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--ink-2);
+    background: rgba(15, 23, 42, 0.048); border: 1px solid var(--line); color: var(--ink-2);
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     transition: all var(--d-fast) var(--ease-out);
   }
   /* Hover is a MOUSE treatment — ungated, iOS leaves the × lit after a tap. */
   @media (hover: hover) {
-    .kh-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.10); }
+    .kh-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.12); }
   }
-  .kh-close:active { color: var(--ink-0); background: rgba(255,255,255,0.10); }
+  .kh-close:active { color: var(--ink-0); background: rgba(15, 23, 42, 0.12); }
   .kh-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: var(--s-5); padding: var(--s-5);

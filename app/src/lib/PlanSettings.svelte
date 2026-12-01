@@ -119,7 +119,7 @@
 <style>
   .pl { display: flex; flex-direction: column; gap: var(--s-3); }
   .pl-have { display: flex; align-items: center; gap: 8px; color: var(--ink-0); font-size: var(--t-sm); }
-  .pl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green, #22c55e); flex-shrink: 0; }
+  .pl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green, #16A34A); flex-shrink: 0; }
   .pl-dot.amber { background: var(--amber); }
   .pl-dot.red { background: var(--red, #ef4444); }
   .pl-line { margin: 0; max-width: 62ch; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }

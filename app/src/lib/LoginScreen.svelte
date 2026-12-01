@@ -778,7 +778,7 @@
     border-radius: var(--r-xl);
     padding: var(--s-7) var(--s-6) var(--s-6);
     /* Overlay tier owns the shadow; the card itself stays flat. */
-    box-shadow: 0 4px 14px rgba(0,0,0,0.30), 0 32px 80px rgba(0,0,0,0.55);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06), 0 32px 80px rgba(15, 23, 42, 0.11);
     animation: cardIn var(--d-slow) var(--ease-out);
     position: relative;
     z-index: 1;
@@ -809,10 +809,10 @@
     position: relative;
     width: 34px;
     height: 34px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 23px 23px no-repeat, linear-gradient(180deg, #1F2A36, #0D141B);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 23px 23px no-repeat, linear-gradient(180deg, #F1F5F9, #EEF2F6);
     border-radius: 9px;
     flex-shrink: 0;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09), 0 1px 2px rgba(0,0,0,0.4);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108), 0 1px 2px rgba(15, 23, 42, 0.08);
   }
   .brand-wordmark {
     display: inline-flex;
@@ -970,7 +970,7 @@
     cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .lf-pw-toggle:hover:not(:disabled) { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .lf-pw-toggle:hover:not(:disabled) { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   .lf-pw-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
   /* Invisible hit rail — keeps a 44px target without a 44px visual box
      crowding the 44px-tall input. */
@@ -1039,7 +1039,7 @@
   .lf-spin {
     width: 14px;
     height: 14px;
-    border: 2px solid rgba(255,255,255,0.30);
+    border: 2px solid rgba(15, 23, 42, 0.3);
     border-top-color: #fff;
     border-radius: 50%;
     animation: spin 700ms linear infinite;
@@ -1129,7 +1129,7 @@
     padding: 0 14px;
     border-radius: var(--r-md);
     border: 1px solid var(--line-2);
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     color: var(--ink-1);
     font-size: var(--t-xs);
     font-weight: 600;
@@ -1138,7 +1138,7 @@
     white-space: nowrap;
     transition: border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .help-btn:hover { color: var(--ink-0); border-color: var(--line-3); background: rgba(255,255,255,0.05); }
+  .help-btn:hover { color: var(--ink-0); border-color: var(--line-3); background: rgba(15, 23, 42, 0.06); }
   .help-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .help-btn:disabled { opacity: 0.5; cursor: progress; }
   .help-btn-quiet { color: var(--ink-3); border-color: var(--line); background: none; font-variant-numeric: tabular-nums; }

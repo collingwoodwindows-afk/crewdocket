@@ -71,7 +71,7 @@
   .field-control {
     position: relative;
     display: flex;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
@@ -79,7 +79,7 @@
   .field-control:hover { border-color: var(--line-2); }
   .field-control:focus-within {
     border-color: var(--accent);
-    background: rgba(74, 168, 232, 0.05);
+    background: rgba(5, 150, 105, 0.05);
     box-shadow: 0 0 0 3px var(--accent-glow);
   }
   .field.has-error .field-control { border-color: var(--negative); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.20); }

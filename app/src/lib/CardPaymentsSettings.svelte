@@ -119,7 +119,7 @@
 <style>
   .cp { display: flex; flex-direction: column; gap: var(--s-3); }
   .cp-have { display: flex; align-items: center; gap: 8px; color: var(--ink-0); font-size: var(--t-sm); }
-  .cp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green, #22c55e); flex-shrink: 0; }
+  .cp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green, #16A34A); flex-shrink: 0; }
   .cp-dot.amber { background: var(--amber); }
   .cp-line { margin: 0; max-width: 62ch; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .cp-dim { color: var(--ink-3); }

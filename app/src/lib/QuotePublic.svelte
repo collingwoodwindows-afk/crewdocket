@@ -1470,7 +1470,7 @@
     border: 1px solid var(--panel-line);
     border-radius: var(--r-xl);
     background: var(--panel-fill);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     color: var(--ink-0);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "ss03";
@@ -1487,7 +1487,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     color: var(--ink-1);
     font: inherit;
@@ -1523,7 +1523,7 @@
     background: var(--accent-solid);
     position: relative;
     flex-shrink: 0;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid;
     place-items: center;
     color: #fff;
@@ -1575,12 +1575,12 @@
     background: currentColor;
     flex-shrink: 0;
   }
-  .doc-stamp[data-stage="draft"]    { color: var(--cwc-cobalt-2); background: rgba(74,168,232,0.10); border: 1px solid rgba(74,168,232,0.28); }
-  .doc-stamp[data-stage="sent"]     { color: var(--cwc-cobalt-2); background: rgba(74,168,232,0.10); border: 1px solid rgba(74,168,232,0.28); }
-  .doc-stamp[data-stage="viewed"]   { color: var(--cwc-cobalt-2); background: rgba(74,168,232,0.10); border: 1px solid rgba(74,168,232,0.28); }
+  .doc-stamp[data-stage="draft"]    { color: var(--cwc-cobalt-2); background: rgba(5, 150, 105,0.10); border: 1px solid rgba(5, 150, 105,0.28); }
+  .doc-stamp[data-stage="sent"]     { color: var(--cwc-cobalt-2); background: rgba(5, 150, 105,0.10); border: 1px solid rgba(5, 150, 105,0.28); }
+  .doc-stamp[data-stage="viewed"]   { color: var(--cwc-cobalt-2); background: rgba(5, 150, 105,0.10); border: 1px solid rgba(5, 150, 105,0.28); }
   .doc-stamp[data-stage="accepted"] { color: var(--green); background: rgba(76,183,130,0.10); border: 1px solid rgba(76,183,130,0.30); }
   .doc-stamp[data-stage="declined"] { color: var(--negative); background: rgba(221,122,110,0.10); border: 1px solid rgba(221,122,110,0.30); }
-  .doc-stamp[data-stage="expired"]  { color: var(--ink-3); background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
+  .doc-stamp[data-stage="expired"]  { color: var(--ink-3); background: rgba(15, 23, 42, 0.06); border: 1px solid var(--line); }
 
   /* Billed-to + amount band */
   .doc-billed {
@@ -1957,7 +1957,7 @@
     border-radius: var(--r-md);
     color: #fff;
     background: var(--accent-solid);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
     transition: background var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
   }
   /* No hover lift — same rule as InvoicePublic's pay button. The customer's
@@ -2162,7 +2162,7 @@
     height: 14px;
     flex-shrink: 0;
     border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.35);
+    border: 2px solid rgba(15, 23, 42, 0.35);
     border-top-color: #fff;
     animation: dacc-rot 700ms linear infinite;
   }
@@ -2246,7 +2246,7 @@
     background: var(--accent-solid);
     border: none;
     border-radius: var(--r-md);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
     transition: background var(--d-fast) var(--ease-out);
   }
   .doc-pay-cta:hover { background: var(--accent-solid-hover); }
@@ -2428,8 +2428,8 @@
 
     .doc-mark {
       background: #fff !important;
-      border: 1.5px solid #195C96 !important;
-      color: #195C96 !important;
+      border: 1.5px solid #065F46 !important;
+      color: #065F46 !important;
     }
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }
     .doc-amount, .doc-grand span:last-child, .doc-dep-row span:last-child { color: #0a4ea0 !important; }
@@ -2506,7 +2506,7 @@
     display: flex; align-items: center; justify-content: center; gap: 8px;
     border-radius: var(--r-md); color: #fff; background: var(--accent-solid);
     font-size: var(--t-base); font-weight: 600; font-variant-numeric: tabular-nums;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
   }
   .sticky-btn:hover { background: var(--accent-solid-hover); }
   .sticky-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

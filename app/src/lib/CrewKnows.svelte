@@ -64,7 +64,7 @@
   /* Overflow counter — neutral, so it never competes with the facts it's
      standing in for. */
   .ck-more {
-    color: var(--ink-3); background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    color: var(--ink-3); background: rgba(15, 23, 42, 0.048); border: 1px solid var(--line);
     /* It is a <button> now, so it must be told to keep the chip's type and
        box; buttons inherit neither font-family nor line-height. */
     appearance: none;

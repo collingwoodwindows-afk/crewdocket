@@ -123,7 +123,7 @@
     color: var(--ink-3);
     padding: 6px 10px;
     border-radius: var(--r-sm);
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
   }
   .dr-src b { color: var(--ink-1); font-variant-numeric: tabular-nums; }

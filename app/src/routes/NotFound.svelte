@@ -299,7 +299,7 @@
   }
   .nf-row:first-of-type { border-top: none; }
   @media (hover: hover) {
-    .nf-row:hover { background: rgba(255,255,255,0.04); }
+    .nf-row:hover { background: rgba(15, 23, 42, 0.048); }
     /* No hover nudge on the chevron — colour is the affordance. */
     .nf-row:hover .nf-chev { color: var(--ink-1); }
     .nf-row:hover .nf-label { color: var(--ink-0); }
@@ -307,7 +307,7 @@
   .nf-row:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
   }
 
   .nf-icon { color: var(--ink-3); display: inline-flex; justify-content: center; }

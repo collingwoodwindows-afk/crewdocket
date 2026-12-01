@@ -242,7 +242,7 @@
     font-variant-numeric: tabular-nums; text-align: center; padding: var(--s-3) 0;
     border-radius: var(--r-md);
   }
-  .inv-code:hover { background: var(--bg-2, rgba(255,255,255,0.03)); }
+  .inv-code:hover { background: var(--bg-2, rgba(15, 23, 42, 0.036)); }
   .inv-code-hint { font-size: var(--t-xs); font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
   .inv-link {
     font-size: var(--t-xs); color: var(--ink-3); word-break: break-all;

@@ -3038,9 +3038,9 @@
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .ic-btn:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+    .ic-btn:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   }
-  .ic-btn.on { color: var(--cwc-cobalt-2); background: rgba(255,255,255,0.05); }
+  .ic-btn.on { color: var(--cwc-cobalt-2); background: rgba(15, 23, 42, 0.06); }
   .ic-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .ic-btn:active { transform: scale(0.95); }
   /* Details (ContextRail slide-over) trigger — only exists where the rail
@@ -3130,8 +3130,8 @@
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
   .ts-step + .ts-step { border-left: 1px solid var(--line); }
-  .ts-step:hover:not(:disabled) { color: var(--ink-0); background: rgba(255,255,255,0.05); }
-  .ts-step:active:not(:disabled) { transition-duration: 0s; color: var(--ink-0); background: rgba(255,255,255,0.12); }
+  .ts-step:hover:not(:disabled) { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
+  .ts-step:active:not(:disabled) { transition-duration: 0s; color: var(--ink-0); background: rgba(15, 23, 42, 0.144); }
   .ts-step:disabled { color: var(--ink-3); opacity: 0.45; cursor: default; }
   .ts-clear {
     appearance: none;
@@ -3281,7 +3281,7 @@
     white-space: nowrap;
     transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .cv-earlier:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(255,255,255,0.05); }
+  .cv-earlier:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(15, 23, 42, 0.06); }
   .cv-earlier:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .cv-earlier-n {
     color: var(--ink-3);
@@ -3383,7 +3383,7 @@
        readable rather than merely tappable. */
     min-height: 44px;
   }
-  .bubble.out .mms-tile { border-color: rgba(255,255,255,0.22); }
+  .bubble.out .mms-tile { border-color: rgba(15, 23, 42, 0.264); }
   .mms-tile img {
     display: block;
     width: 100%;
@@ -3418,7 +3418,7 @@
   .mms-gone { min-height: 44px; }
   .mms-lost.with-text { margin-top: 8px; }
   .bubble.out .mms-gone,
-  .bubble.out .mms-lost { border-color: rgba(255,255,255,0.32); color: rgba(255,255,255,0.78); }
+  .bubble.out .mms-lost { border-color: rgba(15, 23, 42, 0.32); color: rgba(15, 23, 42, 0.78); }
   /* Run geometry. A message that follows one from the same side squares the
      corner they share; only the LAST of the run keeps the 5px tail. */
   .bubble:not(.out).run-mid  { border-top-left-radius: 6px; }
@@ -3445,7 +3445,7 @@
   }
   /* An outbound bubble hides its border in the fill — a scheduled one has to
      show it, or "queued for Tuesday" looks identical to "sent". */
-  .bubble.out.scheduled { border-color: rgba(255,255,255,0.45); }
+  .bubble.out.scheduled { border-color: rgba(15, 23, 42, 0.45); }
   .bubble.pending { opacity: 0.72; }
   /* The send moment — the optimistic bubble materializes with one short
      spring; its status line fades in a beat later. No glow, no gradient. */
@@ -3649,7 +3649,7 @@
     border-radius: var(--r-md);
     color: var(--ink-2);
     cursor: pointer;
-    box-shadow: 0 4px 12px -6px rgba(0,0,0,0.8);
+    box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.16);
     transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
   .ma-btn:hover { color: var(--ink-0); border-color: var(--line-3); }
@@ -3675,7 +3675,7 @@
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .bubble-retry:hover { background: rgba(255,255,255,0.05); }
+  .bubble-retry:hover { background: rgba(15, 23, 42, 0.06); }
   .bubble-retry:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   /* In flight. It stays readable — greying a control the operator is waiting
      on is how a slow send reads as a broken one — it just stops accepting a
@@ -3845,7 +3845,7 @@
     --tone: var(--cwc-cobalt-2);
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .sr:hover { background: rgba(255,255,255,0.05); border-color: var(--line-2); color: var(--ink-0); }
+  .sr:hover { background: rgba(15, 23, 42, 0.06); border-color: var(--line-2); color: var(--ink-0); }
   .sr-dot {
     width: 6px; height: 6px;
     border-radius: 50%;
@@ -4020,7 +4020,7 @@
     white-space: nowrap;
     transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .tool:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(255,255,255,0.05); }
+  .tool:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(15, 23, 42, 0.06); }
 
   .picker-wrap { position: relative; }
   .picker-menu {
@@ -4036,7 +4036,7 @@
     background: var(--glass-3);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 16px 48px -12px rgba(0,0,0,0.8);
+    box-shadow: 0 16px 48px -12px rgba(15, 23, 42, 0.16);
     padding: var(--s-2);
     display: flex;
     flex-direction: column;
@@ -4056,7 +4056,7 @@
     font: inherit;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .picker-item:hover { background: rgba(255,255,255,0.05); }
+  .picker-item:hover { background: rgba(15, 23, 42, 0.06); }
   .pi-label { font-size: var(--t-xs); font-weight: 600; color: var(--ink-0); }
   .pi-preview {
     font-size: var(--t-xs);
@@ -4118,10 +4118,10 @@
   button.sched-hit:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .bubble.out mark.sched-hit,
   .bubble.out button.sched-hit {
-    background: rgba(255,255,255,0.14);
-    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.45);
+    background: rgba(15, 23, 42, 0.168);
+    box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.45);
   }
-  .bubble.out button.sched-hit:hover { background: rgba(255,255,255,0.26); }
+  .bubble.out button.sched-hit:hover { background: rgba(15, 23, 42, 0.312); }
 
   /* Find hits — the search's own mark, deliberately a different language from
      the brain's: amber ink-on-wash for every match, a solid amber block for
@@ -4187,7 +4187,7 @@
     background: var(--glass-3);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 18px 52px -14px rgba(0,0,0,0.85);
+    box-shadow: 0 18px 52px -14px rgba(15, 23, 42, 0.17);
     padding: var(--s-2);
     display: flex;
     flex-direction: column;
@@ -4286,7 +4286,7 @@
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .mm-item:hover { background: rgba(255,255,255,0.05); color: var(--ink-0); }
+  .mm-item:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); }
   .mm-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
   /* The brain's actions lead — cobalt ink, never a filled row. */
   .mm-item.smart { color: var(--cwc-cobalt-2); font-weight: 600; }
@@ -4417,7 +4417,7 @@
     white-space: nowrap;   /* "Book Thu · 2 PM" is one atomic unit */
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .suggest-act:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); border-color: var(--line-2); }
+  .suggest-act:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border-color: var(--line-2); }
   /* The one action worth taking wears the accent as ink + edge, not a fill. */
   .suggest-act.primary {
     color: var(--cwc-cobalt-2);
@@ -4442,7 +4442,7 @@
     font: inherit;
     font-size: var(--t-label);
     padding: 5px 8px;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   /* ───────── Empty pane ───────── */
@@ -4474,7 +4474,7 @@
   kbd {
     font-family: var(--font-mono);
     font-size: var(--t-xs);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     padding: 1px 5px;
     border-radius: 4px;
     color: var(--ink-1);
@@ -4677,7 +4677,7 @@
       cursor: pointer;
       transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
     }
-    .ce-plus:active { background: rgba(255,255,255,0.05); color: var(--ink-0); }
+    .ce-plus:active { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); }
     .ce-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     /* Column, so the segment meter can sit ABOVE the field (order:-1) rather
        than printing inside it. */
@@ -4785,7 +4785,7 @@
       position: fixed;
       inset: 0;
       z-index: calc(var(--z-menu) - 1);
-      background: rgba(0,0,0,0.5);
+      background: rgba(15, 23, 42, 0.3);
       animation: scrimIn 160ms var(--ease-out);
     }
     @keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }

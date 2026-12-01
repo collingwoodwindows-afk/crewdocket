@@ -363,7 +363,7 @@
 <style>
   .lf-wrap { max-width: 560px; margin: 0 auto; padding: clamp(20px, 5vw, 48px) 16px 64px; font-family: var(--font-sans); color: var(--ink-1); }
   .lf-quiet { text-align: center; color: var(--ink-3); padding: var(--s-9) 0; }
-  .lf-card { background: var(--bg-1, rgba(255,255,255,0.02)); border: 1px solid var(--line-2); border-radius: var(--r-lg, 14px); padding: clamp(20px, 4vw, 32px); }
+  .lf-card { background: var(--bg-1, rgba(15, 23, 42, 0.024)); border: 1px solid var(--line-2); border-radius: var(--r-lg, 14px); padding: clamp(20px, 4vw, 32px); }
   .lf-state { text-align: center; }
   .lf-head { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-5); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-1, var(--line-2)); }
   .lf-who { min-width: 0; }
@@ -372,7 +372,7 @@
     width: 44px; height: 44px; flex-shrink: 0;
     border-radius: 9px;
     background: var(--accent-solid);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid; place-items: center;
     color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.02em;
   }
@@ -383,7 +383,7 @@
   .lf-title { margin: 0; font-family: var(--font-display); font-size: var(--t-xl, 22px); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; }
   .lf-lead { margin: 8px 0 0; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
   .lf-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-5); }
-  .lf-friend { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255,255,255,0.03); font-size: var(--t-sm); color: var(--ink-1); display: flex; gap: 8px; align-items: baseline; }
+  .lf-friend { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(15, 23, 42, 0.036); font-size: var(--t-sm); color: var(--ink-1); display: flex; gap: 8px; align-items: baseline; }
   .lf-friend b { color: var(--ink-0); }
   .lf-site { display: grid; gap: 12px; padding: 4px 0 20px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
   .lf-site-tag { margin: 0; font-size: var(--t-md, 17px); font-weight: 600; color: var(--ink-0); line-height: 1.35; }
@@ -398,11 +398,11 @@
   .lf-site-acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .lf-site-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px;
-    border: 1px solid var(--line-2); background: rgba(255,255,255,0.04); color: var(--ink-0); font: inherit; font-size: var(--t-sm); font-weight: 600; text-decoration: none; cursor: pointer;
+    border: 1px solid var(--line-2); background: rgba(15, 23, 42, 0.048); color: var(--ink-0); font: inherit; font-size: var(--t-sm); font-weight: 600; text-decoration: none; cursor: pointer;
   }
   .lf-site-btn.primary { background: var(--accent-solid); border-color: transparent; color: #fff; flex: 1 1 100%; }
   .lf-set { border: 0; margin: 0; padding: 0; }
-  .lf-est { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255,255,255,0.02); }
+  .lf-est { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(15, 23, 42, 0.024); }
   .lf-est-svc { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   .lf-est-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
   .lf-est-top b { font-size: var(--t-sm); color: var(--ink-0); }
@@ -426,7 +426,7 @@
   .lf-chip {
     appearance: none; font: inherit; font-size: var(--t-sm); min-height: 40px; padding: 8px 14px;
     display: inline-flex; align-items: center; gap: 6px;
-    color: var(--ink-1); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer;
+    color: var(--ink-1); background: rgba(15, 23, 42, 0.036); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer;
   }
   .lf-chip:hover { border-color: var(--line-3); }
   .lf-chip.on { color: var(--ink-0); border-color: var(--accent-solid); background: color-mix(in srgb, var(--accent-solid) 16%, transparent); }
@@ -434,7 +434,7 @@
   .lf-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
   @media (max-width: 520px) { .lf-row { grid-template-columns: 1fr; } }
   .lf-in {
-    font: inherit; font-size: 16px; color: var(--ink-0); background: rgba(255,255,255,0.03);
+    font: inherit; font-size: 16px; color: var(--ink-0); background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line-2); border-radius: var(--r-md); min-height: 46px; padding: 10px 12px; width: 100%; box-sizing: border-box;
   }
   .lf-in:focus { outline: none; border-color: var(--accent-solid); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-solid) 25%, transparent); }
@@ -445,7 +445,7 @@
   .lf-send {
     appearance: none; font: inherit; font-size: var(--t-md, 15px); font-weight: 600; min-height: 50px; border: 0; border-radius: var(--r-md);
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    color: #fff; background: var(--accent-solid); cursor: pointer; box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    color: #fff; background: var(--accent-solid); cursor: pointer; box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
   }
   .lf-send:hover:not(:disabled) { background: var(--accent-solid-hover); }
   .lf-send:disabled { opacity: 0.6; cursor: default; }

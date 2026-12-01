@@ -121,6 +121,6 @@
     border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); cursor: pointer;
   }
   .bk-chip.on { background: color-mix(in srgb, var(--accent-solid) 14%, transparent); border-color: var(--accent-edge, var(--accent-solid)); color: var(--ink-0); }
-  .bk-in { width: 72px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 16px; border-radius: var(--r-md, 10px); border: 1px solid var(--line-2); background: var(--bg-3, rgba(255,255,255,0.03)); color: var(--ink-0); }
+  .bk-in { width: 72px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 16px; border-radius: var(--r-md, 10px); border: 1px solid var(--line-2); background: var(--bg-3, rgba(15, 23, 42, 0.036)); color: var(--ink-0); }
   .bk-hint { font-size: var(--t-xs); color: var(--ink-3); }
 </style>

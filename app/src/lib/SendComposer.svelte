@@ -596,7 +596,7 @@
     font-size: var(--t-sm);
     padding: 8px 10px;
     outline: none;
-    color-scheme: dark;
+    color-scheme: light;
     transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
   }
   .rp-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-fill); }

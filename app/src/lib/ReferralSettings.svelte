@@ -116,7 +116,7 @@
   .rf-row { display: grid; gap: 8px; }
   .rf-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-1); }
   .rf-amt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--ink-2); }
-  .rf-in { width: 80px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 16px; border-radius: var(--r-md, 10px); border: 1px solid var(--line-2); background: var(--bg-3, rgba(255,255,255,0.03)); color: var(--ink-0); }
+  .rf-in { width: 80px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 16px; border-radius: var(--r-md, 10px); border: 1px solid var(--line-2); background: var(--bg-3, rgba(15, 23, 42, 0.036)); color: var(--ink-0); }
   .rf-hint { font-size: var(--t-xs); color: var(--ink-3); }
   .rf-warn { margin: 0; font-size: var(--t-sm); color: var(--ink-1); display: flex; gap: 8px; align-items: baseline; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex: none; transform: translateY(-1px); }

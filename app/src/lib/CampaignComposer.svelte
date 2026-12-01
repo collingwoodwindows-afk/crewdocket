@@ -2396,7 +2396,7 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     color: var(--ink-0);
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid rgba(248,113,113,0.45);
     border-radius: var(--r-sm);
     outline: none;
@@ -2421,7 +2421,7 @@
   .cc-tabs::-webkit-scrollbar { display: none; }
   .cc-tab {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-2);
     padding: 6px 14px;
@@ -2431,7 +2431,7 @@
     white-space: nowrap; flex: none;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .cc-tab:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
+  .cc-tab:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
   .cc-tab.on { color: var(--ink-0); background: var(--accent-fill); border-color: var(--accent-edge); }
   .cc-tab-n { font-size: var(--t-xs); background: transparent; padding: 1px 0; border-radius: 0; font-weight: 600; color: var(--ink-3); }
 
@@ -2495,7 +2495,7 @@
 
   .cc-input {
     width: 100%;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-0);
@@ -2555,7 +2555,7 @@
 
   .cc-mini {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-2);
     padding: 3px 10px;
@@ -2565,7 +2565,7 @@
     white-space: nowrap; flex: none;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .cc-mini:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
+  .cc-mini:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
 
   .op-tpls {
     border: 1px solid var(--line-2);
@@ -2581,7 +2581,7 @@
     display: flex; flex-direction: column; gap: 1px; font: inherit;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .op-tpl:hover { background: rgba(255,255,255,0.05); }
+  .op-tpl:hover { background: rgba(15, 23, 42, 0.06); }
   .op-tpl-label { font-weight: 600; font-size: var(--t-xs); }
   .op-tpl-preview { font-size: var(--t-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -2711,7 +2711,7 @@
   .aud-pill.build.active { border-style: solid; }
   .aud-pill {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-1);
     padding: 7px 12px;
@@ -2720,7 +2720,7 @@
     display: inline-flex; align-items: center; gap: 6px;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .aud-pill:hover { background: rgba(255,255,255,0.08); }
+  .aud-pill:hover { background: rgba(15, 23, 42, 0.096); }
   .aud-pill.active { color: var(--ink-0); background: var(--accent-fill); border-color: var(--accent-edge); }
   /* The head count is a figure beside the label, not a badge on it. */
   .aud-count { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; }
@@ -2731,7 +2731,7 @@
     max-height: 300px; overflow-y: auto;
     border: 1px solid var(--line);
     border-radius: var(--r-md);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     padding: 4px;
     display: flex; flex-direction: column; gap: 2px;
   }
@@ -2744,7 +2744,7 @@
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .rec-row:hover { background: rgba(255,255,255,0.04); }
+  .rec-row:hover { background: rgba(15, 23, 42, 0.048); }
   /* A <label> is not a button, has no role, and is therefore matched by
      NEITHER of app.css's press rules — not the global `:active {opacity:.85}`
      (button/[role=button]/a/summary/tab/menuitem/option/switch) nor the touch
@@ -2752,7 +2752,7 @@
      recipient on a phone acknowledged nothing at all: the checkbox flipped a
      frame later and that was the whole answer. This is the surface that
      decides who gets a text; it gets a press. */
-  .rec-row:active { transition-duration: 0s; background: rgba(255,255,255,0.10); }
+  .rec-row:active { transition-duration: 0s; background: rgba(15, 23, 42, 0.12); }
   /* And a keyboard ring, since the label itself is not focusable — the ring
      has to be borrowed from the checkbox inside it or the row a keyboard
      user is standing on is invisible. */
@@ -2846,7 +2846,7 @@
     transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
   .rv-nav button:hover { color: var(--ink-0); border-color: var(--line-2); }
-  .rv-nav button:active { transition-duration: 0s; color: var(--ink-0); background: rgba(255,255,255,0.10); }
+  .rv-nav button:active { transition-duration: 0s; color: var(--ink-0); background: rgba(15, 23, 42, 0.12); }
   .rv-nav-n { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); padding: 0 4px; }
 
   .rv-bubble {
@@ -3027,10 +3027,10 @@
     padding: var(--s-3);
     border: 1px solid var(--line);
     border-radius: var(--r-xl);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .hist-row:hover { background: rgba(255,255,255,0.04); border-color: var(--line-2); }
+  .hist-row:hover { background: rgba(15, 23, 42, 0.048); border-color: var(--line-2); }
   .hist-row.draft { border-style: dashed; }
   /* An interrupted run says so in words beside an amber dot (.part-badge);
      the amber left rail said it a second time, as a stripe. */
@@ -3101,7 +3101,7 @@
   .g-code {
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: var(--t-xs);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     border: 1px solid var(--line);
     border-radius: 4px;
     padding: 0 5px;

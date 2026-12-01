@@ -560,7 +560,7 @@
     display: flex; flex-direction: column; gap: 2px;
     padding: var(--s-3) var(--s-4);
     border: 1px solid var(--line); border-radius: var(--r-md);
-    background: rgba(255,255,255,0.02); font: inherit;
+    background: rgba(15, 23, 42, 0.024); font: inherit;
   }
   .cr-tile.on { border-color: var(--accent-edge); background: var(--accent-fill); }
   .cr-tile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -594,7 +594,7 @@
 
   .cr-note {
     margin: 0; padding: 10px 12px; border-radius: var(--r-sm);
-    border: 1px solid var(--line); background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line); background: rgba(15, 23, 42, 0.024);
     font-size: var(--t-xs); line-height: 1.55; color: var(--ink-2);
   }
   .cr-note b { color: var(--ink-1); }
@@ -606,7 +606,7 @@
     display: inline-flex; align-items: center; gap: 6px;
     min-height: 44px; padding: 0 12px; border-radius: var(--r-pill);
     font-size: var(--t-xs); font-weight: 700; color: var(--ink-2);
-    background: rgba(255,255,255,0.02); border: 1px solid var(--line);
+    background: rgba(15, 23, 42, 0.024); border: 1px solid var(--line);
   }
   .cr-chip b { color: var(--ink-0); font-variant-numeric: tabular-nums; }
   .cr-chip.on { background: var(--accent-fill); border-color: var(--accent-edge); color: var(--cwc-cobalt-2); }
@@ -618,7 +618,7 @@
     display: inline-flex; align-items: center; gap: 6px;
     min-height: 44px; padding: 0 14px; border-radius: var(--r-md);
     font-size: var(--t-xs); font-weight: 700; color: var(--ink-2);
-    background: rgba(255,255,255,0.03); border: 1px solid var(--line-2);
+    background: rgba(15, 23, 42, 0.036); border: 1px solid var(--line-2);
   }
   .cr-baracts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   /* The one filled control on this screen, because it is the one thing the
@@ -640,7 +640,7 @@
     display: flex; align-items: center; justify-content: space-between;
     gap: var(--s-2); flex-wrap: wrap;
     padding: 8px 12px; border-radius: var(--r-sm);
-    border: 1px solid var(--line); background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line); background: rgba(15, 23, 42, 0.024);
   }
   .cr-prog-t {
     display: inline-flex; align-items: center; gap: 6px;
@@ -653,7 +653,7 @@
     appearance: none; cursor: pointer; font: inherit;
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
     border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 700;
-    color: var(--ink-2); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2);
+    color: var(--ink-2); background: rgba(15, 23, 42, 0.036); border: 1px solid var(--line-2);
   }
   .cr-mini.on { color: var(--cwc-cobalt-2); border-color: var(--accent-edge); background: var(--accent-fill); }
   .cr-prog-note { margin: -6px 0 0; font-size: var(--t-xs); color: var(--ink-4); }
@@ -667,7 +667,7 @@
     gap: 4px var(--s-2);
     align-items: start; padding: 6px 10px 8px;
     border: 1px solid var(--line); border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
   }
   /* Worked is a state, not a deletion — everything stays readable, it just
      stops competing with the calls still to make.
@@ -696,7 +696,7 @@
   .cr-box {
     width: 20px; height: 20px; border-radius: 6px;
     display: inline-flex; align-items: center; justify-content: center;
-    border: 1.5px solid var(--line-2); background: rgba(255,255,255,0.03);
+    border: 1.5px solid var(--line-2); background: rgba(15, 23, 42, 0.036);
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
   .cr-box.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -773,7 +773,7 @@
     color: var(--ink-2); background: var(--bg-3);
     border: 1px solid var(--line);
   }
-  .cr-tag-quiet { color: var(--ink-3); background: rgba(255,255,255,0.04); border-color: var(--line); }
+  .cr-tag-quiet { color: var(--ink-3); background: rgba(15, 23, 42, 0.048); border-color: var(--line); }
   /* Owed and warning tags: the neutral tag with the tone dot, not a red or
      amber tinted capsule. */
   .cr-tag-owed { color: var(--ink-0); letter-spacing: 0; }
@@ -787,7 +787,7 @@
     width: 44px; min-height: 44px;
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: var(--r-sm); color: var(--ink-2);
-    background: rgba(255,255,255,0.04); border: 1px solid var(--line-2);
+    background: rgba(15, 23, 42, 0.048); border: 1px solid var(--line-2);
   }
   .cr-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cr-fine { margin: 0; font-size: var(--t-xs); color: var(--ink-4); line-height: 1.55; }
@@ -796,13 +796,13 @@
   /* Hover states behind the capability query — on a phone these are either
      dead weight or a state that sticks after a tap. */
   @media (hover: hover) {
-    .cr-tile:hover { border-color: var(--line-2); background: rgba(255,255,255,0.04); }
+    .cr-tile:hover { border-color: var(--line-2); background: rgba(15, 23, 42, 0.048); }
     .cr-chip:hover { color: var(--ink-1); border-color: var(--line-2); }
-    .cr-copy:hover { color: var(--ink-0); background: rgba(255,255,255,0.06); }
+    .cr-copy:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.072); }
     .cr-write:hover { background: var(--accent-edge); color: var(--ink-0); }
     .cr-mini:hover { color: var(--ink-0); border-color: var(--line-2); }
     .cr-mark:hover .cr-box { border-color: var(--accent-edge); }
-    .cr-btn:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
+    .cr-btn:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
   }
 
   /* At 360px the two 44px controls plus the tick leave ~200px of text, which

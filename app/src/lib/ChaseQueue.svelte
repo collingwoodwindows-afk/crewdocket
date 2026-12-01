@@ -1738,7 +1738,7 @@
       color var(--d-fast) var(--ease-out);
   }
   .cq-btn:hover {
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     color: var(--ink-0);
   }
   .cq-btn:disabled {
@@ -1781,7 +1781,7 @@
       color var(--d-fast) var(--ease-out);
   }
   .cq-clear:hover {
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     color: var(--green);
   }
   .cq-clear:disabled {

@@ -230,7 +230,7 @@
   .xp-date-in {
     font: inherit; font-size: 16px; min-height: 44px; padding: 0 var(--s-3);
     background: var(--bg-2); color: var(--ink-0); border: 1px solid var(--line-2); border-radius: var(--r-md);
-    color-scheme: dark;
+    color-scheme: light;
   }
   .xp-date-word { font-size: var(--t-sm); color: var(--ink-3); }
   .xp-job {

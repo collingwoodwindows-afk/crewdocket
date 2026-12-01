@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B1117" />
+    <meta name="theme-color" content="#F6F8FA" />
     <meta name="color-scheme" content="dark" />
     <!-- `apple-` prefix for iOS, unprefixed for Android/Chrome (the prefixed
          form is deprecated there and logs a console warning). Both needed. -->
@@ -219,14 +219,14 @@
          Values are CARBON literals on purpose: the tokens live in app.css and
          a literal here can never depend on it having arrived. */
       html {
-        background-color: #0B1117;
-        color-scheme: dark;
+        background-color: #F6F8FA;
+        color-scheme: light;
         -webkit-text-size-adjust: 100%;
       }
       html, body { margin: 0; min-height: 100%; }
       body {
-        background-color: #0B1117;
-        color: rgba(237, 242, 246, 0.84);
+        background-color: #F6F8FA;
+        color: rgba(15, 23, 42, 0.864);
         overscroll-behavior-y: none;
       }
       /* Quiet boot mark — one cobalt dot, breathing. Stops applying the
@@ -240,7 +240,7 @@
         height: 7px;
         margin: -3.5px 0 0 -3.5px;
         border-radius: 50%;
-        background: #4AA8E8;
+        background: #059669;
         animation: cwc-boot 1.6s ease-in-out infinite;
       }
       @keyframes cwc-boot { 0%, 100% { opacity: 1 } 50% { opacity: 0.28 } }
@@ -269,7 +269,7 @@
          zero on all 13 boxes the day this landed. */
       .cwcp-shell, .cwcp-page {
         font-family: 'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-        background: #0B1117;
+        background: #F6F8FA;
         /* body's own line-height, so every inherited line box in the picture
            is the one the real card gets. MEASURED: the card inherits 1.45. */
         line-height: 1.45;
@@ -281,9 +281,9 @@
       /* Same light as app.css .auth-glow, so the first frame matches. */
       .cwcp-shell { position: relative; isolation: isolate; }
       .cwcp-shell::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-        background: radial-gradient(55% 42% at 50% 0%, rgba(74,168,232,0.22), transparent 72%), radial-gradient(30% 28% at 18% 8%, rgba(99,102,241,0.10), transparent 70%), radial-gradient(30% 28% at 82% 10%, rgba(56,189,248,0.07), transparent 70%); }
+        background: radial-gradient(55% 42% at 50% 0%, rgba(5, 150, 105,0.22), transparent 72%), radial-gradient(30% 28% at 18% 8%, rgba(99,102,241,0.10), transparent 70%), radial-gradient(30% 28% at 82% 10%, rgba(56,189,248,0.07), transparent 70%); }
       .cwcp-shell::after { content: ''; position: absolute; inset: 0 0 35%; z-index: -1; pointer-events: none;
-        background: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px) 50% 0 / 80px 80px, linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px) 50% 0 / 80px 80px;
+        background: linear-gradient(to right, rgba(15, 23, 42, 0.048) 1px, transparent 1px) 50% 0 / 80px 80px, linear-gradient(to bottom, rgba(15, 23, 42, 0.048) 1px, transparent 1px) 50% 0 / 80px 80px;
         -webkit-mask-image: radial-gradient(60% 60% at 50% 0%, #000 15%, transparent 78%); mask-image: radial-gradient(60% 60% at 50% 0%, #000 15%, transparent 78%); }
       .cwcp-shell {
         display: flex;
@@ -297,11 +297,11 @@
       .cwcp-stack { width: 100%; max-width: 400px; margin: auto; min-width: 0; }
       .cwcp-card {
         position: relative;
-        background: #18222C;
-        border: 1px solid rgba(255,255,255,0.11);
+        background: #FFFFFF;
+        border: 1px solid rgba(15, 23, 42, 0.132);
         border-radius: var(--r-xl, 14px);
         padding: var(--s-6, 28px) var(--s-5, 20px) var(--s-5, 20px);
-        box-shadow: 0 4px 14px rgba(0,0,0,0.30), 0 32px 80px rgba(0,0,0,0.55);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06), 0 32px 80px rgba(15, 23, 42, 0.11);
         overflow: hidden;
       }
       /* The one flat cobalt rail, same 56x2 as the card it stands in for. */
@@ -310,7 +310,7 @@
         position: absolute;
         top: 0; left: 0;
         width: 56px; height: 2px;
-        background: #4AA8E8;
+        background: #059669;
       }
       /* Pure geometry — no business string is spelled out anywhere in this
          picture, so a white-labelled build paints nothing that isn't its own.
@@ -324,9 +324,9 @@
         margin: 0 0 var(--s-5, 20px);
         /* The CrewDocket mark on its dark tile — the same drawing as the
            app icon (scripts/tools/render-icons.mjs) and LoginScreen. */
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 23px 23px no-repeat, linear-gradient(180deg, #1F2A36, #0D141B);
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 23px 23px no-repeat, linear-gradient(180deg, #F1F5F9, #EEF2F6);
         border-radius: 9px;
-        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09), 0 1px 2px rgba(0,0,0,0.4);
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108), 0 1px 2px rgba(15, 23, 42, 0.08);
       }
       /* MEASURED: the card inherits body's 1.45 everywhere; the heading is
          the one element that does not. Guessing costs 7px here, which is a
@@ -337,7 +337,7 @@
         font-weight: 600;
         line-height: 1;
         letter-spacing: -0.02em;
-        color: #EDF2F6;
+        color: #0F172A;
       }
       /* Reserved, never written: the real sub-line names the workspace, which
          only business.js knows. One line of air so the form does not climb
@@ -356,7 +356,7 @@
         font-size: var(--t-sm, 12.5px);
         font-weight: 600;
         letter-spacing: 0.01em;
-        color: rgba(237,242,246,0.50);
+        color: rgba(15, 23, 42, 0.575);
       }
       /* "Forgot password?" is a <button> in the real card, and app.css puts a
          44px floor under buttons on narrow or touch-primary devices. That
@@ -367,7 +367,7 @@
         align-items: center;
         font-size: var(--t-xs, 11px);
         font-weight: 600;
-        color: #4AA8E8;
+        color: #059669;
         white-space: nowrap;
         max-width: 55%;
         overflow: hidden;
@@ -385,16 +385,16 @@
         gap: 8px;
         margin: 0 0 var(--s-4, 16px);
         padding-bottom: var(--s-3, 12px);
-        border-bottom: 1px solid rgba(255,255,255,0.07);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.084);
         font-size: var(--t-sm, 12.5px);
         line-height: 1.5;
-        color: rgba(237,242,246,0.64);
+        color: rgba(15, 23, 42, 0.694);
       }
       .cwcp-off i {
         width: 6px; height: 6px;
         margin-top: 6px;
         border-radius: 50%;
-        background: #d4a04c;
+        background: #B7791F;
         flex: none;
       }
       /* 16px, so iOS does not zoom the viewport on focus; 44px, so a gloved
@@ -403,10 +403,10 @@
         width: 100%;
         min-height: 44px;
         padding: 12px 14px;
-        background: #1F2A36;
-        border: 1px solid rgba(255,255,255,0.07);
+        background: #F1F5F9;
+        border: 1px solid rgba(15, 23, 42, 0.084);
         border-radius: var(--r-md, 10px);
-        color: #EDF2F6;
+        color: #0F172A;
         font-family: inherit;
         font-size: 16px;
         line-height: 1.45;
@@ -414,7 +414,7 @@
         -webkit-appearance: none;
         appearance: none;
       }
-      .cwcp-in::placeholder { color: rgba(237,242,246,0.50); }
+      .cwcp-in::placeholder { color: rgba(15, 23, 42, 0.575); }
       .cwcp-btn {
         width: 100%;
         margin-top: var(--s-2, 8px);
@@ -423,7 +423,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #1F6FB2;
+        background: #059669;
         color: #fff;
         border: 1px solid transparent;
         border-radius: var(--r-md, 10px);
@@ -433,7 +433,7 @@
         line-height: 1.45;
         letter-spacing: -0.005em;
       }
-      .cwcp-help { margin-top: var(--s-4, 16px); padding-top: var(--s-3, 12px); border-top: 1px solid rgba(255,255,255,0.07); }
+      .cwcp-help { margin-top: var(--s-4, 16px); padding-top: var(--s-3, 12px); border-top: 1px solid rgba(15, 23, 42, 0.084); }
       .cwcp-htog {
         display: flex;
         align-items: center;
@@ -442,7 +442,7 @@
         min-height: 40px;
         font-size: var(--t-xs, 11px);
         font-weight: 600;
-        color: rgba(237,242,246,0.50);
+        color: rgba(15, 23, 42, 0.575);
       }
       @media (max-width: 720px), (hover: none), (any-pointer: coarse) {
         .cwcp-htog { min-height: 44px; }
@@ -471,8 +471,8 @@
         gap: var(--s-6, 28px);
         padding: var(--s-4, 16px) var(--s-4, 16px) var(--s-8, 48px);
       }
-      .cwcp-band { height: 176px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-      .cwcp-blk { background: #121A22; border-radius: var(--r-xl, 14px); }
+      .cwcp-band { height: 176px; border-bottom: 1px solid rgba(15, 23, 42, 0.084); }
+      .cwcp-blk { background: #FFFFFF; border-radius: var(--r-xl, 14px); }
     </style>
     <meta name="description" content="Your quote or invoice, ready to view." />
     <!-- Link unfurl for customer share links. One deployment serves every
@@ -654,8 +654,8 @@
       })();
     </script>
     <noscript>
-      <div style="max-width:380px;margin:22vh auto;padding:22px 20px;background:#121A22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgba(237,242,246,0.64)">
-        <div style="font-size:19px;font-weight:600;color:rgba(237,242,246,0.84);margin-bottom:8px">JavaScript is off</div>
+      <div style="max-width:380px;margin:22vh auto;padding:22px 20px;background:#FFFFFF;border:1px solid rgba(15, 23, 42, 0.096);border-radius:14px;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgba(15, 23, 42, 0.694)">
+        <div style="font-size:19px;font-weight:600;color:rgba(15, 23, 42, 0.864);margin-bottom:8px">JavaScript is off</div>
         CrewDocket needs JavaScript to run. Turn it on in your browser settings, then reload.
       </div>
     </noscript>

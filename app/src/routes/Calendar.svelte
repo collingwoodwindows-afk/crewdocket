@@ -2261,7 +2261,7 @@
     justify-content: center;
     font: inherit;
     cursor: pointer;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-1);
     border-radius: var(--r-md);
@@ -2283,13 +2283,13 @@
   /* Linear ladder: hover snaps in, eases out. */
   @media (hover: hover) {
     .nav-btn:hover {
-      background: rgba(255,255,255,0.07);
+      background: rgba(15, 23, 42, 0.084);
       border-color: var(--line-2);
       color: var(--ink-0);
       transition-duration: 0ms;
     }
     .today-btn:hover {
-      background: rgba(74,168,232,0.20);
+      background: rgba(5, 150, 105,0.20);
       border-color: var(--accent);
       transition-duration: 0ms;
     }
@@ -2322,7 +2322,7 @@
      read as a double rule. */
   .cal-band + .ready-strip { border-top: none; }
   @media (hover: hover) {
-    .ready-strip:hover { background: rgba(255,255,255,0.03); transition-duration: 0ms; }
+    .ready-strip:hover { background: rgba(15, 23, 42, 0.036); transition-duration: 0ms; }
   }
   .rs-key { display: inline-flex; align-items: baseline; gap: var(--s-2); flex-shrink: 0; }
   .rs-dot {
@@ -2390,7 +2390,7 @@
     transition: background var(--d-norm) var(--ease-out);
   }
   @media (hover: hover) {
-    .lb-cancel:hover { background: rgba(255,255,255,0.06); transition-duration: 0ms; }
+    .lb-cancel:hover { background: rgba(15, 23, 42, 0.072); transition-duration: 0ms; }
   }
 
   /* ─────── Cockpit layout: roster | month | day ───────
@@ -2580,7 +2580,7 @@
     transition: background var(--d-norm) var(--ease-out), color var(--d-norm) var(--ease-out);
   }
   @media (hover: hover) {
-    .dp-sheet-btn:hover { background: rgba(255,255,255,0.05); color: var(--ink-0); transition-duration: 0ms; }
+    .dp-sheet-btn:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); transition-duration: 0ms; }
   }
 
   /* ─────── Clients roster — hairline-ruled rows, no chips ─────── */
@@ -2614,10 +2614,10 @@
   }
   .cp-item:first-child { border-top: none; }
   @media (hover: hover) {
-    .cp-item:hover { background: rgba(255,255,255,0.04); transition-duration: 0ms; }
+    .cp-item:hover { background: rgba(15, 23, 42, 0.048); transition-duration: 0ms; }
     .cp-item:hover .cp-grip i { background: var(--ink-2); }
   }
-  .cp-item:active { cursor: grabbing; background: rgba(255,255,255,0.06); }
+  .cp-item:active { cursor: grabbing; background: rgba(15, 23, 42, 0.072); }
   /* In hand — a cobalt leading rail, the same language the day panel uses. */
   .cp-item.held { box-shadow: inset 2px 0 0 var(--accent); background: var(--accent-fill); }
   .cp-avatar {
@@ -2661,7 +2661,7 @@
     transition: background var(--d-norm) var(--ease-out);
   }
   @media (hover: hover) {
-    .cp-grip:hover, .sj-lift:hover, .ag-lift:hover { background: rgba(255,255,255,0.06); transition-duration: 0ms; }
+    .cp-grip:hover, .sj-lift:hover, .ag-lift:hover { background: rgba(15, 23, 42, 0.072); transition-duration: 0ms; }
     .cp-grip:hover i, .sj-lift:hover i, .ag-lift:hover i { background: var(--ink-1); }
   }
   .cp-grip[aria-pressed="true"] i,
@@ -2708,7 +2708,7 @@
   .wk { display: contents; }
   /* Something in hand → the board's own rules go cobalt. This is the drop
      affordance: structure, not light. */
-  .cal.live-drag .day { cursor: copy; border-color: rgba(74,168,232,0.30); }
+  .cal.live-drag .day { cursor: copy; border-color: rgba(5, 150, 105,0.30); }
 
   .day {
     position: relative;
@@ -2728,33 +2728,33 @@
   .day:nth-child(7) { border-right: none; }
   .wk:last-child .day { border-bottom: none; }
   @media (hover: hover) {
-    .day:hover { background: rgba(255,255,255,0.04); transition-duration: 0ms; }
+    .day:hover { background: rgba(15, 23, 42, 0.048); transition-duration: 0ms; }
   }
   /* Out-of-month days recede by ink weight alone — no dark box. */
   .day.out-month .day-num { color: var(--ink-4); }
   .day.out-month .day-foot,
   .day.out-month .day-marks { opacity: 0.42; }
-  .day.weekend:not(.out-month) { background: rgba(255,255,255,0.014); }
+  .day.weekend:not(.out-month) { background: rgba(15, 23, 42, 0.017); }
 
   /* TODAY — a cobalt rail down the leading edge. Never a filled box. */
   .day.today { box-shadow: inset 2px 0 0 var(--accent); }
   .day.today .day-num { color: var(--cwc-cobalt-2); }
   /* SELECTED — the same cobalt, different geometry: a full inset hairline. */
-  .day.selected { background: rgba(255,255,255,0.05); box-shadow: inset 0 0 0 1px var(--accent-edge); }
+  .day.selected { background: rgba(15, 23, 42, 0.06); box-shadow: inset 0 0 0 1px var(--accent-edge); }
   .day.today.selected { box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent-edge); }
   /* THE FOCUS DAY — the keyboard's position in the grid. A 2px cobalt inset
      ring, louder than selection on purpose: it is the thing that moves. */
   .day:focus-visible {
     outline: none;
     box-shadow: inset 0 0 0 2px var(--cwc-cobalt-2);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
   }
   .day.today:focus-visible { box-shadow: inset 0 0 0 2px var(--cwc-cobalt-2); }
   /* DROP TARGET — cobalt wash + a 2px inset rule, and the day number goes
      cobalt too. Wins over everything: while something is in the air there
      must be exactly one unmistakable answer to "where will this land". */
   .day.drop-target {
-    background: rgba(74,168,232,0.16) !important;
+    background: rgba(5, 150, 105,0.16) !important;
     box-shadow: inset 0 0 0 2px var(--accent) !important;
   }
   .day.drop-target .day-num { color: var(--cwc-cobalt-2); }
@@ -2835,7 +2835,7 @@
   .ag-day { display: flex; flex-direction: column; padding-bottom: var(--s-3); border-top: 1px solid var(--line); }
   .ag-day:first-child { border-top: none; }
   .ag-day.today { box-shadow: inset 2px 0 0 var(--accent); }
-  .ag-day.selected { background: rgba(255,255,255,0.03); }
+  .ag-day.selected { background: rgba(15, 23, 42, 0.036); }
   .ag-head {
     appearance: none;
     display: flex; align-items: center; justify-content: space-between;
@@ -3054,7 +3054,7 @@
     transition: background var(--d-norm) var(--ease-out), border-color var(--d-norm) var(--ease-out);
   }
   @media (hover: hover) {
-    .rec-book:hover { background: rgba(74,168,232,0.20); border-color: var(--accent); transition-duration: 0ms; }
+    .rec-book:hover { background: rgba(5, 150, 105,0.20); border-color: var(--accent); transition-duration: 0ms; }
   }
 
   /* `.empty` / `.empty-icon` deleted — the day panel renders
@@ -3081,7 +3081,7 @@
     font-size: var(--t-label);
     font-weight: 600;
     border-radius: var(--r-md);
-    box-shadow: 0 10px 30px -14px rgba(0,0,0,0.80);
+    box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.16);
     white-space: nowrap;
     max-width: 260px;
     overflow: hidden;
@@ -3117,16 +3117,16 @@
   }
   /* Something in hand → the ledger's rules go cobalt, same language as the
      month. */
-  .hourgrid.has-drag .hour-row { cursor: copy; border-top-color: rgba(74,168,232,0.30); }
+  .hourgrid.has-drag .hour-row { cursor: copy; border-top-color: rgba(5, 150, 105,0.30); }
   .hour-row.drop-target {
-    background: rgba(74,168,232,0.12);
+    background: rgba(5, 150, 105,0.12);
     box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent-edge);
   }
   .hour-row.drop-target .hour-label { color: var(--cwc-cobalt-2); }
   /* Two or more jobs in one hour — a whisper of cobalt, the count is on the label. */
-  .hour-row.concurrent { background: rgba(74,168,232,0.035); }
+  .hour-row.concurrent { background: rgba(5, 150, 105,0.035); }
   @media (hover: hover) {
-    .hour-row:hover { background: rgba(255,255,255,0.02); transition-duration: 0ms; }
+    .hour-row:hover { background: rgba(15, 23, 42, 0.024); transition-duration: 0ms; }
   }
 
   /* Phone-only footnote under the folded ledger — see the ≤720 block. */
@@ -3465,7 +3465,7 @@
     transition: background var(--d-norm) var(--ease-out), border-color var(--d-norm) var(--ease-out);
   }
   @media (hover: hover) {
-    .sj-confirm:hover:not(:disabled) { background: rgba(74,168,232,0.20); border-color: var(--accent); transition-duration: 0ms; }
+    .sj-confirm:hover:not(:disabled) { background: rgba(5, 150, 105,0.20); border-color: var(--accent); transition-duration: 0ms; }
   }
   .sj-confirm:disabled { opacity: 0.55; cursor: default; }
   .sj-confirm:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -3504,7 +3504,7 @@
     min-height: 52px;
     border: 1px dashed var(--accent-edge);
     border-radius: var(--r-md);
-    background: rgba(74,168,232,0.045);
+    background: rgba(5, 150, 105,0.045);
     min-width: 0;
   }
   .sg-time {
@@ -3686,7 +3686,7 @@
       z-index: var(--z-fab);
       background: var(--panel-2-fill);
       border-color: var(--accent);
-      box-shadow: 0 12px 34px -16px rgba(0,0,0,0.85);
+      box-shadow: 0 12px 34px -16px rgba(15, 23, 42, 0.17);
       padding: 10px var(--s-3);
     }
     .lb-cancel, .lb-trash { min-height: 44px; }

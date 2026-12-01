@@ -1165,7 +1165,7 @@
               <!-- The customer, like every other list's avatar. It was the
                    crew member's initial ("J") beside the customer's name —
                    read by anyone as the customer's. -->
-              <span class="job-mono" style="background:{(c?.name || j.clientName) ? colorFor(c?.name || j.clientName) : 'rgba(255,255,255,0.05)'}" aria-hidden="true">
+              <span class="job-mono" style="background:{(c?.name || j.clientName) ? colorFor(c?.name || j.clientName) : 'rgba(15, 23, 42, 0.06)'}" aria-hidden="true">
                 {#if c?.name || j.clientName}{initials(c?.name || j.clientName)}{:else}<Icon name="client" size={14} />{/if}
               </span>
               <span class="r-main">
@@ -1346,7 +1346,7 @@
     height: 44px;
     border-radius: var(--r-md);
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
@@ -1394,7 +1394,7 @@
     font-size: var(--t-xs);
     font-weight: 600;
     color: #fff;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.096) inset;
   }
 
   /* ═══════════ INSIGHT PANELS (audit lane) ═══════════ */
@@ -1766,7 +1766,7 @@
     background: var(--panel-2-fill);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 12px 32px -12px rgba(0,0,0,0.6);
+    box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
     animation: bulkIn 240ms var(--ease-spring);
   }
   @keyframes bulkIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -1786,7 +1786,7 @@
     display: inline-flex; align-items: center; gap: 6px;
     font: inherit; font-size: var(--t-xs); font-weight: 600;
     color: var(--ink-0);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     border: 1px solid var(--line-2);
     padding: 8px 14px; border-radius: var(--r-md);
     cursor: pointer;
@@ -1811,7 +1811,7 @@
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     padding: 5px;
-    box-shadow: 0 20px 50px -14px rgba(0,0,0,0.7);
+    box-shadow: 0 20px 50px -14px rgba(15, 23, 42, 0.14);
     display: flex; flex-direction: column; gap: 2px;
     max-height: 280px; overflow-y: auto;
     animation: bulkIn 160ms var(--ease-out);
@@ -1871,7 +1871,7 @@
     font-weight: 600;
     letter-spacing: 0.02em;
     color: #fff;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.096) inset;
     flex-shrink: 0;
   }
 
@@ -2001,7 +2001,7 @@
      Deleted, on purpose. This page carried its own `.empty` / `.empty-head` /
      `.empty-sub` / `.empty-act` — a weaker copy of `lib/EmptyState.svelte`
      with no live region, no kind weighting, no <420px CTA stack, and a
-     hardcoded rgba(74,168,232,0.18) hover literal where a token belongs. The
+     hardcoded rgba(5, 150, 105,0.18) hover literal where a token belongs. The
      block now renders through the shared component. */
 
   /* ═══════════ LOADING ═══════════

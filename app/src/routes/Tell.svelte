@@ -298,7 +298,7 @@
   .card-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
   .card-s { margin: 10px 0 16px; color: var(--ink-0); font-size: var(--t-md); line-height: 1.5; letter-spacing: -0.005em; }
   .card-acts { display: flex; gap: 8px; flex-wrap: wrap; }
-  .card-go { display: inline-flex; gap: 8px; align-items: center; appearance: none; border: 0; border-radius: var(--r-md); background: var(--accent-solid); color: var(--ink-0); font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; cursor: pointer; box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 4px 14px -4px var(--accent-glow); transition: background var(--d-fast) var(--ease-out); }
+  .card-go { display: inline-flex; gap: 8px; align-items: center; appearance: none; border: 0; border-radius: var(--r-md); background: var(--accent-solid); color: var(--ink-0); font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; cursor: pointer; box-shadow: 0 1px 0 rgba(15, 23, 42, 0.144) inset, 0 4px 14px -4px var(--accent-glow); transition: background var(--d-fast) var(--ease-out); }
   .card-go:hover { background: var(--accent-solid-hover); }
   .card-go:active { background: var(--accent-solid-press); }
   .card-no { appearance: none; background: var(--fill-rest); border: 1px solid var(--line-2); color: var(--ink-1); border-radius: var(--r-md); font: inherit; min-height: 44px; padding: 0 16px; cursor: pointer; transition: background var(--d-fast) var(--ease-out); }

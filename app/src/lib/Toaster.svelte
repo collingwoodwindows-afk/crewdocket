@@ -258,7 +258,7 @@
     border-radius: var(--r-md);
     color: var(--ink-0);
     padding: 4px 6px 4px 4px;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -293,7 +293,7 @@
 
   .toast-action {
     appearance: none; flex: none;
-    background: rgba(255,255,255,0.08); border: 1px solid var(--line-2);
+    background: rgba(15, 23, 42, 0.096); border: 1px solid var(--line-2);
     color: var(--cwc-cobalt-2); font: inherit; font-size: var(--t-xs); font-weight: 600;
     padding: 5px 12px; border-radius: var(--r-md); cursor: pointer;
     position: relative;
@@ -390,7 +390,7 @@
   }
   .toast-close:hover {
     color: var(--ink-0);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
   }
 
   @keyframes toastIn {

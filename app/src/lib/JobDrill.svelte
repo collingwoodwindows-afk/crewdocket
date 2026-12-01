@@ -2540,7 +2540,7 @@
   .hours-link { appearance: none; background: none; border: 0; padding: 2px 4px; margin-left: 6px; font: inherit; font-family: var(--font-sans); font-size: var(--t-xs, 12px); color: var(--ink-2); text-decoration: underline; cursor: pointer; }
   .hours-link:hover { color: var(--ink-0); }
   .hours-edit { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-2); }
-  .hours-in { font: inherit; font-size: 16px; width: 6ch; min-height: 36px; padding: 4px 8px; color: var(--ink-0); background: rgba(255,255,255,0.03); border: 1px solid var(--line-2); border-radius: var(--r-md); }
+  .hours-in { font: inherit; font-size: 16px; width: 6ch; min-height: 36px; padding: 4px 8px; color: var(--ink-0); background: rgba(15, 23, 42, 0.036); border: 1px solid var(--line-2); border-radius: var(--r-md); }
   /* Repair card — flat fill + hairline; the amber lives in the dot, not in
      a tinted wash and a 3px bar. */
   .payout-fix {

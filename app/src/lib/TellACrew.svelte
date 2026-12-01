@@ -39,8 +39,8 @@
   .tac-line { margin: 0; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.55; }
   .tac-note { margin: 0; padding: var(--s-3) var(--s-4); border-radius: 12px; background: var(--bg-0); border: 1px solid var(--line); color: var(--ink-1); font-size: var(--t-sm); line-height: 1.55; word-break: break-word; }
   .tac-acts { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-  .tac-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--fill-rest, rgba(255,255,255,0.04)); color: var(--ink-0); font: 600 var(--t-sm) var(--font-sans); cursor: pointer; }
-  .tac-btn:hover { background: var(--fill-hover, rgba(255,255,255,0.08)); }
-  .tac-btn.primary { background: var(--accent-solid, #2f6ff0); border-color: transparent; color: #fff; }
+  .tac-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--fill-rest, rgba(15, 23, 42, 0.048)); color: var(--ink-0); font: 600 var(--t-sm) var(--font-sans); cursor: pointer; }
+  .tac-btn:hover { background: var(--fill-hover, rgba(15, 23, 42, 0.096)); }
+  .tac-btn.primary { background: var(--accent-solid, #059669); border-color: transparent; color: #fff; }
   .tac-btn.primary:hover { background: var(--accent-solid-hover, #3b7cf6); }
 </style>

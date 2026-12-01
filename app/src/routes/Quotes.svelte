@@ -1053,14 +1053,14 @@
   .sk-bar {
     height: 10px;
     border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     animation: sk-pulse 1.6s var(--ease-out) infinite;
   }
   .sk-bar.sk-sm { height: 8px; background: var(--fill-hover); }
   .sk-avatar {
     width: 38px; height: 38px;
     border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     animation: sk-pulse 1.6s var(--ease-out) infinite;
   }
   .sk-amt { width: 100%; }
@@ -1126,7 +1126,7 @@
     height: 44px;
     border-radius: var(--r-md);
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {

@@ -1442,14 +1442,14 @@
   .sk-bar {
     height: 10px;
     border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     animation: sk-pulse 1.6s var(--ease-out) infinite;
   }
   .sk-bar.sk-sm { height: 8px; background: var(--fill-hover); }
   .sk-avatar {
     width: 28px; height: 28px;
     border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     animation: sk-pulse 1.6s var(--ease-out) infinite;
   }
   .sk-amt { width: 100%; }
@@ -1489,7 +1489,7 @@
     height: 44px;
     border-radius: var(--r-md);
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
@@ -1739,7 +1739,7 @@
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .nudge-cta:hover:not(:disabled) { background: rgba(255,255,255,0.07); border-color: var(--line-3); }
+  .nudge-cta:hover:not(:disabled) { background: rgba(15, 23, 42, 0.084); border-color: var(--line-3); }
   .nudge-cta:disabled { opacity: 0.6; cursor: wait; }
 
   .radar-lead {

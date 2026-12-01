@@ -2795,7 +2795,7 @@
   .cd-msg-bubble {
     margin: 0;
     font-size: var(--t-sm); line-height: 1.55; color: white;
-    /* --accent-solid, not the brand cobalt: white on #4AA8E8 is 3.68:1. */
+    /* --accent-solid, not the brand cobalt: white on #059669 is 3.68:1. */
     background: var(--accent-solid);
     border-radius: var(--r-xl) var(--r-xl) var(--r-sm) var(--r-xl);
     padding: 10px 14px;

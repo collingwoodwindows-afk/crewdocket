@@ -545,7 +545,7 @@
     background: var(--surface-overlay, var(--panel-fill));
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 32px 90px rgba(0,0,0,0.66), 0 10px 30px rgba(0,0,0,0.42);
+    box-shadow: 0 32px 90px rgba(15, 23, 42, 0.132), 0 10px 30px rgba(15, 23, 42, 0.084);
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -597,7 +597,7 @@
     flex: none;
     width: 30px; height: 30px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-2);
     cursor: pointer;
@@ -606,7 +606,7 @@
     justify-content: center;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .qs-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.10); }
+  .qs-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.12); }
   .qs-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   .qs-body {
@@ -631,7 +631,7 @@
   .optional { color: var(--ink-3); font-weight: 600; opacity: 0.7; }
   .text-input {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-0);
@@ -650,7 +650,7 @@
   }
   .chip {
     appearance: none;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-1);
@@ -661,7 +661,7 @@
     cursor: pointer;
     transition: all var(--d-fast) var(--ease-out);
   }
-  .chip:hover { background: rgba(255,255,255,0.06); }
+  .chip:hover { background: rgba(15, 23, 42, 0.072); }
   /* Selected chip: fill + hairline step, ink label — the same "active"
      vocabulary the payout sheet's method buttons use. */
   .chip.active {
@@ -711,12 +711,12 @@
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.04); color: var(--ink-0); }
+  .btn-ghost:hover:not(:disabled) { background: rgba(15, 23, 42, 0.048); color: var(--ink-0); }
   .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
   /* CARBON: flat solid primary, no gradient, no glow, no lift.
      --accent-solid, NOT --cwc-cobalt: the brand blue is a rail-and-dot
      colour and only clears ~3.7:1 under a white label. --accent-solid
-     (#1F6FB2, 5.17:1) exists for exactly this case, and this button books
+     (#059669, 5.17:1) exists for exactly this case, and this button books
      a job — it is not the place to be under AA. */
   .btn-primary {
     appearance: none;
@@ -758,7 +758,7 @@
       max-height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px)) - var(--comms-kb, 0px));
       border-radius: var(--r-lg) var(--r-lg) 0 0;
       border-bottom: none;
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
       animation: qsSheetUp var(--d-sheet-in, 500ms) var(--ease-drawer);
     }
     .qs-backdrop:global(.is-closing) .qs-scrim {
@@ -837,7 +837,7 @@
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       z-index: 1;
       /* scaleX, not width: a LAYOUT property animated on the pseudo-element
@@ -851,7 +851,7 @@
     }
     .qs-modal:global([data-drag="1"])::after {
       transform: translateX(-50%) scaleX(1.28);
-      background: rgba(255,255,255,0.36);
+      background: rgba(15, 23, 42, 0.36);
     }
   }
   /* The day row: a week of two-line chips that scrolls sideways on a
@@ -885,14 +885,14 @@
     padding: 6px 12px;
     border: 1px solid var(--line);
     border-radius: var(--r-md);
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     color: var(--ink-1);
     font: inherit;
     text-align: left;
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .day:hover { background: rgba(255,255,255,0.06); }
+  .day:hover { background: rgba(15, 23, 42, 0.072); }
   .day.active { background: var(--accent-fill); border-color: var(--accent-edge); color: var(--ink-0); }
   .day:focus-visible, .day-pick:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .day-top { font-size: var(--t-sm); font-weight: 600; line-height: 1.2; }

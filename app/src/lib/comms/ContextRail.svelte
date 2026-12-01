@@ -2003,7 +2003,7 @@
   }
   .reach:hover {
     color: var(--cwc-cobalt-2);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border-color: var(--line);
   }
 
@@ -2138,7 +2138,7 @@
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .qa-btn:hover { background: rgba(255,255,255,0.05); border-color: var(--line-2); color: var(--ink-0); }
+  .qa-btn:hover { background: rgba(15, 23, 42, 0.06); border-color: var(--line-2); color: var(--ink-0); }
   .qa-btn.primary { color: var(--cwc-cobalt-2); border-color: var(--accent-edge); font-weight: 600; }
   .qa-btn.primary:hover { background: var(--accent-fill); border-color: var(--accent); color: var(--cwc-cobalt-2); }
 
@@ -2337,7 +2337,7 @@
     flex: none;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .stage-chip:hover { color: var(--ink-1); border-color: var(--line-2); background: rgba(255,255,255,0.04); }
+  .stage-chip:hover { color: var(--ink-1); border-color: var(--line-2); background: rgba(15, 23, 42, 0.048); }
   .stage-chip.active { color: var(--ink-0); font-weight: 600; border-color: var(--line-2); }
   .stage-chip.active .sc-dot { background: var(--tone); }
 
@@ -2367,7 +2367,7 @@
     text-align: left;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .ctx-row:hover { background: rgba(255,255,255,0.04); }
+  .ctx-row:hover { background: rgba(15, 23, 42, 0.048); }
   .ctx-row-date { font-size: var(--t-label); font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; white-space: nowrap; }
   .ctx-row-main {
     font-size: var(--t-sm);
@@ -2415,7 +2415,7 @@
     cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .qa-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .qa-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   .qa-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -2438,7 +2438,7 @@
     font-size: var(--t-sm);
     padding: 8px 10px;
     min-width: 0;
-    color-scheme: dark;
+    color-scheme: light;
     transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
   }
   .qa-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-fill); }
@@ -2573,7 +2573,7 @@
   .reach:active,
   .know-x:active {
     transition-duration: 0s;
-    background-color: rgba(255,255,255,0.09);
+    background-color: rgba(15, 23, 42, 0.108);
     color: var(--ink-0);
   }
   /* A <label> is not a button and is not in app.css's :active opacity list,
@@ -2598,7 +2598,7 @@
   .qa-btn[data-busy="true"], .stage-chip[data-busy="true"] {
     opacity: 1;
     cursor: progress;
-    background-color: rgba(255,255,255,0.09);
+    background-color: rgba(15, 23, 42, 0.108);
     border-color: var(--accent-edge);
     color: var(--ink-0);
   }

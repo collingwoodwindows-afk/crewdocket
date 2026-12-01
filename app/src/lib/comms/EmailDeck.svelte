@@ -1282,7 +1282,7 @@
     color: var(--ink-3); cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .edl-tool:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .edl-tool:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   .edl-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .edl-tool.on { color: var(--cwc-cobalt-2); background: var(--accent-fill); }
   .edl-sort {
@@ -1295,7 +1295,7 @@
     padding: 5px 6px;
     height: 28px;
     cursor: pointer;
-    color-scheme: dark;
+    color-scheme: light;
     transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
   .edl-sort:hover { color: var(--ink-0); border-color: var(--line); }
@@ -1320,8 +1320,8 @@
     padding: 4px 8px; cursor: pointer; white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .bulk-btn:hover { background: rgba(255,255,255,0.06); color: var(--ink-0); }
-  .bulk-btn:active:not(:disabled) { transition-duration: 0s; background: rgba(255,255,255,0.13); color: var(--ink-0); }
+  .bulk-btn:hover { background: rgba(15, 23, 42, 0.072); color: var(--ink-0); }
+  .bulk-btn:active:not(:disabled) { transition-duration: 0s; background: rgba(15, 23, 42, 0.156); color: var(--ink-0); }
   .bulk-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
   .bulk-btn.ghost { color: var(--ink-3); }
   /* Mid-flight: the verb you pressed keeps its fill and the rest of the bar
@@ -1332,7 +1332,7 @@
   .bulk-btn[data-busy="true"] {
     opacity: 1;
     cursor: progress;
-    background: rgba(255,255,255,0.13);
+    background: rgba(15, 23, 42, 0.156);
     color: var(--ink-0);
   }
 
@@ -1370,8 +1370,8 @@
   .ed-row[data-kind="lead"]    { --kind: var(--amber); }
   .ed-row[data-kind="unknown"] { --kind: var(--ink-2); }
   @media (hover: hover) {
-    .ed-row:hover { --row-fill: rgba(255,255,255,0.035); }
-    .ed-row.active:hover { --row-fill: rgba(255,255,255,0.07); }
+    .ed-row:hover { --row-fill: rgba(15, 23, 42, 0.042); }
+    .ed-row.active:hover { --row-fill: rgba(15, 23, 42, 0.084); }
   }
   /* PRESSED BELONGS TO THE POINTER, NOT TO THE VIEWPORT.
      This pair used to live inside `@media (max-width: 900px)`, which meant a
@@ -1381,10 +1381,10 @@
      feedback: app.css's global `opacity: 0.85` applied to the whole row,
      which on a full-bleed row reads as the list flickering, not as a press.
      Unconditional here: a mouse press deserves the same beat a thumb does. */
-  .ed-row:active { --row-fill: rgba(255,255,255,0.075); }
+  .ed-row:active { --row-fill: rgba(15, 23, 42, 0.09); }
   .ed-row.selected:active { --row-fill: var(--accent-fill); }
   .ed-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .ed-row.active { --row-fill: rgba(255,255,255,0.055); }
+  .ed-row.active { --row-fill: rgba(15, 23, 42, 0.066); }
   .ed-row.active .ed-rail { background: var(--cwc-cobalt); }
   .ed-row.active .ed-from { color: var(--ink-0); }
   .ed-row.selected,
@@ -1426,7 +1426,7 @@
     width: 34px; height: 34px; border-radius: var(--r-md);
     display: inline-flex; align-items: center; justify-content: center;
     font-size: var(--t-xs); font-weight: 600;
-    background: rgba(255,255,255,0.045);
+    background: rgba(15, 23, 42, 0.054);
     border: 1px solid var(--line);
     color: var(--kind);
     flex: none;
@@ -1581,7 +1581,7 @@
     color: var(--ink-3); cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .ed-act:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
+  .ed-act:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
   .ed-act[data-on="true"] { color: var(--cwc-cobalt-2); }
 
   /* Compact density — one line, trailing collapses to a single row. */
@@ -1610,7 +1610,7 @@
   .ed-legend kbd {
     font: inherit; font-size: var(--t-xs); font-weight: 600;
     color: var(--ink-2);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border: 1px solid var(--line);
     border-radius: 4px;
     padding: 0 4px;
@@ -1726,9 +1726,9 @@
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .ic-btn:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+    .ic-btn:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   }
-  .ic-btn.on { color: var(--cwc-cobalt-2); background: rgba(255,255,255,0.05); }
+  .ic-btn.on { color: var(--cwc-cobalt-2); background: rgba(15, 23, 42, 0.06); }
   .ic-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
   /* The intelligence strip — same quiet band as the SMS conversation: a
@@ -1756,7 +1756,7 @@
     white-space: nowrap;   /* one-tap chips are atomic units */
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .suggest-act:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); border-color: var(--line-2); }
+  .suggest-act:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border-color: var(--line-2); }
   .suggest-act.primary { color: var(--cwc-cobalt-2); border-color: var(--accent-edge); font-weight: 600; }
   .suggest-act.primary:hover { color: var(--cwc-cobalt-2); background: var(--accent-fill); border-color: var(--accent); }
   .suggest-x {

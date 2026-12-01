@@ -1583,7 +1583,7 @@
     gap: 7px;
     min-height: 36px;
     padding: 0 13px;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--panel-line);
     border-radius: var(--r-md);
     color: var(--ink-2);
@@ -1595,14 +1595,14 @@
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .copy-pl:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); border-color: var(--line-2); }
+  .copy-pl:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border-color: var(--line-2); }
   .copy-pl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .period {
     display: inline-flex;
     gap: 2px;
     padding: 2px;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--panel-line);
     border-radius: var(--r-md);
     flex-shrink: 0;
@@ -1624,7 +1624,7 @@
   /* Extend the tap target to ~44px without inflating the visual control
      (vertical only — horizontal neighbors sit 2px apart). */
   .pp::after { content: ''; position: absolute; inset: -8px 0; }
-  .pp:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .pp:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   .pp.active {
     color: var(--ink-0);
     background: var(--bg-3);
@@ -2140,7 +2140,7 @@
     transition: background var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
   }
   .ph-row.ph-static { cursor: default; grid-template-columns: 28px minmax(0, 1fr) auto auto; }
-  .ph-row:not(.ph-static):hover { background: rgba(255,255,255,0.04); transform: translateX(2px); }
+  .ph-row:not(.ph-static):hover { background: rgba(15, 23, 42, 0.048); transform: translateX(2px); }
   .ph-row:not(.ph-static):hover .br-go { color: var(--ink-1); transform: translateX(2px); }
   .ph-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .ph-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

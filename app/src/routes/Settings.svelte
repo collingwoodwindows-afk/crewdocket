@@ -2420,14 +2420,14 @@
     color: var(--ink-1);
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .btn:hover:not(:disabled) { background: #232327; border-color: var(--line-2); color: var(--ink-0); }
+  .btn:hover:not(:disabled) { background: #F1F5F9; border-color: var(--line-2); color: var(--ink-0); }
   .btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   /* SOLID accent under a white label — the one place --accent-solid is used. */
   .btn-primary { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
   .btn-primary:hover:not(:disabled) { background: var(--accent-solid-hover); border-color: var(--accent-solid-hover); color: #fff; }
   .btn-quiet { background: transparent; }
-  .btn-quiet:hover:not(:disabled) { background: rgba(255,255,255,0.05); }
+  .btn-quiet:hover:not(:disabled) { background: rgba(15, 23, 42, 0.06); }
   .btn-danger { background: var(--danger-solid); border-color: var(--danger-solid); color: #fff; }
   .btn-danger:hover:not(:disabled) { background: var(--danger-solid-hover); border-color: var(--danger-solid-hover); color: #fff; }
 
@@ -2447,7 +2447,7 @@
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
     flex: none;
   }
-  .ib:hover:not(:disabled) { background: rgba(255,255,255,0.06); color: var(--ink-0); }
+  .ib:hover:not(:disabled) { background: rgba(15, 23, 42, 0.072); color: var(--ink-0); }
   .ib:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .ib:disabled { opacity: 0.28; cursor: not-allowed; }
   .ib-danger:hover:not(:disabled) { color: var(--negative); }

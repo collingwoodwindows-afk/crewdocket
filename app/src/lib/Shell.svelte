@@ -1088,7 +1088,9 @@
              calc(10px + var(--safe-l));
     /* CARBON rail: flat, one shade below the canvas surfaces, hairline edge.
        The nav is furniture — it should disappear until needed. */
-    background: #0D0D0F;
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
     border-right: 1px solid var(--line);
     z-index: 50;
     gap: var(--s-3);
@@ -1124,12 +1126,12 @@
     .viewer-btn:hover {
       /* One step above --bg-3 on the true-neutral ramp (the old #21262F was
          blue-tinted pre-CARBON DNA). */
-      background: #232327;
+      background: #F1F5F9;
       border-color: var(--line-2);
     }
   }
   .viewer-btn:active {
-    background: #232327;
+    background: #F1F5F9;
     border-color: var(--line-2);
   }
   .viewer-mark {
@@ -1143,13 +1145,13 @@
     align-items: center;
     justify-content: center;
     letter-spacing: 0.04em;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
     flex-shrink: 0;
   }
   /* CARBON: flat fills — cobalt is the brand mark, cleaners get a quiet
      neutral chip. No gradients, no glow. */
   .viewer-mark[data-role="admin"]   { background: var(--cwc-cobalt); }
-  .viewer-mark[data-role="cleaner"] { background: rgba(255,255,255,0.10); color: var(--ink-1); }
+  .viewer-mark[data-role="cleaner"] { background: rgba(15, 23, 42, 0.12); color: var(--ink-1); }
   .viewer-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
   .viewer-name { font-size: var(--t-sm); font-weight: 600; letter-spacing: -0.01em; }
   .viewer-role { font-size: var(--t-label); color: var(--ink-3); letter-spacing: 0; font-weight: 600; }
@@ -1200,9 +1202,9 @@
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .vm-item:hover { background: rgba(255,255,255,0.05); color: var(--ink-0); }
+    .vm-item:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); }
   }
-  .vm-item:active { background: rgba(255,255,255,0.07); color: var(--ink-0); }
+  .vm-item:active { background: rgba(15, 23, 42, 0.084); color: var(--ink-0); }
   .vm-item.active { background: var(--accent-fill); color: var(--ink-0); }
   .vm-mark {
     width: 26px;
@@ -1216,8 +1218,8 @@
     justify-content: center;
   }
   .vm-mark[data-role="admin"]   { background: var(--cwc-cobalt); }
-  .vm-mark[data-role="cleaner"] { background: rgba(255,255,255,0.10); color: var(--ink-1); }
-  .vm-mark.vm-mark-help { background: rgba(255,255,255,0.06); color: var(--ink-1); border: 1px solid var(--line-2); }
+  .vm-mark[data-role="cleaner"] { background: rgba(15, 23, 42, 0.12); color: var(--ink-1); }
+  .vm-mark.vm-mark-help { background: rgba(15, 23, 42, 0.072); color: var(--ink-1); border: 1px solid var(--line-2); }
   .vm-mark.vm-mark-out { background: rgba(248,113,113,0.18); color: var(--negative); border: 1px solid rgba(248,113,113,0.40); }
   .vm-label-text { flex: 1; font-weight: 600; }
   .vm-signout { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--negative); }
@@ -1284,7 +1286,7 @@
   @media (hover: hover) {
     .nav-link:hover {
       color: var(--ink-0);
-      background: rgba(255,255,255,0.05);
+      background: rgba(15, 23, 42, 0.06);
     }
     /* No hover nudge on the nav glyph. It fired on the single most-hovered
        control in the app — every rail item, every time the pointer crosses
@@ -1298,26 +1300,27 @@
      a finger — nothing should move while being touched. */
   .nav-link:active {
     color: var(--ink-0);
-    background: rgba(255,255,255,0.07);
+    background: rgba(15, 23, 42, 0.084);
   }
   /* CARBON active nav: quiet cobalt-tinted fill + a solid 3px accent rail.
      No glow, no gradient — selection is stated once, precisely. */
   .nav-link.active {
-    color: var(--ink-0);
+    color: var(--accent-ink);
     font-weight: 600;
-    background: rgba(74,168,232,0.12);
+    background: #FFFFFF;
+    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(15, 23, 42, 0.06);
   }
   .nav-link.active::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 6px;
-    bottom: 6px;
+    top: 9px;
+    bottom: 9px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: var(--cwc-cobalt-2);
+    background: var(--cwc-cobalt);
   }
-  .nav-link.active :global(svg) { color: var(--cwc-cobalt-2); }
+  .nav-link.active :global(svg) { color: var(--cwc-cobalt); }
   /* Truncation rail — long labels never push the badge; the badge never
      compresses. Atomic unit stays intact, the string gives way. */
   .nav-label {
@@ -1340,7 +1343,7 @@
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
   }
-  .nav-link.active .nav-badge { color: var(--cwc-cobalt-2); }
+  .nav-link.active .nav-badge { color: var(--accent-ink); }
 
   .sidebar-foot {
     padding-top: var(--s-3);
@@ -1371,11 +1374,11 @@
   }
   .foot-link :global(svg) { color: var(--ink-3); transition: color var(--d-fast) var(--ease-out); }
   @media (hover: hover) {
-    .foot-link:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+    .foot-link:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
     .foot-link:hover :global(svg) { color: var(--ink-1); }
   }
-  .foot-link:active { color: var(--ink-0); background: rgba(255,255,255,0.07); }
-  .foot-link.active { color: var(--ink-0); font-weight: 600; background: rgba(74,168,232,0.12); }
+  .foot-link:active { color: var(--ink-0); background: rgba(15, 23, 42, 0.084); }
+  .foot-link.active { color: var(--ink-0); font-weight: 600; background: rgba(5, 150, 105,0.12); }
   .foot-link.active :global(svg) { color: var(--cwc-cobalt-2); }
 
   /* Brand mark — the CrewDocket mark + the business's wordmark. */
@@ -1392,8 +1395,8 @@
     border-radius: 6px;
     /* The CrewDocket mark on its dark tile — the app icon's drawing
        (scripts/tools/render-icons.mjs), as on the sign-in card. */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 16px 16px no-repeat, linear-gradient(180deg, #1F2A36, #0D141B);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 16px 16px no-repeat, linear-gradient(180deg, #F1F5F9, #EEF2F6);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108);
     position: relative;
     flex-shrink: 0;
   }
@@ -1474,13 +1477,13 @@
     .back-link:hover {
       color: var(--ink-1);
       opacity: 1;
-      background: rgba(255,255,255,0.04);
+      background: rgba(15, 23, 42, 0.048);
     }
   }
   .back-link:active {
     color: var(--ink-1);
     opacity: 1;
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
   }
   .back-link :global(svg) { opacity: 0.7; }
 
@@ -1531,7 +1534,9 @@
              var(--s-5);
     /* CARBON chrome: solid canvas + one bottom hairline. No blur — cheap
        to scroll under, and the chrome reads as chassis, not glass. */
-    background: var(--bg-0);
+    background: rgba(246, 248, 250, 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
     border-bottom: 1px solid var(--line);
     flex-shrink: 0;
   }
@@ -1642,7 +1647,7 @@
   .uw-short { display: none; }
   .update-dismiss {
     appearance: none;
-    background: rgba(74,168,232,0.14);
+    background: rgba(5, 150, 105,0.14);
     border: none;
     color: var(--accent);
     width: 18px;
@@ -1655,9 +1660,9 @@
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .update-dismiss:hover { background: rgba(74,168,232,0.28); }
+    .update-dismiss:hover { background: rgba(5, 150, 105,0.28); }
   }
-  .update-dismiss:active { background: rgba(74,168,232,0.28); }
+  .update-dismiss:active { background: rgba(5, 150, 105,0.28); }
   @keyframes chipIn { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .update-chip, .offline-chip { animation: none; }
@@ -1783,7 +1788,7 @@
     border: 1px solid var(--line-2);
     font-weight: 600;
     line-height: 1.2;
-    box-shadow: 0 1px 0 rgba(0,0,0,0.30);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
     letter-spacing: 0.02em;
   }
 
@@ -1806,7 +1811,7 @@
     color: var(--ink-1);
     border-radius: var(--r-md);
   }
-  .tb-search:active { background: rgba(255,255,255,0.06); }
+  .tb-search:active { background: rgba(15, 23, 42, 0.072); }
 
   /* The skip link is a <button>, so it needs the two properties a button does
      not inherit. Everything else it wears comes from app.css's
@@ -1881,7 +1886,7 @@
     z-index: 60;
     background: var(--panel);
     border-top: 1px solid var(--panel-line);
-    box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.60);
+    box-shadow: 0 -8px 24px -12px rgba(15, 23, 42, 0.12);
     /* The nav is the element at the physical bottom edge (a flex sibling of
        .main inside the 100dvh column), so IT carries the home-indicator
        inset. .main's bottom padding is plain scroll runway — safe-area was
@@ -1984,7 +1989,7 @@
     font-size: var(--t-label);
     font-weight: 500;
     white-space: nowrap;
-    box-shadow: 0 8px 24px -12px rgba(0,0,0,0.60);
+    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
     pointer-events: none;
     animation: chipIn var(--d-norm) var(--ease-out);
   }
@@ -2356,7 +2361,7 @@
     border: 1px solid var(--line-2);
     border-bottom: none;
     border-radius: var(--r-lg) var(--r-lg) 0 0;
-    box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -2398,7 +2403,7 @@
     min-height: 56px;
     padding: 10px 12px;
     border-radius: var(--r-md);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     border: 1px solid var(--line);
     color: var(--ink-1);
     text-decoration: none;
@@ -2409,13 +2414,13 @@
       border-color var(--d-fast) var(--ease-out);
   }
   .ms-tile :global(svg) { color: var(--ink-3); flex: none; }
-  .ms-tile:active { background: rgba(255,255,255,0.06); }
+  .ms-tile:active { background: rgba(15, 23, 42, 0.072); }
   .ms-tile:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
   .ms-tile.active {
-    background: rgba(74,168,232,0.12);
+    background: rgba(5, 150, 105,0.12);
     border-color: var(--accent-edge);
     color: var(--ink-0);
   }
@@ -2458,7 +2463,7 @@
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       transform-origin: center;
       transition:
@@ -2467,7 +2472,7 @@
     }
     .more-sheet:global([data-drag="1"])::after {
       transform: translateX(-50%) scaleX(1.28);
-      background: rgba(255,255,255,0.36);
+      background: rgba(15, 23, 42, 0.36);
     }
     /* The handle's own neighbourhood is a grab surface, not a scroll one. */
     .more-body { padding-top: calc(var(--s-4) + 6px); }

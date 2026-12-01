@@ -166,13 +166,13 @@
   .btn[data-variant="primary"] {
     /* CARBON: solid cobalt, one inner top-light, quiet shadow. No halo.
        a11y: the fill is --accent-solid, one step deeper than the accent —
-       white on #4AA8E8 was 3.68:1, under AA for a 11-16px label. See the
+       white on #059669 was 3.68:1, under AA for a 11-16px label. See the
        token block in app.css for the measured set. */
     color: white;
     background: var(--accent-solid);
     box-shadow:
-      0 1px 0 rgba(255,255,255,0.18) inset,
-      0 1px 2px rgba(0,0,0,0.35);
+      0 1px 0 rgba(15, 23, 42, 0.216) inset,
+      0 1px 2px rgba(15, 23, 42, 0.21);
     font-weight: 600;
   }
   /* Hover is a DEFINED lighter fill, not `filter: brightness()`. The filter
@@ -182,12 +182,12 @@
   .btn[data-variant="primary"]:hover:not(:disabled) {
     background: var(--accent-solid-hover);
     box-shadow:
-      0 1px 0 rgba(255,255,255,0.22) inset,
-      0 4px 12px -2px rgba(74,168,232,0.35);
+      0 1px 0 rgba(15, 23, 42, 0.264) inset,
+      0 4px 12px -2px rgba(5, 150, 105,0.35);
   }
   .btn[data-variant="primary"]:active:not(:disabled) {
     background: linear-gradient(180deg, var(--accent-solid) 0%, var(--accent-solid-press) 100%);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.12) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.144) inset;
   }
 
   /* Secondary — glass surface, subtle inner light, lifts to a hint of
@@ -196,15 +196,15 @@
     color: var(--ink-0);
     background: var(--glass-1);
     border-color: var(--line-2);
-    box-shadow: 0 1px 0 var(--edge) inset, 0 2px 6px rgba(0,0,0,0.30);
+    box-shadow: 0 1px 0 var(--edge) inset, 0 2px 6px rgba(15, 23, 42, 0.06);
   }
   .btn[data-variant="secondary"]:hover:not(:disabled) {
     background: var(--glass-2);
     border-color: var(--accent-edge);
     box-shadow:
       0 1px 0 var(--edge) inset,
-      0 6px 16px rgba(0,0,0,0.40),
-      0 0 0 1px rgba(74,168,232,0.20);
+      0 6px 16px rgba(15, 23, 42, 0.24),
+      0 0 0 1px rgba(5, 150, 105,0.20);
     color: var(--ink-0);
   }
   .btn[data-variant="secondary"]:active:not(:disabled) {
@@ -225,11 +225,11 @@
   }
   .btn[data-variant="ghost"]:hover:not(:disabled) {
     color: var(--ink-0);
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(15, 23, 42, 0.072);
     border-color: var(--line);
   }
   .btn[data-variant="ghost"]:active:not(:disabled) {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(15, 23, 42, 0.036);
   }
 
   /* Danger — same CARBON recipe as primary: solid fill, one inner top-light,
@@ -241,14 +241,14 @@
     color: white;
     background: var(--danger-solid);
     box-shadow:
-      0 1px 0 rgba(255,255,255,0.15) inset,
-      0 1px 2px rgba(0,0,0,0.35);
+      0 1px 0 rgba(15, 23, 42, 0.18) inset,
+      0 1px 2px rgba(15, 23, 42, 0.21);
   }
   .btn[data-variant="danger"]:hover:not(:disabled) {
     background: var(--danger-solid-hover);
     box-shadow:
-      0 1px 0 rgba(255,255,255,0.18) inset,
-      0 4px 12px -2px rgba(0,0,0,0.45);
+      0 1px 0 rgba(15, 23, 42, 0.216) inset,
+      0 4px 12px -2px rgba(15, 23, 42, 0.27);
   }
   /* Danger had no :active of its own, so the only press feedback was the
      shared scale — the fill stayed at its rest colour while every other
@@ -256,7 +256,7 @@
      the press registered. */
   .btn[data-variant="danger"]:active:not(:disabled) {
     background: var(--danger-solid);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.10) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12) inset;
   }
 
   .btn.full { width: 100%; }

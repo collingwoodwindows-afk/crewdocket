@@ -2231,7 +2231,7 @@
     padding: 0 12px;
     border: 1px solid var(--accent-edge);
     border-radius: var(--r-md);
-    background: var(--bg-2, rgba(255,255,255,0.03));
+    background: var(--bg-2, rgba(15, 23, 42, 0.036));
     color: var(--ink-0);
     font: inherit;
     font-size: 16px;

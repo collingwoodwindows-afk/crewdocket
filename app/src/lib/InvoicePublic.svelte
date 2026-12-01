@@ -755,7 +755,7 @@
     border: 1px solid var(--panel-line);
     border-radius: var(--r-xl);
     background: var(--panel-fill);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     color: var(--ink-0);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "ss03";
@@ -771,7 +771,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     color: var(--ink-1);
     font: inherit;
@@ -806,7 +806,7 @@
     background: var(--accent-solid);
     position: relative;
     flex-shrink: 0;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid;
     place-items: center;
     color: #fff;
@@ -1133,8 +1133,8 @@
     background: var(--panel-2-fill);
   }
   /* Pay-by-card CTA — the primary money action when a Stripe link exists.
-     --accent-solid (not --cwc-cobalt): white-on-#1F6FB2 clears AA at 5.17:1,
-     white-on-#4AA8E8 does not. Solid fill, 1px inner top-light, no halo. */
+     --accent-solid (not --cwc-cobalt): white-on-#059669 clears AA at 5.17:1,
+     white-on-#059669 does not. Solid fill, 1px inner top-light, no halo. */
   .doc-pay-cta {
     display: flex;
     flex-direction: column;
@@ -1149,7 +1149,7 @@
     border-radius: var(--r-md);
     color: #fff;
     background: var(--accent-solid);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
     transition: background var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
   }
   /* No hover lift. This is the button a customer presses to send money, on
@@ -1228,7 +1228,7 @@
     gap: 6px;
     min-height: 36px;
     padding: 7px 12px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     color: var(--ink-1);
@@ -1293,7 +1293,7 @@
     border-radius: var(--r-md);
     color: #fff;
     background: var(--accent-solid);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
     transition: background var(--d-fast) var(--ease-out);
   }
   .doc-after-cta:hover  { background: var(--accent-solid-hover); }
@@ -1491,8 +1491,8 @@
        the pane bars ask for exact colour and degrade to an empty outline. */
     .doc-mark {
       background: #fff !important;
-      border: 1.5px solid #195C96 !important;
-      color: #195C96 !important;
+      border: 1.5px solid #065F46 !important;
+      color: #065F46 !important;
     }
     /* Money stays cobalt-ink; the rest is black. */
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }
@@ -1607,7 +1607,7 @@
     display: flex; align-items: center; justify-content: center; gap: 8px;
     border-radius: var(--r-md); color: #fff; background: var(--accent-solid);
     font-size: var(--t-base); font-weight: 600; font-variant-numeric: tabular-nums;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
   }
   .sticky-btn:hover { background: var(--accent-solid-hover); }
   .sticky-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

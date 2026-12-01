@@ -188,7 +188,7 @@
     /* Solid fill under a white monogram — --accent-solid is the AA-safe
        cobalt; --cwc-cobalt only clears contrast as a rail/dot/text tone. */
     background: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
     margin-top: 2px;
   }
   .dhero-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

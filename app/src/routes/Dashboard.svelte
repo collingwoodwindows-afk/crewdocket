@@ -2086,7 +2086,7 @@
      keeps its hairline because the next band's rule sits below it. */
   .rail-band:last-child .rail-row:last-child { border-bottom: none; }
   @media (hover: hover) {
-    .rail-row:hover { background: rgba(255,255,255,0.04); }
+    .rail-row:hover { background: rgba(15, 23, 42, 0.048); }
     /* No hover nudge on the chevron — colour is the affordance. */
     .rail-row:hover .rail-chev { color: var(--ink-1); }
   }
@@ -2094,7 +2094,7 @@
   .rail-row:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
   }
 
   /* Semantic tone lives here and nowhere else on the row. */
@@ -2267,13 +2267,13 @@
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .invoice-row-btn:hover { background: rgba(255,255,255,0.04); }
+    .invoice-row-btn:hover { background: rgba(15, 23, 42, 0.048); }
     .invoice-row-btn:hover .invoice-chev { color: var(--ink-2); }
   }
   .invoice-row-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
   }
   /* Aging as a dot: 30d+ red, 14d+ amber, otherwise a neutral marker so the
      leading column never goes empty and the names stay on one left edge. */
@@ -2380,7 +2380,7 @@
     font: inherit; color: inherit; text-align: left; cursor: pointer;
     transition: background var(--d-fast) var(--ease-out);
   }
-  @media (hover: hover) { .activity-row:hover { background: rgba(255, 255, 255, 0.035); } }
+  @media (hover: hover) { .activity-row:hover { background: rgba(15, 23, 42, 0.042); } }
   .activity-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
   .activity-icon {
     position: relative;
@@ -2437,7 +2437,7 @@
      Deleted. This page carried the fullest hand-rolled copy of
      `lib/EmptyState.svelte` — mark-less block, primary + ghost CTA pair, and
      its own <=720px stacking rule — reimplemented in three places with a
-     hardcoded rgba(74,168,232,0.18) hover literal instead of a token. All
+     hardcoded rgba(5, 150, 105,0.18) hover literal instead of a token. All
      three now render the component, which brings the live region, the kind
      weighting, the 44px touch floor and the <420px CTA stack with it. */
 

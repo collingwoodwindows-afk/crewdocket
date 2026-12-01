@@ -102,11 +102,11 @@
     border-radius: 50%;
     background: var(--accent-solid);
     color: #fff;
-    border: 1px solid rgba(255,255,255,0.14);
+    border: 1px solid rgba(15, 23, 42, 0.168);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.50);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
     transition: background var(--d-fast) var(--ease-out);
   }
   /* The states live on the BUTTON, which ActionMenu owns: :hover reaches a

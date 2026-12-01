@@ -591,7 +591,7 @@
     padding: 7px 9px;
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
-    background: rgba(0,0,0,0.18);
+    background: rgba(15, 23, 42, 0.108);
     color: inherit;
     transition: border-color var(--d-fast) var(--ease-out);
   }
@@ -672,7 +672,7 @@
     font-size: var(--t-xs); font-weight: 600;
     transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .ti-copy:hover { border-color: var(--line-2); background: rgba(255,255,255,0.07); }
+  .ti-copy:hover { border-color: var(--line-2); background: rgba(15, 23, 42, 0.084); }
   .ti-copy :global(svg) { flex: none; opacity: 0.55; }
   .ti-copy:hover :global(svg) { opacity: 1; }
 
@@ -690,7 +690,7 @@
     padding: 9px 11px;
     border: 1px dashed var(--line-2);
     border-radius: var(--r-sm);
-    background: rgba(0,0,0,0.18);
+    background: rgba(15, 23, 42, 0.108);
   }
   .ti-draft-body {
     margin: 0; font-size: var(--t-xs); line-height: 1.55; color: var(--ink-1);

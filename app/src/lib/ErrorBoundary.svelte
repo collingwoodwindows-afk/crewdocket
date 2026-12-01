@@ -359,7 +359,7 @@
   }
   .eb[data-variant="sheet"] .eb-panel {
     border-color: var(--line-2);
-    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.66), 0 10px 30px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 32px 90px rgba(15, 23, 42, 0.132), 0 10px 30px rgba(15, 23, 42, 0.084);
     animation: ebIn 240ms var(--ease-out) both;
     /* The second half of the notch fix, and the half the padding above
        cannot do on its own. The container centres this panel with
@@ -447,7 +447,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .eb-btn[data-kind="primary"] {
-    /* --accent-solid, never plain --accent: a white label on #4AA8E8 is
+    /* --accent-solid, never plain --accent: a white label on #059669 is
        3.68:1 and under AA. */
     background: var(--accent-solid);
     color: #fff;

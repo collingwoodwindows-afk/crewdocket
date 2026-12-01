@@ -1417,7 +1417,7 @@
     height: 44px;
     border-radius: var(--r-md);
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
@@ -1551,14 +1551,14 @@
   .sk-bar {
     height: 10px;
     border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     animation: sk-pulse 1.6s var(--ease-out) infinite;
   }
   .sk-bar.sk-sm { height: 8px; background: var(--fill-hover); }
   .sk-avatar {
     width: 34px; height: 34px;
     border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     animation: sk-pulse 1.6s var(--ease-out) infinite;
   }
   .sk-amt { width: 100%; }
@@ -1643,7 +1643,7 @@
     flex-shrink: 0;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .cn-work:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(255,255,255,0.06); }
+  .cn-work:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(15, 23, 42, 0.072); }
   .cn-work.on { color: var(--cwc-cobalt-2); background: var(--accent-fill); border-color: var(--accent-edge); }
   .cn-lead {
     font-size: var(--t-xs);
@@ -1972,7 +1972,7 @@
     font-weight: 600;
     padding: 2px 7px;
     border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     color: var(--ink-2);
     border: 1px solid var(--line);
     display: inline-flex;

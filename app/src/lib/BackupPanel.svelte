@@ -250,7 +250,7 @@
     flex: none;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .btn:hover:not(:disabled) { background: #232327; border-color: var(--line-2); color: var(--ink-0); }
+  .btn:hover:not(:disabled) { background: #F1F5F9; border-color: var(--line-2); color: var(--ink-0); }
   .btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   /* SOLID accent under a white label — the one place --accent-solid is used. */

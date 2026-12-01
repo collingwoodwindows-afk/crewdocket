@@ -1061,7 +1061,7 @@
     background: var(--panel-fill);
     border: 1px solid var(--panel-line);
     border-radius: var(--r-xl);
-    box-shadow: 0 32px 80px rgba(0,0,0,0.60);
+    box-shadow: 0 32px 80px rgba(15, 23, 42, 0.12);
     overflow: hidden;
     /* STILLNESS. It arrived on a 420ms spring that overshot past full size
        and settled back — a bounce on a field you are about to type into.
@@ -1138,7 +1138,7 @@
   .cp-esc {
     font-family: var(--font-mono);
     font-size: var(--t-xs);
-    background: rgba(255,255,255,0.08);
+    background: rgba(15, 23, 42, 0.096);
     padding: 2px 7px;
     border-radius: 4px;
     color: var(--ink-2);
@@ -1229,8 +1229,8 @@
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .cp-act:hover, .cp-act.sel { background: rgba(255,255,255,0.10); color: var(--ink-0); }
-  .cp-act.sel { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); }
+  .cp-act:hover, .cp-act.sel { background: rgba(15, 23, 42, 0.12); color: var(--ink-0); }
+  .cp-act.sel { box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.192); }
 
   .cp-ic {
     width: 24px; height: 24px;
@@ -1239,7 +1239,7 @@
     align-items: center;
     justify-content: center;
     color: var(--ink-2);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
   }
   /* Every tile is neutral ink; the glyph says what the row is. Actions used
      to be a column of identical cobalt "+" tiles — ten rows that looked the
@@ -1283,12 +1283,12 @@
     align-items: center;
     font-size: var(--t-xs);
     color: var(--ink-3);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
   }
   .cp-foot kbd {
     font-family: var(--font-mono);
     font-size: var(--t-xs);
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     padding: 1px 5px;
     border-radius: 3px;
     color: var(--ink-1);

@@ -980,7 +980,7 @@
     height: 44px;
     border-radius: var(--r-md);
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
@@ -1139,7 +1139,7 @@
     padding: var(--s-4);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     overflow: hidden;
     transition: border-color var(--d-fast) var(--ease-out),
                 background var(--d-fast) var(--ease-out);
@@ -1161,7 +1161,7 @@
         its own gold, because there the colour is the fact. */
   .rel-card:hover {
     border-color: var(--line-2);
-    background: rgba(255,255,255,0.035);
+    background: rgba(15, 23, 42, 0.042);
   }
   .rel-card:focus-visible {
     outline: none;
@@ -1233,7 +1233,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 1px 0 var(--edge) inset, 0 4px 12px -4px rgba(0,0,0,0.5);
+    box-shadow: 0 1px 0 var(--edge) inset, 0 4px 12px -4px rgba(15, 23, 42, 0.1);
   }
   .rel-crown {
     position: absolute;
@@ -1351,7 +1351,7 @@
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
   }
   /* No hover lift. */
-  .radar-tag:hover { background: rgba(255,255,255,0.06); border-color: var(--line-2); }
+  .radar-tag:hover { background: rgba(15, 23, 42, 0.072); border-color: var(--line-2); }
   .radar-tag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* Held — same law as the cards above. A chip has no left edge to rail, so
      its cobalt edge is its border. No transform: the mark is a state, and a

@@ -297,7 +297,7 @@
      just as sticky and rather more visible.) */
   @media (hover: hover) {
     .ie-display:hover {
-      background: rgba(255,255,255,0.04);
+      background: rgba(15, 23, 42, 0.048);
       border-color: var(--line);
     }
   }
@@ -310,7 +310,7 @@
   .ie-display:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border-color: var(--line);
   }
   @media (hover: hover) {

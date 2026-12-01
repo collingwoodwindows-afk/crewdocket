@@ -103,7 +103,7 @@
     display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3);
     padding: 8px 12px;
     border: 1px solid var(--line); border-radius: var(--r-sm);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     flex-wrap: wrap;
   }
   /* These are whole sentences ('This device is running', 'Latest deployed'),
@@ -124,7 +124,7 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     font: inherit; font-size: var(--t-sm); font-weight: 700;
     color: var(--ink-1);
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     min-height: 44px;
     padding: 0 18px;
@@ -133,7 +133,7 @@
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
     align-self: flex-start;
   }
-  .ah-btn:hover { background: rgba(255,255,255,0.07); }
+  .ah-btn:hover { background: rgba(15, 23, 42, 0.084); }
   .ah-btn.urgent {
     color: #fff;
     background: linear-gradient(180deg, var(--cwc-cobalt-2), var(--cwc-cobalt));

@@ -717,7 +717,7 @@
     cursor: pointer; flex: none;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .te-undo-go:hover { background: rgba(255,255,255,0.05); border-color: var(--accent-edge); }
+  .te-undo-go:hover { background: rgba(15, 23, 42, 0.06); border-color: var(--accent-edge); }
   .te-undo-x {
     appearance: none;
     width: 24px; height: 24px;
@@ -775,7 +775,7 @@
     cursor: pointer;
     transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .var-chip.is-btn:hover { border-color: var(--accent-edge); background: rgba(255,255,255,0.04); }
+  .var-chip.is-btn:hover { border-color: var(--accent-edge); background: rgba(15, 23, 42, 0.048); }
   .var-plus { color: var(--ink-3); display: inline-flex; align-self: center; }
   .var-chip.is-btn:hover .var-plus { color: var(--cwc-cobalt-2); }
 
@@ -785,7 +785,7 @@
     padding: var(--s-3) var(--s-4);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     display: flex;
     flex-direction: column;
     gap: var(--s-3);
@@ -810,7 +810,7 @@
     color: var(--ink-3); cursor: pointer; flex: none;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .tee-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .tee-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
 
   .te-field { display: flex; flex-direction: column; gap: 4px; }
   .te-field span {
@@ -957,7 +957,7 @@
   .cf-go { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
   .cf-go:hover { background: color-mix(in srgb, var(--red) 12%, transparent); }
   .cf-no { color: var(--ink-2); }
-  .cf-no:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(255,255,255,0.05); }
+  .cf-no:hover { color: var(--ink-0); border-color: var(--line-2); background: rgba(15, 23, 42, 0.06); }
 
   /* ───────── Library ───────── */
   .te-lib { display: flex; flex-direction: column; gap: var(--s-2); }
@@ -988,8 +988,8 @@
     transition: background var(--d-fast) var(--ease-out);
   }
   .te-row + .te-row { border-top: 1px solid var(--line); }
-  .te-row:hover { background: rgba(255,255,255,0.03); }
-  .te-row.active { background: rgba(255,255,255,0.04); box-shadow: inset 2px 0 0 var(--cwc-cobalt); }
+  .te-row:hover { background: rgba(15, 23, 42, 0.036); }
+  .te-row.active { background: rgba(15, 23, 42, 0.048); box-shadow: inset 2px 0 0 var(--cwc-cobalt); }
   .te-main {
     appearance: none;
     background: transparent;
@@ -1041,7 +1041,7 @@
     justify-content: center;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .te-act:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); border-color: var(--line); }
+  .te-act:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border-color: var(--line); }
   .te-act.danger:hover { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); background: transparent; }
 
   /* ───────── Signature ───────── */

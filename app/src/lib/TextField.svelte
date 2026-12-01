@@ -147,10 +147,10 @@
     align-items: center;
     /* Recessed well — a dark inset so the field reads as something you type
        INTO, tactile and premium, rather than a flat raised strip. */
-    background: rgba(0,0,0,0.18);
+    background: rgba(15, 23, 42, 0.108);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.28);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.056);
     transition:
       border-color var(--d-fast) var(--ease-out),
       box-shadow var(--d-fast) var(--ease-out),
@@ -166,9 +166,9 @@
      a shadow on the wrapper so the icon and the well are enclosed. */
   .field-control:focus-within {
     border-color: var(--accent);
-    background: rgba(74, 168, 232, 0.06);
+    background: rgba(5, 150, 105, 0.06);
     box-shadow:
-      inset 0 1px 2px rgba(0,0,0,0.22),
+      inset 0 1px 2px rgba(15, 23, 42, 0.132),
       0 0 0 2px var(--focus-ring),
       0 0 0 5px var(--accent-fill);
   }
@@ -182,7 +182,7 @@
     border-color: var(--negative);
     background: rgba(221, 122, 110, 0.06);
     box-shadow:
-      inset 0 1px 2px rgba(0,0,0,0.22),
+      inset 0 1px 2px rgba(15, 23, 42, 0.132),
       0 0 0 2px var(--negative);
   }
   /* Disabled fields were pixel-identical to enabled ones — the only signal
@@ -190,7 +190,7 @@
   .field.is-disabled { cursor: not-allowed; }
   .field.is-disabled .field-control {
     opacity: 0.55;
-    background: rgba(0,0,0,0.10);
+    background: rgba(15, 23, 42, 0.06);
   }
   .field-input:disabled { cursor: not-allowed; }
   .field-ic {

@@ -299,7 +299,7 @@
     background: var(--surface-overlay, var(--panel-fill));
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 32px 90px rgba(0,0,0,0.66), 0 10px 30px rgba(0,0,0,0.42);
+    box-shadow: 0 32px 90px rgba(15, 23, 42, 0.132), 0 10px 30px rgba(15, 23, 42, 0.084);
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -370,7 +370,7 @@
     flex: none;
     width: 30px; height: 30px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-2);
     cursor: pointer;
@@ -379,7 +379,7 @@
     justify-content: center;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .ccp-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.10); }
+  .ccp-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.12); }
 
   .ccp-body {
     padding: var(--s-3) var(--s-4);
@@ -397,7 +397,7 @@
   .ccp-options { display: contents; }
   .ccp-option {
     appearance: none;
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: inherit;
@@ -453,7 +453,7 @@
      cleaner carries the green "on this job" tone. */
   .ccp-tag-quiet {
     color: var(--ink-3);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border-color: var(--line);
   }
 
@@ -494,7 +494,7 @@
       max-height: 88dvh;
       border-radius: var(--r-lg) var(--r-lg) 0 0;
       border-bottom: none;
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
       animation: ccpSheetUp var(--d-sheet-in, 500ms) var(--ease-drawer);
     }
     .ccp-backdrop:global(.is-closing) .ccp-scrim {
@@ -529,7 +529,7 @@
        decisions; one list reads as one question with six answers. */
     .ccp-body { gap: 0; }
     .ccp-options {
-      background: rgba(255,255,255,0.03);
+      background: rgba(15, 23, 42, 0.036);
       border: 1px solid var(--line);
       border-radius: var(--r-lg);
       display: flex;
@@ -544,7 +544,7 @@
     }
     .ccp-option:first-child { border-radius: var(--r-lg) var(--r-lg) 0 0; }
     .ccp-option:last-child { border-radius: 0 0 var(--r-lg) var(--r-lg); border-bottom: none; }
-    .ccp-option:active { background: rgba(255,255,255,0.06); }
+    .ccp-option:active { background: rgba(15, 23, 42, 0.072); }
     .ccp-option.suggested { border-color: var(--line); }
     .ccp-skip { min-height: 44px; padding: 10px 12px; display: inline-flex; align-items: center; }
     /* Tags wrap under the name rather than squeezing it to an ellipsis. */
@@ -595,7 +595,7 @@
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* scaleX, not width: a LAYOUT property animated on the pseudo-element
          of a panel that is being transformed on every pointermove is the one
@@ -608,7 +608,7 @@
     }
     .ccp-modal:global([data-drag="1"])::after {
       transform: translateX(-50%) scaleX(1.28);
-      background: rgba(255,255,255,0.36);
+      background: rgba(15, 23, 42, 0.36);
     }
   }
 </style>

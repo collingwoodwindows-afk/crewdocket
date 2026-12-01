@@ -101,7 +101,7 @@
   .pbe-seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-md); overflow: hidden; align-self: flex-start; }
   .pbe-seg button { appearance: none; font: inherit; font-size: var(--t-sm); padding: 8px 12px; min-height: 40px; background: none; border: 0; color: var(--ink-2); cursor: pointer; }
   .pbe-seg button + button { border-left: 1px solid var(--line-2); }
-  .pbe-seg button.on { background: rgba(255,255,255,0.06); color: var(--ink-0); font-weight: 600; }
+  .pbe-seg button.on { background: rgba(15, 23, 42, 0.072); color: var(--ink-0); font-weight: 600; }
   .pbe-field { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 0 10px; min-height: 44px; }
   .pbe-field:focus-within { border-color: var(--accent-solid); }
   .pbe-in { font: inherit; font-size: 16px; width: 7ch; background: none; border: 0; color: var(--ink-0); outline: none; font-variant-numeric: tabular-nums; }
@@ -109,7 +109,7 @@
   .pbe-help { margin: 0; font-size: var(--t-xs, 12px); color: var(--ink-3); line-height: 1.5; }
   .pbe-err { margin: 0; font-size: var(--t-xs, 12px); color: var(--bad, #e5484d); }
   .pbe-acts { display: flex; gap: 8px; }
-  .pbe-btn { appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600; min-height: 40px; padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgba(255,255,255,0.04); color: var(--ink-1); cursor: pointer; }
+  .pbe-btn { appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600; min-height: 40px; padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgba(15, 23, 42, 0.048); color: var(--ink-1); cursor: pointer; }
   .pbe-primary { background: var(--accent-solid); border-color: transparent; color: #fff; }
   .pbe-primary:hover:not(:disabled) { background: var(--accent-solid-hover); }
   .pbe-btn:disabled { opacity: 0.6; cursor: default; }

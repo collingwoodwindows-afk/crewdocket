@@ -363,7 +363,7 @@
     align-items: center;
     justify-content: center;
     color: var(--ink-3);
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
     margin-bottom: var(--s-2);
   }
@@ -516,7 +516,7 @@
   .es-cta-ghost:hover,
   .es-cta-ghost:focus-visible {
     color: var(--ink-0);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border-color: var(--line-3);
   }
   /* A step below the hint, and it must never compete with the button it

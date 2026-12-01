@@ -108,7 +108,7 @@
 </div>
 
 <style>
-  .sp { position: relative; width: 100%; height: 190px; border-radius: 12px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.12); overflow: hidden; touch-action: none; }
+  .sp { position: relative; width: 100%; height: 190px; border-radius: 12px; background: #fff; border: 1px solid rgba(15, 23, 42, 0.072); overflow: hidden; touch-action: none; }
   .sp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
   .sp-line { position: absolute; left: 20px; right: 20px; bottom: 44px; border-bottom: 1.5px dashed rgba(17, 24, 39, 0.25); pointer-events: none; }
   .sp-hint { position: absolute; left: 22px; bottom: 50px; font-size: 14px; color: rgba(17, 24, 39, 0.4); pointer-events: none; }

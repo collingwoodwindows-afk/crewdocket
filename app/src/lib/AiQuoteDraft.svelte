@@ -167,7 +167,7 @@
   .ai-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ai-thumb-x {
     position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: 0;
-    background: rgba(0, 0, 0, 0.66); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    background: rgba(15, 23, 42, 0.396); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .ai-add {
     appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;

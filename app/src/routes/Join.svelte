@@ -422,7 +422,7 @@
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
     padding: var(--s-7) var(--s-6) var(--s-6);
-    box-shadow: 0 4px 14px rgba(0,0,0,0.30), 0 32px 80px rgba(0,0,0,0.55);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06), 0 32px 80px rgba(15, 23, 42, 0.11);
     position: relative;
     overflow: hidden;
     animation: cardIn var(--d-slow) var(--ease-out);
@@ -444,10 +444,10 @@
   .jn-mark {
     position: relative;
     width: 28px; height: 28px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 20px 20px no-repeat, linear-gradient(180deg, #1F2A36, #0D141B);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 20px 20px no-repeat, linear-gradient(180deg, #F1F5F9, #EEF2F6);
     border-radius: 7px;
     flex-shrink: 0;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108);
   }
   /* Sentence case — the house eyebrow (`app.css` .eyebrow) is explicitly
      `text-transform: none`. Same tokens, so it cannot drift from it again. */
@@ -563,7 +563,7 @@
   .jn-submit[aria-disabled="true"]:not(:disabled) { opacity: 0.75; }
   .jn-spin {
     width: 14px; height: 14px;
-    border: 2px solid rgba(255,255,255,0.30);
+    border: 2px solid rgba(15, 23, 42, 0.3);
     border-top-color: #fff;
     border-radius: 50%;
     animation: spin 700ms linear infinite;

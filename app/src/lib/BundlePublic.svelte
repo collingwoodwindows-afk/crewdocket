@@ -508,7 +508,7 @@
     height: 48px;
     background: var(--accent-solid);
     border-radius: 10px;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid;
     place-items: center;
     color: #fff;
@@ -547,7 +547,7 @@
     text-decoration: none;
     font-size: var(--t-sm);
     font-weight: 600;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
   }
   .state-cta:hover { background: var(--accent-solid-hover); }
   .state-alt {
@@ -570,7 +570,7 @@
     font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-1);
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     min-height: 44px;
@@ -598,7 +598,7 @@
     background: var(--accent-solid);
     border-radius: 10px;
     flex-shrink: 0;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid;
     place-items: center;
     color: #fff;
@@ -622,7 +622,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     color: var(--ink-1);
     font: inherit;
@@ -648,7 +648,7 @@
     border: 1px solid var(--panel-line);
     border-radius: var(--r-xl);
     margin-bottom: var(--s-6);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   }
   .hero-eyebrow {
     margin: 0;
@@ -817,7 +817,7 @@
     gap: var(--s-3);
     min-height: 48px;
     padding: 10px 14px;
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-1);
@@ -954,7 +954,7 @@
     border-radius: var(--r-md);
     color: #fff;
     background: var(--accent-solid);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
     transition: background var(--d-fast) var(--ease-out);
   }
   .bn-primary:hover { background: var(--accent-solid-hover); }
@@ -1039,9 +1039,9 @@
     /* Brand mark drawn with borders so it survives "background graphics off". */
     .brand-mark {
       background: #fff !important;
-      border: 1.5px solid #195C96 !important;
+      border: 1.5px solid #065F46 !important;
       box-shadow: none !important;
-      color: #195C96 !important;
+      color: #065F46 !important;
     }
     /* The hero used to print as a grey slab. On paper it becomes an open
        hairline-ruled band — same structure, no ink. */

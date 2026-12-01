@@ -728,7 +728,7 @@
 
   .qa-input {
     width: 100%;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-0);
@@ -765,7 +765,7 @@
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .qa-cand:hover { background: rgba(255,255,255,0.05); color: var(--ink-0); }
+    .qa-cand:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); }
   }
   .qa-cand-name { font-weight: 600; font-size: var(--t-sm); }
   .qa-cand-meta { font-size: var(--t-xs); color: var(--ink-3); }
@@ -810,7 +810,7 @@
   }
   .qa-none-cta {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     color: var(--ink-1);
     padding: 7px 14px;
@@ -819,7 +819,7 @@
     transition: all var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .qa-none-cta:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
+    .qa-none-cta:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
   }
 
   /* Email typo fix — one tap applies it. Quiet accent chip; never automatic. */
@@ -836,7 +836,7 @@
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .qa-suggest:hover { background: rgba(255,255,255,0.08); }
+    .qa-suggest:hover { background: rgba(15, 23, 42, 0.096); }
   }
   .qa-suggest strong { font-weight: 650; }
 
@@ -861,7 +861,7 @@
   }
   .qa-dupe-open {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-1);
     padding: 4px 10px;
@@ -871,7 +871,7 @@
     transition: all var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .qa-dupe-open:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
+    .qa-dupe-open:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
   }
   /* The same label every TextField above it wears (--t-xs / 600 / ink-2).
      At 10px and ink-3 the crew picker's label was the one field on the form
@@ -882,7 +882,7 @@
   .qa-days { display: flex; gap: 4px; flex-wrap: wrap; margin-top: -4px; }
   .qa-day {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-2);
     padding: 4px 12px;
@@ -891,14 +891,14 @@
     transition: all var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .qa-day:hover  { background: rgba(255,255,255,0.08); color: var(--ink-0); }
+    .qa-day:hover  { background: rgba(15, 23, 42, 0.096); color: var(--ink-0); }
   }
   .qa-day.active { color: var(--cwc-cobalt-2); background: var(--accent-fill); border-color: var(--accent-edge); }
 
   .cleaner-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
   .cn-pill {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-1);
     padding: 4px 12px;
@@ -907,7 +907,7 @@
     transition: all var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .cn-pill:hover  { background: rgba(255,255,255,0.08); }
+    .cn-pill:hover  { background: rgba(15, 23, 42, 0.096); }
   }
   /* Selected crew: the selected-control grammar every chip row in the app
      uses (accent wash + accent edge), not a solid cobalt capsule that read

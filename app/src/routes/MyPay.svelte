@@ -1006,7 +1006,7 @@
     gap: 7px;
     min-height: 44px;
     padding: 0 15px;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     color: var(--ink-1);
@@ -1018,7 +1018,7 @@
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .copy-btn:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); border-color: var(--line-3); }
+  .copy-btn:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border-color: var(--line-3); }
   .copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .copy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -1071,7 +1071,7 @@
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .ev-row:hover { background: rgba(255,255,255,0.035); }
+  .ev-row:hover { background: rgba(15, 23, 42, 0.042); }
   .ev-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .ev-date {
     font-size: var(--t-xs);

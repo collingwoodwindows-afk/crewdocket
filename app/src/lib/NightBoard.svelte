@@ -603,13 +603,13 @@
      Gated, with the :active twin as the touch press answer. */
   @media (hover: hover) {
     .nb-textbtn:hover:not(:disabled) {
-      background: rgba(255,255,255,0.05);
+      background: rgba(15, 23, 42, 0.06);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
   }
   .nb-textbtn:active:not(:disabled) {
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border-color: var(--line-3);
     color: var(--ink-0);
   }
@@ -702,13 +702,13 @@
   }
   @media (hover: hover) {
     .nb-btn:hover:not(:disabled) {
-      background: rgba(255,255,255,0.05);
+      background: rgba(15, 23, 42, 0.06);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
   }
   .nb-btn:active:not(:disabled) {
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border-color: var(--line-3);
     color: var(--ink-0);
   }

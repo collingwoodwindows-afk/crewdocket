@@ -1191,7 +1191,7 @@
     z-index: var(--z-modal);
     background: var(--bg-1);
     border-left: 1px solid var(--line-2);
-    box-shadow: -32px 0 80px rgba(0,0,0,0.45);
+    box-shadow: -32px 0 80px rgba(15, 23, 42, 0.09);
     display: flex;
     flex-direction: column;
     color: var(--ink-0);
@@ -1233,7 +1233,7 @@
       border-top: 1px solid var(--line-2);
       border-top-left-radius: var(--r-xl);
       border-top-right-radius: var(--r-xl);
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
       animation: sheetUp 320ms var(--ease-out);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -1251,7 +1251,7 @@
       width: 36px;
       height: 4px;
       border-radius: var(--r-pill);
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
     }
     .ai-head { padding-top: calc(var(--s-3) + 10px); }
@@ -1680,11 +1680,11 @@
     font-size: var(--t-sm);
     line-height: 1.5;
     word-break: break-word;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
   }
   .ai-bubble p { margin: 0; }
   .ai-bubble p + p { margin-top: 6px; }
-  /* --accent-solid, not --accent: white type on #4AA8E8 measures 3.68:1. */
+  /* --accent-solid, not --accent: white type on #059669 measures 3.68:1. */
   .ai-bubble.out {
     background: var(--accent-solid);
     border-color: transparent;
@@ -1777,7 +1777,7 @@
     border-radius: 18px 18px 18px 5px;
     background: var(--bg-2);
     border: 1px solid var(--line);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
   }
   .ai-thinking i {
     width: 6px;
@@ -1853,7 +1853,7 @@
   .ai-preview-details pre {
     margin: 6px 0 0;
     padding: var(--s-2);
-    background: rgba(0,0,0,0.30);
+    background: rgba(15, 23, 42, 0.18);
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
     color: var(--ink-2);
@@ -2042,7 +2042,7 @@
   .ai-spin {
     width: 16px;
     height: 16px;
-    border: 2px solid rgba(255,255,255,0.30);
+    border: 2px solid rgba(15, 23, 42, 0.3);
     border-top-color: #fff;
     border-radius: 50%;
     animation: spin 700ms linear infinite;

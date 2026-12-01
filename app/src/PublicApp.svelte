@@ -361,10 +361,10 @@
   .made-with { margin: 28px auto 0; text-align: center; font-family: var(--font-sans); font-size: 12.5px; padding: 0 16px 24px; }
   .made-with a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); text-decoration: none; padding: 6px 10px; border-radius: 99px; }
   @media (max-width: 520px) { .mw-tag { display: none; } }
-  .made-with a:hover { color: var(--ink-1); background: rgba(255,255,255,0.04); }
+  .made-with a:hover { color: var(--ink-1); background: rgba(15, 23, 42, 0.048); }
   .made-with b { font-weight: 600; color: var(--ink-2); }
   .mw-mark { width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 11px 11px no-repeat, linear-gradient(180deg, #1F2A36, #0D141B); }
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.5 0.65 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 16v10M14 16h12M14 26h12' stroke='%23F4F4F6'/%3E%3Cpath d='M14 6h12' stroke='%233B82F6'/%3E%3C/svg%3E") center / 11px 11px no-repeat, linear-gradient(180deg, #F1F5F9, #EEF2F6); }
 
   /* ─── Loading / missing / failed ───
      Copies BundlePublic's state vocabulary verbatim: the brand mark and a
@@ -384,8 +384,8 @@
     width: 48px;
     height: 48px;
     border-radius: 10px;
-    background: rgba(255,255,255,0.06);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    background: rgba(15, 23, 42, 0.072);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.096);
     display: grid;
     place-items: center;
     color: #fff;
@@ -394,7 +394,7 @@
     font-size: 17px;
     letter-spacing: 0.02em;
   }
-  .state-mark.named { background: var(--accent-solid); box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset; }
+  .state-mark.named { background: var(--accent-solid); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset; }
   .state-mark.loading { animation: stateBreathe 1.4s ease-in-out infinite; }
   @keyframes stateBreathe { 50% { opacity: 0.45; } }
   @media (prefers-reduced-motion: reduce) { .state-mark.loading { animation: none; } }
@@ -435,7 +435,7 @@
     font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-1);
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     min-height: 44px;
@@ -455,7 +455,7 @@
     text-decoration: none;
     font-size: var(--t-sm);
     font-weight: 600;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
   }
   .state-cta:hover { background: var(--accent-solid-hover); }
   .state-alt {

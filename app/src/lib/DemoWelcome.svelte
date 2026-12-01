@@ -48,7 +48,7 @@
   .dw .dw-lead { font-size: var(--t-md, 16px); color: var(--ink-0); line-height: 1.5; }
   .dw .dw-small { font-size: var(--t-xs); color: var(--ink-3); }
   .dw-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; }
-  .dw-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: var(--r-sm); background: var(--cwc-cobalt, #1F6FB2); color: #fff; font-weight: 600; font-size: var(--t-sm); text-decoration: none; }
+  .dw-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: var(--r-sm); background: var(--cwc-cobalt, #059669); color: #fff; font-weight: 600; font-size: var(--t-sm); text-decoration: none; }
   .dw-cta:hover { filter: brightness(1.08); }
   .dw-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 </style>

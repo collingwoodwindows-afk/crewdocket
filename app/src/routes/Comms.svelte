@@ -2443,9 +2443,9 @@
     width: 44px; min-height: 44px;
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: var(--r-sm); border: 1px solid var(--line-2);
-    background: rgba(255,255,255,0.04); color: var(--ink-2);
+    background: rgba(15, 23, 42, 0.048); color: var(--ink-2);
   }
-  .bar-icon:active { background: rgba(255,255,255,0.10); }
+  .bar-icon:active { background: rgba(15, 23, 42, 0.12); }
   .bar-icon-go { color: var(--cwc-cobalt-2); border-color: var(--accent-edge); background: var(--accent-fill); }
   /* A field-shaped search: the app bar above has its own magnifier (search
      everything), and two bare magnifiers one above the other read as one
@@ -2467,8 +2467,8 @@
     border: 0; border-radius: var(--r-sm);
     background: none; color: var(--ink-2); text-align: left;
   }
-  .fsheet-row:hover { background: rgba(255,255,255,0.04); color: var(--ink-0); }
-  .fsheet-row:active { background: rgba(255,255,255,0.09); }
+  .fsheet-row:hover { background: rgba(15, 23, 42, 0.048); color: var(--ink-0); }
+  .fsheet-row:active { background: rgba(15, 23, 42, 0.108); }
   .fsheet-row.on { background: var(--accent-fill); color: var(--cwc-cobalt-2); }
   .fsheet-l { flex: 1; font-size: var(--t-sm); font-weight: 700; }
   .fsheet-n {
@@ -2619,7 +2619,7 @@
     transition: background var(--d-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .lane-row:hover { background: rgba(255,255,255,0.035); }
+    .lane-row:hover { background: rgba(15, 23, 42, 0.042); }
   }
   /* THE FILL WAS BEHIND (hover: hover) AND NOTHING TOOK ITS PLACE.
      .lane-row is the radar's "needs a reply / gone quiet" row and .wave-main
@@ -2630,7 +2630,7 @@
      on a full-width row: the row FLICKERS rather than depresses, which reads
      as a repaint glitch, not as "received".
      Same fill the hover paints, landing on contact. */
-  .lane-row:active { transition-duration: 0s; background: rgba(255,255,255,0.075); }
+  .lane-row:active { transition-duration: 0s; background: rgba(15, 23, 42, 0.09); }
   .lane-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .lane-name {
     font-size: var(--t-sm);
@@ -2849,7 +2849,7 @@
     cursor: pointer;
     /* A floating object over the canvas — the one place a real shadow earns
        its keep (same allowance as the rail sheet). */
-    box-shadow: 0 12px 32px -14px rgba(0,0,0,0.85);
+    box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.17);
     animation: jumpIn var(--d-norm) var(--ease-out);
   }
   @keyframes jumpIn {
@@ -2874,7 +2874,7 @@
     position: fixed;
     inset: 0;
     z-index: var(--z-overlay-action);   /* a compose sheet: above the guide and any drill */
-    background: rgba(0,0,0,0.55);
+    background: rgba(15, 23, 42, 0.33);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
@@ -2892,7 +2892,7 @@
     background: var(--panel-2-fill);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 32px 80px -20px rgba(0,0,0,0.9);
+    box-shadow: 0 32px 80px -20px rgba(15, 23, 42, 0.18);
     display: flex;
     flex-direction: column;
     outline: none;
@@ -2927,7 +2927,7 @@
     cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .nm-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.06); }
+  .nm-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.072); }
   .nm-body {
     display: flex;
     flex-direction: column;
@@ -3009,7 +3009,7 @@
     text-align: left;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .nm-result:hover { background: rgba(255,255,255,0.045); }
+  .nm-result:hover { background: rgba(15, 23, 42, 0.054); }
   .nm-result-name { font-size: var(--t-sm); font-weight: 500; color: var(--ink-0); }
   .nm-result-phone { font-size: var(--t-label); color: var(--ink-3); }
   /* To: a field until it's somebody, then that somebody as a chip. */
@@ -3029,7 +3029,7 @@
   .nm-chip-ava, .nm-result-ava { width: 26px; height: 26px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; }
   .nm-chip-name { font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nm-chip-sub { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; }
-  .nm-chip-x { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.08); color: var(--ink-1); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .nm-chip-x { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(15, 23, 42, 0.096); color: var(--ink-1); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
   .nm-result { justify-content: flex-start; width: 100%; }
   .nm-result:disabled { opacity: 0.5; cursor: default; }
   .nm-result-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
@@ -3051,7 +3051,7 @@
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .nm-quick-pill:hover { background: rgba(255,255,255,0.05); color: var(--ink-0); border-color: var(--line-2); }
+  .nm-quick-pill:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); border-color: var(--line-2); }
   .nm-foot {
     display: flex;
     justify-content: flex-end;
@@ -3065,7 +3065,7 @@
     position: fixed;
     inset: 0;
     z-index: var(--z-modal);
-    background: rgba(0,0,0,0.5);
+    background: rgba(15, 23, 42, 0.3);
     /* It IS a target — it is how the sheet gets dismissed on tablet and
        phone — so it says so with a cursor and answers a press by deepening.
        A dismiss surface that looks identical while you push on it is how a
@@ -3073,7 +3073,7 @@
     cursor: pointer;
     transition: background-color var(--d-fast) var(--ease-out);
   }
-  .rail-scrim:active { transition-duration: 0s; background: rgba(0,0,0,0.62); }
+  .rail-scrim:active { transition-duration: 0s; background: rgba(15, 23, 42, 0.372); }
   .rail-sheet {
     position: fixed;
     top: 0; right: 0; bottom: 0;
@@ -3083,7 +3083,7 @@
     background: var(--panel-2-fill);
     border-left: 1px solid var(--line-2);
     /* Overlay surface — a real drop shadow is allowed here. */
-    box-shadow: -24px 0 60px -20px rgba(0,0,0,0.7);
+    box-shadow: -24px 0 60px -20px rgba(15, 23, 42, 0.14);
     display: flex;
     flex-direction: column;
     animation: railIn var(--d-norm) var(--ease-out);
@@ -3111,7 +3111,7 @@
     cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .rail-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.06); }
+  .rail-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.072); }
   /* Wide screens have the rail in the deck grid — no sheet needed. */
   @media (min-width: 1281px) {
     .rail-scrim, .rail-sheet { display: none; }

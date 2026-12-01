@@ -188,7 +188,7 @@
   .tn { display: flex; flex-direction: column; gap: var(--s-3); }
   .tn-have { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
   .tn-num { font-size: var(--t-xl, 22px); font-weight: 700; color: var(--ink-0); }
-  .tn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green, #22c55e); }
+  .tn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green, #16A34A); }
   .tn-state.paused .tn-dot { background: var(--amber); }
   .tn-line a { color: inherit; }
   .tn-state { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--ink-2); }

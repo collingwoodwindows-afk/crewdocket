@@ -1820,7 +1820,7 @@
   /* CARBON: the fix-it CTA is cobalt — the amber tint on the row already
      says "broken"; the button says "act". One accent, period. */
   /* AA UNDER A WHITE LABEL. --accent is the edge/text cobalt; only
-     --accent-solid (#1F6FB2, 5.17:1) passes AA behind white type, and its
+     --accent-solid (#059669, 5.17:1) passes AA behind white type, and its
      hover is a token too — a brightness() filter is a lighter fill nobody
      measured, on the one button that says "act". */
   .link-change.link-change-primary { background: var(--accent-solid); color: white; border-color: var(--accent-solid); }

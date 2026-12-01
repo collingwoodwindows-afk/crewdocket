@@ -1449,7 +1449,7 @@
     cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .tl-tool:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .tl-tool:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   .tl-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   /* Selection mode is a held state — cobalt ink, no filled chip. */
   .tl-tool.on { color: var(--cwc-cobalt-2); background: var(--accent-fill); }
@@ -1465,7 +1465,7 @@
     padding: 5px 6px;
     height: 28px;
     cursor: pointer;
-    color-scheme: dark;
+    color-scheme: light;
     transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
   .tl-sort:hover { color: var(--ink-0); border-color: var(--line); }
@@ -1505,7 +1505,7 @@
   }
   /* `:not(:disabled)` rather than a second rule undoing the first: a button
      that lights up under the cursor and then does nothing is a lie. */
-  .bulk-btn:not(:disabled):hover { background: rgba(255,255,255,0.06); color: var(--ink-0); }
+  .bulk-btn:not(:disabled):hover { background: rgba(15, 23, 42, 0.072); color: var(--ink-0); }
   .bulk-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
   .bulk-btn.ghost { color: var(--ink-3); }
   /* Resolve leads: the verb the wave is actually worked with. Ink weight and
@@ -1584,19 +1584,19 @@
      (hover: hover), so this is the ONLY response a finger gets — and the row
      is also the long-press target, where the entire 480ms hold has to read as
      a hold rather than as nothing followed by a menu. */
-  .thread:active { --row-fill: rgba(255,255,255,0.075); }
+  .thread:active { --row-fill: rgba(15, 23, 42, 0.09); }
   .thread.selected:active { --row-fill: var(--accent-fill); }
   .thread[data-kind="client"]  { --kind: var(--cwc-cobalt-2); }
   .thread[data-kind="lead"]    { --kind: var(--amber); }
   .thread[data-kind="unknown"] { --kind: var(--ink-2); }
   @media (hover: hover) {
-    .thread:hover { --row-fill: rgba(255,255,255,0.035); }
-    .thread.active:hover { --row-fill: rgba(255,255,255,0.07); }
+    .thread:hover { --row-fill: rgba(15, 23, 42, 0.042); }
+    .thread.active:hover { --row-fill: rgba(15, 23, 42, 0.084); }
   }
   .thread:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   /* Selected-row anchor: 2px cobalt rail + one background step, held for as
      long as the conversation is open. */
-  .thread.active { --row-fill: rgba(255,255,255,0.055); }
+  .thread.active { --row-fill: rgba(15, 23, 42, 0.066); }
   .thread.active .thread-rail { background: var(--cwc-cobalt); }
   .thread.active .th-name { color: var(--ink-0); }
   /* Ticked rows win over open rows — the selection is the current verb. */
@@ -1639,7 +1639,7 @@
     font-size: var(--t-xs);
     letter-spacing: 0;
     color: var(--kind);
-    background: rgba(255,255,255,0.045);
+    background: rgba(15, 23, 42, 0.054);
     border: 1px solid var(--line);
     flex-shrink: 0;
   }
@@ -1972,7 +1972,7 @@
     cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .th-act:hover { color: var(--ink-0); background: rgba(255,255,255,0.08); }
+  .th-act:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); }
   .th-act[data-on="true"] { color: var(--cwc-cobalt-2); }
   .th-act:disabled { opacity: 0.32; cursor: default; }
   .th-act:disabled:hover { color: var(--ink-3); background: transparent; }
@@ -2134,7 +2134,7 @@
     font-size: var(--t-xs);
     font-weight: 600;
     color: var(--ink-2);
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border: 1px solid var(--line);
     border-radius: 4px;
     padding: 0 4px;

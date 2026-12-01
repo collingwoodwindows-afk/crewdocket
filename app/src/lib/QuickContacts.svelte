@@ -101,9 +101,9 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.10);
-    color: rgba(255,255,255,0.62);
+    background: rgba(15, 23, 42, 0.048);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: rgba(15, 23, 42, 0.62);
     text-decoration: none;
     transition: background var(--d-fast) var(--ease-out),
                 color var(--d-fast) var(--ease-out),
@@ -155,13 +155,13 @@
   }
   @media (hover: hover) {
     .qc-pill .qc-btn:hover {
-      background: rgba(255,255,255,0.08);
+      background: rgba(15, 23, 42, 0.096);
       border-color: var(--line-2);
       color: var(--ink-0);
     }
   }
   .qc-pill .qc-btn:active {
-    background: rgba(255,255,255,0.08);
+    background: rgba(15, 23, 42, 0.096);
     border-color: var(--line-2);
     color: var(--ink-0);
   }

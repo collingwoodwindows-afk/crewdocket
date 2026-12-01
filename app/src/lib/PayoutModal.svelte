@@ -377,7 +377,7 @@
     background: var(--surface-overlay, var(--panel-fill));
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: 0 32px 90px rgba(0,0,0,0.66), 0 10px 30px rgba(0,0,0,0.42);
+    box-shadow: 0 32px 90px rgba(15, 23, 42, 0.132), 0 10px 30px rgba(15, 23, 42, 0.084);
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -453,8 +453,8 @@
     justify-content: center;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .po-close:hover { color: var(--ink-0); background: rgba(255,255,255,0.06); }
-  .po-close:active { background: rgba(255,255,255,0.12); color: var(--ink-0); }
+  .po-close:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.072); }
+  .po-close:active { background: rgba(15, 23, 42, 0.144); color: var(--ink-0); }
 
   .po-body {
     padding: var(--s-4) var(--s-5);
@@ -483,7 +483,7 @@
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     padding: 4px 12px;
@@ -516,7 +516,7 @@
   }
   .quick-btn {
     appearance: none;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-2);
@@ -531,7 +531,7 @@
     font-variant-numeric: tabular-nums;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .quick-btn:hover { background: rgba(255,255,255,0.06); color: var(--ink-0); }
+  .quick-btn:hover { background: rgba(15, 23, 42, 0.072); color: var(--ink-0); }
   .quick-btn.active { background: var(--accent-fill); border-color: var(--accent-edge); color: var(--ink-0); }
   .quick-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .quick-note { font-variant-numeric: normal; }
@@ -562,7 +562,7 @@
   }
   .method-btn {
     appearance: none;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-1);
@@ -573,7 +573,7 @@
     cursor: pointer;
     transition: all var(--d-fast) var(--ease-out);
   }
-  .method-btn:hover { background: rgba(255,255,255,0.06); }
+  .method-btn:hover { background: rgba(15, 23, 42, 0.072); }
   .method-btn.active {
     background: var(--accent-fill);
     border-color: var(--accent-edge);
@@ -581,7 +581,7 @@
   }
   .text-input {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-0);
@@ -624,7 +624,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.04); color: var(--ink-0); }
+  .btn-ghost:hover:not(:disabled) { background: rgba(15, 23, 42, 0.048); color: var(--ink-0); }
   .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* CARBON: flat solid primary — no gradient, no glow, and no hover lift
@@ -632,7 +632,7 @@
      --accent-solid, NOT --cwc-cobalt: the brand blue is a rail-and-dot
      colour and only clears ~3.7:1 under a white label, so the one button
      in this app that moves money was reading under AA. --accent-solid
-     (#1F6FB2) clears 5.17:1 and exists for exactly this case. */
+     (#059669) clears 5.17:1 and exists for exactly this case. */
   .btn-primary {
     appearance: none;
     background: var(--accent-solid);
@@ -675,7 +675,7 @@
       max-height: 92dvh;
       border-radius: var(--r-lg) var(--r-lg) 0 0;
       border-bottom: none;
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
       animation: poSheetUp var(--d-sheet-in, 500ms) var(--ease-drawer);
     }
     .po-backdrop:global(.is-closing) .po-scrim {
@@ -765,7 +765,7 @@
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* scaleX, not width: a LAYOUT property animated on the pseudo-element
          of a panel that is being transformed on every pointermove is the one
@@ -778,7 +778,7 @@
     }
     .po-modal:global([data-drag="1"])::after {
       transform: translateX(-50%) scaleX(1.28);
-      background: rgba(255,255,255,0.36);
+      background: rgba(15, 23, 42, 0.36);
     }
   }
 </style>

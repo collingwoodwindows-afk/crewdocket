@@ -66,7 +66,7 @@
     display: inline-flex; align-items: center; gap: 8px;
     min-height: 44px; padding: 0 18px;
     border: 0; border-radius: var(--r-md, 10px);
-    background: var(--cobalt, #1F6FB2); color: #fff;
+    background: var(--cobalt, #059669); color: #fff;
     font: inherit; font-size: var(--t-sm, 14px); font-weight: 600; cursor: pointer;
   }
   .nn-fine { margin: 0; font-size: var(--t-xs, 12px); color: var(--ink-3); }
@@ -78,7 +78,7 @@
     margin: 0 0 6px; display: flex; align-items: center; gap: 8px;
     font-size: var(--t-sm, 14px); font-weight: 600; color: var(--ink-1);
   }
-  .nn-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: var(--t-sm, 14px); font-weight: 600; color: var(--cobalt, #1F6FB2); text-decoration: none; }
+  .nn-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: var(--t-sm, 14px); font-weight: 600; color: var(--cobalt, #059669); text-decoration: none; }
   .nn-next-body { margin: 0; max-width: 60ch; font-size: var(--t-sm, 14px); line-height: 1.6; color: var(--ink-3); }
   .nn-soon { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: var(--t-sm, 14px); color: var(--ink-2); }
 </style>

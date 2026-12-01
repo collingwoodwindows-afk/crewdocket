@@ -1192,7 +1192,7 @@
     display: inline-flex;
     gap: 2px;
     padding: 2px;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--panel-line);
     border-radius: var(--r-md);
   }

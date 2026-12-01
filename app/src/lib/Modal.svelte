@@ -1075,8 +1075,8 @@
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
     box-shadow:
-      0 32px 90px rgba(0,0,0,0.66),
-      0 10px 30px rgba(0,0,0,0.42);
+      0 32px 90px rgba(15, 23, 42, 0.396),
+      0 10px 30px rgba(15, 23, 42, 0.252);
     max-height: calc(100vh - 2 * var(--s-5));
     max-height: calc(100dvh - 2 * var(--s-5));
     width: 100%;
@@ -1097,7 +1097,7 @@
     height: 100vh;
     height: 100dvh;
     width: 560px;
-    box-shadow: -32px 0 80px rgba(0,0,0,0.45);
+    box-shadow: -32px 0 80px rgba(15, 23, 42, 0.09);
     /* True sheet travel: enters from genuinely offscreen, opacity 1 the
        whole way — the scrim carries the fade. */
     animation: panelSlideIn var(--d-sheet-in, 500ms) var(--ease-drawer);
@@ -1228,9 +1228,9 @@
   /* A press beat of its own: the global opacity dip against a transparent
      background is nothing, and this is the control people reach for when
      they want OUT of a sheet — the one that most needs to feel received. */
-  .modal-close:active { transition-duration: 0s; background: rgba(255,255,255,0.12); color: var(--ink-0); }
+  .modal-close:active { transition-duration: 0s; background: rgba(15, 23, 42, 0.144); color: var(--ink-0); }
   .modal-close:hover {
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     color: var(--ink-0);
   }
   /* The × is the first thing keyboard focus lands on when a sheet opens,
@@ -1242,7 +1242,7 @@
   .modal-close:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     color: var(--ink-0);
   }
 
@@ -1260,7 +1260,7 @@
     justify-content: flex-end;
     gap: var(--s-2);
     flex-shrink: 0;
-    background: rgba(255,255,255,0.02);
+    background: rgba(15, 23, 42, 0.024);
   }
 
   /* ─── Mobile bottom-sheet ───
@@ -1304,7 +1304,7 @@
       /* Flush with the screen's bottom edge — no hairline under the sheet. */
       border-bottom: none;
       animation: sheetUp var(--d-sheet-in, 500ms) var(--ease-drawer);
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
     }
     /* Drills (right-placement) are full pages of content — give them a
        stable full-height sheet (small scrim reveal up top says "sheet")
@@ -1443,7 +1443,7 @@
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* The grabber used to widen 36 -> 46 by animating `width`, which is a
          LAYOUT property, on the pseudo-element of a panel that is being
@@ -1465,7 +1465,7 @@
        class keeps its scoping hash, so this still only reaches this panel. */
     .modal:global([data-drag="1"])::after {
       transform: translateX(-50%) scaleX(1.28);
-      background: rgba(255,255,255,0.36);
+      background: rgba(15, 23, 42, 0.36);
     }
     /* The head is a handle, not a scroll surface — claim its gestures up
        front so a downward drag from the title is never handed to the

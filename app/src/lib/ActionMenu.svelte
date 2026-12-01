@@ -451,7 +451,7 @@
     width: 34px;
     height: 34px;
     border-radius: var(--r-md);
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     color: var(--ink-1);
     display: inline-flex;
@@ -470,7 +470,7 @@
       min-height: 44px;
     }
   }
-  .am-trigger:hover:not(:disabled) { color: var(--ink-0); background: rgba(255,255,255,0.08); border-color: var(--line-2); }
+  .am-trigger:hover:not(:disabled) { color: var(--ink-0); background: rgba(15, 23, 42, 0.096); border-color: var(--line-2); }
   .am-trigger:active:not(:disabled) { transform: scale(0.95); }
   /* A caller-supplied trigger owns its own look — this button is only the
      behaviour. No fill, no hairline, no box of its own, and no press scale
@@ -551,8 +551,8 @@
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     box-shadow:
-      0 18px 54px rgba(0,0,0,0.55),
-      0 4px 12px rgba(0,0,0,0.30);
+      0 18px 54px rgba(15, 23, 42, 0.33),
+      0 4px 12px rgba(15, 23, 42, 0.18);
     padding: var(--s-1);
     display: flex;
     flex-direction: column;
@@ -614,7 +614,7 @@
     opacity: 0;
     transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
   }
-  .am-item:hover  { background: rgba(255,255,255,0.05); color: var(--ink-0); }
+  .am-item:hover  { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); }
   /* KEPT DELIBERATELY — same reasoning as DataTable's `.dt-row:hover::before`.
      The `translateY(-50%)` is the rail's vertical centring and is present at
      rest too; the only thing hover changes is `scaleY(0) → scaleY(1)`, a
@@ -626,7 +626,7 @@
      .am-menu is `overflow: hidden` with padding, so a 2px-offset outline
      on the first or last item lost its outer edge. Drawn inward it survives. */
   .am-item:focus-visible {
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     color: var(--ink-0);
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
@@ -687,7 +687,7 @@
     font-family: var(--font-mono);
     font-size: var(--t-xs);
     color: var(--ink-3);
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     padding: 2px 6px;
     border-radius: 4px;
   }
@@ -708,7 +708,7 @@
       max-height: 80dvh;
       border-radius: var(--r-lg) var(--r-lg) 0 0;
       border-bottom: none;
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
       padding: var(--s-4) var(--s-3)
                calc(var(--s-3) + env(safe-area-inset-bottom, 0px));
       padding-left: calc(var(--s-3) + env(safe-area-inset-left, 0px));
@@ -733,7 +733,7 @@
        rounded surface with hairlines between them, and Cancel stands apart
        below. Each row used to be its own bordered card — a stack of boxes. */
     .am-layer.sheet .am-list {
-      background: rgba(255,255,255,0.03);
+      background: rgba(15, 23, 42, 0.036);
       border: 1px solid var(--line);
       border-radius: var(--r-lg);
       /* auto, not hidden: a long menu still scrolls inside the 80dvh sheet,
@@ -751,7 +751,7 @@
       border-bottom: 1px solid var(--line);
     }
     .am-layer.sheet .am-item:last-child { border-bottom: none; }
-    .am-layer.sheet .am-item:active { background: rgba(255,255,255,0.06); }
+    .am-layer.sheet .am-item:active { background: rgba(15, 23, 42, 0.072); }
     /* No hover rail inside a grouped list — the press fill is the feedback. */
     .am-layer.sheet .am-item::before { display: none; }
     .am-layer.sheet .am-sep { margin: 0; border: none; height: 6px; background: var(--bg-0); }
@@ -761,7 +761,7 @@
       width: 100%;
       min-height: 48px;
       margin-top: 2px;
-      background: rgba(255,255,255,0.04);
+      background: rgba(15, 23, 42, 0.048);
       border: 1px solid var(--line-2);
       border-radius: var(--r-md);
       color: var(--ink-1);
@@ -793,7 +793,7 @@
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* scaleX rather than width: a layout property animated on the
          pseudo-element of a panel that is being transformed every
@@ -810,7 +810,7 @@
        template. The class keeps its scoping hash. */
     .am-layer.sheet .am-menu:global([data-drag="1"])::after {
       transform: translateX(-50%) scaleX(1.28);
-      background: rgba(255,255,255,0.36);
+      background: rgba(15, 23, 42, 0.36);
     }
   }
 

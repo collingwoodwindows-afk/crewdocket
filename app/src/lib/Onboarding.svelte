@@ -1062,7 +1062,7 @@
     background: var(--panel-2-fill);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: var(--panel-edge), 0 8px 26px -14px rgba(0,0,0,0.7);
+    box-shadow: var(--panel-edge), 0 8px 26px -14px rgba(15, 23, 42, 0.14);
     color: var(--ink-1);
     cursor: pointer;
     transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
@@ -1092,7 +1092,7 @@
     background: var(--panel-2-fill);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    box-shadow: var(--panel-edge), 0 12px 40px -18px rgba(0,0,0,0.75);
+    box-shadow: var(--panel-edge), 0 12px 40px -18px rgba(15, 23, 42, 0.15);
     display: flex;
     flex-direction: column;
     max-height: min(72vh, 640px);
@@ -1132,7 +1132,7 @@
     cursor: pointer;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
   }
-  .ob-icon:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .ob-icon:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   .ob-icon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 
   .ob-progress {
@@ -1299,7 +1299,7 @@
     white-space: nowrap;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
   }
-  .ob-ghost:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); border-color: var(--line-3); }
+  .ob-ghost:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border-color: var(--line-3); }
   .ob-ghost:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   .ob-foot {
@@ -1373,14 +1373,14 @@
       border-left: none;
       border-right: none;
       border-bottom: none;
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
     }
     .ob[data-phase="open"]:not([data-folded]) .ob-panel::before {
       content: '';
       flex: none;
       width: 36px; height: 4px;
       border-radius: 2px;
-      background: rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.216);
       margin: 8px auto 0;
     }
     .ob-panel { max-height: 58vh; }

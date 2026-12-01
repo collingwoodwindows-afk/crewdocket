@@ -1744,14 +1744,14 @@
      that fires while the finger is down and releases cleanly. */
   @media (hover: hover) {
     .ord-toggle:hover:not(:disabled) {
-      background: rgba(255,255,255,0.07);
+      background: rgba(15, 23, 42, 0.084);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
     .ord-toggle.save:hover:not(:disabled) { background: var(--cwc-cobalt-2); }
   }
   .ord-toggle:active:not(:disabled) {
-    background: rgba(255,255,255,0.07);
+    background: rgba(15, 23, 42, 0.084);
     border-color: var(--line-3);
     color: var(--ink-0);
   }
@@ -1860,13 +1860,13 @@
   }
   @media (hover: hover) {
     .ord-btn:hover:not(:disabled) {
-      background: rgba(255,255,255,0.07);
+      background: rgba(15, 23, 42, 0.084);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
   }
   .ord-btn:active:not(:disabled) {
-    background: rgba(255,255,255,0.07);
+    background: rgba(15, 23, 42, 0.084);
     border-color: var(--line-3);
     color: var(--ink-0);
   }
@@ -1993,13 +1993,13 @@
   }
   @media (hover: hover) {
     .act:hover:not(:disabled) {
-      background: rgba(255,255,255,0.07);
+      background: rgba(15, 23, 42, 0.084);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
   }
   .act:active:not(:disabled) {
-    background: rgba(255,255,255,0.07);
+    background: rgba(15, 23, 42, 0.084);
     border-color: var(--line-3);
     color: var(--ink-0);
   }
@@ -2051,14 +2051,14 @@
   }
   @media (hover: hover) {
     .eta-chip:hover {
-      background: rgba(255,255,255,0.07);
+      background: rgba(15, 23, 42, 0.084);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
     .eta-cancel:hover { border-color: var(--line-3); color: var(--ink-1); }
   }
   .eta-chip:active {
-    background: rgba(255,255,255,0.07);
+    background: rgba(15, 23, 42, 0.084);
     border-color: var(--line-3);
     color: var(--ink-0);
   }
@@ -2239,14 +2239,14 @@
   }
   @media (hover: hover) {
     .ds-btn.ghost:hover:not(:disabled) {
-      background: rgba(255,255,255,0.05);
+      background: rgba(15, 23, 42, 0.06);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
     .ds-btn.primary:hover:not(:disabled) { background: var(--cwc-cobalt-2); }
   }
   .ds-btn.ghost:active:not(:disabled) {
-    background: rgba(255,255,255,0.05);
+    background: rgba(15, 23, 42, 0.06);
     border-color: var(--line-3);
     color: var(--ink-0);
   }
@@ -2282,13 +2282,13 @@
   }
   @media (hover: hover) {
     .cam-btn:hover:not(:disabled) {
-      background: rgba(255,255,255,0.07);
+      background: rgba(15, 23, 42, 0.084);
       border-color: var(--line-3);
       color: var(--ink-0);
     }
   }
   .cam-btn:active:not(:disabled) {
-    background: rgba(255,255,255,0.07);
+    background: rgba(15, 23, 42, 0.084);
     border-color: var(--line-3);
     color: var(--ink-0);
   }

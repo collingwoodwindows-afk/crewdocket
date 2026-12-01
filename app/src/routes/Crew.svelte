@@ -1398,7 +1398,7 @@
     text-transform: none;
     letter-spacing: 0.01em;
     color: var(--ink-1);
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line-2);
     padding: 6px 13px;
     min-height: 32px;
@@ -1408,7 +1408,7 @@
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
   .hero-pill :global(svg) { color: var(--ink-3); }
-  .hero-pill:hover { background: rgba(255,255,255,0.06); border-color: var(--line-3); color: var(--ink-0); }
+  .hero-pill:hover { background: rgba(15, 23, 42, 0.072); border-color: var(--line-3); color: var(--ink-0); }
   .hero-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Pacing as words and a dot — the same voice as the Dashboard hero. It was a
@@ -1614,7 +1614,7 @@
     gap: 5px;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .tab-pill:hover { color: var(--ink-0); background: rgba(255,255,255,0.05); }
+  .tab-pill:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
   .tab-pill.active { color: var(--ink-0); background: var(--bg-3); }
   .tab-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .pill-count {
@@ -1765,7 +1765,7 @@
   }
   .rate-chip::before { content: '·'; margin-right: 6px; color: var(--ink-4); }
   .rate-chip { font-variant-numeric: tabular-nums; }
-  /* Same token drift as .ar-tag — --green is #4cb782, not rgb(52,211,153). */
+  /* Same token drift as .ar-tag — --green is #16A34A, not rgb(52,211,153). */
   .today-flag {
     margin-left: auto;
     display: inline-flex;
@@ -1821,7 +1821,7 @@
        grammar keeps off numbers. */
     color: var(--ink-0);
   }
-  /* Mixed from --amber (#d4a04c), not the pre-chroma-diet rgb(251,191,36)
+  /* Mixed from --amber (#B7791F), not the pre-chroma-diet rgb(251,191,36)
      this used to hard-code — the text was already the muted token, so the
      pill read as two different ambers stacked on each other. */
   /* Pending client money as a quiet footnote to Ready — not an amber pill.
@@ -1908,7 +1908,7 @@
     font-size: var(--t-sm);
     font-weight: 500;
     color: var(--ink-0);
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     padding: 8px 11px;
@@ -2031,7 +2031,7 @@
     border-radius: var(--r-md);
     transition: background var(--d-fast) var(--ease-out);
   }
-  .lr-open:hover { background: rgba(255,255,255,0.025); }
+  .lr-open:hover { background: rgba(15, 23, 42, 0.03); }
   .lr-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .lr-avatar {
     flex-shrink: 0;
@@ -2162,7 +2162,7 @@
   }
   .rng input {
     appearance: none;
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     color: var(--ink-0);
@@ -2295,7 +2295,7 @@
   .sr-act { display: flex; justify-content: flex-end; gap: 6px; min-width: 0; }
   .csv-btn {
     appearance: none;
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
     color: var(--ink-2);
@@ -2309,7 +2309,7 @@
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .csv-btn:hover { background: rgba(255,255,255,0.06); border-color: var(--line-3); color: var(--ink-0); }
+  .csv-btn:hover { background: rgba(15, 23, 42, 0.072); border-color: var(--line-3); color: var(--ink-0); }
   .csv-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .stmt-foot {

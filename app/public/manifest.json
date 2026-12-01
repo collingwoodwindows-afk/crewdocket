@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#0B1117",
-  "theme_color": "#0B1117",
+  "background_color": "#F6F8FA",
+  "theme_color": "#F6F8FA",
   "categories": ["business", "productivity"],
   "shortcuts": [
     {

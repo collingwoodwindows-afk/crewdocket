@@ -77,13 +77,13 @@
   .jp-tile { appearance: none; border: 0; padding: 0; margin: 0; background: var(--bg-2, #222); border-radius: 8px; overflow: hidden; aspect-ratio: 1; cursor: zoom-in; }
   .jp-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .jp-view { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; }
-  .jp-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0, 0, 0, 0.88); cursor: zoom-out; }
+  .jp-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(15, 23, 42, 0.528); cursor: zoom-out; }
   .jp-fig { position: relative; margin: 0; max-width: min(96vw, 1400px); max-height: 88vh; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
   .jp-fig img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 6px; pointer-events: auto; }
-  .jp-fig figcaption { color: rgba(255, 255, 255, 0.82); font-size: 14px; display: flex; gap: 12px; align-items: baseline; }
-  .jp-count { color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
-  .jp-btn { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-  .jp-btn:hover { background: rgba(255, 255, 255, 0.22); }
+  .jp-fig figcaption { color: rgba(15, 23, 42, 0.82); font-size: 14px; display: flex; gap: 12px; align-items: baseline; }
+  .jp-count { color: rgba(15, 23, 42, 0.55); font-variant-numeric: tabular-nums; }
+  .jp-btn { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(15, 23, 42, 0.144); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .jp-btn:hover { background: rgba(15, 23, 42, 0.264); }
   .jp-close { top: max(12px, env(safe-area-inset-top)); right: 12px; }
   .jp-prev { left: 10px; top: 50%; transform: translateY(-50%); }
   .jp-next { right: 10px; top: 50%; transform: translateY(-50%); }

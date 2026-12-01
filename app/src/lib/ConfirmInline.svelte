@@ -128,7 +128,7 @@
     padding: 4px 6px 4px 12px;
     border: 1px solid var(--line-2);
     border-radius: var(--r-md);
-    background: rgba(255,255,255,0.04);
+    background: rgba(15, 23, 42, 0.048);
     font-size: var(--t-xs);
     animation: ciIn var(--d-norm) var(--ease-spring);
   }
@@ -138,7 +138,7 @@
 
   .ci-btn {
     appearance: none;
-    background: rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.072);
     border: 1px solid var(--line-2);
     color: var(--ink-1);
     padding: 4px 12px;
@@ -173,7 +173,7 @@
     border-color: transparent;
   }
   .ci-btn[data-tone="go"]:hover { background: color-mix(in srgb, var(--accent-solid) 86%, white); }
-  .ci-cancel:hover { background: rgba(255,255,255,0.10); }
+  .ci-cancel:hover { background: rgba(15, 23, 42, 0.12); }
   /* --focus-ring, the same token every other layer's controls use.
      --accent-edge is a 0.38-alpha hairline colour — as a focus ring on a
      tinted danger pill it was the faintest ring in the overlay family, on

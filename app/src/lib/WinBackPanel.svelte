@@ -202,18 +202,18 @@
     font-weight: 700;
     cursor: pointer;
     color: var(--ink-1);
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
     flex-shrink: 0;
   }
   .wb-all { transition: background-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
-  .wb-all:hover { background: rgba(255, 255, 255, 0.07); color: var(--ink-0); }
+  .wb-all:hover { background: rgba(15, 23, 42, 0.084); color: var(--ink-0); }
   /* Draft-apology opens Gmail tabs — a side effect that happens somewhere
      else. On touch there is no hover, so without a pressed fill the only
      on-screen answer to "did that register" is the global 0.85 opacity dip,
      which against a 0.04 background is nothing. Paint on contact
      (transition-duration 0s), ease back out on release. */
-  .wb-all:active { transition-duration: 0s; background: rgba(255, 255, 255, 0.12); color: var(--ink-0); }
+  .wb-all:active { transition-duration: 0s; background: rgba(15, 23, 42, 0.144); color: var(--ink-0); }
   .wb-all:disabled { opacity: 0.6; cursor: progress; }
   .wb-empty { font-size: var(--t-sm); color: var(--ink-3); font-style: italic; margin: 0; }
   .wb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -225,7 +225,7 @@
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(15, 23, 42, 0.024);
   }
   /* Marking a row done used to be an instant 50% snap of the whole row. On a
      worklist you tick your way down, that reads as the row glitching rather
@@ -241,7 +241,7 @@
     border-radius: 50%;
     cursor: pointer;
     border: 1px solid var(--line-2);
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(15, 23, 42, 0.036);
     color: var(--green);
     display: inline-flex;
     align-items: center;
@@ -266,8 +266,8 @@
   /* Done reads at a glance down the column, not as a 13px tick in a dark
      disc — the whole point of this list is working through it and seeing
      where you are. */
-  .wb-check[aria-pressed="true"] { background: rgba(255,255,255,0.10); border-color: var(--green); }
-  .wb-check:active { transition-duration: 0s; background: rgba(255,255,255,0.14); }
+  .wb-check[aria-pressed="true"] { background: rgba(15, 23, 42, 0.12); border-color: var(--green); }
+  .wb-check:active { transition-duration: 0s; background: rgba(15, 23, 42, 0.168); }
   .wb-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .wb-who strong { font-size: var(--t-sm); color: var(--ink-0); font-weight: 700; }
   .wb-meta {
@@ -292,16 +292,16 @@
     cursor: pointer;
     text-decoration: none;
     color: var(--ink-1);
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(15, 23, 42, 0.048);
     border: 1px solid var(--line-2);
   }
   .wb-btn { transition: background-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
-  .wb-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink-0); }
+  .wb-btn:hover { background: rgba(15, 23, 42, 0.096); color: var(--ink-0); }
   /* Call is a tel: link and Email opens a Gmail tab — both hand off to
      something OUTSIDE this app, and on a phone the handoff takes a beat. A
      press that paints on contact is the only thing that says the tap landed
      before the other app takes the screen. */
-  .wb-btn:active { transition-duration: 0s; background: rgba(255, 255, 255, 0.14); color: var(--ink-0); }
+  .wb-btn:active { transition-duration: 0s; background: rgba(15, 23, 42, 0.168); color: var(--ink-0); }
   .wb-btn-mail { color: var(--cwc-cobalt-2); }
   @media (max-width: 560px) {
     .wb-row { grid-template-columns: 32px minmax(0, 1fr); row-gap: 8px; }

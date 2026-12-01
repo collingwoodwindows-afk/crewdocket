@@ -764,7 +764,7 @@
   /* ── Rate rows ── */
   .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .row + .row { border-top: 1px solid var(--line); }
-  .row.open { background: rgba(255, 255, 255, 0.02); }
+  .row.open { background: rgba(15, 23, 42, 0.024); }
 
   .row-main {
     appearance: none;
@@ -783,7 +783,7 @@
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out);
   }
-  .row-main:hover { background: rgba(255, 255, 255, 0.03); }
+  .row-main:hover { background: rgba(15, 23, 42, 0.036); }
   .row-main:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
   .row-id { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -824,7 +824,7 @@
     padding: var(--s-3) var(--s-4);
     border: 1px solid var(--line-2);
     border-radius: var(--r-xl);
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(15, 23, 42, 0.024);
   }
   .edit-help { margin: 0; font-size: var(--t-label); font-weight: 500; line-height: 1.55; color: var(--ink-3); max-width: 64ch; }
 

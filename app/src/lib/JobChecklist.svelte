@@ -112,7 +112,7 @@
   .ck-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: var(--s-2, 8px); border-bottom: 1px solid var(--line); }
   .ck-head h4 { margin: 0; font-size: var(--t-label); font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
   .ck-count { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; }
-  .ck-count.all { color: var(--green, #22c55e); }
+  .ck-count.all { color: var(--green, #16A34A); }
   .ck-edit {
     margin-left: auto; appearance: none; background: none; border: 0; padding: 6px 0; min-height: 32px;
     font: inherit; font-size: var(--t-xs); font-weight: 600; color: var(--cwc-cobalt-2, #5e9bff); cursor: pointer;
@@ -123,12 +123,12 @@
     appearance: none; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px;
     background: none; border: 0; color: var(--ink-1); font: inherit; font-size: var(--t-sm); text-align: left; cursor: pointer;
   }
-  .ck-row:hover { background: rgba(255,255,255,0.03); }
+  .ck-row:hover { background: rgba(15, 23, 42, 0.036); }
   .ck-box {
     width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; border: 1.5px solid var(--line-3, var(--line-2));
     display: grid; place-items: center; color: #fff; transition: background var(--d-fast, 120ms), border-color var(--d-fast, 120ms);
   }
-  .ck-row.on .ck-box { background: var(--green, #22c55e); border-color: transparent; }
+  .ck-row.on .ck-box { background: var(--green, #16A34A); border-color: transparent; }
   .ck-text-line { display: grid; gap: 1px; min-width: 0; }
   .ck-step { overflow-wrap: anywhere; }
   .ck-row.on .ck-step { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--ink-4, var(--ink-3)); }
@@ -136,9 +136,9 @@
   .ck-hint { margin: 0; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
   .ck-text {
     width: 100%; box-sizing: border-box; resize: vertical; min-height: 120px; padding: 10px 12px;
-    background: var(--bg-3, rgba(255,255,255,0.03)); border: 1px solid var(--line-2); border-radius: var(--r-md, 10px);
+    background: var(--bg-3, rgba(15, 23, 42, 0.036)); border: 1px solid var(--line-2); border-radius: var(--r-md, 10px);
     color: var(--ink-0); font: inherit; font-size: 16px; line-height: 1.5;
   }
-  .ck-text:focus { outline: none; border-color: var(--cobalt, #4AA8E8); }
+  .ck-text:focus { outline: none; border-color: var(--cobalt, #059669); }
   .ck-acts { display: flex; justify-content: flex-end; gap: 8px; }
 </style>

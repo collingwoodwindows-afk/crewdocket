@@ -267,7 +267,7 @@
      number riding a control. Both were 10px — the one type size in the app
      with no rung on the ramp, so it alone did not step up on large displays.
      Both are --t-xs now, and both derive their active fill from --accent
-     instead of freezing rgba(74,168,232,…) beside a cobalt-2 label that was
+     instead of freezing rgba(5, 150, 105,…) beside a cobalt-2 label that was
      a different blue from the fill it sat on. */
   /* A figure beside the label, one step quieter — not a capsule, and not
      cobalt when active: the underline already says which tab is chosen, and
