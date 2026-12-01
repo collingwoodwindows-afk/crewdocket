@@ -404,11 +404,20 @@
         const typing = !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
         const covered = typing && window.innerHeight - vv.height > 120;
         if (covered) { root.style.setProperty('--app-h', Math.round(vv.height) + 'px'); window.scrollTo(0, 0); }
-        else root.style.removeProperty('--app-h');
+        else {
+          root.style.removeProperty('--app-h');
+          // iOS can leave the page nudged up after the keyboard goes away
+          // (a gap under the tab bar until you drag it down). Put it back.
+          if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
+        }
       });
     };
     vv.addEventListener('resize', fit);
-    return () => { vv.removeEventListener('resize', fit); cancelAnimationFrame(raf); root.style.removeProperty('--app-h'); };
+    // Belt and braces: iOS doesn't always report the keyboard closing, so
+    // leaving a field also re-measures.
+    const left = () => setTimeout(fit, 120);
+    document.addEventListener('focusout', left);
+    return () => { document.removeEventListener('focusout', left); vv.removeEventListener('resize', fit); cancelAnimationFrame(raf); root.style.removeProperty('--app-h'); };
   });
 
   let kbUp = $state(false);
@@ -2280,26 +2289,10 @@
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* ─── Recede — the shell drops back while a bottom sheet is up (≤720).
-     Consumes body.sheet-open, which the overlay kernel has always set
-     (Modal.svelte lockScroll) and nothing read until now. Side drills
-     (body.sheet-right) and desktop stay flat; class removal is timed to
-     close-START, so the shell comes forward while the exit ghost plays.
-     Skipped wholesale under reduced motion — this is animation, not
-     gesture tracking. */
-  @media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
-    .shell {
-      transform-origin: 50% 0;
-      transition:
-        transform var(--d-sheet-in, 500ms) var(--ease-sheet),
-        border-radius var(--d-sheet-in, 500ms) var(--ease-sheet);
-    }
-    :global(body.sheet-open:not(.sheet-right)) .shell {
-      transform: scale(0.965) translateY(6px);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-  }
+  /* (The "recede" — shrinking the whole app behind an open sheet — is gone,
+     2026-12-01. It switched off on a count of open sheets; whenever that
+     count drifted, the app stayed shrunk with the tab bar floating above the
+     bottom of the screen until the next sheet reset it.) */
   /* Touch devices: pad the tiny exit-× hit areas without inflating the
      pills. -13px on an 18px button is exactly 44. */
   @media (hover: none), (any-pointer: coarse) {
