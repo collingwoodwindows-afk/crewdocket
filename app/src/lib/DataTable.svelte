@@ -212,10 +212,8 @@
   );
 
   // Build grid-template-columns string: select checkbox + columns
-  const gridTemplate = $derived.by(() => {
-    const cols = columns.map(c => c.width || '1fr').join(' ');
-    return selectable ? '28px ' + cols : cols;
-  });
+  const bareTemplate = $derived(columns.map(c => c.width || '1fr').join(' '));
+  const gridTemplate = $derived(selectable ? '28px ' + bareTemplate : bareTemplate);
 
   // Auto-focus row when focusedIndex changes (for keyboard nav). Scoped to
   // THIS table's root — a document-wide query could focus a row in the
@@ -240,7 +238,7 @@
   {/if}
 
   <div class="dt-scroll" class:bounded={!!maxHeight} style:max-height={maxHeight || null}>
-    <div class="dt-grid" style:--cols={gridTemplate}>
+    <div class="dt-grid" style:--cols={gridTemplate} style:--cols-bare={bareTemplate}>
       <!-- Header. No role="row" — there is no role="table"/"rowgroup" above
            it, and an orphaned row role is worse than none: it promises a
            table structure that assistive tech then can't navigate. -->
@@ -519,7 +517,11 @@
   }
   @media (hover: none), (any-pointer: coarse) {
     .dt-checkbox::before { inset: -14px; }
+    /* The checkbox leaves the row, so its 28px track must leave the grid
+       too — otherwise every cell auto-places one track to the left and the
+       client column collapses into the 28px checkbox slot. */
     .dt:not(.selecting) .dt-checkbox { display: none; }
+    .dt:not(.selecting) .dt-grid { grid-template-columns: var(--cols-bare); }
   }
   .dt-checkbox:hover { border-color: var(--cwc-cobalt-2); }
   .dt-checkbox:focus-visible {
