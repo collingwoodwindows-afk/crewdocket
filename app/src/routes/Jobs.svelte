@@ -748,71 +748,42 @@
        summary), the four headline Metrics inline, then search + status +
        crew filters folded into the same surface. No separate StatStrip row,
        no standalone FilterBar — the header IS the cockpit. -->
-  <section class="command-band cb-stack" data-span="12">
-    <div class="cb-head-row">
-      <div class="cmd-id">
-        <span class="eyebrow">{heroEyebrow}</span>
-        <h1 class="cmd-title">Jobs</h1>
-        <p class="cmd-sub">{#each heroSubParts as part, pi}{#if pi > 0}{' · '}{/if}<span class:nw={heroSubParts.length > 1}>{part}</span>{/each}</p>
+  <section class="v2-page-head" data-span="12">
+    <header class="v2-hero">
+      <div class="v2-hero-id">
+        <p class="v2-eyebrow"><Icon name="jobs" size={14} />{heroEyebrow}</p>
+        <h1 class="v2-h1">Jobs.<br /><span class="m">{#each heroSubParts as part, pi}{#if pi > 0}{' · '}{/if}<span class:nw={heroSubParts.length > 1}>{part}</span>{/each}</span></h1>
       </div>
-      <!-- Right side of the identity row: the page's ONE primary action — the
-           same slot Invoices, Quotes and Leads put New invoice / New quote /
-           New lead in, so all four bands read eyebrow → title → sub → action.
+      {#if canManage()}
+        <button class="v2-btn primary" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:job'))} title="Schedule a job">
+          <Icon name="plus" size={16} />
+          <span>New job</span>
+        </button>
+      {/if}
+    </header>
 
-           A progress meter used to sit here ("0% ▭▭▭ 0/3 done today"). It was
-           deleted because it said nothing the line above doesn't: the subtitle
-           already reads "$1,390 on today's board · 0/3 done", and the Today
-           tile says it a third time. A bar is also exactly the meter the design
-           law bans, and a big "0%" is a dispiriting hero to open at 7am on a
-           day that has not started yet. -->
-      <div class="cmd-head-right">
-        <!-- Managers only: the `quickadd:job` listener lives in <QuickAdds />,
-             which is mounted behind canManage(). For a crew member this was a
-             button that did nothing at all. -->
-        {#if canManage()}
-          <div class="cmd-actions">
-            <button class="new-btn" type="button" onclick={() => window.dispatchEvent(new CustomEvent('quickadd:job'))} title="Schedule a job">
-              <Icon name="plus" size={15} />
-              <span>New job</span>
-            </button>
-          </div>
-        {/if}
-      </div>
-    </div>
-
-
-    <!-- Four big calm headline numbers — the command quartet.
-         WHICH ONE IS ON WAS A COLOUR-ONLY FACT. `class:active` is the entire
-         selected state on this row and on both pill groups below — so the
-         lane the board is filtered to was legible to a sighted user and
-         invisible to everybody else: a screen reader read four identical
-         "Filter to Done" buttons with nothing saying one of them was already
-         doing it. `aria-pressed` is the app's own grammar for this (Clients'
-         focus chips, Crew's period chips, Calendar's view switch all carry
-         it); these three groups were the ones that never got it. -->
-    <!-- A crew member with no jobs yet has nothing to count, search or
-         filter: the tiles, the search box and four chips all sat above one
-         sentence saying so. They arrive with the first job. -->
     {#if crewHasJobs}
-    <div class="cmd-metrics">
+    <div class="v2-stats">
       {#each headerMetrics as m (m.key)}
         <button
-          class="cmd-metric"
+          class="v2-stat"
           class:active={filter === m.key}
+          data-tone={m.tone}
           type="button"
           onclick={() => filter = m.key}
           aria-pressed={filter === m.key}
           aria-label="Filter to {m.label}"
         >
-          <Metric label={m.label} value={m.value} sub={m.sub} tone={m.tone} delta={m.delta} />
+          <span class="v2-stat-label">{m.label}</span>
+          <span class="v2-stat-value">{m.value}</span>
+          {#if m.sub}<span class="v2-stat-sub">{m.sub}</span>{/if}
         </button>
       {/each}
     </div>
 
-    <!-- Search + status + crew — one calm control bar inside the hero. -->
-    <div class="cmd-controls">
-      <label class="cmd-search">
-        <Icon name="search" size={15} />
+    <div class="v2-toolbar">
+      <label class="v2-search">
+        <Icon name="search" size={16} />
         <input
           type="search"
           bind:value={q}
@@ -826,12 +797,12 @@
         />
       </label>
 
-      <div class="pills" role="group" aria-label="Status filter">
+      <div class="v2-seg" role="group" aria-label="Status filter">
         {#each statusFilters as opt (opt.k)}
           {#if opt.n === null || opt.n > 0 || opt.k === 'upcoming' || opt.k === 'today'}
-            <button class="pill" class:active={filter === opt.k} class:warn={opt.warn} aria-pressed={filter === opt.k} onclick={() => filter = opt.k} type="button">
+            <button class:on={filter === opt.k} class:warn={opt.warn} aria-pressed={filter === opt.k} onclick={() => filter = opt.k} type="button">
               {opt.l}
-              {#if opt.n !== null && opt.n > 0}<span class="pill-count">{opt.n}</span>{/if}
+              {#if opt.n !== null && opt.n > 0}<span class="n">{opt.n}</span>{/if}
             </button>
           {/if}
         {/each}
@@ -839,22 +810,17 @@
     </div>
     {/if}
 
-    <!-- A crew member sees only their own route, so "Everyone | Duk" was a
-         filter with one real choice. Managers with at least two crew get it. -->
     {#if canManage() && cleaners.length > 2}
-      <div class="cmd-scope">
-        <span class="cmd-scope-label">Crew</span>
-        <div class="pills" role="group" aria-label="Crew filter">
-          {#each cleaners as cn (cn)}
-            <button class="pill pill-crew" class:active={cleanerFilter === cn} aria-pressed={cleanerFilter === cn} onclick={() => cleanerFilter = cn} type="button">
-              {#if cn !== 'all'}<span class="crew-mono" style="background:{colorFor(cn)}" aria-hidden="true">{initials(cn)}</span>{/if}
-              {cn === 'all' ? 'Everyone' : cn}
-            </button>
-          {/each}
-        </div>
+      <div class="v2-crew" role="group" aria-label="Crew filter">
+        {#each cleaners as cn (cn)}
+          <button class="v2-crew-chip" class:on={cleanerFilter === cn} aria-pressed={cleanerFilter === cn} onclick={() => cleanerFilter = cn} type="button">
+            {#if cn !== 'all'}<span class="mono" style="background:{colorFor(cn)}" aria-hidden="true">{initials(cn)}</span>{/if}
+            {cn === 'all' ? 'Everyone' : cn}
+          </button>
+        {/each}
       </div>
     {/if}
-    </section>
+  </section>
 
   <!-- ───────── AUDIT LANE ─────────
        Admin/sales-only money-on-the-table prompts, folded into Atlas insight

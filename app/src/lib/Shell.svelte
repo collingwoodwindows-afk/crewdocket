@@ -74,10 +74,10 @@
   // OPERATE (the daily loop) · SELL (pipeline -> relationship) ·
   // MONEY (what's owed in + out) · PROJECTS (multi-day tracks).
   const adminNav = [
-    { path: '/dashboard', label: 'Home',      icon: 'dashboard', group: 'Operate' },
-    { path: '/tell',      label: 'Tell CrewDocket', icon: 'sparkle', group: 'Operate' },
-    { path: '/calendar',  label: 'Calendar',  icon: 'calendar',  group: 'Operate' },
-    { path: '/jobs',      label: 'Jobs',      icon: 'jobs',      group: 'Operate' },
+    { path: '/dashboard', label: 'Today',     icon: 'home',      group: 'Daily' },
+    { path: '/schedule',  label: 'Schedule',  icon: 'calendar',  group: 'Daily', also: ['/calendar', '/jobs'] },
+    { path: '/money',     label: 'Money',     icon: 'wallet',    group: 'Daily', also: ['/invoices'] },
+    { path: '/tell',      label: 'Tell CrewDocket', icon: 'sparkle', group: 'Daily' },
     { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'Operate' },
     // The mass-SMS record book. Admin nav only — a crew member never sees it
     // — and no bottom tab: five is the ceiling on a 375px bar.
@@ -89,7 +89,6 @@
     { path: '/leads',     label: 'Leads',     icon: 'leads',     group: 'Sell' },
     { path: '/quotes',    label: 'Quotes',    icon: 'quote',     group: 'Sell' },
     { path: '/clients',   label: 'Clients',   icon: 'clients',   group: 'Sell' },
-    { path: '/invoices',  label: 'Invoices',  icon: 'invoices',  group: 'Money' },
     { path: '/crew',      label: 'Crew',      icon: 'crew',      group: 'Money' },
     // Sam-only — profit cockpit (route guards on mount via isAdminView()).
     { path: '/admin',     label: 'Profit',    icon: 'dollar',    group: 'Money' }
@@ -138,10 +137,10 @@
   // claims its group's tabless pages (Sell has no tab to claim it and stays
   // unlit rather than borrowing one that would be a lie).
   const adminMobile = [
-    { path: '/dashboard', label: 'Home',     icon: 'home' },
-    { path: '/calendar',  label: 'Calendar', icon: 'calendar' },
-    { path: '/jobs',      label: 'Jobs',     icon: 'jobs',     also: ['/commercial', '/contractors'] },
-    { path: '/invoices',  label: 'Money',    icon: 'dollar',   also: ['/crew', '/admin'] },
+    { path: '/dashboard', label: 'Today',    icon: 'home' },
+    { path: '/schedule',  label: 'Schedule', icon: 'calendar', also: ['/calendar', '/jobs', '/commercial', '/contractors'] },
+    { path: '/money',     label: 'Money',    icon: 'wallet',   also: ['/invoices', '/crew', '/admin', '/quotes'] },
+    { path: '/tell',      label: 'Tell',     icon: 'sparkle' },
     { path: '/comms',     label: 'Comms',    icon: 'messages', also: ['/campaigns', '/drafts'] }
   ];
   const cleanerMobile = [
