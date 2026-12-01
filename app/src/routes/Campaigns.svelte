@@ -411,7 +411,7 @@
   }
   .cmd-actions.is-empty { display: none; }
   @media (max-width: 560px) {
-    .cmp-metrics { grid-template-columns: 1fr; }
+    .cmp-metrics { grid-template-columns: minmax(0, 1fr); }
     /* A compact button, not a full-width slab under the title. */
     .new-btn { justify-content: center; min-height: 44px; }
     .cmd-actions { width: 100%; }

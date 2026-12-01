@@ -1520,6 +1520,6 @@
     .period-pills { max-width: 100%; overflow-x: auto; }
   }
   @media (max-width: 380px) {
-    .stat-row.stat-3, .stat-row.stat-4, .stat-row.stat-5 { grid-template-columns: 1fr; }
+    .stat-row.stat-3, .stat-row.stat-4, .stat-row.stat-5 { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

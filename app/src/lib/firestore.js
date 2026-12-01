@@ -679,6 +679,9 @@ let _fns = null;
 export async function callFunction(name, data = {}) {
   // The sample business has no server behind it: say so, the way a refusal
   // reads (actionFailed passes it through), instead of a sign-in error.
+  // Dev server only (stripped from every build): lets a browser test script the
+  // server's reply, e.g. drive the assistant screen without an AI key.
+  if (import.meta.env.DEV && typeof window !== 'undefined' && window.__mockFn?.[name]) return window.__mockFn[name](data);
   if (DEMO) { const e = new Error('That needs your own workspace — this is the sample business.'); e.refused = true; throw e; }
   const { getFunctions, httpsCallable, connectFunctionsEmulator } = await import('firebase/functions');
   if (!_fns) {

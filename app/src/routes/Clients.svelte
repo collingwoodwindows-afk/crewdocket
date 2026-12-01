@@ -776,7 +776,7 @@
     .cl-lenses button.on { background: var(--v2-ink); border-color: var(--v2-ink); color: var(--v2-bg); }
     .cl-lenses button.on em { color: var(--v2-bg); opacity: .7; }
     .cl-ledger { margin-bottom: 4px; }
-    .cl-calls ul { grid-template-columns: 1fr; }
+    .cl-calls ul { grid-template-columns: minmax(0, 1fr); }
     .cl-cols { display: none; }
     .cl-r { grid-template-columns: 38px minmax(0, 1fr) auto; row-gap: 8px; padding: 14px; }
     .cl-rhythm { grid-column: 2 / 4; grid-row: 2; }

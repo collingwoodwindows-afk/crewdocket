@@ -468,7 +468,7 @@
   @media (max-width: 720px) {
     /* A two-up spread is one column on a phone; the vertical rule and its
        indent go with it. */
-    :global(.dshell :where(.grid-2)) { grid-template-columns: 1fr; gap: 0; }
+    :global(.dshell :where(.grid-2)) { grid-template-columns: minmax(0, 1fr); gap: 0; }
     :global(.dshell :where(.grid-2) > :where(.block) + :where(.block)) { border-left: none; padding-left: 0; }
     .dhero-row1 { flex-direction: column; gap: var(--s-2); }
     /* A column of flex-start items sizes each to its content, so a long
@@ -503,7 +503,7 @@
     .dhero-row1:has(.dhero-avatar) .dhero-aside { padding-left: calc(44px + var(--s-3)); }
     /* Facts stack into label/value rows — never a 4-col grid inside a 375px
        sheet. Values keep their truncation rail on the right. */
-    .facts { grid-template-columns: 1fr; border-bottom: none; padding-bottom: 0; }
+    .facts { grid-template-columns: minmax(0, 1fr); border-bottom: none; padding-bottom: 0; }
     .fact {
       flex-direction: row; align-items: baseline; justify-content: space-between;
       gap: var(--s-3);
@@ -597,7 +597,7 @@
 
   @media (max-width: 720px) {
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    :global(.dshell :where(.grid-2)) { grid-template-columns: 1fr; }
+    :global(.dshell :where(.grid-2)) { grid-template-columns: minmax(0, 1fr); }
     :global(.dshell :where(.grid-2) > :where(.block) + :where(.block)) { padding-left: 20px; }
   }
 </style>

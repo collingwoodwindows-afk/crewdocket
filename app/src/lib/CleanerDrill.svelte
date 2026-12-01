@@ -2102,7 +2102,7 @@
   .empty-link:hover { color: var(--ink-0); background: var(--bg-3); border-color: var(--line-3); }
 
   @media (max-width: 720px) {
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: minmax(0, 1fr); }
     /* Three across, not 2 + 1: Today / This week / This month are one
        comparison, and the 2-up wrap stranded "This month" alone on a second
        row under "Today". The figures are small counts; they fit a third. */

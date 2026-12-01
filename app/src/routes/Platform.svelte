@@ -481,7 +481,7 @@
 
   @media (max-width: 1000px) {
     .pf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pf-grid, .pf-grid.three { grid-template-columns: 1fr; }
+    .pf-grid, .pf-grid.three { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 720px) {
     .pf { padding-left: var(--s-3); padding-right: var(--s-3); }

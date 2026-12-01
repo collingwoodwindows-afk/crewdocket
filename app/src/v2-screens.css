@@ -181,7 +181,7 @@
   .v2 .stop { width: 60px; } .v2 .stop span:last-child { display: none; }
   .v2 .eta div { padding: 9px 10px; }
   .v2 .wide, .v2 .ask kbd, .v2 .desk-only { display: none; }
-  .v2 .phone-only { display: flex; }
+  .v2 .phone-only, .v2 .phone-only.stack { display: flex; }
   .v2 .chart { gap: 5px; height: 150px; } .v2 .chart .c span { font-size: 10px; }
   .v2 .inv .amt { min-width: 0; }
 }

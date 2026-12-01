@@ -787,7 +787,7 @@
       gap: var(--s-2);
     }
     /* Stack the paired fields — 2-col grids read cramped at phone width. */
-    .row-2 { grid-template-columns: 1fr; }
+    .row-2 { grid-template-columns: minmax(0, 1fr); }
     /* Real thumb targets: 44px close, 44px fields, and the commit action
        takes the wide share of the bottom row. */
     .qs-close { width: 44px; height: 44px; }

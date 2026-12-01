@@ -2258,7 +2258,7 @@
     .money-cell:nth-child(1), .money-cell:nth-child(3) { display: none; }
     .money-cell:nth-child(2) { padding-left: 0; border-left: none; }
     .money-cell:nth-child(4) { padding-left: var(--s-4); border-left: 1px solid var(--line); }
-    .roster-grid { grid-template-columns: 1fr; }
+    .roster-grid { grid-template-columns: minmax(0, 1fr); }
     .card-stats { gap: var(--s-2) var(--s-3); }
     .card-foot {
       grid-template-columns: 1fr auto;

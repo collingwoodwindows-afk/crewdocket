@@ -1490,11 +1490,11 @@
     .money-row { grid-template-columns: 1fr 1fr; row-gap: var(--s-5); }
     .money-cell { padding: 0 var(--s-4); }
     .money-cell:nth-child(odd) { padding-left: 0; border-left: none; }
-    .rows-split { grid-template-columns: 1fr; }
+    .rows-split { grid-template-columns: minmax(0, 1fr); }
     .rows-split > li:nth-child(2) { border-top: 1px solid var(--line); }
   }
   @media (max-width: 720px) {
-    .splits { grid-template-columns: 1fr; }
+    .splits { grid-template-columns: minmax(0, 1fr); }
     .split { padding: var(--s-4) var(--s-1); }
     .split:first-child { padding-top: var(--s-1); }
     .split + .split { border-left: 0; border-top: 1px solid var(--line); }
@@ -1527,7 +1527,7 @@
   @media (max-width: 560px) {
     /* One number per line — a pay figure squeezed into a 150px track is
        worse than a slightly longer page. */
-    .money-row { grid-template-columns: 1fr; row-gap: 0; }
+    .money-row { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
     .money-cell,
     .money-cell:nth-child(odd) {
       padding: var(--s-4) 0;

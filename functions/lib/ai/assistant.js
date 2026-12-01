@@ -19,8 +19,16 @@ const SYSTEM = [
   'How you work:',
   '- Look things up with the tools. Never guess a number, name, date, price or phone number; if a tool comes back empty, say so plainly.',
   '- To change anything — book, move, edit or cancel a job, create or edit a customer, draft a quote, mark a job or bill paid or undo a payment, change who collected cash, record crew pay or a pay adjustment, text a customer, log an expense — call the matching tool (also: confirm jobs with the customer, put crew on jobs, book an accepted quote, mark a quote accepted or declined, text a quote or a bill, turn a request into a customer, update a request). You can do anything the owner can do in the app this way; never tell them to do it themselves when a tool fits. Nothing happens until the owner taps Confirm on the card it makes. Say it is ready to confirm; never say it is done.',
-  '- Prices come from the price book (price_book). Never invent one; if a service has no price, ask.',
-  '- Find customers with search_clients before acting on one. If more than one could be meant, ask which.',
+  '- Prices: a dollar amount the owner or the customer stated (in the message, a screenshot, a text thread) IS the price — use it. Otherwise use the price book (price_book). If neither has one, book it with no price; do not ask.',
+  '- Find customers with search_clients (try the phone number too) before acting on one. If more than one could be meant, ask which.',
+  '- A NEW customer is created by the same card that books or quotes them: pass new_client to book_job or create_quote. Never call create_client first and never ask the owner to confirm the customer separately — one card, one tap.',
+  '',
+  'Be frictionless. The owner sends a screenshot or one line so they do not have to type; your job is to fill in everything yourself and put ONE card in front of them.',
+  '- Screenshots of a text or chat thread: the name or number in the header at the top is the customer. A phone number shown there is their phone. Pull the name, phone, address, service, day, time and any price out of the messages. Read what was agreed (e.g. "Thursday works", "$180 sounds good") as the booking.',
+  '- A first name alone is enough, and no name at all is fine: a customer with only a phone number is added under that number. Never ask for a name, a last name, an email or anything else optional.',
+  '- Missing details get sensible defaults, not questions: no time → leave it open; no crew → unassigned; no notes → none; "next Tuesday" → work out the date.',
+  '- Ask a question ONLY when the job cannot be made without it (no idea which day at all, or two customers could be meant), and then ask everything in one short question. Never ask before trying the tools.',
+  '- Never say you need confirmation before you can prepare something: prepare it; the card IS the confirmation.',
   '- The first message gives today\'s date, the weekday and the business\'s time zone. Use YYYY-MM-DD in tools; say dates the way people do ("Tuesday the 20th").',
   '- Be brief — the owner is usually on a phone between jobs. Lead with the answer, then only the details that matter. Money as $1,234.56. Plain text only — no markdown symbols, headings or tables; for several items put each on its own line starting with "• ".',
   '- Texts to customers: friendly and plain, first name, signed with the business name, under 300 characters, and no promise the owner hasn\'t made.',
@@ -30,6 +38,9 @@ const SYSTEM = [
 
 const date = { type: 'string', description: 'A day as YYYY-MM-DD.' };
 const id = (what) => ({ type: 'integer', description: `The ${what}'s id, from an earlier tool result.` });
+
+const NEW_CLIENT = { type: 'object', description: 'A customer who is not in the book yet (search_clients found nobody). Added together with this job or quote, on the same confirm.',
+  properties: { name: { type: 'string', description: 'As much of the name as you have; a first name is fine. Leave it out if there is only a number.' }, phone: { type: 'string' }, email: { type: 'string' }, address: { type: 'string' } } };
 
 const TOOLS = [
   { name: 'search_clients', description: 'Find customers by name, phone, email or address. Returns up to 8 with their id, contact details, what they owe and their last and next visit.',
@@ -55,25 +66,25 @@ const TOOLS = [
   { name: 'payments', description: 'How jobs and bills were paid and by whom: paid or not, method (cash, e-transfer, cheque, card), when, who marked it, and which crew member collected the cash. Give job ids, bill numbers, a customer, or changed_in_last_hours to see what was marked recently (e.g. something tapped by mistake).',
     input_schema: { type: 'object', properties: { job_ids: { type: 'array', items: { type: 'integer' } }, invoice_numbers: { type: 'array', items: { type: 'integer' } }, client_id: id('customer'), changed_in_last_hours: { type: 'number' }, cash_collector: { type: 'string', description: 'Only jobs whose cash this crew member collected.' } } } },
 
-  { name: 'book_job', description: 'Prepare a new job for the owner to confirm. Use the price book for the price unless the owner gave one.',
+  { name: 'book_job', description: 'Prepare a new job for the owner to confirm. For a customer not in the book, pass new_client instead of client_id: the same card adds them. Use a price the owner or customer stated; else the price book.',
     input_schema: { type: 'object', properties: {
-      client_id: id('customer'), date, time: { type: 'string', description: 'HH:MM, 24-hour. Leave out for no set time.' },
+      client_id: id('customer'), new_client: NEW_CLIENT, date, time: { type: 'string', description: 'HH:MM, 24-hour. Leave out for no set time.' },
       service: { type: 'string', description: 'What the job is, as the price book names it.' },
       price: { type: 'number', description: 'The job\'s price before tax.' },
       crew: { type: 'string', description: 'Who does it (a crew member\'s name).' },
       hours: { type: 'number', description: 'How long it takes.' },
-      notes: { type: 'string' } }, required: ['client_id', 'date', 'service'] } },
+      notes: { type: 'string' } }, required: ['date', 'service'] } },
   { name: 'move_jobs', description: 'Prepare moving one or more jobs to another day (and optionally a time) for the owner to confirm.',
     input_schema: { type: 'object', properties: { job_ids: { type: 'array', items: { type: 'integer' }, description: 'Job ids from schedule.' }, date, time: { type: 'string', description: 'HH:MM, only when moving one job to a new time.' } }, required: ['job_ids', 'date'] } },
   { name: 'create_client', description: 'Prepare a new customer record for the owner to confirm.',
     input_schema: { type: 'object', properties: { name: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, address: { type: 'string' }, notes: { type: 'string' } }, required: ['name'] } },
   { name: 'create_quote', description: 'Prepare a draft quote for the owner to confirm. Lines from the price book use its key and price; anything else is a custom line the owner prices.',
     input_schema: { type: 'object', properties: {
-      client_id: id('customer'),
+      client_id: id('customer'), new_client: NEW_CLIENT,
       lines: { type: 'array', items: { type: 'object', properties: {
         service_key: { type: 'string', description: 'The price book key, when the line is a price-book service.' },
         description: { type: 'string' }, qty: { type: 'number' },
-        price: { type: 'number', description: 'Only for a line not in the price book, and only if the owner said it.' } }, required: ['description', 'qty'] } },
+        price: { type: 'number', description: 'Only for a line not in the price book, and only if the owner or the customer stated it.' } }, required: ['description', 'qty'] } },
       note: { type: 'string', description: 'A note to the customer on the quote.' } }, required: ['lines'] } },
   { name: 'mark_invoice_paid', description: 'Prepare marking a bill paid for the owner to confirm.',
     input_schema: { type: 'object', properties: { invoice_number: { type: 'integer' }, method: { type: 'string', enum: ['cash', 'etransfer', 'cheque', 'card'] } }, required: ['invoice_number', 'method'] } },

@@ -253,9 +253,23 @@ function bookFor(ctx, service) {
   return (ctx.book || []).find((b) => !b.hidden && (norm(b.label) === s || norm(b.key) === s)) || null;
 }
 
+// A customer the AI is adding on the same card (new_client). Normalised here
+// so the card and the write agree; null when none was given.
+function newClientOf(i) {
+  const n = i && i.new_client;
+  if (!n) return null;
+  const t = (v, k) => String(v || '').trim().slice(0, k);
+  const phone = t(n.phone, 30), email = t(n.email, 120), address = t(n.address, 200);
+  // No name? Use the number (or the email, or the street) — never block on it.
+  const name = t(n.name, 80) || phone || email || address;
+  if (!name) return null;
+  return { name, phone, email, address };
+}
+
 function previewBook(i, ctx) {
-  const c = clientMap(ctx).get(String(i.client_id));
-  if (!c) return fail(`No customer with id ${i.client_id} — search_clients first.`);
+  const nc = i.client_id == null ? newClientOf(i) : null;
+  const c = nc ? { id: null, name: nc.name } : clientMap(ctx).get(String(i.client_id));
+  if (!c) return fail(i.client_id == null ? 'Say who it is for: a client_id from search_clients, or new_client with a name or a phone number.' : `No customer with id ${i.client_id} — search_clients first.`);
   if (!isDay(i.date)) return fail('Give the day as YYYY-MM-DD.');
   if (i.date < ctx.today) return fail('That day has passed — pick today or later.');
   if (i.time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(i.time)) return fail('Give the time as HH:MM, 24-hour.');
@@ -265,9 +279,9 @@ function previewBook(i, ctx) {
   const price = i.price != null && Number(i.price) >= 0 ? r2(i.price) : (svc && svc.priced !== false && /^(flat|per (visit|job|season|month))$/.test(String(svc.unit || 'flat')) ? r2(svc.rate) : 0);
   const crew = i.crew ? (ctx.crew || []).find((p) => norm(p.name) === norm(i.crew)) : null;
   if (i.crew && !crew) return fail(`No one on the crew is called ${i.crew}. Crew: ${(ctx.crew || []).map((p) => p.name).join(', ') || 'none yet'}.`);
-  const input = { clientId: c.id, clientName: c.name || '', date: i.date, ...(i.time ? { time: i.time.padStart(5, '0') } : {}), service: svc ? svc.label : service, total: price, cleaner: crew ? crew.name : '', ...(Number(i.hours) > 0 ? { dur: r2(i.hours) } : {}), notes: String(i.notes || '').slice(0, 500) };
+  const input = { clientId: c.id, clientName: c.name || '', ...(nc ? { newClient: nc } : {}), date: i.date, ...(i.time ? { time: i.time.padStart(5, '0') } : {}), service: svc ? svc.label : service, total: price, cleaner: crew ? crew.name : '', ...(Number(i.hours) > 0 ? { dur: r2(i.hours) } : {}), notes: String(i.notes || '').slice(0, 500) };
   const when = `${spoken(i.date)}${i.time ? ' at ' + clock(i.time) : ''}`;
-  return { ok: true, input, summary: `Book ${input.service} for ${input.clientName} — ${when}${price ? ' · ' + money(price) : ' · no price yet'}${input.cleaner ? ' · ' + input.cleaner : ''}` };
+  return { ok: true, input, summary: `Book ${input.service} for ${input.clientName}${nc ? ' (new customer)' : ''} — ${when}${price ? ' · ' + money(price) : ' · no price yet'}${input.cleaner ? ' · ' + input.cleaner : ''}` };
 }
 
 function previewMove(i, ctx) {
@@ -301,6 +315,8 @@ function previewClient(i, ctx) {
 
 function previewQuote(i, ctx) {
   let c = null;
+  const nc = i.client_id == null ? newClientOf(i) : null;
+  if (nc) c = { id: null, name: nc.name };
   if (i.client_id != null) { c = clientMap(ctx).get(String(i.client_id)); if (!c) return fail(`No customer with id ${i.client_id}.`); }
   const lines = Array.isArray(i.lines) ? i.lines.slice(0, 30) : [];
   if (!lines.length) return fail('A quote needs at least one line.');
@@ -317,7 +333,7 @@ function previewQuote(i, ctx) {
   }
   const sub = r2(items.reduce((s, x) => s + x.amount, 0));
   const unpriced = items.filter((x) => !x.rate).length;
-  return { ok: true, input: { clientId: c ? c.id : null, clientName: c?.name || '', items, notes: String(i.note || '').slice(0, 1000) },
+  return { ok: true, input: { clientId: c ? c.id : null, clientName: c?.name || '', ...(nc ? { newClient: nc } : {}), items, notes: String(i.note || '').slice(0, 1000) },
     summary: `Draft quote${c ? ' for ' + c.name : ''}: ${items.map((x) => `${x.description}${x.qty !== 1 ? ' ×' + x.qty : ''}`).join(', ')} — ${money(sub)} before tax${unpriced ? ` (${unpriced} line${unpriced === 1 ? '' : 's'} to price)` : ''}` };
 }
 
@@ -571,14 +587,14 @@ export function cardFor(name, input, ctx) {
   let money = null, amount = null;
   const i = input || {};
   switch (name) {
-    case 'book_job': add('Client', i.clientName); add('Address', c(i.clientId)?.address); add('When', when(i.date, i.time)); add('Service', i.service); add('Crew', i.cleaner || 'Unassigned'); add('Notes', i.notes); if (Number(i.total) > 0) money = moneyBlock(i.total, ctx); break;
+    case 'book_job': add('Client', i.clientName, i.newClient ? 'New' : undefined); if (i.newClient?.phone) add('Phone', i.newClient.phone); add('Address', i.newClient ? i.newClient.address : c(i.clientId)?.address); add('When', when(i.date, i.time)); add('Service', i.service); add('Crew', i.cleaner || 'Unassigned'); add('Notes', i.notes); if (Number(i.total) > 0) money = moneyBlock(i.total, ctx); break;
     case 'book_quote': add('Client', c(i.clientId)?.name); add('Address', c(i.clientId)?.address); add('When', when(i.date, i.time)); add('Service', i.service); add('Crew', i.cleaner || 'Unassigned'); if (Number(i.total) > 0) money = moneyBlock(i.total, ctx); break;
     case 'move_jobs': add('Jobs', (i.jobIds || []).map((id) => clientName(ctx, j(id)?.clientId, j(id)?.clientName)).join(', ')); add('To', when(i.date, i.time)); break;
     case 'create_client': case 'convert_lead': {
       const l = name === 'convert_lead' ? (ctx.leads || []).find((x) => String(x.id) === String(i.leadId)) : i;
       add('Client', l?.name, 'New'); add('Phone', l?.phone); add('Email', l?.email); add('Address', l?.address); add('Service', l?.service); break;
     }
-    case 'create_quote': add('Client', i.clientName || 'No client yet'); for (const it of (i.items || []).slice(0, 8)) add(`${it.qty > 1 ? it.qty + ' × ' : ''}${it.description}`.slice(0, 40), it.rate ? money_(it.amount) : 'to price'); money = moneyBlock((i.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0), ctx); break;
+    case 'create_quote': add('Client', i.clientName || 'No client yet', i.newClient ? 'New' : undefined); if (i.newClient?.phone) add('Phone', i.newClient.phone); for (const it of (i.items || []).slice(0, 8)) add(`${it.qty > 1 ? it.qty + ' × ' : ''}${it.description}`.slice(0, 40), it.rate ? money_(it.amount) : 'to price'); money = moneyBlock((i.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0), ctx); break;
     case 'mark_invoice_paid': { const inv = (ctx.invoices || []).find((x) => x.id === i.invoiceId); add('Bill', `#${i.num}`); add('Client', clientName(ctx, inv?.clientId, inv?.clientName)); add('Paid by', PAY_METHODS[i.method]); if (inv) amount = invoiceBalance(inv); break; }
     case 'mark_job_paid': { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('Job', x && `${x.service || 'Job'} · ${spoken(day(x.date))}`); add('Paid by', PAY_METHODS[i.method]); add('Cash with', i.cashCollector); amount = Number(x?.total) || null; break; }
     case 'unmark_paid': { if (i.jobId != null) { const x = j(i.jobId); add('Client', clientName(ctx, x?.clientId, x?.clientName)); add('Job', x && `${x.service || 'Job'} · ${spoken(day(x.date))}`); amount = Number(x?.total) || null; } else add('Bill', `#${i.num}`); add('Goes back to', 'Unpaid'); break; }

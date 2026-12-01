@@ -2325,8 +2325,8 @@
   @media (max-width: 480px) {
     .hero-num { font-size: var(--t-2xl); }
     /* One figure per line rather than two crushed into 150px tracks. */
-    .stat-row { grid-template-columns: 1fr; }
-    .cmp-grid { grid-template-columns: 1fr; gap: var(--s-3); }
+    .stat-row { grid-template-columns: minmax(0, 1fr); }
+    .cmp-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
     .cmp-cell,
     .cmp-cell:nth-child(odd) {
       border-left: none;

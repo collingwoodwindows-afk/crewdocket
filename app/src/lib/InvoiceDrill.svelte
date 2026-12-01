@@ -1997,7 +1997,7 @@
 
   @media (max-width: 720px) {
     /* The two-up collapse is DrillShell's too — same rule, one place. */
-    .catalog { grid-template-columns: 1fr; }
+    .catalog { grid-template-columns: minmax(0, 1fr); }
     /* Stacked KV — a value right-aligned under its own label reads as a
        typo, so pairs return to the left edge on the narrow sheet. */
     /* A ledger at every width, as on the job sheet: label left, value

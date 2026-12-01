@@ -54,6 +54,7 @@
   const LAZY_ROUTES = {
     '/':            dashboardRoute,
     '/dashboard':   dashboardRoute,
+    '/today':       dashboardRoute,
     '/schedule':    () => import('./routes/Schedule.svelte'),
     '/money':       () => import('./routes/Money.svelte'),
     // Old addresses land on the v2 screens (Sam, 2026-12-01: new design only).

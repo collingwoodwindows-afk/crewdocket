@@ -113,6 +113,12 @@ eq('an hourly service isn\'t given a flat price', pv('book_job', { client_id: 2,
 eq('the owner\'s own price wins', pv('book_job', { client_id: 2, date: '2026-10-20', service: 'Spring cleanup', price: 240 }).input.total, 240);
 ok(/search_clients first/.test(pv('book_job', { client_id: 99, date: '2026-10-20', service: 'x' }).error), 'book: an unknown customer');
 ok(/passed/.test(pv('book_job', { client_id: 2, date: '2026-10-01', service: 'x' }).error), 'book: not in the past');
+const nb = pv('book_job', { new_client: { name: 'Jen', phone: '705-555-0199', address: '12 Elm St' }, date: '2026-10-20', service: 'Windows', price: 180 });
+ok(nb.ok && nb.input.clientId == null && nb.input.newClient.name === 'Jen' && nb.input.total === 180, 'book: a new customer rides on the same card (first name is enough)');
+ok(pv('book_job', { new_client: { phone: '705-555-0123' }, date: '2026-10-20', service: 'x' }).input.clientName === '705-555-0123', 'book: a number alone is a customer, named by the number');
+ok(/new_client/.test(pv('book_job', { date: '2026-10-20', service: 'x' }).error), 'book: no customer at all says how to give one');
+const nq = pv('create_quote', { new_client: { name: 'Jen' }, lines: [{ description: 'Gutters', qty: 1, price: 220 }] });
+ok(nq.ok && nq.input.newClient && nq.input.clientName === 'Jen', 'quote: a new customer rides on the same card');
 ok(/No one on the crew is called Bob/.test(pv('book_job', { client_id: 2, date: '2026-10-20', service: 'x', crew: 'Bob' }).error), 'book: an unknown crew member, with the real names');
 
 const mv = pv('move_jobs', { job_ids: [5, 7], date: '2026-10-19' });

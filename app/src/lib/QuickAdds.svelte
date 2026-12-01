@@ -707,7 +707,7 @@
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
   /* A phone number and an email don't share a phone's width — "Their email"
      got 170px for an address that is usually twice that. */
-  @media (max-width: 520px) { .row-contact { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .row-contact { grid-template-columns: minmax(0, 1fr); } }
   .qa-more {
     align-self: flex-start;
     display: inline-flex;

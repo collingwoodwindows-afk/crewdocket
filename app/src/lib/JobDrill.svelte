@@ -2652,7 +2652,7 @@
     /* A phone reads the ladder as a LIST: one rung per hairline row — mark,
        name, and when on the right — the way an order's status history reads,
        instead of a 2×4 grid of stamps to decode. */
-    .lc { grid-template-columns: 1fr; gap: 0; }
+    .lc { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .lc-step {
       padding: 9px 0 9px 17px;
       display: grid;

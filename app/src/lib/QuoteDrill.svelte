@@ -2592,9 +2592,9 @@
   .two-col > div + div { border-left: 1px solid var(--line); padding-left: var(--s-6); }
   .two-col > div { min-width: 0; display: flex; flex-direction: column; gap: var(--s-2); }
   @media (max-width: 720px) {
-    .two-col { grid-template-columns: 1fr; gap: var(--s-4); }
+    .two-col { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
     .two-col > div + div { border-left: none; padding-left: 0; padding-top: var(--s-4); border-top: 1px solid var(--line); }
-    .catalog { grid-template-columns: 1fr; }
+    .catalog { grid-template-columns: minmax(0, 1fr); }
     /* Line-item rows on phones — desc across row 1, then qty · rate ·
        amount as three real columns on row 2 with the delete button spanning
        both rows at the right. (They used to be placed in ONE cell — three
@@ -2644,9 +2644,9 @@
     .place-select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; font-size: 16px; }
     .place-wrap:has(.place-select:focus-visible) { outline: 2px solid var(--cwc-cobalt-2); outline-offset: 1px; }
     .pre-tick { min-height: 44px; }
-    .tier-strip { grid-template-columns: 1fr; }
+    .tier-strip { grid-template-columns: minmax(0, 1fr); }
     .tier-card { min-height: 56px; padding: 12px 14px; }
-    .bf-row { grid-template-columns: 1fr; gap: 4px; }
+    .bf-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .bf-label { font-size: var(--t-label); }
     /* Same idea on a phone — the amount column now ends 64px in from the
        row's right edge (12px row padding + 44px delete track + 8px gap). */

@@ -1494,7 +1494,7 @@
 
   /* ── Responsive ── */
   @media (max-width: 980px) {
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 720px) {
     .stat-row, .stat-row.stat-3, .stat-row.stat-2 { grid-template-columns: 1fr 1fr; gap: var(--s-4); }
@@ -1519,10 +1519,10 @@
     .ar-row { grid-template-columns: 3px 1fr auto auto; }
     .ar-num, .ar-date, .ar-cleaner { display: none; }
     .fl-sub { flex-basis: 100%; }
-    .aging { grid-template-columns: 1fr; gap: var(--s-3); }
+    .aging { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
     .ag-cell { border-left: none; padding-left: 0; }
   }
   @media (max-width: 380px) {
-    .stat-row, .stat-row.stat-3, .stat-row.stat-2 { grid-template-columns: 1fr; }
+    .stat-row, .stat-row.stat-3, .stat-row.stat-2 { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

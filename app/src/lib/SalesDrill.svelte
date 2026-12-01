@@ -1923,8 +1923,8 @@
     .ledg-head-row { display: none; }
   }
   @media (max-width: 380px) {
-    .stat-row, .stat-row.stat-3, .stat-row.stat-2 { grid-template-columns: 1fr; }
-    .stmt-figs { grid-template-columns: 1fr; }
+    .stat-row, .stat-row.stat-3, .stat-row.stat-2 { grid-template-columns: minmax(0, 1fr); }
+    .stmt-figs { grid-template-columns: minmax(0, 1fr); }
     .sf { border-left: none; padding-left: 0; }
   }
 </style>

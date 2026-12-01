@@ -47,7 +47,7 @@
 
   // Routes that should escape the standard content max-width and padding.
   // Used for "cockpit" pages that want the entire viewport (Comms).
-  const FULLBLEED = new Set(['/comms', '/messages', '/calendar']);
+  const FULLBLEED = new Set(['/comms', '/messages', '/calendar', '/tell']);
   const isFullBleed = $derived(FULLBLEED.has(route.pathname));
 
   // ─── Identity ────────────────────────────────────────────────────────────
@@ -79,7 +79,7 @@
   // the assistant. Comms joins People (it is who you talk to); Sales stands
   // in for the design's Quotes and owns /leads + /quotes.
   const adminNav = [
-    { path: '/dashboard', label: 'Today',     icon: 'home' },
+    { path: '/dashboard', label: 'Today',     icon: 'home',      also: ['/', '/today'] },
     { path: '/schedule',  label: 'Schedule',  icon: 'calendar',  also: ['/calendar', '/jobs'] },
     { path: '/money',     label: 'Money',     icon: 'wallet',    also: ['/invoices', '/admin'] },
     { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'People', also: ['/campaigns', '/drafts'] },
@@ -381,6 +381,39 @@
   // The state is also mirrored to body.kb-open so surfaces outside this
   // component (the Comms composer, the quick-add FAB) can yield to the
   // keyboard off the same signal instead of re-deriving it.
+  // ─── Smart tab bar (phones) ─────────────────────────────────────────────
+  // Scrolling DOWN a page tucks the bar away and hands its height to the
+  // content; any scroll UP (or reaching the top, or changing page) brings it
+  // straight back. Full-screen pages (chat, inbox) don't scroll the page, so
+  // the bar stays put there.
+  let navTuck = $state(false);
+  let mainEl = $state(null);
+  let navEl = $state(null);
+  $effect(() => { route.pathname; navTuck = false; });
+  $effect(() => {
+    if (!mainEl) return;
+    let last = mainEl.scrollTop, raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = mainEl.scrollTop, d = y - last;
+        if (isFullBleed || y < 48) navTuck = false;
+        else if (d > 8) navTuck = true;
+        else if (d < -8) navTuck = false;
+        if (Math.abs(d) > 8 || y < 48) last = y;
+      });
+    };
+    mainEl.addEventListener('scroll', onScroll, { passive: true });
+    return () => { mainEl?.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  });
+  $effect(() => {
+    if (!navEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { navEl && document.documentElement.style.setProperty('--bn-h', navEl.offsetHeight + 'px'); });
+    ro.observe(navEl);
+    return () => ro.disconnect();
+  });
+
   let kbUp = $state(false);
   const EDITABLE_SEL =
     'input:not([type="checkbox"]):not([type="radio"]):not([type="range"])' +
@@ -614,7 +647,7 @@
   }
 </script>
 
-<div class="shell" class:kb-up={kbUp}>
+<div class="shell" class:kb-up={kbUp} class:nav-tuck={navTuck}>
 
   <!-- SKIP TO CONTENT — WCAG 2.4.1 (Bypass Blocks).
        The CSS has been sitting in app.css since the sidebar was built
@@ -912,11 +945,11 @@
          and it is the half that makes the skip actually work: focus has to
          MOVE, or the next Tab press resumes in the sidebar the user just
          asked to skip. -->
-    <main id="main" tabindex="-1" class="main" class:bleed={isFullBleed} class:page-enter={pageEnter} class:fab-clear={canManage() && route.pathname !== '/settings'} class:guide-clear={guide.present && !guide.open && !guide.hush}>
+    <main id="main" bind:this={mainEl} tabindex="-1" class="main" class:bleed={isFullBleed} class:page-enter={pageEnter} class:fab-clear={canManage() && route.pathname !== '/settings'} class:guide-clear={guide.present && !guide.open && !guide.hush}>
       {@render children?.()}
     </main>
 
-    <nav class="bottom-nav" aria-label="Mobile">
+    <nav class="bottom-nav" bind:this={navEl} aria-label="Mobile">
       {#each mobileNav as item (item.path)}
         {@const count = badgeFor(item.path)}
         <a
@@ -2055,7 +2088,7 @@
      tab bar appears and the topbar goes on a diet. 720px is sheet and
      recomposition territory. Nothing here keys off any other width. */
   @media (max-width: 960px) {
-    .shell { grid-template-columns: 1fr; }
+    .shell { grid-template-columns: minmax(0, 1fr); }
     /* The desktop rail is desktop-only. Its old second life as a fixed left
        drawer was the canonical squeezed-desktop pattern — navigation below
        960 is the tab bar + the more-sheet (topbar avatar). */
@@ -2098,7 +2131,8 @@
        a sticky Save bar measures from, and it parked the bar 130px above the
        tab bar with the list showing underneath. */
     .main.guide-clear:not(.bleed) { padding-bottom: 160px; }
-    .bottom-nav { display: flex; }
+    .bottom-nav { display: flex; transition: transform 220ms cubic-bezier(.2,.8,.2,1), margin-bottom 220ms cubic-bezier(.2,.8,.2,1); }
+    .nav-tuck .bottom-nav { transform: translateY(100%); margin-bottom: calc(-1 * var(--bn-h, 72px)); }
     /* Keyboard up (an editable holds focus): the tab bar yields. On a
        resizing viewport it was sitting ON TOP of the keyboard — five nav
        targets one row above the space bar, stealing height from a composer

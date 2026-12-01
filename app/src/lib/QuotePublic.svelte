@@ -2299,7 +2299,7 @@
   .doc-foot-url { display: none; }
 
   @media (max-width: 720px) {
-    .doc-billed { grid-template-columns: 1fr; gap: var(--s-4); }
+    .doc-billed { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
     .doc-due { text-align: left; }
     .doc-row { grid-template-columns: minmax(0, 1fr) 40px 76px 84px; gap: var(--s-2); font-size: var(--t-label); }
     /* Totals become a full-width ledger — labels left, money right. */
@@ -2307,7 +2307,7 @@
     .doc-deposit { align-items: stretch; }
     .doc-trow { grid-template-columns: minmax(0, 1fr) auto; }
     .doc-trow span:first-child { text-align: left; }
-    .doc-accept-alt { grid-template-columns: 1fr; }
+    .doc-accept-alt { grid-template-columns: minmax(0, 1fr); }
     /* Print button moves inline above the letterhead on phones — right-
        aligned, full tap height, no overlap with the brand mark. */
     .doc-print {
@@ -2337,7 +2337,7 @@
     .doc-meta { text-align: left; }
     .doc-amount { font-size: var(--t-2xl); }
     /* Package cards stack full-width on phones — one thumb-height column. */
-    .opt-tiers { grid-template-columns: 1fr; }
+    .opt-tiers { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* ─── Print stylesheet ──────────────────────────────────────────────────

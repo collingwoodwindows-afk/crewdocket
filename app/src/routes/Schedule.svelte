@@ -109,35 +109,100 @@
   let dropAt = $state(null);   // { day, top } preview while dragging over a column
   const snap = (y) => Math.max(0, Math.min((END_H - START_H) * 4 - 1, Math.round(y / (HH / 4))));
   const timeAt = (q) => { const m = START_H * 60 + q * 15; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-  function dragStart(e, j) {
-    if (!isAdmin || isJobDone(j)) { e.preventDefault(); return; }
-    dragId = j.id;
-    e.dataTransfer.effectAllowed = 'move';
-    try { e.dataTransfer.setData('text/plain', String(j.id)); } catch { /* old browsers */ }
+  // POINTER drag, not HTML drag-and-drop: HTML DnD never fires for a finger,
+  // so on a phone or tablet nothing moved. Mouse: press and move. Touch: hold
+  // for a moment (so a normal swipe still scrolls), then drag. Drop targets
+  // are any element carrying data-drop-day; data-drop-mode says what the drop
+  // does to the time: 'timed' = the time under the finger, 'keep' = same time.
+  let drag = null;
+  let ghost = null;
+  let eatClickUntil = 0;
+  function cleanupDrag() {
+    if (drag?.timer) clearTimeout(drag.timer);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', cleanupDrag);
+    ghost?.remove(); ghost = null;
+    drag = null; dragId = null; dropAt = null;
   }
-  function overCol(e, d) {
-    if (dragId == null) return;
-    e.preventDefault();
-    const r = e.currentTarget.getBoundingClientRect();
-    dropAt = { day: d, top: snap(e.clientY - r.top) * (HH / 4) };
+  function beginDrag(x, y) {
+    drag.started = true;
+    dragId = drag.id;
+    const r = drag.node.getBoundingClientRect();
+    drag.dx = x - r.left; drag.dy = y - r.top;
+    ghost = drag.node.cloneNode(true);
+    Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 3000, pointerEvents: 'none', opacity: '0.92', boxShadow: '0 12px 30px rgba(15,23,42,.25)', transform: 'rotate(-1deg)' });
+    ghost.removeAttribute('id');
+    document.body.appendChild(ghost);
+    try { navigator.vibrate?.(12); } catch { /* not a phone */ }
   }
-  async function dropOn(e, d, timed) {
-    if (dragId == null) return;
+  function hitTest(x, y) {
+    const el = document.elementFromPoint(x, y)?.closest?.('[data-drop-day]');
+    if (!el) { dropAt = null; return; }
+    const day = el.dataset.dropDay, mode = el.dataset.dropMode || 'keep';
+    if (mode === 'timed') {
+      const r = el.getBoundingClientRect();
+      dropAt = { day, mode, top: snap(y - r.top) * (HH / 4), q: snap(y - r.top) };
+    } else dropAt = { day, mode, top: null };
+  }
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const far = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
+    if (!drag.started) {
+      if (drag.touch) { if (!drag.armed && far > 8) cleanupDrag(); return; }
+      if (far < 5) return;
+      beginDrag(e.clientX, e.clientY);
+    }
     e.preventDefault();
-    const id = dragId; dragId = null;
+    ghost.style.left = e.clientX - drag.dx + 'px';
+    ghost.style.top = e.clientY - drag.dy + 'px';
+    hitTest(e.clientX, e.clientY);
+  }
+  async function onUp(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const was = drag, at = dropAt;
+    if (was.started) eatClickUntil = Date.now() + 500;   // the release isn't a tap
+    cleanupDrag();
+    if (was.started && at) await moveJobTo(was.id, at);
+  }
+  async function moveJobTo(id, at) {
     const j = store.jobs.find((x) => x.id === id);
-    if (!j) { dropAt = null; return; }
-    let time = j.time || '';
-    if (timed) { const r = e.currentTarget.getBoundingClientRect(); time = timeAt(snap(e.clientY - r.top)); }
-    dropAt = null;
+    if (!j) return;
+    const time = at.mode === 'timed' ? timeAt(at.q) : (j.time || '');
+    const d = at.day;
     if (String(j.date).slice(0, 10) === d && (time || '') === (j.time || '')) return;
-    const was = { date: String(j.date).slice(0, 10), time: j.time || '' };
+    const before = { date: String(j.date).slice(0, 10), time: j.time || '' };
     try {
       await rescheduleJob(id, { date: d, time });
-      toast.undo(`Moved ${nameOf(j)} to ${dow(d)} ${dnum(d)}${time ? ' · ' + fmt(time) : ''}`, () => rescheduleJob(id, was), { undoVerb: 'move it back' });
+      toast.undo(`Moved ${nameOf(j)} to ${dow(d)} ${dnum(d)}${time ? ' · ' + fmt(time) : ''}`, () => rescheduleJob(id, before), { undoVerb: 'move it back' });
     } catch (err) { toast.error('Couldn’t move that job. Try again.'); }
   }
-  const dragEnd = () => { dragId = null; dropAt = null; };
+  // use:draggableJob={j} on any job tile.
+  function draggableJob(node, j) {
+    let job = j;
+    const down = (e) => {
+      if (!isAdmin || isJobDone(job) || (e.pointerType === 'mouse' && e.button !== 0) || drag) return;
+      const touch = e.pointerType !== 'mouse';
+      drag = { id: job.id, node, pid: e.pointerId, x0: e.clientX, y0: e.clientY, touch, armed: !touch, started: false };
+      if (touch) drag.timer = setTimeout(() => { if (drag && !drag.started) { drag.armed = true; beginDrag(drag.x0, drag.y0); hitTest(drag.x0, drag.y0); } }, 380);
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', cleanupDrag);
+    };
+    // Once a hold has picked the job up, stop the page scrolling under it.
+    const tmove = (e) => { if (drag?.started && drag.node === node) e.preventDefault(); };
+    const ctx = (e) => { if (drag?.touch) e.preventDefault(); };   // no long-press menu
+    const eat = (e) => { if (Date.now() < eatClickUntil) { e.stopImmediatePropagation(); e.preventDefault(); } };
+    node.addEventListener('pointerdown', down);
+    node.addEventListener('touchmove', tmove, { passive: false });
+    node.addEventListener('contextmenu', ctx);
+    node.addEventListener('click', eat, true);
+    node.classList.toggle('can-drag', isAdmin && !isJobDone(job));
+    return {
+      update(n) { job = n; node.classList.toggle('can-drag', isAdmin && !isJobDone(job)); },
+      destroy() { node.removeEventListener('pointerdown', down); node.removeEventListener('touchmove', tmove); node.removeEventListener('contextmenu', ctx); node.removeEventListener('click', eat, true); },
+    };
+  }
 
   const newJob = (date) => window.dispatchEvent(new CustomEvent('quickadd:job', typeof date === 'string' ? { detail: { date } } : undefined));
   const go = (n) => { offset += n; picked = isoOffsetDays(todayISO(), offset * 7); };
@@ -197,9 +262,9 @@
 
         <div class="anytime-l">Any time</div>
         {#each days as d (d)}
-          <div class="anytime" class:drop={dragId != null} ondragover={(e) => { if (dragId != null) e.preventDefault(); }} ondrop={(e) => dropOn(e, d, false)} role="list">
+          <div class="anytime" class:drop={dragId != null} class:over={dropAt?.day === d && dropAt.mode === 'keep'} data-drop-day={d} data-drop-mode="keep" role="list">
             {#each jobsOn(d).filter((j) => hoursOf(j.time) == null) as j (j.id)}
-              <button class="ev {evClass(j)}" class:dragging={dragId === j.id} draggable={isAdmin && !isJobDone(j)} ondragstart={(e) => dragStart(e, j)} ondragend={dragEnd} onclick={() => openJob(j.id)}><b>{nameOf(j)}</b><span>{money(j.total)}</span></button>
+              <button class="ev {evClass(j)}" class:dragging={dragId === j.id} use:draggableJob={j} onclick={() => openJob(j.id)}><b>{nameOf(j)}</b><span>{money(j.total)}</span></button>
             {/each}
           </div>
         {/each}
@@ -207,11 +272,11 @@
         <div class="hours">{#each hourLabels as h}<div style="height:{HH}px">{h}</div>{/each}</div>
         {#each days as d (d)}
           {@const timed = jobsOn(d).filter((j) => hoursOf(j.time) != null)}
-          <div class="col" class:t={d === today} style="height:{HH * (END_H - START_H)}px" ondragover={(e) => overCol(e, d)} ondragleave={() => { if (dropAt?.day === d) dropAt = null; }} ondrop={(e) => dropOn(e, d, true)} role="list">
-            {#if dropAt?.day === d}<div class="dropline" style="top:{dropAt.top}px" aria-hidden="true">{fmt(timeAt(Math.round(dropAt.top / (HH / 4))))}</div>{/if}
+          <div class="col" class:t={d === today} style="height:{HH * (END_H - START_H)}px" data-drop-day={d} data-drop-mode="timed" role="list">
+            {#if dropAt?.day === d && dropAt.mode === 'timed'}<div class="dropline" style="top:{dropAt.top}px" aria-hidden="true">{fmt(timeAt(Math.round(dropAt.top / (HH / 4))))}</div>{/if}
             {#if d === today && nowTop != null}<div class="nowline" style="top:{nowTop}px" aria-hidden="true"></div>{/if}
             {#each timed as j (j.id)}
-              <button class="ev {evClass(j)}" class:dragging={dragId === j.id} style="top:{topOf(j)}px;height:{heightOf(j)}px" draggable={isAdmin && !isJobDone(j)} ondragstart={(e) => dragStart(e, j)} ondragend={dragEnd} onclick={() => openJob(j.id)}>
+              <button class="ev {evClass(j)}" class:dragging={dragId === j.id} style="top:{topOf(j)}px;height:{heightOf(j)}px" use:draggableJob={j} onclick={() => openJob(j.id)}>
                 <b>{nameOf(j)}</b>
                 <span class="num">{fmt(j.time)} · {money(j.total)}</span>
                 <span>{isJobDone(j) ? 'Done' : crewOf(j)}</span>
@@ -236,7 +301,7 @@
     <div class="phone-only stack">
       <div class="days" role="tablist" aria-label="Pick a day">
         {#each strip as d (d)}
-          <button role="tab" aria-selected={picked === d} class:on={picked === d} onclick={() => (picked = d)}>
+          <button role="tab" aria-selected={picked === d} class:on={picked === d} class:over={dropAt?.day === d} data-drop-day={d} data-drop-mode="keep" onclick={() => (picked = d)}>
             {dow(d)}<b>{dnum(d)}</b><i class:none={!jobsOn(d).length}></i>
           </button>
         {/each}
@@ -251,14 +316,14 @@
 
 {#snippet dayCard(d)}
   {@const list = jobsOn(d)}
-  <section class="card">
+  <section class="card" class:over={dropAt?.day === d} data-drop-day={d} data-drop-mode="keep">
     <div class="head">
       <h2>{d === today ? 'Today' : longDay(d)}</h2>
       <span class="sub sm num">{list.length} {list.length === 1 ? 'job' : 'jobs'} · {money(sum(list))}</span>
     </div>
     <div class="list">
       {#each list as j (j.id)}
-        <button class="job" onclick={() => openJob(j.id)}>
+        <button class="job" class:dragging={dragId === j.id} use:draggableJob={j} onclick={() => openJob(j.id)}>
           <span class="time num">{fmt(j.time)}</span>
           <span class="av">{initials(nameOf(j))}</span>
           <span class="grow"><b>{nameOf(j)}</b><span>{j.service || 'Job'} · {crewOf(j)}</span></span>
@@ -276,7 +341,9 @@
 {/snippet}
 
 <style>
-  :global(.v2 .ev[draggable='true']) { cursor: grab; }
+  :global(.v2 .can-drag) { cursor: grab; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  :global(.v2 .job.dragging) { opacity: 0.45; }
+  :global(.v2 .over) { outline: 2px dashed var(--v2-brand, #047857); outline-offset: -2px; }
   :global(.v2 .ev.dragging) { opacity: 0.45; }
   .dropline { position: absolute; left: 2px; right: 2px; height: 0; border-top: 2px solid var(--v2-brand, #047857); z-index: 3; pointer-events: none; font-size: 10.5px; font-weight: 600; color: var(--v2-brand, #047857); padding-left: 4px; line-height: 1.6; }
   :global(.v2 .anytime.drop) { outline: 1px dashed var(--v2-line-2, #cbd5e1); outline-offset: -3px; }

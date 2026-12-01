@@ -2485,7 +2485,7 @@
   }
 
   .cc-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--s-5); align-items: start; }
-  @media (max-width: 860px) { .cc-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .cc-grid { grid-template-columns: minmax(0, 1fr); } }
   .cc-col { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 
   .cc-field { display: flex; flex-direction: column; gap: 6px; position: relative; }
@@ -2941,7 +2941,7 @@
   .cc-halt-live > .rv-dot { background: var(--red); margin-top: 6px; }
 
   @media (max-width: 720px) {
-    .cc-halt-kv, .rv-kv { grid-template-columns: 1fr; }
+    .cc-halt-kv, .rv-kv { grid-template-columns: minmax(0, 1fr); }
     .cc-halt-kv dt, .rv-kv dt { padding-bottom: 0; border-bottom: none; }
     .cc-halt-kv dd, .rv-kv dd { padding-top: 2px; }
     /* A thumb, not a cursor. Full height only where the row can afford it. */
@@ -3139,7 +3139,7 @@
     /* The rack is the control that decides who gets texted — it does not get
        to be a row of 24px targets on a phone. The label moves above its own
        options so an eight-option row is not four columns of 60px. */
-    .rack-row { grid-template-columns: 1fr; gap: 6px; }
+    .rack-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     /* 40 / 40 / 36 were the old numbers here — bumped, but bumped to
        under the floor, which is the most confusing kind of near-miss
        because it LOOKS handled. There is no 40px standard; there is 44. */
@@ -3163,5 +3163,5 @@
   .aud-groups { display: flex; flex-direction: column; gap: 8px; }
   .aud-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 10px; }
   .aud-gl { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); padding-top: 8px; }
-  @media (max-width: 720px) { .aud-group { grid-template-columns: 1fr; gap: 4px; } .aud-gl { padding-top: 0; } }
+  @media (max-width: 720px) { .aud-group { grid-template-columns: minmax(0, 1fr); gap: 4px; } .aud-gl { padding-top: 0; } }
 </style>

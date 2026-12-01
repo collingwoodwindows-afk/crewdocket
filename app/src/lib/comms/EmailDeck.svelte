@@ -1958,7 +1958,7 @@
        --pane-t is the transition duration: the swipe action drops it to 0s
        while a finger is down so the pane tracks the touch. */
     .ed {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       padding: var(--s-3) 0 var(--s-4);
       gap: 0;

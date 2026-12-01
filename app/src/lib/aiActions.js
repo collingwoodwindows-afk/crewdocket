@@ -21,7 +21,12 @@ const newKey = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : 'k' 
 export async function execute(action, input) {
   switch (action) {
     case 'book_job': {
-      const id = await createJob({ ...input }, { source: 'assistant' });
+      const { newClient, ...job } = input;
+      if (newClient) {   // one card adds the customer AND books them
+        const cid = await createClient({ ...newClient });
+        job.clientId = cid; job.clientName = newClient.name;
+      }
+      const id = await createJob(job, { source: 'assistant' });
       return { message: 'Booked', open: () => openJob(id) };
     }
     case 'move_jobs': {
@@ -37,7 +42,11 @@ export async function execute(action, input) {
       return { message: 'Customer added', open: () => openClient(id) };
     }
     case 'create_quote': {
-      const c = input.clientId != null ? (store.clients || []).find((x) => String(x.id) === String(input.clientId)) : null;
+      let c = input.clientId != null ? (store.clients || []).find((x) => String(x.id) === String(input.clientId)) : null;
+      if (!c && input.newClient) {
+        const cid = await createClient({ ...input.newClient });
+        c = { id: cid, ...input.newClient };
+      }
       const items = input.items.map((it) => ({ _key: newKey(), ...it }));
       const tax = newDocumentTax();
       const sub = Math.round(items.reduce((s, it) => s + (Number(it.amount) || 0), 0) * 100) / 100;

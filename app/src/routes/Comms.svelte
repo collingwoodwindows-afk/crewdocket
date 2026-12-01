@@ -3272,7 +3272,7 @@
     }
 
     .deck {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       /* ONE definite row. The panes scroll inside it; without this the two
          stacked cells could size the row to their content and push the
          composer below the fold. */

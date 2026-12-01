@@ -432,7 +432,7 @@
   .lf-chip.on { color: var(--ink-0); border-color: var(--accent-solid); background: color-mix(in srgb, var(--accent-solid) 16%, transparent); }
   .lf-field { display: flex; flex-direction: column; min-width: 0; }
   .lf-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
-  @media (max-width: 520px) { .lf-row { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .lf-row { grid-template-columns: minmax(0, 1fr); } }
   .lf-in {
     font: inherit; font-size: 16px; color: var(--ink-0); background: rgba(15, 23, 42, 0.036);
     border: 1px solid var(--line-2); border-radius: var(--r-md); min-height: 46px; padding: 10px 12px; width: 100%; box-sizing: border-box;

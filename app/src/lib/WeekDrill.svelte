@@ -809,7 +809,7 @@
     .rowlist.rowlist-5 .rowlist-row > :nth-child(3) { display: none; }
   }
   @media (max-width: 380px) {
-    .cmp { grid-template-columns: 1fr; }
+    .cmp { grid-template-columns: minmax(0, 1fr); }
     .cmp-col { border-left: none; padding-left: 0; }
   }
 </style>

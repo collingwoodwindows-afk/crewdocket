@@ -609,7 +609,7 @@
     }
     .dt-head { display: none; }
     .dt-row {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       grid-column: 1;
       padding: var(--s-3);
       gap: 0;

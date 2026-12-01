@@ -134,8 +134,8 @@
           {#each owedList as i (i.id)}
             <button class="inv" onclick={() => openInvoice(i.id)}>
               <span class="av">{initials(nameOf(i))}</span>
-              <span class="grow"><b>{nameOf(i)}</b><span>{metaOf(i)}</span></span>
-              <span class="pill {bucket(i) === 'late' ? 'w' : 'g'}">{#if bucket(i) === 'late'}<i></i>{/if}{statusText(i)}</span>
+              <span class="grow"><b>{nameOf(i)}</b><span>{metaOf(i)}<em class="m-st" class:late={bucket(i) === 'late'}>{' · '}{statusText(i)}</em></span></span>
+              <span class="pill m-pill {bucket(i) === 'late' ? 'w' : 'g'}">{#if bucket(i) === 'late'}<i></i>{/if}{statusText(i)}</span>
               <span class="amt num">{moneyCents(invoiceBalance(i))}</span>
             </button>
           {/each}
@@ -207,3 +207,9 @@
 </div>
 
 {#if isAdmin}<ChaseQueue bind:open={chaseOpen} /><ETransferMatch bind:open={etOpen} />{/if}
+
+<style>
+  .m-st { display: none; font-style: normal; }
+  .m-st.late { color: var(--v2-warn, #b45309); font-weight: 600; }
+  @media (max-width: 720px) { :global(.v2) .m-pill { display: none !important; } .m-st { display: inline; } }
+</style>

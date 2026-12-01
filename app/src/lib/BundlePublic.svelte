@@ -1020,7 +1020,7 @@
     /* The chip drops to its own line rather than squeezing the title on a
        375px column. */
     .jn-name { flex: 1 1 60%; }
-    .bn-alt { grid-template-columns: 1fr; }
+    .bn-alt { grid-template-columns: minmax(0, 1fr); }
     .bf-line a { display: inline-block; padding: 6px 0; }
   }
 

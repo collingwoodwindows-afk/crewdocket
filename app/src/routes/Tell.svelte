@@ -65,7 +65,22 @@
     { icon: 'quote', hint: 'Nudge the ones that went quiet', label: 'Quotes gone quiet', say: 'Which quotes have had no answer for 3 days or more? Draft a short friendly follow-up text for each to confirm.' }
   ];
 
-  async function scrollEnd() { if (!ai.messages.length) return; await tick(); stream?.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' }); }
+  async function scrollEnd() { if (!ai.messages.length) return; stick = true; await tick(); stream?.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' }); }
+  // Chat-app scrolling: stay pinned to the newest message as replies, steps
+  // and cards arrive, unless the owner has scrolled up to read something.
+  let stick = true;
+  $effect(() => {
+    if (!stream) return;
+    const onScroll = () => { stick = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 120; };
+    const pin = () => { if (stick) stream.scrollTop = stream.scrollHeight; };
+    stream.addEventListener('scroll', onScroll, { passive: true });
+    const mo = new MutationObserver(() => requestAnimationFrame(pin));
+    mo.observe(stream, { childList: true, subtree: true, characterData: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(pin) : null;
+    ro?.observe(stream);
+    pin();
+    return () => { stream?.removeEventListener('scroll', onScroll); mo.disconnect(); ro?.disconnect(); };
+  });
 
   // Edit on a card: drop it and let the owner say what to change; the model
   // still has the conversation, so "make it 2pm" is enough.
@@ -158,7 +173,7 @@
 <svelte:window onpaste={onPaste} />
 
 <div class="tl">
-  <header class="tl-head">
+  <header class="tl-head" class:chatting={ai.messages.length > 0}>
     <div class="tl-id">
       <p class="tl-eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/></svg>Tell CrewDocket</p>
       <h1 class="tl-title">Say it like you&rsquo;d text your office.</h1>
@@ -305,7 +320,10 @@
 
 <style>
   .tl { --ink: var(--v2-ink, #0F172A); --ink2: var(--v2-ink-2, #334155); --mute: var(--v2-mute, #64748B); --line: var(--v2-line, rgba(15,23,42,.08)); --line2: var(--v2-line-2, rgba(15,23,42,.13)); --soft: var(--v2-soft, #F1F5F9); --bg: var(--v2-bg, #fff); --brand: var(--v2-brand, #059669); --brand-ink: var(--v2-brand-ink, #047857); --brand-soft: var(--v2-brand-soft, #ECFDF5); --warn: var(--v2-warn, #B45309); --warn-soft: var(--v2-warn-soft, #FFFBEB);
-    display: flex; flex-direction: column; height: calc(100dvh - var(--shell-top, 64px) - var(--tabbar-h, 0px)); max-width: 880px; margin: 0 auto; padding: 0 32px; color: var(--ink); }
+    display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: 880px; margin: 0 auto; padding: 0 32px; color: var(--ink); overflow-x: hidden; }
+  /* The shell gives this page the whole space under the top bar (full-bleed,
+     no page scroll): only the message list scrolls, like a real chat app. */
+  :global(.main.bleed) > .tl { max-width: 880px; margin-inline: auto; }
   .tl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 40px 0 20px; }
   .tl-id { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .tl-eyebrow { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
@@ -423,7 +441,7 @@
     .tl-head { padding: 20px 0 14px; }
     .tl-title { font-size: 28px; }
     .tl-sub { font-size: 14px; }
-    .tl-chips { grid-template-columns: 1fr; gap: 8px; }
+    .tl-chips { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .tl-chip { padding: 12px; }
     .tl-card { padding: 16px; }
     .tl-msg { max-width: 92%; }
@@ -431,6 +449,15 @@
     .tl-q { flex-direction: column; align-items: stretch; }
     .tl-dock { padding-bottom: 10px; }
     .tl-foot { display: none; }
+    /* Mid-chat on a phone it's a chat window: the headline folds to one slim
+       row so the messages get the screen, and the quick chips step aside. */
+    .tl-head.chatting { padding: 8px 0 6px; align-items: center; }
+    .tl-head.chatting .tl-title, .tl-head.chatting .tl-sub, .tl-head.chatting .tl-eyebrow { display: none; }
+    .tl-head.chatting { justify-content: flex-end; }
+    .tl-head.chatting .tl-btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+    .tl-mini { display: none; }
+    .tl-stream { gap: 12px; padding-bottom: 12px; }
+    .tl-dock { padding-top: 6px; }
     .tl-composer { gap: 4px; padding: 6px 6px 6px 8px; }
     .tl-mark.lg { display: none; }
     .tl-ib { width: 36px; height: 36px; }
