@@ -178,7 +178,8 @@
     lastOpenedId = id;
     untrack(() => {
       const i = store.invoices.find(x => x.id === id);
-      const fresh = i && i._createdBy === 'v2-manual' && !i.clientId
+      // (New invoice now picks the client first, so a fresh one HAS a client.)
+      const fresh = i && !i.jobId
         && !(Array.isArray(i.items) && i.items.length) && !(Number(i.total) > 0);
       tab = fresh ? 'build' : 'preview';
     });

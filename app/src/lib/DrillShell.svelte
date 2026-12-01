@@ -596,7 +596,10 @@
   :global(.dshell :where(.block) h4) { font-size: 15px; font-weight: 650; letter-spacing: -.01em; color: var(--v2-ink); }
 
   @media (max-width: 720px) {
-    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* One full-width row per fact on a phone: label left, value right, never
+       a phone number or address clipped in half a tile. */
+    .facts { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .fact, .fact:first-child, .fact:last-child { padding: 6px 14px; border-bottom: 0; }
     :global(.dshell :where(.grid-2)) { grid-template-columns: minmax(0, 1fr); }
     :global(.dshell :where(.grid-2) > :where(.block) + :where(.block)) { padding-left: 20px; }
   }

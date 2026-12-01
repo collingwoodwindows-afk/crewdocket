@@ -730,7 +730,7 @@
   .cl-tools { display: flex; gap: 8px; padding: 14px; border-bottom: 1px solid var(--v2-line); }
   .cl-search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 42px; border-radius: 12px; background: var(--v2-soft); color: var(--v2-mute); }
   .cl-search:focus-within { background: var(--v2-bg); box-shadow: 0 0 0 2px var(--v2-brand); }
-  .cl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--v2-ink); }
+  .cl-search input { flex: 1; min-width: 0; align-self: stretch; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--v2-ink); }
   .cl-sort { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; height: 42px; border: 1px solid var(--v2-line); border-radius: 12px; font-size: 13px; color: var(--v2-mute); }
   .cl-sort select { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--v2-ink); cursor: pointer; padding-right: 8px; }
 
@@ -781,5 +781,14 @@
     .cl-r { grid-template-columns: 38px minmax(0, 1fr) auto; row-gap: 8px; padding: 14px; }
     .cl-rhythm { grid-column: 2 / 4; grid-row: 2; }
     .cl-tools { padding: 10px; }
+  }
+  @media (max-width: 760px) {
+    /* Phone header: the top bar already says "Clients". */
+    .cl { padding: 0 0 88px; gap: 14px; }
+    .cl-eyebrow { display: none; }
+    .cl-hero { gap: 12px; }
+    .cl-hero h1 { font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
+    .cl-sub { margin-top: 2px; font-size: 15px; }
+    .cl-acts > * { min-height: 44px; }
   }
 </style>

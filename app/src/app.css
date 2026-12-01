@@ -1631,3 +1631,9 @@ progress::-moz-progress-bar {
   -webkit-mask-image: radial-gradient(60% 60% at 50% 0%, #000 15%, transparent 78%);
   mask-image: radial-gradient(60% 60% at 50% 0%, #000 15%, transparent 78%);
 }
+
+/* Touch devices: iOS zooms the whole page into any field whose text is under
+   16px, and doesn't zoom back out. Every field is 16px on a touchscreen. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+}

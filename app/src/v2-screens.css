@@ -124,7 +124,7 @@
 
 /* Schedule: phone */
 .v2 .days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-.v2 .days button { flex: 0 0 52px; border: 1px solid var(--v2-line); background: var(--v2-bg); border-radius: 14px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; font-size: 11px; color: var(--v2-mute); cursor: pointer; }
+.v2 .days button { flex: 1 0 40px; min-width: 40px; border: 1px solid var(--v2-line); background: var(--v2-bg); border-radius: 14px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; font-size: 11px; color: var(--v2-mute); cursor: pointer; }
 .v2 .days button b { font-size: 17px; color: var(--v2-ink); }
 .v2 .days button.on { background: var(--v2-ink); border-color: var(--v2-ink); color: var(--v2-bg); }
 .v2 .days button.on b { color: var(--v2-bg); }
@@ -172,11 +172,25 @@
 @media (prefers-reduced-motion: reduce) { .v2 * { animation: none !important; transition: none !important; } }
 
 @media (max-width: 760px) {
-  .v2 { padding: 16px 16px 120px; gap: 14px; }
-  .v2 h1 { font-size: 28px; }
+  /* Phones: the shell already pads the page and names it in the top bar, so
+     the screen header shrinks to what a phone app shows: one tight headline,
+     the summary under it, and ONE row of actions that scrolls sideways
+     instead of wrapping into two or three rows of buttons. */
+  .v2 { padding: 0 0 88px; gap: 14px; }
+  .v2 .hero { gap: 12px; align-items: stretch; flex-direction: column; flex-wrap: nowrap; }
+  .v2 .hero .eyebrow:not(.keep) { display: none; }
+  .v2 h1 { font-size: 22px; line-height: 1.2; margin: 0; letter-spacing: -.02em; }
+  .v2 h1 .m { display: block; font-size: 15px; letter-spacing: 0; font-weight: 500; margin-top: 2px; }
+  .v2 .hero-acts { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; -webkit-overflow-scrolling: touch; }
+  .v2 .hero-acts::-webkit-scrollbar { display: none; }
+  .v2 .hero-acts > * { flex: none; }
+  .v2 .hero-acts > .btn.p { order: -1; }   /* the main action leads, never scrolled off */
+  .v2 h1 br { display: none; }
+  .v2 .btn { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  .v2 .btn.icon, .v2 .btn[aria-label]:not(:has(span)) { min-width: 40px; }
   .v2 .kpis { gap: 18px; } .v2 .kpi dd { font-size: 19px; }
   .v2 .card { padding: 16px; border-radius: 20px; }
-  .v2 .grid2, .v2 .links { display: flex; flex-direction: column; }
+  .v2 .grid2, .v2 .links { display: flex; flex-direction: column; align-items: stretch; }
   .v2 .route { padding-top: 18px; } .v2 .track { top: 32px; left: 20px; right: 20px; }
   .v2 .stop { width: 60px; } .v2 .stop span:last-child { display: none; }
   .v2 .eta div { padding: 9px 10px; }

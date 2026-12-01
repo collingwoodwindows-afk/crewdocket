@@ -2372,7 +2372,7 @@
   .led-meta { font-size: 13px; color: var(--ink-3); }
   .led-sub { display: flex; align-items: center; gap: 8px; padding-left: 48px; font-size: 12.5px; color: var(--ink-3); min-height: 22px; }
   .led-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4, var(--ink-3)); }
-  .led-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: var(--ink-3); border-radius: 4px; }
+  .led-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; color: var(--ink-3); border-radius: 4px; }
   .led-link:hover { color: var(--ink-0); }
   .led-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .led-link.warm { color: var(--accent); font-weight: 600; }
@@ -2399,4 +2399,15 @@
     .lc-act { grid-column: 3; align-self: end; }
   }
   .cw-delta, .cw-delta.down, .cw-delta.up { color: var(--ink-3) !important; background: transparent !important; border: 0 !important; padding: 0 !important; font-weight: 500 !important; }
+  @media (max-width: 760px) {
+    /* Phone: same information, less chrome. One row of actions that scrolls
+       sideways, a tighter ledger, and links big enough for a thumb. */
+    .cw-hero { gap: 14px; padding: 0; }
+    .cw-money { font-size: 44px; }
+    .cw-acts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 0; padding: 2px 16px 4px; }
+    .cw-acts::-webkit-scrollbar { display: none; }
+    .cw-acts > * { flex: none; }
+    .cw-cell { padding: 11px 14px; }
+    .led-link { min-height: 36px; padding: 6px 4px; display: inline-flex; align-items: center; }
+  }
 </style>

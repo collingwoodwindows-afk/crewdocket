@@ -105,7 +105,7 @@
   <InstallHint />
   <header class="hero">
     <div>
-      <p class="eyebrow"><Icon name="sun" size={14} />{dateLine}</p>
+      <p class="eyebrow keep"><Icon name="sun" size={14} />{dateLine}</p>
       <h1>{hello}{firstName ? `, ${firstName}` : ''}.<br /><span class="m">{subline}</span></h1>
     </div>
     <dl class="kpis">

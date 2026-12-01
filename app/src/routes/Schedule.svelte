@@ -213,7 +213,7 @@
   <header class="hero">
     <div>
       <p class="eyebrow"><Icon name="calendar" size={14} />Schedule{offset === 0 ? ' · this week' : ''}</p>
-      <h1>{rangeLabel}<span class="m">{' · '}{weekJobs.length} {weekJobs.length === 1 ? 'job' : 'jobs'}, {money(weekTotal)} booked</span></h1>
+      <h1>{rangeLabel}<span class="m"><span class="wide">{' · '}</span>{weekJobs.length} {weekJobs.length === 1 ? 'job' : 'jobs'}, {money(weekTotal)} booked</span></h1>
     </div>
     <div class="hero-acts">
       <div class="seg desk-only" role="group" aria-label="View">

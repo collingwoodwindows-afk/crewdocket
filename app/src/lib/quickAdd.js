@@ -56,12 +56,24 @@ async function createVia(evName, run) {
 async function newQuote() {
   // No toast: the quote sheet opening IS the answer, and a toast landed on
   // top of its close button.
-  const num = await createQuote();
+  const c = await pickClient('New quote — who for?');
+  if (c === null) return;   // closed the picker
+  const num = await createQuote(clientFields(c));
   openQuote(num);
 }
+// Pick who it's for FIRST (pick:client → ClientPickSheet), then draft with
+// that client already on it.
+const clientFields = (c) => (c && c.id != null) ? { clientId: c.id, clientName: c.name || '', clientPhone: c.phone || '', clientEmail: c.email || '', clientAddress: c.address || '' } : {};
+function pickClient(title) {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined') return resolve({ id: null });
+    window.dispatchEvent(new CustomEvent('pick:client', { detail: { title, onpick: resolve } }));
+  });
+}
 async function newInvoice() {
-  const id = await createInvoice();
-  toast.success('Invoice #' + id + ' drafted — pick the client and add lines');
+  const c = await pickClient('New invoice — who for?');
+  if (c === null) return;
+  const id = await createInvoice(clientFields(c));
   openInvoice(id);
 }
 async function newLead() {

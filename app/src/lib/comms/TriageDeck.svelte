@@ -203,7 +203,12 @@
   @media (max-width: 720px) {
     .tri { padding: 14px; border-radius: 18px; margin-top: 12px; }
     .tri-live { display: none; }
-    .tri-rail { grid-auto-columns: 84%; }
+    /* Phone: a one-glance summary, no sideways carousel. The same people
+       sit at the top of the inbox right under this, tagged urgent. */
+    .tri-rail { display: none; }
+    .tri { padding: 12px 14px; margin-top: 8px; }
+    .tri-steps { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+    .tri-title { font-size: 15px; }
   }
 
   @media (min-width: 721px) {

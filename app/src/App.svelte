@@ -355,6 +355,12 @@
       <div class="boot-splash"><DashboardSkeleton /></div>
     {:then M}
       <M.default demo={DEMO} {page} />
+      {#if store.loadState === 'loading' && route.pathname !== '/join' && route.pathname !== '/signup'}
+        <!-- ONE loading screen. The app frame mounts underneath (so it's ready
+             the instant data lands) but stays covered by the same splash the
+             cold boot showed — no second "Loading your data" inside the frame. -->
+        <div class="boot-splash boot-cover" aria-busy="true"><DashboardSkeleton /></div>
+      {/if}
     {:catch}
       <div class="error-state">
         {#if !isOnline()}
@@ -430,6 +436,7 @@
 {/snippet}
 
 <style>
+  .boot-cover { position: fixed; inset: 0; z-index: 4000; background: var(--bg, #f8fafc); overflow: hidden; }
   /* Thin indeterminate bar under the topbar while a route chunk streams. */
   .route-progress {
     position: fixed;

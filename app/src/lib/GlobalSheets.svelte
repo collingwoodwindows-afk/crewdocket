@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import { canManage } from './store.svelte.js';
   import { todayISO } from './format.js';
+  import ClientPickSheet from './ClientPickSheet.svelte';
 
   let dayOpen = $state(false);
   let chaseOpen = $state(false);
@@ -30,5 +31,6 @@
   });
 </script>
 
+<ClientPickSheet />
 {#if DaySheet}<DaySheet {date} bind:open={dayOpen} />{/if}
 {#if ChaseQueue}<ChaseQueue bind:open={chaseOpen} />{/if}
