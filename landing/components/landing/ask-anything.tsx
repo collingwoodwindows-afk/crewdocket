@@ -25,6 +25,23 @@ export function AskAnything() {
           description="Most office software means clicking through screen after screen. Tell CrewDocket what you want and it books, moves, quotes, invoices and chases for you, then shows you exactly what it's about to do."
         />
 
+        <figure className="mx-auto mt-12 flex w-full max-w-[300px] flex-col items-center gap-3">
+          <video
+            className="aspect-[9/16] w-full rounded-[1.75rem] border border-border bg-foreground shadow-soft"
+            src="/video/crewdocket-screenshot-to-booked.mp4"
+            poster="/video/crewdocket-screenshot-to-booked.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-label="A customer's text screenshot becomes a booked job in CrewDocket in about 20 seconds"
+          />
+          <figcaption className="text-center text-xs text-muted-foreground">
+            Filmed in the real app with a made-up customer.
+          </figcaption>
+        </figure>
+
         <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ASKS.map(({ icon: Icon, say, does }) => (
             <li key={say} className="flex flex-col gap-3 rounded-2xl border border-border bg-background p-5">
