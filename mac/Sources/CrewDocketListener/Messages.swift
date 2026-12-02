@@ -61,6 +61,14 @@ final class MessagesDB {
         }
     }
 
+    /// Every one-to-one message since `sinceMs` (Unix ms), oldest first. For the catch-up export.
+    func messages(sinceMs: Int64, limit: Int = 20000) throws -> [ChatMessage] {
+        let appleNs = (sinceMs / 1000 - 978_307_200) * 1_000_000_000
+        return try query("\(Self.select) WHERE m.date > ? AND m.item_type = 0 AND c.style = 45 ORDER BY m.ROWID ASC LIMIT \(limit)") { st in
+            sqlite3_bind_int64(st, 1, appleNs)
+        }
+    }
+
     /// The last `count` messages of one conversation, oldest first (context for the engine).
     func recent(chatId: String, count: Int = 8) throws -> [ChatMessage] {
         let rows = try query("\(Self.select) WHERE c.chat_identifier = ? AND m.item_type = 0 ORDER BY m.ROWID DESC LIMIT \(count)") { st in

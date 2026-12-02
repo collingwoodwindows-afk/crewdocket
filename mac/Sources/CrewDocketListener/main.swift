@@ -94,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+Export.runIfAsked()
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

@@ -24,7 +24,7 @@ final class Engine {
     private(set) var sentToday = 0
     private var sentDay = ""
 
-    private static let signal = try! NSRegularExpression(pattern:
+    static let signal = try! NSRegularExpression(pattern:
         "\\b(book|booked|booking|quote|estimate|price|cost|how much|\\$\\s?\\d|\\d+\\s?(dollars|bucks)|tomorrow|today|tonight|" +
         "monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thu|thurs?|fri|sat|sun|next week|this week|" +
         "\\d{1,2}(:\\d{2})?\\s?(am|pm)|o'?clock|works|perfect|sounds good|see you|confirm|cancel|reschedule|rain|" +
@@ -101,7 +101,7 @@ final class Engine {
 
     // MARK: Contacts — show "Sarah Mitchell", not "+17055550144".
 
-    private func name(for m: ChatMessage) -> String {
+    func name(for m: ChatMessage) -> String {
         if let n = m.chatName { return n }
         loadContacts()
         let key = Self.phoneKey(m.handle)
