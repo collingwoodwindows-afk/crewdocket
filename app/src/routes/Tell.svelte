@@ -115,8 +115,11 @@
   }
 
   async function onPick(e) {
-    await addFiles(e.currentTarget.files);
-    e.currentTarget.value = '';
+    // Grab the input before the await: currentTarget is null once dispatch ends.
+    const input = e.currentTarget;
+    const files = [...(input.files || [])];
+    input.value = '';
+    await addFiles(files);
     if (pendingPrompt && images.length) { const p = pendingPrompt; pendingPrompt = ''; send(p); }
   }
 
