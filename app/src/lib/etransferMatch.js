@@ -98,6 +98,12 @@ function senderIn(text) {
     /(?:^|[.:!?,]\s*)([A-Z][a-z'’\-]+(?:\s+[A-Z][a-z'’\-]+){0,3})\s+sent you\b/,
     /Money from\s+(.+?)\s+(?:has been|was)\s+deposited/i,
     /You(?:'ve| have)? received (?:money|a transfer) from\s+([^.,\n]+)/i,
+    // Interac's current subject line puts the amount first: "Interac
+    // e-Transfer: You've received $587.60 from DEBORAH S TENNANT and it has
+    // been automatically deposited." None of the patterns above read it, so
+    // every deposit pasted in that wording came back "no name read" and could
+    // only ever match on amount.
+    /received\s+\$\s?[0-9][0-9,]*(?:\.[0-9]{2})?\s*(?:\(CAD\)\s*)?from\s+(.+?)\s+(?:and\b|has been|was\b|[.\n])/i,
     /from\s+([A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){0,3})\s+(?:has been|was)?\s*deposited/i
   ];
   for (const re of pats) {
@@ -317,7 +323,8 @@ export function matchDeposits(deposits, invoices) {
       why = `$${d.amount.toFixed(2)} matches invoice #${match.num} to the cent, and the name matches.`;
     } else if (byAmount.length === 1) {
       match = byAmount[0]; confidence = 'amount';
-      why = `$${d.amount.toFixed(2)} matches invoice #${match.num} exactly, but "${d.name || 'no name read'}" is not the name on it (${match.clientName}). Check it is not a spouse or a company account.`;
+      const near = cents(d.amount) === cents(match.amount) ? 'exactly' : `to within a dollar ($${Number(match.amount).toFixed(2)} billed)`;
+      why = `$${d.amount.toFixed(2)} matches invoice #${match.num} ${near}, but ${d.name ? `"${d.name}"` : 'no sender name could be read, and that'} is not the name on it (${match.clientName}). Check it is not a spouse or a company account.`;
     } else if (byAmount.length > 1 && namedAmong.length === 0) {
       // Several invoices at this amount and the sender matches NONE of them.
       // Usually this is somebody whose invoice is already marked paid sending

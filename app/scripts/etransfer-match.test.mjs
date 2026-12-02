@@ -217,6 +217,16 @@ eq('no email is no deposit', depositForEmail(null, [], isPaid), null);
   ok('the invoices sheet still drives the pasted-blob path', /matchDeposits/.test(invoices));
 }
 
+// ─── 5 · Interac's current subject wording ────────────────────────────────
+{
+  const blob = "Interac e-Transfer: You've received $587.60 from DEBORAH S TENNANT and it has been automatically deposited.\n\nInterac e-Transfer: You've received $248.60 from THE CANADIAN COMIC BIN INC. and it has been automatically deposited.";
+  const ds = parseDeposits(blob);
+  eq('current wording: two deposits', ds.length, 2);
+  eq('current wording: name read', ds[0]?.name, 'DEBORAH S TENNANT');
+  eq('current wording: amount read', ds[0]?.amount, 587.6);
+  eq('current wording: company name read', ds[1]?.name, 'THE CANADIAN COMIC BIN INC');
+}
+
 if (failures.length) {
   console.log('\nFAILURES:');
   for (const f of failures) console.log('  x ' + f);
