@@ -109,8 +109,8 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
     const msgs = AM.mergeThread(old.exists ? old.get('msgs') : [], t.items);
     const thread = { app: t.app, title: t.title, msgs };
     await tRef.set({ app: t.app, title: t.title, msgs, updatedAt: Date.now() }, { merge: true });
-    if (!AM.worthAsking(msgs)) continue;
-    if (await AI.platformOff() || !AI.configured() || !(await AI.allow(org, 'ambient', DAILY_CAP))) continue;
+    if (!AM.worthAsking(msgs)) { logger.info('ambientIngest: no job words', { org, thread: id }); continue; }
+    if (await AI.platformOff() || !AI.configured() || !(await AI.allow(org, 'ambient', DAILY_CAP))) { logger.warn('ambientIngest: AI off or over the daily cap', { org }); continue; }
 
     let verdict = null;
     try {
@@ -121,7 +121,10 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
         messages: [{ role: 'user', content: AM.prompt(thread, todayLabel(), prev) }]
       });
       await AI.meter(org, 'ambient', r.usage);
-      verdict = AM.parseVerdict((r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join(''));
+      const raw = (r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+      verdict = AM.parseVerdict(raw);
+      // Beta (Sam only): log what it decided so misses can be traced.
+      logger.info('ambientIngest: verdict', { org, thread: id, msgs: msgs.length, stage: verdict?.stage, action: verdict?.action, confidence: verdict?.confidence, summary: verdict?.summary, unparsed: verdict ? undefined : raw.slice(0, 300) });
     } catch (e) {
       logger.warn('ambientIngest: model call failed', { org, err: e && e.message });
       continue;
