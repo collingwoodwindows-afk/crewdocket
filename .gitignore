@@ -15,3 +15,9 @@ functions/.secret.local
 # Half-written emulator exports a crash leaves behind.
 firebase-export-*/
 site/download/
+
+# Local key files on the owner PC; never commit (repo is public)
+/Secret
+/Secret.*
+/set-ai-key.ps1
+/*.secret
