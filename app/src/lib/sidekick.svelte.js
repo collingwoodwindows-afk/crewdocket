@@ -9,7 +9,7 @@ import { ai } from './ai.svelte.js';
 
 const org = () => store.currentUser?.org || null;
 
-export const sidekick = $state({ items: [], phones: null, running: null });
+export const sidekick = $state({ items: [], phones: null, running: null, following: [] });
 
 let unsub = null;
 /** Watch the queue while the page is open. Returns the stop function. */
@@ -24,7 +24,23 @@ export function watchInbox() {
     () => { sidekick.items = []; });
   return stop;
 }
-function stop() { unsub?.(); unsub = null; }
+function stop() { unsub?.(); unsub = null; stopFollow?.(); stopFollow = null; }
+
+// The conversations the Android listener is following that aren't ready yet
+// (still negotiating, a new lead, a price asked) — "it's paying attention".
+let stopFollow = null;
+export function watchFollowing() {
+  const o = org();
+  if (!o || stopFollow) return;
+  const since = Date.now() - 3 * 86400000;
+  stopFollow = onSnapshot(query(collection(db, 'orgs', o, 'ambientThreads'), where('updatedAt', '>', since), limit(30)),
+    (snap) => {
+      sidekick.following = snap.docs.map((d) => ({ id: d.id, title: d.get('title'), deal: d.get('deal') || null, updatedAt: d.get('updatedAt') || 0 }))
+        .filter((t) => t.deal && ['negotiating', 'inquiry', 'quote_requested'].includes(t.deal.stage))
+        .sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8);
+    },
+    () => { sidekick.following = []; });
+}
 
 /** Hand a queued text to the AI (with its photos), then mark it handled. */
 export async function runItem(item) {

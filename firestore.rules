@@ -25,6 +25,8 @@ service cloud.firestore {
     }
     match /invites/{code} { allow read, write: if false; }
     match /rateLimits/{id} { allow read, write: if false; }
+    match /ambientDevices/{h} { allow read, write: if false; }
+    match /ambientCodes/{c} { allow read, write: if false; }
     // Texting: which business a number belongs to, each business's Twilio
     // subaccount, and send claims. Server-only (functions/texting-fns.js).
     match /textingNumbers/{n} { allow read, write: if false; }
@@ -146,6 +148,8 @@ service cloud.firestore {
 
       // Selling and money in: the office.
       match /leads/{id}     { allow read, write: if manager(o); }
+      // Conversation history the Android listener sent (functions/ambient-fns.js); server only.
+      match /ambientThreads/{t} { allow read: if manager(o); allow write: if false; }
       match /payments/{id}  { allow read, write: if manager(o); }
       match /campaigns/{id} { allow read, write: if manager(o); }
       match /smsDrafts/{id} { allow read, write: if manager(o); }

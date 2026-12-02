@@ -7,7 +7,7 @@
     "node": "22"
   },
   "scripts": {
-    "test": "node test/orgs.test.cjs && node test/texting.test.cjs && node test/media-rehost.test.cjs && node test/http.test.cjs && node test/leads.test.cjs && node test/billing.test.cjs && node test/visits.test.cjs"
+    "test": "node test/orgs.test.cjs && node test/texting.test.cjs && node test/media-rehost.test.cjs && node test/http.test.cjs && node test/leads.test.cjs && node test/billing.test.cjs && node test/visits.test.cjs && node test/ambient.test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

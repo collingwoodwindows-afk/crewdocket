@@ -21,3 +21,9 @@ site/download/
 /Secret.*
 /set-ai-key.ps1
 /*.secret
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

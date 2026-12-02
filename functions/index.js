@@ -315,6 +315,10 @@ exports.platformTexting = require('./platform-fns.js').platformTexting;
 exports.platformErrors = require('./platform-fns.js').platformErrors;
 exports.platformSupport = require('./platform-fns.js').platformSupport;
 exports.siteHit = require('./visit-fns.js').siteHit;
+exports.ambientPair = require('./ambient-fns.js').ambientPair;
+exports.ambientClaim = require('./ambient-fns.js').ambientClaim;
+exports.ambientIngest = require('./ambient-fns.js').ambientIngest;
+exports.ambientDigest = require('./ambient-fns.js').ambientDigest;
 
 // ─── The AI quote writer: a description in, price-book lines out ─────────
 exports.aiQuoteDraft = require('./ai-fns.js').aiQuoteDraft;

@@ -100,6 +100,20 @@
           }
         },
         {
+          "source": "/api/ambient/claim",
+          "function": {
+            "functionId": "ambientClaim",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/api/ambient/ingest",
+          "function": {
+            "functionId": "ambientIngest",
+            "region": "us-central1"
+          }
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }
@@ -205,6 +219,11 @@
         {
           "source": "/login",
           "destination": "https://app.crewdocket.com/",
+          "type": 302
+        },
+        {
+          "source": "/download/crewdocket-listener.apk",
+          "destination": "https://github.com/collingwoodwindows-afk/crewdocket/releases/download/listener-latest/crewdocket-listener.apk",
           "type": 302
         }
       ],

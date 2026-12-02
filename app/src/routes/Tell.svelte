@@ -11,10 +11,12 @@
   import { ai } from '../lib/ai.svelte.js';
   import ProposalCard from '../lib/ProposalCard.svelte';
   import { canManage, store } from '../lib/store.svelte.js';
-  import { sidekick, watchInbox, runItem, dismissItem, loadPhones, savePhones, toE164 } from '../lib/sidekick.svelte.js';
+  import { sidekick, watchFollowing, watchInbox, runItem, dismissItem, loadPhones, savePhones, toE164 } from '../lib/sidekick.svelte.js';
   import { formatPhone } from '../lib/format.js';
   import { navigate } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
+  import { callFunction } from '../lib/firestore.js';
+  import PickupCard from '../lib/PickupCard.svelte';
 
   let text = $state('');
   let images = $state([]);            // [{ dataUrl }]
@@ -29,7 +31,27 @@
   let phoneBusy = $state(false);
   const isOwner = $derived(['owner', 'admin'].includes(store.currentUser?.role));
   const bizNumber = $derived(typeof store.settings?.texting?.number === 'string' ? store.settings.texting.number : '');
-  const KIND = { done: 'Mark done', spent: 'Expense', photo: 'Screenshot', ask: 'Text' };
+  const pickups = $derived(sidekick.items.filter((i) => i.kind === 'pickup'));
+  const texts = $derived(sidekick.items.filter((i) => i.kind !== 'pickup'));
+  const FOLLOW = { negotiating: 'Still working it out', inquiry: 'New lead', quote_requested: 'Asked for a price' };
+  const KIND = { done: 'Mark done', spent: 'Expense', photo: 'Screenshot', ask: 'Text', pickup: 'Picked up' };
+
+  // ─── Android listener (beta): pair a phone so CrewDocket picks up what
+  // customers agree to in Messages, WhatsApp or Messenger (functions/ambient-fns.js).
+  let pair = $state(null);       // { code, expiresAt, devices }
+  let pairBusy = $state(false);
+  async function getPairCode() {
+    pairBusy = true;
+    try { pair = await callFunction('ambientPair', {}); }
+    catch { toast.error('Couldn’t make a code. Try again.'); }
+    finally { pairBusy = false; }
+  }
+  async function unpairPhones() {
+    pairBusy = true;
+    try { const r = await callFunction('ambientPair', { revoke: true }); pair = null; toast.success(r?.revoked ? 'Phone disconnected' : 'No phone was connected'); }
+    catch { toast.error('Couldn’t disconnect. Try again.'); }
+    finally { pairBusy = false; }
+  }
   const ICON = {
     cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
     rain: '<path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/><path d="M8 19v2M8 13v2M16 19v2M16 13v2M12 21v2M12 15v2"/>',
@@ -177,7 +199,7 @@
     if (!canManage()) { navigate('/'); return; }
     ai.probe().then((on) => { configured = on; });
     const stopInbox = watchInbox();
-    if (['owner', 'admin'].includes(store.currentUser?.role)) loadPhones();
+    if (['owner', 'admin'].includes(store.currentUser?.role)) { loadPhones(); watchFollowing(); }
     scrollEnd();
     return () => { recog?.stop(); stopInbox(); };
   });
@@ -207,13 +229,35 @@
   {/if}
 
   <div class="tl-stream" bind:this={stream} aria-live="polite">
-    {#if sidekick.items.length}
+    {#if pickups.length}
+      <!-- Deals CrewDocket picked up from your own messaging apps (Android
+           listener). One card per conversation, updated as the deal moves. -->
+      <section class="tl-picked" aria-label="Agreed in your messages">
+        <div class="tl-picked-h"><span class="tl-label">Agreed in your messages</span><span class="tl-count">{pickups.length}</span></div>
+        {#each pickups as it (it.id)}
+          <PickupCard item={it} busy={sidekick.running === it.id} disabled={!!sidekick.running || ai.busy || configured === false} onrun={runQueued} ondismiss={dismissItem} />
+        {/each}
+      </section>
+    {/if}
+    {#if sidekick.following.length}
+      <section class="tl-follow" aria-label="Following">
+        <div class="tl-picked-h"><span class="tl-label">Following · nothing to do yet</span></div>
+        {#each sidekick.following as f (f.id)}
+          <div class="tl-f">
+            <span class="tl-f-dot" data-s={f.deal.stage} aria-hidden="true"></span>
+            <b>{f.title}</b>
+            <span class="tl-f-s">{FOLLOW[f.deal.stage]}{f.deal.summary ? ' · ' + f.deal.summary.replace(/^[^:]{1,40}:\s*/, '') : ''}</span>
+          </div>
+        {/each}
+      </section>
+    {/if}
+    {#if texts.length}
       <section class="tl-card tl-queue" aria-label="From your texts">
-        <div class="tl-card-h"><h2>From your texts</h2><span class="tl-count">{sidekick.items.length}</span></div>
-        {#each sidekick.items as it (it.id)}
+        <div class="tl-card-h"><h2>From your texts</h2><span class="tl-count">{texts.length}</span></div>
+        {#each texts as it (it.id)}
           <div class="tl-q">
             <div class="tl-q-body">
-              <span class="tl-pill">{KIND[it.kind] || 'Text'}{it.mediaUrls?.length ? ' · with photo' : ''}</span>
+              <span class="tl-pill">{KIND[it.kind] || 'Text'}{it.kind === 'pickup' && it.appName ? ' · ' + it.appName : ''}{it.mediaUrls?.length ? ' · with photo' : ''}</span>
               <p>{it.text || 'Screenshot'}</p>
             </div>
             <div class="tl-acts">
@@ -275,6 +319,24 @@
             {:else if sidekick.phones.length < 3}
               <button type="button" class="tl-btn" onclick={() => (phoneOpen = true)}>{sidekick.phones.length ? 'Add another cell' : 'Add my cell number'}</button>
             {/if}
+          </div>
+        </section>
+      {/if}
+      {#if isOwner}
+        <section class="tl-card tl-truck" aria-label="Pick up bookings from your Android phone">
+          <div class="tl-truck-i" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+          <div class="tl-grow">
+            <h2>Picks up bookings on its own <span class="tl-pill">Android · beta</span></h2>
+            <p>Keep texting customers in Messages, WhatsApp or Messenger. When someone agrees to a day or a price, your phone buzzes and it lands here for one tap. Nothing is booked until you confirm.</p>
+            {#if pair?.code}
+              <p class="tl-code">Pairing code: <b>{pair.code}</b> <span class="tl-note">(15 minutes)</span></p>
+              <p class="tl-note">Install the CrewDocket Listener app on the Android phone, open it and type this code.</p>
+            {/if}
+            <div class="tl-add">
+              <a class="tl-btn" href="https://crewdocket.com/download/crewdocket-listener.apk">Get the Android app</a>
+              <button class="tl-btn p" type="button" disabled={pairBusy} onclick={getPairCode}>{pair?.code ? 'New code' : 'Get a pairing code'}</button>
+              {#if pair?.devices?.length}<button class="tl-btn ghost" type="button" disabled={pairBusy} onclick={unpairPhones}>Disconnect phone</button>{/if}
+            </div>
           </div>
         </section>
       {/if}
@@ -417,6 +479,18 @@
   .tl-btn:focus-visible, .tl-ib:focus-visible, .tl-send:focus-visible, .tl-minichip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .tl-link { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--brand-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+  .tl-follow { display: flex; flex-direction: column; gap: 2px; }
+  .tl-f { display: grid; grid-template-columns: 10px auto 1fr; align-items: center; gap: 8px; padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: 13.5px; min-width: 0; }
+  .tl-f:last-child { border-bottom: 0; }
+  .tl-f b { font-weight: 650; color: var(--ink); white-space: nowrap; }
+  .tl-f-s { color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .tl-f-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+  .tl-f-dot[data-s='inquiry'], .tl-f-dot[data-s='quote_requested'] { background: #3b82f6; }
+  .tl-picked { display: flex; flex-direction: column; gap: 10px; }
+  .tl-picked-h { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+  .tl-picked-h .tl-label { margin: 0; }
+  .tl-code { font-size: var(--t-md, 16px); margin: 8px 0 2px; }
+  .tl-code b { font-family: var(--font-mono, ui-monospace, monospace); letter-spacing: .12em; font-size: 1.15em; }
   .tl-truck { flex-direction: row; align-items: flex-start; gap: 14px; }
   .tl-truck-i { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-ink); }
   .tl-truck .tl-grow { gap: 8px; align-items: flex-start; }
