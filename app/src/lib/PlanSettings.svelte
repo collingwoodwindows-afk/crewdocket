@@ -29,10 +29,12 @@
     if (busy) return;
     busy = fn;
     try {
-      const res = await callFunction(fn, {});
-      if (res?.url) location.href = res.url;
+      const res = await callFunction(fn, fn === 'billingCheckout' ? { requireTrial: !!info?.checkoutTrialEnd } : {});
+      if (!res?.url) throw new Error('Stripe link unavailable');
+      location.href = res.url;
     } catch (e) {
       toast.error(actionFailed(fn === 'billingCheckout' ? 'open checkout' : 'open your billing page', e));
+      if (fn === 'billingCheckout') await load();
     } finally {
       busy = '';
     }
@@ -75,7 +77,8 @@
       <div class="pl-have"><span class="pl-dot amber"></span><b>Free trial · {info.daysLeft} day{info.daysLeft === 1 ? '' : 's'} left</b></div>
       <p class="pl-line">
         Your trial runs until {day(info.trialEndsAt)}. After that CrewDocket is {price} {cur} a month for the whole
-        business — every crew member included, no per-user fees. Subscribe now and the free days still count.
+        business — every crew member included, no per-user fees.
+        {#if info.checkoutTrialEnd === null}If you subscribe now, Stripe will charge you at checkout.{/if}
       </p>
     {:else if info.state === 'past_due'}
       <div class="pl-have"><span class="pl-dot red"></span><b>Payment didn’t go through</b></div>
