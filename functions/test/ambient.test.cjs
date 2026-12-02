@@ -34,7 +34,8 @@ eq([m2.length, m2[0].text, m2[19].text], [20, 'm10', 'm29'], 'keeps the newest 2
 // worthAsking
 eq(A.worthAsking([{ text: 'Thursday at 10 works', me: false }]), true, 'a day and time → ask');
 eq(A.worthAsking([{ text: 'lol ok love you', me: false }]), false, 'chit-chat → no model call');
-eq(A.worthAsking([{ text: 'Thursday at 10?', me: false }, { text: 'Yes see you then', me: true }]), false, 'wait for the customer, not the owner');
+eq(A.worthAsking([{ text: 'Can you come by?', me: false }, { text: 'Thursday at 10 then, $280', me: true }]), true, 'the owner settling it counts too');
+eq(A.cleanItems([{ app: 'com.apple.MobileSMS', title: '+17055550144', text: 'hi' }]).length, 1, 'iMessage from the Mac is a known source');
 eq(A.worthAsking([]), false, 'empty → no');
 
 // parseVerdict

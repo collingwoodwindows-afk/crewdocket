@@ -24,6 +24,8 @@ const AM = require('./lib/ambient.js');
 const H = require('./lib/http.js');
 const { sendPush, PUSH_SECRETS } = require('./push-fns.js');
 
+const { defineString } = require('firebase-functions/params');
+const PLATFORM_ADMIN_UIDS = defineString('PLATFORM_ADMIN_UIDS', { default: '' });
 const db = () => admin.firestore();
 const rateLimited = (...a) => H.makeRateLimited(db())(...a);
 const MANAGERS = ['owner', 'admin'];
@@ -42,6 +44,8 @@ function sendJson(res, status, body) {
 exports.ambientPair = onCall(async (request) => {
   const me = H.requireMember(request);
   if (!MANAGERS.includes(me.role)) throw new HttpsError('permission-denied', 'Only the owner can connect a phone.');
+  // Not open to businesses yet: only the CrewDocket team can pair a phone until it has been tested.
+  if (!require('./lib/platform.js').isPlatformAdmin(request.auth.uid, PLATFORM_ADMIN_UIDS.value())) throw new HttpsError('permission-denied', 'Coming soon.');
   if (request.data?.revoke === true) {
     const snap = await db().collection('ambientDevices').where('org', '==', me.org).get();
     await Promise.all(snap.docs.map((d) => d.ref.delete()));

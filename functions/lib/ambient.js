@@ -25,7 +25,8 @@ const APPS = {
   'com.facebook.orca': 'Messenger',
   'com.facebook.mlite': 'Messenger Lite',
   'org.thoughtcrime.securesms': 'Signal',
-  'com.textra': 'Textra'
+  'com.textra': 'Textra',
+  'com.apple.MobileSMS': 'iMessage'
 };
 
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
@@ -68,7 +69,9 @@ const SIGNAL = /\b(book|booked|booking|quote|estimate|price|cost|how much|\$\s?\
 
 function worthAsking(msgs) {
   const recent = (msgs || []).slice(-4);
-  if (!recent.length || recent[recent.length - 1].me) return false;   // wait for the customer's word
+  if (!recent.length) return false;
+  // The owner's own last word often settles it ("Thursday at 10 then, $280"),
+  // so either side can open the question; nothing is booked from this alone.
   return recent.some((m) => SIGNAL.test(m.text));
 }
 

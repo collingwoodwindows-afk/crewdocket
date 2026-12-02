@@ -17,6 +17,7 @@
   import { toast } from '../lib/toast.svelte.js';
   import { callFunction } from '../lib/firestore.js';
   import PickupCard from '../lib/PickupCard.svelte';
+  import { isPlatformAdmin } from '../lib/platformAdmin.js';
 
   let text = $state('');
   let images = $state([]);            // [{ dataUrl }]
@@ -322,7 +323,9 @@
           </div>
         </section>
       {/if}
-      {#if isOwner}
+      {#if isOwner && isPlatformAdmin(store.currentUser?.uid)}
+        <!-- Ambient listener: hidden from every business but the CrewDocket team's
+             until Sam has tested it himself. -->
         <section class="tl-card tl-truck" aria-label="Pick up bookings from your Android phone">
           <div class="tl-truck-i" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
           <div class="tl-grow">
