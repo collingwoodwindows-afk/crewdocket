@@ -45,7 +45,9 @@ for (const page of pages) {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   if (!/<title>[^<]+<\/title>/.test(html)) fail(`${page}: no <title>`);
   if (page !== '404.html' && !/<meta name="description" content="[^"]+"/.test(html)) fail(`${page}: no description`);
-  if (!html.includes('/styles/site.css')) fail(`${page}: no stylesheet`);
+  const hasStyles = html.includes('/styles/site.css')
+    || (page === 'index.html' && /href="\/_next\/static\/[^"]+\.css"/.test(html));
+  if (!hasStyles) fail(`${page}: no stylesheet`);
   for (const m of html.matchAll(/<img[^>]*>/g)) {
     if (!/\salt="[^"]+"/.test(m[0])) fail(`${page}: an image has no alt text: ${m[0].slice(0, 80)}`);
     if (!/\swidth="\d+"/.test(m[0]) || !/\sheight="\d+"/.test(m[0])) fail(`${page}: an image has no width/height (layout shift): ${m[0].slice(0, 80)}`);

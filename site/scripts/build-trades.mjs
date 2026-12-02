@@ -235,7 +235,7 @@ function page(t) {
     <a class="brand" href="/" aria-label="CrewDocket home">${MARK}<span>CrewDocket</span></a>
     <nav class="nav" aria-label="Sections">
       <a href="/#how">How it works</a>
-      <a href="/#more">Features</a>
+      <a href="/#features">Features</a>
       <a href="/#pricing">Pricing</a>
       <a href="/#questions">Questions</a>
     </nav>
@@ -366,7 +366,7 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
         <h4>Product</h4>
         <ul>
           <li><a href="/#how">How it works</a></li>
-          <li><a href="/#more">Features</a></li>
+          <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#questions">Questions</a></li>
           <li><a href="/moving-from-jobber">Moving from Jobber</a></li>

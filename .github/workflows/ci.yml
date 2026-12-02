@@ -49,10 +49,14 @@ jobs:
         run: npm ci
       - name: Functions — tests
         working-directory: functions
-        run: for t in test/*.test.cjs; do echo "── $t"; node "$t" | tail -1 || exit 1; done
+        run: |
+          set -o pipefail
+          for t in test/*.test.cjs; do echo "── $t"; node "$t" | tail -1 || exit 1; done
 
       - name: Website — links and assets
-        run: node site/scripts/check.mjs
+        run: |
+          node site/scripts/stamp.mjs
+          node site/scripts/check.mjs
 
       - name: Security rules — tests (emulators)
         run: |
@@ -99,5 +103,5 @@ jobs:
           node site/scripts/stamp.mjs
           FB="npx --yes firebase-tools@15 --project crewdocket --non-interactive"
           $FB deploy --only firestore:rules,firestore:indexes,storage
-          $FB deploy --only functions --force
+          $FB deploy --only functions
           $FB deploy --only hosting:crewdocket,hosting:docket-landing

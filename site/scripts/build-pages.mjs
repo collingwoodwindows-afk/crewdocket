@@ -57,7 +57,7 @@ ${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</scri
     <a class="brand" href="/" aria-label="CrewDocket home">${MARK}<span>CrewDocket</span></a>
     <nav class="nav" aria-label="Sections">
       <a href="/#how">How it works</a>
-      <a href="/#more">Features</a>
+      <a href="/#features">Features</a>
       <a href="/#pricing">Pricing</a>
       <a href="/#questions">Questions</a>
     </nav>

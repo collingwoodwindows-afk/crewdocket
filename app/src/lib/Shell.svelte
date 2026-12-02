@@ -119,20 +119,12 @@
     return base;
   });
 
-  // Admin mobile nav — added /jobs (Sam's morning dispatch view: date-grouped
-  // job list with cleaner filters + needs-review chips) since he runs that
-  // flow from his phone every day. Dropped /clients (still 1-tap reachable
-  // from Home/Calendar/Comms via QuickContacts and search).
-  // `also`: the pages a tab stands for when they have no tab of their own.
-  // A phone on Profit or Crew lit NO tab at all — the bar said you were
-  // nowhere — though both live in the sidebar's Money group beside
-  // Invoices. A tab bar always names the section you are in, so each tab
-  // claims its group's tabless pages (Sell has no tab to claim it and stays
-  // unlit rather than borrowing one that would be a lie).
+  // Keep the inbox one tap away and group its campaign and draft routes under it.
   const adminMobile = [
     { path: '/dashboard', label: 'Today',    icon: 'home' },
     { path: '/schedule',  label: 'Schedule', icon: 'calendar', also: ['/calendar', '/jobs', '/commercial', '/contractors'] },
     { path: '/tell',      label: 'Tell',     icon: 'sparkle', fab: true },
+    { path: '/comms',     label: 'Inbox',    icon: 'messages', also: ['/messages', '/campaigns', '/drafts'] },
     { path: '/money',     label: 'Money',    icon: 'wallet',   also: ['/invoices', '/admin'] }
   ];
   const cleanerMobile = [
@@ -955,7 +947,7 @@
       {@render children?.()}
     </main>
 
-    <nav class="bottom-nav" bind:this={navEl} aria-label="Mobile">
+    <nav class="bottom-nav" class:bn-compact={store.viewAs === 'admin'} bind:this={navEl} aria-label="Mobile">
       {#each mobileNav as item (item.path)}
         {@const count = badgeFor(item.path)}
         <a
@@ -2579,6 +2571,7 @@
 
 
   /* v2 tab bar: the assistant is the raised centre button. */
+  .bn-compact .bn-link { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; }
   button.bn-link { appearance: none; background: none; border: 0; font-family: inherit; font-size: var(--t-label); font-weight: 600; line-height: inherit; cursor: pointer; }
   .bn-link.bn-fab { flex: 0 0 auto; justify-content: center; }
   .bn-link.bn-fab .bn-label { display: none; }
