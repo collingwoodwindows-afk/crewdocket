@@ -46,9 +46,8 @@ export function Hero() {
           </h1>
 
           <p className="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
-            CrewDocket is the office for Canadian outdoor crews that you never have to type into. Paste a screenshot, say
-            it out loud or text it from the truck. The client, the HST-correct quote, the booking and the e-Transfer
-            invoice are done before you start the engine.
+            Paste a customer screenshot or dictate a request. CrewDocket can prepare a quote or booking using your
+            trade price book and local tax rates. Review the details before you confirm.
           </p>
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -73,7 +72,7 @@ export function Hero() {
           </div>
 
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {['30 days free, cancel anytime', 'Unlimited crew', 'HST, GST & PST built in'].map((t) => (
+            {['30-day trial with a card', 'Unlimited crew', 'HST, GST & PST built in'].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="size-4 text-primary" aria-hidden />
                 {t}
@@ -89,7 +88,7 @@ export function Hero() {
           </p>
           <PhoneSimulator run={run} onRun={start} />
           <p className="mt-5 text-center text-xs text-muted-foreground">
-            Screenshot to booked job in about <span className="font-semibold text-foreground">10 seconds</span>
+            See how the assistant prepares a booking for you to review.
           </p>
         </div>
       </div>

@@ -5,11 +5,11 @@ import { CONTACT_EMAIL } from '@/lib/site'
 const FAQS = [
   {
     q: 'What does it cost?',
-    a: "Your first 30 days are free. You add a card when you start, and nothing is charged until the 30 days are up. After that it's $49 CAD a month for the whole business, crew included. Cancel anytime before then and you pay nothing.",
+    a: "Your 30-day trial starts at signup. Add a card through Stripe to get access. It's $49 CAD a month after the trial for your whole crew. Stripe shows your first charge date before you subscribe, and you can cancel before then.",
   },
   {
     q: 'Do I really never have to type?',
-    a: 'For the everyday stuff, no. Paste a screenshot, tap a prompt, say it out loud or text your CrewDocket number. You can still edit anything by hand whenever you want.',
+    a: 'For many daily tasks, you can paste a screenshot, tap a prompt or use dictation in a supported browser. You can also edit the details by hand.',
   },
   {
     q: 'What if the AI gets something wrong?',
