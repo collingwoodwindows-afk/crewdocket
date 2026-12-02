@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     icon: '/crewdocket-mark.svg',
     apple: '/apple-icon.png',
   },
-  verification: { google: 'qMbBN-ZZEZH3N-rtfuJHvoNBfCB75p63o-v3-3FVFGA' },
+  verification: { google: ['qMbBN-ZZEZH3N-rtfuJHvoNBfCB75p63o-v3-3FVFGA', 'r9XIxs3oAcJHXHXM2rmWzT2f9gth8C0BNTE4WaP9I-Q'] },
   openGraph: {
     type: 'website',
     siteName: 'CrewDocket',
