@@ -64,7 +64,7 @@ exports.ambientClaim = onRequest({ invoker: 'public' }, async (req, res) => {
   if (code.length !== 8) return sendJson(res, 400, { error: 'That code is 8 letters and numbers.' });
   const ref = db().doc(`ambientCodes/${sha(code)}`);
   const snap = await ref.get();
-  if (!snap.exists || Number(snap.get('expiresAt')) < Date.now()) return sendJson(res, 404, { error: 'That code has expired or is wrong. Get a new one in CrewDocket → Settings.' });
+  if (!snap.exists || Number(snap.get('expiresAt')) < Date.now()) return sendJson(res, 404, { error: 'That code has expired or is wrong. Get a new one in CrewDocket: open the assistant and tap Get a pairing code.' });
   const org = snap.get('org');
   const token = crypto.randomBytes(32).toString('base64url');
   const label = String(req.body?.label || 'Android phone').slice(0, 60);
