@@ -27,3 +27,7 @@ android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+
+# Mac listener build output
+mac/.build/
+mac/build/
