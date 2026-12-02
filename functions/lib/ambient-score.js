@@ -56,7 +56,8 @@ function scorecard(rows, rates = { in: 1, out: 5, cacheRead: 0.1, cacheWrite: 1.
     cost_usd: Math.round(cost * 10000) / 10000,
     cost_per_call_usd: Math.round((cost / calls) * 100000) / 100000,
     ms_avg: Math.round(rows.reduce((s, r) => s + (Number(r.ms) || 0), 0) / (n || 1)),
-    failed: rows.filter((r) => !r.pass).map((r) => ({ id: r.id, about: r.about, kind: r.kind, misses: r.misses, stage: r.stage, reason: r.reason }))
+    errors: rows.filter((r) => /^ERROR/.test(r.reason || '')).length,
+    failed: rows.filter((r) => !r.pass).map((r) => ({ id: r.id, about: r.about, kind: r.kind, misses: r.misses, stage: r.stage || null, reason: r.reason || null }))
   };
 }
 

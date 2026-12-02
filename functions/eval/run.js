@@ -30,7 +30,7 @@ async function runBench(client, { model, ids, concurrency = 6 } = {}) {
         ({ report, usage } = await E.judge(client, { thread: threadOf(c), today: TODAY, previous: c.previous || null, context: c.context || {}, model }));
       } catch (e) { err = e && e.message; }
       const decision = E.decide(report, TODAY);
-      rows[i] = { ...S.scoreCase(c, report, decision), usage, ms: Date.now() - t, stage: report?.stage, reason: report?.reason || err, decision, report };
+      rows[i] = { ...S.scoreCase(c, report, decision), usage, ms: Date.now() - t, stage: report?.stage || null, reason: report?.reason || (err ? 'ERROR: ' + err : null), decision, report };
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, cases.length) }, worker));

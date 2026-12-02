@@ -246,7 +246,8 @@ exports.ambientBench = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds:
   const model = typeof request.data?.model === 'string' && /^claude-[a-z0-9.-]{3,60}$/.test(request.data.model) ? request.data.model : AI.fastModel();
   const ids = Array.isArray(request.data?.ids) ? request.data.ids.map(String).slice(0, 100) : null;
   const out = await runBench(AI.client({ timeout: 45000 }), { model, ids });
-  const keep = { model, at: out.at, card: out.card, rows: out.rows.map(({ report, usage, ...r }) => ({ ...r, report: report || null })) };
+  // JSON round trip: Firestore refuses undefined values.
+  const keep = JSON.parse(JSON.stringify({ model, at: out.at, card: out.card, rows: out.rows.map(({ report, usage, ...r }) => ({ ...r, report: report || null })) }));
   await db().collection('platformBench').doc(String(out.at)).set(keep);
   logger.info('ambientBench', { model, score: out.card.score, cost: out.card.cost_usd });
   return keep;
