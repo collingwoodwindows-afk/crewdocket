@@ -44,6 +44,7 @@ function cleanItems(raw) {
     out.push({
       app, title, text,
       sender: clip(r.sender, 80) || title,
+      phone: clip(r.phone, 60),
       me: r.me === true,
       ts: Number.isFinite(ts) && ts > 0 ? Math.round(ts) : Date.now()
     });

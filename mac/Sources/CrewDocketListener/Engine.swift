@@ -78,7 +78,7 @@ final class Engine {
             let title = name(for: p.chat)
             let items: [[String: Any]] = msgs.map { m in
                 ["app": "com.apple.MobileSMS", "title": title, "sender": m.fromMe ? "Me" : title,
-                 "text": m.text, "me": m.fromMe, "ts": m.ts]
+                 "text": m.text, "me": m.fromMe, "ts": m.ts, "phone": p.chat.handle]
             }
             let status = Api.send(items)
             if status == 200 { countSent() }

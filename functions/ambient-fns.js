@@ -8,6 +8,10 @@
 //   ambientClaim  POST /api/ambient/claim { code, label }   → { token, business }
 //   ambientIngest POST /api/ambient/ingest  Bearer <token>  { items: [...] } → { ok, picked }
 //
+// Shadow mode is the default: every conversation is judged and the judgement
+// kept (ambientThreads/{id}/judgements) but no card or push goes out until the
+// owner turns it live in the brain view (orgs/{org}/meta/ambient.live).
+//
 // Tokens are stored only as hashes. Messages are kept per conversation (the
 // last 20, in orgs/{org}/ambientThreads) so the model sees the context; the
 // owner can unpair the phone from Settings, which revokes the token.
@@ -21,6 +25,9 @@ const admin = require('firebase-admin');
 const { FieldValue } = require('firebase-admin/firestore');
 const AI = require('./lib/ai/gateway.js');
 const AM = require('./lib/ambient.js');
+const EN = require('./lib/ambient-engine.js');
+const { phoneKey } = require('./lib/leads.js');
+const { catalogForAi } = require('./lib/aiquote.js');
 const H = require('./lib/http.js');
 const { sendPush, PUSH_SECRETS } = require('./push-fns.js');
 
@@ -34,7 +41,43 @@ const CODE_MS = 15 * 60000;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
 
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
-const todayLabel = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+const torontoDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });   // YYYY-MM-DD
+
+/** Keep the last 30 judgements of a conversation (the brain view reads them). */
+async function note(tRef, entry) {
+  await tRef.collection('judgements').doc(String(Date.now())).set({ ...entry, at: Date.now() });
+  const all = await tRef.collection('judgements').orderBy('at', 'desc').offset(30).limit(20).get();
+  await Promise.all(all.docs.map((d) => d.ref.delete()));
+}
+
+/** What CrewDocket already has for this person: the saved client (by phone), their upcoming jobs, the price book. */
+async function contextFor(org, phone, today) {
+  const forModel = {};
+  let client = null;
+  const key = phoneKey(phone);
+  try {
+    const [cSnap, shared] = await Promise.all([
+      key.length >= 11 ? db().collection(`orgs/${org}/clients`).where('_phone', '==', key).limit(1).get() : null,
+      db().doc(`orgs/${org}/meta/shared`).get()
+    ]);
+    forModel.catalog = catalogForAi(shared.get('settings') || {});
+    if (cSnap && !cSnap.empty) {
+      const c = cSnap.docs[0].data() || {};
+      if (!c.deletedAt) {
+        client = { id: c.id ?? cSnap.docs[0].id, name: c.name || '' };
+        forModel.client = { name: c.name || '', address: [c.address, c.city].filter(Boolean).join(', ') };
+        const ids = [...new Set([client.id, String(client.id), Number(client.id)].filter((v) => v !== '' && !Number.isNaN(v)))].slice(0, 3);
+        const jSnap = await db().collection(`orgs/${org}/jobs`).where('clientId', 'in', ids).limit(80).get();
+        forModel.jobs = jSnap.docs.map((d) => d.data()).filter((j) => j && !j.deletedAt && String(j.date || '') >= today && !['done', 'complete', 'completed', 'cancelled', 'canceled'].includes(String(j.status || '').toLowerCase()))
+          .sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 5)
+          .map((j) => ({ id: String(j.id), date: String(j.date).slice(0, 10), time: j.time || '', service: j.service || '', price: Number(j.total) || null }));
+      }
+    }
+  } catch (e) {
+    logger.warn('ambientIngest: context lookup failed', { org, err: e && e.message });
+  }
+  return { client, forModel };
+}
 
 function sendJson(res, status, body) {
   res.set('Cache-Control', 'no-store');
@@ -101,70 +144,71 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
     byThread.get(id).items.push(it);
   }
 
+  const live = (await db().doc(`orgs/${org}/meta/ambient`).get()).get('live') === true;
+  const today = torontoDay();
   let picked = 0;
   for (const [id, t] of byThread) {
     const tRef = db().doc(`orgs/${org}/ambientThreads/${id}`);
     const old = await tRef.get();
     const prev = old.exists ? (old.get('deal') || null) : null;
     const msgs = AM.mergeThread(old.exists ? old.get('msgs') : [], t.items);
+    const phone = t.items.map((x) => x.phone).find(Boolean) || (old.exists ? old.get('phone') : '') || '';
     const thread = { app: t.app, title: t.title, msgs };
-    await tRef.set({ app: t.app, title: t.title, msgs, updatedAt: Date.now() }, { merge: true });
-    if (!AM.worthAsking(msgs)) { logger.info('ambientIngest: no job words', { org, thread: id }); continue; }
-    if (await AI.platformOff() || !AI.configured() || !(await AI.allow(org, 'ambient', DAILY_CAP))) { logger.warn('ambientIngest: AI off or over the daily cap', { org }); continue; }
+    await tRef.set({ app: t.app, title: t.title, msgs, phone, updatedAt: Date.now() }, { merge: true });
+    if (!AM.worthAsking(msgs)) { await note(tRef, { gate: 'no-job-words' }); continue; }
+    if (await AI.platformOff() || !AI.configured() || !(await AI.allow(org, 'ambient', DAILY_CAP))) { await note(tRef, { gate: 'ai-off-or-cap' }); continue; }
 
-    let verdict = null;
+    let out;
+    const context = await contextFor(org, phone, today);
     try {
-      const r = await AI.client({ timeout: 30000 }).messages.create({
-        model: AI.fastModel(),
-        max_tokens: 400,
-        system: AM.SYSTEM,
-        messages: [{ role: 'user', content: AM.prompt(thread, todayLabel(), prev) }]
-      });
-      await AI.meter(org, 'ambient', r.usage);
-      const raw = (r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
-      verdict = AM.parseVerdict(raw);
-      // Beta (Sam only): log what it decided so misses can be traced.
-      logger.info('ambientIngest: verdict', { org, thread: id, msgs: msgs.length, stage: verdict?.stage, action: verdict?.action, confidence: verdict?.confidence, summary: verdict?.summary, unparsed: verdict ? undefined : raw.slice(0, 300) });
+      const t0 = Date.now();
+      out = await EN.judge(AI.client({ timeout: 30000 }), { thread, today, previous: prev, context: context.forModel, model: AI.fastModel() });
+      out.ms = Date.now() - t0;
+      await AI.meter(org, 'ambient', out.usage);
     } catch (e) {
       logger.warn('ambientIngest: model call failed', { org, err: e && e.message });
+      await note(tRef, { gate: 'model-error', error: String(e && e.message).slice(0, 200) });
       continue;
     }
-    if (!verdict) continue;
-    // The living state of this deal, kept even while it's still being
-    // negotiated, so the next message is read against it.
-    await tRef.set({ deal: { stage: verdict.stage, action: verdict.action, summary: verdict.summary, at: Date.now() } }, { merge: true });
-    if (!AM.worthPinging(verdict)) continue;
+    const r = out.report;
+    const decision = EN.decide(r, today);
+    // The brain: every judgement is kept with what it was based on, so a miss
+    // can be read back exactly (Platform → Ambient).
+    await note(tRef, { gate: 'judged', report: r, raw: r ? null : out.raw, decision, live, client: context.client?.name || null, jobs: (context.forModel.jobs || []).map((j) => j.id), msgs: msgs.length, usage: out.usage || null, ms: out.ms });
+    if (!r) continue;
+    await tRef.set({ deal: { stage: r.stage, action: r.action, summary: r.summary, date: r.date, price: r.price, job: r.job, at: Date.now() }, clientId: context.client?.id ?? null }, { merge: true });
+    if (decision === 'quiet') continue;
+    // Shadow mode (the default): judged and recorded, nothing shown, until the
+    // owner turns it on after reading the brain for a while.
+    if (!live) continue;
 
     // One card per conversation while it waits: a deal that moves again
-    // (Tuesday → Thursday, $420 → $280) updates the same card instead of
-    // stacking a second one. Once handled, the next agreement gets a new card.
+    // updates the same card instead of stacking a second one.
     const card = {
       kind: 'pickup', status: 'new', mediaUrls: [],
-      text: verdict.summary, prompt: AM.seedPrompt(thread, verdict),
-      action: verdict.action, stage: verdict.stage, changes: verdict.changes, evidence: AM.evidence(thread),
-      appName: AM.APPS[t.app] || t.app, title: t.title, customer: verdict.customer || t.title, confidence: verdict.confidence,
-      updatedAt: Date.now()
+      text: r.summary, prompt: EN.seedPrompt(thread, r),
+      action: r.action, stage: r.stage, changes: r.changes, missing: r.missing, evidence: AM.evidence(thread),
+      date: r.date, time: r.time, price: r.price, jobId: r.job, clientId: context.client?.id ?? null,
+      appName: AM.APPS[t.app] || t.app, title: t.title, customer: context.client?.name || r.customer || t.title, confidence: r.confidence,
+      facts: EN.factsKey(r), updatedAt: Date.now()
     };
     const openId = old.exists ? old.get('pickup') : null;
     const openRef = openId ? db().doc(`orgs/${org}/sidekickInbox/${openId}`) : null;
     const open = openRef ? await openRef.get() : null;
-    let ping = true;
     if (open && open.exists && open.get('status') === 'new') {
-      if (open.get('text') === card.text && open.get('action') === card.action) continue;   // nothing new
-      ping = open.get('action') !== card.action || open.get('text') !== card.text;
+      if (open.get('facts') === card.facts) continue;   // same deal, nothing new
       await openRef.update(card);
     } else {
-      if (prev && prev.summary === verdict.summary && prev.action === verdict.action && openId) continue;   // already handled this exact deal
+      if (open && open.exists && open.get('facts') === card.facts) continue;   // this exact deal was already handled
       const newId = 'pickup-' + id.slice(0, 12) + '-' + Date.now().toString(36);
       await db().doc(`orgs/${org}/sidekickInbox/${newId}`).set({ ...card, ts: FieldValue.serverTimestamp() });
       await tRef.set({ pickup: newId }, { merge: true });
     }
     picked++;
-    // Quiet by default: only something today or tomorrow, or a cancellation,
-    // buzzes the phone. The rest waits for the roundup (ambientDigest).
-    if (!ping || !AM.urgent(verdict)) continue;
-    const ask = { book: 'Book it?', quote: 'Quote it?', reschedule: 'Move it?', cancel: 'Cancel it?', lead: 'Add the lead?' }[verdict.action] || '';
-    await sendPush(org, 'lead', verdict.summary, `${verdict.changes.length ? verdict.changes.join(' · ') + '. ' : ''}${ask} Nothing happens until you tap.`.trim(),
+    // Quiet by default: only today/tomorrow or a cancellation buzzes; the rest waits for the roundup.
+    if (decision !== 'interrupt') continue;
+    const ask = { book: 'Book it?', quote: 'Quote it?', reschedule: 'Update it?', cancel: 'Cancel it?', lead: 'Add the lead?', review: 'Take a look?' }[r.action] || '';
+    await sendPush(org, 'lead', r.summary, `${r.changes.length ? r.changes.join(' · ') + '. ' : ''}${ask} Nothing happens until you tap.`.trim(),
       { id: 'ambient:' + id, url: '/#/tell' }, { budgetMs: 4000 }).catch(() => {});
   }
   logger.info('ambientIngest', { org, items: items.length, threads: byThread.size, picked });
@@ -190,4 +234,55 @@ exports.ambientDigest = onSchedule({ schedule: '0 12,17 * * *', timeZone: 'Ameri
       logger.warn('ambientDigest: skipped', { org, err: e && e.message });
     }
   }
+});
+
+// The test bench (platform admins only): runs the engine over the written
+// cases in eval/ambient-cases.js and keeps each scorecard, so every change to
+// the prompt or the model is measured before it reaches a real conversation.
+exports.ambientBench = onCall({ secrets: [AI.ANTHROPIC_API_KEY], timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
+  if (!request.auth || !require('./lib/platform.js').isPlatformAdmin(request.auth.uid, PLATFORM_ADMIN_UIDS.value())) throw new HttpsError('permission-denied', 'Not allowed.');
+  if (!AI.configured()) throw new HttpsError('failed-precondition', 'AI is not set up.');
+  const { runBench } = require('./eval/run.js');
+  const model = typeof request.data?.model === 'string' && /^claude-[a-z0-9.-]{3,60}$/.test(request.data.model) ? request.data.model : AI.fastModel();
+  const ids = Array.isArray(request.data?.ids) ? request.data.ids.map(String).slice(0, 100) : null;
+  const out = await runBench(AI.client({ timeout: 45000 }), { model, ids });
+  const keep = { model, at: out.at, card: out.card, rows: out.rows.map(({ report, usage, ...r }) => ({ ...r, report: report || null })) };
+  await db().collection('platformBench').doc(String(out.at)).set(keep);
+  logger.info('ambientBench', { model, score: out.card.score, cost: out.card.cost_usd });
+  return keep;
+});
+
+// The brain view (platform admins only, their own business): every followed
+// conversation, what the engine understood each time and why, the shadow /
+// live switch, and the bench history.
+exports.ambientBrain = onCall(async (request) => {
+  const me = H.requireMember(request);
+  if (!require('./lib/platform.js').isPlatformAdmin(request.auth.uid, PLATFORM_ADMIN_UIDS.value())) throw new HttpsError('permission-denied', 'Not allowed.');
+  const metaRef = db().doc(`orgs/${me.org}/meta/ambient`);
+  if (typeof request.data?.live === 'boolean') {
+    await metaRef.set({ live: request.data.live, liveBy: request.auth.uid, liveAt: Date.now() }, { merge: true });
+  }
+  const since = Date.now() - 14 * 86400000;
+  const [meta, tSnap, bSnap, devs] = await Promise.all([
+    metaRef.get(),
+    db().collection(`orgs/${me.org}/ambientThreads`).where('updatedAt', '>', since).orderBy('updatedAt', 'desc').limit(40).get(),
+    db().collection('platformBench').orderBy('at', 'desc').limit(8).get(),
+    db().collection('ambientDevices').where('org', '==', me.org).get()
+  ]);
+  const threads = await Promise.all(tSnap.docs.map(async (d) => {
+    const j = await d.ref.collection('judgements').orderBy('at', 'desc').limit(6).get();
+    const x = d.data();
+    return {
+      id: d.id, title: x.title, app: AM.APPS[x.app] || x.app, phone: x.phone || '', updatedAt: x.updatedAt,
+      deal: x.deal || null, clientId: x.clientId ?? null,
+      msgs: (x.msgs || []).slice(-10).map((m) => ({ me: !!m.me, text: m.text, ts: m.ts })),
+      judgements: j.docs.map((k) => k.data())
+    };
+  }));
+  return {
+    live: meta.get('live') === true,
+    devices: devs.docs.map((d) => ({ label: d.get('label') || 'Device', lastSeen: Number(d.get('lastSeen')) || 0 })),
+    threads,
+    bench: bSnap.docs.map((d) => { const b = d.data(); return { at: b.at, model: b.model, card: b.card }; })
+  };
 });

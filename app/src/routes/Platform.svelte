@@ -7,6 +7,7 @@
   // changes is who may have a business texting number (platformTexting).
   import { onMount } from 'svelte';
   import { callFunction, signOut } from '../lib/firestore.js';
+  import AmbientLab from '../lib/AmbientLab.svelte';
   import { TRADE_OPTIONS } from '../lib/trades.js';
   import { formatPhone } from '../lib/format.js';
   import { store } from '../lib/store.svelte.js';
@@ -190,6 +191,8 @@
       <div class="pf-card kpi"><p class="k">Invoices</p><p class="v num">{n(s.invoices)}</p><p class="d">{n(s.paidInvoices)} marked paid · {n(s.quotes)} quotes</p></div>
       <div class="pf-card kpi"><p class="k">Their clients</p><p class="v num">{n(s.clients)}</p><p class="d">{n(s.crew)} crew invited</p></div>
     </section>
+
+    {#if store.currentUser?.org}<AmbientLab />{/if}
 
     <section class="pf-grid">
       <div class="pf-card">
