@@ -116,6 +116,34 @@ const GUIDES = [
       ['Walkways, steps and salt', 'Hand shovelling and salting are slow. Price them as their own lines, not as free extras.'],
       ['Route density', 'Ten driveways on one street beat ten across town. Neighbour discounts can pay for themselves in drive time.']
     ]
+  },
+  {
+    slug: 'lawn-mowing-prices-ontario', ref: 'site-guide-price-lawn', trade: 'lawn-care-software',
+    name: 'lawn mowing', short: 'Lawn mowing',
+    title: 'Lawn mowing prices in Ontario (2026) | Per cut, weekly and seasonal | CrewDocket',
+    desc: 'Lawn mowing prices in Ontario for 2026: per cut, weekly vs bi-weekly, by lawn size and by season, from public price guides, and how to price your own route.',
+    lede: 'What Ontario homeowners pay to have their lawn cut in 2026, per visit, by lawn size and by the season, from the public price guides. Then how to price a route that still pays when the grass is growing fast in June.',
+    rows: [
+      ['Standard mow, Ontario, per visit', '$50 – $100', 'Green Building Canada'],
+      ['Weekly service, per visit', '$25 – $55', 'Green Building Canada, HomeStars'],
+      ['Bi-weekly service, per visit', '$40 – $80', 'Green Building Canada'],
+      ['One-time cut', '$65 – $100+', 'Green Building Canada'],
+      ['Lawn up to 1,000 sq ft, per visit', '$25 – $50', 'Green Building Canada'],
+      ['Lawn 3,000 – 5,000 sq ft, per visit', '$70 – $100', 'Green Building Canada'],
+      ['Seasonal basic maintenance, Ontario', '$1,100 – $2,000', 'Green Building Canada'],
+      ['Hourly, Ontario', '$50 – $150+', 'Green Building Canada']
+    ],
+    sources: [
+      ['Green Building Canada — Average Lawn Cutting Cost in Canada (2026)', 'https://greenbuildingcanada.ca/average-lawn-cutting-cost-in-canada/'],
+      ['HomeStars — Lawn Mowing Cost', 'https://www.homestars.com/gardening-outdoors/price-guides/lawn-mowing-cost']
+    ],
+    drivers: [
+      ['Weekly or bi-weekly', 'Bi-weekly grass is taller and slower to cut, so it costs more per visit. Price the second week in, or steer customers to weekly.'],
+      ['Lawn size', 'Most crews set a minimum per stop, then step up by square footage or by how long the lot takes.'],
+      ['Trimming, edging and blowing', 'Say whether they are included. Edging along long driveways and beds adds real minutes.'],
+      ['Seasonal contracts', 'A season price spreads the spring rush and the August slowdown into one number, and locks in your route.'],
+      ['Route density', 'Stops on the same street cut drive time; a neighbour price can still raise what you make per hour.']
+    ]
   }
 ];
 

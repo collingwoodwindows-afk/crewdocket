@@ -36,6 +36,7 @@ const FREE_RESOURCES = [
   { href: 'https://crewdocket.com/eavestrough-cleaning-prices-ontario', label: 'Eavestrough cleaning prices' },
   { href: 'https://crewdocket.com/pressure-washing-prices-ontario', label: 'Pressure washing prices' },
   { href: 'https://crewdocket.com/snow-removal-prices-ontario', label: 'Snow removal prices' },
+  { href: 'https://crewdocket.com/lawn-mowing-prices-ontario', label: 'Lawn mowing prices' },
   { href: 'https://crewdocket.com/moving-from-jobber', label: 'Moving from Jobber' },
 ]
 
