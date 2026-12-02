@@ -66,6 +66,9 @@ exports.billingStatus = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request)
     ok: true, open: true, configured: keyOk(),
     priceCents: B.priceCents(BILLING_MONTHLY_CENTS.value()), currency: currency(),
     hasCustomer: !!(org.billing && org.billing.customerId),
+    // Signed up after cards became required and hasn't added one yet: the
+    // app shows "add a card to start your free trial" until they do.
+    cardNeeded: org.cardRequired === true && !onTheHouse(org) && !(org.billing && org.billing.subscriptionId) && keyOk(),
     ...B.planState(onTheHouse(org) ? { ...org, billing: { ...(org.billing || {}), free: true } } : org, Date.now())
   };
 });

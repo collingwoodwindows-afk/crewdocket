@@ -18,7 +18,7 @@ export function FinalCta() {
             href={APP_URL}
             className="group flex h-12 items-center gap-2 rounded-xl bg-primary-strong px-6 text-[15px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(15_23_42/0.12)] transition-colors hover:bg-primary-strong/90"
           >
-            Start free — no card needed
+            Start your 30 days free
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </a>
         </div>

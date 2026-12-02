@@ -56,7 +56,7 @@ export function Hero() {
               href={APP_URL}
               className="group flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-strong px-6 text-[15px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(4_120_87/0.3)] transition-colors hover:bg-primary-strong/90"
             >
-              Start free — no card needed
+              Start your 30 days free
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </a>
             <button
@@ -73,7 +73,7 @@ export function Hero() {
           </div>
 
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {['30 days free, no card', 'Unlimited crew', 'HST, GST & PST built in'].map((t) => (
+            {['30 days free, cancel anytime', 'Unlimited crew', 'HST, GST & PST built in'].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="size-4 text-primary" aria-hidden />
                 {t}

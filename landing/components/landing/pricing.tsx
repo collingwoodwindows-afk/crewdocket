@@ -55,7 +55,7 @@ export function Pricing() {
               href={APP_URL}
               className="group mt-7 flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-strong text-[15px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(4_120_87/0.3)] transition-colors hover:bg-primary-strong/90"
             >
-              Start free — no card needed
+              Start your 30 days free
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </a>
           </div>

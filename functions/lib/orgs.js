@@ -117,6 +117,10 @@ function planOrg({ orgId, uid, value, now = Date.now() }) {
       [`orgs/${orgId}`, {
         name: businessName, ownerUid: uid, trade, status: 'trial',
         createdAt: at, trialEndsAt: new Date(now + TRIAL_MS).toISOString(),
+        // New businesses start their 30 free days by adding a card (charged
+        // only when the trial ends). Older businesses never had this asked
+        // of them, so the flag is only ever set here, at signup.
+        cardRequired: true,
         ...(source ? { source } : {})
       }],
       [`orgs/${orgId}/members/${uid}`, {

@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from '@/lib/site'
 const FAQS = [
   {
     q: 'What does it cost?',
-    a: "Everything is free for your first 30 days, with no card required. After that it's $49 CAD a month for the whole business, crew included. Cancel anytime and take your data with you.",
+    a: "Your first 30 days are free. You add a card when you start, and nothing is charged until the 30 days are up. After that it's $49 CAD a month for the whole business, crew included. Cancel anytime before then and you pay nothing.",
   },
   {
     q: 'Do I really never have to type?',

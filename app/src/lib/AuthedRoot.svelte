@@ -22,6 +22,7 @@
   import { MOD_KEY } from './format.js';
   import Shell from './Shell.svelte';
   import DrillsHost from './DrillsHost.svelte';
+  import CardGate from './CardGate.svelte';
   import CommandPalette from './CommandPalette.svelte';
   import QuickAdds from './QuickAdds.svelte';
   import ExpenseSheet from './ExpenseSheet.svelte';
@@ -252,6 +253,7 @@
 </Shell>
 
 <DrillsHost />
+<CardGate />
 <QuickAdds />
 <!-- Log a spend (quickadd:expense) — managers only; it checks canManage. -->
 <ExpenseSheet />
