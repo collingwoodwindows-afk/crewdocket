@@ -4,14 +4,13 @@ import { APP_URL } from '@/lib/site'
 
 const INCLUDED = [
   'Unlimited crew members',
-  'AI assistant that books, sends and chases for you',
-  'Your own business SMS number',
+  'AI assistant that prepares bookings and drafts for review',
   'Lead inbox and website quote form',
   'Quotes, scheduling, crew pay and invoices',
   'Provincial HST, GST and PST',
   'Interac e-Transfer and card payments',
   '1-click CSV import from Jobber or QuickBooks',
-  'Phone app with notifications, plus a Windows app',
+  'Works on your phone and desktop browser',
   'A confirm on every money action, and Undo',
 ]
 
@@ -24,7 +23,7 @@ export function Pricing() {
             id="pricing-title"
             eyebrow="Pricing"
             title="One price for the whole business."
-            description="No per-seat fees, no add-ons, no contract. Try everything free for 30 days, then one flat monthly price."
+            description="Your whole crew is included. Start a 30-day trial with a card, then pay one flat monthly subscription."
           />
           <ul className="flex flex-col gap-3 text-sm">
             {['Cancel anytime, export your data anytime', 'Prices in Canadian dollars', 'Add your whole crew at no extra cost'].map((t) => (

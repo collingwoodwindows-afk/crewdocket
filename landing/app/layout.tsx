@@ -8,7 +8,7 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 export const metadata: Metadata = {
   title: 'CrewDocket — Zero-typing office software for Canadian outdoor crews',
   description:
-    'Paste a screenshot of a customer text, tap a prompt, or text your CrewDocket number. AI creates the client, prices the quote with provincial HST, books the job and builds the Interac e-Transfer invoice.',
+    'Prepare quotes and bookings from customer screenshots, then manage crew schedules and invoices online. Built for Canadian outdoor service crews.',
   metadataBase: new URL('https://crewdocket.com'),
   alternates: { canonical: '/' },
   icons: {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     siteName: 'CrewDocket',
     url: 'https://crewdocket.com/',
     title: 'CrewDocket — zero-typing office software for Canadian outdoor crews',
-    description: 'Paste a screenshot, tap a prompt or text your CrewDocket number. AI books the job, prices it with the right tax and builds the invoice.',
+    description: 'Turn customer screenshots into quotes and bookings you can review. Manage crew schedules and invoices online.',
     images: [{ url: '/og.jpg', width: 2400, height: 1260 }],
   },
   twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
