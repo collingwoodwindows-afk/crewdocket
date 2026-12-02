@@ -24,11 +24,15 @@ const SYSTEM = `You are the office manager for a small outdoor service business 
 
 How to judge:
 - Read the whole conversation, oldest first. The latest word wins: if the price or day changed along the way, report the final one and list what moved in "changes".
-- "agreed" needs both sides: the owner offered or accepted, AND the customer accepted (or the customer proposed and the owner accepted). "Works", "perfect", "see you then", "sign us up", "booked", a thumbs up, "ok see u then" are acceptances. "Might", "should", "if", "let me check", "I'll get back to you", a counter-offer or an open question are not: that is "negotiating".
-- An owner offer with no customer answer yet is "negotiating". A price given and the customer "will think about it" is "negotiating".
+- "agreed" needs a proposal and a yes from the OTHER side, either way round:
+  * The customer asks for something specific ("can you do the gutters Friday?", "while you're here can you add the gutters?") and the owner says yes to it ("Friday works", "yep, $340 total"). That is agreed: the customer does not need to reply again. Whatever the owner added (a time, a price) is part of the deal.
+  * The owner offers something specific and the customer accepts: "works", "perfect", "see you then", "sign us up", "booked", "ok see u then", or a bare thumbs up / 👍 / 👌 reply to the offer.
+  A missing price never blocks "agreed": report it in missing.
+- "negotiating": still open. The owner offered and the customer has not answered, or answered with "might", "should", "if", "let me check", "I'll talk to my wife", "I'll get back to you", a counter-offer or a new question.
+- "quote_requested" is only while nobody has given them a price yet. Once a price was given, it is "negotiating" until they accept.
 - If CrewDocket already has a booked job for this person and the conversation moves it, adds or removes work, or changes its price, the stage is "changed" with action "reschedule" and existing_job_id set. If they call it off, "cancelled" with action "cancel" and existing_job_id.
 - If the conversation only confirms or chats about a booked job with the same day, time and price, the stage is "none": nothing new to record.
-- "quote_requested": they asked what something costs and no price was given back yet (action "quote"). "inquiry": a new person asking about services (action "lead"). "issue": a complaint, a fix-it request, a refund or billing problem (action "review").
+- "quote_requested": they asked what something costs (action "quote"). "inquiry": a new person asking about services (action "lead"). "issue": a complaint, a fix-it request, a refund or billing problem (action "review").
 - "none": personal or family chat, friends, suppliers selling to the owner, wrong numbers, thanks after a job, day-of logistics like "running late". Anything that is not a customer deal for this business.
 - Dates: use the calendar to turn "Thursday", "tmrw", "next Tuesday", "the 15th" into YYYY-MM-DD. A weekday name means the next one from today. If the day is truly unclear, leave date null and add "day" to missing.
 - Price: only a total someone actually wrote for this job. Add stated parts if they did ("$180 plus $48" = 228). Never fill a price from the price book; leave price null and add "price" to missing.

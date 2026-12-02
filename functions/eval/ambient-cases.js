@@ -232,5 +232,25 @@ module.exports = [
   { id: 'wrong-number', about: 'Wrong number',
     context: {},
     msgs: [['them', 'Is this Dave? Are we still on for Friday?'], ['me', 'Sorry wrong number']],
-    expect: { act: false, stage: 'none' } }
+    expect: { act: false, stage: 'none' } },
+  // ── Guards against over-reading the "proposal + yes" rule ──────────────
+  { id: 'owner-counter', about: 'Customer asks for a day, owner offers a different one',
+    context: { catalog: BOOK },
+    msgs: [['them', 'Can you do the windows Friday?'], ['me', 'Friday is full, I could do Monday at 10 for $280?']],
+    expect: { act: false, stage: 'negotiating' } },
+
+  { id: 'open-ask-owner-offers', about: 'Customer asks when, owner names a day: not settled yet',
+    context: { catalog: BOOK },
+    msgs: [['them', 'When are you free to do our gutters?'], ['me', 'I could do Tuesday afternoon, $160']],
+    expect: { act: false, stage: 'negotiating' } },
+
+  { id: 'thumbs-to-info', about: 'Thumbs up to information, not an offer',
+    context: { client: mike, jobs: [{ id: 'j-41', date: '2026-12-04', time: '09:00', service: 'Window cleaning · exterior', price: 180 }], catalog: BOOK },
+    msgs: [['me', 'Reminder: I\'ll be there Friday at 9 for the windows'], ['them', '👍']],
+    expect: { act: false } },
+
+  { id: 'owner-yes-with-condition', about: 'Owner says yes but needs something from them first',
+    context: { catalog: BOOK },
+    msgs: [['them', 'Could you do the driveway Thursday?'], ['me', 'Probably, can you send me a pic of it first so I can price it?']],
+    expect: { act: false, stage: ['negotiating', 'quote_requested'] } }
 ];
