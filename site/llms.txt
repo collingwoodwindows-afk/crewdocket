@@ -1,0 +1,47 @@
+# CrewDocket
+
+> CrewDocket is office software for Canadian outdoor service businesses: window cleaning, pressure washing, gutters and eavestroughs, lawn care, snow removal, holiday lighting, painting, pools and property maintenance. Owners paste a customer's text-message screenshot or say what they need, and the assistant prepares the quote or booking for them to review and confirm. One price for the whole business: $49 CAD a month, unlimited crew members, after a 30-day trial started with a card.
+
+Made in Collingwood, Ontario, by a window cleaning business owner who runs his own crew on it.
+
+## What it does
+- AI assistant: reads a screenshot of a customer text (name, phone, address, the job, the price they agreed to) and prepares a booking, quote or reply. Nothing is booked or sent until the owner taps confirm; money actions have Undo.
+- Quotes with Good / Better / Best options that customers accept from their phone.
+- Scheduling with drag-and-drop on phone and desktop, recurring regulars, rain-day moves.
+- Crew app: each crew member sees their stops, checklists, photos and what they earned. No per-user fees.
+- Invoices with Interac e-Transfer details and one-tap copy; card payments; overdue reminders.
+- Canadian sales tax built in: HST, GST and PST by province, including split GST/PST provinces.
+- Lead inbox and a website quote request form.
+- Import customers from Jobber or QuickBooks with a CSV.
+- Works in the browser on phone and desktop; can be added to the home screen; Windows desktop app.
+
+## Pricing
+- $49 CAD per month for the whole business, unlimited crew.
+- 30-day trial, started with a card; cancel anytime; export data anytime.
+
+## Who it is for
+Owner-operators and small crews in Canada who quote and book from their phone and are tired of typing jobs into software, or of paying per user.
+
+## Links
+- [Home](https://crewdocket.com/)
+- [Window cleaning software](https://crewdocket.com/window-cleaning-software)
+- [Pressure washing software](https://crewdocket.com/pressure-washing-software)
+- [Gutter cleaning software](https://crewdocket.com/gutter-cleaning-software)
+- [Lawn care software](https://crewdocket.com/lawn-care-software)
+- [Snow removal software](https://crewdocket.com/snow-removal-software)
+- [Moving from Jobber](https://crewdocket.com/moving-from-jobber)
+- [Try a sample business (no signup)](https://crewdocket-demo.web.app/)
+- [Help centre](https://crewdocket.com/help)
+
+## Free tools
+- [Free window cleaning quote template](https://crewdocket.com/window-cleaning-quote-template)
+- [Free invoice maker](https://crewdocket.com/free-invoice-maker)
+- [Job price calculator](https://crewdocket.com/job-price-calculator)
+- [HST and GST calculator](https://crewdocket.com/hst-gst-calculator)
+- [Window cleaning prices in Ontario](https://crewdocket.com/window-cleaning-prices-ontario)
+- [Eavestrough cleaning prices in Ontario](https://crewdocket.com/eavestrough-cleaning-prices-ontario)
+- [Pressure washing prices in Ontario](https://crewdocket.com/pressure-washing-prices-ontario)
+- [Snow removal prices in Ontario](https://crewdocket.com/snow-removal-prices-ontario)
+
+## Contact
+crewdocket@gmail.com
