@@ -17,6 +17,7 @@
   // The page itself is rendered by a snippet App.svelte passes in: route
   // resolution, the on-demand chunk loader and its error surface all stay
   // with the router, so this file is only the chrome and the overlays.
+  import '../v2-screens.css';
   import { store, canManage, isAdminView, isSalesView } from './store.svelte.js';
   import { route } from './router.svelte.js';
   import { MOD_KEY } from './format.js';

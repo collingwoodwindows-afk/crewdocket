@@ -44,6 +44,10 @@ jobs:
         working-directory: app
         run: npm run build
 
+      - name: App — check built mobile startup size
+        working-directory: app
+        run: node scripts/mobile-standard.test.mjs
+
       - name: Functions — install
         working-directory: functions
         run: npm ci
