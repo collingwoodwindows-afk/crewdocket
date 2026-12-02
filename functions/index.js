@@ -314,6 +314,7 @@ exports.platformOverview = require('./platform-fns.js').platformOverview;
 exports.platformTexting = require('./platform-fns.js').platformTexting;
 exports.platformErrors = require('./platform-fns.js').platformErrors;
 exports.platformSupport = require('./platform-fns.js').platformSupport;
+exports.siteHit = require('./visit-fns.js').siteHit;
 
 // ─── The AI quote writer: a description in, price-book lines out ─────────
 exports.aiQuoteDraft = require('./ai-fns.js').aiQuoteDraft;

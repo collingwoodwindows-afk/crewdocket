@@ -46,6 +46,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LD }} />
         {children}
+        <script src="/js/hit.js" defer />
       </body>
     </html>
   )

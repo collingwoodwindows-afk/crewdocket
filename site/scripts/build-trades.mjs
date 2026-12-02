@@ -219,6 +219,7 @@ function page(t) {
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
   <script type="application/ld+json">${JSON.stringify(faqLd)}</script>
   <script src="/js/site.js" defer></script>
+  <script src="/js/hit.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

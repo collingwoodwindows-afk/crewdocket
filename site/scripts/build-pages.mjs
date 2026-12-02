@@ -45,6 +45,7 @@ export function shell({ slug, title, desc: fullDesc, ref, main, ld = [] }) {
   <link rel="stylesheet" href="/styles/site.css">
 ${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
   <script src="/js/site.js" defer></script>
+  <script src="/js/hit.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

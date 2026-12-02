@@ -78,6 +78,9 @@ function businessRow(raw, now = Date.now()) {
     source: org.source && typeof org.source === 'object' ? (org.source.ref || org.source.utm_source || org.source.referrer || '') : '',
     campaign: org.source?.utm_campaign || '',
     activeSubscription: org.billing?.status === 'active' && !!org.billing.subscriptionId && org.billing.free !== true,
+    billingStatus: org.billing && typeof org.billing.status === 'string' ? org.billing.status : '',
+    priceCents: Number.isFinite(Number(org.billing?.priceCents)) && Number(org.billing.priceCents) > 0 ? Number(org.billing.priceCents) : 0,
+    cancelling: org.billing?.cancelAtPeriodEnd === true,
     members: Number(raw.members) || 0,
     priced, services: total,
     clients: Number(counts.clients) || 0,
@@ -146,6 +149,12 @@ function summarize(rows, now = Date.now()) {
   }
   return {
     businesses: rows.length,
+    paying: rows.filter((r) => r.activeSubscription).length,
+    trialing: rows.filter((r) => r.billingStatus === 'trialing').length,
+    pastDue: rows.filter((r) => r.billingStatus === 'past_due' || r.billingStatus === 'unpaid').length,
+    cancelling: rows.filter((r) => r.cancelling && (r.activeSubscription || r.billingStatus === 'trialing')).length,
+    // Monthly recurring revenue in cents: what the paying businesses are on.
+    mrrCents: rows.filter((r) => r.activeSubscription && !r.cancelling).reduce((t, r) => t + (r.priceCents || 4900), 0),
     new7: rows.filter((r) => within(r.createdAt, 7)).length,
     new30: rows.filter((r) => within(r.createdAt, 30)).length,
     active7: rows.filter((r) => r.activeThisWeek).length,

@@ -92,4 +92,23 @@ function orgOf(obj) {
   return typeof org === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(org) ? org : null;
 }
 
-module.exports = { planState, checkoutTrialEnd, fromSubscription, orgOf, priceCents, STRIPE_TO_STATE };
+/**
+ * The one-line news for the CrewDocket team when a business's billing moves:
+ * a card added (trial started), a first payment, a cancel, a failed payment.
+ * prev and next are the stored billing fields before and after this event.
+ * Returns { title, body } or null when nothing worth a ping changed.
+ */
+function billingAlert(prev, next, businessName) {
+  const p = prev || {}, n = next || {};
+  const who = String(businessName || 'A business').slice(0, 60);
+  const money = Number.isFinite(n.priceCents) && n.priceCents > 0 ? ` · $${(n.priceCents / 100).toFixed(2)}/mo` : '';
+  if (n.status === p.status && n.cancelAtPeriodEnd === p.cancelAtPeriodEnd) return null;
+  if (n.status === 'trialing' && p.status !== 'trialing') return { title: 'Card added: trial started', body: `${who} started their 30 days${money}` };
+  if (n.status === 'active' && p.status !== 'active') return { title: 'New paying customer', body: `${who} is now paying${money}` };
+  if (n.cancelAtPeriodEnd && !p.cancelAtPeriodEnd) return { title: 'Cancellation', body: `${who} cancelled; access runs to the end of the period` };
+  if ((n.status === 'canceled' || n.status === 'incomplete_expired') && p.status !== n.status) return { title: 'Subscription ended', body: `${who} is no longer subscribed` };
+  if ((n.status === 'past_due' || n.status === 'unpaid') && p.status !== n.status) return { title: 'Payment failed', body: `${who}'s card was declined` };
+  return null;
+}
+
+module.exports = { planState, checkoutTrialEnd, fromSubscription, orgOf, priceCents, STRIPE_TO_STATE, billingAlert };

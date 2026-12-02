@@ -1,4 +1,5 @@
 <script>
+  import { isPlatformAdmin } from './platformAdmin.js';
   import { route, navigate, isActive } from './router.svelte.js';
   import { store, setViewAs, cleanerOptions, viewerName, scopedJobs, scopedInvoices, canManage, isAdminView, isSalesView } from './store.svelte.js';
   import { comms } from './comms.svelte.js';
@@ -165,6 +166,9 @@
   });
   const newsDot = $derived(canManage() && newsSeen < NEWS);
 
+  // The CrewDocket team's console (signups, paying businesses, crashes).
+  const platformDoor = $derived(isPlatformAdmin(store.currentUser?.uid) && !demo);
+
   // ─── More-sheet ───────────────────────────────────────────────────────
   // The ≤960 replacement for the desktop-sidebar-as-left-drawer (the
   // canonical squeezed-desktop pattern). Trigger: the viewer avatar on the
@@ -188,6 +192,7 @@
     const list = nav.filter(n => !tabs.has(n.path))
       .map(n => ({ path: n.path, label: n.label, icon: n.icon }));
     if (isAdminView()) list.push({ path: '/settings', label: 'Settings', icon: 'settings' });
+    if (platformDoor) list.push({ path: '/platform', label: 'CrewDocket admin', icon: 'dashboard', plain: true });
     return list;
   });
 
@@ -769,6 +774,12 @@
           <span>Settings</span>
         </a>
       {/if}
+      {#if platformDoor}
+        <a href="#/platform" class="foot-link">
+          <Icon name="dashboard" size={14} />
+          <span>CrewDocket admin</span>
+        </a>
+      {/if}
       <!-- Help — the how-to guides, in a sheet over whatever you're on. -->
       <button type="button" class="foot-link foot-btn" onclick={() => window.dispatchEvent(new CustomEvent('help:open'))}>
         <Icon name="help" size={14} />
@@ -1073,7 +1084,7 @@
                 href="#{d.path}"
                 class="ms-tile"
                 class:active={isActive(d.path)}
-                onclick={(e) => go(d.path, e)}
+                onclick={(e) => { if (d.plain) { closeMore(); return; } go(d.path, e); }}
               >
                 <Icon name={d.icon} size={18} />
                 <span class="ms-tile-label">{d.label}</span>

@@ -109,9 +109,14 @@ exports.platformOverview = onCall({ timeoutSeconds: 120, memory: '512MiB' }, asy
     return { id: d.id, business: t.business || '', name: t.name || '', email: t.email || '', phone: t.phone || '',
       text: t.text || '', route: t.route || '', status: t.status || 'open', createdAt: Number(t.createdAt) || 0 };
   });
+  // Website visits (visit-fns.js siteHit): the last 30 days of counters.
+  const V = require('./lib/visits.js');
+  const dayIds = Array.from({ length: 30 }, (_, i) => V.dayKey(now - i * 86400000));
+  const daySnaps = await db().getAll(...dayIds.map((d) => db().doc(`siteDays/${d}`))).catch(() => []);
+  const visits = V.summarizeVisits(daySnaps.filter((d) => d.exists).map((d) => ({ day: d.id, data: d.data() })), now);
   const errorsToday = errDay && errDay.exists ? (Number(errDay.data().stored) || 0) + (Number(errDay.data().dropped) || 0) : 0;
   logger.info('platformOverview', { uid, businesses: rows.length });
-  return { ok: true, generatedAt: now, truncated: docs.length >= MAX_ORGS, summary: P.summarize(rows, now), rows, errors, errorsToday, support };
+  return { ok: true, generatedAt: now, truncated: docs.length >= MAX_ORGS, summary: P.summarize(rows, now), rows, errors, errorsToday, support, visits };
 });
 
 exports.platformTexting = onCall(async (request) => {

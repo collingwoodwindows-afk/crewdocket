@@ -137,7 +137,7 @@ exports.billingPortal = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request)
   }
 });
 
-exports.billingWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_BILLING_WEBHOOK_SECRET], invoker: 'public' }, async (req, res) => {
+exports.billingWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_BILLING_WEBHOOK_SECRET, ...require('./push-fns.js').PUSH_SECRETS], invoker: 'public' }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).send('POST only');
   const secret = String(STRIPE_BILLING_WEBHOOK_SECRET.value() || '').trim();
   if (!/^whsec_/.test(secret)) return res.status(503).send('not configured');
@@ -173,8 +173,12 @@ exports.billingWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_BILLING
       logger.warn('billingWebhook: customer mismatch', { org });
       return res.status(200).send('customer mismatch');
     }
+    const before = snap.get('billing') || {};
     await ref.set({ billing: { ...fields, updatedAt: new Date().toISOString() } }, { merge: true });
     logger.info('billingWebhook', { org, type: event.type, status: fields.status });
+    // Tell the CrewDocket team (Sam's phone) when money moves. Best effort.
+    const news = B.billingAlert(before, fields, snap.get('name'));
+    if (news) await require('./admin-alert.js').alertPlatformAdmins('lead', news.title, news.body);
     return res.status(200).send(fields.status || 'ok');
   } catch (e) {
     logger.error('billingWebhook failed', { err: e.message });

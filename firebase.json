@@ -288,6 +288,15 @@
             }
           ]
         }
+      ],
+      "rewrites": [
+        {
+          "source": "/hit",
+          "function": {
+            "functionId": "siteHit",
+            "region": "us-central1"
+          }
+        }
       ]
     }
   ],

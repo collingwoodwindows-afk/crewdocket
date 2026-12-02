@@ -45,6 +45,14 @@
     return new Date(t).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
   }
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  // Where a business stands on paying: the tag beside its name.
+  function plan(r) {
+    if (r.activeSubscription) return { label: r.cancelling ? 'Paying · cancelling' : 'Paying', tone: 'pay' };
+    if (r.billingStatus === 'trialing') return { label: r.cancelling ? 'Trial · cancelling' : 'Trial', tone: 'trial' };
+    if (r.billingStatus === 'past_due' || r.billingStatus === 'unpaid') return { label: 'Card declined', tone: 'bad' };
+    if (r.billingStatus === 'canceled') return { label: 'Cancelled', tone: 'off' };
+    return { label: 'No card', tone: 'off' };
+  }
 
   const rows = $derived.by(() => {
     const list = (data?.rows || []).filter((r) => {
@@ -66,6 +74,8 @@
     return `mailto:${encodeURIComponent(r.ownerEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  const maxVisit = $derived(Math.max(1, ...(data?.visits?.byDay || []).map((d) => d.n)));
+  const pageName = (k) => (k === 'home' ? 'Homepage' : String(k).replace(/-/g, ' '));
   const maxDay = $derived(Math.max(1, ...(data?.summary?.signupsByDay || []).map((d) => d.n)));
 
   // ── Messages from inside the app (functions/support-fns.js) ──────────
@@ -172,6 +182,8 @@
   {:else}
     {@const s = data.summary}
     <section class="pf-kpis">
+      <div class="pf-card kpi"><p class="k">Paying</p><p class="v num">{n(s.paying)}</p><p class="d">${n(Math.round((s.mrrCents || 0) / 100))} a month{s.pastDue ? ' · ' + n(s.pastDue) + ' card declined' : ''}</p></div>
+      <div class="pf-card kpi"><p class="k">On trial</p><p class="v num">{n(s.trialing)}</p><p class="d">card added{s.cancelling ? ' · ' + n(s.cancelling) + ' cancelling' : ''}</p></div>
       <div class="pf-card kpi"><p class="k">Businesses</p><p class="v num">{n(s.businesses)}</p><p class="d">{n(s.new30)} in the last 30 days</p></div>
       <div class="pf-card kpi"><p class="k">New this week</p><p class="v num">{n(s.new7)}</p><p class="d">signed up in 7 days</p></div>
       <div class="pf-card kpi"><p class="k">Active this week</p><p class="v num">{n(s.active7)}</p><p class="d">{pct(s.active7, s.businesses)}% of all businesses</p></div>
@@ -202,6 +214,36 @@
         </ol>
       </div>
     </section>
+
+    {#if data.visits}
+      {@const v = data.visits}
+      <section class="pf-grid">
+        <div class="pf-card">
+          <h2>Website visits · last 30 days <span class="muted">{n(v.visits)} visits · {n(v.views)} pages viewed</span></h2>
+          <div class="bars" role="img" aria-label="Website visits per day for the last 30 days">
+            {#each v.byDay as d (d.day)}
+              <span class="bar" style="height: {Math.max(2, (d.n / maxVisit) * 100)}%" class:zero={!d.n} title="{d.day}: {d.n} visits"></span>
+            {/each}
+          </div>
+          <div class="bars-axis"><span>{v.byDay[0]?.day.slice(5)}</span><span>today</span></div>
+          <p class="muted small">{n(v.visits7)} visits this week. {v.visits ? `${(s.new30 / v.visits * 100).toFixed(1)}% of visits turned into a signup.` : 'No visits counted yet: counting started Dec 2, 2026.'}</p>
+        </div>
+        <div class="pf-card">
+          <h2>Where visitors come from</h2>
+          <ul class="tally">
+            {#each v.refs as r (r.key)}<li><span>{r.key === 'direct' ? 'Typed in / app / unknown' : r.key.replace(/-(com|ca|net|org)$/, '.$1')}</span><b class="num">{n(r.n)}</b></li>{:else}<li class="muted">Nothing yet.</li>{/each}
+          </ul>
+          {#if v.sources.length}
+            <h2 class="sub-h">Tagged links and ads</h2>
+            <ul class="tally">{#each v.sources as r (r.key)}<li><span>{r.key}</span><b class="num">{n(r.n)}</b></li>{/each}</ul>
+          {/if}
+          <h2 class="sub-h">Top pages</h2>
+          <ul class="tally">
+            {#each v.pages as r (r.key)}<li><span>{pageName(r.key)}</span><b class="num">{n(r.n)}</b></li>{:else}<li class="muted">Nothing yet.</li>{/each}
+          </ul>
+        </div>
+      </section>
+    {/if}
 
     {#if s.campaigns?.length}
       <section class="pf-card">
@@ -252,7 +294,7 @@
             {@const st = numberState(r)}
             <li>
               <span class="who">
-                <b>{r.name}</b>
+                <b>{r.name} <span class="plan" data-t={plan(r).tone}>{plan(r).label}</span></b>
                 <small><i class="dot" data-t={st.tone}></i>{st.label}{t.number ? ' · ' + formatPhone(t.number) : ''}{r.ownerEmail ? ' · ' : ''}{#if r.ownerEmail}<a href="mailto:{r.ownerEmail}">{r.ownerEmail}</a>{/if}</small>
               </span>
               <span class="use num">{#if t.number}{n(t.textsMonth)} texts · {n(t.segmentsMonth)} segments<em>{' this month'}</em>{/if}</span>
@@ -413,6 +455,12 @@
   .pf-btn:hover { background: var(--fill-hover, rgba(15, 23, 42, 0.096)); }
   .pf-btn.quiet { border-color: transparent; background: none; color: var(--ink-2); }
   .pf-btn:disabled { opacity: 0.6; cursor: default; }
+  .plan { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: 2px; background: var(--bg-2, #eef0ef); color: var(--ink-2); }
+  .plan[data-t='pay'] { background: color-mix(in srgb, var(--ok, #047857) 14%, transparent); color: var(--ok, #047857); }
+  .plan[data-t='trial'] { background: color-mix(in srgb, #2563eb 12%, transparent); color: #1d4ed8; }
+  .plan[data-t='bad'] { background: color-mix(in srgb, #dc2626 12%, transparent); color: #b91c1c; }
+  .sub-h { margin-top: var(--s-4); }
+  .small { font-size: var(--t-xs); margin-top: var(--s-2); }
   .pf-card { background: var(--panel-2-fill, var(--bg-1)); border: 1px solid var(--line); border-radius: 16px; padding: var(--s-5); min-width: 0; }
   .pf-msg { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
   .pf-msg p { margin: 0; }
@@ -420,7 +468,7 @@
   .muted.pad { padding: var(--s-4) 0 0; }
   .num { font-variant-numeric: tabular-nums; }
 
-  .pf-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
+  .pf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-3); }
   .kpi .k { margin: 0; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
   .kpi .v { margin: 6px 0 2px; font-family: var(--font-display); font-size: 34px; font-weight: 650; letter-spacing: -0.04em; color: var(--ink-0); line-height: 1.05; }
   .kpi .d { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }

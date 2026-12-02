@@ -65,6 +65,14 @@ eq(B.priceCents('4900'), 4900, 'price from a string');
 eq(B.priceCents('abc'), 4900, 'junk → default');
 eq(B.priceCents('5'), 4900, 'under $1 → default');
 
+// ── Team alerts when billing moves ────────────────────────────────────────
+eq(B.billingAlert({}, { status: 'trialing', priceCents: 4900 }, 'Clear View').title, 'Card added: trial started', 'card added → trial alert');
+eq(B.billingAlert({ status: 'trialing' }, { status: 'active', priceCents: 4900 }, 'Clear View').title, 'New paying customer', 'first payment → paying alert');
+eq(B.billingAlert({ status: 'active' }, { status: 'active', cancelAtPeriodEnd: true }, 'X').title, 'Cancellation', 'cancel at period end → alert');
+eq(B.billingAlert({ status: 'active' }, { status: 'past_due' }, 'X').title, 'Payment failed', 'past due → alert');
+eq(B.billingAlert({ status: 'active' }, { status: 'active' }, 'X'), null, 'no change → no alert');
+eq(B.billingAlert({ status: 'active' }, { status: 'active', priceCents: 4900 }, 'X'), null, 'a renewal at the same status is quiet');
+
 if (fail) { console.error(failures.map((f) => '  ✗ ' + f).join('\n')); }
 console.log(`billing: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
