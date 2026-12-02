@@ -385,10 +385,8 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
           <li><a href="/window-cleaning-prices-ontario">Window cleaning prices</a></li>
           <li><a href="/eavestrough-cleaning-prices-ontario">Eavestrough cleaning prices</a></li>
           <li><a href="/pressure-washing-prices-ontario">Pressure washing prices</a></li>
-          <li><a href="/free-invoice-maker">Free invoice maker</a></li>
-          <li><a href="/window-cleaning-prices-ontario">Window cleaning prices</a></li>
-          <li><a href="/eavestrough-cleaning-prices-ontario">Eavestrough cleaning prices</a></li>
-          <li><a href="/pressure-washing-prices-ontario">Pressure washing prices</a></li>
+          <li><a href="/snow-removal-prices-ontario">Snow removal prices</a></li>
+          <li><a href="/window-cleaning-quote-template">Window cleaning quote template</a></li>
           <li><a href="/job-price-calculator">Job price calculator</a></li>
         </ul>
       </nav>

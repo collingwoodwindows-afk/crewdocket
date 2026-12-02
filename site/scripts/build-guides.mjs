@@ -88,6 +88,34 @@ const GUIDES = [
       ['Water and access', 'No outdoor tap, long hose runs or tight backyards add time.'],
       ['Bundles', 'Driveway, walkway and deck together book better than three separate quotes.']
     ]
+  },
+  {
+    slug: 'snow-removal-prices-ontario', ref: 'site-guide-price-snow', trade: 'snow-removal-software',
+    name: 'snow removal', short: 'Snow removal',
+    title: 'Snow removal prices in Ontario (2026) | Seasonal contract vs per visit | CrewDocket',
+    desc: 'Snow removal prices in Ontario for 2026: seasonal contracts, per-visit plowing, salting and roofs, from public price guides, and how to price your own routes.',
+    lede: 'What Ontario homeowners pay for snow removal in 2026, seasonal contract or per push, from the public price guides they read before they sign. Then how to price your routes so a big winter still pays.',
+    rows: [
+      ['Residential seasonal contract, Ontario', '$400 – $1,200 (avg $700)', 'Niagara Stands Out'],
+      ['Seasonal contract, single-car driveway', '$600 – $800', 'Lambton Lawn'],
+      ['Seasonal contract, double driveway', '$700 – $1,200', 'Lambton Lawn'],
+      ['Driveway, per visit', '$30 – $90', 'HomeStars'],
+      ['Long or large driveway, per visit', '$85 – $175+', 'HomeStars'],
+      ['Salting, per application', '$50 – $200', 'Niagara Stands Out'],
+      ['Roof snow removal, per visit', '$300 – $1,200', 'Niagara Stands Out']
+    ],
+    sources: [
+      ['Niagara Stands Out — How Much Does Snow Removal Cost in Ontario? (Feb 2026)', 'https://niagarastandsout.ca/directory/cost-guides/snow-removal'],
+      ['Lambton Lawn — Residential Snow Removal Cost Per Season in Ontario', 'https://lambtonlawn.com/blog/?p=1371'],
+      ['HomeStars — Snow Removal Costs for Driveways and Roofs', 'https://www.homestars.com/gardening-outdoors/price-guides/snow-removal-cost']
+    ],
+    drivers: [
+      ['Seasonal or per push', 'A seasonal price smooths your cash and fills a route, but a heavy winter eats the margin. Many crews cap visits or add a surcharge past a set total snowfall.'],
+      ['Trigger depth', 'Whether you come out at 2 cm, 5 cm or 8 cm changes your visit count more than anything else. Put it on the contract.'],
+      ['Driveway size and shape', 'Single, double, long rural lanes and steep grades all take different time and equipment.'],
+      ['Walkways, steps and salt', 'Hand shovelling and salting are slow. Price them as their own lines, not as free extras.'],
+      ['Route density', 'Ten driveways on one street beat ten across town. Neighbour discounts can pay for themselves in drive time.']
+    ]
   }
 ];
 

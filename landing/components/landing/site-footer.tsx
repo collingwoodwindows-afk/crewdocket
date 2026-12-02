@@ -27,6 +27,18 @@ export function FinalCta() {
   )
 }
 
+const FREE_RESOURCES = [
+  { href: 'https://crewdocket.com/free-invoice-maker', label: 'Free invoice maker' },
+  { href: 'https://crewdocket.com/window-cleaning-quote-template', label: 'Window cleaning quote template' },
+  { href: 'https://crewdocket.com/job-price-calculator', label: 'Job price calculator' },
+  { href: 'https://crewdocket.com/hst-gst-calculator', label: 'HST & GST calculator' },
+  { href: 'https://crewdocket.com/window-cleaning-prices-ontario', label: 'Window cleaning prices' },
+  { href: 'https://crewdocket.com/eavestrough-cleaning-prices-ontario', label: 'Eavestrough cleaning prices' },
+  { href: 'https://crewdocket.com/pressure-washing-prices-ontario', label: 'Pressure washing prices' },
+  { href: 'https://crewdocket.com/snow-removal-prices-ontario', label: 'Snow removal prices' },
+  { href: 'https://crewdocket.com/moving-from-jobber', label: 'Moving from Jobber' },
+]
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-border">
@@ -79,11 +91,13 @@ export function SiteFooter() {
                 Try a sample business
               </a>
             </li>
-            <li>
-              <a href="https://crewdocket.com/free-invoice-maker" className="hover:text-foreground">
-                Free invoice maker
-              </a>
-            </li>
+            {FREE_RESOURCES.map((r) => (
+              <li key={r.href}>
+                <a href={r.href} className="hover:text-foreground">
+                  {r.label}
+                </a>
+              </li>
+            ))}
             <li>
               <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">
                 Contact
