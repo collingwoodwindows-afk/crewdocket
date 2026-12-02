@@ -272,6 +272,7 @@ ${t.key === 'window-cleaning' ? `  <section class="section tight-top" aria-label
       <h2 class="h2 lit" id="screenshot-h">Book the job from the customer’s text</h2>
       <p class="sub">Open Ask CrewDocket and add a screenshot. It can pull out the address and agreed date, look up your window-cleaning rates, and prepare the booking. Review the details before you confirm.</p>
       <a class="btn btn-glass" href="https://crewdocket-demo.web.app/">Explore the sample business</a>
+      <a class="btn btn-glass" href="/window-cleaning-quote-template">Get the free quote template</a>
     </div>
   </section>` : ''}
 
