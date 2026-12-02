@@ -40,7 +40,7 @@ const t = (name, fn) => Promise.resolve().then(fn).then(() => { n++; }, (e) => {
     const quiet = CASES.find((x) => x.id === 'might-work');
     assert.strictEqual(S.scoreCase(quiet, { stage: 'agreed', action: 'book' }, 'card').kind, 'false_alarm');
     const book = CASES.find((x) => x.id === 'no-price-said');
-    assert.strictEqual(S.scoreCase(book, null, 'quiet').kind, 'miss');
+    assert.strictEqual(S.scoreCase(book, null, 'quiet').kind, 'error');
     const s = S.scoreCase(book, { stage: 'agreed', action: 'book', price: 180, date: '2026-12-03' }, 'interrupt');
     assert.strictEqual(s.kind, 'wrong_detail'); assert.match(s.misses[0], /invented a price/);
   });
@@ -65,7 +65,7 @@ const t = (name, fn) => Promise.resolve().then(fn).then(() => { n++; }, (e) => {
     const out = await runBench(fake, { model: 'claude-test' });
     assert.strictEqual(sawTool, CASES.length);
     assert.strictEqual(out.card.cases, CASES.length);
-    assert.ok(out.card.misses > 0 && out.card.false_alarms === 0);
+    assert.ok(out.card.misses > 0 && out.card.false_alarms === 0 && out.card.errors === 0);
     assert.ok(out.card.cost_usd > 0);
   });
   console.log(`ambient-engine: ${n} passed`);

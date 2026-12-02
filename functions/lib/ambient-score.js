@@ -21,8 +21,10 @@ function scoreCase(c, report, decision) {
     }
     if (e.date && report.date !== e.date) why.push(`date ${report.date || 'none'}, want ${e.date}`);
     if (e.job && report.job !== e.job) why.push(`job ${report.job || 'none'}, want ${e.job}`);
-  } else if (e.act !== false) {
+  } else {
+    // No answer is a failure even where staying quiet was right: it was luck.
     why.push('no usable answer');
+    kind = 'error';
   }
   if (kind === 'ok' && why.length) kind = 'wrong_detail';
   return { id: c.id, about: c.about, pass: why.length === 0, kind, misses: why };
@@ -56,7 +58,7 @@ function scorecard(rows, rates = { in: 1, out: 5, cacheRead: 0.1, cacheWrite: 1.
     cost_usd: Math.round(cost * 10000) / 10000,
     cost_per_call_usd: Math.round((cost / calls) * 100000) / 100000,
     ms_avg: Math.round(rows.reduce((s, r) => s + (Number(r.ms) || 0), 0) / (n || 1)),
-    errors: rows.filter((r) => /^ERROR/.test(r.reason || '')).length,
+    errors: count('error'),
     failed: rows.filter((r) => !r.pass).map((r) => ({ id: r.id, about: r.about, kind: r.kind, misses: r.misses, stage: r.stage || null, reason: r.reason || null }))
   };
 }

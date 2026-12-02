@@ -145,7 +145,6 @@ async function judge(client, { thread, today, previous, context, model }) {
   const r = await client.messages.create({
     model,
     max_tokens: 400,
-    temperature: 0,
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
     tools: [TOOL],
     tool_choice: { type: 'tool', name: 'report_deal' },
