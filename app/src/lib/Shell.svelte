@@ -182,6 +182,8 @@
   let moreLastFocused = null;
 
   function closeMore() { moreOpen = false; }
+  // What the More sheet holds that has a count: on the avatar and the More tab.
+  const moreCount = $derived(moreDests.reduce((n, d) => n + (badgeFor(d.path) || 0), 0));
 
   // Destinations = everything in the role's nav that has no tab in the
   // role's tab bar, plus Settings for the owner (deliberately absent from
@@ -945,6 +947,7 @@
         onclick={() => moreOpen = true}
       >
         <span class="viewer-mark" data-role={store.viewAs === 'admin' ? 'admin' : 'cleaner'}>{viewerInitials(store.viewAs)}</span>
+        {#if moreCount}<span class="tb-badge num" aria-label="{moreCount} waiting in the menu">{moreCount > 9 ? '9+' : moreCount}</span>{/if}
       </button>
     </header>
 
@@ -983,8 +986,11 @@
           <span class="bn-label">{item.label}</span>
         </a>
       {/each}
-      {#if moreDests.length}
-        {@const moreCount = moreDests.reduce((n, d) => n + (badgeFor(d.path) || 0), 0)}
+      <!-- The owner's bar is five: Today, Schedule, the assistant in the
+           centre, Inbox, Money. A sixth "More" pushed the assistant off
+           centre, and the top-bar avatar already opens the same sheet (with
+           its count), so owners reach More there. Crew and sales keep it. -->
+      {#if moreDests.length && store.viewAs !== 'admin'}
         <button
           type="button"
           class="bn-link"
@@ -1873,6 +1879,13 @@
     border-radius: var(--r-md);
   }
   .tb-search:active { background: rgba(15, 23, 42, 0.072); }
+  .tb-avatar { position: relative; }
+  .tb-badge {
+    position: absolute; top: 4px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: var(--danger, #dc2626); color: #fff;
+    font-size: 10px; font-weight: 700; line-height: 17px; text-align: center;
+    box-shadow: 0 0 0 2px var(--bg-0, #fff); pointer-events: none;
+  }
 
   /* The skip link is a <button>, so it needs the two properties a button does
      not inherit. Everything else it wears comes from app.css's
