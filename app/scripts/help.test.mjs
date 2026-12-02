@@ -113,7 +113,7 @@ ok(!/help\/articles/.test(read(join(SRC, 'lib', 'store.svelte.js'))) && !/help\/
 // ── The site is built from these words ────────────────────────────────────
 const { HELP_PAGES } = await import('../../site/scripts/build-help.mjs');
 const { shell: page } = await import('../../site/scripts/build-pages.mjs');
-const unstamp = (s) => s.replace(/\?v=[0-9a-f]{10}/g, '');
+const unstamp = (s) => s.replaceAll('\r\n', '\n').replace(/\?v=[0-9a-f]{10}/g, '');
 for (const p of HELP_PAGES) {
   const f = join(ROOT, 'site', p.file);
   ok(existsSync(f), `site/${p.file} exists`);

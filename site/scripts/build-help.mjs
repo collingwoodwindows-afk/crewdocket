@@ -179,17 +179,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const keep = new Set(ARTICLES.map((a) => a.slug + '.html'));
   for (const f of existsSync(dir) ? readdirSync(dir) : []) if (f.endsWith('.html') && !keep.has(f)) unlinkSync(join(dir, f));
   for (const p of HELP_PAGES) writeFileSync(join(SITE, p.file), shell(p));
-  // The home page's strip.
+  // Older static homepages embed a news strip. The Next export has its own layout.
   const homePath = join(SITE, 'index.html');
   const home = readFileSync(homePath, 'utf8');
   const nl = home.includes('\r\n') ? '\r\n' : '\n';
   const filled = home.replace(/  <!-- whats-new:start -->[\s\S]*?<!-- whats-new:end -->/, homeNews().split('\n').join(nl));
-  if (!/whats-new:start/.test(filled)) throw new Error('index.html has no whats-new markers');
-  writeFileSync(homePath, filled);
+  if (filled !== home) writeFileSync(homePath, filled);
   // The sitemap lists exactly the help pages there are.
   const smPath = join(SITE, 'sitemap.xml');
-  const sm = readFileSync(smPath, 'utf8').replace(/  <url><loc>https:\/\/crewdocket\.com\/(?:help|whats-new)[^<]*<\/loc>.*<\/url>\n/g, '');
+  const sm = readFileSync(smPath, 'utf8').replace(/  <url><loc>https:\/\/crewdocket\.com\/(?:help|whats-new)[^<]*<\/loc>.*<\/url>\r?\n/g, '');
   const lines = HELP_PAGES.map((p) => `  <url><loc>https://crewdocket.com/${p.slug}</loc><changefreq>${p.slug === 'whats-new' ? 'weekly' : 'monthly'}</changefreq><priority>${p.slug.includes('/') ? '0.6' : '0.7'}</priority></url>\n`).join('');
-  writeFileSync(smPath, sm.replace('</urlset>', lines + '</urlset>'));
+  writeFileSync(smPath, sm.replace('</urlset>', lines.split('\n').join(sm.includes('\r\n') ? '\r\n' : '\n') + '</urlset>'));
   console.log(`wrote help.html + ${ARTICLES.length} guides; sitemap updated`);
 }

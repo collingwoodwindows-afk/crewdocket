@@ -1,9 +1,8 @@
 <script>
   // "Add a card to start your free trial" — shown to the owner of a business
   // that signed up after cards became required (orgs/{o}.cardRequired, set by
-  // createOrg) and hasn't added one yet. The card is charged only when the 30
-  // days end; Stripe Checkout keeps the remaining trial days. Crew and older
-  // businesses never see this. billingStatus decides (cardNeeded).
+  // createOrg) and hasn't added one yet. Billing status supplies the trial
+  // end that Stripe Checkout can honor. Crew and older businesses never see this.
   import { onMount } from 'svelte';
   import { store } from './store.svelte.js';
   import { callFunction, actionFailed } from './firestore.js';
@@ -33,7 +32,7 @@
       finishing = true;
       for (let i = 0; i < 8 && needed; i++) { await new Promise((r) => setTimeout(r, 1500)); await check(); }
       finishing = false;
-      if (!needed) toast.success('You’re all set. Enjoy your 30 days.');
+      if (!needed && info) toast.success('You’re all set.');
     }
   });
 
@@ -41,18 +40,20 @@
     if (busy) return;
     busy = true;
     try {
-      const r = await callFunction('billingCheckout', {});
-      if (r?.url) location.assign(r.url);
+      const r = await callFunction('billingCheckout', { requireTrial: !!info?.checkoutTrialEnd });
+      if (!r?.url) throw new Error('Stripe checkout link unavailable');
+      location.assign(r.url);
     } catch (e) {
       toast.error(actionFailed('open checkout', e));
+      await check();
       busy = false;
     }
   }
 
-  const endDay = $derived.by(() => {
-    try { return new Date(info?.trialEndsAt).toLocaleDateString('en-CA', { month: 'long', day: 'numeric' }); } catch { return ''; }
-  });
-  const price = $derived(info?.priceCents ? `$${(info.priceCents / 100).toFixed(0)} ${String(info.currency || 'cad').toUpperCase()}` : '$49 CAD');
+  const endDay = $derived(info?.checkoutTrialEnd
+    ? new Date(info.checkoutTrialEnd * 1000).toLocaleDateString('en-CA', { month: 'long', day: 'numeric' })
+    : '');
+  const price = $derived(info?.priceCents ? `$${(info.priceCents / 100).toFixed(info.priceCents % 100 ? 2 : 0)} ${String(info.currency || 'cad').toUpperCase()}` : '$49 CAD');
 </script>
 
 {#if needed}
@@ -63,14 +64,14 @@
         <h1 id="cg-t">Finishing up…</h1>
         <p class="cg-sub">Saving your card with Stripe. This takes a few seconds.</p>
       {:else}
-        <h1 id="cg-t">Start your 30 days free</h1>
-        <p class="cg-sub">Add a card to unlock everything. You won’t be charged today{endDay ? ` or before ${endDay}` : ''}.</p>
+        <h1 id="cg-t">{endDay ? 'Start your free trial' : 'Subscribe to CrewDocket'}</h1>
+        <p class="cg-sub">{endDay ? `Add a card to get access now. Your first charge is scheduled for ${endDay}.` : `Stripe will charge ${price} when you subscribe.`}</p>
         <ul class="cg-list">
-          <li>Full access for 30 days, your whole crew included</li>
-          <li>Then {price} a month, one flat price</li>
-          <li>Cancel anytime in Settings before then and pay nothing</li>
+          <li>Full access for your whole crew</li>
+          <li>{price} a month</li>
+          <li>{endDay ? 'Cancel in Settings before the first charge and pay nothing' : 'Manage or cancel your plan in Settings'}</li>
         </ul>
-        <button type="button" class="cg-go" disabled={busy} onclick={go}>{busy ? 'Opening secure checkout…' : 'Add card and start'}</button>
+        <button type="button" class="cg-go" disabled={busy} onclick={go}>{busy ? 'Opening secure checkout…' : endDay ? 'Add card and start' : 'Continue to subscription checkout'}</button>
         <p class="cg-fine">Secure checkout by Stripe. CrewDocket never sees your card number.</p>
       {/if}
     </div>

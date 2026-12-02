@@ -1,4 +1,4 @@
-export const APP_URL = 'https://app.crewdocket.com/#/signup?ref=site'
+export const APP_URL = 'https://app.crewdocket.com/#/signup?ref=site-home'
 export const SIGN_IN_URL = 'https://app.crewdocket.com/'
 export const CONTACT_EMAIL = 'crewdocket@gmail.com'
 

@@ -62,6 +62,7 @@ exports.billingStatus = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request)
   const me = requireMember(request);
   if (!open()) return { ok: true, open: false };
   const org = (await db().doc(`orgs/${me.org}`).get()).data() || {};
+  const now = Date.now();
   return {
     ok: true, open: true, configured: keyOk(),
     priceCents: B.priceCents(BILLING_MONTHLY_CENTS.value()), currency: currency(),
@@ -69,7 +70,8 @@ exports.billingStatus = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request)
     // Signed up after cards became required and hasn't added one yet: the
     // app shows "add a card to start your free trial" until they do.
     cardNeeded: org.cardRequired === true && !onTheHouse(org) && !(org.billing && org.billing.subscriptionId) && keyOk(),
-    ...B.planState(onTheHouse(org) ? { ...org, billing: { ...(org.billing || {}), free: true } } : org, Date.now())
+    checkoutTrialEnd: B.checkoutTrialEnd(org, now),
+    ...B.planState(onTheHouse(org) ? { ...org, billing: { ...(org.billing || {}), free: true } } : org, now)
   };
 });
 
@@ -79,7 +81,12 @@ exports.billingCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (reques
   if (!open() || !keyOk()) throw new HttpsError('failed-precondition', 'not-configured', { reason: 'not-configured' });
   const ref = db().doc(`orgs/${me.org}`);
   const org = (await ref.get()).data() || {};
-  const plan = B.planState(org, Date.now());
+  const now = Date.now();
+  const plan = B.planState(org, now);
+  const trialEnd = B.checkoutTrialEnd(org, now);
+  if (request.data?.requireTrial === true && !trialEnd) {
+    throw new HttpsError('failed-precondition', 'trial-unavailable', { reason: 'trial-unavailable' });
+  }
   if (plan.state === 'active' && !plan.cancelAtPeriodEnd) throw new HttpsError('already-exists', 'already-subscribed', { reason: 'already-subscribed' });
   const sp = stripe();
   try {
@@ -89,7 +96,6 @@ exports.billingCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (reques
       customer = c.id;
       await ref.set({ billing: { customerId: customer } }, { merge: true });
     }
-    const trialEnd = B.checkoutTrialEnd(org, Date.now());
     const session = await sp.createCheckoutSession({
       mode: 'subscription',
       customer,

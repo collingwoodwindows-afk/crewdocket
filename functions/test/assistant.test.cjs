@@ -13,7 +13,7 @@ function eq(got, want, name) { ok(JSON.stringify(got) === JSON.stringify(want), 
 // ── The fixed half ─────────────────────────────────────────────────────────
 ok(!/\d{4}-\d{2}-\d{2}/.test(A.SYSTEM) && !/today is/i.test(A.SYSTEM), 'the system prompt has no date in it (it would break the cache and the thinking blocks daily)');
 ok(/Nothing happens until the owner taps Confirm/.test(A.SYSTEM) && /never say it is done/.test(A.SYSTEM), 'the model is told writes wait for Confirm');
-ok(/Never invent one/.test(A.SYSTEM) && /Never guess/.test(A.SYSTEM), 'and never to guess numbers or prices');
+ok(/Never guess a number, name, date, price/.test(A.SYSTEM) && /If neither has one, book it with no price/.test(A.SYSTEM), 'and never to guess numbers or prices');
 ok(/no markdown/i.test(A.SYSTEM), 'plain text, the way the panel shows it');
 eq(A.READ_TOOLS.length + A.WRITE_TOOLS.length, A.TOOLS.length, 'every tool is a read or a write');
 ok(A.TOOLS.every((t) => /^[a-z_]+$/.test(t.name) && t.description.length > 30 && t.input_schema && t.input_schema.type === 'object'), 'every tool has a name, a description and a schema');
