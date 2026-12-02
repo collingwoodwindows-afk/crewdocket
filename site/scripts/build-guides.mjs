@@ -137,7 +137,7 @@ ${g.drivers.map(([h, p]) => `        <article class="glass"><h3>${esc(h)}</h3><p
           <li>${CHECK}<span><b>The margin you want,</b> as a share of the price.</span></li>
           <li>${CHECK}<span><b>Then compare</b> with the ranges above. Under them, you&rsquo;re leaving money; well over, list what makes yours worth it.</span></li>
         </ul>
-        <div class="hero-cta left"><a class="btn btn-glass" href="/job-price-calculator">Job price calculator ${ARROW}</a></div>
+        <div class="hero-cta left"><a class="btn btn-glass" href="/job-price-calculator">Job price calculator ${ARROW}</a>${g.trade === 'window-cleaning-software' ? ' <a class="btn btn-glass" href="/window-cleaning-quote-template">Free window cleaning quote template</a>' : ''}</div>
       </div>
       <div>
         <span class="kicker">In CrewDocket</span>

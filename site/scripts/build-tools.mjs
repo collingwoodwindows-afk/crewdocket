@@ -119,7 +119,7 @@ ${FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summary>
   <section class="final" aria-labelledby="final-h">
     <div>
       <h2 class="h2 lit" id="final-h">Quote with the tax already on.</h2>
-      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <p class="sub">Start a 30-day CrewDocket trial with a card. Then $49 CAD a month for your whole crew.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
         <a class="btn btn-glass" href="/">See everything CrewDocket does</a>
@@ -193,7 +193,7 @@ ${JOB_FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summ
   <section class="final" aria-labelledby="final-h">
     <div>
       <h2 class="h2 lit" id="final-h">Price it once. Quote it every time.</h2>
-      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <p class="sub">Start a 30-day CrewDocket trial with a card. Then $49 CAD a month for your whole crew.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
         <a class="btn btn-glass" href="/">See everything CrewDocket does</a>
@@ -292,7 +292,7 @@ ${INV_FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summ
   <section class="final no-print" aria-labelledby="final-h">
     <div>
       <h2 class="h2 lit" id="final-h">Every invoice, one tap from the job.</h2>
-      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <p class="sub">Start a 30-day CrewDocket trial with a card. Then $49 CAD a month for your whole crew.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
         <a class="btn btn-glass" href="/">See everything CrewDocket does</a>
@@ -338,7 +338,40 @@ ${INV_FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summ
   <script src="/js/invoice-maker.js" defer></script>`;
 }
 
+function quoteTemplateMain(signup) {
+  return `  <section class="hero trade-hero help-hero" aria-labelledby="quote-title">
+    <div class="wrap">
+      <span class="eyebrow"><b>Free template</b><span class="long">For window cleaning businesses</span></span>
+      <h1 class="lit" id="quote-title">Window cleaning quote template</h1>
+      <p class="lede">Copy a quote you can send from your phone. List the glass, screens and tracks you’re including so the customer can approve the same work you priced.</p>
+      <div class="hero-cta"><a class="btn btn-primary" href="/window-cleaning-quote-template.txt" download>Download the free template ${ARROW}</a></div>
+    </div>
+  </section>
+  <section class="section tight-top" aria-labelledby="scope-title">
+    <div class="wrap">
+      <h2 class="h2 lit" id="scope-title">What to put in the quote</h2>
+      <div class="bento trade-points">
+        <article class="glass"><h3>Count the work</h3><p>List exterior and interior glass separately. Say whether you counted windows, panes or both. Price screens, tracks and any stain removal separately.</p></article>
+        <article class="glass"><h3>Spell out access</h3><p>Note storeys, skylights, locked gates and any areas you haven’t inspected. Say what changes the price before the crew arrives.</p></article>
+        <article class="glass"><h3>Make it easy to accept</h3><p>Include the total, any applicable tax, the date the quote expires and how to accept it. Label optional extras and tentative dates clearly.</p></article>
+      </div>
+      <div class="hero-cta left"><a class="btn btn-glass" href="/job-price-calculator">Calculate a price from your costs</a><a class="btn btn-glass" href="/window-cleaning-prices-ontario">See Ontario pricing examples</a></div>
+    </div>
+  </section>
+  <section class="final" aria-labelledby="use-price-book">
+    <div>
+      <h2 class="h2 lit" id="use-price-book">Send the next quote from your price book</h2>
+      <p class="sub">CrewDocket can prepare a draft from a customer screenshot. Review the scope, rates and tax before you send it. Your whole crew is included for $49 CAD a month after a 30-day trial with a card.</p>
+      <div class="hero-cta"><a class="btn btn-white" href="${signup}">Start a trial ${ARROW}</a><a class="btn btn-glass" href="https://crewdocket-demo.web.app/">Try the sample business</a></div>
+    </div>
+  </section>`;
+}
+
 export const TOOL_PAGES = [
+  { slug: 'window-cleaning-quote-template', ref: 'site-tool-window-quote',
+    title: 'Free window cleaning quote template for contractors | CrewDocket',
+    desc: 'Download a free window cleaning quote template with space for panes, screens, tracks, access, optional extras and the approval instructions.',
+    main: quoteTemplateMain },
   { slug: 'free-invoice-maker', ref: 'site-tool-invoice',
     title: 'Free invoice maker for Canadian contractors | CrewDocket',
     desc: 'Make a professional invoice with the right HST, GST or QST for any province, then print it or save it as a PDF. Free, no sign-up, nothing leaves your device. For window cleaners, landscapers, pressure washers and every crew.',

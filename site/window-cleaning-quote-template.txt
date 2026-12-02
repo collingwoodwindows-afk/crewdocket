@@ -1,0 +1,26 @@
+WINDOW CLEANING QUOTE
+
+Business and contact:
+Customer and service address:
+Quote number:
+Date issued and valid until:
+
+BASE SERVICE
+Exterior glass: ___ windows/panes x $___ = $___
+Interior glass: ___ windows/panes x $___ = $___
+Included screens, tracks or sills:
+Access, storeys and exclusions:
+
+OPTIONAL EXTRAS (only included if accepted)
+Screen wash: ___ x $___ = $___
+Track cleaning: ___ x $___ = $___
+Other:
+
+Accepted services subtotal: $___
+Applicable tax, if charged: $___
+Total: $___ CAD
+
+Availability and access instructions:
+Payment terms:
+To accept, reply with the quote number and the services you approve.
+We’ll confirm a visit date after acceptance.

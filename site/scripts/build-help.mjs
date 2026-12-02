@@ -48,7 +48,7 @@ ${items.map(card).join('\n')}
   <section class="final" aria-labelledby="final-h">
     <div>
       <h2 class="h2 lit" id="final-h">Not using it yet?</h2>
-      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <p class="sub">Start a 30-day CrewDocket trial with a card. Then $49 CAD a month for your whole crew.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
         <a class="btn btn-glass" href="/">See everything CrewDocket does</a>
@@ -111,7 +111,7 @@ ${d.items.map((u) => `          <li class="glass"><h3>${esc(u.title)}</h3><p>${e
   <section class="final" aria-labelledby="final-h">
     <div>
       <h2 class="h2 lit" id="final-h">Try what&rsquo;s new.</h2>
-      <p class="sub">Your trade, your business name, an email and a password. Free right now, no card.</p>
+      <p class="sub">Start a 30-day CrewDocket trial with a card. Then $49 CAD a month for your whole crew.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
         <a class="btn btn-glass" href="/help">Read the guides</a>
