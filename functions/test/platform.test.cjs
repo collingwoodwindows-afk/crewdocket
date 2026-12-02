@@ -65,6 +65,18 @@ eq(s.signupsByDay.length, 30, 'thirty days of signups');
 eq(s.signupsByDay.reduce((n, d) => n + d.n, 0), 1, 'only signups inside the 30 days are charted');
 eq(s.bySource[0], { key: 'site-hero', n: 1 }, 'sources are tallied');
 
+const campaign = { utm_source: 'google', utm_campaign: 'on-window-cleaning-search' };
+const subscribed = P.businessRow({
+  ...raw, org: { ...raw.org, source: campaign, billing: { status: 'active', subscriptionId: 'sub_1' } },
+  counts: { quotes: 3, acceptedQuotes: 1 }
+}, NOW);
+const trialing = P.businessRow({
+  ...raw, org: { ...raw.org, source: campaign, billing: { status: 'trialing', subscriptionId: 'sub_2' } }
+}, NOW);
+eq(P.summarize([subscribed, trialing, quiet], NOW).campaigns,
+  [{ name: campaign.utm_campaign, signups: 2, quoted: 1, accepted: 1, active: 1 }],
+  'campaign conversions count each business once and distinguish trialing from active');
+
 // ── Texting accounts ─────────────────────────────────────────────────────
 eq(P.textingAccountRow(null, null), { number: '', allowed: false, suspended: false, requestedAt: 0, requestedArea: '', dailyCap: 0, textsMonth: 0, segmentsMonth: 0 }, 'no texting account reads as nothing');
 const ta = P.textingAccountRow({ number: '+17055550100', status: 'active', subSid: 'ACsecret', allowed: true, dailyCap: 300, requestedAt: '2026-10-01T12:00:00Z', requestedArea: '705' }, { textsOut: 41, segmentsOut: 57 });

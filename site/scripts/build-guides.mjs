@@ -155,7 +155,7 @@ ${g.drivers.map(([h, p]) => `        <article class="glass"><h3>${esc(h)}</h3><p
   <section class="final" aria-labelledby="final-h">
     <div>
       <h2 class="h2 lit" id="final-h">Quote it right, every time.</h2>
-      <p class="sub">Free during early access. Your whole crew included. Built in Canada.</p>
+      <p class="sub">30-day trial with a card. Then $49 CAD a month for your whole crew. Built in Canada.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="${signup}">Start free ${ARROW}</a>
         <a class="btn btn-glass" href="/free-invoice-maker">Free invoice maker</a>
