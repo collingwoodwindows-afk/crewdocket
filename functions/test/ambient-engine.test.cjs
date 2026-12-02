@@ -36,6 +36,12 @@ const t = (name, fn) => Promise.resolve().then(fn).then(() => { n++; }, (e) => {
     assert.strictEqual(E.decide({ ...base, stage: 'cancelled', action: 'cancel' }, TODAY), 'interrupt');
     assert.strictEqual(E.decide({ ...base, confidence: 0.4 }, TODAY), 'quiet');
   });
+  await t('decide: a question the owner already answered stays quiet', () => {
+    const r = { stage: 'quote_requested', action: 'quote', summary: 'x', confidence: 0.9 };
+    assert.strictEqual(E.decide(r, TODAY, { msgs: [{ me: false }, { me: true }] }), 'quiet');
+    assert.strictEqual(E.decide(r, TODAY, { msgs: [{ me: true }, { me: false }] }), 'card');
+    assert.strictEqual(E.decide({ ...r, stage: 'agreed', action: 'book' }, TODAY, { msgs: [{ me: true }] }), 'card');
+  });
   await t('scorer: false alarm, miss, invented price', () => {
     const quiet = CASES.find((x) => x.id === 'might-work');
     assert.strictEqual(S.scoreCase(quiet, { stage: 'agreed', action: 'book' }, 'card').kind, 'false_alarm');

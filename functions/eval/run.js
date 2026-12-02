@@ -26,10 +26,11 @@ async function runBench(client, { model, ids, concurrency = 6 } = {}) {
       const c = cases[i];
       const t = Date.now();
       let report = null, usage = null, err = null;
+      const thread = threadOf(c);
       try {
-        ({ report, usage } = await E.judge(client, { thread: threadOf(c), today: TODAY, previous: c.previous || null, context: c.context || {}, model }));
+        ({ report, usage } = await E.judge(client, { thread, today: TODAY, previous: c.previous || null, context: c.context || {}, model }));
       } catch (e) { err = e && e.message; }
-      const decision = E.decide(report, TODAY);
+      const decision = E.decide(report, TODAY, thread);
       rows[i] = { ...S.scoreCase(c, report, decision), usage, ms: Date.now() - t, stage: report?.stage || null, reason: report?.reason || (err ? 'ERROR: ' + err : null), decision, report };
     }
   }

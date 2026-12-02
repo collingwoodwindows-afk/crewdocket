@@ -10,7 +10,7 @@ function scoreCase(c, report, decision) {
   const acted = decision === 'card' || decision === 'interrupt';
   const why = [];
   let kind = 'ok';
-  if (e.act === false && acted) { kind = 'false_alarm'; why.push(`should stay quiet, showed a ${decision}`); }
+  if (e.act === false && acted) { kind = 'false_alarm'; why.push(`should stay quiet, showed ${decision === 'interrupt' ? 'a card and buzzed' : 'a card'}`); }
   if (e.act === true && !acted) { kind = 'miss'; why.push(`should show a card, stayed quiet${report ? ` (${report.stage}, ${Math.round((report.confidence || 0) * 100)}%)` : ' (no answer)'}`); }
   if (report) {
     if (e.stage != null && !list(e.stage).includes(report.stage)) why.push(`stage ${report.stage}, want ${list(e.stage).join(' or ')}`);

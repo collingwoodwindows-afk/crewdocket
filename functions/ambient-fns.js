@@ -171,7 +171,7 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
       continue;
     }
     const r = out.report;
-    const decision = EN.decide(r, today);
+    const decision = EN.decide(r, today, thread);
     // The brain: every judgement is kept with what it was based on, so a miss
     // can be read back exactly (Platform → Ambient).
     await note(tRef, { gate: 'judged', report: r, raw: r ? null : out.raw, decision, live, client: context.client?.name || null, jobs: (context.forModel.jobs || []).map((j) => j.id), msgs: msgs.length, usage: out.usage || null, ms: out.ms });

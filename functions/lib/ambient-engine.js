@@ -18,6 +18,8 @@ const STAGES = ['none', 'inquiry', 'quote_requested', 'negotiating', 'agreed', '
 const ACTIONS = ['none', 'book', 'quote', 'reschedule', 'cancel', 'lead', 'review'];
 /** Stages the owner is asked about; the rest are followed quietly. */
 const ACTIONABLE = new Set(['inquiry', 'quote_requested', 'agreed', 'changed', 'cancelled', 'issue']);
+/** Stages that only matter while the customer is waiting on the owner. */
+const WAITING = new Set(['inquiry', 'quote_requested', 'issue']);
 const MISSING = ['day', 'time', 'price', 'address', 'service'];
 
 const SYSTEM = `You are the office manager for a small outdoor service business in Canada (window cleaning, gutters, pressure washing, lawn care, snow removal and similar). You read the owner's text conversation with one person and report the CURRENT state of any business deal in it with the report_deal tool.
@@ -166,9 +168,12 @@ const SOON = /\b(today|tonight|this (morning|afternoon|evening)|asap|right now|i
  *   'card'      a card waits in the assistant and the roundup mentions it
  *   'interrupt' a card and a buzz now (today or tomorrow, or a cancellation)
  */
-function decide(report, today) {
+function decide(report, today, thread) {
   if (!report || !ACTIONABLE.has(report.stage) || report.action === 'none') return 'quiet';
   if (report.confidence < 0.6) return 'quiet';
+  // A question the owner already answered is not waiting on them: nothing to nudge.
+  const last = thread && Array.isArray(thread.msgs) ? thread.msgs[thread.msgs.length - 1] : null;
+  if (WAITING.has(report.stage) && last && last.me) return 'quiet';
   const tomorrow = iso(noon(today) + DAY);
   const soon = report.stage === 'cancelled'
     || report.date === today || report.date === tomorrow
