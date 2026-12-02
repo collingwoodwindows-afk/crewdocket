@@ -1,4 +1,5 @@
 <script>
+  import SentWith from './SentWith.svelte';
   // The customer page — `/s/hub_<clientId>_<suffix>`. One link per customer
   // that always shows what's coming up, what they owe, the quotes waiting on
   // them and what was done lately, with the business one tap away.
@@ -340,6 +341,7 @@
       {#if BIZ.email}<span><a href="mailto:{BIZ.email}">{BIZ.email}</a></span>{/if}
       {#if siteUrl}<span><a href={siteUrl} target="_blank" rel="noopener">{siteHost}</a></span>{/if}
     </footer>
+  <SentWith doc="hub" />
   {/if}
 </div>
 

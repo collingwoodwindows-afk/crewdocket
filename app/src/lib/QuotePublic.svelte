@@ -195,6 +195,7 @@
 </script>
 
 <script>
+  import SentWith from './SentWith.svelte';
   import { tick } from 'svelte';
   // Customer-facing quote document.
   // Identical render whether shown inside the admin drill (Preview tab), at
@@ -1448,6 +1449,7 @@
     </p>
     {#if hostUrl}<p class="doc-foot-line doc-foot-url">{hostUrl}</p>{/if}
   </footer>
+  <SentWith doc="quote" />
 
 </article>
 {:else}

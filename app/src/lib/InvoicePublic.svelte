@@ -1,4 +1,5 @@
 <script>
+  import SentWith from './SentWith.svelte';
   // Customer-facing invoice document.
   // Identical render whether shown inside the admin drill (Preview tab) or
   // at a public share URL. NO admin UI in here.
@@ -731,6 +732,7 @@
     </p>
     {#if hostUrl}<p class="doc-foot-line doc-foot-url">{hostUrl}</p>{/if}
   </footer>
+  <SentWith doc="invoice" />
 
 </article>
 {:else}

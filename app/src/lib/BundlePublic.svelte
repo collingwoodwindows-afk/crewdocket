@@ -1,4 +1,5 @@
 <script>
+  import SentWith from './SentWith.svelte';
   // Multi-quote public share. Lands here when a customer opens a
   // `?share=bundle_<clientId>` URL Sam sent. Reads ONE Firestore doc
   // (`publicShares/bundle_<clientId>`) which contains an array of quote
@@ -474,6 +475,7 @@
         {#if BIZ.bizNum}<span class="bf-seg">Business # {BIZ.bizNum}</span>{/if}
       </p>
     </footer>
+  <SentWith doc="proposal" />
   {/if}
 </div>
 
