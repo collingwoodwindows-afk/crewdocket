@@ -76,6 +76,8 @@ function businessRow(raw, now = Date.now()) {
     region: biz.regionCode || '',
     city: biz.city || '',
     source: org.source && typeof org.source === 'object' ? (org.source.ref || org.source.utm_source || org.source.referrer || '') : '',
+    campaign: org.source?.utm_campaign || '',
+    activeSubscription: org.billing?.status === 'active' && !!org.billing.subscriptionId && org.billing.free !== true,
     members: Number(raw.members) || 0,
     priced, services: total,
     clients: Number(counts.clients) || 0,
@@ -125,6 +127,16 @@ function summarize(rows, now = Date.now()) {
   };
   // How many reached AT LEAST each step — the activation funnel.
   const funnel = STAGES.map((label, i) => ({ label, n: rows.filter((r) => r.stage >= i).length }));
+  const campaigns = new Map();
+  for (const row of rows) {
+    if (!row.campaign) continue;
+    const counts = campaigns.get(row.campaign) || { name: row.campaign, signups: 0, quoted: 0, accepted: 0, active: 0 };
+    counts.signups++;
+    if (row.quotes > 0) counts.quoted++;
+    if (row.acceptedQuotes > 0) counts.accepted++;
+    if (row.activeSubscription) counts.active++;
+    campaigns.set(row.campaign, counts);
+  }
   // Signups per day for the last 30 days, oldest first.
   const days = [];
   for (let i = 29; i >= 0; i--) {
@@ -149,6 +161,7 @@ function summarize(rows, now = Date.now()) {
     byTrade: tally('trade'),
     byRegion: tally('region'),
     bySource: tally('source'),
+    campaigns: [...campaigns.values()].sort((a, b) => b.signups - a.signups || a.name.localeCompare(b.name)),
     signupsByDay: days
   };
 }

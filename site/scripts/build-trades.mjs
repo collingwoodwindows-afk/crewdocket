@@ -260,13 +260,20 @@ function page(t) {
           : '<a class="btn btn-glass" href="/#how">See how it works</a>'}
       </div>
       <p class="hero-note">
-        <span>${CHECK}Free right now</span>
-        <span>${CHECK}No card needed</span>
+        <span>${CHECK}30-day trial · card required</span>
         <span>${CHECK}Your ${esc(t.name.toLowerCase())} price list on day one</span>
       </p>
 ${scene(t)}
     </div>
   </section>
+
+${t.key === 'window-cleaning' ? `  <section class="section tight-top" aria-labelledby="screenshot-h">
+    <div class="wrap">
+      <h2 class="h2 lit" id="screenshot-h">Book the job from the customer’s text</h2>
+      <p class="sub">Open Ask CrewDocket and add a screenshot. It can pull out the address and agreed date, look up your window-cleaning rates, and prepare the booking. Review the details before you confirm.</p>
+      <a class="btn btn-glass" href="https://crewdocket-demo.web.app/">Explore the sample business</a>
+    </div>
+  </section>` : ''}
 
   <section class="section" aria-labelledby="what-h">
     <div class="wrap">
@@ -324,7 +331,7 @@ ${services.map((s) => `        <div class="ps-row"><span>${esc(s.label)}</span><
 ${t.faq.map(([q, a]) => `        <details>\n          <summary>${prose(q)}</summary>\n          <p>${prose(a)}</p>\n        </details>`).join('\n')}
         <details>
           <summary>What does it cost?</summary>
-          <p>Nothing during early access, and you aren&rsquo;t asked for a card. After that it&rsquo;s $49 CAD a month for the whole business, every crew member included, with 30 days&rsquo; notice before it starts.</p>
+          <p>Your 30-day trial starts when you sign up. Add a card through Stripe to get access. CrewDocket is $49 CAD a month for your whole business, including every crew member. Stripe shows your first charge date before you subscribe.</p>
         </details>
       </div>
     </div>

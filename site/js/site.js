@@ -66,7 +66,7 @@
     }
     if (!Object.keys(src).length) return;
     [].slice.call(document.querySelectorAll('a[href^="https://app.crewdocket.com/#/signup"]')).forEach(function (a) {
-      var q = new URLSearchParams();
+      var q = new URLSearchParams(a.hash.split('?')[1] || '');
       keys.forEach(function (k) { if (src[k]) q.set(k, src[k]); });
       a.href = 'https://app.crewdocket.com/#/signup?' + q.toString();
     });

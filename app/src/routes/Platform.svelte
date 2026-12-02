@@ -203,6 +203,20 @@
       </div>
     </section>
 
+    {#if s.campaigns?.length}
+      <section class="pf-card">
+        <h2>Campaign conversions</h2>
+        <ul class="tally">
+          {#each s.campaigns as campaign (campaign.name)}
+            <li>
+              <span>{campaign.name}</span>
+              <b class="num">{campaign.signups} signed up · {campaign.quoted} created a quote · {campaign.accepted} had a quote accepted · {campaign.active} active subscriptions</b>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
     <section class="pf-grid three">
       {#each [['By trade', s.byTrade, (k) => (k === '—' ? 'Not set' : tradeName(k))], ['By province', s.byRegion, (k) => (k === '—' ? 'Not set' : k)], ['Where they came from', s.bySource, (k) => (k === '—' ? 'Direct / unknown' : k)]] as [title, list, label] (title)}
         <div class="pf-card">

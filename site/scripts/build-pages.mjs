@@ -88,7 +88,7 @@ const JOBBER_FAQ = [
   ['Do my past jobs and invoices come over?', 'Your customer list does — names, phone numbers, emails, addresses and notes, plus any extra columns in your file, kept in each customer’s notes. Past jobs and invoices stay in your old account’s exports; CrewDocket starts your books from the day you move.'],
   ['What if my file has columns you don’t know?', 'They aren’t dropped: anything we can’t place goes into that customer’s notes, so nothing you kept is lost.'],
   ['What about duplicates?', 'Anyone already in CrewDocket with the same phone number or email is skipped, and duplicates inside the file are only added once. You see the list before anything is saved.'],
-  ['What does it cost?', 'Nothing during early access, and you aren’t asked for a card. After that it’s $49 CAD a month for the whole business, every crew member included, with 30 days’ notice before it starts.']
+  ['What does it cost?', 'Your 30-day trial starts when you sign up. Add a card through Stripe to get access. After the trial, CrewDocket is $49 CAD a month for the whole business, every crew member included.']
 ];
 
 function jobberMain(signup) {
@@ -102,8 +102,8 @@ function jobberMain(signup) {
         <a class="btn btn-glass" href="#steps">How the move works</a>
       </div>
       <p class="hero-note">
-        <span>${CHECK}Free right now</span>
-        <span>${CHECK}No card needed</span>
+
+        <span>${CHECK}30-day trial · card required</span>
         <span>${CHECK}Run both side by side as long as you like</span>
       </p>
     </div>
@@ -160,7 +160,7 @@ function jobberMain(signup) {
           </tbody>
         </table>
       </div>
-      <p class="sub small-note">Other companies&rsquo; prices are from their own pricing pages (getjobber.com/pricing, housecallpro.com/pricing) as listed in November 2026, in US dollars; they change, so check before you decide. CrewDocket is free during early access, then CA$49 a month with 30 days&rsquo; notice. Card payments are extra everywhere; ours are Stripe&rsquo;s 2.9% + 30&cent; plus 1%.</p>
+      <p class="sub small-note">Other companies&rsquo; prices are from their own pricing pages (getjobber.com/pricing, housecallpro.com/pricing) as listed in November 2026, in US dollars; they change, so check before you decide. CrewDocket has a 30-day trial with a card, then costs CA$49 a month. Card payments are extra everywhere; ours are Stripe&rsquo;s 2.9% + 30&cent; plus 1%.</p>
     </div>
   </section>
 
@@ -208,7 +208,7 @@ ${faqHtml(JOBBER_FAQ)}
 export const PAGES = [
   { slug: 'moving-from-jobber', ref: 'site-guide-jobber',
     title: 'A Jobber alternative built in Canada | CrewDocket',
-    desc: 'Looking for a Jobber alternative in Canada? Bring your client list over in a minute, and run a crew of five for CA$49 a month with texting included. Free during early access, built in Canada.',
+    desc: 'Looking for a Jobber alternative in Canada? Bring your client list over in a minute, and run a crew of five for CA$49 a month. Start with a 30-day trial with a card.',
     main: jobberMain, ld: [faqLd(JOBBER_FAQ)] }
 ];
 
