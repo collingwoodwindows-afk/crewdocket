@@ -50,14 +50,25 @@ exports.sharePage = onRequest({ invoker: 'public' }, async (req, res) => {
   if (!token) return res.redirect(302, fallback);
   try {
     const snap = await db().doc(`publicShares/${token}`).get();
-    const preview = P.previewFor(token, snap.exists ? snap.data() : null);
-    if (!preview) return res.redirect(302, fallback);
-    // Only our own sites: the forwarded host is a request header, and the
-    // shell is fetched from it — an unknown host must never become a URL the
-    // function fetches (or a link it prints).
     const asked = String(req.get('x-forwarded-host') || req.hostname || '').toLowerCase();
-    const host = SITE_HOSTS.has(asked) ? asked : DEFAULT_HOST;
-    const origin = (SHELL_ORIGIN.value() || `https://${host}`).replace(/\/+$/, '');
+    const share = snap.exists ? snap.data() : null;
+    let branded = false;
+    if (!SITE_HOSTS.has(asked) && /^[a-z0-9.-]+$/.test(asked) && share?.org) {
+      const owner = await db().doc('orgs/' + share.org).get();
+      const domain = owner.get('customerShareDomain');
+      branded = domain?.active === true && domain.host === asked;
+    }
+    if (asked.startsWith('billing.') && !branded) {
+      const canonical = new URL(token ? '/s/' + encodeURIComponent(token) : '/', 'https://app.crewdocket.com');
+      if (req.query?.preview === '1') canonical.searchParams.set('preview', '1');
+      return res.redirect(302, canonical.href);
+    }
+    const preview = P.previewFor(token, share);
+    if (!preview) return res.redirect(302, fallback);
+    // Branded links use the canonical app shell, even when the page URL uses the business domain.
+    const host = branded || SITE_HOSTS.has(asked) ? asked : DEFAULT_HOST;
+    const shellHost = branded ? 'app.crewdocket.com' : host;
+    const origin = (SHELL_ORIGIN.value() || `https://${shellHost}`).replace(/\/+$/, '');
     const html = P.injectPreview(await shellHtml(origin), preview, `https://${host}/s/${encodeURIComponent(token)}`);
     // Private: the preview names a business and an amount. Short, so a paid
     // invoice's preview catches up quickly.

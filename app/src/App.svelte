@@ -19,7 +19,9 @@
     notifierWanted = false;
     if (notifierP) notifierP.then((m) => m.stopInboundNotifier()).catch(() => {});
   }
-  import { watchAuth, isOnline, refreshMembership, signOut as fbSignOut } from './lib/firestore.js';
+  import { doc, onSnapshot } from 'firebase/firestore';
+  import { setCustomerShareHost } from './lib/env.js';
+  import { db, watchAuth, isOnline, refreshMembership, signOut as fbSignOut } from './lib/firestore.js';
   import { DEMO, DEMO_USER } from './lib/demo.js';
   import { route } from './lib/router.svelte.js';
   import DashboardSkeleton from './lib/DashboardSkeleton.svelte';
@@ -177,6 +179,7 @@
   // contexts don't keep listeners returning "Missing or insufficient
   // permissions" against the new identity.
   let subscribedUid = null;
+  let stopShareDomain = () => {};
   let notifierStarted = false;
 
   onMount(() => {
@@ -207,6 +210,12 @@
       // signup's token gains its business a beat after the first sign-in.
       const newKey = user ? `${user.uid}|${user.org || ''}` : null;
       if (newKey !== subscribedUid) {
+        stopShareDomain();
+        setCustomerShareHost('');
+        stopShareDomain = user?.org ? onSnapshot(doc(db, 'orgs', user.org), (snapshot) => {
+          const domain = snapshot.get('customerShareDomain');
+          setCustomerShareHost(domain?.active === true ? domain.host : '');
+        }, () => setCustomerShareHost('')) : () => {};
         // Tear down whatever's running.
         if (subscribedUid) {
           stopSubscription();
@@ -239,7 +248,11 @@
         }
       }
     });
-    return unwatch;
+    return () => {
+      unwatch();
+      stopShareDomain();
+      setCustomerShareHost('');
+    };
   });
 
   // A brand-new signup can land a beat before its token carries the business.

@@ -68,6 +68,13 @@ export function appOrigin() {
   try { return location.origin; } catch { return ''; }
 }
 
+let customerShareHost = '';
+
+export function setCustomerShareHost(host) {
+  customerShareHost = typeof host === 'string' && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(host)
+    ? host.toLowerCase() : '';
+}
+
 // ─── Customer links ────────────────────────────────────────────────────────
 // A customer's quote / invoice / proposal link: `/s/<token>`. Hosting sends
 // that path to the sharePage function, which serves the app with the
@@ -78,7 +85,8 @@ export function appOrigin() {
 export function shareLink(token, { preview = false } = {}) {
   const t = String(token || '');
   if (!t) return '';
-  return `${appOrigin()}/s/${encodeURIComponent(t)}${preview ? '?preview=1' : ''}`;
+  const origin = customerShareHost ? 'https://' + customerShareHost : appOrigin();
+  return `${origin}/s/${encodeURIComponent(t)}${preview ? '?preview=1' : ''}`;
 }
 
 /** The share token this page was opened with — `/s/<token>` or `?share=<token>` — else ''. */
