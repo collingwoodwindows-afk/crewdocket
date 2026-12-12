@@ -63,7 +63,7 @@
   {#if error}<p class="pf-err">{error}</p>{/if}
   {#if data}
     <p class="muted">{data.live ? 'Cards and urgent buzzes are on.' : 'Shadow: every conversation is judged and kept here, nothing is shown to you yet.'}
-      {#each data.devices as d}<span class="dev" class:warn={d.health && d.health !== 'ok'}>{d.label} · seen {ago(d.lastSeen)}{#if d.health === 'no-disk-access'} · can't read Messages{:else if d.health === 'error'} · read error{:else if d.health === 'paused'} · paused{:else if d.health === 'ok'} · checking in{/if}</span>{/each}</p>
+      {#each data.devices as d}<span class="dev" class:warn={d.health && d.health !== 'ok'}>{d.label} · seen {ago(d.lastSeen)}{#if d.health === 'no-disk-access'}{" · can't read Messages"}{:else if d.health === 'error'}{' · read error'}{:else if d.health === 'paused'}{' · paused'}{:else if d.health === 'ok'}{' · checking in'}{/if}</span>{/each}</p>
 
     {#if run || data.bench.length}
       {@const c = (run || data.bench[0]).card}
