@@ -87,7 +87,12 @@ function seedDemo() {
   const due = (i) => invoiceDue(i, documentHstRate(i)).toFixed(2);
   const upper = (s) => s.toUpperCase();
   const now = Date.now();
-  const last = nameOf(b).split(/\s+/).slice(-1)[0];
+  // A person's partner pays, or a company pays from a holding account: the
+  // amount agrees and the name doesn't, which is the case the sheet flags.
+  const BIZ = /\b(dental|inc|ltd|condo|condominiums|property|management|group|clinic|church|school|corp|co)\b/i;
+  const sender = BIZ.test(nameOf(b))
+    ? nameOf(b).split(/\s+/).filter((w) => !BIZ.test(w)).map((w) => w[0]).join('').toUpperCase() + ' HOLDINGS LTD'
+    : 'PAT ' + upper(nameOf(b).split(/\s+/).slice(-1)[0]);
   etInbox.items = [
     {
       id: 'demo-et-1', receivedAt: now - 52 * 60000,
@@ -96,8 +101,8 @@ function seedDemo() {
     },
     {
       id: 'demo-et-2', receivedAt: now - 9 * 60000,
-      subject: `INTERAC e-Transfer: PAT ${upper(last)} sent you money.`,
-      body: `Hi Jordan,\nPAT ${upper(last)} sent you $${due(b)} (CAD) and the money has been automatically deposited into your bank account.`
+      subject: `INTERAC e-Transfer: ${sender} sent you money.`,
+      body: `Hi Jordan,\n${sender} sent you $${due(b)} (CAD) and the money has been automatically deposited into your bank account.`
     }
   ];
 }

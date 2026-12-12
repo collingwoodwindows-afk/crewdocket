@@ -63,6 +63,7 @@
     settleEmail(row.src, status, row.match?.id ?? null);
   }
   let etSetup = $state(false);
+  let etShowPaste = $state(false);
   let etCopied = $state(false);
   $effect(() => { if (open && etInbox.link == null) loadLink(); });
   async function etMakeScript() {
@@ -167,8 +168,11 @@
           Nothing is written until you mark a row paid.
         {/if}
       </p>
+      {#if etEmails.length && !etShowPaste}
+        <button class="et-link et-paste-more" type="button" onclick={() => (etShowPaste = true)}>Paste another email</button>
+      {:else}
       <label class="et-field">
-        <span class="et-label">{etEmails.length ? 'Paste more emails (optional)' : 'Pasted emails'}</span>
+        <span class="et-label">{etEmails.length ? 'Paste another email' : 'Pasted emails'}</span>
         <textarea
           class="et-input"
           bind:value={etBlob}
@@ -180,6 +184,7 @@
           placeholder="INTERAC e-Transfer: Jane Doe sent you money…"
         ></textarea>
       </label>
+      {/if}
 
       {#if etBlob.trim() && !etEmails.length && etRows.length === 0}
         <p class="et-none">Nothing in that text reads as a deposit. Paste the full notification email, subject line included.</p>
@@ -198,9 +203,9 @@
             <li class="et-row" class:et-row-done={settled}>
               <span class="et-who">
                 <span class="et-name">{row.name || 'Name not read'}</span>
-                <span class="et-why">{#if row.src}<span class="et-tag">Gmail{row.at ? ' · ' + timeAgo(row.at) : ''}</span> {/if}{row.why}</span>
+                <span class="et-why">{#if row.src}<span class="et-tag">From Gmail{row.at ? ', ' + timeAgo(row.at) : ''}</span>{/if}{row.why}</span>
               </span>
-              <span class="et-amt">{row.amount == null ? '—' : money(row.amount)}</span>
+              <span class="et-amt">{row.amount == null ? '—' : moneyExact(row.amount)}</span>
               <span class="et-verdict">
                 <i class="rs-dot" data-tone={row.confidence === 'exact' ? 'green' : row.confidence === 'none' ? 'cold' : 'amber'} aria-hidden="true"></i>
                 {row.confidence === 'exact' ? 'Exact' : row.confidence === 'amount' ? 'Amount only' : row.confidence === 'name' ? 'Name only' : row.confidence === 'multiple' ? 'Several' : 'No match'}
@@ -226,6 +231,13 @@
   </Modal>
 
 <style>
+  /* These two lived in the old Invoices page's styles and did not come along
+     when the sheet moved to Money, so the sheet had no spacing and no dots. */
+  .et { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+  .rs-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ink-4); }
+  .rs-dot[data-tone="green"] { background: var(--green); }
+  .rs-dot[data-tone="amber"] { background: var(--amber, #d97706); }
+  .rs-dot[data-tone="cold"] { background: var(--ink-4); }
   .et-lede { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
   .et-field { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
   .et-label { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
@@ -256,8 +268,9 @@
   .et-setup { display: flex; flex-direction: column; gap: var(--s-3); font-size: var(--t-sm); color: var(--ink-1); }
   .et-setup ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--s-2); line-height: 1.45; }
   .et-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 96px; }
-  .et-tag { display: inline-block; font-weight: 600; color: var(--accent-ink, var(--ink-2)); }
+  .et-tag { display: block; margin-bottom: 2px; font-weight: 600; color: var(--accent-ink, var(--ink-2)); }
   .et-quiet { color: var(--ink-3); }
+  .et-paste-more { align-self: flex-start; padding: 0; color: var(--accent-ink, var(--ink-2)); }
   .et-none { font-size: var(--t-sm); color: var(--ink-3); }
   .et-head {
     display: flex;
