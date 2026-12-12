@@ -479,7 +479,7 @@
   import { parseMessage, highlightSegments, draftReply, claimsPaid } from './smartParse.js';
   import { navigate } from '../router.svelte.js';
   import { answerFor } from '../serviceFacts.js';
-  import { store, patchData, updateInvoice, addClientKnowledge, rescheduleJob, canManage } from '../store.svelte.js';
+  import { store, patchData, updateInvoice, addClientKnowledge, rescheduleJob, updateJob, canManage } from '../store.svelte.js';
   import { isInvoicePaid, isJobDone } from '../pay.js';
   import { openJob, openLead, openClient, openCampaign, openInvoice } from '../drills.svelte.js';
   // The campaign layer, READ-ONLY. `outcomeMeta` is how a surface asks what a
@@ -1299,7 +1299,10 @@
       c.dateISO >= todayISO() &&
       !(ctxClient && store.jobs.some(j => j.clientId === ctxClient.id && j.date === c.dateISO && j.status !== 'cancelled'))
     ).slice(0, 2);
-    if (viable.length && ctxClient) return { kind: 'book', msgId: last.id, cands: viable };
+    // A booking ask from a client who ALREADY has a visit coming: the likely
+    // meaning is "move it", and Book alone made a second job (Wendy asked for
+    // Thursday while her Dec 21 visit stood). Offer the move first.
+    if (viable.length && ctxClient) return { kind: 'book', msgId: last.id, cands: viable, job: upcomingJob && !viable.some(c => c.dateISO === upcomingJob.date) ? upcomingJob : null };
     if (viable.length && activeThread.matchedKind === 'lead') return { kind: 'lead', msgId: last.id, cands: viable };
     if (newFacts && newFacts.msgId === last.id) return { kind: 'facts', msgId: last.id };
     return null;
@@ -1508,6 +1511,21 @@
     } finally {
       moving = false;
     }
+  }
+  // Move from a booking ask: same write as a reschedule, then the reply that
+  // is owed sits in the composer as an unsent draft.
+  async function moveFromBook(job, cand, msgId) {
+    if (!job || !cand || moving) return;
+    await moveUpcoming(job, cand, msgId);
+    if (store.jobs.find(j => j.id === job.id)?.date !== cand.dateISO) return;
+    // The slot is the one the client named, so nobody needs to ask them again.
+    try { await updateJob(job.id, { status: 'confirmed' }); } catch (_) {}
+    const first = greetClient(ctxClient, activeThread?.matchedName);
+    const when = relativeDay(cand.dateISO) + (cand.time ? ' at ' + fmtTime(cand.time) : '');
+    const text = toGsm7(`Hi ${first}, done, I've moved your visit to ${when}. See you then!`);
+    setCompose(text, 'sms');
+    draftInserted = text;
+    draftInsertedFor = comms.activeThreadId;
   }
   // Payment promise — same write ThreadIntel's logPromise does: stamp the
   // promised date on the invoice, nothing else moves. No dismissal — the
@@ -2518,12 +2536,22 @@
         <div class="suggest" role="status">
           <span class="suggest-eye"><Icon name={suggestion.kind === 'confirm' ? 'check' : (suggestion.kind === 'promise' || suggestion.kind === 'paid') ? 'dollar' : suggestion.kind === 'facts' ? 'pin' : suggestion.kind === 'lead' ? 'leads' : suggestion.kind === 'cancel' ? 'close' : 'calendar'} size={11} /></span>
           {#if suggestion.kind === 'book'}
+            {#if suggestion.job}
+              <span class="suggest-text">Already booked {relativeDay(suggestion.job.date)} —</span>
+              <button class="suggest-act primary" type="button" disabled={moving} onclick={() => moveFromBook(suggestion.job, suggestion.cands[0], suggestion.msgId)}>
+                <Icon name="jobs" size={11} /> {moving ? 'Moving…' : 'Move ' + relativeDay(suggestion.job.date) + ' → ' + suggestion.cands[0].label}
+              </button>
+              <button class="suggest-act" type="button" onclick={() => bookCandidate(suggestion.cands[0], suggestion.msgId)}>
+                <Icon name="jobs" size={11} /> Book as new
+              </button>
+            {:else}
             <span class="suggest-text">{ctxClient?.name?.split(' ')[0] || 'They'} mentioned a time —</span>
             {#each suggestion.cands as c (c.dateISO + (c.time || ''))}
               <button class="suggest-act primary" type="button" onclick={() => bookCandidate(c, suggestion.msgId)}>
                 <Icon name="jobs" size={11} /> Book {c.label}
               </button>
             {/each}
+            {/if}
           {:else if suggestion.kind === 'confirm'}
             <span class="suggest-text">Sounds like a yes —</span>
             <button class="suggest-act primary" type="button" onclick={() => confirmUpcoming(suggestion.job, suggestion.msgId)}>

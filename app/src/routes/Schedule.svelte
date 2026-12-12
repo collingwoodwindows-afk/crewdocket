@@ -211,12 +211,16 @@
   const go = (n) => { offset += n; picked = isoOffsetDays(todayISO(), offset * 7); };
   const pickedJobs = $derived(jobsOn(picked));
   import JobsReview from '../lib/JobsReview.svelte';
-  import { dueSeries, bookTarget, freqLabel } from '../lib/recurring.js';
+  import { dueSeries, bookTarget, freqLabel, effectiveSeries } from '../lib/recurring.js';
   import { bookSeriesOccurrence } from '../lib/store.svelte.js';
   import { actionFailed } from '../lib/firestore.js';
   // Regulars due: standing plans whose next visit is within two weeks (or
   // overdue) and not booked yet. One tap books the visit on the plan's day.
-  const due = $derived(isAdmin ? dueSeries(store.recurringSeries || [], 14) : []);
+  // Read through effectiveSeries, as Today, Calendar, Clients and the client
+  // drill already do: a visit booked by hand covers the plan. Without it this
+  // card listed every regular whose next visit was ALREADY on the calendar
+  // (all three in the sample book) and Book made a second job the same day.
+  const due = $derived(isAdmin ? dueSeries((store.recurringSeries || []).map((s) => effectiveSeries(s, store.jobs || [])), 14) : []);
   let dueAll = $state(false);
   let bookingId = $state(null);
   const clientName = (id) => (store.clients || []).find((c) => c.id === id)?.name || 'Client';

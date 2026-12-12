@@ -618,7 +618,9 @@
 
   // Current nav entry for the topbar breadcrumb (group / page).
   const currentNavItem = $derived(
-    nav.find(n => isActive(n.path)) || null
+    // `also` too, as the tab bar does: /jobs and /calendar light the Schedule
+    // tab, and the topbar named nothing on them (just "• Sample").
+    nav.find(n => isActive(n.path)) || nav.find(n => (n.also || []).some((p) => isActive(p))) || null
   );
 
   // Pages in no nav array (reachable via the more-sheet / palette only)
