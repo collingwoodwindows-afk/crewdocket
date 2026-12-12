@@ -30,6 +30,7 @@ const { phoneKey } = require('./lib/leads.js');
 const { catalogForAi } = require('./lib/aiquote.js');
 const H = require('./lib/http.js');
 const { sendPush, PUSH_SECRETS } = require('./push-fns.js');
+const W = require('./lib/listener-watch.js');
 
 const { defineString } = require('firebase-functions/params');
 const PLATFORM_ADMIN_UIDS = defineString('PLATFORM_ADMIN_UIDS', { default: '' });
@@ -99,7 +100,7 @@ exports.ambientPair = onCall(async (request) => {
   const expiresAt = Date.now() + CODE_MS;
   await db().doc(`ambientCodes/${sha(code)}`).set({ org: me.org, uid: request.auth.uid, expiresAt, expireAt: new Date(expiresAt) });
   const devices = (await db().collection('ambientDevices').where('org', '==', me.org).get()).docs
-    .map((d) => ({ label: d.get('label') || 'Android phone', lastSeen: Number(d.get('lastSeen')) || 0 }));
+    .map((d) => ({ label: d.get('label') || 'Android phone', lastSeen: Number(d.get('lastSeen')) || 0, health: d.get('beats') === true ? (d.get('health') || 'ok') : null }));
   return { ok: true, code, expiresAt, devices };
 });
 
@@ -133,7 +134,10 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
   if (await rateLimited('ambientIngest', devRef.id, { windowMs: 3600000, max: 240 })) return sendJson(res, 429, { error: 'Slow down.' });
 
   const items = AM.cleanItems(req.body?.items);
-  devRef.update({ lastSeen: Date.now() }).catch(() => {});
+  // A beat (the Mac, every 15 minutes, no messages) says how the listener is
+  // doing; ambientWatch tells the owner when the beats stop.
+  const beat = W.cleanBeat(req.body?.beat);
+  devRef.update(beat ? W.beatUpdate(dev.data() || {}, beat, Date.now()) : { lastSeen: Date.now() }).catch(() => {});
   if (!items.length) return sendJson(res, 200, { ok: true, picked: 0 });
 
   // Group by conversation and keep each conversation's recent history.
@@ -236,6 +240,28 @@ exports.ambientDigest = onSchedule({ schedule: '0 12,17 * * *', timeZone: 'Ameri
   }
 });
 
+// The watch: every 15 minutes, look at each listener that sends beats (the
+// Mac) and push the owner once when it stops, can't read Messages, or has
+// been left paused, and once more when it's back. Firestore reads only, no AI.
+// A push held by quiet hours is not marked as told, so it goes out in the morning.
+exports.ambientWatch = onSchedule({ schedule: 'every 15 minutes', timeZone: 'America/Toronto', secrets: [...PUSH_SECRETS] }, async () => {
+  const snap = await db().collection('ambientDevices').where('beats', '==', true).get();
+  const now = Date.now();
+  for (const d of snap.docs) {
+    const dev = d.data() || {};
+    const say = W.decide(dev, now);
+    if (!say || !dev.org) continue;
+    try {
+      const r = await sendPush(dev.org, 'lead', say.title, say.body, { id: 'listener:' + d.id.slice(0, 12), url: '/#/tell' }, { budgetMs: 4000 });
+      if (r && r.quiet > 0 && !r.sent) continue;
+      await d.ref.update(say.kind === 'back' ? { alerted: FieldValue.delete() } : { alerted: say.kind, alertedAt: now });
+      logger.info('ambientWatch', { org: dev.org, kind: say.kind, sent: r && r.sent });
+    } catch (e) {
+      logger.warn('ambientWatch: skipped', { org: dev.org, err: e && e.message });
+    }
+  }
+});
+
 // The test bench (platform admins only): runs the engine over the written
 // cases in eval/ambient-cases.js and keeps each scorecard, so every change to
 // the prompt or the model is measured before it reaches a real conversation.
@@ -282,7 +308,7 @@ exports.ambientBrain = onCall(async (request) => {
   }));
   return {
     live: meta.get('live') === true,
-    devices: devs.docs.map((d) => ({ label: d.get('label') || 'Device', lastSeen: Number(d.get('lastSeen')) || 0 })),
+    devices: devs.docs.map((d) => ({ label: d.get('label') || 'Device', lastSeen: Number(d.get('lastSeen')) || 0, health: d.get('beats') === true ? (d.get('health') || 'ok') : null })),
     threads,
     bench: bSnap.docs.map((d) => { const b = d.data(); return { at: b.at, model: b.model, card: b.card }; })
   };

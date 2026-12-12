@@ -34,6 +34,17 @@ enum Api {
         return status
     }
 
+    /// The 15-minute check-in: no messages, just how the listener is doing.
+    /// CrewDocket pushes the owner if these stop or say Messages can't be read.
+    @discardableResult
+    static func beat(health: String) -> Int {
+        guard let t = token else { return 401 }
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let (status, _) = post("\(base)/ingest", ["items": [Any](), "beat": ["health": health, "version": version]], token: t)
+        if status == 401 { forget() }
+        return status
+    }
+
     private static func post(_ url: String, _ json: [String: Any], token: String?) -> (Int, [String: Any]) {
         guard let u = URL(string: url), let data = try? JSONSerialization.data(withJSONObject: json) else { return (0, [:]) }
         var req = URLRequest(url: u, timeoutInterval: 45)
