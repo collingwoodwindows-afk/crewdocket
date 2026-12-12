@@ -319,6 +319,7 @@ exports.ambientPair = require('./ambient-fns.js').ambientPair;
 exports.ambientClaim = require('./ambient-fns.js').ambientClaim;
 exports.ambientIngest = require('./ambient-fns.js').ambientIngest;
 exports.ambientDigest = require('./ambient-fns.js').ambientDigest;
+exports.ambientWatch = require('./ambient-fns.js').ambientWatch;
 exports.ambientBench = require('./ambient-fns.js').ambientBench;
 exports.ambientBrain = require('./ambient-fns.js').ambientBrain;
 

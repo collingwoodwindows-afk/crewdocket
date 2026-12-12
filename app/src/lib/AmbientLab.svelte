@@ -63,7 +63,7 @@
   {#if error}<p class="pf-err">{error}</p>{/if}
   {#if data}
     <p class="muted">{data.live ? 'Cards and urgent buzzes are on.' : 'Shadow: every conversation is judged and kept here, nothing is shown to you yet.'}
-      {#each data.devices as d}<span class="dev">{d.label} · seen {ago(d.lastSeen)}</span>{/each}</p>
+      {#each data.devices as d}<span class="dev" class:warn={d.health && d.health !== 'ok'}>{d.label} · seen {ago(d.lastSeen)}{#if d.health === 'no-disk-access'} · can't read Messages{:else if d.health === 'error'} · read error{:else if d.health === 'paused'} · paused{:else if d.health === 'ok'} · checking in{/if}</span>{/each}</p>
 
     {#if run || data.bench.length}
       {@const c = (run || data.bench[0]).card}
@@ -151,6 +151,7 @@
   .mode { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; background: var(--bg-2, #eef0ef); color: var(--ink-2); }
   .mode[data-live='true'] { background: color-mix(in srgb, var(--ok, #047857) 14%, transparent); color: var(--ok, #047857); }
   .dev { margin-left: 10px; color: var(--ink-3); }
+  .dev.warn { color: var(--warning); }
   .bench { border: 1px solid var(--line); border-radius: 12px; padding: var(--s-4); display: grid; gap: var(--s-3); }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--s-3); }
   .kpis b { display: block; font-family: var(--font-display); font-size: 26px; font-weight: 650; letter-spacing: -0.03em; color: var(--ink-0); }

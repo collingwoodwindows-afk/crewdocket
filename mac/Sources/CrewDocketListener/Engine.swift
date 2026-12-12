@@ -40,10 +40,20 @@ final class Engine {
         set { defaults.set(newValue, forKey: "paused") }
     }
 
+    private var lastBeat = Date.distantPast
+    let beatSeconds: TimeInterval = 15 * 60
+
+    /// Every 15 minutes, tell CrewDocket the listener is alive and how it is doing.
+    private func beatIfDue(_ health: String) {
+        guard Date().timeIntervalSince(lastBeat) >= beatSeconds else { return }
+        lastBeat = Date()
+        Api.beat(health: health)
+    }
+
     /// Called every 15 seconds.
     func tick() {
         guard Api.token != nil else { onStatus?("Not paired yet"); return }
-        if paused { onStatus?("Paused"); return }
+        if paused { onStatus?("Paused"); beatIfDue("paused"); return }
         do {
             if lastRowID == 0 { lastRowID = try db.maxRowID() }   // start from now, never the past
             let fresh = try db.messages(after: lastRowID)
@@ -53,10 +63,13 @@ final class Engine {
             }
             try flushQuiet()
             onStatus?(statusLine())
+            beatIfDue("ok")
         } catch MessagesDB.Failure.noAccess {
             onStatus?("Needs Full Disk Access")
+            beatIfDue("no-disk-access")
         } catch {
             onStatus?("Can't read Messages: \(error)")
+            beatIfDue("error")
         }
     }
 
