@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import { money, moneyCents, todayISO, isoOffsetDays, invoiceDue, invoiceBalance, stampMs } from '../lib/format.js';
   import { isInvoicePaid } from '../lib/pay.js';
   import { store, scopedInvoices, canManage, isAdminView } from '../lib/store.svelte.js';
@@ -8,7 +9,12 @@
   import Icon from '../lib/Icon.svelte';
   import { QUICK_ITEMS } from '../lib/quickAdd.js';
   import ETransferMatch from '../lib/ETransferMatch.svelte';
+  import { etInbox, watchEtInbox } from '../lib/etransferInbox.svelte.js';
+  import { route } from '../lib/router.svelte.js';
   let etOpen = $state(false);
+  // Deposits Gmail forwarded wait here; a push about one lands on ?etransfer=1.
+  $effect(() => { if (canManage() && store.loadState !== 'loading') return untrack(watchEtInbox); });
+  $effect(() => { if (route.query?.etransfer === '1' && canManage()) etOpen = true; });
 
   const isAdmin = $derived(canManage());
   // Void / deleted bills are not money owed or earned.
@@ -103,7 +109,7 @@
     {#if isAdmin}
       <div class="hero-acts">
         <button class="btn" onclick={() => (searchOpen = true)}><Icon name="search" size={16} />All invoices</button>
-        <button class="btn" onclick={() => (etOpen = true)} title="Paste the Interac notification emails and match them to open invoices"><Icon name="inbox" size={16} />Match e-transfers</button>
+        <button class="btn" onclick={() => (etOpen = true)} title="Match Interac e-Transfers to open invoices"><Icon name="inbox" size={16} />Match e-transfers{#if etInbox.items.length}<span class="cnt" aria-label="{etInbox.items.length} waiting">{etInbox.items.length}</span>{/if}</button>
         <button class="btn" onclick={() => (chaseOpen = true)}><Icon name="clock" size={16} />Chase queue</button>
         <button class="btn p" onclick={newInvoice}><Icon name="plus" size={16} />New invoice</button>
       </div>
@@ -213,6 +219,11 @@
 <InvoiceSearch bind:open={searchOpen} />
 
 <style>
+  .cnt {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+    margin-left: 6px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1;
+    background: var(--accent-solid, #2563eb); color: #fff; font-variant-numeric: tabular-nums;
+  }
   .m-st { display: none; font-style: normal; }
   .m-st.late { color: var(--v2-warn, #b45309); font-weight: 600; }
   @media (max-width: 720px) { :global(.v2) .m-pill { display: none !important; } .m-st { display: inline; } }

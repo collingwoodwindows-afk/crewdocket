@@ -26,6 +26,7 @@ service cloud.firestore {
     match /invites/{code} { allow read, write: if false; }
     match /rateLimits/{id} { allow read, write: if false; }
     match /ambientDevices/{h} { allow read, write: if false; }
+    match /etransferInboxes/{h} { allow read, write: if false; }
     match /ambientCodes/{c} { allow read, write: if false; }
     // Texting: which business a number belongs to, each business's Twilio
     // subaccount, and send claims. Server-only (functions/texting-fns.js).
@@ -187,6 +188,16 @@ service cloud.firestore {
         allow update: if manager(o)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'handledAt'])
           && request.resource.data.status in ['done', 'dismissed'];
+        allow create, delete: if false;
+      }
+      // E-transfer notification emails the owner's Gmail forwarded (functions
+      // etransferInbound). The office reads them into the matcher and may only
+      // mark one matched or dismissed; what the email said is never rewritten.
+      match /etransferInbox/{d} {
+        allow read: if manager(o);
+        allow update: if manager(o)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'handledAt', 'invoiceId'])
+          && request.resource.data.status in ['matched', 'dismissed'];
         allow create, delete: if false;
       }
       match /threads/{t} {

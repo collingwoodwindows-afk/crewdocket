@@ -10,6 +10,8 @@
   import { actionFailed } from './firestore.js';
   import Modal from './Modal.svelte';
   import Icon from './Icon.svelte';
+  import { etInbox, emailText, settleEmail, loadLink, makeScript, disconnect } from './etransferInbox.svelte.js';
+  import { timeAgo } from './format.js';
 
   let { open = $bindable(false) } = $props();
   const nameOf = (inv) => {
@@ -44,11 +46,33 @@
         clientName: nameOf(i)
       }))
   );
+  // Emails Gmail forwarded, plus any settled from this sheet (kept so the row
+  // stays on screen as a receipt after its email leaves the waiting list).
+  let etKept = $state([]);
+  const etEmails = $derived([...etKept, ...etInbox.items.filter((e) => !etKept.some((k) => k.id === e.id))]);
   const etRows = $derived.by(() => {
-    const blob = etBlob.trim();
-    if (!blob) return [];
-    return matchDeposits(parseDeposits(blob), etOpenInvoices);
+    const fromMail = etEmails.flatMap((e) => parseDeposits(emailText(e)).map((d) => ({ ...d, src: e.id, at: e.receivedAt })));
+    const pasted = etBlob.trim() ? parseDeposits(etBlob.trim()) : [];
+    const all = [...fromMail, ...pasted].map((d, k) => ({ ...d, i: k }));
+    return all.length ? matchDeposits(all, etOpenInvoices) : [];
   });
+  function keepAndSettle(row, status) {
+    if (!row?.src) return;
+    const e = etInbox.items.find((x) => x.id === row.src);
+    if (e && status === 'matched') etKept = [...etKept, e];
+    settleEmail(row.src, status, row.match?.id ?? null);
+  }
+  let etSetup = $state(false);
+  let etCopied = $state(false);
+  $effect(() => { if (open && etInbox.link == null) loadLink(); });
+  async function etMakeScript() {
+    try { await makeScript(); etSetup = true; }
+    catch (e) { toast.error(e?.refused ? e.message : actionFailed('make the Gmail script', e)); }
+  }
+  async function etCopy() {
+    try { await navigator.clipboard.writeText(etInbox.script); etCopied = true; setTimeout(() => (etCopied = false), 2000); }
+    catch { toast.error('Copy did not work. Select the text and copy it.'); }
+  }
   const etSafe = $derived(etRows.filter(r => r.confidence === AUTO_SAFE && r.match && !etDone.has(r.match.id)));
 
   async function etMarkPaid(row) {
@@ -57,6 +81,7 @@
     try {
       if ((await markInvoicePaid(row.match.id, 'etransfer')) === false) return;
       etDone = new Set(etDone).add(row.match.id);
+      keepAndSettle(row, 'matched');
       toast.success('Invoice #' + row.match.num + ' marked paid by e-transfer');
     } catch (e) {
       toast.error(actionFailed('mark invoice #' + row.match.num + ' paid', e));
@@ -75,6 +100,7 @@
       for (const r of rows) {
         await markInvoicePaid(r.match.id, 'etransfer', { confirmed: true });
         done.add(r.match.id);
+        keepAndSettle(r, 'matched');
         n++;
       }
       toast.success('Marked ' + n + ' invoice' + (n === 1 ? '' : 's') + ' paid by e-transfer');
@@ -99,18 +125,54 @@
 
   <Modal bind:open title="E-transfers" size="lg">
     <div class="et">
+      {#if etInbox.link?.connected}
+        <div class="et-src">
+          <Icon name="inbox" size={16} />
+          <span class="et-src-text">
+            <b>{etInbox.items.length ? `${etInbox.items.length} e-Transfer${etInbox.items.length === 1 ? '' : 's'} from Gmail` : 'Gmail is connected'}</b>
+            <span>{etInbox.link.lastSeen ? 'Checked ' + timeAgo(etInbox.link.lastSeen) : 'Waiting for the first check'} · new ones show up here every 10 minutes</span>
+          </span>
+          <button class="et-link" type="button" onclick={() => disconnect().catch((e) => toast.error(actionFailed('disconnect Gmail', e)))} disabled={etInbox.busy}>Disconnect</button>
+        </div>
+      {:else if etInbox.link && etInbox.link.connected === false}
+        <div class="et-src et-src-offer">
+          <Icon name="inbox" size={16} />
+          <span class="et-src-text">
+            <b>Bring e-Transfers in by themselves</b>
+            <span>A small script in your own Gmail sends only Interac emails here. No more pasting.</span>
+          </span>
+          <button class="et-apply" type="button" onclick={etMakeScript} disabled={etInbox.busy}>{etInbox.busy ? 'Making it…' : 'Set up'}</button>
+        </div>
+      {/if}
+      {#if etSetup && etInbox.script}
+        <div class="et-setup">
+          <ol>
+            <li>Open <b>script.google.com</b> on a computer, signed in to the Gmail that gets your e-Transfers, and start a new project.</li>
+            <li>Paste this script over what's there and save.</li>
+            <li>Pick <b>setup</b> at the top, press Run, and allow it. That's it.</li>
+          </ol>
+          <textarea class="et-input et-code" readonly rows="5" value={etInbox.script}></textarea>
+          <button class="et-mark" type="button" onclick={etCopy}>{etCopied ? 'Copied' : 'Copy script'}</button>
+        </div>
+      {/if}
       <p class="et-lede">
-        Paste the Interac notification emails below — the whole block, in any
-        order. Each deposit is matched against the {etOpenInvoices.length} open
-        invoice{etOpenInvoices.length === 1 ? '' : 's'} by amount and by name.
-        Nothing is written until you mark a row paid.
+        {#if etInbox.items.length}
+          Each deposit is matched against the {etOpenInvoices.length} open
+          invoice{etOpenInvoices.length === 1 ? '' : 's'} by amount and by name.
+          Nothing is written until you mark a row paid.
+        {:else}
+          Paste the Interac notification emails below — the whole block, in any
+          order. Each deposit is matched against the {etOpenInvoices.length} open
+          invoice{etOpenInvoices.length === 1 ? '' : 's'} by amount and by name.
+          Nothing is written until you mark a row paid.
+        {/if}
       </p>
       <label class="et-field">
-        <span class="et-label">Pasted emails</span>
+        <span class="et-label">{etEmails.length ? 'Paste more emails (optional)' : 'Pasted emails'}</span>
         <textarea
           class="et-input"
           bind:value={etBlob}
-          rows="6"
+          rows={etEmails.length ? 2 : 6}
           inputmode="text"
           autocapitalize="none"
           autocorrect="off"
@@ -119,7 +181,7 @@
         ></textarea>
       </label>
 
-      {#if etBlob.trim() && etRows.length === 0}
+      {#if etBlob.trim() && !etEmails.length && etRows.length === 0}
         <p class="et-none">Nothing in that text reads as a deposit. Paste the full notification email, subject line included.</p>
       {:else if etRows.length > 0}
         <div class="et-head">
@@ -136,7 +198,7 @@
             <li class="et-row" class:et-row-done={settled}>
               <span class="et-who">
                 <span class="et-name">{row.name || 'Name not read'}</span>
-                <span class="et-why">{row.why}</span>
+                <span class="et-why">{#if row.src}<span class="et-tag">Gmail{row.at ? ' · ' + timeAgo(row.at) : ''}</span> {/if}{row.why}</span>
               </span>
               <span class="et-amt">{row.amount == null ? '—' : money(row.amount)}</span>
               <span class="et-verdict">
@@ -150,6 +212,8 @@
                   <button class="et-mark" type="button" onclick={() => etMarkPaid(row)} disabled={etBusy}>
                     Mark #{row.match.num} paid
                   </button>
+                {:else if row.src}
+                  <button class="et-mark et-quiet" type="button" onclick={() => keepAndSettle(row, 'dismissed')} title="Not a payment for an invoice here. Takes it off this list.">Dismiss</button>
                 {:else}
                   <span class="et-settled">—</span>
                 {/if}
@@ -180,6 +244,20 @@
     padding: var(--s-3);
   }
   .et-input:focus { outline: none; border-color: var(--accent-edge); }
+  .et-src {
+    display: flex; align-items: center; gap: var(--s-3);
+    padding: var(--s-3); border: 1px solid var(--panel-line); border-radius: var(--r-md);
+    background: var(--bg-1); color: var(--ink-2);
+  }
+  .et-src-offer { border-style: dashed; }
+  .et-src-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; font-size: var(--t-xs); line-height: 1.4; }
+  .et-src-text b { font-size: var(--t-sm); color: var(--ink-0); font-weight: 600; }
+  .et-link { appearance: none; background: none; border: 0; font: inherit; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); min-height: 44px; padding: 0 var(--s-2); cursor: pointer; }
+  .et-setup { display: flex; flex-direction: column; gap: var(--s-3); font-size: var(--t-sm); color: var(--ink-1); }
+  .et-setup ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--s-2); line-height: 1.45; }
+  .et-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 96px; }
+  .et-tag { display: inline-block; font-weight: 600; color: var(--accent-ink, var(--ink-2)); }
+  .et-quiet { color: var(--ink-3); }
   .et-none { font-size: var(--t-sm); color: var(--ink-3); }
   .et-head {
     display: flex;

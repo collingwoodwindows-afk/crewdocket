@@ -114,6 +114,13 @@
           }
         },
         {
+          "source": "/api/etransfer/inbound",
+          "function": {
+            "functionId": "etransferInbound",
+            "region": "us-central1"
+          }
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }

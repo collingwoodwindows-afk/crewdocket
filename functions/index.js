@@ -319,6 +319,8 @@ exports.ambientPair = require('./ambient-fns.js').ambientPair;
 exports.ambientClaim = require('./ambient-fns.js').ambientClaim;
 exports.ambientIngest = require('./ambient-fns.js').ambientIngest;
 exports.ambientDigest = require('./ambient-fns.js').ambientDigest;
+exports.etransferLink = require('./etransfer-fns.js').etransferLink;
+exports.etransferInbound = require('./etransfer-fns.js').etransferInbound;
 exports.ambientBench = require('./ambient-fns.js').ambientBench;
 exports.ambientBrain = require('./ambient-fns.js').ambientBrain;
 
