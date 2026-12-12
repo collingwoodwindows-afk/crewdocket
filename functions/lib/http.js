@@ -33,6 +33,28 @@ function cors(req, res, { headers = 'Content-Type' } = {}) {
   return false;
 }
 
+/**
+ * CORS for a public endpoint that any business's own website may post to —
+ * today only leadSubmit, whose credential is the form id in the body, not a
+ * cookie or a sign-in. Any https page may call in (an owner's site can live on
+ * any domain); no credentials are allowed, so a page can never act as a
+ * signed-in user. Plain http and opaque origins ('null') get no pass.
+ * Answers the preflight itself; returns true when it did.
+ */
+const PUBLIC_ORIGIN = /^https:\/\/[a-z0-9.-]+(:\d+)?$/i;
+function corsPublic(req, res) {
+  const origin = req.get('origin') || '';
+  if (PUBLIC_ORIGIN.test(origin) || ALLOWED_ORIGINS.has(origin) || (EMULATED && LOCAL_ORIGIN.test(origin))) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    res.set('Access-Control-Max-Age', '3600');
+  }
+  if (req.method === 'OPTIONS') { res.status(204).send(''); return true; }
+  return false;
+}
+
 function fail(res, status, error, extra = {}) {
   res.status(status).json({ ok: false, error, ...extra });
 }
@@ -63,4 +85,4 @@ function requireMember(request) {
   return { uid: request.auth.uid, org: t.org, role: t.role || 'cleaner', key: t.key || '', email: t.email || '' };
 }
 
-module.exports = { ALLOWED_ORIGINS, EMULATED, cors, fail, callerIp, makeRateLimited, requireMember };
+module.exports = { ALLOWED_ORIGINS, EMULATED, cors, corsPublic, fail, callerIp, makeRateLimited, requireMember };

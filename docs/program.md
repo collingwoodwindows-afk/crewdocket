@@ -205,3 +205,8 @@ Go-live, in order (one evening, ~1 hour):
 - Desktop app: desktop/ (Electron shell around app.crewdocket.com). `cd desktop && npm run dist` → dist/CrewDocket Setup 1.0.0.exe (unsigned: SmartScreen asks once).
 - PENDING Sam's OK: deploy textingAdoptNumber + leadReplyDraft, then move the CWC line +1 249-499-5255 from the master Twilio account into the business (`ops.mjs call textingAdoptNumber --as collingwoodwindows@gmail.com --data-file n.json` with {"number":"+12494995255"}). Until then CWC Pro still owns that line.
 - Old-schema orgs (12, companyName/wxLat fields) in the crewdocket project are leftovers from the pre-fork version; nothing reads them.
+
+## 2026-12-12 website forms (branch website-forms, not deployed)
+- leadSubmit now answers CORS for any https origin (lib/http.js corsPublic), so a business's own website form can post straight into its CrewDocket leads with its form id. No credentials are allowed; the form id, honeypot, fill time, per-IP and per-form limits still guard it. App endpoints keep the strict allow-list.
+- Wanted first by Collingwood Window Cleaning, Ontario Window Cleaning and Collingwood Exteriors, whose forms still go to Formspree email (and CWC's homepage still writes to the retired CWC Pro).
+- To ship: merge to main (CI deploys functions). Then each site posts { form, name, phone, email, address, services[], message, website:'', elapsedMs } to https://us-central1-crewdocket.cloudfunctions.net/leadSubmit.

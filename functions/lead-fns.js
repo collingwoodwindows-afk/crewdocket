@@ -20,7 +20,8 @@ const { defineString } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 const L = require('./lib/leads.js');
-const { cors, callerIp } = require('./lib/http.js');
+// Public CORS: a business's own website form (any domain) posts straight in.
+const { corsPublic, callerIp } = require('./lib/http.js');
 const { sendPush, PUSH_SECRETS } = require('./push-fns.js');
 
 const db = () => admin.firestore();
@@ -57,7 +58,7 @@ const MESSAGES = {
 };
 
 exports.leadSubmit = onRequest({ invoker: 'public', secrets: PUSH_SECRETS }, async (req, res) => {
-  if (cors(req, res)) return;
+  if (corsPublic(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ ok: false, code: 'method', message: 'POST only' });
   try {
     const ip = callerIp(req);

@@ -1,4 +1,5 @@
-// CORS for the public endpoints: the app's own pages may call in, nobody else.
+// CORS for the public endpoints: the app's own pages may call in, nobody else —
+// except the request form (leadSubmit), which any business's https site may post to.
 //
 //   node functions/test/http.test.cjs
 //
@@ -21,7 +22,7 @@ function load(emulated) {
   if (emulated) process.env.FUNCTIONS_EMULATOR = 'true'; else delete process.env.FUNCTIONS_EMULATOR;
   return require('../lib/http.js');
 }
-function call(H, origin, method = 'POST') {
+function call(H, origin, method = 'POST', fn = 'cors') {
   const headers = {};
   const res = {
     code: 200, sent: null,
@@ -30,7 +31,7 @@ function call(H, origin, method = 'POST') {
     send(b) { this.sent = b; return this; }
   };
   const req = { method, get: (h) => (h.toLowerCase() === 'origin' ? origin : '') };
-  const answered = H.cors(req, res);
+  const answered = H[fn](req, res);
   return { answered, headers, code: res.code };
 }
 
@@ -48,6 +49,23 @@ function call(H, origin, method = 'POST') {
   const pre = call(H, 'https://crewdocket.web.app', 'OPTIONS');
   ok(pre.answered && pre.code === 204, 'a preflight is answered and ends there');
   ok(H.EMULATED === false, 'production is not the emulator');
+}
+
+// ─── public form endpoint (leadSubmit): any owner's https website ────────
+{
+  const H = load(false);
+  for (const o of ['https://www.collingwoodwindowcleaning.ca', 'https://ontariowindowcleaning.ca', 'https://my-site.squarespace.com', 'https://crewdocket.com', 'https://example.com:8443']) {
+    const r = call(H, o, 'POST', 'corsPublic');
+    ok(r.headers['access-control-allow-origin'] === o && !r.answered, `${o} may post a request form`);
+    ok(!('access-control-allow-credentials' in r.headers), `${o} gets no credentials`);
+  }
+  for (const o of ['http://collingwoodwindowcleaning.ca', 'null', '', 'https://evil.example/path', 'javascript:alert(1)', 'https://a b.com']) {
+    const r = call(H, o, 'POST', 'corsPublic');
+    ok(!('access-control-allow-origin' in r.headers), `${o || '(no origin)'} gets no public pass`, JSON.stringify(r.headers));
+  }
+  const pre = call(H, 'https://www.collingwoodwindowcleaning.ca', 'OPTIONS', 'corsPublic');
+  ok(pre.answered && pre.code === 204, 'a public preflight is answered and ends there');
+  ok(!('access-control-allow-origin' in call(H, 'https://www.collingwoodwindowcleaning.ca').headers), 'the app endpoints still refuse outside websites');
 }
 
 // ─── emulator ───────────────────────────────────────────────────────────
