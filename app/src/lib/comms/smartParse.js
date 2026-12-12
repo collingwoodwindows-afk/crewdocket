@@ -904,6 +904,20 @@ export function best(parsed) {
 // reviewUrl (optional) is dropped into the praise reply so a thrilled
 // customer gets a one-tap Google-review link.
 // ─────────────────────────────────────────────────────────────────────
+// A customer saying the money already went: "sent the e-transfer", "just paid",
+// "it's done", "transferred it this morning". A promise ("I'll send it
+// friday") is NOT a claim, and neither is a question ("did you get it?" still
+// reads as a claim on purpose: they are telling us they sent it). Kept small
+// and literal; a miss falls back to the how-to-pay reply, which is merely
+// redundant, while a false hit would thank someone for money never sent.
+const PAID_CLAIM_RE = /\b(?:(?:just|already|i(?:'ve| have)?|we(?:'ve| have)?)\s+)?(?:sent|paid|e-?transferred|transferred|etransfered)\b(?![^.!?]*\b(?:tomorrow|tonight|later|friday|monday|tuesday|wednesday|thursday|saturday|sunday|next week)\b)/i;
+const PAID_PROMISE_RE = /\b(?:will|'ll|going to|gonna|can)\s+(?:send|pay|e-?transfer|transfer)\b/i;
+export function claimsPaid(text) {
+  const t = String(text || '');
+  if (!t.trim() || PAID_PROMISE_RE.test(t)) return false;
+  return PAID_CLAIM_RE.test(t);
+}
+
 export function draftReply(parsed, ctx = {}, atMs = Date.now()) {
   const name = (ctx.firstName || '').trim();
   const hi = name ? `Hi ${name}, ` : 'Hi, ';
@@ -989,6 +1003,14 @@ export function draftReply(parsed, ctx = {}, atMs = Date.now()) {
     return `${hi}thank you so much for thinking of us — we really appreciate the referral! Send their name and number and I'll reach out, or have them text this line anytime.`;
   }
   if (parsed.intent === 'payment') {
+    // "Just sent the e-transfer" is a payment that already happened. Answering
+    // it with how-to-pay instructions and "want me to resend it?" told a
+    // customer who had just paid that we hadn't noticed. ctx.body is the raw
+    // text; without it we cannot tell a claim from a question, so the old
+    // how-to-pay reply stays the fallback.
+    if (claimsPaid(ctx.body)) {
+      return `${hi}got it, thank you! I'll watch for it and send your receipt as soon as it lands.`;
+    }
     // Only what every business can do: how to pay is on the invoice page.
     return `${hi}thank you! How to pay is right on the invoice — e-transfer details and all. Want me to resend it?`;
   }

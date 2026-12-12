@@ -53,6 +53,14 @@
     // quickScheduleJob so a campaign's revenue is attributable at all — it
     // was accepted by the store and never passed by this sheet.
     campaignId = null,
+    // The customer named this exact day AND hour in their own text. When the
+    // operator books it unchanged the job is born confirmed: asking someone
+    // to confirm the time they just asked for is a wasted round trip.
+    confirmIfUnchanged = false,
+    // false = stay where the booking was made (the conversation), with a
+    // toast that can still open the job. The drill covering the thread hid
+    // the one thing left to do there: tell the customer they're booked.
+    openAfter = true,
     title = 'Schedule a job',
     subtitle = '',
     onscheduled = null,         // ({jobId}) => void
@@ -179,6 +187,20 @@
     return out;
   });
   const dateInWeek = $derived(dayChips.some((c) => c.iso === date));
+  // A day pulled from a text ("thursday") sat off the right edge of a phone,
+  // so the sheet opened with no visible day picked. Bring the picked chip
+  // into view whenever the day changes; the row scrolls, the page does not.
+  let dayRowEl = $state(null);
+  $effect(() => {
+    const d = date, row = dayRowEl;
+    if (!open || !row || !d) return;
+    requestAnimationFrame(() => {
+      const on = row.querySelector('.day.active');
+      if (!on) return;
+      const l = on.offsetLeft - row.offsetLeft, r = l + on.offsetWidth;
+      if (l < row.scrollLeft || r > row.scrollLeft + row.clientWidth) row.scrollLeft = Math.max(0, l - 12);
+    });
+  });
   const pickedDay = $derived.by(() => {
     if (!date) return null;
     const d = new Date(date + 'T12:00:00');
@@ -266,6 +288,8 @@
     if (!clientId)   { toast.error('Pick a customer first.'); return; }
     if (!date)       { toast.error('Pick a date');    return; }
     busy = true;
+    const wasAsked = !!(confirmIfUnchanged && suggestedDate && suggestedTime
+      && date === suggestedDate && time === suggestedTime);
     try {
       const id = await quickScheduleJob({
         clientId,
@@ -278,14 +302,20 @@
         soldBy,
         notes: note,
         campaignId,
+        confirmed: wasAsked,
         // Booked by the count (and the total still is that count): the
         // invoice bills it as "20 × $6.00".
         ...(perSvc && countSum != null && Number(total) === countSum ? { qty: parseFloat(String(count).replace(/,/g, '')), unitRate: Number(perSvc.rate), unit: perSvc.unit } : {})
       });
       // Say when, not what the screen is about to do ("opening job").
-      toast.success(`Booked · ${relativeDay(date)}${time ? ' at ' + fmtTime(time) : ''}`);
+      const said = `Booked · ${relativeDay(date)}${time ? ' at ' + fmtTime(time) : ''}`;
       open = false;
-      onscheduled?.({ jobId: id });
+      onscheduled?.({ jobId: id, date, time, confirmed: wasAsked });
+      if (!openAfter) {
+        toast.success(said, { actionLabel: 'Open job', action: () => openJob(id), duration: 6000 });
+        return;
+      }
+      toast.success(said);
       // Open the drill so admin can immediately tweak / confirm. Directly,
       // with no close-then-wait dance: openDrill swaps the slot atomically
       // (see the registry contract in drills.svelte.js), and a timer here
@@ -390,7 +420,7 @@
       <div class="qs-body" data-ovl="body" onscroll={(e) => { bodyScroll = e.currentTarget.scrollTop; }}>
         <div class="field">
           <span class="field-label" id="qs-day-label">Day</span>
-          <div class="day-row" role="group" aria-labelledby="qs-day-label">
+          <div class="day-row" role="group" aria-labelledby="qs-day-label" bind:this={dayRowEl}>
             {#each dayChips as c (c.iso)}
               <button type="button" class="day" class:active={date === c.iso} aria-pressed={date === c.iso} onclick={() => { date = c.iso; }}>
                 <span class="day-top">{c.top}</span><span class="day-sub num">{c.sub}</span>

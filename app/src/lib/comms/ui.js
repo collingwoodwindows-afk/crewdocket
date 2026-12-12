@@ -1270,6 +1270,7 @@ export function threadSignals(t, facts = {}, now = Date.now()) {
     isLead: t?.matchedKind === 'lead',
     isUnknown: !t?.matchedKind || t.matchedKind === 'unknown',
     insight: facts.insightKind || null,
+    paidClaim: !!facts.paidClaim,
     urgent: !!facts.urgent,
     bookable: !!facts.bookable,
     owed: Number(facts.owed) || 0,
@@ -1526,7 +1527,9 @@ export const RANK_RULES = Object.freeze([
     // Money is a reason to answer sooner, not a reason to jump the damage
     // report — capped at 250 so it can never own the top of the list.
     weight: (s) => (s.owed > 0 ? Math.min(250, 90 + Math.round(s.owed / 25)) : 0),
-    say: (s) => 'owes ' + (s.owedLabel || '$' + Math.round(s.owed))
+    // "just sent the e-transfer" from someone who owes: the row says what
+    // they said, so the owner goes to match it instead of chasing it.
+    say: (s) => (s.paidClaim ? 'says paid · ' : 'owes ') + (s.owedLabel || '$' + Math.round(s.owed))
   },
   {
     key: 'paid', tone: 'neutral', note: true,

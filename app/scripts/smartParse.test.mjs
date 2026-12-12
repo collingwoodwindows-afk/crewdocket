@@ -1,7 +1,7 @@
 // smartParse test suite — run: node v2/scripts/smartParse.test.mjs
 // Zero deps. Reference moment is fixed: Wednesday 2026-07-08 14:00 local.
 import {
-  parseMessage, best, highlightSegments, draftReply,
+  parseMessage, best, highlightSegments, draftReply, claimsPaid,
   threadInsight, setInsightTuningSource, INSIGHT_DEFAULTS
 } from '../src/lib/comms/smartParse.js';
 
@@ -801,6 +801,29 @@ win('until still surfaces as an availability window', 'we are home until 4', ['u
     && /tomorrow at 9am/i.test(clean);
   if (ok) pass++;
   else { fail++; failures.push({ name: 'draft:ambiguous date never proposes a day', got: { amb, clean } }); }
+}
+
+// ── A payment that already happened is thanked, not re-invoiced ──
+// "just sent the e-transfer" used to draft "How to pay is right on the
+// invoice ... want me to resend it?" to someone who had just paid.
+dr('payment claim is thanked', 'just sent the e-transfer for the invoice, thanks!', { firstName: 'Hana', body: 'just sent the e-transfer for the invoice, thanks!' }, ['Hana', 'receipt']);
+{
+  const r = draftReply(parseMessage('just sent the e-transfer', REF), { firstName: 'Hana', body: 'just sent the e-transfer' }, REF) || '';
+  if (!/how to pay|resend/i.test(r)) pass++; else { fail++; failures.push({ name: 'draft:payment claim never says how to pay', got: { r } }); }
+}
+for (const [txt, want] of [
+  ['just sent the e-transfer for the invoice, thanks!', true],
+  ['sent the e-transfer, gate code is 1234 next time', true],
+  ['paid!', true],
+  ['etransfer sent', true],
+  ["I'll send it friday", false],
+  ['will e-transfer tomorrow', false],
+  ['can I pay by e-transfer?', false],
+  ['how do I pay', false],
+  ['', false]
+]) {
+  if (claimsPaid(txt) === want) pass++;
+  else { fail++; failures.push({ name: 'claimsPaid ' + JSON.stringify(txt), want, got: claimsPaid(txt) }); }
 }
 
 console.log(`\nsmartParse: ${pass} passed, ${fail} failed\n`);

@@ -174,8 +174,16 @@
   });
 
   // Suppress "book" suggestions for dates that already have a job.
-  const candIsBooked = $derived(!!(cand && clientId != null &&
-    store.jobs.some(j => j.clientId === clientId && j.date === cand.dateISO)));
+  // Also suppress it once ANY job has been booked for this client since the
+  // text arrived: book Thursday, mark it done today, and the Thursday chip
+  // came back offering a second job off the same message.
+  const candIsBooked = $derived.by(() => {
+    if (!cand || clientId == null) return false;
+    const sentAt = thread?.lastMsgAt?.toMillis?.() ?? 0;
+    return store.jobs.some(j => j.clientId === clientId && j.status !== 'cancelled' && (
+      j.date === cand.dateISO ||
+      (sentAt && Date.parse(j.createdAt || j._createdAt || '') >= sentAt)));
+  });
 
   // Dismissal — keyed to the thread's last message so a NEW text resurfaces.
   let dismissedKey = $state(null);
@@ -425,7 +433,8 @@
       {#if insight && !dismissed}
         <div class="ti-suggest">
           <span class="ti-read">
-            {#if insight.kind === 'book' && cand}Mentions {cand.label}
+            {#if insight.kind === 'book' && cand && candIsBooked}Booked · reply owed
+            {:else if insight.kind === 'book' && cand}Mentions {cand.label}
             {:else if insight.kind === 'book'}Wants booking
             {:else if insight.kind === 'confirm'}Sounds like a yes
             {:else if insight.kind === 'reschedule'}Wants to move it

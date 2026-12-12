@@ -3614,7 +3614,7 @@ export async function omwJob(id, etaLabel = '') {
  * @throws if clientId or date is missing — a job with no date is invisible
  *         on every surface in the app.
  */
-export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2, cleaner = '', total = 0, service = '', soldBy = null, notes = '', quoteId = null, campaignId = null, qty = null, unitRate = null, unit = null }) {
+export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2, cleaner = '', total = 0, service = '', soldBy = null, notes = '', quoteId = null, campaignId = null, qty = null, unitRate = null, unit = null, confirmed = false }) {
   if (!clientId || !date) throw new Error('quickScheduleJob: clientId + date required');
   const nowIso = new Date().toISOString();
   const who    = viewerName();
@@ -3636,7 +3636,12 @@ export async function quickScheduleJob({ clientId, date, time = '09:00', dur = 2
       cleaner:      String(cleaner || ''),
       service:      String(service || c?.service || ''),
       total:        Number(total) || 0,
-      status:       'scheduled',
+      // CONFIRMED AT BIRTH when the customer named this exact slot in their
+      // own text ("can you do thursday at 9?"). Asking them to confirm a time
+      // they just asked for is a round trip nobody needs; the conversation
+      // offers a "you're booked" reply instead. The caller decides, and only
+      // passes it when the booked day and hour are the ones parsed.
+      status:       confirmed ? 'confirmed' : 'scheduled',
       payStatus:    'unpaid',
       paid:         false,
       payMethod:    '',

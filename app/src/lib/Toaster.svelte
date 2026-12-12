@@ -245,6 +245,15 @@
       top: calc(env(safe-area-inset-top, 0px) + 54px);
       bottom: auto;
     }
+    /* A phone conversation hides the tab bar and puts the composer on the
+       bottom edge, so the bottom anchor landed ON the composer and covered
+       the draft a toast had just written ("Booked · Open job" over "Hi
+       Wendy, you're booked…"). Same move as the keyboard: top edge, under
+       the conversation header. */
+    :global(body.comms-convo) .toaster {
+      top: calc(env(safe-area-inset-top, 0px) + 64px);
+      bottom: auto;
+    }
   }
   /* CARBON: flat near-opaque neutral fill — no blur (invisible at this
      alpha, and blur + the entry transform re-filters every frame), one

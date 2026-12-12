@@ -88,7 +88,7 @@
     // 5d). The run strip reuses it rather than inventing a second one.
     shortAge
   } from '../lib/comms/ui.js';
-  import { threadInsight } from '../lib/comms/smartParse.js';
+  import { threadInsight, claimsPaid } from '../lib/comms/smartParse.js';
   import ThreadList from '../lib/comms/ThreadList.svelte';
   import ConversationPane from '../lib/comms/ConversationPane.svelte';
   import ContextRail from '../lib/comms/ContextRail.svelte';
@@ -926,6 +926,23 @@
   });
   const askedFor = (id) => askedByCampaign.get(id) || null;
 
+  // A job booked for this client after their newest text arrived means the
+  // text has been acted on: the row stops offering Book off the same words.
+  const jobsCreatedByClient = $derived.by(() => {
+    const m = new Map();
+    for (const j of store.jobs || []) {
+      if (j.status === 'cancelled') continue;
+      const at = Date.parse(j.createdAt || j._createdAt || '');
+      if (!Number.isFinite(at)) continue;
+      if (at > (m.get(j.clientId) || 0)) m.set(j.clientId, at);
+    }
+    return m;
+  });
+  function bookedSince(t) {
+    const sent = t.lastMsgAt?.toMillis?.() ?? 0;
+    return !!(sent && (jobsCreatedByClient.get(t.matchedId) || 0) >= sent);
+  }
+
   const inboxIntel = $derived.by(() => {
     // Live time, re-read on every tick: the tick itself runs up to 30s
     // behind the row's own clock, so "waiting 4h" sat beside "5h".
@@ -963,9 +980,12 @@
         owedLabel: '',
         jobInDays,
         jobLabel: job ? jobWord(job.date) : '',
-        insightKind: insight?.kind || null,
+        // Booked since the text came in: the ask is answered, so the row
+        // stops saying "wants a booking" and the job chip takes over.
+        insightKind: (insight?.kind === 'book' && bookedSince(t)) ? null : (insight?.kind || null),
         urgent: !!insight?.urgent,
-        bookable: !!insight?.cand,
+        bookable: !!insight?.cand && !bookedSince(t),
+        paidClaim: insight?.kind === 'payment' && t.lastMsgDirection === 'in' && claimsPaid(t.lastMsgPreview),
         // OPT-OUT, READ AT LAST — and read by the shared leaf, so the row and
         // the composer can never disagree about whether a number is blocked.
         optedOut: reach.blocked,
@@ -1018,8 +1038,8 @@
         campaign: member,
         // The two verbs the row can offer without opening the thread. Both
         // still need a human press — the covenant is not negotiable.
-        canBook: !!(isClient && insight?.cand),
-        bookCand: (isClient && insight?.cand) ? insight.cand : null,
+        canBook: !!(isClient && insight?.cand && !bookedSince(t)),
+        bookCand: (isClient && insight?.cand && !bookedSince(t)) ? insight.cand : null,
         confirmJob: (job && jobInDays !== null && jobInDays <= 2 &&
                      !['confirmed', 'done', 'completed'].includes(String(job.status || '').toLowerCase()))
                     ? job : null,

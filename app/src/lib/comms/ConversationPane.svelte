@@ -476,9 +476,10 @@
   // One haptic grammar for the whole app: 8ms threshold-cross, 10ms commit,
   // 12ms long-press mode entry.
   import { haptic, HAPTIC } from '../haptics.js';
-  import { parseMessage, highlightSegments, draftReply } from './smartParse.js';
+  import { parseMessage, highlightSegments, draftReply, claimsPaid } from './smartParse.js';
+  import { navigate } from '../router.svelte.js';
   import { answerFor } from '../serviceFacts.js';
-  import { store, patchData, updateInvoice, addClientKnowledge, rescheduleJob } from '../store.svelte.js';
+  import { store, patchData, updateInvoice, addClientKnowledge, rescheduleJob, canManage } from '../store.svelte.js';
   import { isInvoicePaid, isJobDone } from '../pay.js';
   import { openJob, openLead, openClient, openCampaign, openInvoice } from '../drills.svelte.js';
   // The campaign layer, READ-ONLY. `outcomeMeta` is how a surface asks what a
@@ -1279,16 +1280,28 @@
       if (cand) return { kind: 'promise', msgId: last.id, cand, invoice: oldestUnpaidInvoice };
     }
 
+    // "Just sent the e-transfer" with money owed → the e-transfer matcher, not
+    // a booking chip off "next time" and not a how-to-pay reply. Managers
+    // only: the matcher marks invoices paid.
+    if (p.intent === 'payment' && last.direction === 'in' && oldestUnpaidInvoice && canManage() && claimsPaid(last.body)) {
+      return { kind: 'paid', msgId: last.id, invoice: oldestUnpaidInvoice };
+    }
+
     // Date candidates → book. Skip anything already on the calendar for
-    // this client (non-invasive: never suggest what's already booked).
-    const viable = p.candidates.filter(c =>
+    // this client (non-invasive: never suggest what's already booked), and
+    // anything booked for them SINCE this text arrived: booking Thursday and
+    // then moving it left the Thursday chip offering a second job.
+    const sentAt = tsMs(last);
+    const bookedSince = !!(ctxClient && sentAt && store.jobs.some(j => j.clientId === ctxClient.id
+      && j.status !== 'cancelled' && Date.parse(j.createdAt || j._createdAt || '') >= sentAt));
+    const viable = bookedSince ? [] : p.candidates.filter(c =>
       c.confidence >= 0.5 &&
       c.dateISO >= todayISO() &&
       !(ctxClient && store.jobs.some(j => j.clientId === ctxClient.id && j.date === c.dateISO && j.status !== 'cancelled'))
     ).slice(0, 2);
-    if (!viable.length) return null;
-    if (ctxClient) return { kind: 'book', msgId: last.id, cands: viable };
-    if (activeThread.matchedKind === 'lead') return { kind: 'lead', msgId: last.id, cands: viable };
+    if (viable.length && ctxClient) return { kind: 'book', msgId: last.id, cands: viable };
+    if (viable.length && activeThread.matchedKind === 'lead') return { kind: 'lead', msgId: last.id, cands: viable };
+    if (newFacts && newFacts.msgId === last.id) return { kind: 'facts', msgId: last.id };
     return null;
   });
 
@@ -1323,7 +1336,8 @@
       jobTime: upcomingJob?.time,
       reviewUrl: reviewUrl(),  // praise → one-tap Google-review ask; '' off the house build
       serviceAnswer: stored?.answer || '',
-      campaignKeywords: hit
+      campaignKeywords: hit,
+      body: last.body
     }, tsMs(last));
   });
   // ═══════════════════════════════════════════════════════════════════════
@@ -1381,13 +1395,84 @@
   // inside its news window, else nothing — a wrong attribution is worse than
   // none, because it is how a campaign claims revenue it did not cause.
   let bookCampaignId = $state(null);
+  // The message the booking came from, and what it said about getting in.
+  // "Can you do thursday at 9? side gate will be open, dog is friendly" used
+  // to book Thursday at 9 and drop the rest on the floor: the crew arrived
+  // with an empty job note while the gate and the dog sat in a text nobody
+  // on site would read. The note is prefilled; the operator can still edit it.
+  let qsMsgId = $state(null);
+  let qsNote = $state('');
+  function notesFrom(p) {
+    const e = p?.entities;
+    if (!e) return '';
+    // A bare animal ("dog") reads as a stray word on a docket; say what it
+    // means to the crew.
+    const pets = (e.pets || []).map((x) => String(x).trim()).filter(Boolean)
+      .map((x) => /^(?:an?\s+|the\s+)?(?:dogs?|cats?|pets?)$/i.test(x) ? x.replace(/^(?:an?|the)\s+/i, '') + ' on site' : x);
+    const parts = [...(e.access || []), ...(e.presence || []), ...pets]
+      .map((x) => String(x).trim()).filter(Boolean);
+    const seen = new Set();
+    const lower = parts.map((x) => x.toLowerCase());
+    // "side gate" next to "side gate will be open" says it twice: keep the
+    // longer phrase, drop any part another part already contains.
+    const uniq = parts.filter((x, i) => {
+      const k = lower[i];
+      if (seen.has(k)) return false;
+      if (lower.some((o, j) => j !== i && o.length > k.length && o.includes(k))) return false;
+      seen.add(k); return true;
+    });
+    if (!uniq.length) return '';
+    const t = uniq.join(' · ');
+    return t[0].toUpperCase() + t.slice(1);
+  }
   function bookCandidate(cand, fromMsgId = null) {
     if (!ctxClient) return;
     bookCampaignId = attribution.replies.get(fromMsgId)?.campId ?? headCampaign?.id ?? null;
     qsDate = cand.dateISO;
     qsTime = cand.time || '';
+    qsMsgId = fromMsgId;
+    const msg = fromMsgId ? comms.activeMessages.find((m) => m.id === fromMsgId) : null;
+    qsNote = msg && msg.direction === 'in' ? notesFrom(parsedById.get(msg.id)) : '';
     qsOpen = true;
   }
+  // BOOKED → TELL THEM. The booking used to open the job sheet over the
+  // thread, whose loudest button was "Ask them to confirm": a text asking the
+  // customer to confirm the slot they had just asked for. Now the thread stays
+  // put and the composer holds the one reply that is actually owed. It is a
+  // DRAFT with the machine-draft mark; nothing is sent until a person presses
+  // send.
+  function onBooked({ date, time }) {
+    // No dismiss: the booking chip falls away on its own (bookedSince), and
+    // the gate and dog notes can still go on the client card.
+    const first = greetClient(ctxClient, activeThread?.matchedName);
+    const when = relativeDay(date) + (time ? ' at ' + fmtTime(time) : '');
+    const text = toGsm7(`Hi ${first}, you're booked for ${when}. See you then!`);
+    setCompose(text, 'sms');
+    draftInserted = text;
+    draftInsertedFor = comms.activeThreadId;
+  }
+
+  // Access and pet notes in the newest text that the client's card does not
+  // have yet. "gate code is 1234 for next time, and watch for the two dogs"
+  // was readable only by long-pressing the bubble; the bar now offers it.
+  const newFacts = $derived.by(() => {
+    if (!ctxClient || !activeThread) return null;
+    const msgs = comms.activeMessages.filter(m => m.direction !== 'note' && m.body);
+    const last = msgs[msgs.length - 1];
+    if (!last || last.direction !== 'in') return null;
+    const e = parsedById.get(last.id)?.entities;
+    if (!e) return null;
+    const norm = (x) => String(x || '').trim().toLowerCase();
+    const haveA = new Set((Array.isArray(ctxClient.access) ? ctxClient.access : []).map(norm));
+    const haveP = new Set((Array.isArray(ctxClient.pets) ? ctxClient.pets : []).map(norm));
+    const access = (e.access || []).filter((a) => !haveA.has(norm(a)));
+    const pets = (e.pets || []).filter((a) => !haveP.has(norm(a)));
+    if (!access.length && !pets.length) return null;
+    const label = access.some((a) => /code/i.test(a)) ? 'gate code'
+      : access.length && pets.length ? 'access + pet notes'
+      : access.length ? 'access note' : (pets.length > 1 ? 'pet notes' : 'pet note');
+    return { access, pets, label, msgId: last.id };
+  });
   async function confirmUpcoming(job, msgId) {
     try {
       await patchData((raw) => ({
@@ -2431,7 +2516,7 @@
              the latest text actually says. Dismiss and it stays gone for
              that message. -->
         <div class="suggest" role="status">
-          <span class="suggest-eye"><Icon name={suggestion.kind === 'confirm' ? 'check' : suggestion.kind === 'promise' ? 'dollar' : suggestion.kind === 'lead' ? 'leads' : suggestion.kind === 'cancel' ? 'close' : 'calendar'} size={11} /></span>
+          <span class="suggest-eye"><Icon name={suggestion.kind === 'confirm' ? 'check' : (suggestion.kind === 'promise' || suggestion.kind === 'paid') ? 'dollar' : suggestion.kind === 'facts' ? 'pin' : suggestion.kind === 'lead' ? 'leads' : suggestion.kind === 'cancel' ? 'close' : 'calendar'} size={11} /></span>
           {#if suggestion.kind === 'book'}
             <span class="suggest-text">{ctxClient?.name?.split(' ')[0] || 'They'} mentioned a time —</span>
             {#each suggestion.cands as c (c.dateISO + (c.time || ''))}
@@ -2478,13 +2563,25 @@
                 <Icon name="check" size={11} /> Log promise · {suggestion.cand.label}
               </button>
             {/if}
+          {:else if suggestion.kind === 'paid'}
+            <span class="suggest-text">{ctxClient?.name?.split(' ')[0] || 'They'} says it's sent —</span>
+            <button class="suggest-act primary" type="button" onclick={() => navigate('/money?etransfer=1')}>
+              <Icon name="dollar" size={11} /> Match payment
+            </button>
+          {:else if suggestion.kind === 'facts'}
+            <span class="suggest-text">New {newFacts?.label} in this text —</span>
           {:else if suggestion.kind === 'lead'}
             <span class="suggest-text">Lead mentioned {suggestion.cands[0].label} —</span>
             <button class="suggest-act primary" type="button" onclick={() => openLead(activeThread.matchedId)}>
               <Icon name="leads" size={11} /> Open lead to book
             </button>
           {/if}
-          {#if draftedReply}
+          {#if newFacts && newFacts.msgId === suggestion.msgId}
+            <button class="suggest-act" class:primary={suggestion.kind === 'facts'} type="button" onclick={() => saveFacts(newFacts)} title="Add to {ctxClient?.name || 'the client'}'s card so the crew sees it">
+              <Icon name="pin" size={11} /> Save to card
+            </button>
+          {/if}
+          {#if draftedReply && !(draftInsertedFor === comms.activeThreadId && compose.trim())}
             <button class="suggest-act" type="button" onclick={useDraft} title="Fill the composer with a written reply — you review + send">
               <Icon name="reply" size={11} /> Draft reply
             </button>
@@ -2529,7 +2626,7 @@
       <!-- One suggestion at a time: when a whole reply is already drafted
            above (Use it), the quick-reply chips would be a second, competing
            row of suggestions over the box. They come back once it's used. -->
-      {#if composeMode === 'sms' && !sendBlocked && !draftShowing && (smartReplies.length > 0 || smartRepliesForActive.length > 0)}
+      {#if composeMode === 'sms' && !sendBlocked && !draftShowing && !compose.trim() && (smartReplies.length > 0 || smartRepliesForActive.length > 0)}
         <div class="smart-replies">
           {#if smartReplies.length > 0}
             {#each smartReplies as r (r.key)}
@@ -2892,6 +2989,10 @@
   suggestedService={ctxClient?.service || ''}
   suggestedDate={qsDate}
   suggestedTime={qsTime}
+  suggestedNote={qsNote}
+  confirmIfUnchanged={!!qsTime}
+  openAfter={false}
+  onscheduled={onBooked}
   campaignId={bookCampaignId}
   title="Book from conversation"
   subtitle="Date and time pulled from the text — adjust anything before saving."

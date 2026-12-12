@@ -141,9 +141,11 @@ function buildDemoComms() {
     ]);
   }
   if (c3) {
-    threads.push(th(c3, 'client', 130, 'can we reschedule? something came up', 'in', 1));
+    // The e-transfer claim belongs to the client with the open invoice, so
+    // the demo runs the whole loop: "sent it" -> Match payment -> paid.
+    threads.push(th(c3, 'client', 130, 'sent the e-transfer, gate code is 1234 next time', 'in', 1));
     messages.set(threads[2].id, [
-      msg('in', 'can we reschedule? something came up - maybe friday morning instead?', 130)
+      msg('in', 'just sent the e-transfer for the invoice, thanks! gate code is 1234 for next time, and watch for the two dogs', 130)
     ]);
   }
   if (l1) {
@@ -162,9 +164,11 @@ function buildDemoComms() {
     ]);
   }
   if (c5 && c5 !== c1 && c5 !== c2 && c5 !== c3 && c5 !== c4) {
-    threads.push(th(c5, 'client', 70, 'sent the e-transfer, gate code is 1234 next time', 'in'));
+    // A reschedule from the client with a job coming up, so "move it" has
+    // something to move.
+    threads.push(th(c5, 'client', 70, 'can we reschedule? something came up', 'in', 1));
     messages.set(threads[threads.length - 1].id, [
-      msg('in', 'just sent the e-transfer for the invoice, thanks! gate code is 1234 for next time, and watch for the two dogs', 70)
+      msg('in', 'can we reschedule? something came up - maybe friday morning instead?', 70)
     ]);
   }
   const l2 = pick(leads, 1);
