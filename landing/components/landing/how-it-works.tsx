@@ -46,7 +46,7 @@ export function HowItWorks() {
                   {done ? (
                     <CheckCircle2 className="size-4 text-primary" aria-label="Done" />
                   ) : (
-                    <span className="size-4 rounded-full border-2 border-border" aria-label="Not done" />
+                    <span className="size-4 rounded-full border-2 border-border" role="img" aria-label="Not done" />
                   )}
                 </div>
               ))}
@@ -64,11 +64,11 @@ export function HowItWorks() {
           <Step n="03" title="Done = invoiced and paid" body="Before and after photos, provincial tax, and a one-tap Interac e-Transfer copy button.">
             <div className="grid grid-cols-2 gap-2">
               <figure className="relative overflow-hidden rounded-xl border border-border">
-                <Image src="/images/driveway-before.png" alt="Driveway before pressure washing" width={300} height={220} className="aspect-[4/3] object-cover" />
+                <Image src="/images/driveway-before.webp" alt="Driveway before pressure washing" width={300} height={220} className="aspect-[4/3] object-cover" />
                 <figcaption className="absolute left-1.5 top-1.5 rounded-md bg-background/90 px-1.5 py-0.5 text-[10px] font-medium">Before</figcaption>
               </figure>
               <figure className="relative overflow-hidden rounded-xl border border-border">
-                <Image src="/images/driveway-after.png" alt="Same driveway after pressure washing" width={300} height={220} className="aspect-[4/3] object-cover" />
+                <Image src="/images/driveway-after.webp" alt="Same driveway after pressure washing" width={300} height={220} className="aspect-[4/3] object-cover" />
                 <figcaption className="absolute left-1.5 top-1.5 rounded-md bg-background/90 px-1.5 py-0.5 text-[10px] font-medium">After</figcaption>
               </figure>
             </div>

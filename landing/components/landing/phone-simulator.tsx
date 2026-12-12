@@ -195,7 +195,7 @@ function UserMessage({ run }: { run: Run }) {
       <div className="ml-auto flex w-[78%] flex-col items-end gap-1 animate-rise">
         <div className="w-full overflow-hidden rounded-2xl rounded-br-md border border-border bg-background p-1.5 shadow-[0_1px_2px_rgb(15_23_42/0.06)]">
           <div className="rounded-xl bg-slate-100 p-2.5">
-            <div className="mb-2 flex items-center justify-between text-[9px] text-slate-500">
+            <div className="mb-2 flex items-center justify-between text-[9px] text-slate-600">
               <span className="font-semibold text-slate-700">Sarah K.</span>
               <span>Messages · 8:12 AM</span>
             </div>

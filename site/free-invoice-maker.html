@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://crewdocket.com/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=343876955d">
+  <link rel="stylesheet" href="/styles/site.css?v=e95dfad051">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What has to be on an invoice in Canada?","acceptedAnswer":{"@type":"Answer","text":"Your business name, the date, the customer, what you did and what it cost. Once you’re registered for GST/HST, the CRA also expects your business number (BN) on it, and the tax shown — for bigger invoices, as its own line. The CRA has the full list for each invoice size."}},{"@type":"Question","name":"Which tax do I charge?","acceptedAnswer":{"@type":"Answer","text":"Generally the tax of the province where the work is done. Pick it in the form and the right tax goes on — HST, GST, or GST and QST shown separately for Quebec. Not registered yet? Choose “No tax”."}},{"@type":"Question","name":"Is my information saved anywhere?","acceptedAnswer":{"@type":"Answer","text":"Only on this device, so the form remembers your business next time. Nothing is sent to CrewDocket or anyone else — the page can’t send data."}},{"@type":"Question","name":"How do I send it?","acceptedAnswer":{"@type":"Answer","text":"Tap Save as PDF (or Print and choose “Save as PDF”), then attach it to a text or email. In CrewDocket the invoice is a link your customer opens on their phone, with your e-transfer details and a pay-by-card button, and it marks itself paid."}}]}</script>
   <script src="/js/site.js?v=2d3aaa1d2a" defer></script>
   <script src="/js/hit.js?v=b6cd334132" defer></script>
@@ -181,7 +181,7 @@
     .inv-paper .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
     .inv-paper .totals .grand { border-top: 2px solid #111; margin-top: 4px; padding-top: 8px; font-weight: 700; font-size: 17px; }
     .inv-paper .notes { margin-top: 22px; white-space: pre-wrap; }
-    .inv-paper .made { margin-top: 30px; font-size: 11px; color: #999; text-align: center; }
+    .inv-paper .made { margin-top: 30px; font-size: 11px; color: #6b6b6b; text-align: center; }
     @media print {
       body { background: #fff !important; }
       body * { visibility: hidden; }
@@ -201,7 +201,7 @@
         <p>The office for crews who work outside. Made in Collingwood, Ontario.</p>
       </div>
       <nav class="foot-col" aria-label="Trades">
-        <h4>Trades</h4>
+        <h2 class="foot-h">Trades</h2>
         <ul>
           <li><a href="/window-cleaning-software">Window cleaning</a></li>
           <li><a href="/pressure-washing-software">Pressure washing</a></li>
@@ -215,7 +215,7 @@
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Product">
-        <h4>Product</h4>
+        <h2 class="foot-h">Product</h2>
         <ul>
           <li><a href="/#how">How it works</a></li>
           <li><a href="/#features">Features</a></li>
@@ -236,7 +236,7 @@
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Company">
-        <h4>Company</h4>
+        <h2 class="foot-h">Company</h2>
         <ul>
           <li><a href="https://app.crewdocket.com/#/signup?ref=site-footer">Start free</a></li>
           <li><a href="https://app.crewdocket.com/">Sign in</a></li>

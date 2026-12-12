@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn('w-fit text-sm font-medium tracking-[-0.005em] text-primary', className)}>{children}</p>
+    <p className={cn('w-fit text-sm font-medium tracking-[-0.005em] text-[oklch(0.46_0.115_163)]', className)}>{children}</p>
   )
 }
 
