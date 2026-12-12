@@ -326,7 +326,7 @@ ${INV_FAQ.map(([q, a]) => `        <details>\n          <summary>${esc(q)}</summ
     .inv-paper .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
     .inv-paper .totals .grand { border-top: 2px solid #111; margin-top: 4px; padding-top: 8px; font-weight: 700; font-size: 17px; }
     .inv-paper .notes { margin-top: 22px; white-space: pre-wrap; }
-    .inv-paper .made { margin-top: 30px; font-size: 11px; color: #999; text-align: center; }
+    .inv-paper .made { margin-top: 30px; font-size: 11px; color: #6b6b6b; text-align: center; }
     @media print {
       body { background: #fff !important; }
       body * { visibility: hidden; }

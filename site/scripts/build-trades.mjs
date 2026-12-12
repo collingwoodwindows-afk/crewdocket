@@ -370,13 +370,13 @@ export function footer() {
         <p>The office for crews who work outside. Made in Collingwood, Ontario.</p>
       </div>
       <nav class="foot-col" aria-label="Trades">
-        <h4>Trades</h4>
+        <h2 class="foot-h">Trades</h2>
         <ul>
 ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`).join('\n')}
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Product">
-        <h4>Product</h4>
+        <h2 class="foot-h">Product</h2>
         <ul>
           <li><a href="/#how">How it works</a></li>
           <li><a href="/#features">Features</a></li>
@@ -397,7 +397,7 @@ ${TRADES.map((t) => `          <li><a href="/${t.slug}">${esc(t.name)}</a></li>`
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Company">
-        <h4>Company</h4>
+        <h2 class="foot-h">Company</h2>
         <ul>
           <li><a href="https://app.crewdocket.com/#/signup?ref=site-footer">Start free</a></li>
           <li><a href="https://app.crewdocket.com/">Sign in</a></li>

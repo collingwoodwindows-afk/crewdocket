@@ -1,6 +1,6 @@
 /* Shared v2 screen kit: Today, Schedule, Money. Everything scoped under .v2. */
 .v2 { display: flex; flex-direction: column; gap: 20px; max-width: 1180px; padding: 32px 32px 48px; }
-.v2 .eyebrow { font-size: 12px; font-weight: 600; color: var(--v2-brand); text-transform: uppercase; letter-spacing: .09em; display: flex; align-items: center; gap: 8px; margin: 0; }
+.v2 .eyebrow { font-size: 12px; font-weight: 600; color: var(--v2-brand-ink); text-transform: uppercase; letter-spacing: .09em; display: flex; align-items: center; gap: 8px; margin: 0; }
 .v2 h1 { font-size: 36px; line-height: 1.08; letter-spacing: -.03em; font-weight: 600; margin: 8px 0 0; text-wrap: balance; color: var(--v2-ink); }
 .v2 h1 .m { color: var(--v2-mute); }
 .v2 h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; margin: 0; color: var(--v2-ink); }
@@ -26,7 +26,7 @@
 .v2 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--v2-line); background: var(--v2-bg); color: var(--v2-ink); border-radius: 11px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: 13px; box-shadow: var(--v2-sh1); transition: transform .12s, box-shadow .2s; white-space: nowrap; text-decoration: none; cursor: pointer; }
 .v2 .btn:hover { box-shadow: var(--v2-sh2); } .v2 .btn:active { transform: scale(.97); }
 .v2 .btn:disabled { opacity: .5; cursor: default; }
-.v2 .btn.p { background: var(--v2-brand); border-color: transparent; color: var(--v2-on-brand, #fff); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 20px -8px color-mix(in srgb, var(--v2-brand) 70%, transparent); }
+.v2 .btn.p { background: var(--v2-brand-ink); /* #047857: white text passes AA (5.5:1); --v2-brand alone is 3.8:1 */ border-color: transparent; color: var(--v2-on-brand, #fff); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 20px -8px color-mix(in srgb, var(--v2-brand) 70%, transparent); }
 .v2 .btn.ink { background: var(--v2-ink); border-color: var(--v2-ink); color: var(--v2-bg); }
 .v2 .btn.lg { padding: 13px 16px; border-radius: 14px; font-size: 14px; flex: 1; }
 .v2 .btn.ic { padding: 8px; width: 36px; height: 36px; }
@@ -57,7 +57,7 @@
 .v2 .stop b { font-size: 13px; font-weight: 600; color: var(--v2-ink); } .v2 .stop span:last-child { font-size: 12px; color: var(--v2-mute); }
 
 .v2 .next { display: flex; flex-direction: column; gap: 16px; }
-.v2 .tag { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--v2-brand); margin: 0; }
+.v2 .tag { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--v2-brand-ink); margin: 0; }
 .v2 .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--v2-brand); animation: v2pulse 1.8s infinite; }
 .v2 .who { display: flex; align-items: center; gap: 14px; }
 .v2 .who b { font-size: 20px; letter-spacing: -.02em; }
