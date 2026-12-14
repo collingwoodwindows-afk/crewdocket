@@ -1,13 +1,10 @@
 import { SiteHeader } from '@/components/landing/site-header'
-import { Hero } from '@/components/landing/hero'
-import { HowItWorks } from '@/components/landing/how-it-works'
-import { AskAnything } from '@/components/landing/ask-anything'
+import { DocketHero, TradesBand, ThreeCopies, DocketPricing, DocketFinalCta } from '@/components/landing/docket'
 import { ProductTour } from '@/components/landing/product-tour'
 import { ActionFeed } from '@/components/landing/action-feed'
 import { Compare } from '@/components/landing/compare'
-import { Pricing } from '@/components/landing/pricing'
 import { Faq } from '@/components/landing/faq'
-import { FinalCta, SiteFooter } from '@/components/landing/site-footer'
+import { SiteFooter } from '@/components/landing/site-footer'
 
 export default function Page() {
   return (
@@ -20,15 +17,15 @@ export default function Page() {
       </a>
       <SiteHeader />
       <main id="main">
-        <Hero />
-        <HowItWorks />
-        <AskAnything />
+        <DocketHero />
+        <TradesBand />
+        <ThreeCopies />
         <ProductTour />
         <ActionFeed />
         <Compare />
-        <Pricing />
+        <DocketPricing />
         <Faq />
-        <FinalCta />
+        <DocketFinalCta />
       </main>
       <SiteFooter />
     </>

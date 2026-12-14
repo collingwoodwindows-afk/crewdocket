@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, JetBrains_Mono, Bricolage_Grotesque } from 'next/font/google'
 import './globals.css'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+const geistMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], weight: ['500', '700', '800'], variable: '--font-bricolage' })
 
 export const metadata: Metadata = {
   title: 'CrewDocket — Zero-typing office software for Canadian outdoor crews',
@@ -33,7 +34,7 @@ const LD = "{\"@context\":\"https://schema.org\",\"@graph\":[\n    {\"@type\":\"
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#ffffff',
+  themeColor: '#F1ECE2',
 }
 
 export default function RootLayout({
@@ -42,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en-CA" className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang="en-CA" className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} bg-background`}>
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LD }} />
         {children}
