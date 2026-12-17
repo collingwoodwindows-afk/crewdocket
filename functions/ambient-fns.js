@@ -213,7 +213,7 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
     // Quiet by default: only today/tomorrow or a cancellation buzzes; the rest waits for the roundup.
     if (decision !== 'interrupt') continue;
     const ask = { book: 'Book it?', quote: 'Quote it?', reschedule: 'Update it?', cancel: 'Cancel it?', lead: 'Add the lead?', review: 'Take a look?' }[r.action] || '';
-    await sendPush(org, 'lead', r.summary, `${r.changes.length ? r.changes.join(' · ') + '. ' : ''}${ask} Nothing happens until you tap.`.trim(),
+    await sendPush(org, 'sms', r.summary, `${r.changes.length ? r.changes.join(' · ') + '. ' : ''}${ask} Nothing happens until you tap.`.trim(),
       { id: 'ambient:' + id, url: '/#/tell' }, { budgetMs: 4000 }).catch(() => {});
   }
   logger.info('ambientIngest', { org, items: items.length, threads: byThread.size, picked });
@@ -233,7 +233,7 @@ exports.ambientDigest = onSchedule({ schedule: '0 12,17 * * *', timeZone: 'Ameri
       if (!n) continue;
       const hour = Number(new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', hour12: false }));
       const title = hour < 15 ? 'Your morning is organized' : 'Your day is organized';
-      await sendPush(org, 'lead', title, `${n} deal${n === 1 ? '' : 's'} from your messages ${n === 1 ? 'is' : 'are'} ready to check. One tap each.`,
+      await sendPush(org, 'sms', title, `${n} deal${n === 1 ? '' : 's'} from your messages ${n === 1 ? 'is' : 'are'} ready to check. One tap each.`,
         { id: 'ambient-digest', url: '/#/tell' }, { budgetMs: 4000 });
     } catch (e) {
       logger.warn('ambientDigest: skipped', { org, err: e && e.message });
@@ -257,7 +257,7 @@ exports.ambientWatchdog = onSchedule({ schedule: 'every 15 minutes', timeZone: '
     const at = new Date(lastSeen).toLocaleTimeString('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' });
     const label = String(d.get('label') || 'Your Mac');
     try {
-      await sendPush(d.get('org'), 'lead', `${label} stopped listening`,
+      await sendPush(d.get('org'), 'sms', `${label} stopped listening`,
         `Last heard from at ${at}. Texts since then will be caught up when it's awake again. Check it's plugged in and the listener is running.`,
         { id: 'ambient-offline', url: '/#/tell' }, { budgetMs: 4000 });
       await d.ref.update({ offlineAlertAt: now });
