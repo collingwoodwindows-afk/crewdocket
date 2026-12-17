@@ -1,0 +1,155 @@
+// The tools HQ's agent works with, served to Claude Code over MCP (stdio).
+// Reading is free; anything that changes the world is only PROPOSED here and
+// becomes a card in HQ that Sam approves. Execution lives in lib/act.mjs.
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+import { db, businesses, hqRef } from './lib/fire.mjs';
+import { toHandle } from './lib/act.mjs';
+
+const RUN = process.env.HQ_RUN || '';
+const ok = (v) => ({ content: [{ type: 'text', text: typeof v === 'string' ? v : JSON.stringify(v, null, 1) }] });
+const DAY = 86400000;
+const tz = (ms) => new Date(ms).toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'medium', timeStyle: 'short' });
+const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+
+async function orgName(org) { return (await businesses()).find((b) => b.org === org)?.name || org; }
+async function orgsOr(org) { return org ? [org] : (await businesses()).map((b) => b.org); }
+
+const server = new McpServer({ name: 'hq', version: '0.1.0' });
+
+server.tool('businesses', 'Every business Sam owns in CrewDocket, with its org id. Call first when a request could touch more than one.', {}, async () => ok(await businesses()));
+
+server.tool('conversations',
+  'Business text conversations the Mac listener has seen (iMessage/SMS from Sam\'s phone), newest first, with the last messages of each. Use for audits ("what did I cancel for weather last week").',
+  { days: z.number().int().min(1).max(60).default(7), search: z.string().optional().describe('Only conversations whose name, number or messages contain this'), org: z.string().optional() },
+  async ({ days, search, org }) => {
+    const since = Date.now() - days * DAY;
+    const out = [];
+    for (const o of await orgsOr(org)) {
+      const s = await db.collection(`orgs/${o}/ambientThreads`).where('updatedAt', '>', since).get();
+      for (const d of s.docs) {
+        const x = d.data();
+        const msgs = (x.msgs || []).filter((m) => !m.ts || m.ts > since - 3 * DAY).slice(-14);
+        const hay = `${x.title} ${x.phone} ${msgs.map((m) => m.text).join(' ')}`.toLowerCase();
+        if (search && !hay.includes(search.toLowerCase())) continue;
+        out.push({ org: o, thread: d.id, name: x.title, phone: x.phone || '', clientId: x.clientId ?? null, deal: x.deal || null, updated: tz(x.updatedAt),
+          messages: msgs.map((m) => `${m.me ? 'Sam' : x.title} (${m.ts ? tz(m.ts) : '?'}): ${m.text}`) });
+      }
+    }
+    out.sort((a, b) => (a.updated < b.updated ? 1 : -1));
+    return ok(out.slice(0, 60));
+  });
+
+server.tool('conversation', 'One conversation in full, by phone number or thread id.',
+  { phone: z.string().optional(), thread: z.string().optional(), org: z.string().optional() },
+  async ({ phone, thread, org }) => {
+    for (const o of await orgsOr(org)) {
+      let d = null;
+      if (thread) { const s = await db.doc(`orgs/${o}/ambientThreads/${thread}`).get(); if (s.exists) d = s; }
+      else if (phone) {
+        const s = await db.collection(`orgs/${o}/ambientThreads`).get();
+        d = s.docs.find((x) => last10(x.get('phone')) === last10(phone)) || null;
+      }
+      if (d) { const x = d.data(); return ok({ org: o, thread: d.id, name: x.title, phone: x.phone, clientId: x.clientId ?? null, deal: x.deal || null, messages: (x.msgs || []).map((m) => `${m.me ? 'Sam' : x.title} (${m.ts ? tz(m.ts) : '?'}): ${m.text}`) }); }
+    }
+    return ok('No conversation found.');
+  });
+
+server.tool('jobs', 'CrewDocket jobs between two dates (YYYY-MM-DD), optionally for one client name or status (scheduled, confirmed, done, cancelled).',
+  { from: z.string(), to: z.string(), client: z.string().optional(), status: z.string().optional(), org: z.string().optional() },
+  async ({ from, to, client, status, org }) => {
+    const out = [];
+    for (const o of await orgsOr(org)) {
+      const s = await db.collection(`orgs/${o}/jobs`).where('date', '>=', from).where('date', '<=', to).get();
+      for (const d of s.docs) {
+        const j = d.data();
+        if (client && !String(j.clientName || '').toLowerCase().includes(client.toLowerCase())) continue;
+        if (status && String(j.status || '') !== status) continue;
+        out.push({ org: o, id: j.id, date: j.date, time: j.time, client: j.clientName, clientId: j.clientId, service: j.service, total: j.total, status: j.status || 'scheduled', crew: j.cleaner || '', notes: String(j.notes || '').slice(0, 160) });
+      }
+    }
+    return ok(out.sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1)));
+  });
+
+server.tool('clients', 'Find CrewDocket clients by name, phone or address.',
+  { search: z.string(), org: z.string().optional() },
+  async ({ search, org }) => {
+    const q = search.toLowerCase(); const digits = last10(search);
+    const out = [];
+    for (const o of await orgsOr(org)) {
+      const s = await db.collection(`orgs/${o}/clients`).get();
+      for (const d of s.docs) {
+        const c = d.data();
+        const hit = `${c.name} ${c.address} ${c.email}`.toLowerCase().includes(q) || (digits.length >= 7 && last10(c.phone || c._phone).includes(digits));
+        if (hit) out.push({ org: o, id: c.id, name: c.name, phone: c.phone || '', address: c.address || '', service: c.service || '', lastServiceDate: c.lastServiceDate || '', notes: String(c.notes || '').slice(0, 200) });
+      }
+    }
+    return ok(out.slice(0, 20));
+  });
+
+server.tool('unpaid_invoices', 'Invoices not yet paid, oldest first.', { org: z.string().optional() }, async ({ org }) => {
+  const out = [];
+  for (const o of await orgsOr(org)) {
+    const s = await db.collection(`orgs/${o}/invoices`).get();
+    for (const d of s.docs) {
+      const i = d.data();
+      if (i.paid === true || i.payStatus === 'paid' || /^void/i.test(i.payStatus || '')) continue;
+      out.push({ org: o, id: i.id, num: i.num, client: i.clientName || i.billToName, date: i.date, owed: Number(i.balance ?? i.grand ?? i.total) || 0 });
+    }
+  }
+  return ok(out.sort((a, b) => (a.date < b.date ? -1 : 1)));
+});
+
+server.tool('waiting_cards', 'Cards already waiting for Sam in HQ. Check before proposing, so you update instead of duplicating.', {}, async () => {
+  const s = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get();
+  return ok(s.docs.map((d) => ({ id: d.id, kind: d.get('kind'), title: d.get('title'), to: d.get('text')?.name || d.get('job')?.client || '', group: d.get('group') || '' })));
+});
+
+async function propose(card) {
+  const ref = (await hqRef()).collection('approvals').doc();
+  await ref.set({ ...card, status: 'waiting', run: RUN, createdAt: Date.now(), orgName: await orgName(card.org) });
+  return ok(`Card ${ref.id} is waiting for Sam.`);
+}
+
+const common = {
+  org: z.string(),
+  why: z.string().describe('One short line Sam reads above the card: what you saw that led to this'),
+  group: z.string().optional().describe('Same value on cards that belong together, e.g. the reply text and the job change for one client'),
+  batch: z.string().optional().describe('Same short label on many similar cards proposed at once, e.g. "Weather reschedule texts"')
+};
+
+server.tool('propose_text',
+  'Draft a text from Sam\'s own number. It is NOT sent: Sam sees it as a card and taps Send. Write like Sam texts: short, friendly, first name, no emoji unless the client uses them, sign nothing.',
+  { ...common, phone: z.string(), name: z.string(), body: z.string(), thread: z.string().optional(), job_id: z.number().optional() },
+  async ({ org, why, group, batch, phone, name, body, thread, job_id }) => {
+    // A newer draft to the same person replaces the old one still waiting.
+    const s = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get();
+    await Promise.all(s.docs.filter((d) => d.get('kind') === 'text' && last10(d.get('text')?.phone) === last10(phone)).map((d) => d.ref.update({ status: 'replaced' })));
+    return propose({ kind: 'text', org, why, group: group || null, batch: batch || null, title: `Text ${name}`, text: { phone: toHandle(phone), name, body, thread: thread || null }, jobId: job_id ?? null });
+  });
+
+server.tool('propose_job_change',
+  'Move, confirm, cancel or reopen an existing CrewDocket job. Sam taps Confirm to apply it. Pair with the text that tells the client, using the same group.',
+  { ...common, job_id: z.number(), date: z.string().optional().describe('YYYY-MM-DD'), time: z.string().optional().describe('HH:MM 24h, or morning/afternoon'), status: z.enum(['scheduled', 'confirmed', 'cancelled']).optional(), note: z.string().optional() },
+  async ({ org, why, group, batch, job_id, date, time, status, note }) => {
+    const snap = await db.doc(`orgs/${org}/jobs/${job_id}`).get();
+    if (!snap.exists) return ok(`Job ${job_id} not found in ${org}.`);
+    const j = snap.data();
+    const after = Object.fromEntries(Object.entries({ date, time, status, note }).filter(([, v]) => v));
+    const verb = status === 'cancelled' ? 'Cancel' : status === 'confirmed' && !date ? 'Confirm' : 'Move';
+    return propose({ kind: 'job_change', org, why, group: group || null, batch: batch || null, title: `${verb} ${j.clientName}'s job`,
+      job: { id: job_id, client: j.clientName, service: j.service, total: j.total, before: { date: j.date, time: j.time, status: j.status || 'scheduled' }, after } });
+  });
+
+server.tool('propose_new_job', 'Book a new CrewDocket job. Sam taps Book to create it.',
+  { ...common, client_name: z.string(), client_id: z.number().optional(), date: z.string(), time: z.string().default('09:00'), service: z.string(), total: z.number(), notes: z.string().optional() },
+  async ({ org, why, group, batch, client_name, client_id, date, time, service, total, notes }) =>
+    propose({ kind: 'new_job', org, why, group: group || null, batch: batch || null, title: `Book ${client_name}`, newJob: { clientName: client_name, clientId: client_id ?? null, date, time, service, total, notes: notes || '' } }));
+
+server.tool('dismiss_pickup', 'Clear a listener card from CrewDocket\'s queue once HQ has handled it.', { org: z.string(), pickup_id: z.string() }, async ({ org, pickup_id }) => {
+  await db.doc(`orgs/${org}/sidekickInbox/${pickup_id}`).update({ status: 'done', handledAt: new Date().toISOString() });
+  return ok('Cleared.');
+});
+
+await server.connect(new StdioServerTransport());

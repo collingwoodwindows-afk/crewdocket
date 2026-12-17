@@ -1,9 +1,10 @@
 <script>
   import Icon from '../lib/Icon.svelte';
   import { hq, refreshStatus } from '../lib/hq.svelte.js';
-  import { macState, timeOfDay } from '../lib/logic.js';
+  import { macState, agentState, timeOfDay } from '../lib/logic.js';
 
   const mac = $derived(macState(hq.status, hq.now));
+  const agent = $derived(agentState(hq.agent, hq.now));
   const dev = $derived(hq.status?.devices?.find((d) => d.heartbeats) || hq.status?.devices?.[0] || null);
   const today = $derived(hq.status?.today || { conversations: 0, deals: 0 });
 
@@ -36,6 +37,12 @@
   <section class="sec">
     <div class="sec-h"><h2>Running</h2></div>
     <div class="list">
+      <div class="row">
+        <b class="nm">{#if agent.busy}<span class="live"></span>{/if}HQ agent</b>
+        <span class="tag tag-{agent.tone === 'ok' ? 'working' : 'stuck'}"><Icon name={agent.tone === 'ok' ? 'spark' : 'alert'} size={12} />{agent.tone === 'ok' ? (agent.busy ? 'Working' : 'Ready') : agent.tone === 'off' ? 'Off' : 'Needs you'}</span>
+        <small>{agent.busy ? agent.short : agent.long} Thinks on your Claude subscription; sends only what you approve.</small>
+        <small class="mono r">{hq.agent?.beat ? timeOfDay(hq.agent.beat) : ''}</small>
+      </div>
       <div class="row">
         <b class="nm">{#if mac.tone === 'ok'}<span class="live"></span>{/if}Booking listener</b>
         {#if mac.tone === 'ok'}<span class="tag tag-working"><Icon name="spark" size={12} />{hq.status?.live ? 'Live' : 'Test mode'}</span>

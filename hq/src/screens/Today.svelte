@@ -9,7 +9,9 @@
   const nextDay = $derived(upcoming.length ? upcoming.map((j) => j.date).sort()[0] : null);
   const owed = $derived(unpaid(hq.invoices, hq.today));
   const urgent = $derived(hq.cards.filter((c) => c.stage === 'cancelled' || c.stage === 'changed').length);
-  const n = $derived(hq.cards.length);
+  const agentCards = $derived(hq.approvals.filter((c) => c.status === 'waiting'));
+  const n = $derived(hq.cards.length + agentCards.length);
+  const names = $derived([...new Set([...agentCards.map((c) => c.text?.name || c.job?.client || c.newJob?.clientName), ...hq.cards.map((c) => c.customer || c.title)].filter(Boolean))]);
 </script>
 
 <div class="screen">
@@ -20,15 +22,15 @@
     {/if}
   </header>
 
-  {#if hq.loaded.cards}
+  {#if hq.loaded.cards && hq.loaded.approvals}
     {#if n > 0}
       <a href="#/approvals" class="need" class:urgent={urgent > 0}>
         <span class="ic"><Icon name="clock" size={20} /></span>
-        <span class="t"><b>{n === 1 ? '1 thing needs you' : `${n} things need you`}</b><small>{hq.cards.slice(0, 2).map((c) => c.customer || c.title).join(', ')}{n > 2 ? ` and ${n - 2} more` : ''}</small></span>
+        <span class="t"><b>{n === 1 ? '1 thing needs you' : `${n} things need you`}</b><small>{names.slice(0, 2).join(', ')}{names.length > 2 ? ` and ${names.length - 2} more` : ''}</small></span>
         <Icon name="arrow" size={20} />
       </a>
     {:else}
-      <div class="need calm"><span class="ic"><Icon name="check" size={20} /></span><span class="t"><b>Nothing waiting on you</b><small>The listener will put new deals here.</small></span></div>
+      <div class="need calm"><span class="ic"><Icon name="check" size={20} /></span><span class="t"><b>Nothing waiting on you</b><small>New texts and bookings will land in Approvals.</small></span></div>
     {/if}
   {/if}
 

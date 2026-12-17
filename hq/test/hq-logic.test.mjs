@@ -61,4 +61,22 @@ t('cards', () => {
   assert.equal(L.cardUrgent({ stage: 'cancelled' }), true);
   assert.equal(L.cardFacts({ price: null }).length, 0); // never invent a price
 });
+t('agent cards: batches, groups, singles', () => {
+  const cards = [
+    { id: 'a', status: 'waiting', kind: 'text', batch: 'Weather', createdAt: 1 },
+    { id: 'b', status: 'waiting', kind: 'text', batch: 'Weather', createdAt: 2 },
+    { id: 'c', status: 'waiting', kind: 'job_change', group: 'cat', createdAt: 3 },
+    { id: 'd', status: 'waiting', kind: 'text', group: 'cat', createdAt: 4 },
+    { id: 'e', status: 'waiting', kind: 'text', group: 'solo', createdAt: 5 },
+    { id: 'f', status: 'done', kind: 'text', createdAt: 6, doneAt: Date.now() }
+  ];
+  const u = L.arrange(cards);
+  assert.deepEqual(u.map((x) => [x.type, x.cards.map((c) => c.id).join('')]), [['batch', 'ab'], ['group', 'dc'], ['single', 'e']]);
+  assert.deepEqual(L.recentlyDone(cards).map((c) => c.id), ['f']);
+  const jl = L.jobLine({ before: { date: '2026-12-15', time: '09:00' }, after: { date: '2026-12-21', status: 'confirmed' } });
+  assert.deepEqual(jl, { from: 'Tue Dec 15, 9:00 am', to: 'Mon Dec 21, 9:00 am', status: 'Confirmed' });
+  assert.equal(L.agentState(null).tone, 'off');
+  assert.equal(L.agentState({ beat: Date.now(), signedIn: false }).short, 'Needs Claude sign-in');
+  assert.equal(L.agentState({ beat: Date.now(), signedIn: true, busy: 'Answering you' }).busy, true);
+});
 console.log(`hq-logic: ${n} passed`);

@@ -136,3 +136,50 @@ export function cardFacts(c) {
 export function cardUrgent(c) {
   return c.stage === 'cancelled' || c.stage === 'changed';
 }
+
+// ── The agent on the Mac ───────────────────────────────────────────────
+export function agentState(a, now = Date.now()) {
+  if (!a || !a.beat) return { tone: 'off', short: 'HQ agent not running', long: 'The agent on the Mac hasn’t started yet.' };
+  if (now - a.beat > 3 * 60000) return { tone: 'warn', short: 'HQ agent offline', long: `Last heard from at ${timeOfDay(a.beat)}. The Mac may be asleep.` };
+  if (a.signedIn === false) return { tone: 'warn', short: 'Needs Claude sign-in', long: 'Run claude setup-token on the Mac and save it, so the agent runs on your subscription.' };
+  if (a.busy) return { tone: 'ok', short: a.busy, long: a.busy, busy: true };
+  return { tone: 'ok', short: 'Ready', long: `Ready. Checked in ${now - a.beat < 90000 ? 'just now' : Math.round((now - a.beat) / 60000) + ' min ago'}.` };
+}
+
+/**
+ * Waiting agent cards arranged for deciding: a batch (many similar cards, e.g.
+ * an outreach) stays together with one "send all"; cards that share a group
+ * (a reply and its job change) sit together with one "do both"; the rest alone.
+ */
+export function arrange(cards) {
+  const waiting = (cards || []).filter((c) => c.status === 'waiting');
+  const out = [];
+  const byBatch = new Map();
+  const byGroup = new Map();
+  for (const c of waiting) {
+    if (c.batch) {
+      if (!byBatch.has(c.batch)) { const u = { type: 'batch', key: 'b:' + c.batch, label: c.batch, cards: [] }; byBatch.set(c.batch, u); out.push(u); }
+      byBatch.get(c.batch).cards.push(c);
+    } else if (c.group) {
+      if (!byGroup.has(c.group)) { const u = { type: 'group', key: 'g:' + c.group, label: c.group, cards: [] }; byGroup.set(c.group, u); out.push(u); }
+      byGroup.get(c.group).cards.push(c);
+    } else out.push({ type: 'single', key: c.id, cards: [c] });
+  }
+  // A group of one is just a card. Inside a group, the job change goes last.
+  return out.map((u) => (u.type === 'group' && u.cards.length === 1 ? { ...u, type: 'single' } : u))
+    .map((u) => ({ ...u, cards: [...u.cards].sort((a, b) => (a.kind === 'text' ? 0 : 1) - (b.kind === 'text' ? 0 : 1)) }));
+}
+
+/** Cards finished in the last day, newest first, for the "Done" list. */
+export function recentlyDone(cards, now = Date.now()) {
+  return (cards || []).filter((c) => ['done', 'failed', 'running', 'approved'].includes(c.status) && now - (c.doneAt || c.decidedAt || c.createdAt) < 86400000)
+    .sort((a, b) => (b.doneAt || b.decidedAt || 0) - (a.doneAt || a.decidedAt || 0));
+}
+
+const STATUS_WORD = { scheduled: 'Scheduled', confirmed: 'Confirmed', cancelled: 'Cancelled', done: 'Done' };
+/** "Tue Dec 15, 9:00 am" → "Mon Dec 21, 9:00 am · Confirmed": the change on a job card. */
+export function jobLine(j) {
+  if (!j) return '';
+  const when = (x) => [shortDate(x?.date), clock(x?.time)].filter(Boolean).join(', ');
+  return { from: when(j.before), to: when({ date: j.after?.date || j.before?.date, time: j.after?.time || j.before?.time }), status: STATUS_WORD[j.after?.status] || '' };
+}

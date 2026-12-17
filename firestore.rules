@@ -27,6 +27,27 @@ service cloud.firestore {
     match /rateLimits/{id} { allow read, write: if false; }
     match /ambientDevices/{h} { allow read, write: if false; }
     match /ambientCodes/{c} { allow read, write: if false; }
+    // Cullen HQ: one owner's command app. The agent on the Mac writes with the
+    // admin SDK; the phone only reads, asks (chat) and decides (approvals).
+    match /hq/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      match /chat/{id} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.role == 'user' && request.resource.data.status == 'new'
+          && request.resource.data.text is string && request.resource.data.text.size() <= 4000;
+      }
+      match /approvals/{id} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        // Approve (optionally with edited words) or skip a waiting card; nothing else.
+        allow update: if signedIn() && request.auth.uid == uid
+          && resource.data.status == 'waiting'
+          && request.resource.data.status in ['approved', 'skipped']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'text']);
+      }
+      match /state/{id} { allow read: if signedIn() && request.auth.uid == uid; }
+      match /seen/{id} { allow read, write: if false; }
+    }
     // Texting: which business a number belongs to, each business's Twilio
     // subaccount, and send claims. Server-only (functions/texting-fns.js).
     match /textingNumbers/{n} { allow read, write: if false; }

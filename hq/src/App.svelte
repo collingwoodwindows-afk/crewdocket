@@ -27,7 +27,7 @@
   <main class="stop"><h1>Cullen HQ</h1><p>{hq.error}</p><button class="btn" type="button" onclick={signOutNow}>Sign out</button></main>
 {:else}
   <Screen />
-  <Tabs current={SCREENS[path] ? path : 'today'} waiting={hq.cards.length} />
+  <Tabs current={SCREENS[path] ? path : 'today'} waiting={hq.cards.length + hq.approvals.filter((c) => c.status === 'waiting').length} />
 {/if}
 
 <style>

@@ -1,10 +1,10 @@
 <script>
-  // One decision the listener caught. Finishing it (booking, moving, cancelling)
-  // happens in CrewDocket for now; Skip clears it everywhere.
+  // One deal the listener caught in a text. "Handle it" hands it to the agent on
+  // the Mac, which drafts the reply and the CrewDocket change as cards here.
   import Icon from './Icon.svelte';
   import { cardTitle, cardFacts, cardUrgent, VERB, timeOfDay, isoDay, shortDate } from './logic.js';
-  import { CREWDOCKET } from './fb.js';
-  let { card, onskip, today } = $props();
+  import { handlePickup } from './hq.svelte.js';
+  let { card, onskip, today, working = false } = $props();
 
   const urgent = $derived(cardUrgent(card));
   const facts = $derived(cardFacts(card));
@@ -17,9 +17,17 @@
   const who = $derived(card.customer || card.title || 'Customer');
   const verb = $derived(VERB[card.action] || 'Open it');
   let busy = $state(false);
+  let asked = $state(false);
+  let err = $state('');
   async function skip() {
     busy = true;
     try { await onskip?.(card); } finally { busy = false; }
+  }
+  async function handle() {
+    busy = true; err = '';
+    try { await handlePickup(card); asked = true; }
+    catch { err = 'Couldn’t reach HQ. Check your signal and try again.'; }
+    finally { busy = false; }
   }
 </script>
 
@@ -43,9 +51,14 @@
       {#each card.evidence as line, i (i)}<p>“{line}”</p>{/each}
     </blockquote>
   {/if}
+  {#if err}<p class="err" role="alert">{err}</p>{/if}
   <div class="acts">
-    <a class="btn btn-wide {urgent ? 'btn-buzz' : 'btn-go'}" href={`${CREWDOCKET}/#/tell?card=${encodeURIComponent(card.id)}`} target="_blank" rel="noopener">{verb}<Icon name="out" size={16} /></a>
-    <button class="btn btn-plain" type="button" disabled={busy} onclick={skip}>{busy ? 'Skipping…' : 'Skip'}</button>
+    {#if asked || working}
+      <p class="on"><span class="live"></span>HQ is reading the texts and drafting your cards…</p>
+    {:else}
+      <button class="btn btn-wide {urgent ? 'btn-buzz' : 'btn-go'}" type="button" disabled={busy} onclick={handle}><Icon name="spark" size={16} />{verb}</button>
+      <button class="btn btn-plain" type="button" disabled={busy} onclick={skip}>Skip</button>
+    {/if}
   </div>
 </article>
 
@@ -68,4 +81,6 @@
   blockquote p { margin: 0; }
   blockquote p + p { margin-top: 4px; }
   .acts { display: flex; gap: 8px; }
+  .err { margin: 0; color: var(--danger); font-size: 13px; line-height: 18px; }
+  .on { margin: 0; display: flex; align-items: center; gap: 8px; min-height: var(--target); color: var(--agent); font-size: 13px; line-height: 18px; font-weight: 600; }
 </style>
