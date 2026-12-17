@@ -55,6 +55,13 @@ const t = (name, fn) => Promise.resolve().then(fn).then(() => { n++; }, (e) => {
     const question = { msgs: [{ me: true, text: 'Too cold today' }, { me: false, text: 'Ok when can you come instead?' }] };
     assert.strictEqual(E.decide(r, TODAY, question), 'interrupt');
   });
+  await t('parseReport builds a summary from the facts when the model leaves it out', () => {
+    const r = E.parseReport({ stage: 'changed', action: 'reschedule', summary: '', date: '2026-12-07', time: 'afternoon', price: 280, confidence: 0.9 }, { client: { name: 'Sarah Mitchell' } });
+    assert.strictEqual(r.summary, 'Sarah Mitchell: moved to Mon Dec 7, afternoon, $280');
+    assert.strictEqual(E.decide(r, TODAY), 'card');
+    const bare = E.parseReport({ stage: 'changed', action: 'reschedule', summary: '', confidence: 0.9 }, {});
+    assert.strictEqual(bare.summary, ''); assert.strictEqual(E.decide(bare, TODAY), 'quiet');
+  });
   await t('decide: an empty summary never makes a card', () => {
     assert.strictEqual(E.decide({ stage: 'changed', action: 'reschedule', summary: '', confidence: 0.85 }, TODAY), 'quiet');
     assert.strictEqual(E.decide({ stage: 'agreed', action: 'book', summary: '   ', confidence: 0.9, date: '2026-12-03' }, TODAY), 'quiet');

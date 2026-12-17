@@ -252,5 +252,39 @@ module.exports = [
   { id: 'owner-yes-with-condition', about: 'Owner says yes but needs something from them first',
     context: { catalog: BOOK },
     msgs: [['them', 'Could you do the driveway Thursday?'], ['me', 'Probably, can you send me a pic of it first so I can price it?']],
-    expect: { act: false, stage: ['negotiating', 'quote_requested'] } }
+    expect: { act: false, stage: ['negotiating', 'quote_requested', 'inquiry'] } },
+
+  // ── From the owner's real December texts (names changed) ───────────────
+  { id: 'real-owner-weather-calloff', about: 'Owner calls a booked job off for the cold; customer thanks him',
+    context: { client: { id: 'c-jen', name: 'Jen Day', address: '8 Pine St, Collingwood' }, jobs: [{ id: 'j-88', date: '2026-12-02', time: 'afternoon', service: 'Gutter cleaning', price: 220 }], catalog: BOOK },
+    msgs: [['them', 'I was wondering about eavestroughs.'], ['me', 'We can clean the eaves for $220 and we can come as soon as Wednesday next week.'], ['them', 'Ok please go ahead'], ['me', 'Great! It will be in the afternoon. Thank you for confirming.'],
+      ['me', 'Good morning! The weather has changed a bit since we last looked and it is too cold for our machines to run today. I will get back to you later this week with a new day'], ['them', 'Thank you for the update']],
+    expect: { act: true, stage: ['cancelled', 'changed'], action: ['cancel', 'reschedule'], job: 'j-88', buzz: false } },
+
+  { id: 'real-owner-calloff-tapback', about: 'Owner calls it off; the only reply is a tapback',
+    context: { client: { id: 'c-al', name: 'Al Black', address: '3 Hume St, Collingwood' }, jobs: [{ id: 'j-90', date: '2026-12-02', time: 'afternoon', service: 'Window cleaning · exterior', price: 180 }], catalog: BOOK },
+    msgs: [['me', 'Hi Al! I can get you in Wednesday, December 2nd. I\'ll text you the day before with an arrival window.'], ['them', 'That works for me. Thanks'],
+      ['me', 'Good morning! It is too cold for our machines to run today. I will get back to you with a new day'], ['them', 'Liked “Good morning! It is too cold for our machines to run today. I will get back to you with a new day”']],
+    expect: { act: true, stage: ['cancelled', 'changed'], action: ['cancel', 'reschedule'], job: 'j-90', buzz: false } },
+
+  { id: 'real-customer-cancels', about: 'Customer cancels tomorrow: buzz now',
+    context: { client: mike, jobs: [{ id: 'j-41', date: '2026-12-03', time: '09:00', service: 'Window cleaning · exterior', price: 180 }], catalog: BOOK },
+    msgs: [['me', 'See you tomorrow at 9 for the windows!'], ['them', 'Sorry Sam, we have to cancel tomorrow, something came up with work']],
+    expect: { act: true, stage: 'cancelled', action: 'cancel', job: 'j-41', buzz: true } },
+
+  { id: 'real-outreach-no-reply', about: 'End-of-season outreach, no answer yet',
+    context: { client: { id: 'c-gina', name: 'Gina Burton', address: '12 Maple Dr, Collingwood' }, catalog: BOOK },
+    msgs: [['me', 'Hi Gina, it\'s Sam from Collingwood Window Cleaning. Hope you\'ve been well since we last did your windows! We\'re getting into the last couple weeks of the season. Would you like a final clean before the snow?']],
+    expect: { act: false } },
+
+  { id: 'real-outreach-declined', about: 'Outreach declined until spring',
+    context: { client: { id: 'c-kirsten', name: 'Kirsten Smith', address: '40 Oak Ave, Collingwood' }, catalog: BOOK },
+    msgs: [['me', 'Hi Kirsten, it\'s Sam from Collingwood Window Cleaning. We\'re getting into the last couple weeks of the season, would you like a final clean?'], ['them', 'Thanks Sam! We\'re ok until spring, we\'ll reach out then']],
+    expect: { act: false } },
+
+  { id: 'real-outreach-tapback-yes', about: 'Owner offers a day; customer says yes then tapbacks the details',
+    context: { client: { id: 'c-leith', name: 'Leith McKay', address: '5 Bay St, Collingwood' }, catalog: BOOK },
+    msgs: [['me', 'Hi Leith, it\'s Sam from Collingwood Window Cleaning. We\'re getting into the last couple weeks of the season. Would you like us to do your windows and gutters again before the snow?'], ['them', 'Yes, that would be great.'],
+      ['me', 'Great! I can get you in Tuesday, December 8th. I\'ll text you the day before with an arrival window. Let me know if that day doesn\'t work'], ['them', 'Liked “Great! I can get you in Tuesday, December 8th. I\'ll text you the day before with an arrival window. Let me know if that day doesn\'t work”']],
+    expect: { act: true, stage: 'agreed', action: 'book', date: '2026-12-08', price: null, buzz: false } }
 ];

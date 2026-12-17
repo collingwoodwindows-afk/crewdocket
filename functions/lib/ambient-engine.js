@@ -125,13 +125,22 @@ function parseReport(input, ctx = {}) {
   if (!ACTIONABLE.has(stage)) action = 'none';
   const p = Number(input.price);
   const price = input.price != null && Number.isFinite(p) && p > 0 && p < 100000 ? Math.round(p * 100) / 100 : null;
+  const date = typeof input.date === 'string' && ISO_DAY.test(input.date) ? input.date : null;
+  // The model sometimes leaves the summary out (most often on a move). Build
+  // one from the facts it did give, so the card still says what changed.
+  let summary = clip(input.summary, 90);
+  if (!summary) {
+    const who = clip(input.customer_name, 40) || clip(ctx.client && ctx.client.name, 40);
+    const facts = [date && label(noon(date)), clip(input.time, 20), clip(input.service, 40), price != null && money(price)].filter(Boolean).join(', ');
+    if (facts) summary = clip(`${who ? who + ': ' : ''}${{ changed: 'moved to ', cancelled: 'cancelled ' }[stage] || ''}${facts}`, 90);
+  }
   return {
     stage, action,
-    summary: clip(input.summary, 90),
+    summary,
     customer: clip(input.customer_name, 60),
     service: clip(input.service, 60),
     address: clip(input.address, 120),
-    date: typeof input.date === 'string' && ISO_DAY.test(input.date) ? input.date : null,
+    date,
     time: clip(input.time, 20) || null,
     price,
     // Only a job that really is theirs: the model cannot point at someone else's.
@@ -150,7 +159,9 @@ function parseReport(input, ctx = {}) {
 async function judge(client, { thread, today, previous, context, model }) {
   const r = await client.messages.create({
     model,
-    max_tokens: 400,
+    // 400 cut moves off before the summary and reason (seen Dec 17); only
+    // tokens actually written are billed, so the headroom costs nothing.
+    max_tokens: 1024,
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
     tools: [TOOL],
     tool_choice: { type: 'tool', name: 'report_deal' },

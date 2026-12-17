@@ -21,6 +21,9 @@ function scoreCase(c, report, decision) {
     }
     if (e.date && report.date !== e.date) why.push(`date ${report.date || 'none'}, want ${e.date}`);
     if (e.job && report.job !== e.job) why.push(`job ${report.job || 'none'}, want ${e.job}`);
+    // buzz: true → must push now; false → a card is fine but never a buzz (the owner already knows).
+    if (e.buzz === true && acted && decision !== 'interrupt') why.push('should buzz now, only left a card');
+    if (e.buzz === false && decision === 'interrupt') why.push('buzzed the owner about his own change');
   } else {
     // No answer is a failure even where staying quiet was right: it was luck.
     why.push('no usable answer');
