@@ -19,13 +19,21 @@ export function toHandle(raw) {
 const SEND = `on run argv
   set target to item 1 of argv
   set msg to item 2 of argv
-  set kind to item 3 of argv
+  set via to item 3 of argv
   tell application "Messages"
-    if kind is "sms" then
-      set svc to 1st account whose service type = SMS
-    else
-      set svc to 1st account whose service type = iMessage
-    end if
+    -- Some accounts on newer macOS refuse to be read, so a "whose" filter fails.
+    -- Walk them one by one and keep the first enabled account of the right type.
+    set svc to missing value
+    repeat with a in (every account)
+      try
+        set t to service type of a
+        if ((via is "sms" and t is SMS) or (via is not "sms" and t is iMessage)) and (enabled of a) then
+          set svc to a
+          exit repeat
+        end if
+      end try
+    end repeat
+    if svc is missing value then error "No " & via & " account is set up in Messages."
     send msg to participant target of svc
   end tell
 end run`;
@@ -41,7 +49,10 @@ export async function sendText(phone, body) {
   if (!to) throw new Error('No phone number for this text.');
   if (!String(body || '').trim()) throw new Error('The message is empty.');
   try { await osa([to, body, 'imessage']); return 'iMessage'; }
-  catch (e) { await osa([to, body, 'sms']); return 'SMS'; }
+  catch (e1) {
+    try { await osa([to, body, 'sms']); return 'SMS'; }
+    catch (e2) { throw new Error(`Messages couldn't send it. iMessage: ${e1.message}. SMS: ${e2.message}`); }
+  }
 }
 
 /** Move, reschedule, cancel or reopen a CrewDocket job. */

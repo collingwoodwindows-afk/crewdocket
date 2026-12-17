@@ -28,6 +28,10 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 const weekday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto', weekday: 'long' });
 
+// One Claude conversation per day and per mode, so practice runs never leak into real work.
+let MODE = 'live';
+const sessionKey = () => `${today()}:${MODE}`;
+
 function subscriptionToken() {
   try { return execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'cullen-hq-claude', '-w'], { encoding: 'utf8' }).trim(); }
   catch { return ''; }
@@ -64,11 +68,12 @@ async function system() {
     'Pair cards that belong together with the same group value (for example "jen-dec22"): the reply text and the job change for one client.',
     'When a client agrees to a date, propose the job change (status confirmed, with the date and time) and a short confirming text. When a job is lost to weather, propose moving it and a text offering the new day. When a client cancels, propose the cancellation and a kind reply.',
     'Write texts the way Sam texts clients: short, warm, plain, first name, no sign-off, no emoji unless they used one, never pushy. Times like "Tuesday the 22nd, in the afternoon".',
+    'Only state facts you read with the tools. Never promise or describe the weather or a forecast, and never invent a reason, price or detail the conversation does not show.',
     'Rescheduling: when offering days (for example "Monday or Tuesday"), propose only the text; do not move the job until the client picks a day. When they pick, check that day with the jobs tool: keep a day near $1,000 to $1,200 of work for one crew, spread arrivals (morning, early afternoon, mid afternoon), and keep anything the client asked for (morning only, crew member, screens). If the day is full, offer the other day. Mention the arrival window in the confirming text.',
     'Names: CrewDocket client names sometimes carry notes or an address ("Jennifer day (PART OF 25% DISCOUNT...)", "111 Tyrolean Lane"). Address people by the first name they use in the conversation; if you cannot tell, skip the name rather than guess.',
     'Many similar cards at once (an outreach to several clients): give them the same batch value, a short label such as "Weather reschedule texts", so Sam can review and send them together.',
     'Check waiting_cards first so you replace or skip rather than duplicate. If a conversation is personal or needs nothing, propose nothing.',
-    'Finish with a short plain answer for Sam (2 to 5 lines): what you found and which cards are waiting. No headings, no markdown tables.'
+    'You are talking to Sam himself: call him "you", never "Sam". Finish with a short plain answer (2 to 5 lines): what you found and which cards are waiting. No headings, no markdown tables.'
   ].join('\n');
 }
 
@@ -107,7 +112,7 @@ async function answer(doc) {
   const m = doc.data();
   const runId = doc.id;
   const st = (await STATE.get()).data() || {};
-  const resume = st.sessionDay === today() ? st.session : undefined;
+  const resume = st.sessionDay === sessionKey() ? st.session : undefined;
   let prompt = m.text;
   if (m.kind === 'pickup' && m.pickup) {
     const p = m.pickup;
@@ -118,7 +123,7 @@ async function answer(doc) {
   const r = await runClaude(prompt, { runId, resume });
   await HQ.collection('chat').add({ role: 'agent', text: r.text, at: Date.now(), run: runId, ok: r.ok, cost: r.cost || 0 });
   await doc.ref.update({ status: r.ok ? 'done' : 'error', doneAt: Date.now() });
-  if (r.session) await setState({ session: r.session, sessionDay: today() });
+  if (r.session) await setState({ session: r.session, sessionDay: sessionKey() });
 }
 
 // ── 2. Replies from clients ───────────────────────────────────────────────
@@ -194,6 +199,7 @@ async function main() {
   // Flipping rehearsal mode changes which businesses are watched: restart clean
   // (launchd brings the agent straight back).
   const practice = await rehearsal();
+  MODE = practice ? 'rehearsal' : 'live';
   await setState({ rehearsal: practice });
   HQ.collection('state').doc('settings').onSnapshot((s) => {
     if ((s.get('rehearsal') === true) !== practice) { log('rehearsal switched, restarting'); setTimeout(() => process.exit(0), 500); }
