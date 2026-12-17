@@ -69,7 +69,27 @@ server.tool('jobs', 'CrewDocket jobs between two dates (YYYY-MM-DD), optionally 
         out.push({ org: o, id: j.id, date: j.date, time: j.time, client: j.clientName, clientId: j.clientId, service: j.service, total: j.total, status: j.status || 'scheduled', crew: j.cleaner || '', notes: String(j.notes || '').slice(0, 160) });
       }
     }
-    return ok(out.sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1)));
+    // Cards still waiting for Sam count as if they were already done, so two
+    // replies can't both be promised the same day or the same arrival time.
+    const waiting = (await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get()).docs.map((d) => d.data());
+    for (const c of waiting) {
+      if (org && c.org !== org) continue;
+      if (c.kind === 'job_change' && c.job) {
+        const j = out.find((x) => x.org === c.org && String(x.id) === String(c.job.id));
+        if (j) j.pending = c.job.after;
+        else if (c.job.after?.date >= from && c.job.after?.date <= to) out.push({ org: c.org, id: c.job.id, client: c.job.client, total: c.job.total, date: c.job.before?.date, time: c.job.before?.time, status: c.job.before?.status, pending: c.job.after });
+      }
+      if (c.kind === 'new_job' && c.newJob && c.newJob.date >= from && c.newJob.date <= to) out.push({ org: c.org, id: null, client: c.newJob.clientName, total: c.newJob.total, date: c.newJob.date, time: c.newJob.time, status: 'pending new booking' });
+    }
+    const days = {};
+    for (const j of out) {
+      const d = j.pending?.status === 'cancelled' ? null : j.pending?.date || j.date;
+      if (!d || d < from || d > to || j.status === 'cancelled' && !j.pending) continue;
+      const t = j.pending?.time || j.time || '';
+      (days[d] ||= { total: 0, jobs: [] }).total += Number(j.total) || 0;
+      days[d].jobs.push(`${t} ${j.client}${j.pending ? ' (waiting for your OK)' : ''}`);
+    }
+    return ok({ jobs: out.sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1)), perDay: days, note: 'perDay counts booked jobs plus moves and bookings still waiting on a card.' });
   });
 
 server.tool('clients', 'Find CrewDocket clients by name, phone or address.',
@@ -131,19 +151,23 @@ server.tool('propose_text',
 
 server.tool('propose_job_change',
   'Move, confirm, cancel or reopen an existing CrewDocket job. Sam taps Confirm to apply it. Pair with the text that tells the client, using the same group.',
-  { ...common, job_id: z.number(), date: z.string().optional().describe('YYYY-MM-DD'), time: z.string().optional().describe('HH:MM 24h, or morning/afternoon'), status: z.enum(['scheduled', 'confirmed', 'cancelled']).optional(), note: z.string().optional() },
+  { ...common, job_id: z.number(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('YYYY-MM-DD'), time: z.string().regex(/^\d{2}:\d{2}$/).optional().describe('Arrival time, HH:MM 24h. Pick a real time, e.g. 09:00 or 13:30, never a word like morning'), status: z.enum(['scheduled', 'confirmed', 'cancelled']).optional(), note: z.string().optional() },
   async ({ org, why, group, batch, job_id, date, time, status, note }) => {
     const snap = await db.doc(`orgs/${org}/jobs/${job_id}`).get();
     if (!snap.exists) return ok(`Job ${job_id} not found in ${org}.`);
     const j = snap.data();
     const after = Object.fromEntries(Object.entries({ date, time, status, note }).filter(([, v]) => v));
-    const verb = status === 'cancelled' ? 'Cancel' : status === 'confirmed' && !date ? 'Confirm' : 'Move';
+    if (!after.date && !after.time && !after.status) return ok('Nothing to change: give a new date, time or status.');
+    // A newer plan for the same job replaces the older waiting card.
+    const old = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').where('kind', '==', 'job_change').get();
+    for (const d of old.docs) if (String(d.get('job.id')) === String(job_id) && d.get('org') === org) await d.ref.update({ status: 'skipped', decidedAt: Date.now(), note: 'replaced by a newer card' });
+    const verb = status === 'cancelled' ? 'Cancel' : date ? 'Move' : status === 'confirmed' ? 'Confirm' : time ? 'Retime' : 'Update';
     return propose({ kind: 'job_change', org, why, group: group || null, batch: batch || null, title: `${verb} ${j.clientName}'s job`,
       job: { id: job_id, client: j.clientName, service: j.service, total: j.total, before: { date: j.date, time: j.time, status: j.status || 'scheduled' }, after } });
   });
 
 server.tool('propose_new_job', 'Book a new CrewDocket job. Sam taps Book to create it.',
-  { ...common, client_name: z.string(), client_id: z.number().optional(), date: z.string(), time: z.string().default('09:00'), service: z.string(), total: z.number(), notes: z.string().optional() },
+  { ...common, client_name: z.string(), client_id: z.number().optional(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().regex(/^\d{2}:\d{2}$/).default('09:00'), service: z.string(), total: z.number(), notes: z.string().optional() },
   async ({ org, why, group, batch, client_name, client_id, date, time, service, total, notes }) =>
     propose({ kind: 'new_job', org, why, group: group || null, batch: batch || null, title: `Book ${client_name}`, newJob: { clientName: client_name, clientId: client_id ?? null, date, time, service, total, notes: notes || '' } }));
 
