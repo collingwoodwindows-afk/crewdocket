@@ -6,7 +6,10 @@
 #   github-backup.sh            run it
 #   github-backup.sh --dry-run  show what each project would upload
 export GH_CONFIG_DIR="$HOME/.ghconfig" PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-OWNER=collingwoodwindows-afk; CONF="$HOME/.config/hq-backup"; MAX=$((25*1024*1024))
+OWNER=collingwoodwindows-afk
+# always this account, whichever login is active in gh
+GH_TOKEN=$(gh auth token -u "$OWNER" 2>/dev/null) || { echo "not signed in to GitHub as $OWNER"; exit 1; }; export GH_TOKEN
+CONF="$HOME/.config/hq-backup"; MAX=$((25*1024*1024))
 DRY=0; [ "$1" = "--dry-run" ] && DRY=1
 log(){ echo "$(date '+%F %T') $*"; }
 git_(){ git -c credential.helper= -c 'credential.helper=!gh auth git-credential' -c core.excludesFile="$CONF/exclude" "$@"; }
