@@ -133,7 +133,12 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
   if (await rateLimited('ambientIngest', devRef.id, { windowMs: 3600000, max: 240 })) return sendJson(res, 429, { error: 'Slow down.' });
 
   const items = AM.cleanItems(req.body?.items);
-  devRef.update({ lastSeen: Date.now() }).catch(() => {});
+  const rawItems = Array.isArray(req.body?.items) ? req.body.items : null;
+  // An empty list is the Mac's heartbeat: it marks the device as one that
+  // checks in on its own, so the watchdog can tell when it goes quiet.
+  const seen = { lastSeen: Date.now(), offlineAlertAt: FieldValue.delete() };
+  if (rawItems && rawItems.length === 0) seen.beats = Date.now();
+  devRef.update(seen).catch(() => {});
   if (!items.length) return sendJson(res, 200, { ok: true, picked: 0 });
 
   // Group by conversation and keep each conversation's recent history.
@@ -232,6 +237,33 @@ exports.ambientDigest = onSchedule({ schedule: '0 12,17 * * *', timeZone: 'Ameri
         { id: 'ambient-digest', url: '/#/tell' }, { budgetMs: 4000 });
     } catch (e) {
       logger.warn('ambientDigest: skipped', { org, err: e && e.message });
+    }
+  }
+});
+
+// The watchdog: a listener that sends heartbeats (the Mac app, every 10
+// minutes) and has gone quiet for 35 minutes gets one push to its owner,
+// once per outage, between 7am and 10pm Ontario time. Texts that arrive while
+// it is quiet are not lost: the listener catches up when it is back.
+const QUIET_MS = 35 * 60000;
+exports.ambientWatchdog = onSchedule({ schedule: 'every 15 minutes', timeZone: 'America/Toronto', secrets: [...PUSH_SECRETS] }, async () => {
+  const hour = Number(new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', hour12: false }));
+  if (hour < 7 || hour >= 22) return;
+  const now = Date.now();
+  const devs = await db().collection('ambientDevices').where('beats', '>', 0).get();
+  for (const d of devs.docs) {
+    const lastSeen = Number(d.get('lastSeen')) || 0;
+    if (now - lastSeen < QUIET_MS || d.get('offlineAlertAt')) continue;
+    const at = new Date(lastSeen).toLocaleTimeString('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' });
+    const label = String(d.get('label') || 'Your Mac');
+    try {
+      await sendPush(d.get('org'), 'lead', `${label} stopped listening`,
+        `Last heard from at ${at}. Texts since then will be caught up when it's awake again. Check it's plugged in and the listener is running.`,
+        { id: 'ambient-offline', url: '/#/tell' }, { budgetMs: 4000 });
+      await d.ref.update({ offlineAlertAt: now });
+      logger.info('ambientWatchdog: offline alert', { org: d.get('org'), lastSeen });
+    } catch (e) {
+      logger.warn('ambientWatchdog: alert failed', { err: e && e.message });
     }
   }
 });

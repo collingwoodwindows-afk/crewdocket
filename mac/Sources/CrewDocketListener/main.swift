@@ -37,6 +37,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         refresh("Starting…")
         timer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in self?.work.async { Engine.shared.tick() } }
         work.async { Engine.shared.tick() }
+        // After sleep, catch up at once (and tell CrewDocket the Mac is back)
+        // instead of waiting for the next 15-second tick.
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: nil) { [weak self] _ in
+            self?.work.asyncAfter(deadline: .now() + 5) { Engine.shared.wake() }
+        }
         if Api.token == nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.pairOrDisconnect() } }
     }
 

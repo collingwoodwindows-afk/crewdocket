@@ -13,9 +13,34 @@ final class Engine {
     static let shared = Engine()
 
     let quietSeconds: TimeInterval = 90
+    /// How often the Mac tells CrewDocket it is still listening, even on a quiet day.
+    let heartbeatSeconds: TimeInterval = 600
     private let db = MessagesDB()
     private let defaults = UserDefaults.standard
-    private var pending: [String: (last: Date, chat: ChatMessage)] = [:]   // chatId → newest message
+    /// Conversations waiting to settle, kept on disk so a restart, crash or
+    /// update never drops one. chatId → newest message's details.
+    private var pending: [String: Pending] = [:] { didSet { savePending() } }
+    private var lastBeat = Date.distantPast
+
+    struct Pending: Codable {
+        var last: Date          // when the newest business message arrived
+        var handle: String
+        var chatName: String?
+        var tries: Int = 0      // failed sends so far
+        var nextTry: Date? = nil
+    }
+
+    private init() { pending = loadPending() }
+
+    private func savePending() {
+        if let data = try? JSONEncoder().encode(pending) { defaults.set(data, forKey: "pending.v1") }
+    }
+
+    private func loadPending() -> [String: Pending] {
+        guard let data = defaults.data(forKey: "pending.v1"),
+              let p = try? JSONDecoder().decode([String: Pending].self, from: data) else { return [:] }
+        return p
+    }
     private let activeWindow: TimeInterval = 3 * 86400
     private var contactNames: [String: String] = [:]
     private var contactsLoaded = false
@@ -43,15 +68,16 @@ final class Engine {
     /// Called every 15 seconds.
     func tick() {
         guard Api.token != nil else { onStatus?("Not paired yet"); return }
-        if paused { onStatus?("Paused"); return }
+        if paused { heartbeatIfDue(); onStatus?("Paused"); return }
         do {
             if lastRowID == 0 { lastRowID = try db.maxRowID() }   // start from now, never the past
             let fresh = try db.messages(after: lastRowID)
             if let last = fresh.last { lastRowID = last.rowid }
             for m in fresh where isBusiness(m) {
-                pending[m.chatId] = (Date(), m)
+                pending[m.chatId] = Pending(last: Date(), handle: m.handle, chatName: m.chatName)
             }
             try flushQuiet()
+            heartbeatIfDue()
             onStatus?(statusLine())
         } catch MessagesDB.Failure.noAccess {
             onStatus?("Needs Full Disk Access")
@@ -72,17 +98,48 @@ final class Engine {
     private func flushQuiet() throws {
         let now = Date()
         for (chatId, p) in pending where now.timeIntervalSince(p.last) >= quietSeconds {
-            pending.removeValue(forKey: chatId)
+            if let next = p.nextTry, next > now { continue }
             let msgs = try db.recent(chatId: chatId, count: 8)
-            guard !msgs.isEmpty else { continue }
-            let title = name(for: p.chat)
+            guard !msgs.isEmpty else { pending.removeValue(forKey: chatId); continue }
+            let title = name(chatName: p.chatName, handle: p.handle)
             let items: [[String: Any]] = msgs.map { m in
                 ["app": "com.apple.MobileSMS", "title": title, "sender": m.fromMe ? "Me" : title,
-                 "text": m.text, "me": m.fromMe, "ts": m.ts, "phone": p.chat.handle]
+                 "text": m.text, "me": m.fromMe, "ts": m.ts, "phone": p.handle]
             }
             let status = Api.send(items)
-            if status == 200 { countSent() }
+            switch status {
+            case 200:
+                pending.removeValue(forKey: chatId)
+                countSent()
+                lastBeat = now
+            case 400, 401, 413:
+                // Disconnected, or the server will never take this one: don't loop on it.
+                pending.removeValue(forKey: chatId)
+            default:
+                // No network (just woke up, Wi-Fi dropping) or the server is busy:
+                // keep it and try again, waiting longer each time, for up to a day.
+                var q = p
+                q.tries += 1
+                if q.tries > 40 { pending.removeValue(forKey: chatId); continue }
+                q.nextTry = now.addingTimeInterval(min(1800, 30 * pow(2, Double(min(q.tries, 6)))))
+                pending[chatId] = q
+            }
         }
+    }
+
+    /// An empty send every 10 minutes: CrewDocket marks the Mac as seen, so it
+    /// can tell Sam when the listener has gone quiet (lid closed, asleep, off).
+    private func heartbeatIfDue() {
+        let now = Date()
+        guard now.timeIntervalSince(lastBeat) >= heartbeatSeconds else { return }
+        lastBeat = now
+        Api.send([])
+    }
+
+    /// Run a check right away (after the Mac wakes) instead of waiting for the timer.
+    func wake() {
+        lastBeat = .distantPast
+        tick()
     }
 
     private func countSent() {
@@ -101,11 +158,13 @@ final class Engine {
 
     // MARK: Contacts — show "Sarah Mitchell", not "+17055550144".
 
-    func name(for m: ChatMessage) -> String {
-        if let n = m.chatName { return n }
+    func name(for m: ChatMessage) -> String { name(chatName: m.chatName, handle: m.handle) }
+
+    func name(chatName: String?, handle: String) -> String {
+        if let n = chatName { return n }
         loadContacts()
-        let key = Self.phoneKey(m.handle)
-        return contactNames[key] ?? contactNames[m.handle.lowercased()] ?? m.handle
+        let key = Self.phoneKey(handle)
+        return contactNames[key] ?? contactNames[handle.lowercased()] ?? handle
     }
 
     static func phoneKey(_ s: String) -> String {
