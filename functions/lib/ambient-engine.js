@@ -162,6 +162,34 @@ async function judge(client, { thread, today, previous, context, model }) {
 
 const SOON = /\b(today|tonight|this (morning|afternoon|evening)|asap|right now|in an hour)\b/i;
 
+/** A reply that only acknowledges: a tapback, "ok", "thanks", "no problem", a lone emoji. */
+const ACK = /^(liked|loved|emphasi[sz]ed|laughed at|disliked|questioned|reacted\b)|^(ok(ay)?|k|kk|thanks?|thank you|ty|thx|no problem|np|no worries|sounds good|will do|perfect|great|cool|got it|understood|all good)\b/i;
+const isAck = (m) => {
+  const s = String(m && m.text != null ? m.text : '').trim();
+  if (!s) return false;
+  // A tapback quotes the owner's words, so it can be long; anything else that
+  // asks or says more than a few words is a real reply, not an acknowledgement.
+  if (/^(liked|loved|emphasi[sz]ed|laughed at|disliked|questioned)\s/i.test(s)) return true;
+  if (s.includes('?') || s.length > 40) return false;
+  if (ACK.test(s)) return true;
+  return s.length <= 4 && !/[a-z0-9]/i.test(s);   // 👍 🙏 ok-emoji only
+};
+
+/**
+ * True when the owner made the last real move and the other side only
+ * acknowledged it, e.g. the owner called a job off for weather and the
+ * customer said "Thank you for the update". The owner already knows, so a
+ * card waits quietly instead of buzzing.
+ */
+function ownerMadeTheMove(thread) {
+  const msgs = thread && Array.isArray(thread.msgs) ? thread.msgs : [];
+  let i = msgs.length - 1;
+  while (i >= 0 && !msgs[i].me) i--;
+  if (i < 0) return false;
+  const after = msgs.slice(i + 1);
+  return after.every(isAck);
+}
+
 /**
  * The decision, kept out of the model:
  *   'quiet'     follow it, show nothing (negotiating, personal, unsure)
@@ -171,9 +199,14 @@ const SOON = /\b(today|tonight|this (morning|afternoon|evening)|asap|right now|i
 function decide(report, today, thread) {
   if (!report || !ACTIONABLE.has(report.stage) || report.action === 'none') return 'quiet';
   if (report.confidence < 0.6) return 'quiet';
+  // A card with nothing to say is worse than none.
+  if (!String(report.summary || '').trim()) return 'quiet';
   // A question the owner already answered is not waiting on them: nothing to nudge.
   const last = thread && Array.isArray(thread.msgs) ? thread.msgs[thread.msgs.length - 1] : null;
   if (WAITING.has(report.stage) && last && last.me) return 'quiet';
+  // The owner made this change himself (a weather call-off, a move he offered
+  // and they acknowledged): record it, never buzz him about his own decision.
+  if ((report.stage === 'cancelled' || report.stage === 'changed') && ownerMadeTheMove(thread)) return 'card';
   const tomorrow = iso(noon(today) + DAY);
   const soon = report.stage === 'cancelled'
     || report.date === today || report.date === tomorrow
@@ -193,4 +226,4 @@ function seedPrompt(thread, r) {
   return `${what}. ${facts ? `Understood so far: ${facts}. ` : ''}From my ${APPS[thread.app] || 'messages'} conversation with ${thread.title}:\n\n${transcript(thread)}`;
 }
 
-module.exports = { STAGES, ACTIONS, ACTIONABLE, SYSTEM, TOOL, calendar, contextBlock, transcript, prompt, parseReport, judge, decide, factsKey, seedPrompt };
+module.exports = { STAGES, ACTIONS, ACTIONABLE, SYSTEM, TOOL, calendar, contextBlock, transcript, prompt, parseReport, judge, decide, ownerMadeTheMove, factsKey, seedPrompt };
