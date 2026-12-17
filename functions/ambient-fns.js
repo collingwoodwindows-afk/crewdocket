@@ -138,6 +138,19 @@ exports.ambientIngest = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_AP
   // checks in on its own, so the watchdog can tell when it goes quiet.
   const seen = { lastSeen: Date.now(), offlineAlertAt: FieldValue.delete() };
   if (rawItems && rawItems.length === 0) seen.beats = Date.now();
+  // The Mac says whether it can read Messages. macOS ties Full Disk Access to
+  // the exact app build, so a rebuild can leave the switch showing on while
+  // the listener is refused: tell the owner once, plainly, instead of going quiet.
+  if (typeof req.body?.access === 'boolean') {
+    seen.access = req.body.access;
+    if (req.body.access) seen.accessAlertAt = FieldValue.delete();
+    else if (!dev.get('accessAlertAt')) {
+      seen.accessAlertAt = Date.now();
+      sendPush(org, 'sms', `${dev.get('label') || 'Your Mac'} can't read your texts`,
+        'macOS is blocking Messages. In System Settings › Privacy & Security › Full Disk Access, remove CrewDocket Listener with the minus button, then add it again.',
+        { id: 'ambient:all', url: '/#/tell?card=all' }, { budgetMs: 4000 }).catch(() => {});
+    }
+  }
   devRef.update(seen).catch(() => {});
   if (!items.length) return sendJson(res, 200, { ok: true, picked: 0 });
 

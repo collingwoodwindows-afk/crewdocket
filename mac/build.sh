@@ -35,9 +35,12 @@ if [ -f "$ICON" ]; then
   done
   iconutil -c icns $SET -o "$APP/Contents/Resources/AppIcon.icns"
 fi
-codesign --force --deep -s - --identifier com.crewdocket.listener "$APP"
+# A stable identity keeps Full Disk Access across rebuilds (an ad-hoc "-" signature
+# changes with every build, and macOS then quietly refuses the new copy).
+SIGN=$(security find-identity -p codesigning 2>/dev/null | awk '/"CrewDocket Local Signing"/{print $2; exit}')
+codesign --force --deep -s "${SIGN:--}" --identifier com.crewdocket.listener "$APP"
 pkill -f "CrewDocket Listener.app/Contents/MacOS" || true
 rm -rf "/Applications/CrewDocket Listener.app"
 ditto "$APP" "/Applications/CrewDocket Listener.app"
-open "/Applications/CrewDocket Listener.app"
+open "/Applications/CrewDocket Listener.app" || launchctl asuser "$(id -u)" /usr/bin/open "/Applications/CrewDocket Listener.app" || true
 echo "Installed /Applications/CrewDocket Listener.app"

@@ -27,9 +27,11 @@ enum Api {
 
     /// Sends one conversation's recent messages. Returns the HTTP status (401 = disconnected).
     @discardableResult
-    static func send(_ items: [[String: Any]]) -> Int {
+    static func send(_ items: [[String: Any]], access: Bool? = nil) -> Int {
         guard let t = token else { return 401 }
-        let (status, _) = post("\(base)/ingest", ["items": items], token: t)
+        var body: [String: Any] = ["items": items]
+        if let access { body["access"] = access }
+        let (status, _) = post("\(base)/ingest", body, token: t)
         if status == 401 { forget() }
         return status
     }

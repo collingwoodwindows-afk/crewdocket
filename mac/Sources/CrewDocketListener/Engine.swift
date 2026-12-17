@@ -77,9 +77,10 @@ final class Engine {
                 pending[m.chatId] = Pending(last: Date(), handle: m.handle, chatName: m.chatName)
             }
             try flushQuiet()
-            heartbeatIfDue()
+            heartbeatIfDue(access: true)
             onStatus?(statusLine())
         } catch MessagesDB.Failure.noAccess {
+            heartbeatIfDue(access: false)   // CrewDocket tells Sam's phone, once
             onStatus?("Needs Full Disk Access")
         } catch {
             onStatus?("Can't read Messages: \(error)")
@@ -129,11 +130,15 @@ final class Engine {
 
     /// An empty send every 10 minutes: CrewDocket marks the Mac as seen, so it
     /// can tell Sam when the listener has gone quiet (lid closed, asleep, off).
-    private func heartbeatIfDue() {
+    private var lastAccess: Bool?
+    private func heartbeatIfDue(access: Bool? = nil) {
         let now = Date()
-        guard now.timeIntervalSince(lastBeat) >= heartbeatSeconds else { return }
+        // Beat early when access changes, so the phone hears about it right away.
+        let changed = access != nil && access != lastAccess
+        guard changed || now.timeIntervalSince(lastBeat) >= heartbeatSeconds else { return }
         lastBeat = now
-        Api.send([])
+        if access != nil { lastAccess = access }
+        Api.send([], access: access ?? lastAccess)
     }
 
     /// Run a check right away (after the Mac wakes) instead of waiting for the timer.
