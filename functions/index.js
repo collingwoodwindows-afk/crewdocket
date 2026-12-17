@@ -370,3 +370,4 @@ exports.billingCheckout = require('./billing-fns.js').billingCheckout;
 exports.billingPortal = require('./billing-fns.js').billingPortal;
 exports.billingWebhook = require('./billing-fns.js').billingWebhook;
 exports.supportMessage = require('./support-fns.js').supportMessage;
+exports.hqStatus = require('./hq-fns.js').hqStatus;

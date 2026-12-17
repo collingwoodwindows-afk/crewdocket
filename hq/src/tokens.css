@@ -1,0 +1,55 @@
+/* Cullen HQ — generated from tokens.json */
+:root, [data-theme="night"] {
+  --ground: #0D1210;
+  --surface: #151B18;
+  --surface-raised: #1E2621;
+  --line: #2A332E;
+  --line-strong: #68756D;
+  --ink: #ECEFEA;
+  --ink-muted: #9DA7A1;
+  --bay: #3DD39E;
+  --on-bay: #06130E;
+  --bay-soft: #12362A;
+  --buzz: #FFB547;
+  --on-buzz: #1C1204;
+  --buzz-soft: #3A2B10;
+  --agent: #8FB6F2;
+  --agent-soft: #1A2638;
+  --danger: #FF8B7B;
+  --danger-soft: #3A1A16;
+  --focus: #F5F7F3;
+  --font-sans: "Instrument Sans", -apple-system, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --target: 48px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-sheet: 0 -12px 40px rgba(0,0,0,0.35);
+}
+[data-theme="day"] {
+  --ground: #F3F1EC;
+  --surface: #FFFFFF;
+  --surface-raised: #FAF8F4;
+  --line: #E2DDD3;
+  --line-strong: #8A8377;
+  --ink: #141A17;
+  --ink-muted: #58605B;
+  --bay: #0B7356;
+  --on-bay: #FFFFFF;
+  --bay-soft: #DDF1E8;
+  --buzz: #9A4F00;
+  --on-buzz: #FFFFFF;
+  --buzz-soft: #FCEBD3;
+  --agent: #2C5C9C;
+  --agent-soft: #E2ECF8;
+  --danger: #B0281C;
+  --danger-soft: #FBE3DF;
+  --focus: #141A17;
+}

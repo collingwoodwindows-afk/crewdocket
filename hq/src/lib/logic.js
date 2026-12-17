@@ -1,0 +1,138 @@
+// Pure rules for Cullen HQ: dates in Ontario time, money, job and Mac state.
+// No Firebase here, so every rule is tested (test/hq-logic.test.mjs).
+
+export const TZ = 'America/Toronto';
+
+/** 'YYYY-MM-DD' for a moment, in Ontario time. */
+export function isoDay(ms = Date.now()) {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms));
+  const g = (t) => p.find((x) => x.type === t).value;
+  return `${g('year')}-${g('month')}-${g('day')}`;
+}
+
+export function addDays(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return t.toISOString().slice(0, 10);
+}
+
+/** Monday of the week holding iso. */
+export function weekStart(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 Sun
+  return addDays(iso, -((dow + 6) % 7));
+}
+
+const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+export function longDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${MO[m - 1]} ${d}`;
+}
+export function shortDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return '';
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()].slice(0, 3)} ${MO[m - 1]} ${d}`;
+}
+export const monthYear = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+/** '10:00' → '10:00 am'; '14:30' → '2:30 pm'; words pass through. */
+export function clock(t) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+  if (!m) return String(t || '').trim();
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`;
+}
+export function timeOfDay(ms) {
+  return new Date(ms).toLocaleTimeString('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace('a.m.', 'am').replace('p.m.', 'pm');
+}
+
+export function money(n, cents = false) {
+  const v = Number(n) || 0;
+  return (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-CA', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+}
+
+// ── Jobs ───────────────────────────────────────────────────────────────
+export const isCancelled = (j) => /^cancel/i.test(String(j?.status || ''));
+export const isDone = (j) => String(j?.status || '') === 'done' || !!j?.completedAt;
+
+export function jobsOn(jobs, iso) {
+  return (jobs || []).filter((j) => j.date === iso).sort((a, b) => minutes(a.time) - minutes(b.time));
+}
+function minutes(t) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || ''));
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  return { morning: 480, afternoon: 780, evening: 1080 }[String(t || '').toLowerCase()] ?? 1440;
+}
+export const bookedTotal = (jobs) => (jobs || []).filter((j) => !isCancelled(j)).reduce((s, j) => s + (Number(j.total) || 0), 0);
+
+// ── Invoices ───────────────────────────────────────────────────────────
+export const isVoid = (i) => /^(void|cancel)/i.test(String(i?.payStatus || i?.status || ''));
+export const isPaid = (i) => i?.paid === true || String(i?.payStatus || '') === 'paid';
+export const amountOf = (i) => Number(i?.grand ?? i?.total) || 0;
+export function balanceOf(i) {
+  if (isPaid(i) || isVoid(i)) return 0;
+  if (i.balance != null && Number.isFinite(Number(i.balance))) return Number(i.balance);
+  return Math.max(0, amountOf(i) - (Number(i.amountPaid) || 0));
+}
+
+/** Unpaid invoices, oldest first, with how many days each has waited. */
+export function unpaid(invoices, today) {
+  return (invoices || [])
+    .filter((i) => balanceOf(i) > 0)
+    .map((i) => ({ ...i, owed: balanceOf(i), age: i.date ? daysBetween(i.date.slice(0, 10), today) : null }))
+    .sort((a, b) => (b.age ?? -1) - (a.age ?? -1));
+}
+export const sumOwed = (rows) => rows.reduce((s, r) => s + r.owed, 0);
+
+/** Money that came in from fromIso up to (not including) toIso, by paidAt in Ontario time. */
+export function paidBetween(invoices, fromIso, toIso) {
+  return (invoices || []).filter((i) => {
+    if (!isPaid(i) || isVoid(i) || !i.paidAt) return false;
+    const d = isoDay(Date.parse(i.paidAt));
+    return d >= fromIso && d < toIso;
+  }).reduce((s, i) => s + amountOf(i), 0);
+}
+
+/** HST charged on the year's invoices (what's owed to CRA before input credits). */
+export function hstForYear(invoices, year) {
+  return (invoices || []).filter((i) => !isVoid(i) && String(i.date || '').startsWith(String(year)))
+    .reduce((s, i) => s + (Number(i.hst) || 0), 0);
+}
+
+export function daysBetween(a, b) {
+  const t = (s) => Date.UTC(...s.split('-').map((x, k) => (k === 1 ? Number(x) - 1 : Number(x))));
+  return Math.round((t(b) - t(a)) / 86400000);
+}
+
+// ── The Mac ────────────────────────────────────────────────────────────
+/**
+ * What the Today chip and the Agents card say about the Mac.
+ * tone: 'ok' (agent blue) · 'warn' (amber) · 'off' (muted)
+ */
+export function macState(status, now = Date.now()) {
+  const d = status?.devices?.find((x) => x.heartbeats) || status?.devices?.[0];
+  if (!d) return { tone: 'off', short: 'No Mac connected', long: 'Pair the Mac listener to start.' };
+  const quiet = now - (d.lastSeen || 0);
+  if (d.access === false) return { tone: 'warn', short: 'Mac can’t read texts', long: 'Full Disk Access is blocked. Remove CrewDocket Listener and add it again.' };
+  if (d.heartbeats && quiet > 35 * 60000) return { tone: 'warn', short: 'Mac asleep', long: `Last heard from at ${timeOfDay(d.lastSeen)}. Texts will catch up when it wakes.` };
+  const ago = quiet < 90000 ? 'just now' : `${Math.round(quiet / 60000)} min ago`;
+  return { tone: 'ok', short: status.live ? 'Mac listening' : 'Mac listening (test mode)', long: `Checked in ${ago}.`, label: d.label };
+}
+
+// ── Cards from the listener ────────────────────────────────────────────
+export const VERB = { book: 'Book it', reschedule: 'Update the job', cancel: 'Cancel the job', quote: 'Quote it', lead: 'Add the lead', review: 'Take a look' };
+export function cardTitle(c) {
+  return String(c.text || c.title || 'A deal from your texts').trim();
+}
+export function cardFacts(c) {
+  const f = [];
+  if (c.date) f.push(['When', shortDate(c.date) + (c.time ? `, ${clock(c.time)}` : '')]);
+  if (c.price != null && Number(c.price) > 0) f.push(['Price', money(c.price), true]);
+  return f;
+}
+export function cardUrgent(c) {
+  return c.stage === 'cancelled' || c.stage === 'changed';
+}

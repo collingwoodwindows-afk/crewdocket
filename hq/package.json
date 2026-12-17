@@ -1,0 +1,10 @@
+{
+  "name": "cullen-hq",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cullen HQ: Sam's command app. Agents on the Mac do the work; the phone is where Sam decides.",
+  "scripts": { "dev": "vite", "build": "vite build", "test": "node test/hq-logic.test.mjs" },
+  "dependencies": { "firebase": "^10.13.0" },
+  "devDependencies": { "@sveltejs/vite-plugin-svelte": "^4.0.0", "svelte": "^5.0.0", "vite": "^5.4.0" }
+}
