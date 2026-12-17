@@ -13,7 +13,7 @@
   import { canManage, store } from '../lib/store.svelte.js';
   import { sidekick, watchFollowing, watchInbox, runItem, dismissItem, loadPhones, savePhones, toE164 } from '../lib/sidekick.svelte.js';
   import { formatPhone } from '../lib/format.js';
-  import { navigate } from '../lib/router.svelte.js';
+  import { navigate, route } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { callFunction } from '../lib/firestore.js';
   import PickupCard from '../lib/PickupCard.svelte';
@@ -34,6 +34,25 @@
   const bizNumber = $derived(typeof store.settings?.texting?.number === 'string' ? store.settings.texting.number : '');
   const pickups = $derived(sidekick.items.filter((i) => i.kind === 'pickup'));
   const texts = $derived(sidekick.items.filter((i) => i.kind !== 'pickup'));
+
+  // A notification tap lands here with ?card=<id>: bring that card into view
+  // once it has loaded, ring it, and give it focus for VoiceOver. 'all' (the
+  // noon and 5pm roundup) just opens the list. A card already handled is gone
+  // from the list, so there is nothing to scroll to and nothing goes wrong.
+  const targetId = $derived(route.query?.card && route.query.card !== 'all' ? route.query.card : null);
+  let landed = null;
+  $effect(() => {
+    const id = targetId;
+    if (!id || landed === id || !pickups.some((p) => p.id === id)) return;
+    landed = id;
+    tick().then(() => {
+      const el = document.getElementById('pk-' + id);
+      if (!el) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+      el.focus({ preventScroll: true });
+    });
+  });
   const FOLLOW = { negotiating: 'Still working it out', inquiry: 'New lead', quote_requested: 'Asked for a price' };
   const KIND = { done: 'Mark done', spent: 'Expense', photo: 'Screenshot', ask: 'Text', pickup: 'Picked up' };
 
@@ -236,7 +255,7 @@
       <section class="tl-picked" aria-label="Agreed in your messages">
         <div class="tl-picked-h"><span class="tl-label">Agreed in your messages</span><span class="tl-count">{pickups.length}</span></div>
         {#each pickups as it (it.id)}
-          <PickupCard item={it} busy={sidekick.running === it.id} disabled={!!sidekick.running || ai.busy || configured === false} onrun={runQueued} ondismiss={dismissItem} />
+          <PickupCard item={it} target={it.id === targetId} busy={sidekick.running === it.id} disabled={!!sidekick.running || ai.busy || configured === false} onrun={runQueued} ondismiss={dismissItem} />
         {/each}
       </section>
     {/if}

@@ -477,6 +477,7 @@ export function hashForPushId(id) {
   // owner is away, which is exactly when the window it came from has been
   // sitting idle long enough for its handler to have aged out.
   const base = key === 'thread' ? '#/comms?t='
+    : key === 'ambient' ? '#/tell?card='
     : key === 'lead' ? '#/leads?id='
     : key === 'ask' || key === 'job' ? '#/jobs?id='
     : key === 'quote-view' ? '#/quotes?id='

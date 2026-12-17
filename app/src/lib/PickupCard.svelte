@@ -4,7 +4,7 @@
   // deal as it stands now, what moved on the way there, the customer's own
   // words as proof, and one button. The button hands the conversation to the
   // assistant, which makes the usual Confirm card — nothing is booked from here.
-  let { item, busy = false, disabled = false, onrun, ondismiss } = $props();
+  let { item, busy = false, disabled = false, target = false, onrun, ondismiss } = $props();
 
   const STAGE = {
     agreed: { label: 'Ready to book', tone: 'go' },
@@ -26,7 +26,7 @@
   });
 </script>
 
-<article class="pk" data-tone={stage.tone}>
+<article class="pk" class:is-target={target} id={'pk-' + item.id} data-tone={stage.tone} tabindex="-1">
   <header class="pk-h">
     <span class="pk-av" aria-hidden="true">{initials}</span>
     <div class="pk-who">
@@ -59,6 +59,9 @@
 <style>
   .pk { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: var(--v2-sh1); }
   .pk + :global(.pk) { margin-top: 10px; }
+  /* The card a notification was about: ringed so the eye lands on it. */
+  .pk.is-target { border-color: var(--brand, #059669); box-shadow: 0 0 0 3px var(--brand-soft, #d1fae5), var(--v2-sh1); scroll-margin: 96px; }
+  .pk:focus { outline: none; }
   .pk-h { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .pk-av { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft, #e6f4ee); color: var(--brand-ink, #065f46); font-weight: 700; font-size: 13px; }
   .pk-who { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
