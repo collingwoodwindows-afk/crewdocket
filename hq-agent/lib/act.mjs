@@ -99,10 +99,11 @@ export async function newJob(org, f) {
 
 // Rehearsal: a text meant for a sandbox client goes to Sam's own phone instead,
 // labelled, and lands in the sandbox conversation as if the listener saw it.
-export const REHEARSAL_PHONE = process.env.HQ_REHEARSAL_PHONE || '+16475619500';
+export const REHEARSAL_PHONE = process.env.HQ_REHEARSAL_PHONE || ''; // Sam's own number, set in the LaunchAgent
 const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
 
 async function rehearse(a) {
+  if (!REHEARSAL_PHONE) throw new Error("No rehearsal phone set (HQ_REHEARSAL_PHONE), so practice texts have nowhere safe to go.");
   const via = await sendText(REHEARSAL_PHONE, `[Rehearsal → ${a.text.name}] ${a.text.body}`);
   const s = await db.collection(`orgs/${a.org}/ambientThreads`).get();
   const t = s.docs.find((d) => last10(d.get('phone')) === last10(a.text.phone));
@@ -114,6 +115,9 @@ async function rehearse(a) {
 export async function execute(a) {
   const sandbox = (await db.doc(`orgs/${a.org}`).get()).get('sandbox') === true;
   if (a.kind === 'text') {
+    // Last line of defence: a number that texted STOP never gets a text from HQ.
+    const stop = await db.collection(`orgs/${a.org}/leads`).where('_phone', '==', toHandle(a.text.phone)).get();
+    if (stop.docs.some((d) => d.get('smsOptOut'))) throw new Error(`${a.text.name || 'This number'} texted STOP, so HQ won't text them.`);
     if (sandbox) return rehearse(a);
     const via = await sendText(a.text.phone, a.text.body);
     return `Sent to ${a.text.name || a.text.phone} by ${via}`;
@@ -121,6 +125,19 @@ export async function execute(a) {
   if (a.kind === 'job_change') {
     await changeJob(a.org, a.job.id, a.job.after || {});
     return a.job.after?.status === 'cancelled' ? 'Cancelled in CrewDocket' : (sandbox ? 'Updated the practice copy' : 'Updated in CrewDocket');
+  }
+  if (a.kind === 'lead') {
+    const ref = db.doc(`orgs/${a.org}/leads/${String(a.lead.id)}`);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error(`Lead ${a.lead.id} isn't in CrewDocket any more.`);
+    const af = a.lead.after || {};
+    const patch = { lastEditedAt: new Date().toISOString(), lastEditedBy: WHO };
+    if (af.status) patch.status = af.status;
+    if (af.status === 'contacted' || af.status === 'quoted') patch.lastContacted = new Date().toISOString();
+    if (af.quote != null) patch.quote = af.quote;
+    if (af.note) patch.hqNotes = [snap.get('hqNotes'), `${new Date().toLocaleDateString('en-CA')} ${af.note}`].filter(Boolean).join('\n');
+    await ref.update(patch);
+    return sandbox ? 'Updated the lead on the practice copy' : 'Updated the lead in CrewDocket';
   }
   if (a.kind === 'new_job') {
     const j = await newJob(a.org, a.newJob);

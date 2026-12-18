@@ -14,7 +14,7 @@
   let error = $state('');
   const jl = $derived(card.kind === 'job_change' ? jobLine(card.job) : null);
   const practice = $derived(card.org === 'hq-rehearsal');
-  const label = $derived(card.kind === 'text' ? 'Send' : card.kind === 'new_job' ? 'Book it' : card.job?.after?.status === 'cancelled' ? 'Cancel job' : 'Confirm');
+  const label = $derived(card.kind === 'text' ? 'Send' : card.kind === 'lead' ? 'Save' : card.kind === 'new_job' ? 'Book it' : card.job?.after?.status === 'cancelled' ? 'Cancel job' : 'Confirm');
 
   async function go() {
     busy = 'go'; error = '';
@@ -50,6 +50,13 @@
       <p class="move"><s>{jl.from}</s><Icon name="arrow" size={14} /><b>{card.job.after?.status === 'cancelled' ? 'Cancelled' : jl.to}</b></p>
       {#if jl.status && card.job.after?.status !== 'cancelled'}<span class="tag tag-done"><Icon name="check" size={12} />{jl.status}</span>{/if}
       {#if card.job.after?.note}<span class="note">Note: {card.job.after.note}</span>{/if}
+    </div>
+  {:else if card.kind === 'lead'}
+    <div class="job">
+      <span class="to">Lead · {card.lead.name}{card.lead.service ? ' · ' + card.lead.service : ''}</span>
+      {#if card.lead.address}<span class="note">{card.lead.address}</span>{/if}
+      <p class="move"><s>{card.lead.before}</s><Icon name="arrow" size={14} /><b>{card.lead.after?.status || card.lead.before}</b>{#if card.lead.after?.quote != null}<span class="fig">{money(card.lead.after.quote)} + HST</span>{/if}</p>
+      {#if card.lead.after?.note}<span class="note">Note: {card.lead.after.note}</span>{/if}
     </div>
   {:else if card.kind === 'new_job'}
     <div class="job">

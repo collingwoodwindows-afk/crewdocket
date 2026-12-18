@@ -143,6 +143,9 @@ server.tool('propose_text',
   'Draft a text from Sam\'s own number. It is NOT sent: Sam sees it as a card and taps Send. Write like Sam texts: short, friendly, first name, no emoji unless the client uses them, sign nothing.',
   { ...common, phone: z.string(), name: z.string(), body: z.string(), thread: z.string().optional(), job_id: z.number().optional() },
   async ({ org, why, group, batch, phone, name: rawName, body, thread, job_id }) => {
+    const optedOut = (await Promise.all((await orgsOr(org)).map((o) => db.collection(`orgs/${o}/leads`).where('_phone', '==', toHandle(phone)).get())))
+      .some((q) => q.docs.some((d) => d.get('smsOptOut')));
+    if (optedOut) return ok('Not drafted: this number texted STOP, so Sam cannot text them. Tell Sam, and suggest email or a call if there is an email or it seems worth it.');
     const name = String(rawName).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || rawName;
     // A newer draft to the same person replaces the old one still waiting.
     const s = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get();
@@ -174,6 +177,39 @@ async function dayCheck(org, date, time, jobId, total) {
   if (sum > DAY_CAP) warn.push(`that day would be $${sum}, over the $${DAY_CAP} a crew can do`);
   return { warn: warn.join('; '), sum, day: rows.sort((a, b) => (a.time < b.time ? -1 : 1)).map((r) => `${r.time} ${r.client} $${r.total}`) };
 }
+
+server.tool('leads', 'Website and other quote requests in CrewDocket (leads), newest first. status: new, contacted, quoted, booked, lost. smsOptOut true means they texted STOP: never propose a text to them.',
+  { org: z.string().optional(), status: z.string().optional(), days: z.number().default(30) },
+  async ({ org, status, days }) => {
+    const since = new Date(Date.now() - days * 864e5).toISOString();
+    const out = [];
+    for (const o of await orgsOr(org)) {
+      const s = await db.collection(`orgs/${o}/leads`).get();
+      for (const d of s.docs) {
+        const l = d.data();
+        const at = l.createdAt || l.dateReceived || '';
+        if (at && at < since) continue;
+        if (status && (l.status || 'new') !== status) continue;
+        out.push({ org: o, id: l.id ?? d.id, at, name: l.name, phone: l.phone, email: l.email || '', address: l.address, service: l.service, message: l.message || l.notes || '',
+          status: l.status || 'new', quote: l.quote ?? null, smsOptOut: !!l.smsOptOut, matchedClient: l.matchedClientName || null, history: String(l.hqNotes || '').slice(-300) });
+      }
+    }
+    return ok(out.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 40));
+  });
+
+server.tool('propose_lead_update',
+  'Move a lead along in CrewDocket (contacted, quoted with a price, booked, lost) and/or add a note. Sam taps Save. Pair it with the text to the customer using the same group.',
+  { ...common, lead_id: z.number(), status: z.enum(['new', 'contacted', 'quoted', 'booked', 'lost']).optional(), quote: z.number().optional().describe('Quoted price before HST, only if Sam gave it or a past job for this address shows it'), note: z.string().optional() },
+  async ({ org, why, group, batch, lead_id, status, quote, note }) => {
+    const snap = await db.doc(`orgs/${org}/leads/${lead_id}`).get();
+    if (!snap.exists) return ok(`Lead ${lead_id} not found in ${org}.`);
+    const l = snap.data();
+    if (!status && quote == null && !note) return ok('Nothing to change.');
+    const old = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').where('kind', '==', 'lead').get();
+    for (const d of old.docs) if (String(d.get('lead.id')) === String(lead_id) && d.get('org') === org) await d.ref.update({ status: 'skipped', decidedAt: Date.now(), note: 'replaced by a newer card' });
+    return propose({ kind: 'lead', org, why, group: group || null, batch: batch || null, title: `Update ${l.name || 'lead'} in CrewDocket`,
+      lead: { id: lead_id, name: l.name || '', service: l.service || '', address: l.address || '', before: l.status || 'new', after: Object.fromEntries(Object.entries({ status, quote, note }).filter(([, v]) => v != null && v !== '')) } });
+  });
 
 server.tool('propose_job_change',
   'Move, confirm, cancel or reopen an existing CrewDocket job. Sam taps Confirm to apply it. Pair with the text that tells the client, using the same group.',

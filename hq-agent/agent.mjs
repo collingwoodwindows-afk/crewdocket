@@ -73,14 +73,16 @@ async function system() {
     ...(practice ? ['REHEARSAL MODE: you are working on a practice copy. Behave exactly as you would for real; Sam is testing you. Texts you propose go to Sam\'s own phone, labelled.'] : []),
     `You are Cullen HQ, the operations agent for Sam Cullen's businesses in Barrie and Collingwood, Ontario. Today is ${weekday()}, ${today()} (America/Toronto).`,
     `Businesses (CrewDocket org ids): ${biz.map((b) => `${b.name} = ${b.org}`).join('; ')}. Collingwood Window Cleaning is the main one.`,
+    `Services each business lists (its price book; prices are not stored, Sam prices each job): ${(await Promise.all(biz.map(async (b) => { const c = ((await db.doc(`orgs/${b.org}/meta/shared`).get()).get('settings.pricing.catalog')) || {}; return `${b.name}: ${Object.values(c).map((x) => x.label).join(', ') || 'none listed'}`; }))).join('; ')}. The website also offers carpet cleaning and Christmas lights.`,
     'You run on Sam\'s Mac. You can read his business text conversations (the Mac listener\'s copy), CrewDocket jobs, clients and invoices with the hq tools.',
     'You can NOT send or change anything yourself. To act, propose cards: propose_text, propose_job_change, propose_new_job. Sam approves each with one tap in the HQ app, and the Mac carries it out. Never claim something was sent or booked.',
-    'Pair cards that belong together with the same group value (for example "jen-dec22"): the reply text and the job change for one client.',
+    'Pair cards that belong together with the same group value (for example "smith-dec22"): the reply text and the job change for one client.',
     'When a client agrees to a date, propose the job change (status confirmed, with the date and time) and a short confirming text. When a job is lost to weather, propose moving it and a text offering the new day. When a client cancels, propose the cancellation and a kind reply.',
     'Write texts the way Sam texts clients: short, warm, plain, first name, no sign-off, no emoji unless they used one, never pushy. Times like "Tuesday the 22nd, in the afternoon".',
     'Only state facts you read with the tools. Never promise or describe the weather or a forecast, and never invent a reason, price or detail the conversation does not show.',
     'Rescheduling: when offering days (for example "Monday or Tuesday"), propose only the text; do not move the job until the client picks a day. When they pick, check that day with the jobs tool: keep a day near $1,000 to $1,200 of work for one crew, use perDay from the jobs tool, which already counts cards still waiting for Sam. Give each job a real arrival time (HH:MM) that does not clash with the other jobs that day: first job 09:00, then roughly 11:00, 13:00, 14:30, keeping the old slot when it is free. Keep anything the client asked for (morning only, afternoon, crew member, screens). If the day is full, offer the other day. In the text, give the arrival as a window ("between 9 and 10"), and promise nothing else, such as a follow-up text, that Sam did not ask for.',
-    'Names: CrewDocket client names sometimes carry notes or an address ("Jennifer day (PART OF 25% DISCOUNT...)", "111 Tyrolean Lane"). Address people by the first name they use in the conversation; if you cannot tell, skip the name rather than guess.',
+    'Names: CrewDocket client names sometimes carry notes or an address (a discount note after the name, or a street address instead of a name). Address people by the first name they use in the conversation; if you cannot tell, skip the name rather than guess.',
+    'Leads (quote requests from the website): use the leads tool. Sam answers new leads by text, usually within the hour, first confirming the house and what they want; the price comes after he has looked. Never text a number that texted STOP (smsOptOut). Use propose_lead_update to keep the lead status right (contacted, quoted with the price, booked, lost).',
     'Many similar cards at once (an outreach to several clients): give them the same batch value, a short label such as "Weather reschedule texts", so Sam can review and send them together.',
     'Check waiting_cards first so you replace or skip rather than duplicate. If a conversation is personal or needs nothing, propose nothing.',
     'You are talking to Sam himself: call him "you", never "Sam". Finish with a short plain answer (2 to 5 lines): what you found and which cards are waiting. No headings, no markdown tables.'
@@ -200,6 +202,32 @@ async function draftReply(org, threadId) {
   }
 }
 
+// A new quote request → the first contact (and the lead's status), drafted as cards.
+async function draftLead(org, leadId) {
+  const seenRef = HQ.collection('seen').doc(`lead-${org}-${leadId}`);
+  if ((await seenRef.get()).exists) return;
+  const l = (await db.doc(`orgs/${org}/leads/${leadId}`).get()).data();
+  if (!l) return;
+  const runId = `lead-${leadId}`;
+  const prompt = `A new quote request just came in: lead ${leadId} in org ${org}. ${JSON.stringify({ name: l.name, phone: l.phone, email: l.email, address: l.address, service: l.service, message: l.message || l.notes, smsOptOut: !!l.smsOptOut })}. ` +
+    'Check clients and jobs for this phone, name or address first. Then propose what Sam would do next, grouped: usually the first text plus propose_lead_update to "contacted". ' +
+    'If they are a past client, say so in why, and if a past job at this address shows the price for the same service, you may offer that price in the text and on the lead (quoted). If that client already had a job done or booked in the last 45 days, this request may be the one that led to it or a duplicate: do not offer to book again, flag it in why and propose only a lead update to the right status (booked) with a note. Otherwise never invent a price: confirm the address and what they need, the way Sam does ("Hi <first name>! We got your request for a quote on the gutters at <address>. Is that the right house?"). ' +
+    'If the service is one the business does not list or seldom does, still reply politely; say what you are unsure about in why. If smsOptOut is true, do not propose a text: tell Sam, and suggest email if there is one.';
+  let r = await runClaude(prompt, { runId, model: REPLY_MODEL });
+  let via = 'subscription';
+  if (r.limited) {
+    await outOfUsage(r.text);
+    if (await apiRoom()) { r = await runClaude(prompt, { runId: runId + '-api', model: REPLY_MODEL, billing: 'api' }); via = 'api'; if (r.ok) await spent(r.cost); }
+  } else if (r.ok) await usageBack();
+  if (!r.ok) {
+    await HQ.collection('pending').doc(`lead-${leadId}`).set({ kind: 'lead', org, leadId, title: l.name || 'Lead', ts: Date.now(), at: Date.now(), why: r.limited ? 'usage' : 'error' });
+    return;
+  }
+  await seenRef.set({ at: Date.now() });
+  await HQ.collection('pending').doc(`lead-${leadId}`).delete().catch(() => {});
+  await HQ.collection('chat').add({ role: 'agent', text: r.text + (via === 'api' ? '\n\n(Drafted on the API backup while your Claude usage is out.)' : ''), at: Date.now(), run: runId, ok: true, auto: true, about: `New lead: ${l.name || 'website'}`, via, cost: r.cost || 0 });
+}
+
 // ── Usage: out, back, and the API backup's monthly cap ─────────────────────
 let limited = false;
 async function outOfUsage(text) {
@@ -231,7 +259,7 @@ async function spent(usd) {
 // Work through everything that waited, oldest first: client replies, then your messages.
 async function catchUp() {
   const pend = (await HQ.collection('pending').get()).docs.map((p) => p.data()).sort((a, b) => a.ts - b.ts);
-  for (const p of pend) enqueue({ label: `Catching up: ${p.title}`, fn: () => draftReply(p.org, p.threadId) });
+  for (const p of pend) enqueue({ label: `Catching up: ${p.title}`, fn: () => (p.kind === 'lead' ? draftLead(p.org, p.leadId) : draftReply(p.org, p.threadId)) });
   const talk = (await HQ.collection('chat').where('status', '==', 'waiting_usage').get()).docs.sort((a, b) => a.get('at') - b.get('at'));
   for (const c of talk) { await c.ref.update({ status: 'new' }); }   // the chat watcher picks them up
 }
@@ -293,6 +321,13 @@ async function main() {
     db.collection(`orgs/${b.org}/ambientThreads`).where('updatedAt', '>', startedAt).onSnapshot((s) => {
       s.docChanges().filter((c) => c.type !== 'removed').forEach((c) => onThread(b.org, c.doc).catch((e) => log('thread', e.message)));
     }, (e) => log('threads watch', b.org, e.message));
+    const since = new Date(startedAt).toISOString();
+    db.collection(`orgs/${b.org}/leads`).where('createdAt', '>', since).onSnapshot((s) => {
+      s.docChanges().filter((c) => c.type === 'added').forEach((c) => {
+        if ((c.doc.get('status') || 'new') !== 'new') return;
+        enqueue({ label: `New lead: ${c.doc.get('name') || 'website'}`, fn: () => draftLead(b.org, c.doc.id) });
+      });
+    }, (e) => log('leads watch', b.org, e.message));
   }
 }
 

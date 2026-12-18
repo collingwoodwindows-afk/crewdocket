@@ -13,7 +13,7 @@
   const n = $derived(unit.cards.length);
   const allTexts = $derived(unit.cards.every((c) => c.kind === 'text'));
   const doLabel = $derived(unit.type === 'batch' ? (allTexts ? `Send all ${n}` : `Do all ${n}`)
-    : unit.cards.some((c) => c.kind === 'text') && unit.cards.some((c) => c.kind !== 'text') ? 'Send and move the job' : 'Do both');
+    : unit.cards.some((c) => c.kind === 'text') && unit.cards.some((c) => c.kind === 'lead') && unit.cards.every((c) => c.kind === 'text' || c.kind === 'lead') ? 'Send and update the lead' : unit.cards.some((c) => c.kind === 'text') && unit.cards.some((c) => c.kind !== 'text') ? 'Send and move the job' : 'Do both');
 
   async function all() {
     busy = 'go'; error = '';
