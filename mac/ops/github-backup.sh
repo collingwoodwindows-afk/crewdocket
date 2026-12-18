@@ -60,4 +60,6 @@ while IFS='|' read -r dir repo own; do
   if [ "$own" = yes ]; then git_ push -q "$url" --all 2>/dev/null; git_ push -q "$url" --tags 2>/dev/null; fi
   if git_ push -q -f "$url" "$commit:refs/heads/backup/mac"; then git update-ref refs/hq/backup "$commit"; log "$dir -> $repo: backed up"; else log "FAIL $dir: push"; fails=$((fails+1)); fi
 done < "$CONF/projects"
+# Cullen HQ also gets its own private repo.
+"$HOME/crewdocket/mac/ops/hq-repo-sync.sh" >/dev/null 2>&1 && log "cullen-hq: synced" || log "FAIL cullen-hq sync"
 log "finished, $fails failed"; exit $fails
