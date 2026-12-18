@@ -142,12 +142,38 @@ const common = {
 server.tool('propose_text',
   'Draft a text from Sam\'s own number. It is NOT sent: Sam sees it as a card and taps Send. Write like Sam texts: short, friendly, first name, no emoji unless the client uses them, sign nothing.',
   { ...common, phone: z.string(), name: z.string(), body: z.string(), thread: z.string().optional(), job_id: z.number().optional() },
-  async ({ org, why, group, batch, phone, name, body, thread, job_id }) => {
+  async ({ org, why, group, batch, phone, name: rawName, body, thread, job_id }) => {
+    const name = String(rawName).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || rawName;
     // A newer draft to the same person replaces the old one still waiting.
     const s = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get();
     await Promise.all(s.docs.filter((d) => d.get('kind') === 'text' && last10(d.get('text')?.phone) === last10(phone)).map((d) => d.ref.update({ status: 'replaced' })));
     return propose({ kind: 'text', org, why, group: group || null, batch: batch || null, title: `Text ${name}`, text: { phone: toHandle(phone), name, body, thread: thread || null }, jobId: job_id ?? null });
   });
+
+
+// What a day looks like if this card goes through: booked jobs plus cards still
+// waiting, minus the job being moved. Used to warn about clashes and full days.
+const DAY_CAP = 1200;
+async function dayCheck(org, date, time, jobId, total) {
+  const rows = [];
+  const s = await db.collection(`orgs/${org}/jobs`).where('date', '==', date).get();
+  for (const d of s.docs) { const j = d.data(); if (String(j.id ?? d.id) === String(jobId) || j.status === 'cancelled') continue; rows.push({ id: j.id ?? d.id, time: j.time || '', client: j.clientName, total: Number(j.total) || 0 }); }
+  const waiting = (await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get()).docs.map((d) => d.data()).filter((c) => c.org === org);
+  for (const c of waiting) {
+    if (c.kind === 'job_change' && c.job && String(c.job.id) !== String(jobId)) {
+      const i = rows.findIndex((r) => String(r.id) === String(c.job.id));
+      if (i >= 0) rows.splice(i, 1);
+      if ((c.job.after?.date || c.job.before?.date) === date && c.job.after?.status !== 'cancelled') rows.push({ id: c.job.id, time: c.job.after?.time || c.job.before?.time || '', client: c.job.client + ' (waiting card)', total: Number(c.job.total) || 0 });
+    }
+    if (c.kind === 'new_job' && c.newJob?.date === date) rows.push({ id: null, time: c.newJob.time, client: c.newJob.clientName + ' (waiting card)', total: Number(c.newJob.total) || 0 });
+  }
+  const sum = rows.reduce((a, r) => a + r.total, 0) + (Number(total) || 0);
+  const warn = [];
+  const clash = time ? rows.filter((r) => r.time === time) : [];
+  if (clash.length) warn.push(`${time} is already taken by ${clash.map((r) => r.client).join(', ')}`);
+  if (sum > DAY_CAP) warn.push(`that day would be $${sum}, over the $${DAY_CAP} a crew can do`);
+  return { warn: warn.join('; '), sum, day: rows.sort((a, b) => (a.time < b.time ? -1 : 1)).map((r) => `${r.time} ${r.client} $${r.total}`) };
+}
 
 server.tool('propose_job_change',
   'Move, confirm, cancel or reopen an existing CrewDocket job. Sam taps Confirm to apply it. Pair with the text that tells the client, using the same group.',
@@ -162,14 +188,20 @@ server.tool('propose_job_change',
     const old = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').where('kind', '==', 'job_change').get();
     for (const d of old.docs) if (String(d.get('job.id')) === String(job_id) && d.get('org') === org) await d.ref.update({ status: 'skipped', decidedAt: Date.now(), note: 'replaced by a newer card' });
     const verb = status === 'cancelled' ? 'Cancel' : date ? 'Move' : status === 'confirmed' ? 'Confirm' : time ? 'Retime' : 'Update';
-    return propose({ kind: 'job_change', org, why, group: group || null, batch: batch || null, title: `${verb} ${j.clientName}'s job`,
+    const chk = status === 'cancelled' ? { warn: '' } : await dayCheck(org, date || j.date, time || j.time, job_id, j.total);
+    const res = await propose({ kind: 'job_change', org, why, group: group || null, batch: batch || null, title: `${verb} ${j.clientName}'s job`, warn: chk.warn || null,
       job: { id: job_id, client: j.clientName, service: j.service, total: j.total, before: { date: j.date, time: j.time, status: j.status || 'scheduled' }, after } });
+    if (!chk.warn) return res;
+    return ok(`Card made, but check it: ${chk.warn}. The day: ${chk.day.join(' | ')}. If that is wrong, propose again with a free time or the other day (the new card replaces this one, and fix the paired text too), or tell Sam why it is fine.`);
   });
 
 server.tool('propose_new_job', 'Book a new CrewDocket job. Sam taps Book to create it.',
   { ...common, client_name: z.string(), client_id: z.number().optional(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().regex(/^\d{2}:\d{2}$/).default('09:00'), service: z.string(), total: z.number(), notes: z.string().optional() },
-  async ({ org, why, group, batch, client_name, client_id, date, time, service, total, notes }) =>
-    propose({ kind: 'new_job', org, why, group: group || null, batch: batch || null, title: `Book ${client_name}`, newJob: { clientName: client_name, clientId: client_id ?? null, date, time, service, total, notes: notes || '' } }));
+  async ({ org, why, group, batch, client_name, client_id, date, time, service, total, notes }) => {
+    const chk = await dayCheck(org, date, time, null, total);
+    const res = await propose({ kind: 'new_job', org, why, group: group || null, batch: batch || null, title: `Book ${client_name}`, warn: chk.warn || null, newJob: { clientName: client_name, clientId: client_id ?? null, date, time, service, total, notes: notes || '' } });
+    return chk.warn ? ok(`Card made, but check it: ${chk.warn}. The day: ${chk.day.join(' | ')}. Propose again with a free time or another day if that is wrong, or tell Sam why it is fine.`) : res;
+  });
 
 server.tool('dismiss_pickup', 'Clear a listener card from CrewDocket\'s queue once HQ has handled it.', { org: z.string(), pickup_id: z.string() }, async ({ org, pickup_id }) => {
   await db.doc(`orgs/${org}/sidekickInbox/${pickup_id}`).update({ status: 'done', handledAt: new Date().toISOString() });

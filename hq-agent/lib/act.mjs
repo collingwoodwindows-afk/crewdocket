@@ -120,11 +120,11 @@ export async function execute(a) {
   }
   if (a.kind === 'job_change') {
     await changeJob(a.org, a.job.id, a.job.after || {});
-    return a.job.after?.status === 'cancelled' ? 'Cancelled in CrewDocket' : 'Updated in CrewDocket';
+    return a.job.after?.status === 'cancelled' ? 'Cancelled in CrewDocket' : (sandbox ? 'Updated the practice copy' : 'Updated in CrewDocket');
   }
   if (a.kind === 'new_job') {
     const j = await newJob(a.org, a.newJob);
-    return `Booked in CrewDocket as job ${j.id}`;
+    return sandbox ? `Booked on the practice copy as job ${j.id}` : `Booked in CrewDocket as job ${j.id}`;
   }
   throw new Error(`HQ doesn't know how to do "${a.kind}" yet.`);
 }

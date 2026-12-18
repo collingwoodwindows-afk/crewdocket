@@ -22,6 +22,10 @@ const CLAUDE = process.env.HQ_CLAUDE || path.join(os.homedir(), '.local/bin/clau
 const WORK = path.join(os.homedir(), '.cullen-hq');
 const DEBOUNCE_MS = 75 * 1000;      // let a client finish a burst of texts
 const MODEL = process.env.HQ_MODEL || 'sonnet';
+const REPLY_MODEL = process.env.HQ_REPLY_MODEL || 'sonnet';  // haiku tried in rehearsal: double-booked a 9:00 and missed the day cap  // client replies; see .bench-replies.mjs
+const API_CAP_DEFAULT = 10;          // US$ a month the API backup may spend, unless settings say otherwise
+const RETRY_MS = 15 * 60 * 1000;     // while out of usage, try the oldest waiting item this often
+const LIMIT_RX = /usage limit|limit reached|hit your limit|out of (extra )?usage|rate.?limit|resets? (at|in|on)|5-hour limit|weekly limit|credit balance/i;
 fs.mkdirSync(WORK, { recursive: true });
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -38,6 +42,12 @@ function subscriptionToken() {
 }
 
 let HQ, STATE;
+function apiKey() {
+  try { return execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'cullen-hq-api', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { return ''; }
+}
+const month = () => today().slice(0, 7);
+
 async function setState(patch) { try { await STATE.set({ ...patch, beat: Date.now(), version: VERSION }, { merge: true }); } catch (e) { log('state', e.message); } }
 
 // ── One Claude Code run, one at a time ────────────────────────────────────
@@ -77,19 +87,22 @@ async function system() {
   ].join('\n');
 }
 
-function runClaude(prompt, { runId, resume } = {}) {
+function runClaude(prompt, { runId, resume, model = MODEL, billing = 'subscription' } = {}) {
   return new Promise(async (resolve) => {
     const mcp = path.join(WORK, `mcp-${runId}.json`);
     fs.writeFileSync(mcp, JSON.stringify({ mcpServers: { hq: { command: process.execPath, args: [path.join(HERE, 'tools.mjs')], env: { HQ_RUN: runId, PATH: process.env.PATH, HOME: os.homedir() } } } }));
-    const args = ['-p', prompt, '--output-format', 'json', '--model', MODEL, '--max-turns', '30',
+    const args = ['-p', prompt, '--output-format', 'json', '--model', model, '--max-turns', '30',
       '--mcp-config', mcp, '--strict-mcp-config', '--allowedTools', 'mcp__hq',
-      '--disallowedTools', 'Bash,Edit,Write,MultiEdit,NotebookEdit,Read,Glob,Grep,WebFetch,WebSearch,Task,TodoWrite',
-      '--append-system-prompt', await system()];
+      // Lean runs: none of Claude Code's own tools or coding instructions, only HQ's.
+      // That cuts each run's overhead from ~30k tokens to the HQ prompt alone.
+      '--tools', '', '--setting-sources', '',
+      '--system-prompt', await system()];
     if (resume) args.push('--resume', resume);
     const env = { ...process.env };
-    delete env.ANTHROPIC_API_KEY;                       // never bill the API here: subscription only
-    const tok = subscriptionToken();
-    if (tok) env.CLAUDE_CODE_OAUTH_TOKEN = tok;
+    delete env.ANTHROPIC_API_KEY;
+    delete env.CLAUDE_CODE_OAUTH_TOKEN;
+    if (billing === 'api') env.ANTHROPIC_API_KEY = apiKey();    // backup only, capped (see draftReply)
+    else { const tok = subscriptionToken(); if (tok) env.CLAUDE_CODE_OAUTH_TOKEN = tok; }
     const child = spawn(CLAUDE, args, { cwd: WORK, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', err = '';
     const kill = setTimeout(() => child.kill('SIGTERM'), 8 * 60 * 1000);
@@ -100,7 +113,8 @@ function runClaude(prompt, { runId, resume } = {}) {
       try { fs.rmSync(mcp); } catch {}
       let r = null;
       try { r = JSON.parse(out.trim().split('\n').pop()); } catch {}
-      if (!r) return resolve({ ok: false, text: `The agent stopped without an answer. ${err.slice(0, 300)}` });
+      if (!r) return resolve({ ok: false, limited: LIMIT_RX.test(err), text: `The agent stopped without an answer. ${err.slice(0, 300)}` });
+      if ((r.is_error || r.subtype === 'error_during_execution') && LIMIT_RX.test(String(r.result || '') + err)) return resolve({ ok: false, limited: true, text: String(r.result || 'Out of Claude usage.') });
       if (r.is_error || /not logged in/i.test(r.result || '')) return resolve({ ok: false, text: /not logged in/i.test(r.result || '') ? 'The Mac agent isn\'t signed in to Claude yet. Run `claude setup-token` on the Mac and save it as HQ asked.' : String(r.result || 'Something went wrong.'), session: r.session_id });
       resolve({ ok: true, text: String(r.result || '').trim(), session: r.session_id, cost: r.total_cost_usd || 0, turns: r.num_turns });
     });
@@ -121,6 +135,12 @@ async function answer(doc) {
   }
   await doc.ref.update({ status: 'working', startedAt: Date.now() });
   const r = await runClaude(prompt, { runId, resume });
+  if (r.limited) {                                     // keep it; it runs when usage is back
+    await doc.ref.update({ status: 'waiting_usage' });
+    await outOfUsage(r.text);
+    return;
+  }
+  await usageBack();
   await HQ.collection('chat').add({ role: 'agent', text: r.text, at: Date.now(), run: runId, ok: r.ok, cost: r.cost || 0 });
   await doc.ref.update({ status: r.ok ? 'done' : 'error', doneAt: Date.now() });
   if (r.session) await setState({ session: r.session, sessionDay: sessionKey() });
@@ -142,19 +162,81 @@ async function onThread(org, d) {
   clearTimeout(timers.get(d.id));
   timers.set(d.id, setTimeout(() => {
     timers.delete(d.id);
-    enqueue({ label: `Reading ${x.title}'s text`, fn: async () => {
-      await seenRef.set({ ts: lastIn.ts, at: Date.now() });
-      const runId = `reply-${d.id}-${lastIn.ts}`;
-      const r = await runClaude(
-        `${x.title} (${x.phone || 'no number'}) just texted Sam: "${lastIn.text}". Org ${org}, thread ${d.id}. ` +
-        'Read the conversation and their CrewDocket jobs. If it needs an answer, propose the reply and any job change it implies, grouped. If it needs nothing (a thanks, a tapback), propose nothing.',
-        { runId });
-      if (r.ok && !/propose nothing|nothing to do|no action/i.test(r.text)) {
-        await HQ.collection('chat').add({ role: 'agent', text: r.text, at: Date.now(), run: runId, ok: true, auto: true, about: x.title });
-      }
-    } });
+    enqueue({ label: `Reading ${x.title}'s text`, fn: () => draftReply(org, d.id) });
   }, DEBOUNCE_MS));
 }
+
+// One client text → a drafted reply. On the subscription first; if that is out of
+// usage, on the API within the monthly cap; if neither, it waits in hq/pending
+// and is drafted as soon as usage is back. Nothing is dropped.
+async function draftReply(org, threadId) {
+  const d = await db.doc(`orgs/${org}/ambientThreads/${threadId}`).get();
+  if (!d.exists) return;
+  const x = d.data();
+  const msgs = x.msgs || [];
+  const lastIn = [...msgs].reverse().find((m) => !m.me);
+  if (!lastIn) return;
+  if (msgs[msgs.length - 1]?.me) { await HQ.collection('pending').doc(threadId).delete().catch(() => {}); return; }  // Sam answered meanwhile
+  const runId = `reply-${threadId}-${lastIn.ts}`;
+  const prompt = `${x.title} (${x.phone || 'no number'}) just texted Sam: "${lastIn.text}". Org ${org}, thread ${threadId}. ` +
+    'Read the conversation and their CrewDocket jobs. If it needs an answer, propose the reply and any job change it implies, grouped. If it needs nothing (a thanks, a tapback), propose nothing. ' +
+    'Before promising a day or time, call jobs for that day and read perDay; if cards for this client are already waiting, check them again the same way rather than trusting them. ' +
+    'If the client asked a question before choosing, answer it and keep the original question going.';
+  let r = await runClaude(prompt, { runId, model: REPLY_MODEL });
+  let via = 'subscription';
+  if (r.limited) {
+    await outOfUsage(r.text);
+    if (await apiRoom()) { r = await runClaude(prompt, { runId: runId + '-api', model: REPLY_MODEL, billing: 'api' }); via = 'api'; if (r.ok) await spent(r.cost); }
+  } else if (r.ok) await usageBack();
+  if (!r.ok) {
+    await HQ.collection('pending').doc(threadId).set({ org, threadId, title: x.title, ts: lastIn.ts, at: Date.now(), why: r.limited ? 'usage' : 'error' });
+    if (!r.limited) log('reply draft failed', x.title, r.text.slice(0, 200));
+    return;
+  }
+  await HQ.collection('seen').doc(threadId).set({ ts: lastIn.ts, at: Date.now() });
+  await HQ.collection('pending').doc(threadId).delete().catch(() => {});
+  if (!/propose nothing|nothing to do|no action/i.test(r.text)) {
+    await HQ.collection('chat').add({ role: 'agent', text: r.text + (via === 'api' ? '\n\n(Drafted on the API backup while your Claude usage is out.)' : ''), at: Date.now(), run: runId, ok: true, auto: true, about: x.title, via, cost: r.cost || 0 });
+  }
+}
+
+// ── Usage: out, back, and the API backup's monthly cap ─────────────────────
+let limited = false;
+async function outOfUsage(text) {
+  if (limited) return;
+  limited = true;
+  const reset = (String(text).match(/resets?\s+(?:at\s+|on\s+|in\s+)?([^.\n]{2,40})/i) || [])[1] || null;
+  log('out of usage', reset || '');
+  await setState({ limited: { since: Date.now(), reset, note: String(text).slice(0, 200) } });
+}
+async function usageBack() {
+  if (!limited) return;
+  limited = false;
+  log('usage back');
+  await setState({ limited: null });
+  setTimeout(catchUp, 1000);
+}
+async function apiRoom() {
+  if (!apiKey()) return false;
+  const st = (await STATE.get()).data() || {};
+  const cap = Number(((await HQ.collection('state').doc('settings').get()).data() || {}).apiCapUsd ?? API_CAP_DEFAULT);
+  const usedThisMonth = st.api?.month === month() ? Number(st.api.usd || 0) : 0;
+  return usedThisMonth < cap;
+}
+async function spent(usd) {
+  const st = (await STATE.get()).data() || {};
+  const used = (st.api?.month === month() ? Number(st.api.usd || 0) : 0) + Number(usd || 0);
+  await setState({ api: { month: month(), usd: Math.round(used * 10000) / 10000, replies: (st.api?.month === month() ? st.api.replies || 0 : 0) + 1 } });
+}
+// Work through everything that waited, oldest first: client replies, then your messages.
+async function catchUp() {
+  const pend = (await HQ.collection('pending').get()).docs.map((p) => p.data()).sort((a, b) => a.ts - b.ts);
+  for (const p of pend) enqueue({ label: `Catching up: ${p.title}`, fn: () => draftReply(p.org, p.threadId) });
+  const talk = (await HQ.collection('chat').where('status', '==', 'waiting_usage').get()).docs.sort((a, b) => a.get('at') - b.get('at'));
+  for (const c of talk) { await c.ref.update({ status: 'new' }); }   // the chat watcher picks them up
+}
+// While out, retry one waiting item now and then; a success flips us back.
+setInterval(() => { if (limited && queue.length === 0) catchUp().catch((e) => log('catch up', e.message)); }, RETRY_MS);
 
 // ── 3. Carry out approved cards ───────────────────────────────────────────
 async function carryOut(doc) {
@@ -181,9 +263,10 @@ async function main() {
   HQ = await hqRef();
   STATE = HQ.collection('state').doc('agent');
   await HQ.set({ owner: await uid(), updatedAt: Date.now() }, { merge: true });
-  await setState({ startedAt: Date.now(), busy: null, signedIn: !!subscriptionToken() });
+  await setState({ startedAt: Date.now(), busy: null, limited: null, signedIn: !!subscriptionToken() });
   setInterval(() => setState({ signedIn: !!subscriptionToken() }), 60 * 1000);
   log('Cullen HQ agent', VERSION, 'up');
+  setTimeout(() => catchUp().catch((e) => log('catch up', e.message)), 5000);
 
   HQ.collection('chat').where('status', '==', 'new').onSnapshot((s) => {
     s.docChanges().filter((c) => c.type === 'added').forEach((c) => {

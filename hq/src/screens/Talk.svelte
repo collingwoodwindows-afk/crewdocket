@@ -12,6 +12,7 @@
   let end;
   const agent = $derived(agentState(hq.agent, hq.now));
   const thinking = $derived(hq.chat.some((m) => m.role === 'user' && ['new', 'working'].includes(m.status)));
+  const queued = $derived(hq.chat.filter((m) => m.role === 'user' && m.status === 'waiting_usage').length);
   const waitingCards = $derived(hq.approvals.filter((c) => c.status === 'waiting').length);
   const IDEAS = [
     'Look at everything I had to cancel for weather last week and text each of them Monday or Tuesday',
@@ -57,6 +58,7 @@
         {/if}
       {/each}
       {#if thinking}<div class="hq think"><span class="live"></span>Reading your texts and CrewDocket…</div>{/if}
+      {#if queued}<div class="hq think wait">Saved. {queued === 1 ? 'This runs' : `These ${queued} run`} as soon as your Claude usage is back.</div>{/if}
       {#if waitingCards}<a class="cards" href="#/approvals"><Icon name="approvals" size={16} />{waitingCards} {waitingCards === 1 ? 'card' : 'cards'} waiting for your yes<Icon name="arrow" size={16} /></a>{/if}
       <div bind:this={end} class="end"></div>
     </div>
@@ -89,6 +91,7 @@
   .auto { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--agent); }
   .t { font-size: 11px; line-height: 14px; color: var(--ink-muted); align-self: flex-end; }
   .think { flex-direction: row; align-items: center; gap: 8px; color: var(--agent); font-size: 13px; font-weight: 600; }
+  .wait { color: var(--buzz); }
   .cards { display: flex; align-items: center; gap: 8px; align-self: flex-start; padding: 10px 14px; border-radius: 999px; background: var(--buzz-soft); color: var(--buzz); font-size: 13px; font-weight: 600; }
   .err { margin: 0; color: var(--danger); font-size: 13px; }
   .end { height: 1px; }

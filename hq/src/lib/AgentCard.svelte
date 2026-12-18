@@ -33,6 +33,7 @@
   </div>
   <h3>{card.title}</h3>
   {#if card.why}<p class="why">{card.why}</p>{/if}
+  {#if card.warn}<p class="warn" role="note">Check this: {card.warn}.</p>{/if}
 
   {#if card.kind === 'text'}
     <div class="msg">
@@ -77,6 +78,7 @@
   .src { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
   h3 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; }
   .why { margin: -6px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .warn { margin: 0; padding: 8px 12px; border-radius: var(--radius-md); background: var(--buzz-soft); color: var(--buzz); font-size: 13px; line-height: 18px; font-weight: 600; }
   .msg, .job { background: var(--surface-raised); border-radius: var(--radius-md); padding: var(--space-3); display: flex; flex-direction: column; gap: 6px; }
   .to { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
   .msg p { margin: 0; white-space: pre-wrap; }

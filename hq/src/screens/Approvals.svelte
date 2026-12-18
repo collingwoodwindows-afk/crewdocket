@@ -29,6 +29,9 @@
   {#if hq.settings?.rehearsal}
     <p class="rehearsal" role="status"><Icon name="alert" size={16} />Rehearsal mode. Cards act on a practice copy, and every text goes to your own phone.</p>
   {/if}
+  {#if hq.agent?.limited}
+    <p class="rehearsal" role="status"><Icon name="alert" size={16} />Out of Claude usage{hq.agent.limited.reset ? ` until ${hq.agent.limited.reset}` : ''}. Cards still work. New client replies are drafted on the API backup, or as soon as usage is back.</p>
+  {/if}
   {#if error}<p class="err" role="alert">{error}</p>{/if}
 
   {#if !loaded}

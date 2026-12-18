@@ -39,8 +39,8 @@
     <div class="list">
       <div class="row">
         <b class="nm">{#if agent.busy}<span class="live"></span>{/if}HQ agent</b>
-        <span class="tag tag-{agent.tone === 'ok' ? 'working' : 'stuck'}"><Icon name={agent.tone === 'ok' ? 'spark' : 'alert'} size={12} />{agent.tone === 'ok' ? (agent.busy ? 'Working' : 'Ready') : agent.tone === 'off' ? 'Off' : 'Needs you'}</span>
-        <small>{agent.busy ? agent.short : agent.long} Thinks on your Claude subscription; sends only what you approve.</small>
+        <span class="tag tag-{agent.tone === 'ok' ? 'working' : 'stuck'}"><Icon name={agent.tone === 'ok' ? 'spark' : 'alert'} size={12} />{agent.tone === 'ok' ? (agent.busy ? 'Working' : 'Ready') : agent.tone === 'off' ? 'Off' : agent.limited ? 'Out of usage' : 'Needs you'}</span>
+        <small>{agent.busy ? agent.short : agent.long} Thinks on your Claude subscription; sends only what you approve.{#if hq.agent?.api?.usd}{' '}API backup this month: ${Number(hq.agent.api.usd).toFixed(2)} of ${hq.settings?.apiCapUsd ?? 10}.{/if}</small>
         <small class="mono r">{hq.agent?.beat ? timeOfDay(hq.agent.beat) : ''}</small>
       </div>
       <div class="row">
