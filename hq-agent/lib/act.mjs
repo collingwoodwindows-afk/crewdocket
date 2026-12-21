@@ -124,7 +124,7 @@ export async function execute(a) {
   }
   if (a.kind === 'job_change') {
     await changeJob(a.org, a.job.id, a.job.after || {});
-    return a.job.after?.status === 'cancelled' ? 'Cancelled in CrewDocket' : (sandbox ? 'Updated the practice copy' : 'Updated in CrewDocket');
+    return a.job.after?.status === 'cancelled' ? (sandbox ? 'Cancelled on the practice copy' : 'Cancelled in CrewDocket') : (sandbox ? 'Updated the practice copy' : 'Updated in CrewDocket');
   }
   if (a.kind === 'lead') {
     const ref = db.doc(`orgs/${a.org}/leads/${String(a.lead.id)}`);

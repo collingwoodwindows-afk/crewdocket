@@ -84,8 +84,9 @@ async function system() {
     'Names: CrewDocket client names sometimes carry notes or an address (a discount note after the name, or a street address instead of a name). Address people by the first name they use in the conversation; if you cannot tell, skip the name rather than guess.',
     'Leads (quote requests from the website): use the leads tool. Sam answers new leads by text, usually within the hour, first confirming the house and what they want; the price comes after he has looked. Never text a number that texted STOP (smsOptOut). Use propose_lead_update to keep the lead status right (contacted, quoted with the price, booked, lost).',
     'Many similar cards at once (an outreach to several clients): give them the same batch value, a short label such as "Weather reschedule texts", so Sam can review and send them together.',
+    'Things change between messages (Sam taps cards, clients text): before answering, look again with the tools; never answer from earlier results in this conversation.',
     'Check waiting_cards first so you replace or skip rather than duplicate. If a conversation is personal or needs nothing, propose nothing.',
-    'You are talking to Sam himself: call him "you", never "Sam". Finish with a short plain answer (2 to 5 lines): what you found and which cards are waiting. No headings, no markdown tables.'
+    'You are talking to Sam himself: call him "you", never "Sam". Finish with a short plain answer (2 to 5 lines): what you found and which cards are waiting. Plain text only: no headings, no bold or ** marks, no tables; short lines or a simple dash list are fine.'
   ].join('\n');
 }
 
@@ -128,7 +129,7 @@ async function answer(doc) {
   const m = doc.data();
   const runId = doc.id;
   const st = (await STATE.get()).data() || {};
-  const resume = st.sessionDay === sessionKey() ? st.session : undefined;
+  const resume = st.sessionDay === sessionKey() && Date.now() - (st.sessionAt || 0) < 30 * 60 * 1000 ? st.session : undefined;  // a fresh start after a quiet half hour
   let prompt = m.text;
   if (m.kind === 'pickup' && m.pickup) {
     const p = m.pickup;
@@ -143,9 +144,10 @@ async function answer(doc) {
     return;
   }
   await usageBack();
-  await HQ.collection('chat').add({ role: 'agent', text: r.text, at: Date.now(), run: runId, ok: r.ok, cost: r.cost || 0 });
+  const made = r.ok ? await cardsMade(runId) : 0;
+  await HQ.collection('chat').add({ role: 'agent', text: r.ok ? checked(r.text, made) : r.text, at: Date.now(), run: runId, ok: r.ok, cost: r.cost || 0, cards: made });
   await doc.ref.update({ status: r.ok ? 'done' : 'error', doneAt: Date.now() });
-  if (r.session) await setState({ session: r.session, sessionDay: sessionKey() });
+  if (r.session) await setState({ session: r.session, sessionDay: sessionKey(), sessionAt: Date.now() });
 }
 
 // ── 2. Replies from clients ───────────────────────────────────────────────
@@ -166,6 +168,31 @@ async function onThread(org, d) {
     timers.delete(d.id);
     enqueue({ label: `Reading ${x.title}'s text`, fn: () => draftReply(org, d.id) });
   }, DEBOUNCE_MS));
+}
+
+
+// Trust, but verify: count the cards a run really saved. If the model says it
+// made cards and none exist, say so plainly instead of passing the claim on.
+async function cardsMade(...runIds) {
+  let n = 0;
+  for (const id of runIds) n += (await HQ.collection('approvals').where('run', '==', id).get()).size;
+  return n;
+}
+function checked(text, n) {
+  if (n === 0 && /\b(I('ve| have)|I'm|I am|I)\s+(just\s+)?(proposed|proposing|drafted|drafting|queued|made|added|put)\b|cards? (are|is) now waiting/i.test(text)) { log('claimed cards but saved none'); return text + '\n\nHeads up: HQ said it made a card, but none was saved. Ask again in Talk, or handle this one yourself.'; }
+  return text;
+}
+
+
+// The model sometimes writes "card waiting" without calling the tool. One nudge,
+// in the same conversation, usually fixes it; checked() still flags a miss.
+async function makeGood(r, runId, opts = {}) {
+  if (!r.ok || !r.session || !/\b(I('ve| have)|I'm|I am|I)\s+(just\s+)?(proposed|proposing|drafted|drafting|queued|made|added|put)\b|cards? (are|is) now waiting/i.test(r.text)) return r;
+  if ((await cardsMade(runId, runId + '-api', runId + '-fix')) > 0) return r;
+  log('no cards saved, nudging', runId);
+  const again = await runClaude('You wrote that cards are waiting, but no propose_ tool was called, so nothing was saved. Call the propose tools now for exactly what you described, then give the same short answer.',
+    { runId: runId + '-fix', resume: r.session, model: opts.model || MODEL, billing: opts.billing });
+  return again.ok ? again : r;
 }
 
 // One client text → a drafted reply. On the subscription first; if that is out of
@@ -190,6 +217,7 @@ async function draftReply(org, threadId) {
     await outOfUsage(r.text);
     if (await apiRoom()) { r = await runClaude(prompt, { runId: runId + '-api', model: REPLY_MODEL, billing: 'api' }); via = 'api'; if (r.ok) await spent(r.cost); }
   } else if (r.ok) await usageBack();
+  if (r.ok) r = await makeGood(r, via === 'api' ? runId + '-api' : runId, { model: REPLY_MODEL, billing: via === 'api' ? 'api' : undefined });
   if (!r.ok) {
     await HQ.collection('pending').doc(threadId).set({ org, threadId, title: x.title, ts: lastIn.ts, at: Date.now(), why: r.limited ? 'usage' : 'error' });
     if (!r.limited) log('reply draft failed', x.title, r.text.slice(0, 200));
@@ -198,7 +226,8 @@ async function draftReply(org, threadId) {
   await HQ.collection('seen').doc(threadId).set({ ts: lastIn.ts, at: Date.now() });
   await HQ.collection('pending').doc(threadId).delete().catch(() => {});
   if (!/propose nothing|nothing to do|no action/i.test(r.text)) {
-    await HQ.collection('chat').add({ role: 'agent', text: r.text + (via === 'api' ? '\n\n(Drafted on the API backup while your Claude usage is out.)' : ''), at: Date.now(), run: runId, ok: true, auto: true, about: x.title, via, cost: r.cost || 0 });
+    const made = await cardsMade(runId, runId + '-api', runId + '-fix', runId + '-api-fix');
+    await HQ.collection('chat').add({ role: 'agent', text: checked(r.text, made) + (via === 'api' ? '\n\n(Drafted on the API backup while your Claude usage is out.)' : ''), at: Date.now(), run: runId, ok: true, auto: true, about: x.title, via, cost: r.cost || 0, cards: made });
   }
 }
 
@@ -219,13 +248,15 @@ async function draftLead(org, leadId) {
     await outOfUsage(r.text);
     if (await apiRoom()) { r = await runClaude(prompt, { runId: runId + '-api', model: REPLY_MODEL, billing: 'api' }); via = 'api'; if (r.ok) await spent(r.cost); }
   } else if (r.ok) await usageBack();
+  if (r.ok) r = await makeGood(r, via === 'api' ? runId + '-api' : runId, { model: REPLY_MODEL, billing: via === 'api' ? 'api' : undefined });
   if (!r.ok) {
     await HQ.collection('pending').doc(`lead-${leadId}`).set({ kind: 'lead', org, leadId, title: l.name || 'Lead', ts: Date.now(), at: Date.now(), why: r.limited ? 'usage' : 'error' });
     return;
   }
   await seenRef.set({ at: Date.now() });
   await HQ.collection('pending').doc(`lead-${leadId}`).delete().catch(() => {});
-  await HQ.collection('chat').add({ role: 'agent', text: r.text + (via === 'api' ? '\n\n(Drafted on the API backup while your Claude usage is out.)' : ''), at: Date.now(), run: runId, ok: true, auto: true, about: `New lead: ${l.name || 'website'}`, via, cost: r.cost || 0 });
+  const made = await cardsMade(runId, runId + '-api', runId + '-fix', runId + '-api-fix');
+  await HQ.collection('chat').add({ role: 'agent', text: checked(r.text, made) + (via === 'api' ? '\n\n(Drafted on the API backup while your Claude usage is out.)' : ''), at: Date.now(), run: runId, ok: true, auto: true, about: `New lead: ${l.name || 'website'}`, via, cost: r.cost || 0, cards: made });
 }
 
 // ── Usage: out, back, and the API backup's monthly cap ─────────────────────
@@ -286,6 +317,26 @@ async function carryOut(doc) {
   }
 }
 
+
+// A Firestore watch can die or silently stall after the Mac's network drops
+// (seen Dec 18: deaf for three days while still looking "Ready"). Two guards:
+// any watch error restarts the agent, and a canary doc is written every two
+// minutes and must come back through a watch; if it doesn't, restart.
+function die(what, org, e) {
+  if (e === undefined) { e = org; org = ''; }
+  log('watch failed, restarting:', what, org || '', e?.message || e);
+  setTimeout(() => process.exit(1), 1000);
+}
+let canarySeen = Date.now();
+function startCanary() {
+  const ref = HQ.collection('state').doc('canary');
+  ref.onSnapshot((d) => { const at = d.get('at'); if (at) { canarySeen = Date.now(); setState({ listening: Date.now() }); } }, (e) => die('canary watch', e));
+  setInterval(async () => {
+    try { await ref.set({ at: Date.now() }); } catch (e) { log('canary write', e.message); }
+    setTimeout(() => { if (Date.now() - canarySeen > 4 * 60 * 1000) die('canary', 'no echo for 4 minutes'); }, 60 * 1000);
+  }, 2 * 60 * 1000);
+}
+
 // ── Start ─────────────────────────────────────────────────────────────────
 async function main() {
   HQ = await hqRef();
@@ -294,6 +345,7 @@ async function main() {
   await setState({ startedAt: Date.now(), busy: null, limited: null, signedIn: !!subscriptionToken() });
   setInterval(() => setState({ signedIn: !!subscriptionToken() }), 60 * 1000);
   log('Cullen HQ agent', VERSION, 'up');
+  startCanary();
   setTimeout(() => catchUp().catch((e) => log('catch up', e.message)), 5000);
 
   HQ.collection('chat').where('status', '==', 'new').onSnapshot((s) => {
@@ -301,11 +353,11 @@ async function main() {
       if (c.doc.get('role') !== 'user') return;
       enqueue({ label: 'Answering you', fn: () => answer(c.doc) });
     });
-  }, (e) => log('chat watch', e.message));
+  }, (e) => die('chat watch', e));
 
   HQ.collection('approvals').where('status', '==', 'approved').onSnapshot((s) => {
     s.docChanges().filter((c) => c.type !== 'removed').forEach((c) => carryOut(c.doc));
-  }, (e) => log('approvals watch', e.message));
+  }, (e) => die('approvals watch', e));
 
   // Flipping rehearsal mode changes which businesses are watched: restart clean
   // (launchd brings the agent straight back).
@@ -320,14 +372,14 @@ async function main() {
   for (const b of await businesses()) {
     db.collection(`orgs/${b.org}/ambientThreads`).where('updatedAt', '>', startedAt).onSnapshot((s) => {
       s.docChanges().filter((c) => c.type !== 'removed').forEach((c) => onThread(b.org, c.doc).catch((e) => log('thread', e.message)));
-    }, (e) => log('threads watch', b.org, e.message));
+    }, (e) => die('threads watch', b.org, e));
     const since = new Date(startedAt).toISOString();
     db.collection(`orgs/${b.org}/leads`).where('createdAt', '>', since).onSnapshot((s) => {
       s.docChanges().filter((c) => c.type === 'added').forEach((c) => {
         if ((c.doc.get('status') || 'new') !== 'new') return;
         enqueue({ label: `New lead: ${c.doc.get('name') || 'website'}`, fn: () => draftLead(b.org, c.doc.id) });
       });
-    }, (e) => log('leads watch', b.org, e.message));
+    }, (e) => die('leads watch', b.org, e));
   }
 }
 

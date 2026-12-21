@@ -17,6 +17,19 @@ async function orgName(org) { return (await businesses()).find((b) => b.org === 
 async function orgsOr(org) { return org ? [org] : (await businesses()).map((b) => b.org); }
 
 const server = new McpServer({ name: 'hq', version: '0.1.0' });
+// Audit trail: every tool call, its arguments and the start of its answer, so a
+// run that claims something can be checked against what it really did.
+const AUDIT = `${process.env.HOME}/.cullen-hq/tools.log`;
+const _tool = server.tool.bind(server);
+server.tool = (name, ...rest) => {
+  const fn = rest.pop();
+  return _tool(name, ...rest, async (args, extra) => {
+    const fs = await import('node:fs');
+    const line = (t) => { try { fs.appendFileSync(AUDIT, `${new Date().toISOString()} ${RUN} ${name} ${t}\n`); } catch {} };
+    try { const r = await fn(args, extra); line(`${JSON.stringify(args).slice(0, 400)} -> ${String(r?.content?.[0]?.text || '').slice(0, 200).replace(/\n/g, ' ')}`); return r; }
+    catch (e) { line(`${JSON.stringify(args).slice(0, 400)} -> THREW ${e.message}`); throw e; }
+  });
+};
 
 server.tool('businesses', 'Every business Sam owns in CrewDocket, with its org id. Call first when a request could touch more than one.', {}, async () => ok(await businesses()));
 
@@ -146,7 +159,11 @@ server.tool('propose_text',
     const optedOut = (await Promise.all((await orgsOr(org)).map((o) => db.collection(`orgs/${o}/leads`).where('_phone', '==', toHandle(phone)).get())))
       .some((q) => q.docs.some((d) => d.get('smsOptOut')));
     if (optedOut) return ok('Not drafted: this number texted STOP, so Sam cannot text them. Tell Sam, and suggest email or a call if there is an email or it seems worth it.');
-    const name = String(rawName).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || rawName;
+    let name = String(rawName).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || rawName;
+    if (/^(there|client|customer|hi|hello|)$/i.test(name)) {   // no first name known: label the card by the thread or number
+      const t = thread ? (await db.doc(`orgs/${org}/ambientThreads/${thread}`).get()).get('title') : null;
+      name = (t && !/^\+?\d+$/.test(t) ? t : null) || phone;
+    }
     // A newer draft to the same person replaces the old one still waiting.
     const s = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get();
     await Promise.all(s.docs.filter((d) => d.get('kind') === 'text' && last10(d.get('text')?.phone) === last10(phone)).map((d) => d.ref.update({ status: 'replaced' })));

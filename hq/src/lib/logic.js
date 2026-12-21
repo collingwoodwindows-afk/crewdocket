@@ -141,6 +141,7 @@ export function cardUrgent(c) {
 export function agentState(a, now = Date.now()) {
   if (!a || !a.beat) return { tone: 'off', short: 'HQ agent not running', long: 'The agent on the Mac hasn’t started yet.' };
   if (now - a.beat > 3 * 60000) return { tone: 'warn', short: 'HQ agent offline', long: `Last heard from at ${timeOfDay(a.beat)}. The Mac may be asleep.` };
+  if (a.listening && now - a.listening > 6 * 60000) return { tone: 'warn', short: 'HQ agent not hearing', long: `The Mac agent hasn't heard new messages since ${timeOfDay(a.listening)}. It restarts itself; if this stays, check the Mac's Wi-Fi.` };
   if (a.signedIn === false) return { tone: 'warn', short: 'Needs Claude sign-in', long: 'Run claude setup-token on the Mac and save it, so the agent runs on your subscription.' };
   if (a.limited) return { tone: 'warn', short: 'Out of Claude usage', long: `Out of Claude usage${a.limited.reset ? ' until ' + a.limited.reset : ''}. Your messages wait and run when it’s back; client replies use the API backup within your monthly cap.`, limited: true, busy: !!a.busy };
   if (a.busy) return { tone: 'ok', short: a.busy, long: a.busy, busy: true };
