@@ -1,5 +1,7 @@
 <script>
   import Icon from '../lib/Icon.svelte';
+  import { fly, slide } from 'svelte/transition';
+  import { flip } from 'svelte/animate';
   import ApprovalCard from '../lib/ApprovalCard.svelte';
   import AgentCard from '../lib/AgentCard.svelte';
   import CardGroup from '../lib/CardGroup.svelte';
@@ -57,7 +59,7 @@
   {#if going.length}
     <section class="going" aria-live="polite">
       {#each going as c (c.id)}
-        <div class="go-row">
+        <div class="go-row" transition:slide={{ duration: 180 }}>
           <span class="live"></span>
           <span class="go-t"><b>{cleanTitle(c.title)}</b><small>{c.quiet ? `Quiet hours: goes at ${timeOfDay(c.sendAt)}` : `Going in ${secs(c)}s`}</small></span>
           {#if c.quiet}<button class="btn btn-sm" type="button" onclick={() => now(c)}>Send now</button>{/if}
@@ -68,17 +70,21 @@
   {/if}
 
   {#if !loaded}
-    <div class="list"><p class="empty">Loading…</p></div>
+    <div class="skel"></div><div class="skel"></div>
   {:else if waiting === 0 && !going.length}
     <div class="list"><p class="empty">All clear. New texts, bookings and anything HQ wants to do land here for your yes.</p></div>
   {/if}
 
   {#each units as u (u.key)}
-    {#if u.type === 'single'}<AgentCard card={u.cards[0]} />{:else}<CardGroup unit={u} />{/if}
+    <div class="unit" animate:flip={{ duration: 220 }} in:fly={{ y: 12, duration: 220 }} out:fly={{ x: 64, duration: 200 }}>
+      {#if u.type === 'single'}<AgentCard card={u.cards[0]} />{:else}<CardGroup unit={u} />{/if}
+    </div>
   {/each}
 
   {#each pickups as c (c.id)}
-    <ApprovalCard card={c} today={hq.today} onskip={skipIt} working={working.has(c.id)} />
+    <div class="unit" animate:flip={{ duration: 220 }} in:fly={{ y: 12, duration: 220 }} out:fly={{ x: 64, duration: 200 }}>
+      <ApprovalCard card={c} today={hq.today} onskip={skipIt} working={working.has(c.id)} />
+    </div>
   {/each}
 
   {#if settled.length}
@@ -111,6 +117,7 @@
 </div>
 
 <style>
+  .unit { display: flex; flex-direction: column; }
   .cnt { font-size: 13px; line-height: 18px; padding-bottom: 6px; }
   .banner { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-md); background: var(--buzz-soft); color: var(--buzz); font-size: 13px; line-height: 18px; font-weight: 600; }
   .err { margin: 0; padding: 12px 16px; border-radius: var(--radius-md); background: var(--danger-soft); color: var(--danger); font-size: 13px; line-height: 18px; }

@@ -72,7 +72,7 @@
 </article>
 
 <style>
-  article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--edge); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
   article.urgent { border-color: var(--buzz); box-shadow: inset 0 3px 0 var(--buzz); }
   article.done { opacity: .9; }
   .src { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--ink-muted); min-width: 0; }

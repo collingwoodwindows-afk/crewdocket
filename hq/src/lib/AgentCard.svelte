@@ -119,7 +119,7 @@
 </article>
 
 <style>
-  article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--edge); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
   article.inGroup { border: 0; border-radius: 0; padding: 0; background: none; }
   article.practice:not(.inGroup) { border-style: dashed; }
   .src { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }

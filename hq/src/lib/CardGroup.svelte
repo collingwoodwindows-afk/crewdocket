@@ -56,7 +56,7 @@
   .batch header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 4px 0; }
   .batch header b { font-size: 17px; line-height: 22px; font-weight: 600; }
   .batch header span { font-size: 13px; }
-  .group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  .group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--edge); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
   hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
   .acts { display: flex; gap: 8px; }
   .err { margin: 0; color: var(--danger); font-size: 13px; line-height: 18px; }
