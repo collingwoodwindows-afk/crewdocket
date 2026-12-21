@@ -504,6 +504,11 @@ export function pctForSale(soldBy) {
  * @returns {number} Dollars owed to the salesperson for this job.
  */
 export function salesCut(job) {
+  // Owner-only flag: the job stays the salesperson's (it still lists under
+  // their sales) but its commission was dealt with outside the app, so it
+  // must not count toward any commission total. Set from the admin tools,
+  // never shown as a payment.
+  if (job?.salesCommissionExcluded === true) return 0;
   if (job?.salesCommissionApplied != null) return Number(job.salesCommissionApplied) || 0;
   return (Number(job?.total) || 0) * pctForSale(job?.soldBy);
 }
@@ -998,6 +1003,7 @@ export function salesRateImpact(jobs, person, channel, nextPct, opts = {}) {
   for (const j of (jobs || [])) {
     if (doneOnly && !isJobDone(j)) continue;
     if (j?.salesCommissionApplied != null) continue;      // frozen at done-time
+    if (j?.salesCommissionExcluded === true) continue;    // settled outside the app
     const a = salesAttribution(j?.soldBy);
     if (!a || a.person !== p || a.channel !== c) continue;
     const total = Number(j?.total) || 0;
@@ -1181,6 +1187,9 @@ export function extraSignedAmount(e) {
 // debt − cash − payouts.
 export function isDataLossExtra(e) {
   if (!e) return false;
+  // A balance checkpoint Sam agrees with a crew member works the same way:
+  // its date is the new starting line and its amount is the agreed balance.
+  if (e.kind === 'checkpoint') return true;
   const label = String(e.label || e.note || e.notes || '').toLowerCase();
   return label.includes('pre data loss') || label.includes('data loss');
 }
