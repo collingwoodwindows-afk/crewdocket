@@ -161,6 +161,11 @@ const known = { at: 0, phones: new Set() };
 const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
 async function isBusiness(org, x) {
   if (x.clientId != null) return true;
+  // A new number: the booking listener has already sorted this thread (cheaply,
+  // on the API). Anything it saw as a possible job, quote or booking counts.
+  const deal = x.deal || {};
+  if (x.pickup || (deal.stage && deal.stage !== 'none') || (deal.action && deal.action !== 'none') || deal.price || deal.job) return true;
+  if (BIZ.test((x.msgs || []).filter((m) => !m.me).slice(-5).map((m) => m.text).join(' '))) return true;
   if (Date.now() - known.at > 10 * 60 * 1000) {
     known.phones = new Set(); known.at = Date.now();
     for (const b of await businesses()) {
@@ -169,6 +174,7 @@ async function isBusiness(org, x) {
   }
   return known.phones.has(last10(x.phone));
 }
+const BIZ = /\b(window|windows|gutter|gutters|eaves|eavestrough|quote|estimate|price|cost|clean|cleaning|pressure ?wash|power ?wash|soft ?wash|screens|christmas lights|book|booking|availability|available|come by|how much)\b/i;
 const ACK = /^(ok(ay)?|k|kk|thanks?|thank you|thx|ty|sounds good|perfect|great|awesome|cool|good|yes thanks|ok thanks|okay thanks|will do|see you then|👍|🙏|😊|🙂|❤️|\s)+[.!]*$/i;
 const TAPBACK = /^(Liked|Loved|Laughed at|Emphasized|Questioned|Disliked|Reacted .+ to) [“"]/;
 function onlyAcks(msgs) {
@@ -189,7 +195,6 @@ async function onThread(org, d) {
   const seen = (await seenRef.get()).get('ts') || 0;
   if (lastIn.ts <= seen) return skip('already drafted');
   if (Date.now() - lastIn.ts > 6 * 3600 * 1000) return;          // only fresh texts, not history
-  if (!(await isBusiness(org, x))) return;                       // personal texts never reach Claude
   if (onlyAcks(msgs)) { await seenRef.set({ ts: lastIn.ts, at: Date.now(), ack: true }); return skip('just a thanks or tapback'); }
   if (timers.has(d.id) && timers.get(d.id).lastTs === lastIn.ts) return;   // already waiting on this one
   log('client text', x.title, 'drafting in', DEBOUNCE_MS / 1000, 's');
@@ -238,6 +243,8 @@ async function draftReply(org, threadId) {
   const lastIn = [...msgs].reverse().find((m) => !m.me);
   if (!lastIn) return;
   if (msgs[msgs.length - 1]?.me) { await HQ.collection('pending').doc(threadId).delete().catch(() => {}); return; }  // Sam answered meanwhile
+  if (!(await isBusiness(org, x))) { log('not a business text, skipped', x.title); return; }   // personal texts never reach Claude
+  if (onlyAcks(msgs)) { await HQ.collection('seen').doc(threadId).set({ ts: lastIn.ts, at: Date.now(), ack: true }); return; }
   const runId = `reply-${threadId}-${lastIn.ts}`;
   const prompt = `${x.title} (${x.phone || 'no number'}) just texted Sam: "${lastIn.text}". Org ${org}, thread ${threadId}. ` +
     'Read the conversation and their CrewDocket jobs. If it needs an answer, propose the reply and any job change it implies, grouped. If it needs nothing (a thanks, a tapback), propose nothing. ' +
