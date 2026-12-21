@@ -152,22 +152,54 @@ async function answer(doc) {
 
 // ── 2. Replies from clients ───────────────────────────────────────────────
 const timers = new Map();
+
+// Free filters before any Claude run, so usage only goes on business texts that
+// may need something: (1) the number must be a CrewDocket client or lead, so
+// personal texts, friends and promos are never read by Claude; (2) a reply that
+// is only a thanks, ok or tapback is marked done without a run.
+const known = { at: 0, phones: new Set() };
+const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+async function isBusiness(org, x) {
+  if (x.clientId != null) return true;
+  if (Date.now() - known.at > 10 * 60 * 1000) {
+    known.phones = new Set(); known.at = Date.now();
+    for (const b of await businesses()) {
+      for (const c of ['clients', 'leads']) (await db.collection(`orgs/${b.org}/${c}`).get()).docs.forEach((d) => { const p = last10(d.get('phone')); if (p.length === 10) known.phones.add(p); });
+    }
+  }
+  return known.phones.has(last10(x.phone));
+}
+const ACK = /^(ok(ay)?|k|kk|thanks?|thank you|thx|ty|sounds good|perfect|great|awesome|cool|good|yes thanks|ok thanks|okay thanks|will do|see you then|👍|🙏|😊|🙂|❤️|\s)+[.!]*$/i;
+const TAPBACK = /^(Liked|Loved|Laughed at|Emphasized|Questioned|Disliked|Reacted .+ to) [“"]/;
+function onlyAcks(msgs) {
+  const fresh = [];
+  for (let i = msgs.length - 1; i >= 0 && !msgs[i].me; i--) fresh.push(String(msgs[i].text || '').trim());
+  return fresh.length > 0 && fresh.every((t) => TAPBACK.test(t) || ACK.test(t));
+}
+
 async function onThread(org, d) {
   const x = d.data();
   const msgs = x.msgs || [];
   const lastIn = [...msgs].reverse().find((m) => !m.me);
+  const skip = (why) => { if (lastIn && Date.now() - (lastIn.ts || 0) < 3600e3) log('thread skip', x.title, why); };
   if (!lastIn || !lastIn.ts) return;
   const last = msgs[msgs.length - 1];
-  if (last && last.me) return;                                   // Sam already answered
+  if (last && last.me) return skip('you answered last');
   const seenRef = HQ.collection('seen').doc(d.id);
   const seen = (await seenRef.get()).get('ts') || 0;
-  if (lastIn.ts <= seen) return;
+  if (lastIn.ts <= seen) return skip('already drafted');
   if (Date.now() - lastIn.ts > 6 * 3600 * 1000) return;          // only fresh texts, not history
+  if (!(await isBusiness(org, x))) return;                       // personal texts never reach Claude
+  if (onlyAcks(msgs)) { await seenRef.set({ ts: lastIn.ts, at: Date.now(), ack: true }); return skip('just a thanks or tapback'); }
+  if (timers.has(d.id) && timers.get(d.id).lastTs === lastIn.ts) return;   // already waiting on this one
+  log('client text', x.title, 'drafting in', DEBOUNCE_MS / 1000, 's');
   clearTimeout(timers.get(d.id));
-  timers.set(d.id, setTimeout(() => {
+  const t = setTimeout(() => {
     timers.delete(d.id);
     enqueue({ label: `Reading ${x.title}'s text`, fn: () => draftReply(org, d.id) });
-  }, DEBOUNCE_MS));
+  }, DEBOUNCE_MS);
+  t.lastTs = lastIn.ts;
+  timers.set(d.id, t);
 }
 
 
@@ -345,6 +377,14 @@ async function main() {
   await setState({ startedAt: Date.now(), busy: null, limited: null, signedIn: !!subscriptionToken() });
   setInterval(() => setState({ signedIn: !!subscriptionToken() }), 60 * 1000);
   log('Cullen HQ agent', VERSION, 'up');
+  setInterval(async () => {
+    try {
+      for (const b of await businesses()) {
+        const q = await db.collection(`orgs/${b.org}/ambientThreads`).where('updatedAt', '>', Date.now() - 45 * 60 * 1000).get();
+        for (const d of q.docs) await onThread(b.org, d);
+      }
+    } catch (e) { log('sweep', e.message); }
+  }, 3 * 60 * 1000);
   startCanary();
   setTimeout(() => catchUp().catch((e) => log('catch up', e.message)), 5000);
 
@@ -371,7 +411,7 @@ async function main() {
   const startedAt = Date.now() - 10 * 60 * 1000;
   for (const b of await businesses()) {
     db.collection(`orgs/${b.org}/ambientThreads`).where('updatedAt', '>', startedAt).onSnapshot((s) => {
-      s.docChanges().filter((c) => c.type !== 'removed').forEach((c) => onThread(b.org, c.doc).catch((e) => log('thread', e.message)));
+      s.docChanges().filter((c) => c.type !== 'removed').forEach((c) => { onThread(b.org, c.doc).catch((e) => log('thread', e.message)); });
     }, (e) => die('threads watch', b.org, e));
     const since = new Date(startedAt).toISOString();
     db.collection(`orgs/${b.org}/leads`).where('createdAt', '>', since).onSnapshot((s) => {
