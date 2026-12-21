@@ -2,7 +2,7 @@
   // Talk to the agent on the Mac. It reads the texts and CrewDocket and answers
   // here; anything it wants to do comes back as cards in Approvals.
   import Icon from '../lib/Icon.svelte';
-  import { hq, say } from '../lib/hq.svelte.js';
+  import { hq, say, saveSettings } from '../lib/hq.svelte.js';
   import { agentState, timeOfDay } from '../lib/logic.js';
   import { tick } from 'svelte';
 
@@ -11,8 +11,10 @@
   let error = $state('');
   let end;
   const agent = $derived(agentState(hq.agent, hq.now));
-  const thinking = $derived(hq.chat.some((m) => m.role === 'user' && ['new', 'working'].includes(m.status)));
-  const queued = $derived(hq.chat.filter((m) => m.role === 'user' && m.status === 'waiting_usage').length);
+  // Talk starts clean after "Clear": older messages stay in the record, just not here.
+  const chat = $derived(hq.chat.filter((m) => (m.at || 0) > (Number(hq.settings?.talkClearedAt) || 0)));
+  const thinking = $derived(chat.some((m) => m.role === 'user' && ['new', 'working'].includes(m.status)));
+  const queued = $derived(chat.filter((m) => m.role === 'user' && m.status === 'waiting_usage').length);
   const waitingCards = $derived(hq.approvals.filter((c) => c.status === 'waiting').length);
   const IDEAS = [
     'Look at everything I had to cancel for weather last week and text each of them Monday or Tuesday',
@@ -27,26 +29,29 @@
     try { await say(s); text = ''; } catch { error = 'Didn’t send. Check your signal and try again.'; }
     finally { sending = false; }
   }
-  $effect(() => { hq.chat.length; thinking; tick().then(() => end?.scrollIntoView({ block: 'end' })); });
+  $effect(() => { chat.length; thinking; tick().then(() => end?.scrollIntoView({ block: 'end' })); });
 </script>
 
 <div class="screen">
   <header class="hd">
     <div><h1>Talk</h1></div>
-    <span class="who who-{agent.tone}">{#if agent.busy}<span class="live"></span>{/if}{agent.tone === 'ok' && !agent.busy ? 'Mac ready' : agent.short}</span>
+    <div class="hr">
+      {#if chat.length}<button class="clr" type="button" onclick={() => saveSettings({ talkClearedAt: Date.now() })}>Clear</button>{/if}
+      <span class="who who-{agent.tone}">{#if agent.busy}<span class="live"></span>{/if}{agent.tone === 'ok' && !agent.busy ? 'Mac ready' : agent.short}</span>
+    </div>
   </header>
 
   {#if agent.tone !== 'ok'}<p class="warn" role="status"><Icon name="alert" size={16} />{agent.long}</p>{/if}
   {#if hq.settings?.rehearsal}<p class="warn" role="status"><Icon name="alert" size={16} />Rehearsal mode: HQ works on the practice copy.</p>{/if}
 
-  {#if hq.chat.length === 0}
+  {#if chat.length === 0}
     <p class="muted lead">Ask about anything in the business, or tell HQ what to do. It reads your texts and CrewDocket on the Mac, then brings back cards for you to approve.</p>
     <div class="ideas">
       {#each IDEAS as q (q)}<button type="button" class="idea" onclick={() => send(q)}>{q}<Icon name="arrow" size={16} /></button>{/each}
     </div>
   {:else}
     <div class="thread" aria-live="polite">
-      {#each hq.chat as m (m.id)}
+      {#each chat as m (m.id)}
         {#if m.role === 'user'}
           <div class="me">{m.kind === 'pickup' ? '↻ ' : ''}{m.text}</div>
         {:else}
@@ -74,7 +79,9 @@
 
 <style>
   .screen { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
-  .who { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 600; padding: 6px 10px; border-radius: 999px; margin-bottom: 4px; white-space: nowrap; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+  .hr { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-width: 0; }
+  .clr { border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 4px; cursor: pointer; }
+  .who { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 600; padding: 6px 10px; border-radius: 999px; white-space: nowrap; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; }
   .who-ok { color: var(--agent); background: var(--agent-soft); }
   .who-warn { color: var(--buzz); background: var(--buzz-soft); }
   .who-off { color: var(--ink-muted); background: var(--surface-raised); }

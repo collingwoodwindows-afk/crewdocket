@@ -1,10 +1,10 @@
 // Live state for HQ: the signed-in owner, this fortnight's jobs, every invoice,
 // the listener's pickups, the agent's cards and conversation, and the Mac.
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
-import { collection, query, where, onSnapshot, doc, updateDoc, addDoc, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, updateDoc, addDoc, setDoc, orderBy, limit } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { auth, db, fns } from './fb.js';
-import { isoDay, addDays } from './logic.js';
+import { isoDay, addDays, sendAt } from './logic.js';
 
 export const hq = $state({
   ready: false, user: null, uid: null, org: null, role: null, error: null,
@@ -91,14 +91,34 @@ export async function refreshStatus() {
 }
 
 // ── Decisions ──────────────────────────────────────────────────────────
-/** Approve a card; for a text, with the words as Sam left them. The Mac does the rest. */
-export async function approve(card, body) {
-  const patch = { status: 'approved', decidedAt: Date.now() };
+/**
+ * Approve a card. It doesn't go at once: there's a short window to undo, and a
+ * text approved in quiet hours waits for the morning. The Mac does the rest.
+ * edit: Sam's own changes on the card (a text's words; a job's day or time).
+ */
+export async function approve(card, body, edit = null, { now = false } = {}) {
+  const when = now ? { at: Date.now(), quiet: false } : sendAt(card.kind, hq.settings, Date.now());
+  const patch = { status: 'approved', decidedAt: Date.now(), sendAt: when.at, quiet: when.quiet };
   if (card.kind === 'text' && typeof body === 'string' && body.trim() && body !== card.text.body) patch.text = { ...card.text, body: body.trim(), edited: true };
+  if (card.kind === 'job_change' && edit) patch.job = { ...card.job, after: { ...card.job.after, ...edit }, edited: true };
+  if (card.kind === 'new_job' && edit) patch.newJob = { ...card.newJob, ...edit, edited: true };
   await updateDoc(doc(db, 'hq', hq.uid, 'approvals', card.id), patch);
+}
+/** Take back an approved card before it goes. */
+export async function undo(card) {
+  await updateDoc(doc(db, 'hq', hq.uid, 'approvals', card.id), { status: 'waiting', sendAt: null, quiet: false, decidedAt: null });
+}
+/** A text waiting for the morning: send it now instead. */
+export async function sendNow(card) {
+  await updateDoc(doc(db, 'hq', hq.uid, 'approvals', card.id), { sendAt: Date.now(), quiet: false });
 }
 export async function skip(card) {
   await updateDoc(doc(db, 'hq', hq.uid, 'approvals', card.id), { status: 'skipped', decidedAt: Date.now() });
+}
+
+/** Settings Sam changes in the app (quiet hours, day capacity, API cap, rehearsal). */
+export async function saveSettings(patch) {
+  await setDoc(doc(db, 'hq', hq.uid, 'state', 'settings'), { ...patch, updatedAt: Date.now() }, { merge: true });
 }
 
 /** Skip a listener pickup: it leaves Approvals here and in CrewDocket. */

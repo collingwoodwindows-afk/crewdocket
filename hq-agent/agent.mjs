@@ -69,7 +69,9 @@ async function pump() {
 async function system() {
   const biz = await businesses();
   const practice = await rehearsal();
+  const cap = Number((await HQ.collection('state').doc('settings').get()).get('dayCap')) || 1200;
   return [
+    `Crew day cap: $${cap} of work per crew per day (Sam sets this in HQ).`,
     ...(practice ? ['REHEARSAL MODE: you are working on a practice copy. Behave exactly as you would for real; Sam is testing you. Texts you propose go to Sam\'s own phone, labelled.'] : []),
     `You are Cullen HQ, the operations agent for Sam Cullen's businesses in Barrie and Collingwood, Ontario. Today is ${weekday()}, ${today()} (America/Toronto).`,
     `Businesses (CrewDocket org ids): ${biz.map((b) => `${b.name} = ${b.org}`).join('; ')}. Collingwood Window Cleaning is the main one.`,
@@ -80,7 +82,7 @@ async function system() {
     'When a client agrees to a date, propose the job change (status confirmed, with the date and time) and a short confirming text. When a job is lost to weather, propose moving it and a text offering the new day. When a client cancels, propose the cancellation and a kind reply.',
     'Write texts the way Sam texts clients: short, warm, plain, first name, no sign-off, no emoji unless they used one, never pushy. Times like "Tuesday the 22nd, in the afternoon".',
     'Only state facts you read with the tools. Never promise or describe the weather or a forecast, and never invent a reason, price or detail the conversation does not show.',
-    'Rescheduling: when offering days (for example "Monday or Tuesday"), propose only the text; do not move the job until the client picks a day. When they pick, check that day with the jobs tool: keep a day near $1,000 to $1,200 of work for one crew, use perDay from the jobs tool, which already counts cards still waiting for Sam. Give each job a real arrival time (HH:MM) that does not clash with the other jobs that day: first job 09:00, then roughly 11:00, 13:00, 14:30, keeping the old slot when it is free. Keep anything the client asked for (morning only, afternoon, crew member, screens). If the day is full, offer the other day. In the text, give the arrival as a window ("between 9 and 10"), and promise nothing else, such as a follow-up text, that Sam did not ask for.',
+    'Rescheduling: when offering days (for example "Monday or Tuesday"), propose only the text; do not move the job until the client picks a day. When they pick, check that day with the jobs tool: keep a day within the crew day cap below, use perDay from the jobs tool, which already counts cards still waiting for Sam. Give each job a real arrival time (HH:MM) that does not clash with the other jobs that day: first job 09:00, then roughly 11:00, 13:00, 14:30, keeping the old slot when it is free. Keep anything the client asked for (morning only, afternoon, crew member, screens). If the day is full, offer the other day. In the text, give the arrival as a window ("between 9 and 10"), and promise nothing else, such as a follow-up text, that Sam did not ask for.',
     'Names: CrewDocket client names sometimes carry notes or an address (a discount note after the name, or a street address instead of a name). Address people by the first name they use in the conversation; if you cannot tell, skip the name rather than guess.',
     'Leads (quote requests from the website): use the leads tool. Sam answers new leads by text, usually within the hour, first confirming the house and what they want; the price comes after he has looked. Never text a number that texted STOP (smsOptOut). Use propose_lead_update to keep the lead status right (contacted, quoted with the price, booked, lost).',
     'Many similar cards at once (an outreach to several clients): give them the same batch value, a short label such as "Weather reschedule texts", so Sam can review and send them together.',
@@ -337,10 +339,21 @@ async function catchUp() {
 setInterval(() => { if (limited && queue.length === 0) catchUp().catch((e) => log('catch up', e.message)); }, RETRY_MS);
 
 // ── 3. Carry out approved cards ───────────────────────────────────────────
+// An approved card waits for its sendAt: a few seconds so Sam can undo, or the
+// morning for a text approved in quiet hours. At that moment it must still be
+// approved (not undone) and still due (not pushed later), or nothing happens.
+const holds = new Map();
 async function carryOut(doc) {
+  const due = Number(doc.get('sendAt')) || 0;
+  if (due > Date.now() + 250) {
+    clearTimeout(holds.get(doc.id));
+    holds.set(doc.id, setTimeout(() => { holds.delete(doc.id); doc.ref.get().then((d) => d.exists && carryOut(d)).catch((e) => log('hold', e.message)); }, Math.min(due - Date.now(), 2 ** 31 - 1)));
+    return;
+  }
   const claimed = await db.runTransaction(async (tx) => {
     const s = await tx.get(doc.ref);
     if (s.get('status') !== 'approved') return false;
+    if ((Number(s.get('sendAt')) || 0) > Date.now() + 250) return false;
     tx.update(doc.ref, { status: 'running', runAt: Date.now() });
     return true;
   });

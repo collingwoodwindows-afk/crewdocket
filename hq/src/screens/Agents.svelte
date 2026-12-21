@@ -1,29 +1,38 @@
 <script>
+  // HQ itself: is the Mac up, is the agent listening, how HQ should behave
+  // (quiet hours, a crew's day, the API backup cap, rehearsal), and a record
+  // of everything it did.
   import Icon from '../lib/Icon.svelte';
-  import { hq, refreshStatus } from '../lib/hq.svelte.js';
-  import { macState, agentState, timeOfDay } from '../lib/logic.js';
+  import { hq, refreshStatus, saveSettings } from '../lib/hq.svelte.js';
+  import { macState, agentState, timeOfDay, shortDate, isoDay, cleanTitle, money } from '../lib/logic.js';
 
   const mac = $derived(macState(hq.status, hq.now));
   const agent = $derived(agentState(hq.agent, hq.now));
   const dev = $derived(hq.status?.devices?.find((d) => d.heartbeats) || hq.status?.devices?.[0] || null);
   const today = $derived(hq.status?.today || { conversations: 0, deals: 0 });
-
-  // The plan's agents, in build order. Only the listener exists today; the
-  // rest say so plainly instead of pretending to run.
-  const LATER = [
-    ['Morning rundown', 'Today’s jobs, crew, weather and anything stuck, at 6:30', 'Phase 2'],
-    ['Quote follow-up', 'Drafts a nudge when a quote sits 3 and 7 days', 'Phase 2'],
-    ['Payments', 'Matches e-Transfer emails to invoices, drafts reminders', 'Phase 2'],
-    ['Crew pay', 'Builds Friday’s pay sheet from finished jobs', 'Phase 3'],
-    ['Books and HST', 'Monthly ledger check and HST set-aside', 'Phase 3'],
-    ['Tax season', 'Every slip in one package for Dave', 'Phase 3']
-  ];
+  const s = $derived(hq.settings || {});
   let checking = $state(false);
   async function check() { checking = true; await refreshStatus(); checking = false; }
+
+  let saved = $state('');
+  let err = $state('');
+  async function set(key, value) {
+    err = '';
+    try { await saveSettings({ [key]: value }); saved = key; setTimeout(() => { if (saved === key) saved = ''; }, 1600); }
+    catch { err = 'Couldn’t save that. Check your signal.'; }
+  }
+  const num = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : d);
+
+  // Everything HQ did in the last three days, newest first.
+  const SHOW = { done: ['Done', 'done'], failed: ['Failed', 'stuck'], skipped: ['Skipped', ''], replaced: ['Replaced', ''], running: ['Working', 'working'], approved: ['Going', 'working'] };
+  const activity = $derived(hq.approvals.filter((c) => SHOW[c.status]).sort((a, b) => (b.doneAt || b.decidedAt || b.createdAt) - (a.doneAt || a.decidedAt || a.createdAt)).slice(0, 60));
+  let showAll = $state(location.hash.includes('activity'));
+  const when = (ms) => (isoDay(ms) === hq.today ? timeOfDay(ms) : `${shortDate(isoDay(ms))} ${timeOfDay(ms)}`);
 </script>
 
 <div class="screen">
-  <header class="hd"><div><h1>Agents</h1></div></header>
+  <a class="back" href="#/today"><Icon name="arrow" size={16} />Today</a>
+  <header class="hd"><div><p>Status and settings</p><h1>HQ</h1></div></header>
 
   <div class="box mac">
     <div class="top">
@@ -40,7 +49,7 @@
       <div class="row">
         <b class="nm">{#if agent.busy}<span class="live"></span>{/if}HQ agent</b>
         <span class="tag tag-{agent.tone === 'ok' ? 'working' : 'stuck'}"><Icon name={agent.tone === 'ok' ? 'spark' : 'alert'} size={12} />{agent.tone === 'ok' ? (agent.busy ? 'Working' : 'Ready') : agent.tone === 'off' ? 'Off' : agent.limited ? 'Out of usage' : 'Needs you'}</span>
-        <small>{agent.busy ? agent.short : agent.long} Thinks on your Claude subscription; sends only what you approve.{#if hq.agent?.api?.usd}{' '}API backup this month: ${Number(hq.agent.api.usd).toFixed(2)} of ${hq.settings?.apiCapUsd ?? 10}.{/if}</small>
+        <small>{agent.busy ? agent.short : agent.long}</small>
         <small class="mono r">{hq.agent?.beat ? timeOfDay(hq.agent.beat) : ''}</small>
       </div>
       <div class="row">
@@ -50,20 +59,66 @@
         <small>Read {today.conversations} {today.conversations === 1 ? 'conversation' : 'conversations'} today, found {today.deals} {today.deals === 1 ? 'deal' : 'deals'}</small>
         <small class="mono r">{dev?.lastSeen ? timeOfDay(dev.lastSeen) : ''}</small>
       </div>
+      <div class="row">
+        <b>Thinking</b>
+        <span class="tag">{hq.agent?.limited ? 'API backup' : 'Subscription'}</span>
+        <small>Your Claude subscription first. Client replies use the API only when it’s out{hq.agent?.api?.month ? `; this month ${money(hq.agent.api.usd, true)} of ${money(num(s.apiCapUsd, 10))}` : ''}.</small>
+      </div>
     </div>
   </section>
 
   <section class="sec">
-    <div class="sec-h"><h2>Coming next</h2></div>
-    <div class="list">
-      {#each LATER as [name, what, phase] (name)}
-        <div class="row"><b>{name}</b><span class="tag">{phase}</span><small>{what}</small></div>
-      {/each}
+    <div class="sec-h"><h2>Settings</h2>{#if saved}<span class="ok">Saved</span>{/if}</div>
+    <div class="list set">
+      <label class="srow">
+        <span><b>Quiet hours</b><small>Texts you approve at night wait and go out in the morning.</small></span>
+        <input type="checkbox" role="switch" checked={s.quietHours !== false} onchange={(e) => set('quietHours', e.currentTarget.checked)} />
+      </label>
+      {#if s.quietHours !== false}
+        <div class="srow two">
+          <label>From<input type="time" value={s.quietStart || '20:30'} onchange={(e) => set('quietStart', e.currentTarget.value)} /></label>
+          <label>Until<input type="time" value={s.quietEnd || '08:00'} onchange={(e) => set('quietEnd', e.currentTarget.value)} /></label>
+        </div>
+      {/if}
+      <label class="srow">
+        <span><b>A crew’s day</b><small>Plan and HQ warn when a day goes over this.</small></span>
+        <span class="money">$<input type="number" inputmode="numeric" min="100" step="50" value={num(s.dayCap, 1200)} onchange={(e) => set('dayCap', Number(e.currentTarget.value) || 1200)} /></span>
+      </label>
+      <label class="srow">
+        <span><b>API backup cap</b><small>Most HQ may spend on the API in a month, when your subscription is out.</small></span>
+        <span class="money">$<input type="number" inputmode="numeric" min="0" step="5" value={num(s.apiCapUsd, 10)} onchange={(e) => set('apiCapUsd', Math.max(0, Number(e.currentTarget.value) || 0))} /></span>
+      </label>
+      <label class="srow">
+        <span><b>Rehearsal mode</b><small>{s.rehearsal ? 'On: HQ works on a practice copy and every text goes to your own phone.' : 'Off: HQ works on your real CrewDocket and texts your clients.'}</small></span>
+        <input type="checkbox" role="switch" checked={!!s.rehearsal} onchange={(e) => set('rehearsal', e.currentTarget.checked)} />
+      </label>
     </div>
+    {#if err}<p class="err" role="alert">{err}</p>{/if}
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>Activity</h2><span>Last 3 days</span></div>
+    {#if activity.length === 0}
+      <div class="list"><p class="empty">Nothing yet.</p></div>
+    {:else}
+      <div class="list">
+        {#each (showAll ? activity : activity.slice(0, 8)) as c (c.id)}
+          <div class="row">
+            <b class:dim={c.status === 'skipped' || c.status === 'replaced'}>{cleanTitle(c.title)}{c.org === 'hq-rehearsal' ? ' · practice' : ''}</b>
+            <span class="tag {SHOW[c.status][1] ? 'tag-' + SHOW[c.status][1] : ''}">{SHOW[c.status][0]}</span>
+            <small class:bad={c.status === 'failed'}>{c.status === 'failed' ? c.error : c.result || (c.text?.body ? `“${c.text.body.slice(0, 90)}${c.text.body.length > 90 ? '…' : ''}”` : c.why || '')}</small>
+            <small class="mono r">{when(c.doneAt || c.decidedAt || c.createdAt)}</small>
+          </div>
+        {/each}
+      </div>
+      {#if !showAll && activity.length > 8}<button class="btn btn-plain" type="button" onclick={() => (showAll = true)}>Show all {activity.length}</button>{/if}
+    {/if}
   </section>
 </div>
 
 <style>
+  .back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin: -8px 0 -12px; color: var(--bay); font-size: 15px; font-weight: 600; min-height: 36px; }
+  .back :global(svg) { transform: rotate(180deg); }
   .mac { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
   .top { display: flex; align-items: center; gap: 12px; }
   .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
@@ -77,4 +132,22 @@
   .nm { display: flex; align-items: center; gap: 8px; }
   .r { text-align: right; }
   .row > :nth-child(2) { justify-self: end; align-self: start; }
+  .dim { color: var(--ink-muted); font-weight: 500; }
+  .bad { color: var(--danger) !important; }
+  .ok { font-size: 13px; font-weight: 600; color: var(--bay); }
+  .srow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); min-height: var(--target); }
+  .srow:last-child { border-bottom: 0; }
+  .srow > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+  .srow b { font-weight: 600; }
+  .srow small { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-muted); }
+  input[type='time'], .money input { min-height: 40px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; padding: 6px 10px; }
+  .money { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); font-weight: 600; }
+  .money input { width: 92px; text-align: right; }
+  input[role='switch'] { appearance: none; flex: none; width: 50px; height: 30px; border-radius: 15px; background: var(--surface-raised); border: 1px solid var(--line-strong); position: relative; cursor: pointer; transition: background .15s; }
+  input[role='switch']::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink-muted); transition: transform .15s, background .15s; }
+  input[role='switch']:checked { background: var(--bay); border-color: var(--bay); }
+  input[role='switch']:checked::after { transform: translateX(20px); background: var(--on-bay); }
+  .err { margin: 0; color: var(--danger); font-size: 13px; }
 </style>

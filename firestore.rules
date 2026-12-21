@@ -39,13 +39,24 @@ service cloud.firestore {
       }
       match /approvals/{id} {
         allow read: if signedIn() && request.auth.uid == uid;
-        // Approve (optionally with edited words) or skip a waiting card; nothing else.
-        allow update: if signedIn() && request.auth.uid == uid
-          && resource.data.status == 'waiting'
-          && request.resource.data.status in ['approved', 'skipped']
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'text']);
+        // Approve (optionally with edited words, day or time) or skip a waiting card;
+        // undo an approved card before the Mac takes it; send a held text now.
+        allow update: if signedIn() && request.auth.uid == uid && (
+          (resource.data.status == 'waiting'
+            && request.resource.data.status in ['approved', 'skipped']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'text', 'job', 'newJob', 'sendAt', 'quiet'])
+            && (!('job' in request.resource.data) || request.resource.data.job.id == resource.data.job.id))
+          || (resource.data.status == 'approved'
+            && request.resource.data.status in ['waiting', 'approved']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'sendAt', 'quiet']))
+        );
       }
-      match /state/{id} { allow read: if signedIn() && request.auth.uid == uid; }
+      match /state/{id} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        // Sam's settings, from the app. The agent's own state stays read-only.
+        allow write: if signedIn() && request.auth.uid == uid && id == 'settings'
+          && request.resource.data.keys().hasOnly(['rehearsal', 'quietHours', 'quietStart', 'quietEnd', 'dayCap', 'apiCapUsd', 'talkClearedAt', 'updatedAt', 'rehearsalAt', 'rehearsalBy']);
+      }
       match /seen/{id} { allow read, write: if false; }
     }
     // Texting: which business a number belongs to, each business's Twilio

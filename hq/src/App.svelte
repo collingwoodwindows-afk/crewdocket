@@ -7,8 +7,9 @@
   import Agents from './screens/Agents.svelte';
   import Talk from './screens/Talk.svelte';
   import Money from './screens/Money.svelte';
+  import Plan from './screens/Plan.svelte';
 
-  const SCREENS = { today: Today, approvals: Approvals, agents: Agents, talk: Talk, money: Money };
+  const SCREENS = { today: Today, approvals: Approvals, plan: Plan, agents: Agents, talk: Talk, money: Money };
   const read = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'today');
   let path = $state(read());
   $effect(() => {
@@ -27,7 +28,7 @@
   <main class="stop"><h1>Cullen HQ</h1><p>{hq.error}</p><button class="btn" type="button" onclick={signOutNow}>Sign out</button></main>
 {:else}
   <Screen />
-  <Tabs current={SCREENS[path] ? path : 'today'} waiting={hq.cards.length + hq.approvals.filter((c) => c.status === 'waiting').length} />
+  <Tabs current={path === 'agents' ? 'today' : SCREENS[path] ? path : 'today'} waiting={hq.cards.length + hq.approvals.filter((c) => c.status === 'waiting').length} />
 {/if}
 
 <style>

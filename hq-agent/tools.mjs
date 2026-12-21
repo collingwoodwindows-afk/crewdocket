@@ -167,7 +167,14 @@ server.tool('propose_text',
     // A newer draft to the same person replaces the old one still waiting.
     const s = await (await hqRef()).collection('approvals').where('status', '==', 'waiting').get();
     await Promise.all(s.docs.filter((d) => d.get('kind') === 'text' && last10(d.get('text')?.phone) === last10(phone)).map((d) => d.ref.update({ status: 'replaced' })));
-    return propose({ kind: 'text', org, why, group: group || null, batch: batch || null, title: `Text ${name}`, text: { phone: toHandle(phone), name, body, thread: thread || null }, jobId: job_id ?? null });
+    // The last few messages, so Sam sees what he's answering without leaving the card.
+    let context = [];
+    try {
+      let t = thread ? await db.doc(`orgs/${org}/ambientThreads/${thread}`).get() : null;
+      if (!t || !t.exists) { const q = await db.collection(`orgs/${org}/ambientThreads`).get(); t = q.docs.find((d) => last10(d.get('phone')) === last10(phone)) || null; }
+      if (t) context = (t.get('msgs') || []).slice(-4).map((m) => ({ me: !!m.me, text: String(m.text || '').slice(0, 400), ts: m.ts || null }));
+    } catch {}
+    return propose({ kind: 'text', org, why, group: group || null, batch: batch || null, title: `Text ${name}`, context, text: { phone: toHandle(phone), name, body, thread: thread || null }, jobId: job_id ?? null });
   });
 
 
@@ -191,7 +198,8 @@ async function dayCheck(org, date, time, jobId, total) {
   const warn = [];
   const clash = time ? rows.filter((r) => r.time === time) : [];
   if (clash.length) warn.push(`${time} is already taken by ${clash.map((r) => r.client).join(', ')}`);
-  if (sum > DAY_CAP) warn.push(`that day would be $${sum}, over the $${DAY_CAP} a crew can do`);
+  const cap = Number((await (await hqRef()).collection('state').doc('settings').get()).get('dayCap')) || DAY_CAP;
+  if (sum > cap) warn.push(`that day would be $${sum}, over the $${cap} a crew can do`);
   return { warn: warn.join('; '), sum, day: rows.sort((a, b) => (a.time < b.time ? -1 : 1)).map((r) => `${r.time} ${r.client} $${r.total}`) };
 }
 

@@ -4,7 +4,7 @@
   const TABS = [
     { path: 'today', label: 'Today' },
     { path: 'approvals', label: 'Approvals' },
-    { path: 'agents', label: 'Agents' },
+    { path: 'plan', label: 'Plan' },
     { path: 'talk', label: 'Talk' },
     { path: 'money', label: 'Money' }
   ];

@@ -8,6 +8,7 @@
   let { unit } = $props();
 
   let bodies = $state({});
+  let edits = $state({});
   let busy = $state('');
   let error = $state('');
   const n = $derived(unit.cards.length);
@@ -17,7 +18,7 @@
 
   async function all() {
     busy = 'go'; error = '';
-    try { for (const c of unit.cards) await approve(c, bodies[c.id]); }
+    try { for (const c of unit.cards) await approve(c, bodies[c.id], edits[c.id]); }
     catch { error = 'Some didn’t go through. Check your signal; the rest are still here.'; busy = ''; }
   }
   async function none() {
@@ -29,7 +30,7 @@
 {#if unit.type === 'batch'}
   <section class="batch">
     <header><b>{unit.label}</b><span class="muted">{n} {allTexts ? 'texts' : 'cards'} ready</span></header>
-    {#each unit.cards as c (c.id)}<AgentCard card={c} bind:body={bodies[c.id]} />{/each}
+    {#each unit.cards as c (c.id)}<AgentCard card={c} bind:body={bodies[c.id]} bind:edit={edits[c.id]} />{/each}
     {#if error}<p class="err" role="alert">{error}</p>{/if}
     <div class="acts">
       <button class="btn btn-go btn-wide" type="button" disabled={!!busy} onclick={all}><Icon name="send" size={16} />{busy === 'go' ? 'On their way…' : doLabel}</button>
@@ -40,7 +41,7 @@
   <article class="group">
     {#each unit.cards as c, i (c.id)}
       {#if i > 0}<hr>{/if}
-      <AgentCard card={c} inGroup bind:body={bodies[c.id]} />
+      <AgentCard card={c} inGroup bind:body={bodies[c.id]} bind:edit={edits[c.id]} />
     {/each}
     {#if error}<p class="err" role="alert">{error}</p>{/if}
     <div class="acts">

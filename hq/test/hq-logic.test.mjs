@@ -79,4 +79,38 @@ t('agent cards: batches, groups, singles', () => {
   assert.equal(L.agentState({ beat: Date.now(), signedIn: false }).short, 'Needs Claude sign-in');
   assert.equal(L.agentState({ beat: Date.now(), signedIn: true, busy: 'Answering you' }).busy, true);
 });
+
+t('names lose their notes', () => {
+  assert.equal(L.cleanName('Jennifer day (PART OF 25% DISCOUNT WITH ORCHARDS)'), 'Jennifer day');
+  assert.equal(L.cleanName('Karen Donahue 30%'), 'Karen Donahue');
+  assert.equal(L.cleanTitle("Move Jennifer day (PART OF 25% DISCOUNT WITH ORCHARDS)'s job"), "Move Jennifer day's job");
+});
+t('pickup context: the quoted conversation and whether CrewDocket already has it', () => {
+  const prompt = 'Update the booked job. From my iMessage conversation with +14165286977:\n\nOwner: Would Tuesday work?\n+14165286977: Yes\n+14165286977: I am not there so any time works';
+  const c = L.convoFromPrompt(prompt);
+  assert.equal(c.length, 3); assert.equal(c[0].me, true); assert.equal(c[2].text, 'I am not there so any time works');
+  const card = { jobId: 100166, date: '2026-12-22', time: 'afternoon', action: 'reschedule', stage: 'changed', customer: 'Jennifer day (PART…)' };
+  const st = L.pickupState(card, [{ id: 100166, date: '2026-12-22', time: '15:30', status: 'confirmed' }]);
+  assert.equal(st.done, true);
+  assert.match(L.pickupMeaning(card, st), /already has the job on Tue Dec 22, 3:30 pm, so this is done/);
+  assert.equal(L.pickupState(card, [{ id: 100166, date: '2026-12-16', status: 'confirmed' }]).done, false);
+});
+t('sending: undo window by day, texts wait for the morning in quiet hours', () => {
+  const day = Date.parse('2026-12-21T19:00:00Z');   // 2 pm Toronto
+  assert.equal(L.sendAt('text', {}, day).quiet, false);
+  assert.equal(L.sendAt('text', {}, day).at, day + L.UNDO_MS);
+  const late = Date.parse('2026-12-22T04:00:00Z');  // 11 pm Toronto
+  const s = L.sendAt('text', {}, late);
+  assert.equal(s.quiet, true); assert.equal(L.isoDay(s.at), '2026-12-22'); assert.equal(L.timeOfDay(s.at), '8:00 am');
+  assert.equal(L.sendAt('job_change', {}, late).quiet, false);
+  assert.equal(L.sendAt('text', { quietHours: false }, late).quiet, false);
+});
+t('day plan: waiting moves count, clashes and capacity flagged', () => {
+  const jobs = [{ id: 1, date: '2026-12-22', time: '09:00', clientName: 'A', total: 600 }, { id: 2, date: '2026-12-16', time: '13:00', clientName: 'B (note)', total: 330 }];
+  const ap = [{ status: 'waiting', kind: 'job_change', job: { id: 2, client: 'B (note)', total: 330, before: { date: '2026-12-16', time: '13:00' }, after: { date: '2026-12-22', time: '09:00' } } }];
+  const p = L.dayPlan(jobs, ap, '2026-12-22', 800);
+  assert.equal(p.rows.length, 2); assert.equal(p.rows[1].client, 'B'); assert.equal(p.rows[1].pending, 'arriving');
+  assert.equal(p.total, 930); assert.equal(p.booked, 600); assert.equal(p.over, true);
+  assert.equal(p.rows.every((r) => r.clash), true);
+});
 console.log(`hq-logic: ${n} passed`);

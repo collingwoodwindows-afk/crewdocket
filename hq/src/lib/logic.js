@@ -185,3 +185,96 @@ export function jobLine(j) {
   const when = (x) => [shortDate(x?.date), clock(x?.time)].filter(Boolean).join(', ');
   return { from: when(j.before), to: when({ date: j.after?.date || j.before?.date, time: j.after?.time || j.before?.time }), status: STATUS_WORD[j.after?.status] || '' };
 }
+
+// ── Names ──────────────────────────────────────────────────────────────
+/** CrewDocket names carry notes: "Jennifer day (PART OF 25% DISCOUNT…)", "Karen Donahue 30%". */
+export function cleanName(s) {
+  return String(s || '').replace(/\s*\([^)]*\)?/g, '').replace(/\s+\d+\s*%.*$/, '').replace(/\s+/g, ' ').trim();
+}
+/** Card titles mention client names too: "Move Jennifer day (PART…)'s job". */
+export const cleanTitle = (s) => String(s || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+'s\b/g, "'s").replace(/\s+/g, ' ').trim();
+
+// ── Context for a card: what it's about and whether it's already done ──
+/** The conversation the listener quoted in a pickup's prompt, as bubbles. */
+export function convoFromPrompt(prompt, max = 6) {
+  const i = String(prompt || '').search(/conversation with[^:]*:\s*\n/i);
+  if (i < 0) return [];
+  const body = String(prompt).slice(i).replace(/^[^\n]*\n\s*/, '');
+  const out = [];
+  for (const raw of body.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = /^(Owner|Me|Sam|\+?[\d ()-]{7,}|[^:]{1,30}):\s?(.*)$/.exec(line);
+    if (m) out.push({ me: /^(Owner|Me|Sam)$/i.test(m[1]), text: m[2] });
+    else if (out.length) out[out.length - 1].text += ' ' + line;
+  }
+  return out.slice(-max);
+}
+
+/** Is a listener pickup already reflected in CrewDocket? */
+export function pickupState(c, jobs) {
+  const job = c.jobId != null ? (jobs || []).find((j) => String(j.id) === String(c.jobId)) : null;
+  if (!job) return { job: null, done: false };
+  if (c.stage === 'cancelled' || c.action === 'cancel') return { job, done: isCancelled(job) };
+  const sameDay = c.date && job.date === c.date;
+  return { job, done: !!sameDay && !isCancelled(job) };
+}
+
+/** What a pickup means, in one plain sentence. */
+export function pickupMeaning(c, st) {
+  const who = cleanName(c.customer || c.title) || 'This client';
+  const when = [shortDate(c.date), c.time ? clock(c.time) : ''].filter(Boolean).join(', ');
+  const was = st?.job ? `${shortDate(st.job.date)}${st.job.time ? ', ' + clock(st.job.time) : ''}` : '';
+  if (c.stage === 'cancelled' || c.action === 'cancel') return `${who} cancelled${c.price ? ` (${money(c.price)})` : ''}. ${st?.done ? 'CrewDocket already has it cancelled.' : 'The job is still on in CrewDocket.'}`;
+  if (c.action === 'reschedule' || c.stage === 'changed') return `${who} agreed to ${when || 'a new time'}. ${st?.job ? (st.done ? `CrewDocket already has the job on ${was}, so this is done.` : `CrewDocket still has the job on ${was}.`) : 'No matching job found in CrewDocket.'}`;
+  if (c.action === 'book' || c.stage === 'agreed') return `${who} said yes to ${when || 'a job'}${c.price ? ` at ${money(c.price)}` : ''}. ${st?.job ? (st.done ? `Already booked for ${was}.` : `CrewDocket has their job on ${was}.`) : 'Not booked in CrewDocket yet.'}`;
+  return `${who}: ${c.text || 'something in their texts may need you.'}`;
+}
+
+// ── Sending: a short undo window, and quiet hours for texts ─────────────
+export const UNDO_MS = 8000;
+function minutesInTZ(ms) {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
+  return Number(p.find((x) => x.type === 'hour').value) * 60 + Number(p.find((x) => x.type === 'minute').value);
+}
+const hm = (s, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || d)); return m ? Number(m[1]) * 60 + Number(m[2]) : hm(d, '00:00'); };
+/** When an approved card should go: now + undo, or for a text in quiet hours, the morning. */
+export function sendAt(kind, settings = {}, now = Date.now()) {
+  const soon = now + UNDO_MS;
+  if (kind !== 'text' || settings.quietHours === false) return { at: soon, quiet: false };
+  const start = hm(settings.quietStart, '20:30'), end = hm(settings.quietEnd, '08:00');
+  const mins = minutesInTZ(now);
+  const inQuiet = start > end ? (mins >= start || mins < end) : (mins >= start && mins < end);
+  if (!inQuiet) return { at: soon, quiet: false };
+  let wait = (end - mins + 1440) % 1440;
+  return { at: now + wait * 60000 - (new Date(now).getSeconds() * 1000), quiet: true };
+}
+
+// ── The day plan ───────────────────────────────────────────────────────
+/**
+ * One day as Sam will work it: booked jobs plus moves and bookings still
+ * waiting on a card (marked), in time order, with the total against the day's
+ * capacity and any two jobs at the same time flagged.
+ */
+export function dayPlan(jobs, approvals, iso, cap = 1200) {
+  const rows = (jobs || []).filter((j) => j.date === iso).map((j) => ({ id: String(j.id), time: j.time || '', client: cleanName(j.clientName) || 'Client', service: j.service || '', total: Number(j.total) || 0, crew: j.cleaner || '', status: j.status || 'scheduled', notes: j.notes || '', pending: null, off: isCancelled(j) }));
+  for (const c of (approvals || []).filter((a) => a.status === 'waiting')) {
+    if (c.kind === 'job_change' && c.job) {
+      const i = rows.findIndex((r) => r.id === String(c.job.id));
+      const to = c.job.after?.date || c.job.before?.date;
+      const gone = c.job.after?.status === 'cancelled';
+      if (i >= 0 && (to !== iso || gone)) rows[i].pending = gone ? 'cancel' : 'leaving';
+      else if (i >= 0) { rows[i].pending = 'moving'; rows[i].time = c.job.after?.time || rows[i].time; }
+      else if (to === iso && !gone) rows.push({ id: String(c.job.id), time: c.job.after?.time || c.job.before?.time || '', client: cleanName(c.job.client), service: c.job.service || '', total: Number(c.job.total) || 0, crew: '', status: c.job.after?.status || 'scheduled', notes: '', pending: 'arriving', off: false });
+    }
+    if (c.kind === 'new_job' && c.newJob?.date === iso) rows.push({ id: 'new-' + c.id, time: c.newJob.time || '', client: cleanName(c.newJob.clientName), service: c.newJob.service || '', total: Number(c.newJob.total) || 0, crew: '', status: 'new', notes: c.newJob.notes || '', pending: 'arriving', off: false });
+  }
+  rows.sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1);
+  const live = rows.filter((r) => !r.off && r.pending !== 'leaving' && r.pending !== 'cancel');
+  const times = new Map();
+  for (const r of live) if (/^\d{1,2}:\d{2}$/.test(r.time)) times.set(r.time, (times.get(r.time) || 0) + 1);
+  for (const r of rows) r.clash = !r.off && (times.get(r.time) || 0) > 1;
+  const booked = live.filter((r) => !r.pending).reduce((s, r) => s + r.total, 0);
+  const total = live.reduce((s, r) => s + r.total, 0);
+  return { rows, total, booked, cap, over: total > cap, count: live.length };
+}

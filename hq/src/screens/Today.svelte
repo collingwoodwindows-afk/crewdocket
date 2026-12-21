@@ -1,9 +1,12 @@
 <script>
   import Icon from '../lib/Icon.svelte';
   import { hq } from '../lib/hq.svelte.js';
-  import { longDate, jobsOn, bookedTotal, isCancelled, isDone, clock, money, unpaid, sumOwed, macState, addDays, shortDate } from '../lib/logic.js';
+  import { longDate, jobsOn, bookedTotal, isCancelled, isDone, clock, money, unpaid, sumOwed, macState, agentState, addDays, shortDate, cleanName, dayPlan } from '../lib/logic.js';
 
   const mac = $derived(macState(hq.status, hq.now));
+  const agent = $derived(agentState(hq.agent, hq.now));
+  const tmrw = $derived(dayPlan(hq.jobs, hq.approvals, addDays(hq.today, 1), Number(hq.settings?.dayCap) || 1200));
+  const health = $derived(mac.tone !== 'ok' ? mac : agent.tone !== 'ok' ? agent : mac);
   const jobs = $derived(jobsOn(hq.jobs, hq.today));
   const upcoming = $derived(hq.jobs.filter((j) => j.date > hq.today && j.date <= addDays(hq.today, 7) && !isCancelled(j)));
   const nextDay = $derived(upcoming.length ? upcoming.map((j) => j.date).sort()[0] : null);
@@ -11,14 +14,14 @@
   const urgent = $derived(hq.cards.filter((c) => c.stage === 'cancelled' || c.stage === 'changed').length);
   const agentCards = $derived(hq.approvals.filter((c) => c.status === 'waiting'));
   const n = $derived(hq.cards.length + agentCards.length);
-  const names = $derived([...new Set([...agentCards.map((c) => c.text?.name || c.job?.client || c.newJob?.clientName), ...hq.cards.map((c) => c.customer || c.title)].filter(Boolean))]);
+  const names = $derived([...new Set([...agentCards.map((c) => c.text?.name || c.job?.client || c.newJob?.clientName), ...hq.cards.map((c) => c.customer || c.title)].filter(Boolean).map(cleanName))]);
 </script>
 
 <div class="screen">
   <header class="hd">
     <div><p>{longDate(hq.today)}</p><h1>Today</h1></div>
     {#if hq.loaded.status}
-      <a href="#/agents" class="mac mac-{mac.tone}">{#if mac.tone === 'ok'}<span class="live"></span>{:else}<Icon name={mac.tone === 'warn' ? 'alert' : 'laptop'} size={14} />{/if}{mac.short}</a>
+      <a href="#/agents" class="mac mac-{health.tone}" aria-label="HQ status and settings">{#if health.tone === 'ok'}<span class="live"></span>{:else}<Icon name={health.tone === 'warn' ? 'alert' : 'laptop'} size={14} />{/if}{health.short}<Icon name="gear" size={14} /></a>
     {/if}
   </header>
 
@@ -45,7 +48,7 @@
         {#each jobs as j (j.id)}
           <div class="job" class:off={isCancelled(j)}>
             <span class="tm mono">{clock(j.time) || '–'}</span>
-            <b class:strike={isCancelled(j)}>{j.clientName || 'Client'}</b>
+            <b class:strike={isCancelled(j)}>{cleanName(j.clientName) || 'Client'}</b>
             <b class="fig" class:strike={isCancelled(j)}>{money(j.total)}</b>
             <small>{isCancelled(j) ? 'Cancelled' : [j.service, j.cleaner].filter(Boolean).join(' · ')}{isDone(j) && !isCancelled(j) ? ' · Done' : ''}</small>
           </div>
@@ -54,6 +57,14 @@
     {/if}
     {#if upcoming.length}<p class="muted note">{upcoming.length} more {upcoming.length === 1 ? 'job' : 'jobs'} this week, {money(bookedTotal(upcoming))} booked.</p>{/if}
   </section>
+
+  {#if hq.loaded.jobs && tmrw.count}
+    <a class="need tm-card" class:warnc={tmrw.over || tmrw.rows.some((r) => r.clash)} href={`#/plan?day=${addDays(hq.today, 1)}`}>
+      <span class="ic ic-plan"><Icon name="plan" size={20} /></span>
+      <span class="t"><b>Tomorrow: {tmrw.count} {tmrw.count === 1 ? 'job' : 'jobs'}, {money(tmrw.total)}</b><small>{tmrw.over ? `Over a crew’s day by ${money(tmrw.total - tmrw.cap)}` : tmrw.rows.some((r) => r.clash) ? 'Two jobs at the same time' : tmrw.rows.filter((r) => !r.off).slice(0, 3).map((r) => r.client).join(', ')}</small></span>
+      <Icon name="arrow" size={20} />
+    </a>
+  {/if}
 
   <section class="sec">
     <div class="sec-h"><h2>Money</h2></div>
@@ -76,6 +87,9 @@
   .need:not(.calm) { border-color: var(--buzz); }
   .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--buzz-soft); color: var(--buzz); }
   .calm .ic { background: var(--bay-soft); color: var(--bay); }
+  .tm-card { border-color: var(--line) !important; }
+  .tm-card.warnc { border-color: var(--buzz) !important; }
+  .ic-plan { background: var(--agent-soft); color: var(--agent); }
   .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .t b { font-size: 17px; line-height: 22px; font-weight: 600; }
   .t small { font-size: 13px; line-height: 18px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
