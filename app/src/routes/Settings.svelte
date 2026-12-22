@@ -154,7 +154,7 @@
       key: 'identity',
       label: 'Identity',
       help: 'The names on every document and message.',
-      paths: ['business.name', 'business.legalName', 'business.tagline', 'business.ownerName', 'business.ownerFirstName']
+      paths: ['business.name', 'business.legalName', 'business.tagline', 'business.brandColor', 'business.ownerName', 'business.ownerFirstName']
     },
     {
       key: 'contact',

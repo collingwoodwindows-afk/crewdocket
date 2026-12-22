@@ -288,6 +288,44 @@ export function coerceEmail(v) {
  * both `https://example.ca/` and `example.ca` store and print identically.
  * Returns null for anything that is not plausibly a hostname.
  */
+/** A brand colour as #rrggbb, or null. Accepts #abc, abc, #aabbcc. */
+export function coerceHex(v) {
+  const s = String(v ?? '').trim().replace(/^#/, '').toLowerCase();
+  if (/^[0-9a-f]{3}$/.test(s)) return '#' + s.split('').map((c) => c + c).join('');
+  if (/^[0-9a-f]{6}$/.test(s)) return '#' + s;
+  return null;
+}
+
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function rgbHex(r, g, b) { return '#' + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''); }
+function lum([r, g, b]) {
+  const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function onWhite(rgb) { return 1.05 / (lum(rgb) + 0.05); }
+function darken(rgb, t) { return rgb.map((c) => c * (1 - t)); }
+
+/**
+ * The accent ramp a customer page paints with, from one brand colour. The
+ * solid is darkened only as far as it takes for white text on it to pass AA
+ * (4.5:1), so any colour a business picks stays readable.
+ */
+export function accentPalette(hex) {
+  const h = coerceHex(hex);
+  if (!h) return null;
+  let rgb = hexRgb(h);
+  for (let i = 0; i < 30 && onWhite(rgb) < 4.6; i++) rgb = darken(rgb, 0.06);
+  const [r, g, b] = rgb;
+  return {
+    '--accent': rgbHex(r, g, b),
+    '--accent-solid': rgbHex(r, g, b),
+    '--accent-solid-hover': rgbHex(...darken(rgb, 0.12)),
+    '--accent-solid-press': rgbHex(...darken(rgb, 0.22)),
+    '--accent-fill': `rgba(${r},${g},${b},.08)`,
+    '--accent-edge': `rgba(${r},${g},${b},.26)`
+  };
+}
+
 export function coerceHost(v) {
   const s = coerceText(v);
   if (!s) return null;
@@ -593,6 +631,8 @@ export function website()         { return customerFacingField('website', coerce
  * bare host. It only takes effect once CrewDocket has connected it — see
  * env.js setLinkOrigin and the linkDomains collection.
  */
+/** The colour customers see on buttons and the monogram. */
+export function brandColor()      { return customerFacingField('brandColor', coerceHex) || ''; }
 export function linkDomain()      { return customerFacingField('linkDomain', coerceHost); }
 /** The same host as a clickable absolute URL. */
 export function websiteUrl() {
@@ -689,7 +729,7 @@ export function reviewUrl() {
 // clear on the customer's link too.
 export const PUBLIC_BUSINESS_KEYS = Object.freeze([
   'name', 'legalName', 'shortName', 'tagline', 'ownerName', 'ownerFirstName', 'signoff',
-  'phone', 'phoneE164', 'email', 'etransferEmail', 'website', 'websiteUrl',
+  'phone', 'phoneE164', 'email', 'etransferEmail', 'website', 'websiteUrl', 'brandColor',
   'city', 'region', 'regionCode', 'country', 'serviceArea', 'about',
   'businessNumber', 'taxLabel', 'currency', 'locale', 'timeZone'
 ]);
@@ -989,6 +1029,7 @@ export const EMAIL_APP_OPTIONS = Object.freeze([
 export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   spec('name', 'Business name', 'The trading name customers see on invoices, quotes and texts.', 'text'),
   spec('legalName', 'Legal name', 'The registered name, if it differs from the trading name. Printed on the invoice letterhead.', 'text'),
+  spec('brandColor', 'Brand colour', 'The colour of the buttons and your monogram on quotes and invoices customers open. A hex code, like #1A6FC4. Very light colours are deepened so the text on them stays readable.', 'text'),
   spec('tagline', 'Letterhead line', 'The one line under your name on a customer document.', 'text'),
   spec('ownerName', 'Your name', 'Printed as the contact on quotes and invoices.', 'text'),
   // Worked examples are fictional: +1 613 555 01xx is the NANP fiction block.

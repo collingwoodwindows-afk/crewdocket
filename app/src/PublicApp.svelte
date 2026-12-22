@@ -34,7 +34,7 @@
   import { doc, getDoc } from 'firebase/firestore';
   import { db } from './lib/firestore.js';
   import { normalizeInvoiceItems, initials } from './lib/format.js';
-  import { letterhead, ownerFirstName, installPublicBusiness } from './lib/business.js';
+  import { letterhead, ownerFirstName, installPublicBusiness, brandColor, accentPalette } from './lib/business.js';
   import { fnUrl, shareTokenFromLocation, isFormLocation, formIdFromLocation } from './lib/env.js';
 
   // The share param is present at boot (main.js only mounts this root when it
@@ -75,6 +75,14 @@
   let business = $state(null);
   installPublicBusiness(() => business);
   const BIZ = $derived(letterhead());
+  // The business's own colour on its customer pages, when it has set one.
+  $effect(() => {
+    const pal = accentPalette(brandColor());
+    const root = document.documentElement.style;
+    for (const k of ['--accent', '--accent-solid', '--accent-solid-hover', '--accent-solid-press', '--accent-fill', '--accent-edge']) {
+      if (pal) root.setProperty(k, pal[k]); else root.removeProperty(k);
+    }
+  });
   // Falls back to the trading name — see the note in InvoicePublic. This one
   // is interpolated into the dead-link help message the CUSTOMER sends, so
   // empty it wrote "Hi  — the link for my invoice isn't opening" into a
