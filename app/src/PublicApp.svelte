@@ -478,4 +478,7 @@
     overflow-wrap: anywhere;
   }
   .state-alt:hover { color: var(--cwc-cobalt-2); }
+  /* The page's own credit line (madeWith) is the one customers see; the
+     document components' in-card credit would repeat it right above. */
+  :global(.share-wrap .sent-with), :global(body:has(.made-with) .sent-with) { display: none !important; }
 </style>
