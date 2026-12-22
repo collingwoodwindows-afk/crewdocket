@@ -160,7 +160,11 @@ server.tool('propose_text',
       .some((q) => q.docs.some((d) => d.get('smsOptOut')));
     if (optedOut) return ok('Not drafted: this number texted STOP, so Sam cannot text them. Tell Sam, and suggest email or a call if there is an email or it seems worth it.');
     let name = String(rawName).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || rawName;
-    if (/^(there|client|customer|hi|hello|)$/i.test(name)) {   // no first name known: label the card by the thread or number
+    if (/^(there|client|customer|hi|hello|)$/i.test(name) || /^\+?\d[\d\s()-]+$/.test(name)) {   // no first name known: CrewDocket client, else thread, else number
+      const cl = (await db.collection(`orgs/${org}/clients`).get()).docs.map((d) => d.data()).find((c) => last10(c.phone) && last10(c.phone) === last10(phone));
+      if (cl?.name) name = String(cl.name).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    if (/^(there|client|customer|hi|hello|)$/i.test(name)) {
       const t = thread ? (await db.doc(`orgs/${org}/ambientThreads/${thread}`).get()).get('title') : null;
       name = (t && !/^\+?\d+$/.test(t) ? t : null) || phone;
     }

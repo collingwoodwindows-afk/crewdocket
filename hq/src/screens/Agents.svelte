@@ -4,6 +4,19 @@
   // of everything it did.
   import Icon from '../lib/Icon.svelte';
   import { hq, refreshStatus, saveSettings } from '../lib/hq.svelte.js';
+  import { pushStatus, turnOn, turnOff, testPush } from '../lib/push.js';
+  let alerts = $state('');      // on | off | blocked | unsupported | install
+  let alertBusy = $state(false);
+  let alertMsg = $state('');
+  $effect(() => { pushStatus().then((s) => (alerts = s)).catch(() => (alerts = 'unsupported')); });
+  async function toggleAlerts(on) {
+    alertBusy = true; alertMsg = '';
+    try {
+      if (on) { await turnOn(hq.uid); await testPush(hq.uid); alertMsg = 'Test alert sent. It should land in a few seconds.'; }
+      else await turnOff(hq.uid);
+    } catch (e) { alertMsg = e.message === 'blocked' ? 'Alerts are blocked for HQ. Turn them on in iPhone Settings, Notifications, HQ.' : e.message === 'nokey' ? 'The Mac hasn’t set up alerts yet. Make sure it’s on, then try again.' : 'Couldn’t turn alerts on. Try again.'; }
+    alerts = await pushStatus().catch(() => alerts); alertBusy = false;
+  }
   import { macState, agentState, timeOfDay, shortDate, isoDay, cleanTitle, money } from '../lib/logic.js';
 
   const mac = $derived(macState(hq.status, hq.now));
@@ -80,6 +93,10 @@
           <label>Until<input type="time" value={s.quietEnd || '08:00'} onchange={(e) => set('quietEnd', e.currentTarget.value)} /></label>
         </div>
       {/if}
+      <label class="srow">
+        <span><b>Phone alerts</b><small>{alerts === 'install' ? 'Add HQ to your Home Screen first: Share, then Add to Home Screen. Then turn this on from there.' : alerts === 'blocked' ? 'Blocked. Turn them on in iPhone Settings, Notifications, HQ.' : alerts === 'unsupported' ? 'This browser can’t show alerts.' : 'One alert when new cards come in. None during quiet hours.'}</small>{#if alertMsg}<small class="ok">{alertMsg}</small>{/if}</span>
+        <input type="checkbox" role="switch" checked={alerts === 'on'} disabled={alertBusy || !['on', 'off'].includes(alerts)} onchange={(e) => toggleAlerts(e.currentTarget.checked)} />
+      </label>
       <label class="srow">
         <span><b>A crew’s day</b><small>Plan and HQ warn when a day goes over this.</small></span>
         <span class="money">$<input type="number" inputmode="numeric" min="100" step="50" value={num(s.dayCap, 1200)} onchange={(e) => set('dayCap', Number(e.currentTarget.value) || 1200)} /></span>

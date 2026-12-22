@@ -1,4 +1,5 @@
 <script>
+  import Amount from '../lib/Amount.svelte';
   import Icon from '../lib/Icon.svelte';
   import { hq } from '../lib/hq.svelte.js';
   import { longDate, jobsOn, bookedTotal, isCancelled, isDone, clock, money, unpaid, sumOwed, macState, agentState, addDays, shortDate, cleanName, dayPlan } from '../lib/logic.js';
@@ -69,8 +70,8 @@
   <section class="sec">
     <div class="sec-h"><h2>Money</h2></div>
     <div class="stats">
-      <a class="stat" href="#/money"><span>Booked today</span><strong>{hq.loaded.jobs ? money(bookedTotal(jobs)) : '–'}</strong><small>{jobs.filter((j) => !isCancelled(j)).length} jobs</small></a>
-      <a class="stat" href="#/money"><span>Owed to you</span><strong>{hq.loaded.invoices ? money(sumOwed(owed)) : '–'}</strong><small><b class="owe">{owed.length} {owed.length === 1 ? 'invoice' : 'invoices'}</b>{owed[0]?.age != null ? `, oldest ${owed[0].age} days` : ''}</small></a>
+      <a class="stat" href="#/money"><span>Booked today</span><strong>{#if hq.loaded.jobs}<Amount value={bookedTotal(jobs)} />{:else}–{/if}</strong><small>{jobs.filter((j) => !isCancelled(j)).length} jobs</small></a>
+      <a class="stat" href="#/money"><span>Owed to you</span><strong>{#if hq.loaded.invoices}<Amount value={sumOwed(owed)} />{:else}–{/if}</strong><small><b class="owe">{owed.length} {owed.length === 1 ? 'invoice' : 'invoices'}</b>{owed[0]?.age != null ? `, oldest ${owed[0].age} days` : ''}</small></a>
     </div>
   </section>
 

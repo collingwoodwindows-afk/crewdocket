@@ -56,6 +56,15 @@ service cloud.firestore {
         // Sam's settings, from the app. The agent's own state stays read-only.
         allow write: if signedIn() && request.auth.uid == uid && id == 'settings'
           && request.resource.data.keys().hasOnly(['rehearsal', 'quietHours', 'quietStart', 'quietEnd', 'dayCap', 'apiCapUsd', 'talkClearedAt', 'updatedAt', 'rehearsalAt', 'rehearsalBy']);
+        // The app can ask the Mac for a test alert.
+        allow write: if signedIn() && request.auth.uid == uid && id == 'pushtest'
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at is number;
+      }
+      // Phone alert subscriptions, one per device. The Mac sends; the app only adds or removes its own.
+      match /push/{id} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['sub', 'ua', 'at']) && request.resource.data.sub is map;
       }
       match /seen/{id} { allow read, write: if false; }
     }

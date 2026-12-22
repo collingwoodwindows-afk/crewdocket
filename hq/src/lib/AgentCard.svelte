@@ -2,6 +2,7 @@
   // One thing the agent wants to do. A text can be edited before it goes; a job
   // change shows exactly what moves. Nothing happens until Sam taps.
   import Icon from './Icon.svelte';
+  import { swipe } from './swipe.js';
   import { approve, skip, hq } from './hq.svelte.js';
   import { jobLine, money, shortDate, clock, cleanName, cleanTitle, isoDay, addDays } from './logic.js';
   let { card, inGroup = false, body = $bindable(), edit = $bindable() } = $props();
@@ -18,6 +19,7 @@
   const now = $derived(card.kind === 'job_change' ? hq.jobs.find((j) => String(j.id) === String(card.job.id)) : null);
   const context = $derived(card.context || card.text?.context || []);
   let busy = $state('');
+  let lean = $state(0);   // -1..1 while dragging: which way the card is going
   let error = $state('');
   const jl = $derived(card.kind === 'job_change' ? jobLine(card.job) : null);
   const practice = $derived(card.org === 'hq-rehearsal');
@@ -33,7 +35,12 @@
   }
 </script>
 
-<article class:inGroup class:practice>
+<div class="swipe" class:inGroup>
+{#if !inGroup}<div class="under" aria-hidden="true" style={`opacity:${Math.min(1, Math.abs(lean) * 2.2)}`}>
+  <span class="yes" class:on={lean > 0}><Icon name="check" size={18} />{label}</span>
+  <span class="nope" class:on={lean < 0}>Skip</span>
+</div>{/if}
+<article class:inGroup class:practice use:swipe={{ enabled: !inGroup && !editing && !changing && !busy, onright: go, onleft: no, onmove: (v) => (lean = v) }}>
   <div class="src">
     <Icon name={card.kind === 'text' ? 'text' : 'today'} size={14} />
     <span>{practice ? 'Practice copy' : card.orgName || 'CrewDocket'}</span>
@@ -117,8 +124,16 @@
     <div class="links"><button class="lnk" type="button" onclick={startChange}>{changing ? 'Done' : 'Change the day or time'}</button></div>
   {/if}
 </article>
+</div>
 
 <style>
+  .swipe { position: relative; }
+  .swipe:not(.inGroup) > article { position: relative; z-index: 1; }
+  .under { position: absolute; inset: 0; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-weight: 650; font-size: 15px; pointer-events: none; }
+  .under span { display: inline-flex; align-items: center; gap: 6px; opacity: 0; transition: opacity .12s; }
+  .under .on { opacity: 1; }
+  .under .yes { color: var(--bay); }
+  .under .nope { color: var(--ink-muted); }
   article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--edge); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
   article.inGroup { border: 0; border-radius: 0; padding: 0; background: none; }
   article.practice:not(.inGroup) { border-style: dashed; }

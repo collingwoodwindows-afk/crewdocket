@@ -1,4 +1,5 @@
 <script>
+  import Amount from '../lib/Amount.svelte';
   import Icon from '../lib/Icon.svelte';
   import { hq } from '../lib/hq.svelte.js';
   import { money, unpaid, sumOwed, paidBetween, hstForYear, weekStart, addDays, monthYear, shortDate } from '../lib/logic.js';
@@ -21,10 +22,10 @@
   <header class="hd"><div><p>{monthYear(hq.today)}</p><h1>Money</h1></div></header>
 
   <div class="stats">
-    <div class="stat"><span>In this week</span><strong>{ready ? money(inWeek) : '–'}</strong><small>{#if ready}<b class={diff >= 0 ? 'in' : 'owe'}>{diff >= 0 ? '+' : '−'}{money(Math.abs(diff))}</b> vs same days last week{/if}</small></div>
-    <div class="stat"><span>Owed to you</span><strong>{ready ? money(sumOwed(owed)) : '–'}</strong><small>{#if ready}<b class="owe">{owed.length} {owed.length === 1 ? 'invoice' : 'invoices'}</b>{/if}</small></div>
-    <div class="stat"><span>In this month</span><strong>{ready ? money(inMonth) : '–'}</strong><small>Paid invoices, with HST</small></div>
-    <div class="stat"><span>HST charged, {year}</span><strong>{ready ? money(hst) : '–'}</strong><small>Before input credits</small></div>
+    <div class="stat"><span>In this week</span><strong>{#if ready}<Amount value={inWeek} />{:else}–{/if}</strong><small>{#if ready}<b class={diff >= 0 ? 'in' : 'owe'}>{diff >= 0 ? '+' : '−'}{money(Math.abs(diff))}</b> vs same days last week{/if}</small></div>
+    <div class="stat"><span>Owed to you</span><strong>{#if ready}<Amount value={sumOwed(owed)} />{:else}–{/if}</strong><small>{#if ready}<b class="owe">{owed.length} {owed.length === 1 ? 'invoice' : 'invoices'}</b>{/if}</small></div>
+    <div class="stat"><span>In this month</span><strong>{#if ready}<Amount value={inMonth} />{:else}–{/if}</strong><small>Paid invoices, with HST</small></div>
+    <div class="stat"><span>HST charged, {year}</span><strong>{#if ready}<Amount value={hst} />{:else}–{/if}</strong><small>Before input credits</small></div>
   </div>
 
   <section class="sec">

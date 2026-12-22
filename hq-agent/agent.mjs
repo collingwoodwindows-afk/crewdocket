@@ -15,6 +15,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { db, uid, hqRef, businesses, rehearsal } from './lib/fire.mjs';
 import { execute } from './lib/act.mjs';
+import { startPush, startReminders } from './lib/extras.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = '0.1.0';
@@ -406,6 +407,8 @@ async function main() {
     } catch (e) { log('sweep', e.message); }
   }, 3 * 60 * 1000);
   startCanary();
+  startPush(HQ).catch((e) => log('push', e.message));
+  startReminders(HQ);
   setTimeout(() => catchUp().catch((e) => log('catch up', e.message)), 5000);
 
   HQ.collection('chat').where('status', '==', 'new').onSnapshot((s) => {
