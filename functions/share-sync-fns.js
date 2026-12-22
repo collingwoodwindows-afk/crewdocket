@@ -36,11 +36,24 @@ function changed(a, b) {
 exports.syncInvoiceShare = onDocumentUpdated('orgs/{org}/invoices/{id}', async (event) => {
   const before = event.data.before.data() || {};
   const after = event.data.after.data() || {};
-  if (!after.shareId || !changed(before, after)) return;
-  const ref = admin.firestore().doc(`publicShares/${after.shareId}`);
-  const snap = await ref.get();
-  if (!snap.exists || snap.get('org') !== event.params.org) return;
-  await ref.update({ ...paymentView(after), updatedAt: Date.now() });
+  if (!changed(before, after)) return;
+  const fs = admin.firestore();
+  const view = { ...paymentView(after), updatedAt: Date.now() };
+  // Every link this customer may hold: the current share, plus any older
+  // token for the same invoice number (a re-mint after a failed stamp leaves
+  // the first link frozen at its old state).
+  const refs = new Map();
+  if (after.shareId) refs.set(after.shareId, fs.doc(`publicShares/${after.shareId}`));
+  const num = after.id ?? after.num;
+  if (num != null) {
+    const older = await fs.collection('publicShares').where('org', '==', event.params.org).where('num', '==', num).get();
+    older.docs.forEach((d) => { if (d.id.startsWith('inv_')) refs.set(d.id, d.ref); });
+  }
+  for (const ref of refs.values()) {
+    const snap = await ref.get();
+    if (!snap.exists || snap.get('org') !== event.params.org) continue;
+    await ref.update(view);
+  }
 });
 
 exports._paymentView = paymentView;
