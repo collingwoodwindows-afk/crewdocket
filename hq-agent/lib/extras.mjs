@@ -135,7 +135,7 @@ export async function reminders(HQ, { force = false } = {}) {
         why: `Invoice ${i.num || i.id} for $${owed} has been unpaid for ${age} days. Skip it if they paid cash or you've already talked.`,
         context: [], text: { phone: toHandle(phone), name, body, thread: null }, jobId: i.jobId ?? null
       });
-      seen[key] = Date.now(); made++;
+      seen[key] = Date.now(); made++; pendingPhones.add(last10(phone));   // one reminder per person, even with two invoices
     }
   }
   seen.lastRun = today();

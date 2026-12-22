@@ -18,7 +18,7 @@ enum Export {
         var result: [String: Any] = ["days": days, "at": Int64(Date().timeIntervalSince1970 * 1000)]
         do {
             let since = Int64(Date().timeIntervalSince1970 * 1000) - Int64(days) * 86_400_000
-            let all = try MessagesDB().messages(sinceMs: since)
+            let all = try MessagesDB().messages(sinceMs: since, limit: 400000)
             var chats: [String: [ChatMessage]] = [:]
             for m in all { chats[m.chatId, default: []].append(m) }
             var kept: [[String: Any]] = []
@@ -29,7 +29,7 @@ enum Export {
                 let named = also.contains { name.lowercased().contains($0) }
                 guard hit || named else { continue }
                 kept.append(["name": name, "handle": first.handle, "count": msgs.count,
-                             "msgs": msgs.suffix(80).map { ["me": $0.fromMe, "ts": $0.ts, "text": $0.text] }])
+                             "msgs": (named ? Array(msgs) : Array(msgs.suffix(80))).map { ["me": $0.fromMe, "ts": $0.ts, "text": $0.text] }])
             }
             kept.sort { (($0["msgs"] as? [[String: Any]])?.last?["ts"] as? Int64 ?? 0) > (($1["msgs"] as? [[String: Any]])?.last?["ts"] as? Int64 ?? 0) }
             result["chats"] = kept
