@@ -12,15 +12,15 @@ export const NAV_LINKS = [
 ]
 
 export const TRADE_PAGES = [
-  { label: 'Window cleaning', href: 'https://crewdocket.com/window-cleaning-software' },
-  { label: 'Pressure washing', href: 'https://crewdocket.com/pressure-washing-software' },
-  { label: 'Gutters & eavestroughs', href: 'https://crewdocket.com/gutter-cleaning-software' },
-  { label: 'Lawn care & landscaping', href: 'https://crewdocket.com/lawn-care-software' },
-  { label: 'Snow removal', href: 'https://crewdocket.com/snow-removal-software' },
-  { label: 'Holiday lighting', href: 'https://crewdocket.com/holiday-lighting-software' },
-  { label: 'Painting', href: 'https://crewdocket.com/painting-contractor-software' },
-  { label: 'Pools & spas', href: 'https://crewdocket.com/pool-service-software' },
-  { label: 'Property maintenance', href: 'https://crewdocket.com/property-maintenance-software' },
+  { label: 'Window cleaning', href: '/window-cleaning-software' },
+  { label: 'Pressure washing', href: '/pressure-washing-software' },
+  { label: 'Gutters & eavestroughs', href: '/gutter-cleaning-software' },
+  { label: 'Lawn care & landscaping', href: '/lawn-care-software' },
+  { label: 'Snow removal', href: '/snow-removal-software' },
+  { label: 'Holiday lighting', href: '/holiday-lighting-software' },
+  { label: 'Painting', href: '/painting-contractor-software' },
+  { label: 'Pools & spas', href: '/pool-service-software' },
+  { label: 'Property maintenance', href: '/property-maintenance-software' },
 ]
 
 export const TRADES = [

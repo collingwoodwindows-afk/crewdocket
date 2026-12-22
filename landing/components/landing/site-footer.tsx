@@ -27,16 +27,16 @@ export function FinalCta() {
 }
 
 const FREE_RESOURCES = [
-  { href: 'https://crewdocket.com/free-invoice-maker', label: 'Free invoice maker' },
-  { href: 'https://crewdocket.com/window-cleaning-quote-template', label: 'Window cleaning quote template' },
-  { href: 'https://crewdocket.com/job-price-calculator', label: 'Job price calculator' },
-  { href: 'https://crewdocket.com/hst-gst-calculator', label: 'HST & GST calculator' },
-  { href: 'https://crewdocket.com/window-cleaning-prices-ontario', label: 'Window cleaning prices' },
-  { href: 'https://crewdocket.com/eavestrough-cleaning-prices-ontario', label: 'Eavestrough cleaning prices' },
-  { href: 'https://crewdocket.com/pressure-washing-prices-ontario', label: 'Pressure washing prices' },
-  { href: 'https://crewdocket.com/snow-removal-prices-ontario', label: 'Snow removal prices' },
-  { href: 'https://crewdocket.com/lawn-mowing-prices-ontario', label: 'Lawn mowing prices' },
-  { href: 'https://crewdocket.com/moving-from-jobber', label: 'Moving from Jobber' },
+  { href: '/free-invoice-maker', label: 'Free invoice maker' },
+  { href: '/window-cleaning-quote-template', label: 'Window cleaning quote template' },
+  { href: '/job-price-calculator', label: 'Job price calculator' },
+  { href: '/hst-gst-calculator', label: 'HST & GST calculator' },
+  { href: '/window-cleaning-prices-ontario', label: 'Window cleaning prices' },
+  { href: '/eavestrough-cleaning-prices-ontario', label: 'Eavestrough cleaning prices' },
+  { href: '/pressure-washing-prices-ontario', label: 'Pressure washing prices' },
+  { href: '/snow-removal-prices-ontario', label: 'Snow removal prices' },
+  { href: '/lawn-mowing-prices-ontario', label: 'Lawn mowing prices' },
+  { href: '/moving-from-jobber', label: 'Moving from Jobber' },
 ]
 
 export function SiteFooter() {
@@ -77,12 +77,12 @@ export function SiteFooter() {
           <p className="text-sm font-medium">Resources</p>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm md:grid-cols-1 text-muted-foreground">
             <li>
-              <a href="https://crewdocket.com/help" className="hover:text-foreground">
+              <a href="/help" className="hover:text-foreground">
                 Help centre
               </a>
             </li>
             <li>
-              <a href="https://crewdocket.com/whats-new" className="hover:text-foreground">
+              <a href="/whats-new" className="hover:text-foreground">
                 What&apos;s new
               </a>
             </li>
@@ -110,10 +110,10 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-8">
           <p>{`\u00a9 ${new Date().getFullYear()} CrewDocket. Built in Canada.`}</p>
           <nav aria-label="Legal" className="flex items-center gap-5">
-            <a href="https://crewdocket.com/privacy" className="hover:text-foreground">
+            <a href="/privacy" className="hover:text-foreground">
               Privacy
             </a>
-            <a href="https://crewdocket.com/terms" className="hover:text-foreground">
+            <a href="/terms" className="hover:text-foreground">
               Terms
             </a>
           </nav>
