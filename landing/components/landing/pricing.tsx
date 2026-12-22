@@ -12,6 +12,7 @@ const INCLUDED = [
   '1-click CSV import from Jobber or QuickBooks',
   'Works on your phone and desktop browser',
   'A confirm on every money action, and Undo',
+  'Quotes and invoices in your colours, on your own link address',
 ]
 
 export function Pricing() {
