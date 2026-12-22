@@ -436,7 +436,7 @@
 {/snippet}
 
 <style>
-  .boot-cover { position: fixed; inset: 0; z-index: 4000; background: var(--bg, #f8fafc); overflow: hidden; }
+  .boot-cover { position: fixed; inset: 0; z-index: 4000; background: var(--bg, var(--desk)); overflow: hidden; }
   /* Thin indeterminate bar under the topbar while a route chunk streams. */
   .route-progress {
     position: fixed;

@@ -135,7 +135,7 @@
     width: 100%;
   }
   .field-label {
-    font-size: 13px;
+    font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-1);
     text-transform: none;
@@ -152,7 +152,7 @@
     min-height: 44px;
     background: var(--bg-0, #fff);
     border: 1px solid var(--line-2);
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
     transition:
       border-color var(--d-fast) var(--ease-out),
@@ -214,7 +214,7 @@
   .field-input.with-icon { padding-left: 38px; }
   .field-input::placeholder { color: var(--ink-3); }
   .field-msg {
-    font-size: 13px;
+    font-size: var(--t-sm);
     font-weight: 500;
   }
   .field-hint  { color: var(--ink-3); }

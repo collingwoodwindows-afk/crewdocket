@@ -188,7 +188,7 @@
     flex: none;
     width: 40px; height: 23px;
     margin: 0;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     background: var(--bg-3);
     border: 1px solid var(--panel-line);
     cursor: pointer;

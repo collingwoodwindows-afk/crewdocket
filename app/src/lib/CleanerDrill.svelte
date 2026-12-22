@@ -1595,7 +1595,7 @@
     margin: 0;
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
@@ -1771,13 +1771,13 @@
     font-size: var(--t-base);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     white-space: nowrap; /* "+ $1,942" is one atomic unit */
   }
-  .recap-net .recap-value { font-family: var(--font-display); font-size: var(--t-lg); letter-spacing: -0.02em; }
+  .recap-net .recap-value { font-family: var(--font-display); font-size: var(--t-lg); letter-spacing: -.008em; }
   /* The +/− prefixes carry direction — the statement's terms stay ink. */
   .recap-value.pos, .recap-value.neg { color: var(--ink-0); }
   .recap-sub { grid-column: 1; font-size: var(--t-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -1807,7 +1807,7 @@
   .tl-value {
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     /* Tabular nums so dollar amounts column-align across tiles — fixes the
        "$8,940 vs $903 don't line up" complaint. The hero amount in

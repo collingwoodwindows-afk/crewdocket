@@ -1544,7 +1544,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1;
     color: var(--ink-0);
   }
@@ -1552,7 +1552,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     line-height: 1;
   }
@@ -1617,7 +1617,7 @@
     font-size: var(--t-label);
     font-weight: 600;
     padding: 7px 13px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     cursor: pointer;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
@@ -1639,7 +1639,7 @@
     font-family: var(--font-display);
     font-size: var(--t-hero);
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -.008em;
     line-height: 0.95;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
@@ -1706,7 +1706,7 @@
   .pl-share { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); text-align: right; white-space: nowrap; }
   .pl-foot { border-top: 1px solid var(--line-2); padding-top: 11px; }
   .pl-foot dt { color: var(--ink-0); font-weight: 600; }
-  .pl-foot .pl-amt { font-family: var(--font-display); font-size: var(--t-md); letter-spacing: -0.02em; color: var(--ink-0); }
+  .pl-foot .pl-amt { font-family: var(--font-display); font-size: var(--t-md); letter-spacing: -.008em; color: var(--ink-0); }
 
 
   /* ───────── Period-over-period comparison ─────────
@@ -1760,7 +1760,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
@@ -1810,7 +1810,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
   }
@@ -1836,7 +1836,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
@@ -2029,7 +2029,7 @@
   .br-mono {
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     display: inline-flex;
     align-items: center;
     justify-content: center;

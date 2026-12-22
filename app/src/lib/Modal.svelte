@@ -1037,7 +1037,7 @@
   .scrim {
     position: absolute;
     inset: 0;
-    background: rgba(7, 7, 10, 0.72);
+    background: rgba(18, 24, 43, .55);
     animation: scrimIn 280ms var(--ease-out) both;
   }
   /* Right slide-panel placement: backdrop covers everything but the panel
@@ -1194,7 +1194,7 @@
   .modal-title {
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     /* Truncation rail — a long title yields before the close button moves. */
     min-width: 0;
     overflow: hidden;
@@ -1442,7 +1442,7 @@
       transform: translateX(-50%);
       width: 36px;
       height: 4px;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* The grabber used to widen 36 -> 46 by animating `width`, which is a
@@ -1504,5 +1504,20 @@
       animation-duration: 0.001ms !important;
       animation-delay: 0ms !important;
     }
+  }
+
+  /* A record (no title of its own) opens as a docket on the desk, so the close
+     button floats in the docket's corner instead of taking a band to itself. */
+  .modal { box-shadow: var(--shadow-3); border: 0; }
+  .modal:has(> .modal-head-bare) { background: var(--desk); }
+  .modal .modal-head-bare { position: absolute; top: 14px; right: 20px; z-index: 3; padding: 0; }
+  .modal-head-bare + .modal-body { padding-top: 18px; }
+  .modal-title { font-size: var(--t-lg); font-weight: 700; }
+  .modal-close { width: 44px; height: 44px; color: var(--ink); }
+  .modal-foot { background: var(--sheet); border-top: 1px solid var(--rule-2); }
+  @media (max-width: 720px) {
+    .modal, .modal[data-placement="right"] { border-radius: 10px 10px 0 0 !important; box-shadow: var(--shadow-3); }
+    .modal .modal-head-bare { top: 24px; right: 10px; padding: 0; }
+    .modal-head-bare + .modal-body { padding: 20px 10px 18px; }
   }
 </style>

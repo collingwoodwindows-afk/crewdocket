@@ -289,12 +289,12 @@
   .d-wx[data-rating="poor"]::after { background: var(--red); }
   .d-wx[data-rating="fair"]::after { background: var(--amber); }
   .d-nowx { line-height: 12px; }
-  .d-load { font-size: 11px; color: var(--ink-3); }
+  .d-load { font-size: var(--t-xs); color: var(--ink-3); }
   .md-pick { margin: 0; font-size: var(--t-sm); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   .md-warn { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-1); }
   .md-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
   .md-chip {
-    appearance: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2);
+    appearance: none; min-height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line-2);
     background: none; color: var(--ink-2); font: inherit; font-size: var(--t-sm); cursor: pointer;
   }
   .md-chip.on { border-color: var(--cwc-cobalt-2); color: var(--ink-0); background: color-mix(in srgb, var(--cwc-cobalt-2) 14%, transparent); }

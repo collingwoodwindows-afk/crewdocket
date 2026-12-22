@@ -66,10 +66,6 @@
   // wordmark — same rule, same file, so the two chrome surfaces cannot drift.
   const bizName  = $derived(businessName());
   const wordmark = $derived(shortName());
-  const badge    = $derived.by(() => {
-    const parts = String(appName() || '').trim().split(/\s+/).filter(Boolean);
-    return parts.length > 1 ? parts.slice(1).join(' ').toUpperCase() : '';
-  });
   const brandTitle = $derived(`${bizName} · ${appName()}`);
 
   // ─── The Legacy escape hatch — CWC ONLY (rollout item 10) ────────────────
@@ -86,8 +82,8 @@
     { path: '/comms',     label: 'Comms',     icon: 'messages',  group: 'People', also: ['/campaigns', '/drafts'] },
     { path: '/clients',   label: 'Clients',   icon: 'clients',   group: 'People' },
     { path: '/crew',      label: 'Crew',      icon: 'crew',      group: 'People', also: ['/my-pay'] },
-    { path: '/sales',     label: 'Quotes',    icon: 'leads',     group: 'People', also: ['/leads', '/quotes'] },
-    { path: '/tell',      label: 'Tell CrewDocket', icon: 'sparkle', group: 'Assistant' }
+    { path: '/sales',     label: 'Quotes',    icon: 'quote-doc',     group: 'People', also: ['/leads', '/quotes'] },
+    { path: '/tell',      label: 'Tell CrewDocket', icon: 'pen', group: 'Assistant' }
   ];
 
   const cleanerNav = [
@@ -124,7 +120,7 @@
   const adminMobile = [
     { path: '/dashboard', label: 'Today',    icon: 'home' },
     { path: '/schedule',  label: 'Schedule', icon: 'calendar', also: ['/calendar', '/jobs', '/commercial', '/contractors'] },
-    { path: '/tell',      label: 'Tell',     icon: 'sparkle', fab: true },
+    { path: '/tell',      label: 'Tell',     icon: 'pen', fab: true },
     { path: '/comms',     label: 'Inbox',    icon: 'messages', also: ['/messages', '/campaigns', '/drafts'] },
     { path: '/money',     label: 'Money',    icon: 'wallet',   also: ['/invoices', '/admin'] }
   ];
@@ -679,18 +675,64 @@
   >Skip to content</button>
 
   <aside class="sidebar">
-    <button class="viewer-btn" type="button" onclick={() => viewerOpen = !viewerOpen} aria-expanded={viewerOpen}>
-      <span class="viewer-mark" data-role={store.viewAs === 'admin' ? 'admin' : 'cleaner'}>{viewerInitials(store.viewAs)}</span>
-      <span class="viewer-text">
-        <span class="viewer-name">{viewerName()}</span>
-        <span class="viewer-role">{
-          store.viewAs === 'admin' ? 'Owner'
-          : isSalesView() ? 'Sales'
-          : 'Crew'
-        }</span>
+    <div class="brand-mark" title={brandTitle}>
+      <span class="brand-sq" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-wmk">{bizName || wordmark}</span>
+        <span class="brand-sub">{demo ? 'Sample business' : 'CrewDocket'}</span>
       </span>
-      <span class="viewer-caret" class:open={viewerOpen}><Icon name="arrow-left" size={14} /></span>
-    </button>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      {#each nav as item, i (item.path)}
+        {@const count = badgeFor(item.path)}
+        {#if item.group && (i === 0 || nav[i - 1].group !== item.group)}
+          <p class="nav-group">{item.group}</p>
+        {/if}
+        <a
+          href="#{item.path}"
+          class="nav-link"
+          class:active={isActive(item.path)}
+          onclick={(e) => go(item.path, e)}
+        >
+          <Icon name={item.icon} size={18} />
+          <span class="nav-label">{item.label}</span>
+          {#if count}
+            <span class="nav-badge num">{count}</span>
+          {/if}
+        </a>
+      {/each}
+    </nav>
+
+    <div class="sidebar-foot">
+      <!-- Settings — owner only, and deliberately NOT in the nav rail above.
+           Sam opens this twice a year (seasonal re-pricing, a changed Google
+           listing); giving it a slot beside Jobs and Comms would overstate it.
+           It sits with the chassis links instead, one tap from anywhere and
+           reachable on a phone through the same drawer. -->
+      {#if isAdminView()}
+        <a
+          href="#/settings"
+          class="foot-link"
+          class:active={isActive('/settings')}
+          onclick={(e) => go('/settings', e)}
+        >
+          <Icon name="settings" size={18} />
+          <span>Settings</span>
+        </a>
+      {/if}
+      {#if platformDoor}
+        <a href="#/platform" class="foot-link">
+          <Icon name="dashboard" size={14} />
+          <span>CrewDocket admin</span>
+        </a>
+      {/if}
+      <!-- Help — the how-to guides, in a sheet over whatever you're on. -->
+      <button type="button" class="foot-link foot-btn" onclick={() => window.dispatchEvent(new CustomEvent('help:open'))}>
+        <Icon name="help" size={18} />
+        <span>Help</span>
+        {#if newsDot}<span class="news-dot" title="Something new"></span>{/if}
+      </button>
 
     {#if viewerOpen}
       <div class="viewer-menu">
@@ -738,68 +780,19 @@
       </div>
     {/if}
 
-    <nav class="nav" aria-label="Main">
-      {#each nav as item, i (item.path)}
-        {@const count = badgeFor(item.path)}
-        {#if item.group && (i === 0 || nav[i - 1].group !== item.group)}
-          <p class="nav-group">{item.group}</p>
-        {/if}
-        <a
-          href="#{item.path}"
-          class="nav-link"
-          class:active={isActive(item.path)}
-          onclick={(e) => go(item.path, e)}
-        >
-          <Icon name={item.icon} size={18} />
-          <span class="nav-label">{item.label}</span>
-          {#if count}
-            <span class="nav-badge num">{count}</span>
-          {/if}
-        </a>
-      {/each}
-    </nav>
+    <button class="viewer-btn" type="button" onclick={() => viewerOpen = !viewerOpen} aria-expanded={viewerOpen}>
+      <span class="viewer-mark" data-role={store.viewAs === 'admin' ? 'admin' : 'cleaner'}>{viewerInitials(store.viewAs)}</span>
+      <span class="viewer-text">
+        <span class="viewer-name">{viewerName()}</span>
+        <span class="viewer-role">{
+          store.viewAs === 'admin' ? 'Owner'
+          : isSalesView() ? 'Sales'
+          : 'Crew'
+        }</span>
+      </span>
+      <span class="viewer-caret" class:open={viewerOpen}><Icon name="chevron-right" size={16} /></span>
+    </button>
 
-    <div class="sidebar-foot">
-      <!-- Settings — owner only, and deliberately NOT in the nav rail above.
-           Sam opens this twice a year (seasonal re-pricing, a changed Google
-           listing); giving it a slot beside Jobs and Comms would overstate it.
-           It sits with the chassis links instead, one tap from anywhere and
-           reachable on a phone through the same drawer. -->
-      {#if isAdminView()}
-        <a
-          href="#/settings"
-          class="foot-link"
-          class:active={isActive('/settings')}
-          onclick={(e) => go('/settings', e)}
-        >
-          <Icon name="settings" size={14} />
-          <span>Settings</span>
-        </a>
-      {/if}
-      {#if platformDoor}
-        <a href="#/platform" class="foot-link">
-          <Icon name="dashboard" size={14} />
-          <span>CrewDocket admin</span>
-        </a>
-      {/if}
-      <!-- Help — the how-to guides, in a sheet over whatever you're on. -->
-      <button type="button" class="foot-link foot-btn" onclick={() => window.dispatchEvent(new CustomEvent('help:open'))}>
-        <Icon name="help" size={14} />
-        <span>Help</span>
-        {#if newsDot}<span class="news-dot" title="Something new"></span>{/if}
-      </button>
-
-      <!-- Brand mark — small wordmark above the legacy link. Anchors the
-           sidebar visually. Operator's wordmark + product badge, resolved:
-           see the Identity block in the script. -->
-      <div class="brand-mark" title={brandTitle}>
-        <span class="brand-sq"></span>
-        <span class="brand-text">
-          <span class="brand-wmk">{wordmark}</span>
-          {#if badge}<span class="brand-sub">{badge}</span>{/if}
-          {#if demo}<span class="brand-sub brand-sub-demo" title="Sandbox — synthetic data, no login. Changes reset on reload.">Sandbox</span>{/if}
-        </span>
-      </div>
     </div>
   </aside>
 
@@ -1119,1487 +1112,182 @@
 <GlobalSheets />
 
 <style>
-  .shell {
-    display: grid;
-    grid-template-columns: var(--sidebar-w) 1fr;
-    min-height: 100vh;
-    min-height: 100dvh;
+  /* THE BINDING. A docket book is held along its top edge, so the one dark
+     thing on screen is the strip across the top; the desk starts under its
+     punched edge. Same strip on a phone and on a desktop. */
+  .shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+  .brand-mark, .topbar { position: relative; background: var(--ink); color: #fff; }
+  .brand-mark::after, .topbar::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 5px; pointer-events: none;
+    background: radial-gradient(circle at 50% 100%, var(--desk) 0 3px, transparent 3.5px) 0 0 / 13px 5px repeat-x;
   }
 
-  /* ─────── Sidebar — Atlas calm rail ───────
-     A solid matte panel built into the chassis. No glass blur, no blueprint
-     grid, no heavy shadow — just a clean dark rail with one hairline edge.
-     Tighter padding than before so the nav reads as a confident, compact
-     instrument list. */
-  .sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    /* INSET LAW rule 1 (app.css) — UNGATED, and that is the point. The rail
-       is a 100dvh column that touches the top, left and bottom edges of the
-       viewport, so it pays on all three. The insets used to live only inside
-       the ≤960 block, which meant they were declared exactly where this
-       element does not exist: the sidebar is display:none below 960. Every
-       touch device WIDER than the breakpoint — an iPad in the crew's hands,
-       which app.css:409 already names as a real device — rendered the viewer
-       card under the status bar and the Legacy link under the home
-       indicator. An inset written inside a media query is an inset that is
-       missing on every device outside it. env() is 0px on a desktop browser,
-       so this is byte-identical there. */
-    padding: calc(var(--s-4) + var(--safe-t))
-             10px
-             calc(var(--s-4) + var(--safe-b))
-             calc(10px + var(--safe-l));
-    /* CARBON rail: flat, one shade below the canvas surfaces, hairline edge.
-       The nav is furniture — it should disappear until needed. */
-    background: rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
-    backdrop-filter: saturate(180%) blur(16px);
-    border-right: 1px solid var(--line);
-    z-index: 50;
-    gap: var(--s-3);
-    overflow: hidden;
-  }
+  /* ── Side: index tabs ── */
+  .sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--desk); border-right: 1px solid var(--rule-2); z-index: 50; overflow: hidden; }
+  .brand-mark { display: flex; align-items: center; gap: 10px; min-height: calc(var(--topbar-h) + var(--safe-t)); padding: var(--safe-t) 14px 3px calc(14px + var(--safe-l)); flex: none; }
+  .brand-sq { width: 30px; height: 30px; flex: none; background: url("/crewdocket-mark.svg") center / contain no-repeat; border-radius: 5px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
+  .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .brand-wmk { font-size: var(--t-base); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand-sub { font-size: var(--t-xs); color: #B9C2D6; }
 
-  /* Viewer card — top of the rail: identity + role + view-as switcher. Solid
-     matte chip on the rail, calm hover. The cobalt monogram is the brand. */
-  .viewer-btn {
-    appearance: none;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 9px 11px 9px 9px;
-    border-radius: var(--r-md);
-    background: var(--bg-3);
-    border: 1px solid var(--panel-line);
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition:
-      background var(--d-fast) var(--ease-out),
-      border-color var(--d-fast) var(--ease-out);
-    position: relative;
-    z-index: 1;
-  }
-  /* Hover is a MOUSE treatment — on touch, iOS applies :hover on tap and
-     leaves it lit until the next tap somewhere else, so every ungated hover
-     in this chassis was a state that stuck. All of them now sit behind
-     (hover: hover); the press answer on touch is the :active twin beside
-     each one, which fires while the finger is down and releases cleanly. */
-  @media (hover: hover) {
-    .viewer-btn:hover {
-      /* One step above --bg-3 on the true-neutral ramp (the old #21262F was
-         blue-tinted pre-CARBON DNA). */
-      background: #F1F5F9;
-      border-color: var(--line-2);
-    }
-  }
-  .viewer-btn:active {
-    background: #F1F5F9;
-    border-color: var(--line-2);
-  }
-  .viewer-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--r-sm);
-    color: white;
-    font-weight: 600;
-    font-size: var(--t-label);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    letter-spacing: 0.04em;
-    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.168) inset;
-    flex-shrink: 0;
-  }
-  /* CARBON: flat fills — cobalt is the brand mark, cleaners get a quiet
-     neutral chip. No gradients, no glow. */
-  .viewer-mark[data-role="admin"]   { background: var(--cwc-cobalt); }
-  .viewer-mark[data-role="cleaner"] { background: rgba(15, 23, 42, 0.12); color: var(--ink-1); }
-  .viewer-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .viewer-name { font-size: var(--t-sm); font-weight: 600; letter-spacing: -0.01em; }
-  .viewer-role { font-size: var(--t-label); color: var(--ink-3); letter-spacing: 0; font-weight: 600; }
-  .viewer-caret {
-    transform: rotate(180deg);
-    color: var(--ink-3);
-    transition: transform var(--d-fast) var(--ease-out);
-    display: inline-flex;
-  }
-  .viewer-caret.open { transform: rotate(-90deg); color: var(--ink-1); }
+  .nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; padding: 14px 0 10px calc(10px + var(--safe-l)); }
+  .nav-group { font-size: var(--t-xs); font-weight: 500; color: var(--ink-faint); margin: 14px 0 2px; padding: 0 12px; }
+  .nav-group:first-child { margin-top: 0; }
+  .nav-link { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 14px 0 12px; border: 1px solid transparent; border-right: 0; border-radius: var(--r-lg) 0 0 var(--r-lg); color: #2D364C; text-decoration: none; font-size: var(--t-base); font-weight: 500; position: relative; }
+  .nav-link :global(svg) { color: var(--ink-soft); }
+  @media (hover: hover) { .nav-link:hover { background: rgba(255, 255, 255, .6); } }
+  .nav-link:active { background: #fff; }
+  .nav-link.active { background: #fff; border-color: var(--rule-2); color: var(--ink); font-weight: 700; box-shadow: inset 4px 0 0 var(--carbon); }
+  .nav-link.active :global(svg) { color: var(--carbon); }
+  .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-badge { flex: none; font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); }
+  .nav-link.active .nav-badge { color: var(--ink); }
 
-  .viewer-menu {
-    background: var(--bg-2);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-md);
-    padding: var(--s-2);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    box-shadow: var(--shadow-2);
-    animation: dropIn var(--d-norm) var(--ease-out);
-  }
-  @keyframes dropIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .vm-label {
-    font-size: var(--t-label);
-    color: var(--ink-3);
-    letter-spacing: 0;
-    font-weight: 600;
-    padding: 4px 8px 2px;
-  }
-  .vm-item {
-    appearance: none;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 8px;
-    border-radius: var(--r-sm);
-    background: transparent;
-    border: none;
-    color: var(--ink-1);
-    cursor: pointer;
-    font: inherit;
-    font-size: var(--t-sm);
-    text-align: left;
-    transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .vm-item:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink-0); }
-  }
-  .vm-item:active { background: rgba(15, 23, 42, 0.084); color: var(--ink-0); }
-  .vm-item.active { background: var(--accent-fill); color: var(--ink-0); }
-  .vm-mark {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    color: white;
-    font-weight: 600;
-    font-size: var(--t-xs);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .vm-mark[data-role="admin"]   { background: var(--cwc-cobalt); }
-  .vm-mark[data-role="cleaner"] { background: rgba(15, 23, 42, 0.12); color: var(--ink-1); }
-  .vm-mark.vm-mark-help { background: rgba(15, 23, 42, 0.072); color: var(--ink-1); border: 1px solid var(--line-2); }
-  .vm-mark.vm-mark-out { background: rgba(248,113,113,0.18); color: var(--negative); border: 1px solid rgba(248,113,113,0.40); }
-  .vm-label-text { flex: 1; font-weight: 600; }
-  .vm-signout { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--negative); }
-  @media (hover: hover) {
-    .vm-signout:hover { background: rgba(248,113,113,0.10); color: var(--negative); }
-  }
-  .vm-signout:active { background: rgba(248,113,113,0.14); color: var(--negative); }
-
-  .vm-current {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: var(--r-md);
-    background: var(--accent-fill);
-    border: 1px solid var(--accent-edge);
-    margin-bottom: 8px;
-  }
-  .vm-current-text { display: flex; flex-direction: column; min-width: 0; }
-  .vm-current-name {
-    font-size: var(--t-sm);
-    font-weight: 600;
-    color: var(--ink-0);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .vm-current-role {
-    font-size: var(--t-label);
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--ink-3);
-  }
-
-  .nav {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    flex: 1;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    /* A fling that ends this short list must die here — chaining would
-       scroll the page BEHIND the open drawer, so closing it revealed a
-       page that had silently moved. */
-    overscroll-behavior-y: contain;
-    margin-top: var(--s-2);
-  }
-  .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 8px 12px 8px 14px;
-    border-radius: var(--r-md);
-    color: var(--ink-2);
-    text-decoration: none;
-    font-size: var(--t-sm);
-    font-weight: 500;
-    transition:
-      background var(--d-fast) var(--ease-out),
-      color var(--d-fast) var(--ease-out);
-    position: relative;
-  }
-  .nav-link :global(svg) { color: var(--ink-3); transition: color var(--d-fast) var(--ease-out), transform var(--d-norm) var(--ease-spring); }
-  @media (hover: hover) {
-    .nav-link:hover {
-      color: var(--ink-0);
-      background: rgba(15, 23, 42, 0.06);
-    }
-    /* No hover nudge on the nav glyph. It fired on the single most-hovered
-       control in the app — every rail item, every time the pointer crosses
-       the sidebar — and a 1px slide plus a 6% scale on a 16px icon reads as
-       the icon wobbling. Colour alone. */
-    .nav-link:hover :global(svg) { color: var(--ink-1); }
-  }
-  /* Press fill — declared BEFORE .nav-link.active on purpose: pressing the
-     row you're already on stays cobalt (the .active rule wins the tie),
-     while pressing any other row answers immediately. No icon nudge under
-     a finger — nothing should move while being touched. */
-  .nav-link:active {
-    color: var(--ink-0);
-    background: rgba(15, 23, 42, 0.084);
-  }
-  /* CARBON active nav: quiet cobalt-tinted fill + a solid 3px accent rail.
-     No glow, no gradient — selection is stated once, precisely. */
-  .nav-link.active {
-    color: var(--accent-ink);
-    font-weight: 600;
-    background: #FFFFFF;
-    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(15, 23, 42, 0.06);
-  }
-  .nav-link.active::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 9px;
-    bottom: 9px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--cwc-cobalt);
-  }
-  .nav-link.active :global(svg) { color: var(--cwc-cobalt); }
-  /* Truncation rail — long labels never push the badge; the badge never
-     compresses. Atomic unit stays intact, the string gives way. */
-  .nav-label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* The sidebar count is a figure at the row's right edge — the Mail
-     sidebar's grammar — not a capsule. On the active row it takes the row's
-     cobalt so the number reads as part of the selection. */
-  .nav-badge {
-    flex: none;
-    color: var(--ink-3);
-    font-size: var(--t-xs);
-    font-weight: 600;
-    min-width: 18px;
-    text-align: right;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-  .nav-link.active .nav-badge { color: var(--accent-ink); }
-
-  .sidebar-foot {
-    padding-top: var(--s-3);
-    margin-top: auto;
-    border-top: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-    position: relative;
-    z-index: 1;
-  }
-  /* Settings — a chassis link, not a nav destination. Quieter than a
-     .nav-link (no badge slot, no 3px rail), louder than .back-link. */
+  .sidebar-foot { border-top: 1px solid var(--rule-2); display: flex; flex-direction: column; gap: 2px; padding: 8px 10px calc(10px + var(--safe-b)) calc(10px + var(--safe-l)); }
   .foot-btn { appearance: none; background: none; border: 0; font: inherit; cursor: pointer; text-align: left; }
-  .news-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cwc-cobalt-2); margin-left: auto; flex: none; }
-  .foot-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    margin: 0 var(--s-1);
-    border-radius: var(--r-sm);
-    color: var(--ink-3);
-    font-size: var(--t-sm);
-    font-weight: 500;
-    text-decoration: none;
-    transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
-  }
-  .foot-link :global(svg) { color: var(--ink-3); transition: color var(--d-fast) var(--ease-out); }
-  @media (hover: hover) {
-    .foot-link:hover { color: var(--ink-0); background: rgba(15, 23, 42, 0.06); }
-    .foot-link:hover :global(svg) { color: var(--ink-1); }
-  }
-  .foot-link:active { color: var(--ink-0); background: rgba(15, 23, 42, 0.084); }
-  .foot-link.active { color: var(--ink-0); font-weight: 600; background: rgba(5, 150, 105,0.12); }
-  .foot-link.active :global(svg) { color: var(--cwc-cobalt-2); }
+  .foot-link { display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 12px; border-radius: var(--r-lg); color: var(--ink-soft); font-size: var(--t-base); font-weight: 500; text-decoration: none; }
+  .foot-link :global(svg) { width: 18px; height: 18px; }
+  @media (hover: hover) { .foot-link:hover { color: var(--ink); background: rgba(255, 255, 255, .6); } }
+  .foot-link.active { color: var(--ink); font-weight: 700; background: #fff; box-shadow: inset 4px 0 0 var(--carbon); }
+  .news-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--carbon); margin-left: auto; flex: none; }
 
-  /* Brand mark — the CrewDocket mark + the business's wordmark. */
-  .brand-mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 4px 8px 4px 4px;
-    color: var(--ink-3);
-  }
-  .brand-sq {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    /* The CrewDocket mark on its dark tile — the app icon's drawing
-       (scripts/tools/render-icons.mjs), as on the sign-in card. */
-    background: url("/crewdocket-mark.svg") center / contain no-repeat;
-    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108);
-    position: relative;
-    flex-shrink: 0;
-  }
-  .brand-text {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .brand-wmk {
-    font-size: var(--t-label);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--ink-1);
-  }
-  /* Sandbox mark: the amber dot says "not the real books", the word says
-     which kind. It was an amber capsule — a third boxed thing in a bar that
-     already carries a title, a status dot and an update link, and the first
-     to be cut off at 375px. */
-  .demo-chip {
-    appearance: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
-    display: none;
-    flex: none;
-    gap: 6px;
-    font-size: var(--t-label);
-    font-weight: 600;
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-  .demo-chip::before {
-    content: ''; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--amber); flex: none;
-  }
-  @media (max-width: 960px) { .demo-chip { display: inline-flex; align-items: center; } }
-  /* The product badge beside the wordmark: a neutral hairline tag. Cobalt
-     belongs to controls; the badge is identity, not a thing to press. */
-  .brand-sub {
-    font-size: var(--t-xs);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--ink-2);
-    padding: 1px 5px;
-    border: 1px solid var(--line-2);
-    border-radius: 3px;
-    background: transparent;
-  }
-  /* Sandbox — the same fact the topbar mark carries, in the same voice: an
-     amber dot and the word. DECLARED AFTER .brand-sub, which sets the border
-     shorthand and padding this has to undo. */
-  .brand-sub-demo {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--ink-2);
-    border: none;
-    padding: 1px 0;
-    letter-spacing: 0;
-  }
-  .brand-sub-demo::before {
-    content: ''; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--amber); flex: none;
-  }
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    margin: 0 var(--s-1);
-    border-radius: var(--r-sm);
-    color: var(--ink-3);
-    font-size: var(--t-label);
-    text-decoration: none;
-    font-weight: 600;
-    letter-spacing: 0;
-    opacity: 0.55;
-    transition: all var(--d-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .back-link:hover {
-      color: var(--ink-1);
-      opacity: 1;
-      background: rgba(15, 23, 42, 0.048);
-    }
-  }
-  .back-link:active {
-    color: var(--ink-1);
-    opacity: 1;
-    background: rgba(15, 23, 42, 0.072);
-  }
-  .back-link :global(svg) { opacity: 0.7; }
+  .viewer-btn { appearance: none; display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 8px 10px; min-height: 52px; background: #fff; border: 1px solid var(--rule-2); border-radius: var(--r-lg); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  @media (hover: hover) { .viewer-btn:hover { border-color: var(--line-3); } }
+  .viewer-mark, .vm-mark { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: var(--r-md); font-weight: 700; font-size: var(--t-sm); background: var(--ink); color: #fff; }
+  .viewer-mark[data-role="cleaner"], .vm-mark[data-role="cleaner"] { background: var(--pink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--pink-2); }
+  .viewer-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
+  .viewer-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .viewer-role { font-size: var(--t-sm); color: var(--ink-soft); }
+  .viewer-caret { display: inline-flex; color: var(--ink-soft); transform: rotate(90deg); transition: transform var(--d-fast); }
+  .viewer-caret.open { transform: rotate(-90deg); }
+  .viewer-menu { background: #fff; border: 1px solid var(--rule-2); border-radius: var(--r-lg); padding: 6px; display: flex; flex-direction: column; gap: 1px; box-shadow: var(--shadow-2); }
+  .vm-label { font-size: var(--t-xs); font-weight: 500; color: var(--ink-soft); padding: 8px 8px 3px; margin: 0; }
+  .vm-item { appearance: none; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 4px 8px; background: none; border: 0; border-radius: var(--r-md); color: var(--ink); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+  .vm-item .vm-mark { width: 28px; height: 28px; font-size: var(--t-xs); }
+  @media (hover: hover) { .vm-item:hover { background: var(--sheet-2); } }
+  .vm-item:active { background: var(--sheet-2); }
+  .vm-item.active { background: var(--carbon-wash); font-weight: 700; }
+  .vm-mark.vm-mark-help, .vm-mark.vm-mark-out { background: none; color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--rule-2); }
+  .vm-label-text { flex: 1; }
+  .vm-current { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .vm-current-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .vm-current-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vm-current-role { font-size: var(--t-sm); color: var(--ink-soft); }
 
-  /* ─────── Content ─────── */
-  /* Bound content to the viewport so children can flex-fill (Calendar's
-     month grid + day panel depend on a finite parent height).
-
-     VIEWPORT UNIT — audited, and dvh is right. iOS Safari changes the
-     viewport height mid-scroll as its toolbar collapses; 100vh freezes at
-     the LARGE (toolbar-collapsed) height, so an app frame built on it is
-     taller than the screen while the toolbar is showing and the last row of
-     chrome — here, the tab bar — sits below the fold. 100dvh tracks the
-     live value. The vh line above it is the fallback for engines without
-     dvh and must stay FIRST; a browser that understands dvh overwrites it.
-     (In practice this app never sees the collapse: .content is
-     overflow:hidden and .main is the scroller, so the document itself never
-     scrolls and the toolbar never retracts — and in the installed PWA there
-     is no toolbar at all. dvh is still the correct unit: it is the one that
-     stays true if that ever changes, and the one that shrinks with the
-     Android soft keyboard. Nothing in this file may use a bare 100vh.) */
-  .content {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    height: 100vh;
-    height: var(--app-h, 100dvh);
-    overflow: hidden;
-  }
-  /* ─── Topbar — Atlas minimal. A calm solid band with one bottom hairline.
-     No glass blur, no saturate, no heavy shadow. The chrome recedes so the
-     page below is the focus. */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    /* INSET LAW rule 1, ungated for the same reason as the sidebar: this bar
-       touches the top edge at EVERY width, and the right edge at every width
-       (the sidebar covers the left above 960 and pays that inset itself —
-       rule 3, once per edge per chain). The ≤960 block below re-declares the
-       same properties with the phone's tighter gutter; it re-states the
-       insets rather than adding to them, so nothing doubles. */
-    padding: calc(10px + var(--safe-t))
-             calc(var(--s-5) + var(--safe-r))
-             10px
-             var(--s-5);
-    /* CARBON chrome: solid canvas + one bottom hairline. No blur — cheap
-       to scroll under, and the chrome reads as chassis, not glass. */
-    background: rgba(246, 248, 250, 0.78);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
-    backdrop-filter: saturate(180%) blur(16px);
-    border-bottom: 1px solid var(--line);
-    flex-shrink: 0;
-  }
-  /* Sync status — silent when healthy (ink dot + 'Live'); color only when
-     connecting/offline, so status speaks only when abnormal. No chrome. */
-  .sync-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 2px;
-    font-size: var(--t-label);
-    font-weight: 500;
-    color: var(--ink-3);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .sync-pill.syncing { color: var(--cwc-cobalt-2); }
-  .sync-pill.offline { color: var(--negative); }
-  .sync-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  /* View-as: an amber dot, the words, the name in ink, and a plain × to
-     leave. The amber capsule painted the whole state in warning colour; the
-     dot is enough to say "this is not your own view", and the name is the
-     part worth reading. */
-  .view-pill {
-    font-size: var(--t-xs);
-    color: var(--ink-2);
-    padding: 4px 0;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    /* State indicator — atomic. Never wraps, never crushed. */
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .view-pill::before {
-    content: ''; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--amber); flex: none;
-  }
-  .view-pill strong { color: var(--ink-0); font-weight: 600; }
-  .view-pill-exit {
-    appearance: none;
-    background: var(--bg-3);
-    border: 1px solid var(--line-2);
-    color: var(--ink-1);
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    position: relative;
-    transition: background var(--d-fast) var(--ease-out);
-  }
-  /* 44px thumb target around the 20px glyph. */
-  .view-pill-exit::after { content: ''; position: absolute; inset: -12px; }
-  /* The phone floor (app.css: every button 44px tall) stretched this 20px
-     circle into a 20×44 capsule. The halo above is its 44px target. */
-  .view-pill-exit { min-height: 20px; flex: none; }
-  @media (hover: hover) {
-    .view-pill-exit:hover { background: var(--fill-hover); color: var(--ink-0); }
-  }
-  .view-pill-exit:active { background: var(--fill-hover); }
-
-  /* ── Update chip — the deploy landed; this page is on the old build. Same
-     quiet-pill grammar as .view-pill (state, stated once), cobalt because
-     it's an invitation, not a warning. No gradient, no glow, no pulse. */
-  /* A link, not a lozenge: accent words and an accent dot, no capsule. It is
-     a control — the one kind of thing the accent belongs to — so the words
-     carry it; the fill and ring said "tap me" a second and third time. */
-  .update-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding-right: 2px;
-    background: transparent;
-    border: none;
-    white-space: nowrap;
-    flex-shrink: 0;
-    animation: chipIn var(--d-norm) var(--ease-out);
-  }
-  .update-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 4px 4px 10px;
-    background: transparent;
-    border: none;
-    color: var(--accent);
-    font: inherit;
-    font-size: var(--t-label);
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .update-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex: none;
-  }
-  .uw-short { display: none; }
-  .update-dismiss {
-    appearance: none;
-    background: rgba(5, 150, 105,0.14);
-    border: none;
-    color: var(--accent);
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background var(--d-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .update-dismiss:hover { background: rgba(5, 150, 105,0.28); }
-  }
-  .update-dismiss:active { background: rgba(5, 150, 105,0.28); }
-  @keyframes chipIn { from { opacity: 0; } to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) {
-    .update-chip, .offline-chip { animation: none; }
-  }
-
+  /* ── Content and the strip above it ── */
+  .content { display: flex; flex-direction: column; min-width: 0; height: 100vh; height: var(--app-h, 100dvh); overflow: hidden; }
+  .topbar { z-index: 40; display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: calc(var(--topbar-h) + var(--safe-t)); padding: var(--safe-t) calc(20px + var(--safe-r)) 3px 24px; }
+  .crumb { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .crumb-group, .crumb-sep { display: none; }
+  .crumb-page { font-size: var(--t-md); font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; }
   .topbar-spacer { flex: 1; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 7px; font-size: var(--t-sm); font-weight: 600; color: #fff; white-space: nowrap; flex-shrink: 0; }
+  .sync-pill:not(.syncing, .offline) { display: none; }          /* says something only when something is wrong */
+  .sync-pill.offline { padding: 4px 9px; background: var(--stamp-red); border-radius: var(--r-md); }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .view-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 6px 0 11px; font-size: var(--t-sm); font-weight: 500; color: var(--ink); background: var(--pink); border-radius: var(--r-md); white-space: nowrap; flex-shrink: 0; }
+  .view-pill strong { font-weight: 700; }
+  .view-pill-exit { appearance: none; position: relative; width: 24px; height: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--ink); cursor: pointer; }
+  .view-pill-exit::after { content: ''; position: absolute; inset: -10px; }
+  .update-chip { display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; background: #fff; border-radius: var(--r-md); }
+  .update-btn { appearance: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px 0 11px; background: none; border: 0; color: var(--carbon); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
+  .update-dot, .uw-short { display: none; }
+  .update-dismiss { appearance: none; width: 30px; height: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--ink-soft); cursor: pointer; }
+  .demo-chip { appearance: none; display: none; min-height: 28px; padding: 0 9px; background: none; border: 1px solid rgba(255, 255, 255, .34); border-radius: var(--r-md); color: #DDE3F0; font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+  .today-pill { font-size: var(--t-sm); color: #B9C2D6; white-space: nowrap; flex-shrink: 0; }
+  .today-pill :global(svg) { display: none; }
 
-  /* Breadcrumb — quiet place identity on the topbar's left. Wrap discipline:
-     the group/sep stay atomic, the page name truncates if the bar gets tight
-     (the crumb yields before any control does). */
-  .crumb {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 7px;
-    min-width: 0;
-    overflow: hidden;
-    font-family: var(--font-display);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    transition: opacity 180ms var(--ease-out);
-  }
-  /* Phones only: the desktop crumb is a breadcrumb beside a sidebar, not a
-     second title, so it always shows. The width is kept (opacity, not
-     display) so nothing in the bar shifts as the title fades in. */
-  @media (max-width: 960px) {
-    .crumb.under-large { opacity: 0; }
-    /* The sync dot rides the title (it is the title's status), so it stands
-       down with it — a lone dot at the bar's left edge read as a stray mark.
-       Offline or connecting, it stays: that state is never hidden. */
-    .crumb.under-large + .sync-pill:not(.offline):not(.syncing) { opacity: 0; }
-    .sync-pill { transition: opacity 180ms var(--ease-out); }
-  }
-  @media (max-width: 960px) and (prefers-reduced-motion: reduce) {
-    .crumb { transition: none; }
-  }
-  .crumb-group {
-    font-size: var(--t-label);
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--ink-3);
-    flex: none;
-  }
-  .crumb-sep { color: var(--ink-3); opacity: 0.5; font-size: var(--t-xs); flex: none; }
-  .crumb-page {
-    font-size: var(--t-sm);
-    font-weight: 600;
-    color: var(--ink-1);
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  /* The off-nav title (Settings et al) renders ≤960 only — desktop keeps
-     its empty crumb for those pages, byte-for-byte. The group/sep spans
-     hide on phones instead of the whole crumb: the page name IS the
-     phone topbar's title now (topbar diet). */
-  /* Today's date — information, not a control: quiet borderless text.
-     Same voice + padding as .sync-pill (the other informational chip). */
-  .today-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--t-label);
-    font-weight: 500;
-    color: var(--ink-3);
-    padding: 4px 2px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .today-pill :global(svg) { color: var(--ink-3); }
-  /* Topbar Cmd-K — Atlas: a calm solid search field. Quiet by default, a
-     cobalt hairline on hover. The keycap stays a small machined chip. */
-  .cmdk-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 8px 0 14px;
-    height: 34px;
-    /* Graceful shrink: sits at 260px, gives way down to 150px on tight
-       mid-width bars instead of forcing the topbar to overflow. */
-    flex: 0 1 260px;
-    min-width: 150px;
-    border-radius: var(--r-md);
-    background: var(--panel);
-    border: 1px solid var(--panel-line);
-    color: var(--ink-2);
-    font: inherit;
-    font-size: var(--t-xs);
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
-  }
-  .cmdk-btn :global(svg) { color: var(--ink-3); transition: color var(--d-fast) var(--ease-out); flex: none; }
-  .cmdk-btn span {
-    flex: 1;
-    text-align: left;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  @media (hover: hover) {
-    .cmdk-btn:hover {
-      color: var(--ink-0);
-      background: var(--bg-2);
-      border-color: var(--accent-edge);
-    }
-    .cmdk-btn:hover :global(svg) { color: var(--cwc-cobalt-2); }
-  }
-  .cmdk-btn:active {
-    color: var(--ink-0);
-    background: var(--bg-2);
-    border-color: var(--accent-edge);
-  }
-  /* Keycap chip — small machined key look. */
-  .cmdk-btn kbd {
-    font-family: var(--font-mono);
-    font-size: var(--t-xs);
-    background: var(--bg-3);
-    padding: 3px 7px;
-    border-radius: 5px;
-    color: var(--ink-1);
-    border: 1px solid var(--line-2);
-    font-weight: 600;
-    line-height: 1.2;
-    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
-    letter-spacing: 0.02em;
-  }
+  .cmdk-btn { appearance: none; display: inline-flex; align-items: center; gap: 10px; flex: 0 1 270px; min-width: 150px; height: 38px; padding: 0 8px 0 12px; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .20); border-radius: var(--r-lg); color: #DDE3F0; font: inherit; font-size: var(--t-sm); white-space: nowrap; cursor: pointer; }
+  .cmdk-btn span { flex: 1; text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .cmdk-btn kbd { font: inherit; font-size: var(--t-xs); color: #B9C2D6; padding: 2px 6px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 3px; }
+  @media (hover: hover) { .cmdk-btn:hover, .tb-assist:hover, .qa-btn:not(.qa-new):hover { background: rgba(255, 255, 255, .18); } }
+  .qa-cluster { display: inline-flex; gap: 8px; flex-shrink: 0; }
+  .qa-btn, .tb-assist { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .20); border-radius: var(--r-lg); color: #fff; font: inherit; font-size: var(--t-sm); font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .qa-new { background: #fff; border-color: #fff; color: var(--ink); }
+  .tb-assist { width: 38px; padding: 0; flex-shrink: 0; }
+  .tb-search, .tb-avatar { display: none; appearance: none; width: 46px; height: 46px; padding: 0; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-lg); color: #fff; flex-shrink: 0; cursor: pointer; position: relative; }
+  .tb-avatar .viewer-mark { background: #fff; color: var(--ink); }
+  .tb-avatar .viewer-mark[data-role="cleaner"] { background: var(--pink); }
+  .tb-badge, .bn-badge { position: absolute; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--carbon); color: #fff; font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; pointer-events: none; }
+  .tb-badge { top: 1px; right: -2px; box-shadow: 0 0 0 2px var(--ink); }
+  .topbar :global(:is(button, a):focus-visible), .brand-mark :global(:focus-visible) { outline-color: #fff; }
 
-  /* Phone topbar controls (≤960 only — the diet). Quiet 44px icon targets,
-     no chrome: the glyph and the monogram carry themselves. The global
-     press-opacity answers the finger. */
-  .tb-search,
-  .tb-avatar {
-    display: none;
-    appearance: none;
-    background: transparent;
-    border: none;
-    padding: 0;
-    width: 44px;
-    height: 44px;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    color: var(--ink-1);
-    border-radius: var(--r-md);
-  }
-  .tb-search:active { background: rgba(15, 23, 42, 0.072); }
-  .tb-avatar { position: relative; }
-  .tb-badge {
-    position: absolute; top: 4px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px;
-    border-radius: 999px; background: var(--danger, #dc2626); color: #fff;
-    font-size: 10px; font-weight: 700; line-height: 17px; text-align: center;
-    box-shadow: 0 0 0 2px var(--bg-0, #fff); pointer-events: none;
-  }
-
-  /* The skip link is a <button>, so it needs the two properties a button does
-     not inherit. Everything else it wears comes from app.css's
-     `.skip-link:focus`, which is element-agnostic. */
   .skip-link { font: inherit; cursor: pointer; }
-  /* <main> is `tabindex="-1"` purely as a focus TARGET, never a control. A
-     ring drawn around the entire page region is not a useful indicator — the
-     user has just pressed a control that says "skip to content", and the
-     content moving under their next keypress is the confirmation. The ring
-     stays on every real control. */
+  .main { flex: 1; width: 100%; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding: 26px calc(28px + var(--safe-r)) calc(64px + var(--safe-b)) 28px; }
   .main:focus { outline: none; }
-  .main {
-    flex: 1;
-    /* INSET LAW rule 2 — the bottom inset is a HANDOFF between .main and
-       .bottom-nav, and it moves with the breakpoint:
-         >960  the tab bar is display:none, so .main is the last element in
-               the 100dvh column and IT owns the bottom inset (this rule);
-         ≤960  the bar exists, carries its own, and the block below drops the
-               inset here so it is never counted twice (rule 3);
-         ≤960 + keyboard  the bar hides and hands it straight back — see the
-               .kb-up rule in that block.
-       Left edge above 960 belongs to the sidebar, which pays it; the right
-       edge is .main's at every width. */
-    padding: var(--s-5)
-             calc(var(--s-6) + var(--safe-r))
-             calc(var(--s-9) + var(--safe-b))
-             var(--s-6);
-    width: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    /* THE app scroller. Contain the fling: without this, hitting the top of
-       a list hands the gesture to the document and Chrome-on-Android reads
-       it as pull-to-refresh — a full app reload for overshooting a scroll.
-       `contain` (not `none`) keeps the native top rubber-band physics. */
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  /* The SCROLLER spans the full window; the CONTENT column is capped.
-     max-width used to sit on .main itself, which parked the scrollbar at
-     the content edge — a bar floating mid-screen on wide monitors. */
-  .main > :global(*) {
-    max-width: var(--content-max);
-    margin-inline: auto;
-  }
-  /* Full-bleed pages (Calendar, Comms) own their own scroll inside.
-     `flex: 1` against the viewport-bound `.content` gives the main area
-     the exact remaining space after the (variable-height) topbar — more
-     robust than calc(100dvh - 64px) which assumed a fixed topbar size
-     and broke when the topbar grew or shrank by a couple pixels. */
-  .main.bleed {
-    padding: 0;
-    max-width: none;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-  }
-  /* Bleed pages own their full width — don't cap their children. */
-  .main.bleed > :global(*) {
-    max-width: none;
-    margin-inline: 0;
-  }
+  .main > :global(*) { max-width: var(--content-max); margin-inline: auto; }
+  .main.bleed { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .main.bleed > :global(*) { max-width: none; margin-inline: 0; }
 
-  /* ─────── Mobile bottom nav — Atlas: a calm solid bar with one top
-     hairline. No glass blur. ─────── */
-  .bottom-nav {
-    display: none;
-    position: sticky;
-    bottom: 0;
-    z-index: 60;
-    background: var(--panel);
-    border-top: 1px solid var(--panel-line);
-    box-shadow: 0 -8px 24px -12px rgba(15, 23, 42, 0.12);
-    /* The nav is the element at the physical bottom edge (a flex sibling of
-       .main inside the 100dvh column), so IT carries the home-indicator
-       inset. .main's bottom padding is plain scroll runway — safe-area was
-       removed there so it isn't counted twice. Side insets cover the
-       landscape notch. (Inset law rule 1 + rule 3 — app.css.) */
-    padding: var(--s-2)
-             var(--safe-r)
-             calc(var(--s-2) + var(--safe-b))
-             var(--safe-l);
-  }
-  .bn-link {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 8px 4px 6px;
-    color: var(--ink-3);
-    text-decoration: none;
-    font-size: var(--t-label);
-    font-weight: 600;
-    transition: color var(--d-fast) var(--ease-out);
-    position: relative;
-  }
-  /* Label rail — five tabs on a 375px screen leave ~72px each; a long
-     label truncates instead of pushing its neighbours. */
-  .bn-label {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* Count chip on the tab icon. Anchored to the icon box, not the link, so
-     it can't move when the label truncates. Solid accent under a white
-     label (AA), tabular via .num, never a hit target. */
+  /* ── Phone tab bar ── */
+  .bottom-nav { display: none; position: relative; z-index: 60; background: #fff; border-top: 1px solid var(--rule-2); padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); }
+  .bn-link { flex: 1; min-width: 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px 5px; color: var(--ink-soft); text-decoration: none; font-size: var(--t-xs); font-weight: 600; position: relative; }
+  button.bn-link { appearance: none; background: none; border: 0; font-family: inherit; line-height: inherit; cursor: pointer; }
+  .bn-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bn-icon { position: relative; display: inline-flex; }
-  .bn-badge {
-    position: absolute;
-    top: -5px;
-    left: 100%;
-    margin-left: -8px;
-    /* 18px, not 16: the count is the one number on the app's permanent phone
-       chrome and it was the only type below the 11px ramp floor there. The
-       pill grows with the type so the glyph keeps its breathing room. The
-       anchor is `left: 100%` + a negative margin, so the extra 2px travels
-       RIGHT, away from the first tab — measured at 375px the first badge's
-       left edge is unmoved (39.5px inside the bar) and the last badge still
-       stops 14.4px short of the bar's right edge. pointer-events: none
-       below, so a bigger pill cannot eat a tap target. */
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border-radius: var(--r-pill);
-    background: var(--accent-solid);
-    color: #fff;
-    font-size: var(--t-xs);
-    font-weight: 600;
-    line-height: 18px;
-    text-align: center;
-    pointer-events: none;
-  }
-  /* Active state — cobalt label + a 2px top indicator bar so it reads at
-     a glance even when the icons all look similar (calendar/clients/etc.).
-     2px matches the system's horizontal indicators (tab underlines); the
-     sidebar's vertical rail stays 3px. */
-  /* ── Ambient offline chip — fixed bottom-center, above the tab bar on
-     phones, out of every hit path. One shade up the fill ladder, one
-     hairline, an amber DOT as the only colour (semantic colour as dots
-     only). Calm by construction: no red, no motion beyond a fade.
+  .bn-icon :global(svg) { width: 23px; height: 23px; }
+  .bn-badge { top: -7px; left: 100%; margin-left: -9px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+  .bn-link.active { color: var(--carbon); }
+  .bn-link.active::before { content: ''; position: absolute; top: -1px; left: 14%; right: 14%; height: 4px; border-radius: 0 0 3px 3px; background: var(--carbon); }
+  .bn-link.bn-fab { flex: 0 0 68px; }
+  .bn-link.bn-fab .bn-label, .bn-link.bn-fab::before { display: none; }
+  .bn-link.bn-fab .bn-icon { width: 54px; height: 48px; display: grid; place-items: center; border-radius: var(--r-xl); background: var(--carbon); color: #fff; }
+  .bn-link.bn-fab.active .bn-icon { background: var(--carbon-2); }
 
-     It is the one position:fixed element that lives INSIDE .shell, so while
-     the recede below is running (body.sheet-open, ≤720) its fixed box is
-     resolved against the scaled shell rather than the viewport. Checked and
-     left alone: the recede scales about `50% 0`, so the bottom edge travels
-     UP — the chip moves further from the home indicator, never onto it —
-     and it recedes with the shell it belongs to, which is the intent. The
-     more-sheet, which must NOT scale, is portalled to <body> instead. */
-  .offline-chip {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(14px + var(--safe-b));
-    z-index: 70;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 6px 12px;
-    /* 100vw spans the FULL screen under viewport-fit=cover — cutout included
-       — so a chip capped at 100vw-24px and centred ran its text under both
-       landscape cutouts at exactly the moment the copy is longest ("Offline
-       — showing what this phone has" is 260px+). The horizontal insets come
-       out of the cap, not out of a gutter, because the chip is centred:
-       taking them once each side keeps it symmetric. */
-    max-width: calc(100vw - var(--safe-l) - var(--safe-r) - 24px);
-    background: var(--bg-2);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-pill);
-    color: var(--ink-2);
-    font-size: var(--t-label);
-    font-weight: 500;
-    white-space: nowrap;
-    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
-    pointer-events: none;
-    animation: chipIn var(--d-norm) var(--ease-out);
-  }
-  .oc-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--amber);
-    flex: none;
-  }
-  .oc-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .offline-chip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--safe-b)); z-index: 70; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100vw - var(--safe-l) - var(--safe-r) - 24px); padding: 8px 13px; background: var(--ink); color: #fff; border-radius: var(--r-lg); font-size: var(--t-sm); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-2); pointer-events: none; }
+  .oc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--canary-2); flex: none; }
+  .oc-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-  .bn-link.active { color: var(--accent); }
-  /* Solid cobalt bar — same voice as the sidebar's 3px rail. No gradient,
-     no glow. */
-  .bn-link.active::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: 50%;
-    width: 24px;
-    height: 2px;
-    transform: translateX(-50%);
-    border-radius: 0 0 2px 2px;
-    background: var(--cwc-cobalt);
-  }
-  /* :not(.active) on both: this rule sits AFTER .bn-link.active at equal
-     specificity, so an ungated hover here was the worst physics bug in the
-     chassis — on iOS the tap-hover STUCK, and the tab you just switched to
-     rendered grey instead of cobalt until you touched something else. The
-     press twin answers the finger on the other four tabs only; the current
-     tab never dims under its own tap. */
-  @media (hover: hover) {
-    .bn-link:hover:not(.active) { color: var(--ink-1); }
-  }
-  .bn-link:active:not(.active) { color: var(--ink-1); }
-
-  /* ─────── Responsive ───────
-     BREAKPOINT LAW (documented at the app.css token block): 960px is where
-     chrome collapses — the sidebar dies (the more-sheet replaces it), the
-     tab bar appears and the topbar goes on a diet. 720px is sheet and
-     recomposition territory. Nothing here keys off any other width. */
+  @media (max-width: 1180px) { .today-pill { display: none; } }
   @media (max-width: 960px) {
-    /* Pinned to the screen's edges instead of sized by 100dvh. iOS sometimes
-       reports a stale dynamic viewport height (most often when the home-
-       screen app comes back from the background), which left the tab bar
-       floating above the bottom of the screen. Edges can't be stale. While
-       the keyboard is up, Shell sets --app-h and the app takes that height. */
+    /* Pinned to the screen's edges, not sized by 100dvh: iOS can report a
+       stale height after the app comes back from the background. With the
+       keyboard up, --app-h is the visible height. */
     .shell { grid-template-columns: minmax(0, 1fr); position: fixed; inset: 0; min-height: 0; }
     .content { height: 100%; }
     :global(html[style*="--app-h"]) .shell { bottom: auto; height: var(--app-h); }
-    /* The desktop rail is desktop-only. Its old second life as a fixed left
-       drawer was the canonical squeezed-desktop pattern — navigation below
-       960 is the tab bar + the more-sheet (topbar avatar). */
-    .sidebar { display: none; }
-    /* Sheet rows: 44px thumb floors for the ported viewer/view-as block and
-       the Legacy link, stated as floors so a type-scale change can't
-       quietly shrink them. */
-    .vm-item { padding-top: 10px; padding-bottom: 10px; min-height: 44px; }
-    .back-link { padding-top: 10px; padding-bottom: 10px; min-height: 44px; }
-    .topbar {
-      /* Side insets as well as top: in landscape on a notched phone the
-         menu button sat under the cutout. The sidebar is gone at this width,
-         so the topbar owns the LEFT edge here as well as the right. Same
-         four properties the base rule sets — a re-declaration with the
-         phone's tighter gutter, not an addition to it (rule 3). */
-      padding-left: calc(var(--s-3) + var(--safe-l));
-      padding-right: calc(var(--s-3) + var(--safe-r));
-      padding-top: calc(10px + var(--safe-t));
-      gap: var(--s-2);
-    }
-    /* Bottom runway only — the bottom-nav (a flex sibling) carries the
-       safe-area inset itself at this width, so no inset at the bottom edge:
-       the base rule's `+ var(--safe-b)` is deliberately dropped here and
-       handed to the bar (rule 2 in one direction, rule 3 in the other).
-       Sides get theirs for the same landscape-notch reason as the topbar. */
-    .main {
-      padding: var(--s-4)
-               calc(var(--s-4) + var(--safe-r))
-               var(--s-8)
-               calc(var(--s-4) + var(--safe-l));
-    }
-    /* Where the quick-add disc floats (managers, every page but Settings),
-       the runway clears it: the last row's call and text buttons sat under
-       the 56px disc at the end of every list. 20 + 56 + 20. */
-    .main.fab-clear:not(.bleed) { padding-bottom: 96px; }
-    /* The folded guide pill floats a row above the disc: the runway grows by
-       its height so the last thing on a short page (an empty state's own
-       button) can always be scrolled clear of it. Not while the pill has
-       stepped aside for a page's Save bar (guide.hush): that runway is what
-       a sticky Save bar measures from, and it parked the bar 130px above the
-       tab bar with the list showing underneath. */
-    .main.guide-clear:not(.bleed) { padding-bottom: 160px; }
+    .sidebar, .cmdk-btn, .qa-cluster, .tb-assist, .topbar-spacer, .vp-word, .uw-long, .update-dismiss { display: none; }
+    .topbar { gap: 8px; padding: var(--safe-t) calc(8px + var(--safe-r)) 3px calc(16px + var(--safe-l)); }
+    .crumb { flex-shrink: 0; transition: opacity 160ms; }
+    .crumb.under-large { opacity: 0; }
+    .crumb-page { font-size: 20px; }
+    .demo-chip { display: inline-flex; align-items: center; }
+    .topbar.viewing :is(.demo-chip, .update-chip) { display: none; }
+    .view-pill strong { max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+    .uw-short { display: inline; } .update-btn { padding: 0 11px; }
+    .tb-search, .tb-avatar { display: inline-flex; } .tb-search { margin-left: auto; }
+    .main { padding: 16px calc(14px + var(--safe-r)) 40px calc(14px + var(--safe-l)); }
+    .main.guide-clear:not(.bleed) { padding-bottom: 150px; }
     .bottom-nav { display: flex; }
-    /* Keyboard up (an editable holds focus): the tab bar yields. On a
-       resizing viewport it was sitting ON TOP of the keyboard — five nav
-       targets one row above the space bar, stealing height from a composer
-       that had almost none left. Navigation mid-sentence isn't a flow worth
-       protecting; the bar is back the moment the field blurs. The floating
-       offline chip yields too — its phone position is keyed to the bar it
-       floats above. */
-    .kb-up .bottom-nav { display: none; }
-    .kb-up .offline-chip { display: none; }
-    /* INSET LAW rule 2 — the bar that was carrying the bottom inset just
-       vanished, so .main is the last element in the column again and takes
-       it back. A handoff, never a hole.
+    .kb-up :is(.bottom-nav, .offline-chip) { display: none; }
+    .kb-up .main:not(.bleed) { padding-bottom: calc(48px + var(--safe-b)); }
+    .offline-chip { bottom: calc(var(--tabbar-h) + var(--safe-b) + 12px); }
+    :global(body.comms-convo) :is(.topbar, .bottom-nav) { display: none; }
+    .main.page-enter > :global(*) { animation: pageEnter 160ms var(--ease-out) backwards; }
+  }
+  @keyframes pageEnter { from { opacity: 0; } to { opacity: 1; } }
+  @media (max-height: 450px) and (pointer: coarse) { .topbar { min-height: calc(46px + var(--safe-t)); } .bn-link { flex-direction: row; gap: 10px; min-height: 46px; } .bn-link.bn-fab .bn-icon { height: 40px; } }
 
-       Rule 4 does NOT exempt this: it yields the bottom inset only where a
-       keyboard inset already RESERVES that space, and .main reserves
-       nothing — this is scroll runway inside a scroller, so when a keyboard
-       really is up the extra ~34px sits behind the keys and costs nothing.
-       Meanwhile `kb-up` is set by focusin on any editable, which is NOT the
-       same thing as a keyboard actually rising: iOS raises it only on a user
-       gesture (the overlay kernel's focusInto() focuses a field on open, and
-       no keys appear), and an iPad under 960px with a hardware keyboard
-       never raises one at all. In those cases the bar is hidden, no keyboard
-       covers the edge, and without this line the last 34px of every page
-       sits under the home indicator.
-
-       :not(.bleed) because full-bleed pages get padding:0 here and own their
-       own bottom edge — Comms already takes the four insets on .cell-convo
-       and yields the bottom one to body.kb-open. Padding here would be the
-       double of rule 3. */
-    .kb-up .main:not(.bleed) {
-      padding-bottom: calc(var(--s-8) + var(--safe-b));
-    }
-    .today-pill { display: none; }
-    /* View-as pill stays visible on phones — being in view-as mode silently
-       is worse than the space it costs. Compact: amber name only, truncated. */
-    .vp-word { display: none; }
-    /* The name is the part of the mark worth reading, so it holds its width;
-       the words around it already left the phone. */
-    .view-pill { min-width: 0; flex-shrink: 0; }
-    /* Viewing as someone, the Sandbox mark and the update link step aside —
-       at 375px the bar cannot hold a title, three marks and an exit, and
-       whose screen this is outranks both. The update link is back the moment
-       the view-as mode ends. */
-    .topbar.viewing .demo-chip,
-    .topbar.viewing .update-chip { display: none; }
-    .view-pill strong {
-      max-width: 88px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    /* Topbar on phones: the sync pill speaks only when something is wrong.
-       Its word was hidden here, which left a grey dot beside the page title
-       that nobody could read — a phone app says nothing while it is online.
-       Offline keeps its dot AND its word. */
-    .sync-pill:not(.offline) { display: none; }
-    .sync-pill { padding: 4px 2px; }
-    /* Update chip compacts to one word — the dot + cobalt carry "new", the
-       tap still reloads. 44px thumb floor, chip stays visually small. */
-    .uw-long { display: none; }
-    .uw-short { display: inline; }
-    .update-btn { min-height: 44px; padding-top: 0; padding-bottom: 0; padding-left: 2px; padding-right: 0; gap: 6px; }
-    /* The dismiss × leaves the phone bar: the page title was being squeezed
-       to "Jo…" to make room for it. Reloading is the dismissal on a phone. */
-    .update-dismiss { display: none; }
-    .update-chip { padding-right: 0; }
-    /* The bottom tab bar owns the bottom edge on phones — lift the ambient
-       chip above it with THE clearance formula (app.css breakpoint law).
-       Written with env() verbatim, not --safe-b: this exact string is the
-       one clearance formula and four other files carry a byte-identical
-       copy of it (Toaster, QuickAddFab, App, Calendar). It stays greppable
-       as one string until they all move together.
-       Deliberately NOT re-based under body.comms-convo, where the tab bar is
-       hidden: the phone composer that replaces the bar is about the same
-       height, so the chip lands just above it either way. */
-    .offline-chip { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--s-3)); }
-    /* Topbar diet: [page title] [spacer] [search glyph] [avatar]. The faux
-       search field dies; sync dot, view-as pill and update chip stay. */
-    .cmdk-btn { display: none; }
-    .tb-search, .tb-avatar { display: inline-flex; }
-    .crumb-group, .crumb-sep { display: none; }
-    /* THE TITLE NEVER TRUNCATES. It shrank first, so a Sandbox chip plus the
-       update link cut "Jobs" to "Jo…" — the one line of chrome on the page,
-       reduced to two letters to keep two status marks whole. Page names are
-       one short word; the marks beside them yield instead. */
-    .crumb { flex-shrink: 0; overflow: visible; }
-    .crumb-page { font-size: var(--t-md); color: var(--ink-0); overflow: visible; }
-    .demo-chip { flex: none; }
-    /* The two thumb targets at the right edge never shrink either — in
-       view-as mode the bar ran 29px past a 375px screen and clipped the
-       avatar, which is the only way OUT of the mode on a phone. The status
-       marks between the title and the buttons are what give way. */
-    .tb-search, .tb-avatar { flex-shrink: 0; }
-    .update-chip { flex-shrink: 1; min-width: 0; overflow: hidden; }
-    /* The spacer's own gap was one more 8px the bar could not spare; the
-       search glyph takes the slack as a margin instead. */
-    .topbar-spacer { display: none; }
-    .tb-search { margin-left: auto; }
-    /* Chrome yields to a phone conversation. Comms sets body.comms-convo
-       while its convo pane is up (the cross-scope contract); the shell
-       consumes it — the thread gets the full viewport.
-
-       THESE TWO LINES ARE THE ORIGINAL BUG, and they are only safe because
-       of what is on the other side of them. Hiding the topbar removed the
-       ONLY top inset in the shell and hiding the tab bar removed the only
-       bottom one; for three build waves nothing took over, so on a real
-       iPhone the conversation header rendered under the clock and the
-       composer ran into the home indicator. The taker is
-       Comms.svelte:2001 — `.deck[data-mobile-pane="convo"] .cell-convo`
-       pays all four insets while the pane is up, and yields the bottom one
-       to body.kb-open. Inset law rule 2, app.css.
-
-       So: DO NOT add an inset to .main or .topbar here to "fix" a cutoff on
-       a comms screen — that edge is already paid and you would be doubling
-       it (rule 3). And if you ever hide this chrome for a SECOND reason,
-       the new body class needs its own named taker before it ships. */
-    :global(body.comms-convo) .topbar { display: none; }
-    :global(body.comms-convo) .bottom-nav { display: none; }
-  }
-
-  /* ─── Page-enter — hierarchy jumps only (more-sheet tile, palette jump).
-     Tab switches stay instant; consumed ≤960 so desktop never animates.
-     Reduced motion: app.css zeroes every animation duration globally. */
-  @media (max-width: 960px) {
-    .main.page-enter > :global(*) {
-      /* `backwards`, not `both`. The forwards half of `both` held the final
-         keyframe — transform: translateY(0), which is a transform, not
-         `none` — on the page root for the whole life of the class (300ms),
-         and a transformed ancestor becomes the containing block for every
-         position:fixed descendant inside it. Any page-level fixed bar that
-         clears the home indicator with env() (Jobs' bulkbar, Calendar's
-         lift bar) would have measured that clearance from the page box
-         instead of the viewport for those 300ms. The final keyframe is
-         byte-identical to the element's natural state, so dropping the
-         forwards fill changes nothing visually and hands the containing
-         block back the moment the rise ends. */
-      animation: pageEnter 180ms var(--ease-out) backwards;
-    }
-  }
-  @keyframes pageEnter {
-    from { opacity: 0; transform: translateY(4px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* (The "recede" — shrinking the whole app behind an open sheet — is gone,
-     2026-12-01. It switched off on a count of open sheets; whenever that
-     count drifted, the app stayed shrunk with the tab bar floating above the
-     bottom of the screen until the next sheet reset it.) */
-  /* Touch devices: pad the tiny exit-× hit areas without inflating the
-     pills. -13px on an 18px button is exactly 44. */
-  @media (hover: none), (any-pointer: coarse) {
-    .view-pill-exit, .update-dismiss { position: relative; }
-    .view-pill-exit::after, .update-dismiss::after {
-      content: '';
-      position: absolute;
-      inset: -13px;
-    }
-    /* The × sits NEXT TO the tappable reload button — a full 13px left halo
-       would steal taps aimed at the word beside it. Full height, short arm. */
-    .update-dismiss::after { left: -4px; }
-  }
-
-  /* Group labels — exact same voice as the viewer menu's .vm-label
-     (11.5px / 600 / ink-3), left edge aligned to the nav-link's 14px text
-     padding so the whole rail reads as one column. */
-  .nav-group {
-    font-size: var(--t-label);
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--ink-3);
-    margin: var(--s-4) 0 var(--s-1);
-    padding: 0 var(--s-3) 0 14px;
-  }
-  .nav-group:first-child { margin-top: 0; }
-
-  /* v3 topbar quick-create cluster — machined pills beside search. Same
-     grammar as .cmdk-btn: 34px tall, r-md, panel fill, hairline, t-xs. The
-     topbar's own gap spaces the cluster — no extra margins. */
-  .qa-cluster { display: inline-flex; gap: var(--s-2); flex-shrink: 0; }
-  .qa-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 14px;
-    height: 34px;
-    border-radius: var(--r-md);
-    background: var(--panel);
-    border: 1px solid var(--panel-line);
-    color: var(--ink-2);
-    font: inherit;
-    font-size: var(--t-xs);
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .qa-btn:hover { color: var(--ink-0); background: var(--bg-2); border-color: var(--accent-edge); }
-  }
-  .qa-btn:active { color: var(--ink-0); background: var(--bg-2); border-color: var(--accent-edge); }
-  /* Glyphs in ink: cobalt plus-marks beside ink words were accent spent on
-     decoration. The hover edge still lights. */
-  .qa-btn :global(svg) { color: var(--ink-3); }
-  /* ActionMenu supplies the (chromeless) button; this span is its face. */
-  .qa-new { gap: 5px; padding: 0 10px 0 14px; }
-  .tb-assist {
-    appearance: none;
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 34px; height: 34px; flex-shrink: 0;
-    border-radius: var(--r-md);
-    background: var(--panel);
-    border: 1px solid var(--panel-line);
-    color: var(--ink-2);
-    cursor: pointer;
-    transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .tb-assist:hover { color: var(--ink-0); background: var(--bg-2); border-color: var(--accent-edge); }
-  }
-  @media (max-width: 960px) { .qa-cluster, .tb-assist { display: none; } }
-
-  /* ─── More-sheet — the drawer's replacement (≤960; the avatar trigger is
-     the only way in). House sheet vocabulary: kernel scrim, --ease-sheet
-     travel (--d-sheet-in / --d-sheet-out), flat overlay fill, hairline, top
-     radius — and now the kernel's real swipe gesture (use:sheetDrag on the
-     layer), so the grabber below is a control rather than a picture of one.
-     The gesture is handed this sheet's own breakpoint (960, not the kernel's
-     720) so the handle and the drag agree exactly on where they exist. */
-  .more-layer {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-modal);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .more-scrim {
-    position: absolute;
-    inset: 0;
-    background: rgba(7, 7, 10, 0.72);
-    animation: msScrimIn var(--d-sheet-in, 500ms) var(--ease-sheet) both;
-  }
-  .more-sheet {
-    position: relative;
-    width: 100%;
-    /* Full-bleed on phones; capped and centered on tablet widths so a
-       960px viewport doesn't get a wall-to-wall menu. */
-    max-width: 640px;
-    /* INSET LAW rule 1, on the TOP edge of a bottom sheet. This sheet grows
-       upward from the bottom (viewer card + view-as list + up to 8
-       destination tiles + sign-out is easily taller than a phone), so when
-       it is tall it stops at this cap — and the cap is what decides whether
-       its top edge clears the notch. Bare 85dvh clears it on a portrait
-       iPhone by arithmetic luck (15% of 844px is 126px against a 59px
-       inset), but the remainder shrinks with the viewport while the inset
-       does not: an Android viewport shrunk by the keyboard, or a small phone
-       held in landscape, closes that gap. Subtracting the inset makes the
-       clearance structural instead of coincidental, and costs nothing where
-       there is no inset (0px on desktop). */
-    max-height: calc(85dvh - var(--safe-t));
-    background: var(--surface-overlay, var(--panel-fill));
-    border: 1px solid var(--line-2);
-    border-bottom: none;
-    border-radius: var(--r-lg) var(--r-lg) 0 0;
-    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.11);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    animation: msSheetUp var(--d-sheet-in, 500ms) var(--ease-sheet) both;
-  }
-  /* Rule 5 — the sheet is a full-bleed overlay's panel: its FILL runs to the
-     bottom edge and under the landscape cutouts (that is what makes it look
-     native), and the CONTENT pulls back off all three edges it touches. The
-     bottom inset lands inside the scroller, so it is runway the last row
-     (Legacy) scrolls clear of the home indicator on. */
-  .more-body {
-    padding: var(--s-4)
-             calc(var(--s-3) + var(--safe-r))
-             calc(var(--s-3) + var(--safe-b))
-             calc(var(--s-3) + var(--safe-l));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-height: 0;
-  }
-
-  /* Destination tiles — 2-column grid of the pages with no bottom tab.
-     Flat CARBON fills + hairlines (ActionMenu's sheet-item vocabulary);
-     the active page reads exactly like the rail: cobalt-tinted fill,
-     accent edge, solid-fill badge. */
-  .ms-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-2);
-    margin: 2px 0 var(--s-2);
-  }
-  .ms-tile {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 56px;
-    padding: 10px 12px;
-    border-radius: var(--r-md);
-    background: rgba(15, 23, 42, 0.024);
-    border: 1px solid var(--line);
-    color: var(--ink-1);
-    text-decoration: none;
-    font-size: var(--t-sm);
-    font-weight: 600;
-    transition:
-      background var(--d-fast) var(--ease-out),
-      border-color var(--d-fast) var(--ease-out);
-  }
-  .ms-tile :global(svg) { color: var(--ink-3); flex: none; }
-  .ms-tile:active { background: rgba(15, 23, 42, 0.072); }
-  .ms-tile:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -2px;
-  }
-  .ms-tile.active {
-    background: rgba(5, 150, 105,0.12);
-    border-color: var(--accent-edge);
-    color: var(--ink-0);
-  }
-  .ms-tile.active :global(svg) { color: var(--cwc-cobalt-2); }
-  .ms-tile-label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .ms-tile-badge {
-    flex: none;
-    color: var(--ink-3);
-    font-size: var(--t-xs);
-    font-weight: 600;
-    min-width: 18px;
-    text-align: right;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-  .ms-tile.active .ms-tile-badge { color: var(--cwc-cobalt-2); }
-  .ms-legacy { align-self: center; margin-top: var(--s-2); }
-
-  /* ─── The honest grabber ───────────────────────────────────────────
-     Touch devices only, and only where this sheet actually is one: the same
-     pair of conditions the kernel's swipeAllowed() tests before it lets a
-     finger take the panel. While the finger has the sheet it thickens and
-     brightens — a live readout of the drag, not decoration.
-     :global on the attribute half: data-drag is stamped by the kernel's
-     action with setAttribute, so the compiler cannot see it in the template;
-     the class keeps its scoping hash. */
-  @media (max-width: 960px) and (hover: none) {
-    .more-sheet::after {
-      content: '';
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 36px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.216);
-      pointer-events: none;
-      transform-origin: center;
-      transition:
-        transform var(--d-fast) var(--ease-out),
-        background var(--d-fast) var(--ease-out);
-    }
-    .more-sheet:global([data-drag="1"])::after {
-      transform: translateX(-50%) scaleX(1.28);
-      background: rgba(15, 23, 42, 0.36);
-    }
-    /* The handle's own neighbourhood is a grab surface, not a scroll one. */
-    .more-body { padding-top: calc(var(--s-4) + 6px); }
-  }
-
+  /* ── Menu sheet (phone) ── */
+  .more-layer { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; }
+  .more-scrim { position: absolute; inset: 0; background: rgba(18, 24, 43, .55); animation: msScrimIn var(--d-sheet-in) var(--ease-sheet) both; }
+  .more-sheet { position: relative; width: 100%; max-width: 640px; max-height: calc(88dvh - var(--safe-t)); background: var(--desk); border-radius: 10px 10px 0 0; box-shadow: var(--shadow-3); display: flex; flex-direction: column; overflow: hidden; animation: msSheetUp var(--d-sheet-in) var(--ease-sheet) both; }
+  .more-body { padding: 20px calc(14px + var(--safe-r)) calc(16px + var(--safe-b)) calc(14px + var(--safe-l)); overflow-y: auto; overscroll-behavior-y: contain; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+  .more-body .vm-item { min-height: 52px; } .more-body .vm-label { font-size: var(--t-sm); padding-top: 12px; }
+  .ms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
+  .ms-tile { display: flex; align-items: center; gap: 11px; min-height: 60px; padding: 10px 14px; background: #fff; border: 1px solid var(--rule-2); border-radius: var(--r-lg); color: var(--ink); text-decoration: none; font-weight: 600; }
+  .ms-tile :global(svg) { color: var(--ink-soft); flex: none; width: 21px; height: 21px; }
+  .ms-tile:active { background: var(--sheet-2); }
+  .ms-tile.active { border-color: var(--carbon); box-shadow: inset 4px 0 0 var(--carbon); }
+  .ms-tile-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-tile-badge { font-size: var(--t-sm); font-weight: 700; color: var(--ink-soft); }
+  .more-sheet::after { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #A9B2C2; pointer-events: none; }
   @keyframes msScrimIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes msSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-  /* Exit — played by the kernel's ghost clone (.is-closing stamped on the
-     clone at spawn, hence :global). --d-sheet-out down, unless the finger
-     threw it: a committed drag stamps --exit-ms on the panel and the scrim
-     and the ghost inherits it through the clone, so the sheet finishes at
-     the speed it was released. Keyframes start from the sampled live
-     transform, so a mid-flight dismissal leaves from where it actually is. */
+  @keyframes msSheetUp { from { transform: translateY(100%); } to { transform: none; } }
   .more-layer:global(.is-closing) { pointer-events: none; }
   .more-layer:global(.is-closing) .more-sheet :global(*) { animation: none !important; }
-  .more-layer:global(.is-closing) .more-scrim {
-    animation: msScrimOut var(--exit-ms, var(--d-scrim-out, 250ms)) var(--ease-sheet) both;
-  }
-  .more-layer:global(.is-closing) .more-sheet {
-    animation: msSheetDown var(--exit-ms, var(--d-sheet-out, 280ms)) var(--ease-sheet) both;
-  }
-  @keyframes msScrimOut {
-    from { opacity: var(--exit-op, 1); }
-    to   { opacity: 0; }
-  }
-  @keyframes msSheetDown {
-    from { transform: var(--exit-from, translateY(0)); }
-    to   { transform: translateY(100%); }
-  }
-  /* Reduced motion — no travel. The ghost is never staged under the
-     preference, and app.css zeroes durations globally; this keeps the
-     guarantee local even if one is somehow in flight. */
-  @media (prefers-reduced-motion: reduce) {
-    .more-sheet,
-    .more-scrim {
-      animation-duration: 0.001ms !important;
-      animation-delay: 0ms !important;
-    }
-  }
-  /* ─── A phone on its side ─── at 812×375 the top bar and the tab bar took
-     36% of the height between them and left 240px for the page. iOS folds
-     its chrome in landscape — labels beside icons, a shorter bar — and so
-     does this. Coarse pointer only, so a short desktop window keeps its
-     chrome as it is. The tab-bar token follows the real height, so the
-     disc, the offline chip and the list runway sit on the shorter bar. */
-  @media (max-height: 450px) and (pointer: coarse) {
-    .shell { --tabbar-h: 44px; }
-    .topbar { padding-top: calc(4px + var(--safe-t)); padding-bottom: 4px; }
-    .bottom-nav { padding-top: 0; padding-bottom: var(--safe-b); }
-    /* Beside the icon, the label needs room for the badge that hangs off
-       the icon's corner; the row itself stays a full thumb tall. */
-    .bn-link { flex-direction: row; gap: 14px; padding: 0 4px; min-height: 44px; }
-  }
-
-
-  /* v2 tab bar: the assistant is the raised centre button. */
-  .bn-compact .bn-link { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; }
-  button.bn-link { appearance: none; background: none; border: 0; font-family: inherit; font-size: var(--t-label); font-weight: 600; line-height: inherit; cursor: pointer; }
-  .bn-link.bn-fab { flex: 0 0 auto; justify-content: center; }
-  .bn-link.bn-fab .bn-label { display: none; }
-  .bn-link.bn-fab .bn-icon { width: 52px; height: 52px; margin-top: -18px; border-radius: 18px; display: grid; place-items: center; background: var(--v2-brand, #059669); color: #fff; box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--v2-brand, #059669) 70%, transparent), 0 0 0 5px var(--v2-bg, #fff); }
-  .bn-link.bn-fab.active .bn-icon { background: var(--v2-brand-ink, #047857); }
-  .bn-link.bn-fab::before { display: none !important; }
+  .more-layer:global(.is-closing) .more-scrim { animation: msScrimOut var(--exit-ms, var(--d-scrim-out)) var(--ease-sheet) both; }
+  .more-layer:global(.is-closing) .more-sheet { animation: msSheetDown var(--exit-ms, var(--d-sheet-out)) var(--ease-sheet) both; }
+  @keyframes msScrimOut { from { opacity: var(--exit-op, 1); } to { opacity: 0; } }
+  @keyframes msSheetDown { from { transform: var(--exit-from, translateY(0)); } to { transform: translateY(100%); } }
 </style>

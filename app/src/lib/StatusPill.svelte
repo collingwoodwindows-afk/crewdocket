@@ -116,7 +116,7 @@
     padding: 2px 0;
     margin: -2px 0;
   }
-  .sp-label::first-letter { text-transform: uppercase; }
+  .sp-label::first-letter {  }
   /* Vertical padding kept, so every row that aligned to the old pill height
      still does; the horizontal inset went with the capsule. */
   .sp[data-size="sm"] { font-size: var(--t-xs); padding: 4px 0; }
@@ -241,7 +241,7 @@
      Every tone still clears the 3:1 non-text floor on all four surfaces. The
      tones that moved in the coherence pass were re-measured against the
      worst case (the pill's 4%-white fill sitting on bg-3, ≈#26262A):
-     cobalt #10B981 → --accent #059669 lands at ≈4.0:1, 'orange' at ≈5.6:1,
+     cobalt var(--accent) → --accent var(--accent) lands at ≈4.0:1, 'orange' at ≈5.6:1,
      'deep' at ≈3.6:1. Nothing here is the sole carrier of meaning in any
      case — remove every dot and every pill still reads correctly.
 

@@ -353,29 +353,29 @@
   }
   .num { font-variant-numeric: tabular-nums; }
   .mark {
-    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center;
+    width: 44px; height: 44px; border-radius: var(--r-lg); flex-shrink: 0; display: grid; place-items: center;
     background: var(--accent-solid); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 16px;
     box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
   }
   .hub-state { padding: 72px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; color: var(--ink-2); }
-  .state-title { margin: 8px 0 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; }
+  .state-title { margin: 8px 0 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -.008em; }
   .state-msg { margin: 0; font-size: var(--t-sm); max-width: 40ch; }
 
   .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
   .brand-co { min-width: 0; }
-  .brand-name { margin: 0; font-family: var(--font-display); font-size: var(--t-md); font-weight: 600; letter-spacing: -0.015em; }
+  .brand-name { margin: 0; font-family: var(--font-display); font-size: var(--t-md); font-weight: 600; letter-spacing: -.008em; }
   .brand-tag { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
 
   .hero { padding: 28px 0 8px; }
-  .hero h1 { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 7vw, 36px); font-weight: 650; letter-spacing: -0.03em; }
+  .hero h1 { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 7vw, 36px); font-weight: 600; letter-spacing: -.008em; }
   .lede { margin: 8px 0 0; color: var(--ink-2); font-size: var(--t-sm); max-width: 52ch; }
   .due-line { margin: 18px 0 0; font-size: var(--t-sm); color: var(--ink-2); }
-  .due-amt { font-family: var(--font-display); font-size: 26px; font-weight: 650; color: var(--ink-0); letter-spacing: -0.03em; margin-right: 4px; }
+  .due-amt { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--ink-0); letter-spacing: -.008em; margin-right: 4px; }
 
   .block { padding-top: 24px; }
   /* Sentence case, as every label in the product: "To pay", not "TO PAY". */
   .block h2 { margin: 0 0 8px; font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
-  .rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel-2-fill, rgba(15, 23, 42, 0.024)); }
+  .rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--panel-2-fill, rgba(15, 23, 42, 0.024)); }
   .rows > li + li { border-top: 1px solid var(--line); }
   .row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main amt" "main go";
@@ -387,11 +387,11 @@
   .row-main b { font-weight: 600; color: var(--ink-0); overflow-wrap: anywhere; }
   .row-main small { font-size: var(--t-xs); color: var(--ink-3); }
   .dim { color: var(--ink-3); font-weight: 500; }
-  .row-amt { grid-area: amt; justify-self: end; font-weight: 650; color: var(--ink-0); }
+  .row-amt { grid-area: amt; justify-self: end; font-weight: 600; color: var(--ink-0); }
   .row-go { grid-area: go; justify-self: end; display: inline-flex; align-items: center; gap: 5px; font-size: var(--t-xs); font-weight: 600; color: var(--cwc-cobalt-2, #5e9bff); text-decoration: none; white-space: nowrap; min-height: 32px; }
   .rows.quiet .row-main b { font-weight: 500; color: var(--ink-1); }
-  .tick { grid-area: go; justify-self: end; color: var(--green, #16A34A); display: inline-flex; }
-  .empty { margin: 0; padding: 16px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--ink-2); font-size: var(--t-sm); }
+  .tick { grid-area: go; justify-self: end; color: var(--green, var(--stamp-green)); display: inline-flex; }
+  .empty { margin: 0; padding: 16px; border: 1px dashed var(--line-2); border-radius: var(--r-lg); color: var(--ink-2); font-size: var(--t-sm); }
 
   .act { display: grid; gap: 10px; }
   .act-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -411,7 +411,7 @@
   .pd-err { margin: 0; font-size: var(--t-sm); color: var(--ink-1); }
   .pd-days { display: flex; flex-wrap: wrap; gap: 8px; }
   .pd-day {
-    appearance: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2);
+    appearance: none; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line-2);
     background: none; color: var(--ink-1); font: inherit; font-size: var(--t-sm); cursor: pointer;
   }
   .pd-day.on { border-color: var(--cwc-cobalt-2, #5e9bff); color: var(--ink-0); background: color-mix(in srgb, var(--cwc-cobalt-2, #5e9bff) 16%, transparent); }
@@ -419,7 +419,7 @@
   .visit-photos { padding: 0 16px 14px; }
   .no-photos { grid-area: go; justify-self: end; font-size: var(--t-xs); color: var(--ink-3); }
   .visit-photos :global(.jp) { margin-top: 0; padding-top: 0; border-top: 0; }
-  .refer { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2-fill, rgba(15, 23, 42, 0.024)); }
+  .refer { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel-2-fill, rgba(15, 23, 42, 0.024)); }
   .refer-line { margin: 0; font-size: var(--t-sm); color: var(--ink-1); }
   .refer-url { margin: 0; font-size: var(--t-xs); color: var(--ink-3); overflow-wrap: anywhere; user-select: all; }
   .again { display: grid; gap: 8px; margin-top: 12px; }

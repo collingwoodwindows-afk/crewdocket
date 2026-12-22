@@ -106,7 +106,7 @@
     font-size: var(--t-2xl);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.03em;
+    letter-spacing: -.008em;
   }
   .dr-lede {
     margin: 4px 0 0;

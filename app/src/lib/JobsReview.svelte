@@ -94,25 +94,25 @@
 
 <style>
   .jr-empty { color: var(--v2-mute); margin: 8px 0; }
-  .jr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--v2-mute); }
-  .jr-link { all: unset; cursor: pointer; color: var(--v2-brand-ink, #047857); font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
+  .jr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: var(--t-sm); color: var(--v2-mute); }
+  .jr-link { all: unset; cursor: pointer; color: var(--v2-brand-ink, var(--accent-ink)); font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
   .jr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .jr-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-bg); }
+  .jr-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--v2-line); border-radius: var(--r-lg); background: var(--v2-bg); }
   .jr-row.off { opacity: .55; }
   .jr-tick { display: grid; place-items: center; width: 32px; height: 40px; cursor: pointer; }
   .jr-tick input { width: 20px; height: 20px; accent-color: var(--v2-brand); }
   .jr-what { all: unset; cursor: pointer; display: grid; gap: 2px; min-width: 0; }
   .jr-what b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .jr-what small { font-size: 12px; color: var(--v2-mute); }
+  .jr-what small { font-size: var(--t-label); color: var(--v2-mute); }
   .jr-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-  .jr-tags em { font-style: normal; font-size: 12px; color: var(--v2-mute); }
-  .jr-tags em.t-warn { color: var(--v2-warn, #b45309); font-weight: 600; }
+  .jr-tags em { font-style: normal; font-size: var(--t-label); color: var(--v2-mute); }
+  .jr-tags em.t-warn { color: var(--v2-warn, var(--rust)); font-weight: 600; }
   .jr-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .jr-assign { display: flex; gap: 8px; flex: 1; min-width: 220px; }
-  .jr-assign select { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--v2-line); background: var(--v2-bg); padding: 0 10px; font: inherit; color: var(--v2-ink); }
-  .jr-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--v2-line); background: var(--v2-bg); color: var(--v2-ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .jr-assign select { flex: 1; min-height: 44px; border-radius: var(--r-lg); border: 1px solid var(--v2-line); background: var(--v2-bg); padding: 0 10px; font: inherit; color: var(--v2-ink); }
+  .jr-btn { min-height: 44px; padding: 0 16px; border-radius: var(--r-lg); border: 1px solid var(--v2-line); background: var(--v2-bg); color: var(--v2-ink); font: inherit; font-weight: 600; cursor: pointer; }
   .jr-btn.p { background: var(--v2-brand); border-color: var(--v2-brand); color: #fff; }
   .jr-btn:disabled { opacity: .55; cursor: default; }
-  .jr-note { margin: 12px 0 0; font-size: 12px; color: var(--v2-mute); }
+  .jr-note { margin: 12px 0 0; font-size: var(--t-label); color: var(--v2-mute); }
   @media (max-width: 560px) { .jr-acts > .jr-btn.p { flex: 1 1 100%; } }
 </style>

@@ -183,31 +183,31 @@
   .nrow:first-child { border-top: 0; }
   .nrow:hover { background: var(--v2-soft); }
   .nrow .grow { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .nrow .grow span { font-size: 13px; color: var(--v2-warn); }
+  .nrow .grow span { font-size: var(--t-sm); color: var(--v2-warn); }
   .nrow .amt { font-weight: 700; }
 
-  .tabs { display: none; gap: 6px; overflow-x: auto; padding: 4px; background: var(--v2-soft); border: 1px solid var(--v2-line); border-radius: 14px; }
-  .tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: none; padding: 9px 10px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; color: var(--v2-mute); cursor: pointer; white-space: nowrap; }
+  .tabs { display: none; gap: 6px; overflow-x: auto; padding: 4px; background: var(--v2-soft); border: 1px solid var(--v2-line); border-radius: var(--r-lg); }
+  .tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: none; padding: 9px 10px; border-radius: var(--r-lg); font: inherit; font-size: 14px; font-weight: 600; color: var(--v2-mute); cursor: pointer; white-space: nowrap; }
   .tabs button.on { background: var(--v2-bg); color: var(--v2-ink); box-shadow: var(--v2-sh1); }
-  .tabs em { font-style: normal; font-size: 12px; color: var(--v2-mute); }
+  .tabs em { font-style: normal; font-size: var(--t-label); color: var(--v2-mute); }
 
   .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
   .col { display: flex; flex-direction: column; gap: 10px; background: var(--v2-soft); border: 1px solid var(--v2-line); border-radius: var(--v2-r); padding: 14px; min-height: 260px; }
   .col.won { background: color-mix(in srgb, var(--v2-brand-soft) 55%, var(--v2-soft)); }
   .col > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 2px 2px 6px; }
   .col h2 { font-size: 15px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 6px; }
-  .col h2 em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--v2-mute); background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: 999px; padding: 0 7px; }
+  .col h2 em { font-style: normal; font-size: var(--t-label); font-weight: 600; color: var(--v2-mute); background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: var(--r-pill); padding: 0 7px; }
   .col > header b { font-size: 15px; }
   .cards { display: flex; flex-direction: column; gap: 8px; }
-  .deal { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: 12px; padding: 12px 13px; font: inherit; color: var(--v2-ink); box-shadow: var(--v2-sh1); cursor: pointer; transition: transform .12s, box-shadow .2s; }
+  .deal { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--v2-bg); border: 1px solid var(--v2-line); border-radius: var(--r-lg); padding: 12px 13px; font: inherit; color: var(--v2-ink); box-shadow: var(--v2-sh1); cursor: pointer; transition: transform .12s, box-shadow .2s; }
   .deal:hover { box-shadow: var(--v2-sh2); transform: translateY(-1px); }
   .deal.cold { border-color: color-mix(in srgb, var(--v2-warn) 40%, var(--v2-line)); }
   .deal .top { display: flex; justify-content: space-between; gap: 8px; }
   .deal .top b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .deal .top span { font-weight: 700; font-size: 14px; }
-  .deal .meta { font-size: 13px; color: var(--v2-mute); display: flex; align-items: center; gap: 6px; }
+  .deal .meta { font-size: var(--t-sm); color: var(--v2-mute); display: flex; align-items: center; gap: 6px; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--v2-brand); display: inline-block; }
-  .empty { font-size: 13px; color: var(--v2-mute); padding: 18px 4px; text-align: center; margin: 0; }
+  .empty { font-size: var(--t-sm); color: var(--v2-mute); padding: 18px 4px; text-align: center; margin: 0; }
   .foot { text-align: center; }
 
   @media (max-width: 1100px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

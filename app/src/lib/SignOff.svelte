@@ -90,7 +90,7 @@
   .so { display: flex; flex-direction: column; gap: 8px; padding: var(--s-3); margin: 0 0 var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-1); }
   .so-line { margin: 0; display: flex; gap: 8px; align-items: center; font-size: var(--t-sm); color: var(--ink-1); }
   .so-line b { color: var(--ink-0); font-weight: 600; }
-  .so-sig { max-width: 220px; max-height: 80px; background: #fff; border-radius: 8px; padding: 6px 10px; align-self: flex-start; }
+  .so-sig { max-width: 220px; max-height: 80px; background: #fff; border-radius: var(--r-lg); padding: 6px 10px; align-self: flex-start; }
   .so-open { appearance: none; background: none; border: 0; padding: 6px 0; margin: 0 0 var(--s-3); font: inherit; font-size: var(--t-sm); color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
   .so-open:hover { color: var(--ink-0); }
   .so-redo { appearance: none; background: none; border: 0; padding: 4px 0; font: inherit; font-size: var(--t-xs); color: var(--ink-3); cursor: pointer; align-self: flex-start; min-height: 32px; }

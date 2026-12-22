@@ -153,7 +153,7 @@
   .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; margin-top: 7px; }
   .dot[data-tone="amber"] { background: var(--amber); }
   .tally { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
-  .t-big { font-size: var(--t-2xl); font-weight: 600; color: var(--ink-0); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .t-big { font-size: var(--t-2xl); font-weight: 600; color: var(--ink-0); font-variant-numeric: tabular-nums; letter-spacing: -.008em; }
   .t-l { font-size: var(--t-base); font-weight: 500; color: var(--ink-1); }
   .t-sub { font-size: var(--t-sm); font-weight: 450; color: var(--ink-3); }
   .t-sub + .t-sub::before { content: '·'; margin-right: var(--s-2); color: var(--ink-4); }

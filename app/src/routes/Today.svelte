@@ -233,7 +233,7 @@
 </div>
 
 <style>
-  .tmrw { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--v2-line); border-radius: 14px; background: var(--v2-bg); color: var(--v2-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; box-shadow: var(--v2-sh1); }
+  .tmrw { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--v2-line); border-radius: var(--r-lg); background: var(--v2-bg); color: var(--v2-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; box-shadow: var(--v2-sh1); }
   .tmrw .grow { flex: 1; min-width: 0; color: var(--v2-mute); }
   .tmrw b { color: var(--v2-ink); font-weight: 600; }
 </style>

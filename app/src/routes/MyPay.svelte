@@ -932,7 +932,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 500;
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     color: var(--ink-2);
     line-height: 1.1;
     display: flex;
@@ -1120,7 +1120,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     line-height: 1;
   }
@@ -1157,7 +1157,7 @@
     font-family: var(--font-display);
     font-size: var(--t-3xl);
     font-weight: 600;
-    letter-spacing: -0.035em;
+    letter-spacing: -.008em;
     line-height: 1;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
@@ -1212,7 +1212,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   /* AR pipeline: informational, visibly subordinate, dashed rule above. */
@@ -1247,7 +1247,7 @@
     font-family: var(--font-display);
     font-size: var(--t-2xl);
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -.008em;
     line-height: 1;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
@@ -1415,7 +1415,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";

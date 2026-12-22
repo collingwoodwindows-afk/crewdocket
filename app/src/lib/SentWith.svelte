@@ -16,7 +16,7 @@
   .sent-with {
     margin: 14px 0 0;
     text-align: center;
-    font-size: 11px;
+    font-size: var(--t-xs);
     line-height: 1.4;
     letter-spacing: 0.01em;
   }

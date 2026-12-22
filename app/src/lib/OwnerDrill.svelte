@@ -1252,7 +1252,7 @@
   .foot-line strong {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .fl-sub { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); }
@@ -1280,7 +1280,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     color: var(--ink-0);
   }
@@ -1435,7 +1435,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .ag-sub { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); }

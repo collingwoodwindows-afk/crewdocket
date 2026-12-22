@@ -1497,7 +1497,7 @@
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
-    letter-spacing: -0.035em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     margin-top: var(--s-3);
   }

@@ -1398,7 +1398,7 @@
     font-size: var(--t-lg);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     margin: 0;
   }
   .auto-sub {

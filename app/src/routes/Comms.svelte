@@ -2374,7 +2374,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -.008em;
     line-height: 1;
     color: var(--ink-0);
   }
@@ -2397,7 +2397,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
@@ -2942,7 +2942,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     margin: 0;
   }
@@ -3059,8 +3059,8 @@
   .nm-to input { flex: 1; min-width: 0; appearance: none; background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important; border-radius: 0; color: var(--ink-0); font: inherit; font-size: var(--t-base); padding: 8px 0; min-height: 0; }
   .nm-to:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
   .nm-to input::placeholder { color: var(--ink-3); }
-  .nm-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 4px 4px 4px; border-radius: 999px; background: var(--accent-fill); border: 1px solid var(--accent-edge); }
-  .nm-chip-ava, .nm-result-ava { width: 26px; height: 26px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; }
+  .nm-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 4px 4px 4px; border-radius: var(--r-pill); background: var(--accent-fill); border: 1px solid var(--accent-edge); }
+  .nm-chip-ava, .nm-result-ava { width: 26px; height: 26px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: var(--t-xs); font-weight: 700; }
   .nm-chip-name { font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nm-chip-sub { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; }
   .nm-chip-x { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(15, 23, 42, 0.096); color: var(--ink-1); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
@@ -3586,7 +3586,7 @@
       background: none; border: 0; color: var(--ink-0);
     }
     .folder-pick:active { opacity: 0.6; }
-    .folder-pick-l { font-size: var(--t-base); font-weight: 800; letter-spacing: -0.01em; }
+    .folder-pick-l { font-size: var(--t-base); font-weight: 800; letter-spacing: -.008em; }
     .folder-pick-n {
       font-size: var(--t-xs); font-weight: 800; color: var(--ink-3);
       font-variant-numeric: tabular-nums;
@@ -3685,9 +3685,9 @@
   }
 
   .v2-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .v2-eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--v2-brand, #0a8f5e); }
-  .cmd-title.v2-title { margin: 0; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; color: var(--v2-ink, #0f172a); }
-  .v2-title .v2-m { display: block; color: var(--v2-muted, #64748b); }
+  .v2-eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--t-sm); font-weight: 600; color: var(--v2-brand, #0a8f5e); }
+  .cmd-title.v2-title { margin: 0; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -.008em; font-weight: 700; color: var(--v2-ink, var(--ink)); }
+  .v2-title .v2-m { display: block; color: var(--v2-muted, var(--ink-soft)); }
   @media (max-width: 720px) { .cmd-title.v2-title { font-size: 26px; } .v2-title .v2-m { font-size: 20px; } }
 
   /* The assistant deck: in the band on desktop, atop the scrolling list on
@@ -3702,12 +3702,12 @@
   .cmd-vitals { display: none; }
 
   /* ── v2 folder rail: four primary folders + More ── */
-  .folder-tabs { gap: 4px; padding: 4px; border-radius: 14px; background: var(--v2-soft); box-shadow: none; width: max-content; max-width: 100%; }
-  .ftab { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--v2-mute); }
+  .folder-tabs { gap: 4px; padding: 4px; border-radius: var(--r-lg); background: var(--v2-soft); box-shadow: none; width: max-content; max-width: 100%; }
+  .ftab { min-height: 38px; padding: 0 14px; border-radius: var(--r-lg); font-size: 14px; font-weight: 600; color: var(--v2-mute); }
   .ftab::after { display: none; }
   .ftab:hover { color: var(--v2-ink); }
   .ftab.on { background: var(--v2-bg); color: var(--v2-ink); box-shadow: var(--v2-sh1); }
-  .ftab-n { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--v2-mute); }
+  .ftab-n { margin-left: 6px; font-size: var(--t-label); font-weight: 600; color: var(--v2-mute); }
   .ftab-n.warn { color: var(--v2-brand); }
   .ftab-more { position: relative; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
   .ftab-more select { appearance: none; border: 0; background: none; font: inherit; color: inherit; padding-right: 2px; cursor: pointer; }

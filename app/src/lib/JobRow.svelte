@@ -427,7 +427,7 @@
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     min-width: 84px;
     text-align: right;
     white-space: nowrap;

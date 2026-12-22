@@ -445,7 +445,7 @@
     position: relative;
     width: 28px; height: 28px;
     background: url("/crewdocket-mark.svg") center / contain no-repeat;
-    border-radius: 7px;
+    border-radius: var(--r-lg);
     flex-shrink: 0;
     box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108);
   }
@@ -463,7 +463,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     margin: 0 0 6px;
   }

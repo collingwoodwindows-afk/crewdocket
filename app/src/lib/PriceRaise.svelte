@@ -123,7 +123,7 @@
   .pr-title { font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); }
   .pr-x { appearance: none; background: none; border: 0; color: var(--ink-3); cursor: pointer; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
   .pr-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .pr-chip { appearance: none; min-height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: none; color: var(--ink-1); font: inherit; font-size: var(--t-sm); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .pr-chip { appearance: none; min-height: 36px; min-width: 52px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line-2); background: none; color: var(--ink-1); font: inherit; font-size: var(--t-sm); cursor: pointer; font-variant-numeric: tabular-nums; }
   .pr-chip.on { border-color: var(--cwc-cobalt-2); color: var(--ink-0); background: color-mix(in srgb, var(--cwc-cobalt-2) 14%, transparent); }
   .pr-custom { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); font-size: var(--t-sm); }
   .pr-custom input { width: 64px; min-height: 36px; padding: 4px 8px; font: inherit; font-size: 16px; color: var(--ink-0); background: var(--bg-0); border: 1px solid var(--line-2); border-radius: var(--r-sm); text-align: right; }

@@ -276,7 +276,7 @@
   .cell-dom {
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.1;
     color: var(--ink-0);
   }

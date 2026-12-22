@@ -418,7 +418,7 @@
     margin: 0 0 var(--s-2);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.012em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     /* A truncation rail, not a broken layout: a long label wraps, it never
        pushes the panel wider than the phone. */
@@ -447,7 +447,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .eb-btn[data-kind="primary"] {
-    /* --accent-solid, never plain --accent: a white label on #059669 is
+    /* --accent-solid, never plain --accent: a white label on var(--accent) is
        3.68:1 and under AA. */
     background: var(--accent-solid);
     color: #fff;

@@ -1491,7 +1491,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     color: var(--ink-0);
   }
@@ -1591,7 +1591,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     color: var(--ink-0);
   }
@@ -1656,14 +1656,14 @@
     padding: 3px;
     gap: 2px;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     background: var(--bg-3);
   }
   .scope-seg button {
     border: 0;
     background: transparent;
     padding: 6px 14px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     font: inherit;
     font-size: var(--t-sm);
     font-weight: 500;
@@ -1679,9 +1679,9 @@
   .scope-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .split { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-2); }
-  .split-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; }
+  .split-bar { display: flex; height: 14px; border-radius: var(--r-pill); overflow: hidden; gap: 3px; }
   .split-bar span { min-width: 6px; }
-  .split-on { background: var(--accent); border-radius: 999px 0 0 999px; }
+  .split-on { background: var(--accent); border-radius: var(--r-pill) 0 0 999px; }
   .split-di { background: var(--ink-1); border-radius: 0 999px 999px 0; }
   .split-legend { display: flex; justify-content: space-between; gap: var(--s-4); }
   .split-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -1691,11 +1691,11 @@
   .split-dot { width: 8px; height: 8px; border-radius: 50%; }
   .split-dot.on { background: var(--accent); }
   .split-dot.di { background: var(--ink-1); }
-  .split-v { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.02em; color: var(--ink-0); line-height: 1.1; }
+  .split-v { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 600; letter-spacing: -.008em; color: var(--ink-0); line-height: 1.1; }
   .split-s { font-size: var(--t-xs); color: var(--ink-3); }
 
   .flow { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-2); }
-  .flow-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; background: transparent; }
+  .flow-bar { display: flex; height: 14px; border-radius: var(--r-pill); overflow: hidden; gap: 3px; background: transparent; }
   .flow-bar span { min-width: 4px; }
   .fl-kept { background: var(--accent); }
   .fl-comm { background: var(--amber); }
@@ -1705,7 +1705,7 @@
   .flow-legend div:first-child { padding-left: 0; border-left: 0; }
   .flow-legend dt { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-label); color: var(--ink-2); font-weight: 500; }
   .flow-legend dd { margin: 0; font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); }
-  .flow-legend div:first-child dd { font-family: var(--font-display); font-size: var(--t-xl); letter-spacing: -0.02em; }
+  .flow-legend div:first-child dd { font-family: var(--font-display); font-size: var(--t-xl); letter-spacing: -.008em; }
   .fl-dot { width: 8px; height: 8px; border-radius: 50%; }
   .fl-dot.kept { background: var(--accent); }
   .fl-dot.comm { background: var(--amber); }
@@ -1733,7 +1733,7 @@
     font-size: var(--t-lg);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.05;
   }
   .recap-net .recap-value { font-size: var(--t-xl); }
@@ -1763,7 +1763,7 @@
     font-weight: 600;
     cursor: pointer;
     padding: 6px 11px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     display: inline-flex;
     align-items: center;
     gap: 6px;

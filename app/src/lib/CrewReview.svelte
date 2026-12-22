@@ -113,14 +113,14 @@
   .cr-lede { margin: 0 0 14px; color: var(--ink-2); font-size: var(--t-sm, 14px); line-height: 1.5; }
   .cr-empty { margin: 8px 0; color: var(--ink-3); }
   .cr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .cr-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line-1, #e2e8f0); border-radius: 12px; background: var(--bg-1, #fff); }
+  .cr-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line-1, #e2e8f0); border-radius: var(--r-lg); background: var(--bg-1, #fff); }
   .cr-what { display: grid; gap: 2px; min-width: 0; }
   .cr-what strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cr-what small { color: var(--ink-3); font-size: 12px; }
-  .cr-pick { min-height: 40px; border-radius: 10px; border: 1px solid var(--line-2, #cbd5e1); background: var(--bg-1, #fff); color: var(--ink-0); padding: 0 10px; font: inherit; font-size: 14px; }
-  .cr-save { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--accent-solid, #059669); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .cr-what small { color: var(--ink-3); font-size: var(--t-label); }
+  .cr-pick { min-height: 40px; border-radius: var(--r-lg); border: 1px solid var(--line-2, #cbd5e1); background: var(--bg-1, #fff); color: var(--ink-0); padding: 0 10px; font: inherit; font-size: 14px; }
+  .cr-save { min-height: 40px; padding: 0 14px; border-radius: var(--r-lg); border: 0; background: var(--accent-solid, var(--accent)); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .cr-save:disabled { opacity: 0.6; cursor: progress; }
-  .cr-more { margin-top: 10px; background: none; border: 0; color: var(--accent-ink, #047857); font: inherit; font-weight: 600; cursor: pointer; }
+  .cr-more { margin-top: 10px; background: none; border: 0; color: var(--accent-ink, var(--accent-ink)); font: inherit; font-weight: 600; cursor: pointer; }
   @media (max-width: 560px) {
     .cr-row { grid-template-columns: 1fr auto; }
     .cr-what { grid-column: 1 / -1; }

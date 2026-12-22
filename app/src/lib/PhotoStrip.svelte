@@ -820,7 +820,7 @@
   .ps-prog { display: flex; flex-direction: column; gap: 5px; }
   .ps-prog-bar {
     height: 3px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     background: var(--bg-3);
     overflow: hidden;
   }
@@ -828,7 +828,7 @@
     display: block;
     height: 100%;
     background: var(--accent);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     transition: width var(--d-norm) var(--ease-out);
   }
   .ps-prog-text {

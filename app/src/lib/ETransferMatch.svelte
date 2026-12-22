@@ -229,7 +229,7 @@
     font-weight: 600;
     color: var(--ink-0);
     text-align: right;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     white-space: nowrap;

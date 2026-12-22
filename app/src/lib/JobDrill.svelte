@@ -1919,7 +1919,7 @@
   .recur-preset {
     appearance: none; font: inherit; font-size: var(--t-xs); font-weight: 600;
     color: var(--ink-2); background: transparent; border: 1px solid var(--line-2);
-    border-radius: 999px; padding: 5px 11px; min-height: 30px; cursor: pointer;
+    border-radius: var(--r-pill); padding: 5px 11px; min-height: 30px; cursor: pointer;
   }
   .recur-preset.on { color: var(--cwc-cobalt-2); border-color: var(--accent-edge); background: var(--accent-fill); }
   .crew-none a { color: var(--cwc-cobalt-2); }

@@ -183,7 +183,7 @@
   .hp-sum { margin: 0; font-size: var(--t-md, 16px); line-height: 1.5; color: var(--ink-1); }
   .hp-steps { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
   .hp-steps li { counter-increment: step; position: relative; padding-left: 34px; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-1); }
-  .hp-steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-0); background: var(--bg-2, var(--bg-1)); border: 1px solid var(--line-2); font-variant-numeric: tabular-nums; }
+  .hp-steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-label); font-weight: 600; color: var(--ink-0); background: var(--bg-2, var(--bg-1)); border: 1px solid var(--line-2); font-variant-numeric: tabular-nums; }
   .hp-steps b, .hp-tip b, .hp-find b { color: var(--ink-0); font-weight: 600; }
   .hp-tip { margin: 2px 0 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg-1); font-size: var(--t-sm); line-height: 1.55; color: var(--ink-2); }
   .hp-open { appearance: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 10px 14px; min-height: 44px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--bg-1); font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); cursor: pointer; }

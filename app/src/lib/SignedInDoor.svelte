@@ -58,8 +58,8 @@
 <style>
   .sid-wrap { width: 100%; }
   .sid { max-width: 440px; margin: clamp(32px, 10vh, 96px) auto 0; padding: 0 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); color: var(--ink-2); }
-  .sid-mark { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border: 1px solid var(--line-2); }
-  .sid-title { margin: var(--s-2) 0 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; }
+  .sid-mark { width: 44px; height: 44px; border-radius: var(--r-lg); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-0); background: rgba(15, 23, 42, 0.06); border: 1px solid var(--line-2); }
+  .sid-title { margin: var(--s-2) 0 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -.008em; }
   .sid-lead { margin: 0; font-size: var(--t-sm); line-height: 1.6; }
   .sid-lead strong { color: var(--ink-1); font-weight: 600; }
   .sid-acts { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: var(--s-3); }

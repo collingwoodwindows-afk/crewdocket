@@ -2942,7 +2942,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     white-space: nowrap;
     overflow: hidden;
@@ -4476,7 +4476,7 @@
   /* READER empty — the top step of the same voice, and byte-for-byte the
      email lane's `.edr-empty`: 30px glyph · 16px/600 title · 12.5px/500
      ink-3 body at 360px. The two lanes must not greet you differently. */
-  .empty-pane h3 { font-family: var(--font-display); font-size: var(--t-md); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; margin: 0; }
+  .empty-pane h3 { font-family: var(--font-display); font-size: var(--t-md); font-weight: 600; color: var(--ink-0); letter-spacing: -.008em; margin: 0; }
   .empty-pane p { max-width: 360px; font-size: var(--t-sm); font-weight: 500; color: var(--ink-3); line-height: 1.5; margin: 0; }
   .ep-keys { display: inline-flex; gap: var(--s-4); flex-wrap: wrap; justify-content: center; margin-top: var(--s-2); }
   .ep-key { font-size: var(--t-xs); color: var(--ink-3); display: inline-flex; align-items: center; gap: 4px; }
@@ -4699,7 +4699,7 @@
     .ce-input {
       min-height: 44px;
       padding: 11px 48px 11px 14px;   /* right gutter = the send circle */
-      border-radius: 22px;
+      border-radius: var(--r-lg);
     }
     /* Provenance sits above the arithmetic: whether a human wrote these words
        outranks how many segments they will bill as. The bar is in-flow inside

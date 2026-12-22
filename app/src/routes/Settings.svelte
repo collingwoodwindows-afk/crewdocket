@@ -2099,7 +2099,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1;
     color: var(--ink-0);
   }
@@ -2107,7 +2107,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     line-height: 1;
   }
@@ -2447,7 +2447,7 @@
     color: var(--ink-1);
     transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
-  .btn:hover:not(:disabled) { background: #F1F5F9; border-color: var(--line-2); color: var(--ink-0); }
+  .btn:hover:not(:disabled) { background: var(--sheet-2); border-color: var(--line-2); color: var(--ink-0); }
   .btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   /* SOLID accent under a white label — the one place --accent-solid is used. */

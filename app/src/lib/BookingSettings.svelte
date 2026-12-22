@@ -90,7 +90,7 @@
     flex: none;
     width: 40px; height: 23px;
     margin: 0;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     background: var(--bg-3);
     border: 1px solid var(--panel-line);
     cursor: pointer;
@@ -118,7 +118,7 @@
   .bk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .bk-chip {
     appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600; min-height: 40px; min-width: 52px; padding: 0 12px;
-    border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); cursor: pointer;
+    border-radius: var(--r-pill); border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); cursor: pointer;
   }
   .bk-chip.on { background: color-mix(in srgb, var(--accent-solid) 14%, transparent); border-color: var(--accent-edge, var(--accent-solid)); color: var(--ink-0); }
   .bk-in { width: 72px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 16px; border-radius: var(--r-md, 10px); border: 1px solid var(--line-2); background: var(--bg-3, rgba(15, 23, 42, 0.036)); color: var(--ink-0); }

@@ -1652,7 +1652,7 @@
   .edr-meta { margin: 2px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--t-xs); color: var(--ink-3); }
   .edr-links { display: flex; flex-wrap: wrap; gap: 6px; }
   .edr-links .edr-link {
-    min-height: 32px; padding: 0 10px; border-radius: 999px;
+    min-height: 32px; padding: 0 10px; border-radius: var(--r-pill);
     border: 1px solid var(--line-2); color: var(--ink-1);
   }
   /* Sender identity badge — the conversation header's avatar, same kind
@@ -1688,7 +1688,7 @@
   .edr-subject {
     margin: 0 0 4px;
     font-family: var(--font-display);
-    font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.02em;
+    font-size: var(--t-lg); font-weight: 600; letter-spacing: -.008em;
     color: var(--ink-0);
   }
   /* Identity line: atoms separated by a rendered separator, so a wrap
@@ -1929,7 +1929,7 @@
   }
   .edr-empty h3 {
     font-family: var(--font-display);
-    font-size: var(--t-md); font-weight: 600; letter-spacing: -0.02em;
+    font-size: var(--t-md); font-weight: 600; letter-spacing: -.008em;
     color: var(--ink-0); margin: 0;
   }
   .edr-empty p { max-width: 360px; font-size: var(--t-sm); font-weight: 500; margin: 0; line-height: 1.5; }

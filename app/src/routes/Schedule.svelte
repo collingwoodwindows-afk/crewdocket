@@ -385,15 +385,15 @@
 <style>
   :global(.v2 .can-drag) { cursor: grab; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
   :global(.v2 .job.dragging) { opacity: 0.45; }
-  :global(.v2 .over) { outline: 2px dashed var(--v2-brand, #047857); outline-offset: -2px; }
+  :global(.v2 .over) { outline: 2px dashed var(--v2-brand, var(--accent-ink)); outline-offset: -2px; }
   :global(.v2 .ev.dragging) { opacity: 0.45; }
-  .dropline { position: absolute; left: 2px; right: 2px; height: 0; border-top: 2px solid var(--v2-brand, #047857); z-index: 3; pointer-events: none; font-size: 10.5px; font-weight: 600; color: var(--v2-brand, #047857); padding-left: 4px; line-height: 1.6; }
+  .dropline { position: absolute; left: 2px; right: 2px; height: 0; border-top: 2px solid var(--v2-brand, var(--accent-ink)); z-index: 3; pointer-events: none; font-size: var(--t-xs); font-weight: 600; color: var(--v2-brand, var(--accent-ink)); padding-left: 4px; line-height: 1.6; }
   :global(.v2 .anytime.drop) { outline: 1px dashed var(--v2-line-2, #cbd5e1); outline-offset: -3px; }
   .due-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
   .due-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--v2-line); }
   .due-list li:first-child { border-top: 0; }
   .due-list .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .due-list b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .due-list small { font-size: 12px; color: var(--v2-mute); }
-  .due-more { all: unset; cursor: pointer; margin-top: 6px; min-height: 40px; display: inline-flex; align-items: center; color: var(--v2-brand-ink, #047857); font-weight: 600; font-size: 14px; }
+  .due-list small { font-size: var(--t-label); color: var(--v2-mute); }
+  .due-more { all: unset; cursor: pointer; margin-top: 6px; min-height: 40px; display: inline-flex; align-items: center; color: var(--v2-brand-ink, var(--accent-ink)); font-weight: 600; font-size: 14px; }
 </style>

@@ -227,7 +227,7 @@
     padding: var(--s-5) var(--s-5) var(--s-4);
     border-bottom: 1px solid var(--line);
   }
-  .kh-head h2 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.02em; }
+  .kh-head h2 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-lg); font-weight: 600; letter-spacing: -.008em; }
   .kh-head :global(svg) { color: var(--cwc-cobalt-2); }
   .kh-close {
     appearance: none; width: 34px; height: 34px; border-radius: var(--r-md);

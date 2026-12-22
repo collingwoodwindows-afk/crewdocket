@@ -804,7 +804,7 @@
   /* The business's monogram — see QuotePublic. */
   .doc-mark {
     width: 52px; height: 52px;
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     background: var(--accent-solid);
     position: relative;
     flex-shrink: 0;
@@ -821,7 +821,7 @@
     font-family: var(--font-display);
     font-weight: 600;
     font-size: var(--t-lg);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     margin: 0;
   }
   .doc-co-tag  { font-size: var(--t-xs); color: var(--ink-2); margin: 3px 0 0; }
@@ -835,7 +835,7 @@
     font-size: var(--t-lg);
     font-weight: 600;
     margin: 4px 0 2px;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum", "ss01", "ss03";
     color: var(--ink-0);
@@ -893,7 +893,7 @@
     margin: 0;
     font-size: var(--t-sm);
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .doc-receipt-sub {
@@ -919,7 +919,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     margin: 0 0 4px;
     color: var(--ink-0);
   }
@@ -947,7 +947,7 @@
     font-family: var(--font-display);
     font-size: var(--t-3xl);
     font-weight: 600;
-    letter-spacing: -0.035em;
+    letter-spacing: -.008em;
     line-height: 1;
     margin: 0;
     color: var(--ink-0);
@@ -1050,7 +1050,7 @@
     color: var(--ink-0);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum", "ss01", "ss03";
   }
@@ -1135,8 +1135,8 @@
     background: var(--panel-2-fill);
   }
   /* Pay-by-card CTA — the primary money action when a Stripe link exists.
-     --accent-solid (not --cwc-cobalt): white-on-#059669 clears AA at 5.17:1,
-     white-on-#059669 does not. Solid fill, 1px inner top-light, no halo. */
+     --accent-solid (not --cwc-cobalt): white-on-var(--accent) clears AA at 5.17:1,
+     white-on-var(--accent) does not. Solid fill, 1px inner top-light, no halo. */
   .doc-pay-cta {
     display: flex;
     flex-direction: column;
@@ -1160,7 +1160,7 @@
      The colour step is the whole affordance. */
   .doc-pay-cta:hover { background: var(--accent-solid-hover); }
   .doc-pay-cta:active { background: var(--accent-solid-press); transform: none; }
-  .dpc-cta-main { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-md); font-weight: 600; letter-spacing: -0.01em; }
+  .dpc-cta-main { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-md); font-weight: 600; letter-spacing: -.008em; }
   .dpc-cta-sub { font-size: var(--t-label); font-weight: 500; opacity: 0.88; }
   /* Print-only: a live link is useless on paper, so the URL is spelled out
      under the button when the document is printed. */
@@ -1204,7 +1204,7 @@
     font-weight: 600;
     color: var(--ink-0);
     margin: 4px 0;
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     overflow-wrap: anywhere;
   }
   /* The e-transfer address is the single most transcription-critical string
@@ -1215,7 +1215,7 @@
     font-size: var(--t-sm);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum", "ss01", "ss03";
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     font-weight: 600;
     line-height: 1.35;
   }
@@ -1493,8 +1493,8 @@
        the pane bars ask for exact colour and degrade to an empty outline. */
     .doc-mark {
       background: #fff !important;
-      border: 1.5px solid #065F46 !important;
-      color: #065F46 !important;
+      border: 1.5px solid var(--accent-ink) !important;
+      color: var(--accent-ink) !important;
     }
     /* Money stays cobalt-ink; the rest is black. */
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }
@@ -1587,7 +1587,7 @@
   }
   .doc-signoff { padding-top: var(--s-4); margin-top: var(--s-3); border-top: 1px solid var(--line); break-inside: avoid; }
   .so-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .so-img { max-width: 260px; max-height: 96px; background: #fff; border-radius: 10px; padding: 8px 14px; }
+  .so-img { max-width: 260px; max-height: 96px; background: #fff; border-radius: var(--r-lg); padding: 8px 14px; }
   .so-fig figcaption { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
 
   /* ── The one action, under the thumb ──────────────────────────────────

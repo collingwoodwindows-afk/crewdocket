@@ -774,7 +774,7 @@
   }
   .cmp-col:first-child { border-left: none; padding-left: 0; }
   .cmp-label { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); text-transform: none; letter-spacing: 0.01em; }
-  .cmp-val   { font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.02em; color: var(--ink-0); white-space: nowrap; }
+  .cmp-val   { font-size: var(--t-xl); font-weight: 600; letter-spacing: -.008em; color: var(--ink-0); white-space: nowrap; }
   .cmp-val[data-muted] { color: var(--ink-2); }
   .cmp-val[data-tone="green"] { color: var(--ink-1); }
   .cmp-val[data-tone="red"] { color: var(--ink-0); font-weight: 600; }
@@ -799,7 +799,7 @@
   .ms:first-child { border-left: none; padding-left: 0; }
   .ms-l { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); letter-spacing: 0.01em; }
   /* CARBON: ink-first numbers — the label (and a 5px dot) carries the meaning. */
-  .ms-v { font-size: var(--t-md); font-weight: 600; color: var(--ink-0); letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ms-v { font-size: var(--t-md); font-weight: 600; color: var(--ink-0); letter-spacing: -.008em; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ms-s { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); }
   .ms-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: var(--ink-4); }
   .ms-dot[data-tone="green"] { background: var(--green); }

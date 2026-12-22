@@ -311,7 +311,7 @@
     font-family: var(--font-display);
     font-size: var(--t-2xl);
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     margin: 0;
   }
@@ -397,7 +397,7 @@
   }
   .cmp-replied {
     font-size: var(--t-md); font-weight: 600; color: var(--ink-0);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
   }
   .cmp-replied-l { font-size: var(--t-xs); color: var(--ink-3); }
   .cmp-sent {

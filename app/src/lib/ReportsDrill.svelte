@@ -1206,7 +1206,7 @@
     font-size: var(--t-label);
     font-weight: 600;
     padding: 7px 12px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     cursor: pointer;
     white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
@@ -1292,7 +1292,7 @@
   .foot-line strong {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .fl-sub { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); }
@@ -1343,7 +1343,7 @@
   .pl-foot .pl-amt {
     font-family: var(--font-display);
     font-size: var(--t-md);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
 
@@ -1373,7 +1373,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
@@ -1491,7 +1491,7 @@
   .tax-kv dd.strong {
     font-family: var(--font-display);
     font-size: var(--t-md);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
 

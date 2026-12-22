@@ -1271,7 +1271,7 @@
     font-size: var(--t-md);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1419,7 +1419,7 @@
     font-size: var(--t-xl);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
   }
@@ -1621,7 +1621,7 @@
     font-size: var(--t-md);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     line-height: 1.3;
   }
   .ai-offline-head .ai-row-dot { margin-top: 8px; }
@@ -1643,7 +1643,7 @@
     font-weight: 600;
     color: var(--ink-0);
     margin: 0;
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     line-height: 1.35;
   }
   .ai-empty-sub {
@@ -1671,7 +1671,7 @@
   }
   .ai-bubble p { margin: 0; }
   .ai-bubble p + p { margin-top: 6px; }
-  /* --accent-solid, not --accent: white type on #059669 measures 3.68:1. */
+  /* --accent-solid, not --accent: white type on var(--accent) measures 3.68:1. */
   .ai-bubble.out {
     background: var(--accent-solid);
     border-color: transparent;

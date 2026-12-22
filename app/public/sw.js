@@ -136,14 +136,8 @@ const PRECACHE = [
 // immutable by construction: a future Geist release lands on a new path and
 // can never collide with a cached copy of the old one.
 const FONT_PRECACHE = [
-  '/fonts/instrument-sans-v4-latin.woff2',
-  '/fonts/instrument-sans-v4-latin-ext.woff2',
-  '/fonts/geist-mono-v6-latin.woff2',
-  '/fonts/geist-mono-v6-latin-ext.woff2',
-  '/v2/fonts/instrument-sans-v4-latin.woff2',
-  '/v2/fonts/instrument-sans-v4-latin-ext.woff2',
-  '/v2/fonts/geist-mono-v6-latin.woff2',
-  '/v2/fonts/geist-mono-v6-latin-ext.woff2',
+  '/fonts/atkinson-next-docket-latin.woff2',
+  '/fonts/atkinson-next-latin-ext.woff2',
 ];
 
 // ─── WHY THE SHELL ALONE WAS NOT ENOUGH ───────────────────────────────

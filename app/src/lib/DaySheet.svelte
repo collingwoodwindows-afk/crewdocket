@@ -1650,7 +1650,7 @@
     margin: 4px 0 0;
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .ds-date {
@@ -1888,7 +1888,7 @@
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     min-width: 68px;
     text-align: right;
     white-space: nowrap;

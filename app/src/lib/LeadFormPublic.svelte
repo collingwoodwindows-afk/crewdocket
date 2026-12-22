@@ -370,45 +370,45 @@
   /* The quote's monogram (QuotePublic .doc-mark), a size down for a form. */
   .lf-mark {
     width: 44px; height: 44px; flex-shrink: 0;
-    border-radius: 9px;
+    border-radius: var(--r-lg);
     background: var(--accent-solid);
     box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid; place-items: center;
     color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.02em;
   }
-  .lf-biz { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -0.015em; }
+  .lf-biz { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; color: var(--ink-0); letter-spacing: -.008em; }
   .lf-contact { margin: 4px 0 0; font-size: var(--t-sm); color: var(--ink-3); }
   .lf-contact a { color: inherit; text-decoration: none; }
   .lf-contact a:hover { color: var(--ink-1); }
-  .lf-title { margin: 0; font-family: var(--font-display); font-size: var(--t-xl, 22px); font-weight: 600; color: var(--ink-0); letter-spacing: -0.02em; }
+  .lf-title { margin: 0; font-family: var(--font-display); font-size: var(--t-xl, 22px); font-weight: 600; color: var(--ink-0); letter-spacing: -.008em; }
   .lf-lead { margin: 8px 0 0; font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
   .lf-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-5); }
-  .lf-friend { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(15, 23, 42, 0.036); font-size: var(--t-sm); color: var(--ink-1); display: flex; gap: 8px; align-items: baseline; }
+  .lf-friend { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--r-lg); border: 1px solid var(--line-2); background: rgba(15, 23, 42, 0.036); font-size: var(--t-sm); color: var(--ink-1); display: flex; gap: 8px; align-items: baseline; }
   .lf-friend b { color: var(--ink-0); }
   .lf-site { display: grid; gap: 12px; padding: 4px 0 20px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
   .lf-site-tag { margin: 0; font-size: var(--t-md, 17px); font-weight: 600; color: var(--ink-0); line-height: 1.35; }
   .lf-site-area { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }
   .lf-site-about { margin: 0; font-size: var(--t-sm); color: var(--ink-1); line-height: 1.6; }
-  .lf-site-svcs { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .lf-site-svcs { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
   .lf-site-svcs li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: var(--t-sm); color: var(--ink-1); }
   .lf-site-svcs li + li { border-top: 1px solid var(--line); }
-  .lf-site-svcs b { font-weight: 650; color: var(--ink-0); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lf-site-svcs b { font-weight: 600; color: var(--ink-0); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .lf-site-quoted { font-style: normal; color: var(--ink-3); white-space: nowrap; font-size: var(--t-xs); align-self: center; }
   .lf-site-fine { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
   .lf-site-acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .lf-site-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--r-lg);
     border: 1px solid var(--line-2); background: rgba(15, 23, 42, 0.048); color: var(--ink-0); font: inherit; font-size: var(--t-sm); font-weight: 600; text-decoration: none; cursor: pointer;
   }
   .lf-site-btn.primary { background: var(--accent-solid); border-color: transparent; color: #fff; flex: 1 1 100%; }
   .lf-set { border: 0; margin: 0; padding: 0; }
-  .lf-est { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(15, 23, 42, 0.024); }
+  .lf-est { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: rgba(15, 23, 42, 0.024); }
   .lf-est-svc { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   .lf-est-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
   .lf-est-top b { font-size: var(--t-sm); color: var(--ink-0); }
-  .lf-est-amt { font-weight: 650; color: var(--ink-0); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lf-est-amt { font-weight: 600; color: var(--ink-0); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .lf-est-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-  .lf-est-opt { appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600; min-height: 40px; padding: 0 12px; border-radius: 999px;
+  .lf-est-opt { appearance: none; font: inherit; font-size: var(--t-sm); font-weight: 600; min-height: 40px; padding: 0 12px; border-radius: var(--r-pill);
     border: 1px solid var(--line-2); background: transparent; color: var(--ink-1); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   .lf-est-opt small { font-weight: 500; color: var(--ink-3); }
   .lf-est-opt.on { border-color: var(--accent-edge, var(--accent-solid)); background: color-mix(in srgb, var(--accent-solid) 14%, transparent); color: var(--ink-0); }
@@ -417,7 +417,7 @@
   .lf-est-in { max-width: 120px; font-size: 16px; }
   .lf-est-total { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
   .lf-est-total span { font-size: var(--t-sm); color: var(--ink-2); font-weight: 600; }
-  .lf-est-total b { font-size: 24px; font-weight: 700; color: var(--ink-0); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .lf-est-total b { font-size: 24px; font-weight: 700; color: var(--ink-0); letter-spacing: -.008em; font-variant-numeric: tabular-nums; }
   .lf-est-total small { grid-column: 1 / -1; text-align: right; font-size: var(--t-xs); color: var(--ink-3); }
   .lf-est-fine { margin: 0; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
   .lf-label { display: block; font-size: var(--t-xs, 12px); font-weight: 600; color: var(--ink-2); margin-bottom: 6px; letter-spacing: 0.01em; }
@@ -426,7 +426,7 @@
   .lf-chip {
     appearance: none; font: inherit; font-size: var(--t-sm); min-height: 40px; padding: 8px 14px;
     display: inline-flex; align-items: center; gap: 6px;
-    color: var(--ink-1); background: rgba(15, 23, 42, 0.036); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer;
+    color: var(--ink-1); background: rgba(15, 23, 42, 0.036); border: 1px solid var(--line-2); border-radius: var(--r-pill); cursor: pointer;
   }
   .lf-chip:hover { border-color: var(--line-3); }
   .lf-chip.on { color: var(--ink-0); border-color: var(--accent-solid); background: color-mix(in srgb, var(--accent-solid) 16%, transparent); }
@@ -451,7 +451,7 @@
   .lf-send:disabled { opacity: 0.6; cursor: default; }
   .lf-fine { margin: 0; font-size: var(--t-xs, 12px); color: var(--ink-3); text-align: center; }
   .lf-done { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--s-4) 0; }
-  .lf-done-mark { width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--good, #30a46c); margin-bottom: var(--s-3); }
+  .lf-done-mark { width: 44px; height: 44px; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--good, #30a46c); margin-bottom: var(--s-3); }
   .lf-recap { margin: var(--s-5) 0 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line); width: 100%; display: grid; gap: 10px; text-align: left; }
   .lf-recap div { display: grid; gap: 2px; }
   .lf-recap dt { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; }

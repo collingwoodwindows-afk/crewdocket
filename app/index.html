@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#F6F8FA" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#12182B" />
+    <meta name="color-scheme" content="light" />
     <!-- `apple-` prefix for iOS, unprefixed for Android/Chrome (the prefixed
          form is deprecated there and logs a console warning). Both needed. -->
     <meta name="mobile-web-app-capable" content="yes" />
@@ -18,189 +18,19 @@
          baked into the installed app: a phone that installed it as "CWC Pro"
          keeps that name until the app is removed and re-added. -->
     <title>CrewDocket</title>
-    <!-- ─── Typeface — owned, not rented ───────────────────────────────────
-         Geist ships from THIS origin, out of v2/public/fonts/. It used to be
-         ten static instances fetched from fonts.googleapis.com, which had
-         three consequences, in rising order of seriousness:
-
-         1. First paint used the system fallback and then reflowed every line
-            once Google answered. The first second is the strongest quality
-            impression the product ever makes and we were spending it on a
-            visible relayout.
-         2. Every tracking value in app.css is tuned to Geist's advance widths
-            (h1 -0.03em, .hero-num -0.035em, .cb-money -0.045em). Those are
-            actively WRONG on Segoe UI or SF — a -0.045em display number in
-            Segoe collides its own glyphs — so the pre-swap paint wasn't just
-            "a different font", it was a broken one.
-         3. Worst: sw.js can only precache same-origin paths, so an INSTALLED
-            PWA on a no-signal driveway — this product's primary field
-            condition — rendered the entire app in the system fallback
-            PERMANENTLY. Not for 300ms. Forever.
-
-         Now: two variable WOFF2 files per family (latin + latin-ext), 84 KB
-         total for all four, versus ten static instances before. One file
-         covers wght 100..900, so the CARBON 450 rung is finally loadable —
-         it never was, because only 400/500/600/700 were requested.
-
-         Preload covers the SANS `latin` file only — one link, 29,400 B.
-         latin-ext is declared and cached but never preloaded: it exists for
-         the occasional accented surname outside latin-1 and is not worth
-         31 KB on every cold start.
-
-         THE MONO PRELOAD IS GONE, DELIBERATELY. It was 23,128 B fetched at
-         the browser's HIGHEST priority, on the same connection as the
-         render-blocking stylesheet and the entry chunk, for a face that lays
-         out ZERO glyphs before sign-in — the first screen is the login card
-         and nothing on it is mono (its one `tabular-nums` is a feature of
-         the sans). The @font-face below is untouched: the browser fetches
-         the file the moment the first mono glyph is laid out, which is
-         inside the authed app. If that one-time swap ever reads badly on a
-         money figure, the fix is a metric-matched mono fallback in the
-         `src` — this file already does exactly that, below — and NOT
-         restoring the preload.
-
-         `crossorigin` is REQUIRED even though these are same-origin — font
-         fetches are always CORS-mode, and without it the preload is discarded
-         and the file downloads twice.
-
-         LICENCE: Geist and Geist Mono are "The Geist Project Authors"
-         (github.com/vercel/geist-font), SIL Open Font License 1.1 —
-         redistribution alongside this app is exactly what the OFL permits,
-         provided the licence travels with the binaries. It does:
-         v2/public/fonts/OFL.txt, which ships to /fonts/OFL.txt. Both families
-         carry byte-identical licence text, so one copy covers both. These
-         binaries are the Google Fonts builds (Geist v5, Geist Mono v6) — the
-         same files this app was already fetching at runtime, so nothing about
-         the rendering changed, only where it comes from. Filenames carry the
-         upstream version, so a future update lands on a NEW path and can
-         never be served stale out of a cache. -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-sans-v4-latin.woff2" />
+    <!-- Typeface: Atkinson Hyperlegible Next, made to be read at arm's length.
+         Served from here so an installed app has it with no signal. Declared in
+         the head, not app.css, so it is found on the first pass of the parser.
+         The fallback faces are local fonts re-scaled to the same width and line
+         box, so nothing moves when the real file lands. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/atkinson-next-docket-latin.woff2" />
     <style>
-      /* Declared HERE and not in app.css on purpose: app.css ships inside the
-         JS bundle, so a @font-face living there isn't discovered until the
-         module graph has parsed — which is the exact delay this whole change
-         exists to remove. In the document head it is discovered on the first
-         pass of the parser. */
-      @font-face {
-        font-family: 'Instrument Sans';
-        font-style: normal;
-        font-weight: 400 700;
-        font-display: swap;
-        src: url(/fonts/instrument-sans-v4-latin.woff2) format('woff2');
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-      }
-      @font-face {
-        font-family: 'Instrument Sans';
-        font-style: normal;
-        font-weight: 400 700;
-        font-display: swap;
-        src: url(/fonts/instrument-sans-v4-latin-ext.woff2) format('woff2');
-        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-      }
-      @font-face {
-        font-family: 'Geist Mono';
-        font-style: normal;
-        font-weight: 100 900;
-        font-display: swap;
-        src: url(/fonts/geist-mono-v6-latin.woff2) format('woff2');
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-      }
-      @font-face {
-        font-family: 'Geist Mono';
-        font-style: normal;
-        font-weight: 100 900;
-        font-display: swap;
-        src: url(/fonts/geist-mono-v6-latin-ext.woff2) format('woff2');
-        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-      }
-
-      /* ─── The invisible swap ───
-         `font-display: swap` means the very first visit paints in a system
-         font for a beat. These three faces make that beat cost ZERO layout:
-         each one is a local system font re-scaled so its line box and its
-         average advance width match Geist exactly, so when the real file
-         lands nothing moves.
-
-         The numbers are derived, not eyeballed. Geist: unitsPerEm 1000,
-         hhea ascent 1005, descent -295, lineGap 0, letter-frequency-weighted
-         average advance 467/1000 (Geist Mono 600/1000). Then, per face:
-           size-adjust      = (467/1000) / (fallbackAvg / fallbackUpm)
-           ascent-override  = 1005 / (1000 × size-adjust)
-           descent-override =  295 / (1000 × size-adjust)
-         Fallback metrics are the published @capsizecss/metrics values.
-
-         Two sans faces rather than one because SF is the outlier: its average
-         advance is 853/2048 (0.4165) while Segoe UI (908), Roboto (911) and
-         Arial (913) all sit within 0.6% of each other at ~0.444. One
-         size-adjust cannot serve both — 6.6% of line width is a visible jump.
-
-         Every `src` is `local()` only: nothing here is ever downloaded. If a
-         name doesn't resolve on a given platform the whole face is skipped
-         and the stack simply falls through to the plain system font — i.e.
-         exactly the behaviour before this change. There is no failure mode
-         worse than the status quo. (Confirmed: on Windows the Apple face
-         reports status "error" and costs nothing.)
-
-         MEASURED, Chrome/Windows, 14px, "Sample text 1,234.50":
-           Geist               135.23px, line box 18
-           'Geist Fallback'    134.22px, line box 18   −0.75%
-           bare Segoe UI       127.83px, line box 19   −5.47%
-         So the swap goes from "every line moves 5.5% sideways and 1px down"
-         to "nothing moves vertically, 1px of width over twenty characters".
-         The Apple face's numbers are UNVERIFIED ON DEVICE — no iPhone or Mac
-         was available to this pass, and the local() PostScript names it asks
-         for are the part most likely not to resolve. Worst case it is inert. */
-      @font-face {
-        /* macOS / iOS — San Francisco. size-adjust 112.12% */
-        font-family: 'Geist Fallback Apple';
-        font-style: normal;
-        font-weight: 100 900;
-        src: local('SFProText-Regular'), local('.SFNS-Regular'), local('.SFNSText-Regular');
-        size-adjust: 112.12%;
-        ascent-override: 89.63%;
-        descent-override: 26.31%;
-        line-gap-override: 0%;
-      }
-      @font-face {
-        /* Windows / Android / everything else. size-adjust 105.02% is the mean
-           of Segoe UI, Roboto and Arial — each within 0.3% of it. */
-        font-family: 'Geist Fallback';
-        font-style: normal;
-        font-weight: 100 900;
-        src: local('Segoe UI'), local('Roboto'), local('Arial'), local('Helvetica');
-        size-adjust: 105.02%;
-        ascent-override: 95.69%;
-        descent-override: 28.09%;
-        line-gap-override: 0%;
-      }
-      @font-face {
-        /* Money + technical readouts. Geist Mono is a 0.6 em advance, as are
-           SF Mono, Menlo and Roboto Mono — so on both phone platforms, which
-           is where this actually gets read, the width adjustment is a
-           rounding error and only the line box needs correcting.
-
-           MEASURED, Chrome/Windows, 14px, "Sample text 1,234.50":
-             Geist Mono            168.00px, line box 18
-             this face (Cascadia)  163.95px, line box 18   −2.41%
-             bare `monospace`      153.95px, line box 17   −8.36%
-           Cascadia Mono is 0.586, not the 0.6 the others share, so Windows
-           desktop keeps a 2.4% width error during the swap — three and a half
-           times better than the −8.4% and the 1px line-box jump you get with
-           no face at all, which is what Windows falls to otherwise.
-
-           Consolas is deliberately absent (it IS that −8.4% case). Courier New
-           is absent despite being width-EXACT (measured 168.03px): it is a
-           slab, and a slab flashing through the money column reads as a
-           different product, which is a worse trade than 4px of width. */
-        font-family: 'Geist Mono Fallback';
-        font-style: normal;
-        font-weight: 100 900;
-        src: local('SFMono-Regular'), local('Menlo'), local('Cascadia Mono'), local('Roboto Mono');
-        size-adjust: 99.98%;
-        ascent-override: 100.52%;
-        descent-override: 29.5%;
-        line-gap-override: 0%;
-      }
+      @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/atkinson-next-docket-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/atkinson-next-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: 'Atkinson Fallback'; font-weight: 100 900; src: local('SFProText-Regular'), local('.SFNS-Regular'), local('.SFNSText-Regular'); size-adjust: 114.5%; ascent-override: 85.9%; descent-override: 27.6%; line-gap-override: 0%; }
+      @font-face { font-family: 'Atkinson Fallback'; font-weight: 100 900; src: local('Segoe UI'), local('Roboto'), local('Arial'), local('Helvetica'); size-adjust: 107.3%; ascent-override: 91.7%; descent-override: 29.5%; line-gap-override: 0%; }
     </style>
     <style>
       /* ─── Boot paint ───
@@ -219,13 +49,13 @@
          Values are CARBON literals on purpose: the tokens live in app.css and
          a literal here can never depend on it having arrived. */
       html {
-        background-color: #F6F8FA;
+        background-color: #E9ECF1;
         color-scheme: light;
         -webkit-text-size-adjust: 100%;
       }
       html, body { margin: 0; min-height: 100%; }
       body {
-        background-color: #F6F8FA;
+        background-color: #E9ECF1;
         color: rgba(15, 23, 42, 0.864);
         overscroll-behavior-y: none;
       }
@@ -240,7 +70,7 @@
         height: 7px;
         margin: -3.5px 0 0 -3.5px;
         border-radius: 50%;
-        background: #059669;
+        background: #2A3FD0;
         animation: cwc-boot 1.6s ease-in-out infinite;
       }
       @keyframes cwc-boot { 0%, 100% { opacity: 1 } 50% { opacity: 0.28 } }
@@ -268,8 +98,8 @@
          commit. Check: a 375px geometry diff of placeholder vs mounted card —
          zero on all 13 boxes the day this landed. */
       .cwcp-shell, .cwcp-page {
-        font-family: 'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-        background: #F6F8FA;
+        font-family: 'Atkinson Hyperlegible Next', 'Atkinson Fallback', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        background: #E9ECF1;
         /* body's own line-height, so every inherited line box in the picture
            is the one the real card gets. MEASURED: the card inherits 1.45. */
         line-height: 1.45;
@@ -278,13 +108,6 @@
         box-sizing: border-box;
       }
       .cwcp-shell *, .cwcp-page * { box-sizing: border-box; }
-      /* Same light as app.css .auth-glow, so the first frame matches. */
-      .cwcp-shell { position: relative; isolation: isolate; }
-      .cwcp-shell::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-        background: radial-gradient(55% 42% at 50% 0%, rgba(5, 150, 105,0.22), transparent 72%), radial-gradient(30% 28% at 18% 8%, rgba(99,102,241,0.10), transparent 70%), radial-gradient(30% 28% at 82% 10%, rgba(56,189,248,0.07), transparent 70%); }
-      .cwcp-shell::after { content: ''; position: absolute; inset: 0 0 35%; z-index: -1; pointer-events: none;
-        background: linear-gradient(to right, rgba(15, 23, 42, 0.048) 1px, transparent 1px) 50% 0 / 80px 80px, linear-gradient(to bottom, rgba(15, 23, 42, 0.048) 1px, transparent 1px) 50% 0 / 80px 80px;
-        -webkit-mask-image: radial-gradient(60% 60% at 50% 0%, #000 15%, transparent 78%); mask-image: radial-gradient(60% 60% at 50% 0%, #000 15%, transparent 78%); }
       .cwcp-shell {
         display: flex;
         align-items: center;
@@ -299,18 +122,10 @@
         position: relative;
         background: #FFFFFF;
         border: 1px solid rgba(15, 23, 42, 0.132);
-        border-radius: var(--r-xl, 14px);
+        border-radius: var(--r-xl, 6px);
         padding: var(--s-6, 28px) var(--s-5, 20px) var(--s-5, 20px);
         box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06), 0 32px 80px rgba(15, 23, 42, 0.11);
         overflow: hidden;
-      }
-      /* The one flat cobalt rail, same 56x2 as the card it stands in for. */
-      .cwcp-card::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0;
-        width: 56px; height: 2px;
-        background: #059669;
       }
       /* Pure geometry — no business string is spelled out anywhere in this
          picture, so a white-labelled build paints nothing that isn't its own.
@@ -337,7 +152,7 @@
         font-weight: 600;
         line-height: 1;
         letter-spacing: -0.02em;
-        color: #0F172A;
+        color: #12182B;
       }
       /* Reserved, never written: the real sub-line names the workspace, which
          only business.js knows. One line of air so the form does not climb
@@ -367,7 +182,7 @@
         align-items: center;
         font-size: var(--t-xs, 11px);
         font-weight: 600;
-        color: #059669;
+        color: #2A3FD0;
         white-space: nowrap;
         max-width: 55%;
         overflow: hidden;
@@ -394,7 +209,7 @@
         width: 6px; height: 6px;
         margin-top: 6px;
         border-radius: 50%;
-        background: #B7791F;
+        background: #9A5600;
         flex: none;
       }
       /* 16px, so iOS does not zoom the viewport on focus; 44px, so a gloved
@@ -403,10 +218,10 @@
         width: 100%;
         min-height: 44px;
         padding: 12px 14px;
-        background: #F1F5F9;
+        background: #F5F6F9;
         border: 1px solid rgba(15, 23, 42, 0.084);
-        border-radius: var(--r-md, 10px);
-        color: #0F172A;
+        border-radius: var(--r-md, 4px);
+        color: #12182B;
         font-family: inherit;
         font-size: 16px;
         line-height: 1.45;
@@ -423,10 +238,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #059669;
+        background: #2A3FD0;
         color: #fff;
         border: 1px solid transparent;
-        border-radius: var(--r-md, 10px);
+        border-radius: var(--r-md, 4px);
         font-family: inherit;
         font-size: var(--t-base, 14px);
         font-weight: 600;
@@ -472,7 +287,7 @@
         padding: var(--s-4, 16px) var(--s-4, 16px) var(--s-8, 48px);
       }
       .cwcp-band { height: 176px; border-bottom: 1px solid rgba(15, 23, 42, 0.084); }
-      .cwcp-blk { background: #FFFFFF; border-radius: var(--r-xl, 14px); }
+      .cwcp-blk { background: #FFFFFF; border-radius: var(--r-xl, 6px); }
     </style>
     <meta name="description" content="Your quote or invoice, ready to view." />
     <!-- Link unfurl for customer share links. One deployment serves every

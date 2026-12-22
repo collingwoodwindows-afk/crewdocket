@@ -1521,7 +1521,7 @@
      the quote, the invoice and the proposal bundle. */
   .doc-mark {
     width: 52px; height: 52px;
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     background: var(--accent-solid);
     position: relative;
     flex-shrink: 0;
@@ -1538,7 +1538,7 @@
     font-family: var(--font-display);
     font-weight: 600;
     font-size: var(--t-lg);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     margin: 0;
   }
   .doc-co-tag  { font-size: var(--t-xs); color: var(--ink-2); margin: 3px 0 0; }
@@ -1551,7 +1551,7 @@
     font-size: var(--t-lg);
     font-weight: 600;
     margin: 4px 0 2px;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum", "ss01", "ss03";
     color: var(--ink-0);
@@ -1577,9 +1577,9 @@
     background: currentColor;
     flex-shrink: 0;
   }
-  .doc-stamp[data-stage="draft"]    { color: var(--cwc-cobalt-2); background: rgba(5, 150, 105,0.10); border: 1px solid rgba(5, 150, 105,0.28); }
-  .doc-stamp[data-stage="sent"]     { color: var(--cwc-cobalt-2); background: rgba(5, 150, 105,0.10); border: 1px solid rgba(5, 150, 105,0.28); }
-  .doc-stamp[data-stage="viewed"]   { color: var(--cwc-cobalt-2); background: rgba(5, 150, 105,0.10); border: 1px solid rgba(5, 150, 105,0.28); }
+  .doc-stamp[data-stage="draft"]    { color: var(--cwc-cobalt-2); background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
+  .doc-stamp[data-stage="sent"]     { color: var(--cwc-cobalt-2); background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
+  .doc-stamp[data-stage="viewed"]   { color: var(--cwc-cobalt-2); background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
   .doc-stamp[data-stage="accepted"] { color: var(--green); background: rgba(76,183,130,0.10); border: 1px solid rgba(76,183,130,0.30); }
   .doc-stamp[data-stage="declined"] { color: var(--negative); background: rgba(221,122,110,0.10); border: 1px solid rgba(221,122,110,0.30); }
   .doc-stamp[data-stage="expired"]  { color: var(--ink-3); background: rgba(15, 23, 42, 0.06); border: 1px solid var(--line); }
@@ -1598,7 +1598,7 @@
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     margin: 0 0 4px;
     color: var(--ink-0);
   }
@@ -1621,7 +1621,7 @@
     font-family: var(--font-display);
     font-size: var(--t-3xl);
     font-weight: 600;
-    letter-spacing: -0.035em;
+    letter-spacing: -.008em;
     line-height: 1;
     margin: 0;
     color: var(--ink-0);
@@ -1700,7 +1700,7 @@
     font-size: var(--t-md);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     white-space: nowrap;
@@ -1870,7 +1870,7 @@
     color: var(--ink-0);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum", "ss01", "ss03";
   }
@@ -1967,7 +1967,7 @@
      colour step is the affordance. */
   .doc-accept-cta:hover { background: var(--accent-solid-hover); }
   .doc-accept-cta:active { background: var(--accent-solid-press); transform: none; }
-  .dac-main { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-md); font-weight: 600; letter-spacing: -0.01em; }
+  .dac-main { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-md); font-weight: 600; letter-spacing: -.008em; }
   .dac-sub  { font-size: var(--t-label); font-weight: 500; opacity: 0.88; overflow-wrap: anywhere; }
 
   .doc-accept-alt { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-3); }
@@ -2114,7 +2114,7 @@
     border-radius: var(--r-md, 10px); border: 1px solid var(--line-2); background: transparent; color: var(--ink-1); cursor: pointer;
   }
   .dacc-day .dd-wd { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; }
-  .dacc-day .dd-md { font-size: var(--t-sm); font-weight: 650; }
+  .dacc-day .dd-md { font-size: var(--t-sm); font-weight: 600; }
   .dacc-day.sel { border-color: var(--accent); background: var(--accent-fill); color: var(--ink-0); }
   .dacc-day.sel .dd-wd { color: var(--ink-1); }
   .dacc-hidden { display: none; }
@@ -2191,7 +2191,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .dacc-done-sub { margin: 0 0 var(--s-4); font-size: var(--t-sm); color: var(--ink-2); line-height: 1.55; max-width: 46ch; }
@@ -2430,8 +2430,8 @@
 
     .doc-mark {
       background: #fff !important;
-      border: 1.5px solid #065F46 !important;
-      color: #065F46 !important;
+      border: 1.5px solid var(--accent-ink) !important;
+      color: var(--accent-ink) !important;
     }
     .doc-co-name, .doc-name, .doc-desc { color: #111 !important; }
     .doc-amount, .doc-grand span:last-child, .doc-dep-row span:last-child { color: #0a4ea0 !important; }

@@ -1112,7 +1112,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     line-height: 1.25;
     margin: 0;

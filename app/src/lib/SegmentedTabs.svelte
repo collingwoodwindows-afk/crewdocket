@@ -181,134 +181,15 @@
 </div>
 
 <style>
-  /* Underline-style tabs — pro pattern (Linear, Stripe, Notion). No more
-     filled pill backgrounds for the active state. Just a 2px underline
-     that slides between tabs. Hairline rule below the row separates tabs
-     from content. */
-  .seg {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    padding: 0;
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    isolation: isolate;
-  }
-  /* Active-tab indicator — CARBON: one solid cobalt underline, no glow.
-     The slide between tabs is the life; the color states the selection.
-     --accent, not --cwc-cobalt-2: this underline sits inches from the
-     row-hover rail (app.css, --accent) and a Panel tone seam, and the three
-     were three different blues. cobalt-2 is the focus ring's step. */
-  /* THE UNDERLINE MOVES ON THE COMPOSITOR NOW.
-     It used to be `left: Npx; width: Npx` written inline and transitioned —
-     two layout-triggering properties animated for 220ms on a bar that a
-     ResizeObserver is also re-measuring. Every frame of every tab change
-     re-laid-out the strip. Worse, the strip is `overflow-x: auto` on phones
-     and `left` resolves against the CONTENT box while the measurement was
-     taken from the VISIBLE box, so scrolling the tab rail detached the
-     underline from its tab by exactly scrollLeft (see reposition()).
-     The element is now a fixed 1px bar parked at left:0 and driven purely by
-     `transform: translateX(x) scaleX(w)` — translate carries the position,
-     scaleX carries the width, and both are compositor properties, so the
-     slide costs no layout at all. transform-origin: left is what makes
-     scaleX(w) mean "w pixels wide" rather than "w pixels wide, centred". */
-  .indicator {
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 1px;
-    height: 2px;
-    transform-origin: left center;
-    background: var(--accent);
-    border: none;
-    border-radius: 2px 2px 0 0;
-    transition:
-      transform var(--d-norm) var(--ease-out),
-      opacity var(--d-fast) var(--ease-out);
-    pointer-events: none;
-  }
-  .tab {
-    appearance: none;
-    position: relative;
-    z-index: 1;
-    background: transparent;
-    border: none;
-    color: var(--ink-3);
-    padding: 10px 14px 12px;
-    border-radius: 0;
-    font: inherit;
-    font-size: var(--t-sm);
-    font-weight: 600;
-    letter-spacing: 0;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: color var(--d-fast) var(--ease-out);
-  }
-  .tab:first-child { padding-left: 0; }
-  .tab:hover { color: var(--ink-1); }
-  .tab[data-active="true"] { color: var(--ink-0); font-weight: 600; }
-  /* Inset ring. The strip becomes `overflow-x: auto` on phones, which clips
-     anything drawn outside the padding box — a 2px-offset outline on the
-     first or last tab was being sliced off exactly where it mattered most.
-     Drawing it inward keeps the full ring visible in the scroller. */
-  .tab:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -2px;
-    border-radius: var(--r-sm);
-  }
-  /* 12.5px type in 10/12 padding lands at ~34px — under the 44px floor on
-     touch. app.css carries a `.tab` rule, but only for viewports ≤720px, so
-     a tablet fell through; this is the component's own guarantee. */
-  @media (hover: none), (any-pointer: coarse) {
-    .tab { min-height: 44px; }
-  }
-  /* THE COUNT CHIP. Same object as FilterBar's `.fb-count`: a small tabular
-     number riding a control. Both were 10px — the one type size in the app
-     with no rung on the ramp, so it alone did not step up on large displays.
-     Both are --t-xs now, and both derive their active fill from --accent
-     instead of freezing rgba(5, 150, 105,…) beside a cobalt-2 label that was
-     a different blue from the fill it sat on. */
-  /* A figure beside the label, one step quieter — not a capsule, and not
-     cobalt when active: the underline already says which tab is chosen, and
-     a lit count beside it said it twice. */
-  .tab-count {
-    font-size: var(--t-xs);
-    color: var(--ink-3);
-    font-weight: 600;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
-  }
-  .tab[data-active="true"] .tab-count { color: var(--ink-2); }
-  /* Mobile — let the tab row scroll horizontally if it can't fit. CleanerDrill
-     has 5 tabs (Overview / Today / All jobs / Pay / Activity) which is tight
-     on a phone. Swipe to reach the right-side tabs instead of squishing them. */
-  @media (max-width: 720px) {
-    .seg {
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .seg::-webkit-scrollbar { display: none; }
-    .tab { scroll-snap-align: start; flex-shrink: 0; }
-  }
-  /* 14px a side put the fifth tab ("Activity") under the scroll fade on a
-     390px phone — a tab you can't read is a tab you don't know exists. */
-  @media (max-width: 480px) {
-    .tab { padding-left: 10px; padding-right: 10px; }
-    .tab:first-child { padding-left: 0; }
-  }
-
-  /* ── Pill variant: a toggle inside a form ── */
-  .seg.pill { display: inline-flex; width: 100%; gap: 4px; padding: 4px; border: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); border-radius: 11px; background: color-mix(in srgb, var(--ink-0) 3%, transparent); }
-  .seg.pill .indicator { display: none; }
-  .seg.pill .tab { flex: 1 1 0; justify-content: center; min-height: 38px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--ink-2); }
-  .seg.pill .tab:first-child { padding-left: 12px; }
-  .seg.pill .tab[data-active="true"] { background: var(--bg-0, #fff); color: var(--ink-0); box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 0 0 1px var(--line-2); }
+  .seg { position: relative; display: flex; gap: 4px; min-width: 0; border-bottom: 1px solid var(--rule-2); }
+  .indicator { position: absolute; bottom: -1px; height: 4px; background: var(--accent); border-radius: 2px 2px 0 0; transition: transform var(--d-norm) var(--ease-out), width var(--d-norm) var(--ease-out); pointer-events: none; }
+  .tab { appearance: none; position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px; background: none; border: 0; font: inherit; font-size: var(--t-base); font-weight: 600; color: var(--ink-soft); white-space: nowrap; cursor: pointer; }
+  @media (hover: hover) { .tab:hover { color: var(--ink); } }
+  .tab[data-active="true"] { color: var(--ink); font-weight: 700; }
+  .tab-count { font-size: var(--t-sm); font-weight: 500; color: var(--ink-soft); }
+  .seg.pill { display: inline-flex; gap: 0; border: 1px solid var(--rule-2); border-radius: var(--r-lg); background: var(--sheet); overflow: hidden; }
+  .seg.pill .indicator { top: 0; bottom: 0; height: auto; background: var(--ink); border-radius: 0; }
+  .seg.pill .tab { min-height: 42px; font-size: var(--t-sm); }
+  .seg.pill .tab[data-active="true"], .seg.pill .tab[data-active="true"] .tab-count { color: #fff; }
+  @media (max-width: 720px) { .tab { min-height: 48px; padding: 0 13px; } .seg.pill .tab { min-height: 44px; } }
 </style>

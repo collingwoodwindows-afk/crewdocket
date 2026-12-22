@@ -792,7 +792,7 @@
       transform: translateX(-50%);
       width: 36px;
       height: 4px;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* scaleX rather than width: a layout property animated on the

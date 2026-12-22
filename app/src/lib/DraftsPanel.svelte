@@ -792,7 +792,7 @@
   .df-tag.is-no { color: var(--ink-3); background: rgba(15, 23, 42, 0.048); border-color: var(--line); }
   .df-tag.is-todo, .df-tag.is-stale { color: var(--ink-1); }
   .df-tag.is-todo::before, .df-tag.is-stale::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--amber); }
-  .df-edited { font-size: var(--t-xs); font-weight: 600; color: var(--cwc-cobalt-2); letter-spacing: 0.04em; }
+  .df-edited { font-size: var(--t-xs); font-weight: 600; color: var(--cwc-cobalt-2); letter-spacing: 0; }
   .df-said { font-size: var(--t-xs); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .df-acts { display: flex; gap: 4px; flex-shrink: 0; }

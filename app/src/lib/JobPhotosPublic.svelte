@@ -74,7 +74,7 @@
   .jp-label { font-size: var(--t-label); color: var(--ink-3); letter-spacing: 0.01em; font-weight: 600; margin: 0 0 var(--s-2); display: flex; gap: 6px; align-items: baseline; }
   .jp-n { font-weight: 500; }
   .jp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-  .jp-tile { appearance: none; border: 0; padding: 0; margin: 0; background: var(--bg-2, #222); border-radius: 8px; overflow: hidden; aspect-ratio: 1; cursor: zoom-in; }
+  .jp-tile { appearance: none; border: 0; padding: 0; margin: 0; background: var(--bg-2, #222); border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 1; cursor: zoom-in; }
   .jp-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .jp-view { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; }
   .jp-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(15, 23, 42, 0.528); cursor: zoom-out; }

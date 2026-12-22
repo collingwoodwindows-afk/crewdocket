@@ -509,7 +509,7 @@
     width: 48px;
     height: 48px;
     background: var(--accent-solid);
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid;
     place-items: center;
@@ -525,14 +525,14 @@
     font-size: var(--t-md);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
   }
   .state-title {
     margin: var(--s-4) 0 0;
     font-family: var(--font-display);
     font-size: var(--t-lg);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .state-msg { margin: 8px 0 0; font-size: var(--t-sm); color: var(--ink-2); max-width: 42ch; line-height: 1.6; }
@@ -598,7 +598,7 @@
     width: 48px;
     height: 48px;
     background: var(--accent-solid);
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     flex-shrink: 0;
     box-shadow: 0 1px 0 rgba(15, 23, 42, 0.264) inset;
     display: grid;
@@ -616,7 +616,7 @@
     font-size: var(--t-md);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
   }
   .brand-tag  { margin: 0; font-size: var(--t-xs); color: var(--ink-3); }
   .print-btn {
@@ -676,7 +676,7 @@
     font-family: var(--font-display);
     font-size: clamp(28px, 5vw, 48px);
     font-weight: 600;
-    letter-spacing: -0.035em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     color: var(--ink-0);
     overflow-wrap: anywhere;
@@ -712,7 +712,7 @@
     font-size: clamp(34px, 7.5vw, 54px);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.04em;
+    letter-spacing: -.008em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum", "ss01", "ss03";
@@ -900,7 +900,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     overflow-wrap: anywhere;
   }
@@ -961,7 +961,7 @@
   }
   .bn-primary:hover { background: var(--accent-solid-hover); }
   .bn-primary:active { background: var(--accent-solid-press); }
-  .bn-main { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-md); font-weight: 600; letter-spacing: -0.01em; }
+  .bn-main { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-md); font-weight: 600; letter-spacing: -.008em; }
   .bn-sub  { font-size: var(--t-label); font-weight: 500; opacity: 0.88; }
   .bn-alt { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
   .bn-btn {
@@ -1041,9 +1041,9 @@
     /* Brand mark drawn with borders so it survives "background graphics off". */
     .brand-mark {
       background: #fff !important;
-      border: 1.5px solid #065F46 !important;
+      border: 1.5px solid var(--accent-ink) !important;
       box-shadow: none !important;
-      color: #065F46 !important;
+      color: var(--accent-ink) !important;
     }
     /* The hero used to print as a grey slab. On paper it becomes an open
        hairline-ruled band — same structure, no ink. */

@@ -1667,7 +1667,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     white-space: nowrap;
     overflow: hidden;
@@ -1750,7 +1750,7 @@
     font-family: var(--font-display);
     font-size: var(--t-md);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
@@ -1910,7 +1910,7 @@
     font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     white-space: nowrap;
@@ -2085,7 +2085,7 @@
     font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     flex-shrink: 0;
@@ -2189,7 +2189,7 @@
     font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     white-space: nowrap;
@@ -2381,7 +2381,7 @@
     font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     white-space: nowrap;

@@ -88,7 +88,7 @@
   .pls-foot .pls-amt {
     font-family: var(--font-display);
     font-size: var(--t-md);
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
 </style>

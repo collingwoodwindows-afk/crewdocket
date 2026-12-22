@@ -810,7 +810,7 @@
     width: 34px;
     height: 34px;
     background: url("/crewdocket-mark.svg") center / contain no-repeat;
-    border-radius: 9px;
+    border-radius: var(--r-lg);
     flex-shrink: 0;
     box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.108), 0 1px 2px rgba(15, 23, 42, 0.08);
   }
@@ -823,11 +823,11 @@
   .brand-cwc {
     font-family: var(--font-display);
     font-size: var(--t-md);
-    font-weight: 650;
+    font-weight: 600;
     color: var(--ink-0);
     /* Tight, as crewdocket.com sets it. The old 0.16em was an all-caps
        logotype's tracking; on mixed case it spaced the word apart. */
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
   }
   /* The product badge: a neutral hairline tag, the same one the sidebar
      wordmark wears. Cobalt is for controls; this is identity. */
@@ -845,7 +845,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
     margin: 0 0 6px;
   }

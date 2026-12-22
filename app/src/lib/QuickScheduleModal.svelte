@@ -716,7 +716,7 @@
   /* CARBON: flat solid primary, no gradient, no glow, no lift.
      --accent-solid, NOT --cwc-cobalt: the brand blue is a rail-and-dot
      colour and only clears ~3.7:1 under a white label. --accent-solid
-     (#059669, 5.17:1) exists for exactly this case, and this button books
+     (var(--accent), 5.17:1) exists for exactly this case, and this button books
      a job — it is not the place to be under AA. */
   .btn-primary {
     appearance: none;
@@ -836,7 +836,7 @@
       transform-origin: center;
       width: 36px;
       height: 4px;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       z-index: 1;

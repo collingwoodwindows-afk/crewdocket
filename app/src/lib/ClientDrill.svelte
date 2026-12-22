@@ -1948,7 +1948,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -.008em;
     line-height: 1.05;
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
@@ -2033,7 +2033,7 @@
   .know-k {
     appearance: none; background: transparent; border: none; cursor: pointer;
     font: inherit; font-size: var(--t-label); font-weight: 600; color: var(--ink-3);
-    padding: 5px 10px; border-radius: 7px; white-space: nowrap;
+    padding: 5px 10px; border-radius: var(--r-lg); white-space: nowrap;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }
   .know-k:hover { color: var(--ink-1); }
@@ -2075,7 +2075,7 @@
   .stmt-y {
     appearance: none; background: transparent; border: none; cursor: pointer;
     font: inherit; font-size: var(--t-label); font-weight: 600; color: var(--ink-3);
-    padding: 5px 10px; border-radius: 7px; white-space: nowrap;
+    padding: 5px 10px; border-radius: var(--r-lg); white-space: nowrap;
     font-variant-numeric: tabular-nums;
     transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
   }

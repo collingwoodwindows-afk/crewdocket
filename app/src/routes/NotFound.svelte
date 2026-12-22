@@ -236,7 +236,7 @@
     font-family: var(--font-display);
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     line-height: 1.25;
     color: var(--ink-0);
     overflow-wrap: anywhere;
@@ -247,7 +247,7 @@
     font-family: var(--font-mono);
     font-size: 0.86em;
     font-weight: 500;
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     color: var(--cwc-cobalt-2);
     overflow-wrap: anywhere;
   }

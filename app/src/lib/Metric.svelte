@@ -242,7 +242,7 @@
     font-family: var(--font-display);
     font-size: var(--t-4xl);
     font-weight: 600;
-    letter-spacing: -0.035em;
+    letter-spacing: -.008em;
     line-height: 1;
     color: var(--value-color);
     font-variant-numeric: tabular-nums;
@@ -255,7 +255,7 @@
     white-space: nowrap;
   }
   .metric-value.mono {
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
   }
   /* THE NUMBER IS THE ONE THING A PERSON COPIES OUT OF THIS COMPONENT — an
      invoice total pasted into a text, an owed figure pasted into a note. The

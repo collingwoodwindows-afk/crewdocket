@@ -2288,7 +2288,7 @@
     display: inline-flex; align-items: center; gap: 8px;
     min-height: 44px; padding: 8px 16px;
     border: 1px solid color-mix(in srgb, var(--negative) 55%, transparent);
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--negative) 12%, transparent);
     color: var(--ink-0);
     font: inherit; font-size: var(--t-xs); font-weight: 600;
@@ -2378,7 +2378,7 @@
   .cdr-v {
     font-size: var(--t-md); font-weight: 600; color: var(--ink-0);
     text-align: right; white-space: nowrap;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
   }
   .cdr-row[data-tone="green"] .cdr-v { color: var(--ink-1); }
   .cdr-row[data-tone="red"]   .cdr-v { color: var(--ink-0); font-weight: 600; }
@@ -2423,7 +2423,7 @@
     border-bottom: 1px solid var(--line);
   }
   .cdz-h { margin: 0; font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); }
-  .cdz-h .num { font-weight: 650; }
+  .cdz-h .num { font-weight: 600; }
   .cdz-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .cdz-row {
     display: grid;
@@ -2437,7 +2437,7 @@
   /* Ink-first numbers. Tone lives on the dot everywhere else in this app; a
      count is one of the few places the design law lets it touch the figure,
      and only for the two states that change what a person does. */
-  .cdz-v { font-size: var(--t-md); font-weight: 650; color: var(--ink-0); text-align: right; }
+  .cdz-v { font-size: var(--t-md); font-weight: 600; color: var(--ink-0); text-align: right; }
   .cdz-row[data-tone="red"] .cdz-v { color: var(--ink-0); font-weight: 600; }
   .cdz-row[data-tone="green"] .cdz-v { color: var(--ink-1); }
   .cdz-k { font-size: var(--t-xs); font-weight: 600; color: var(--ink-1); white-space: nowrap; }
@@ -2461,7 +2461,7 @@
   .cdz-safe {
     margin: 0; font-size: var(--t-label); line-height: 1.6; color: var(--ink-1); max-width: 68ch;
   }
-  .cdz-safe .num { color: var(--ink-0); font-weight: 650; }
+  .cdz-safe .num { color: var(--ink-0); font-weight: 600; }
   .cdz-held {
     margin: 0;
     display: flex; align-items: flex-start; gap: 8px;
@@ -2567,7 +2567,7 @@
     flex: 1 1 220px; min-width: 0; max-width: 320px;
     padding: 0 10px;
     border: 1px solid var(--line-2);
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     color: var(--ink-3);
     transition: border-color var(--d-fast) var(--ease-out);
   }
@@ -2615,7 +2615,7 @@
     border: 1px solid var(--line-2);
     color: var(--ink-2);
     padding: 5px 12px;
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
@@ -2725,7 +2725,7 @@
     border: 1px solid var(--line-2);
     color: var(--ink-1);
     padding: 6px 12px;
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer;
     display: inline-flex; align-items: center; gap: 5px;
     /* `transition: all` used to be here. `all` means EVERY animatable
@@ -2776,7 +2776,7 @@
     appearance: none;
     display: inline-flex; align-items: center; gap: 5px;
     background: transparent; border: 1px solid var(--line-2);
-    border-radius: 10px; color: var(--ink-2);
+    border-radius: var(--r-lg); color: var(--ink-2);
     font: inherit; font-size: var(--t-xs); font-weight: 600;
     padding: 4px 10px; cursor: pointer; white-space: nowrap;
     transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
@@ -2795,7 +2795,7 @@
   .cd-msg-bubble {
     margin: 0;
     font-size: var(--t-sm); line-height: 1.55; color: white;
-    /* --accent-solid, not the brand cobalt: white on #059669 is 3.68:1. */
+    /* --accent-solid, not the brand cobalt: white on var(--accent) is 3.68:1. */
     background: var(--accent-solid);
     border-radius: var(--r-xl) var(--r-xl) var(--r-sm) var(--r-xl);
     padding: 10px 14px;

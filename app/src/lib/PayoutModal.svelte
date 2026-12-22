@@ -472,7 +472,7 @@
      were 10px — the only sub-law labels left in the overlay family, and
      the ones sitting over a money field. */
   .field-label {
-    font-size: 13px;
+    font-size: var(--t-sm);
     font-weight: 600;
     color: var(--ink-1);
     text-transform: none;
@@ -486,7 +486,7 @@
     align-items: center;
     background: var(--bg-0, #fff);
     border: 1px solid var(--line-2);
-    border-radius: 12px;
+    border-radius: var(--r-lg);
     padding: 2px 16px;
     box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
     transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
@@ -503,7 +503,7 @@
     color: var(--ink-0);
     font-size: var(--t-2xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -.008em;
     width: 100%;
     padding: 8px 0;
     outline: none;
@@ -523,10 +523,10 @@
     appearance: none;
     background: var(--bg-0, #fff);
     border: 1px solid var(--line-2);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     color: var(--ink-1);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--t-sm);
     font-weight: 600;
     letter-spacing: 0.01em;
     padding: 7px 12px;
@@ -546,7 +546,7 @@
      amber — that's the state worth catching before the confirm tap. */
   .after-line {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--t-sm);
     line-height: 1.5;
     color: var(--ink-2);
   }
@@ -555,7 +555,7 @@
   .after-line.over strong { color: var(--ink-0); font-weight: 600; }
   .cash-line {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--t-sm);
     line-height: 1.5;
     color: var(--ink-3);
   }
@@ -566,14 +566,14 @@
     gap: 4px;
     padding: 4px;
     border: 1px solid var(--line-2);
-    border-radius: 12px;
+    border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--ink-0) 3%, transparent);
   }
   .method-btn {
     appearance: none;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: var(--r-lg);
     color: var(--ink-2);
     padding: 8px 10px;
     min-height: 38px;
@@ -593,7 +593,7 @@
     appearance: none;
     background: var(--bg-0, #fff);
     border: 1px solid var(--line-2);
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     color: var(--ink-0);
     min-height: 44px;
     padding: 10px 14px;
@@ -619,7 +619,7 @@
      confirm tap will do. Left-anchored, wraps under the buttons at 375px. */
   .po-sum {
     margin-right: auto;
-    font-size: 13px;
+    font-size: var(--t-sm);
     line-height: 1.45;
     color: var(--ink-2);
     min-width: 0;
@@ -644,7 +644,7 @@
      --accent-solid, NOT --cwc-cobalt: the brand blue is a rail-and-dot
      colour and only clears ~3.7:1 under a white label, so the one button
      in this app that moves money was reading under AA. --accent-solid
-     (#059669) clears 5.17:1 and exists for exactly this case. */
+     (var(--accent)) clears 5.17:1 and exists for exactly this case. */
   .btn-primary {
     appearance: none;
     background: var(--accent-solid);
@@ -776,7 +776,7 @@
       transform-origin: center;
       width: 36px;
       height: 4px;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* scaleX, not width: a LAYOUT property animated on the pseudo-element

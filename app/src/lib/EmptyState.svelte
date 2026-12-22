@@ -358,7 +358,7 @@
 
   .es-mark {
     width: 52px; height: 52px;
-    border-radius: 14px;
+    border-radius: var(--r-lg);
     display: inline-flex;
     align-items: center;
     justify-content: center;

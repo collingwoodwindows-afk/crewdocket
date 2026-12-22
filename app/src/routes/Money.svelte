@@ -214,6 +214,6 @@
 
 <style>
   .m-st { display: none; font-style: normal; }
-  .m-st.late { color: var(--v2-warn, #b45309); font-weight: 600; }
+  .m-st.late { color: var(--v2-warn, var(--rust)); font-weight: 600; }
   @media (max-width: 720px) { :global(.v2) .m-pill { display: none !important; } .m-st { display: inline; } }
 </style>

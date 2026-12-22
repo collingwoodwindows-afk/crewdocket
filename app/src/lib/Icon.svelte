@@ -57,6 +57,8 @@
        set apart from the chevrons, and the one that appears most often
        ALONE rather than in a row of its own kind. */
     'sparkle':     '<path d="M12 2 14.6 9.4 22 12 14.6 14.6 12 22 9.4 14.6 2 12 9.4 9.4z"/>',
+    'pen':         '<path d="M4 20.5 5.2 15.8 16.6 4.4a2 2 0 0 1 2.9 0l.6.6a2 2 0 0 1 0 2.9L8.7 19.3z"/><path d="M14.4 6.6l3.5 3.5"/><path d="M13 21h8"/>',
+    'quote-doc':   '<path d="M5 3h14v18l-2.3-1.6-2.4 1.6-2.3-1.6L9.700 21l-2.400-1.600L5 21z"/><path d="M9 8.500h6M9 12.500h4"/>',
     'droplet':     '<path d="M12 2.7 17.7 8.4a8 8 0 1 1-11.3 0z"/>',
     'camera':      '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
     'minus':       '<line x1="5" y1="12" x2="19" y2="12"/>',

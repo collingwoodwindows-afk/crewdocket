@@ -420,7 +420,7 @@
   .ccp-option.suggested { border-color: var(--line-2); }
   .ccp-avatar {
     width: 32px; height: 32px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     color: white;
     font-weight: 600;
     font-size: var(--t-xs);
@@ -594,7 +594,7 @@
       transform-origin: center;
       width: 36px;
       height: 4px;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       background: rgba(15, 23, 42, 0.216);
       pointer-events: none;
       /* scaleX, not width: a LAYOUT property animated on the pseudo-element

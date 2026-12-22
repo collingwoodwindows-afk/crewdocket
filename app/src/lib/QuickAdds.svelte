@@ -838,7 +838,7 @@
   @media (hover: hover) {
     .qa-suggest:hover { background: rgba(15, 23, 42, 0.096); }
   }
-  .qa-suggest strong { font-weight: 650; }
+  .qa-suggest strong { font-weight: 600; }
 
   /* Duplicate-client nudge — amber tone as short text, flat fill, hairline. */
   .qa-dupe {

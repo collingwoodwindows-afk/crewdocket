@@ -2447,7 +2447,7 @@
   .cc-progress-name { font-size: var(--t-sm); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cc-progress-count { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; }
   .cc-progress-left { margin: 0; font-size: var(--t-xs); color: var(--ink-2); overflow-wrap: anywhere; }
-  .cc-progress-left .num { font-size: var(--t-sm); font-weight: 650; color: var(--ink-0); }
+  .cc-progress-left .num { font-size: var(--t-sm); font-weight: 600; color: var(--ink-0); }
   .cc-progress-cur { font-size: var(--t-xs); color: var(--ink-3); }
 
   /* ── Held: somebody else is on the line ──
@@ -2776,7 +2776,7 @@
   .rv-h {
     margin: 0;
     font-size: var(--t-xl); font-weight: 600; color: var(--ink-0);
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
   }
   .rv-h .num { font-weight: 600; }
   .rv-sub { margin: 0; font-size: var(--t-xs); line-height: 1.6; color: var(--ink-2); max-width: 62ch; }
@@ -3094,7 +3094,7 @@
     display: flex; align-items: center; gap: 10px;
     margin: 0;
     font-size: var(--t-sm); font-weight: 600; color: var(--ink-0);
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
   }
   .g-p { margin: 0; font-size: var(--t-xs); line-height: 1.65; color: var(--ink-1); }
   .g-p strong { color: var(--ink-0); }

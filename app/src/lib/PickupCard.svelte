@@ -57,29 +57,29 @@
 </article>
 
 <style>
-  .pk { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); box-shadow: var(--v2-sh1); }
+  .pk { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--v2-sh1); }
   .pk + :global(.pk) { margin-top: 10px; }
   /* The card a notification was about: ringed so the eye lands on it. */
-  .pk.is-target { border-color: var(--brand, #059669); box-shadow: 0 0 0 3px var(--brand-soft, #d1fae5), var(--v2-sh1); scroll-margin: 96px; }
+  .pk.is-target { border-color: var(--brand, var(--accent)); box-shadow: 0 0 0 3px var(--brand-soft, var(--carbon-wash)), var(--v2-sh1); scroll-margin: 96px; }
   .pk:focus { outline: none; }
   .pk-h { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .pk-av { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft, #e6f4ee); color: var(--brand-ink, #065f46); font-weight: 700; font-size: 13px; }
+  .pk-av { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft, #e6f4ee); color: var(--brand-ink, var(--accent-ink)); font-weight: 700; font-size: var(--t-sm); }
   .pk-who { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
   .pk-who b { font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pk-who span { font-size: 12px; color: var(--mute); }
-  .pk-stage { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--soft); color: var(--ink2); }
-  .pk[data-tone='go'] .pk-stage { background: var(--brand-soft, #e6f4ee); color: var(--brand-ink, #065f46); }
-  .pk[data-tone='warn'] .pk-stage { background: #fef3c7; color: #92400e; }
+  .pk-who span { font-size: var(--t-label); color: var(--mute); }
+  .pk-stage { flex: 0 0 auto; font-size: var(--t-xs); font-weight: 700; padding: 4px 10px; border-radius: var(--r-pill); background: var(--soft); color: var(--ink2); }
+  .pk[data-tone='go'] .pk-stage { background: var(--brand-soft, #e6f4ee); color: var(--brand-ink, var(--accent-ink)); }
+  .pk[data-tone='warn'] .pk-stage { background: #fef3c7; color: var(--rust); }
   .pk[data-tone='bad'] .pk-stage { background: #fee2e2; color: #991b1b; }
   .pk[data-tone='info'] .pk-stage { background: #e0ecff; color: #1e40af; }
-  .pk-deal { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.35; color: var(--ink); letter-spacing: -0.01em; }
+  .pk-deal { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--ink); letter-spacing: -.008em; }
   .pk-changes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .pk-changes li { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 8px; background: var(--soft); color: var(--ink2); }
-  .pk-proof { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--soft); display: flex; flex-direction: column; gap: 4px; }
-  .pk-proof p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink2); }
+  .pk-changes li { font-size: var(--t-label); font-weight: 600; padding: 3px 9px; border-radius: var(--r-lg); background: var(--soft); color: var(--ink2); }
+  .pk-proof { margin: 0; padding: 10px 12px; border-radius: var(--r-lg); background: var(--soft); display: flex; flex-direction: column; gap: 4px; }
+  .pk-proof p { margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--ink2); }
   .pk-acts { display: flex; gap: 8px; }
-  .pk-go, .pk-no { appearance: none; font: inherit; min-height: 44px; border-radius: 12px; font-weight: 650; font-size: 15px; cursor: pointer; }
-  .pk-go { flex: 1; border: 0; background: var(--brand, #047857); color: #fff; }
+  .pk-go, .pk-no { appearance: none; font: inherit; min-height: 44px; border-radius: var(--r-lg); font-weight: 600; font-size: 15px; cursor: pointer; }
+  .pk-go { flex: 1; border: 0; background: var(--brand, var(--accent-ink)); color: #fff; }
   .pk-go:disabled { opacity: .55; cursor: default; }
   .pk-no { padding: 0 16px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink2); }
 </style>

@@ -1,0 +1,114 @@
+/* The docket and everything printed on it. Global on purpose: the same markup
+ * is used on Home, the calendar, the job page, the customer's page and the
+ * crew's page, so one object moves through the whole app.
+ *
+ *   data-copy="office" | "customer" | "crew"   white | canary | pink
+ *
+ * Put data-copy on a docket, slip, sheet, note or tab. Always say it in words
+ * somewhere on the same object as well: colour is never the only signal. */
+
+[data-copy] { --paper: var(--sheet); --prule: var(--rule); --pedge: var(--rule-2); --plabel: var(--ink-soft); }
+[data-copy="customer"] { --paper: var(--canary); --prule: var(--canary-rule); --pedge: var(--canary-2); }
+[data-copy="crew"] { --paper: var(--pink); --prule: var(--pink-rule); --pedge: var(--pink-2); }
+
+/* ── Full docket ──────────────────────────────────────────────────────── */
+.docket { position: relative; display: block; min-width: 0; background: var(--paper, var(--sheet)); color: var(--ink); border: 1px solid var(--pedge, var(--rule-2)); border-radius: 0 0 var(--r-xl) var(--r-xl); box-shadow: var(--lift); }
+/* Torn off the pad: small bites along the top edge, in the colour of whatever it lies on. */
+.docket::before, .punched::before {
+  content: ''; position: absolute; inset: -1px -1px auto; height: 5px; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 50% 0, var(--under) 0 3px, var(--pedge, var(--rule-2)) 3.2px 4px, transparent 4.3px) 50% 0 / 13px 5px repeat-x;
+}
+.dk-stub { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; padding: 15px 16px 11px; border-bottom: 1px solid var(--prule, var(--rule)); }
+.dk-when { font-size: var(--t-lg); font-weight: 700; letter-spacing: -.01em; }
+.dk-day { font-size: var(--t-sm); color: var(--ink-soft); }
+.dk-no { margin-left: auto; font-size: var(--t-sm); color: var(--ink-soft); font-variant-numeric: normal; white-space: nowrap; }
+.dk-acts { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 16px 16px; }
+.dk-acts > * { flex: 1 1 0; white-space: nowrap; }
+
+/* ── Form boxes: the label is printed in the corner, the answer is written in ── */
+.form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; }
+.box { position: relative; grid-column: span 3; min-width: 0; padding: 8px 16px 11px; border-bottom: 1px solid var(--prule, var(--rule)); }
+.box + .box { box-shadow: -1px 0 0 var(--prule, var(--rule)); }
+.box.w6 { grid-column: span 6; } .box.w4 { grid-column: span 4; } .box.w2 { grid-column: span 2; }
+.box > dt, .bl { display: block; font-size: var(--t-xs); font-weight: 500; line-height: 1.3; color: var(--plabel, var(--ink-soft)); }
+.box > dd, .bv { display: block; margin: 1px 0 0; font-size: var(--t-md); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.box .bs { display: block; font-size: var(--t-sm); font-weight: 400; color: var(--ink-soft); line-height: 1.35; }
+.box .big { font-size: var(--t-xl); font-weight: 700; letter-spacing: -.012em; line-height: 1.12; }
+.form.last > .box:last-child { border-bottom: 0; }
+/* On its own, a form is a sheet. */
+.form.sheeted { background: var(--paper, var(--sheet)); border: 1px solid var(--pedge, var(--rule-2)); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--lift); }
+.form.sheeted > .box { border-bottom: 0; box-shadow: 1px 0 0 var(--prule, var(--rule)), 0 1px 0 var(--prule, var(--rule)); }
+
+/* ── Slip: the same docket, one line tall. The stub is when. ──────────── */
+.slip { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 66px; padding: 0; text-align: left; font: inherit; color: inherit; background: var(--paper, var(--sheet)); border: 1px solid var(--pedge, var(--rule-2)); border-radius: var(--r-lg); box-shadow: var(--lift); cursor: pointer; text-decoration: none; }
+.slip > .sl-stub { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; background: radial-gradient(circle at 50% 50%, var(--pedge, var(--rule-2)) 1.1px, transparent 1.5px) 100% 0 / 3px 6px repeat-y; }
+.sl-stub b { font-size: var(--t-md); font-weight: 700; line-height: 1.1; } .sl-stub small { font-size: var(--t-xs); color: var(--ink-soft); line-height: 1.1; }
+.sl-body { min-width: 0; padding: 10px 12px; }
+.sl-body b { display: block; font-size: var(--t-md); font-weight: 600; line-height: 1.25; }
+.sl-body span { display: block; font-size: var(--t-sm); color: var(--ink-soft); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding: 10px 14px 10px 0; }
+.sl-end b { font-size: var(--t-md); font-weight: 700; line-height: 1.1; }
+.slip.is-done > .sl-stub b, .slip.is-done .sl-body b { color: var(--ink-soft); }
+@media (hover: hover) { .slip:hover { border-color: var(--line-3); } }
+
+/* ── Stamp: where the job stands ──────────────────────────────────────── */
+.stamp { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 3px 6px; font-size: 12.5px; font-weight: 700; line-height: 1.05; white-space: nowrap; color: var(--ink-soft); border: 1.75px solid currentColor; border-radius: 3px; background: none; }
+.stamp[data-tone="booked"], .stamp[data-tone="live"] { color: var(--carbon); }
+.stamp[data-tone="open"] { color: var(--carbon); border-style: dashed; }     /* booked, customer has not confirmed */
+.stamp[data-tone="live"] { color: #fff; background: var(--carbon); border-color: var(--carbon); }
+.stamp[data-tone="done"] { color: var(--ink); }
+.stamp[data-tone="paid"] { color: var(--stamp-green); }
+.stamp[data-tone="late"] { color: var(--stamp-red); }
+.stamp.big { padding: 6px 11px 5px; font-size: 19px; border-width: 3px; border-radius: 4px; transform: rotate(-5deg); }
+.stamp.lands { animation: stampLands .26s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes stampLands { from { opacity: 0; transform: scale(1.7) rotate(-11deg); } 60% { opacity: 1; } }
+
+/* ── Copies: three sheets, one on top ─────────────────────────────────── */
+.copies { display: flex; align-items: flex-end; gap: 4px; padding: 0 10px; margin-bottom: -1px; position: relative; z-index: 1; }
+.copies button { appearance: none; flex: 0 1 auto; min-width: 0; min-height: 40px; padding: 6px 15px 7px; font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--pedge); border-bottom-color: var(--rule-2); border-radius: var(--r-lg) var(--r-lg) 0 0; cursor: pointer; white-space: nowrap; }
+.copies button[aria-selected="true"] { min-height: 46px; border-bottom-color: var(--paper); font-weight: 700; }
+.copies button:not([aria-selected="true"]) { box-shadow: inset 0 -5px 6px -5px rgba(18, 24, 43, .22); }
+.copy-sheet { position: relative; background: var(--paper); border: 1px solid var(--pedge); border-radius: var(--r-xl); min-width: 0; }
+@media (max-width: 720px) { .copies { padding: 0 8px; } .copies button { flex: 1 1 0; padding-inline: 4px; min-height: 44px; } .copies button[aria-selected="true"] { min-height: 50px; } }
+
+/* A line that says who gets this. */
+.goes { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-sm); font-weight: 500; color: var(--ink-soft); }
+.goes::before { content: ''; width: 11px; height: 14px; flex: none; background: var(--paper); border: 1px solid var(--pedge); border-radius: 1px; box-shadow: 0 0 0 .5px var(--pedge); }
+
+/* A note written on the docket: pink because the crew reads it, canary when the customer does. */
+.note { display: block; padding: 11px 16px; background: var(--paper); border-block: 1px solid var(--pedge); font-size: var(--t-base); line-height: 1.4; font-variant-numeric: normal; }
+.note > .bl { margin-bottom: 1px; }
+
+/* ── Buttons: one family ──────────────────────────────────────────────── */
+.btn { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px; font: inherit; font-size: var(--t-base); font-weight: 600; line-height: 1.1; color: var(--ink); text-decoration: none; white-space: nowrap; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--r-lg); cursor: pointer; user-select: none; transition: background-color var(--d-fast), border-color var(--d-fast); }
+@media (hover: hover) { .btn:hover:not(:disabled) { border-color: var(--ink-soft); } }
+.btn:active:not(:disabled) { background: var(--sheet-2); transition-duration: 0s; }
+.btn:is(.p, .primary, [data-variant="primary"]) { color: #fff; background: var(--accent-solid); border-color: var(--accent-solid); }
+@media (hover: hover) { .btn:is(.p, .primary, [data-variant="primary"]):hover:not(:disabled) { background: var(--accent-solid-hover); border-color: var(--accent-solid-hover); } }
+.btn:is(.p, .primary, [data-variant="primary"]):active:not(:disabled) { background: var(--accent-solid-press); }
+.btn[data-variant="ghost"] { background: none; border-color: transparent; color: var(--accent); }
+@media (hover: hover) { .btn[data-variant="ghost"]:hover:not(:disabled) { background: var(--fill-hover); border-color: transparent; } }
+.btn[data-variant="danger"] { color: #fff; background: var(--stamp-red); border-color: var(--stamp-red); }
+.btn[data-variant="danger"]:hover:not(:disabled) { background: var(--danger-solid-hover); border-color: var(--danger-solid-hover); }
+.btn:disabled { cursor: not-allowed; color: #7A8498; background: #E4E8EE; border-color: #E4E8EE; }
+.btn[data-variant="ghost"]:disabled { background: none; border-color: transparent; }
+.btn[data-size="sm"] { min-height: 34px; padding: 0 12px; font-size: var(--t-sm); gap: 6px; }
+.btn:is(.lg, [data-size="lg"]) { min-height: 50px; padding: 0 20px; font-size: var(--t-md); }
+.btn.full { width: 100%; }
+.btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+@media (hover: none), (any-pointer: coarse), (max-width: 720px) { .btn, .btn[data-size="sm"] { min-height: 46px; } .btn:is(.lg, [data-size="lg"]) { min-height: 52px; } }
+.btn-ic, .btn-label { display: inline-flex; align-items: center; } .btn-label:empty { display: none; }
+.linkish { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); text-align: inherit; cursor: pointer; text-decoration: none; }
+@media (hover: hover) { .linkish:hover { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* ── Plain sheet, section heading, ruled rows ─────────────────────────── */
+.sheet { background: var(--paper, var(--sheet)); border: 1px solid var(--pedge, var(--rule-2)); border-radius: var(--r-xl); box-shadow: var(--lift); min-width: 0; }
+.sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+.sec h2 { font-size: var(--t-lg); } .sec > :not(h2) { font-size: var(--t-sm); color: var(--ink-soft); }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines > li { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 16px; }
+.lines > li + li { border-top: 1px solid var(--prule, var(--rule)); }
+
+/* A sheet leaves the pad when it's sent. */
+@keyframes copyAway { to { transform: translate(18px, -46px) rotate(5deg); opacity: 0; } }
+.sent-away { animation: copyAway .42s .05s cubic-bezier(.5, 0, .8, .4) both; }

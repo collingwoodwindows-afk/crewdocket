@@ -255,8 +255,8 @@
     /* Solid: at 0.96 the row under a toast still read through it. */
     background: var(--v2-bg, #fff);
     border: 1px solid var(--v2-line-2, rgba(15,23,42,.13));
-    border-radius: 14px;
-    color: var(--v2-ink, #0F172A);
+    border-radius: var(--r-lg);
+    color: var(--v2-ink, var(--ink));
     padding: 4px 6px 4px 4px;
     box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 16px 40px -12px rgba(15,23,42,.22);
     display: flex;

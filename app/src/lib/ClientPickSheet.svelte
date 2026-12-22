@@ -78,13 +78,13 @@
 </Modal>
 
 <style>
-  .cps-q { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--v2-line, #e2e8f0); background: var(--v2-soft, #f1f5f9); font: inherit; font-size: 16px; color: var(--v2-ink, #0f172a); box-sizing: border-box; }
-  .cps-h { margin: 14px 2px 4px; font-size: 12px; font-weight: 600; color: var(--v2-mute, #64748b); }
+  .cps-q { width: 100%; min-height: 48px; padding: 0 14px; border-radius: var(--r-lg); border: 1px solid var(--v2-line, #e2e8f0); background: var(--v2-soft, var(--sheet-2)); font: inherit; font-size: 16px; color: var(--v2-ink, var(--ink)); box-sizing: border-box; }
+  .cps-h { margin: 14px 2px 4px; font-size: var(--t-label); font-weight: 600; color: var(--v2-mute, var(--ink-soft)); }
   .cps-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
   .cps-row { all: unset; box-sizing: border-box; width: 100%; display: grid; gap: 2px; padding: 12px 4px; min-height: 52px; border-bottom: 1px solid var(--v2-line, #e2e8f0); cursor: pointer; }
-  .cps-row b { font-size: 15px; font-weight: 600; color: var(--v2-ink, #0f172a); }
-  .cps-row small { font-size: 13px; color: var(--v2-mute, #64748b); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cps-row:focus-visible { outline: 2px solid var(--v2-brand, #059669); border-radius: 8px; }
-  .cps-none { padding: 14px 4px; color: var(--v2-mute, #64748b); }
-  .cps-skip { all: unset; display: block; margin-top: 12px; padding: 12px 4px; min-height: 44px; box-sizing: border-box; color: var(--v2-brand, #047857); font-weight: 600; cursor: pointer; }
+  .cps-row b { font-size: 15px; font-weight: 600; color: var(--v2-ink, var(--ink)); }
+  .cps-row small { font-size: var(--t-sm); color: var(--v2-mute, var(--ink-soft)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cps-row:focus-visible { outline: 2px solid var(--v2-brand, var(--accent)); border-radius: var(--r-lg); }
+  .cps-none { padding: 14px 4px; color: var(--v2-mute, var(--ink-soft)); }
+  .cps-skip { all: unset; display: block; margin-top: 12px; padding: 12px 4px; min-height: 44px; box-sizing: border-box; color: var(--v2-brand, var(--accent-ink)); font-weight: 600; cursor: pointer; }
 </style>

@@ -1425,7 +1425,7 @@
   }
   .ld-sugg:hover { color: var(--ink-0); border-color: var(--line-2); }
   .dim { color: var(--ink-3); font-size: var(--t-sm); }
-  .est-total { font-weight: 650; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+  .est-total { font-weight: 600; color: var(--ink-0); font-variant-numeric: tabular-nums; }
   .est-line { display: block; font-size: var(--t-xs); color: var(--ink-2); margin-top: 2px; }
   .dim strong { color: var(--ink-0); font-weight: 600; }
 

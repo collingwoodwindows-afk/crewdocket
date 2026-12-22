@@ -412,7 +412,7 @@
     margin: 4px 0 0;
     font-size: var(--t-xl);
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -.008em;
     color: var(--ink-0);
   }
   .nb-date {
@@ -538,7 +538,7 @@
     color: var(--ink-0);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
-    letter-spacing: -0.01em;
+    letter-spacing: -.008em;
     white-space: nowrap;
   }
   /* Caption under a crew member's own figure — quiet, the number is the

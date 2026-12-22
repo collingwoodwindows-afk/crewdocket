@@ -108,41 +108,41 @@
 
 <style>
   .tri {
-    --ink: var(--v2-ink, #0f172a);
-    --mut: var(--v2-muted, #64748b);
+    --ink: var(--v2-ink, var(--ink));
+    --mut: var(--v2-muted, var(--ink-soft));
     --brand: var(--v2-brand, #0a8f5e);
     --soft: color-mix(in oklab, var(--brand) 12%, white);
     display: flex; flex-direction: column; gap: 14px;
     margin-top: 18px; padding: 16px;
     border: 1px solid color-mix(in oklab, var(--ink) 9%, transparent);
-    border-radius: 22px;
+    border-radius: var(--r-lg);
     background: color-mix(in oklab, var(--ink) 3%, white);
   }
   .tri-head { display: flex; align-items: flex-start; gap: 12px; }
   .tri-badge {
     display: grid; place-items: center; flex: none;
-    width: 34px; height: 34px; border-radius: 10px;
+    width: 34px; height: 34px; border-radius: var(--r-lg);
     background: var(--soft); color: var(--brand);
   }
   .tri-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .tri-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+  .tri-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.008em; color: var(--ink); }
   .tri-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .tri-steps li {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 13px; color: var(--mut);
+    font-size: var(--t-sm); color: var(--mut);
     animation: tri-rise .4s both; animation-delay: var(--d);
   }
   .tri-steps li :global(svg) { color: var(--brand); }
   .tri-live {
     display: inline-flex; align-items: center; gap: 6px; flex: none;
-    padding: 3px 9px; border-radius: 999px;
+    padding: 3px 9px; border-radius: var(--r-pill);
     background: var(--soft); color: var(--brand);
-    font-size: 11px; font-weight: 600;
+    font-size: var(--t-xs); font-weight: 600;
   }
   .tri-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); animation: tri-pulse 2s infinite; }
   .tri-toggle {
     flex: none; border: 0; background: none; padding: 3px 4px;
-    font: inherit; font-size: 12px; font-weight: 600; color: var(--mut); cursor: pointer;
+    font: inherit; font-size: var(--t-label); font-weight: 600; color: var(--mut); cursor: pointer;
   }
   .tri-toggle:hover { color: var(--ink); }
 
@@ -156,39 +156,39 @@
   .tri-card {
     scroll-snap-align: start;
     display: flex; flex-direction: column; gap: 10px;
-    padding: 14px; border-radius: 18px;
+    padding: 14px; border-radius: var(--r-lg);
     background: white;
     border: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
     box-shadow: 0 1px 2px rgb(15 23 42 / .05);
     animation: tri-rise .45s both; animation-delay: var(--d);
   }
-  .tri-card[data-tone='hot']  { border-color: color-mix(in oklab, #dc2626 35%, transparent); }
+  .tri-card[data-tone='hot']  { border-color: color-mix(in oklab, var(--stamp-red) 35%, transparent); }
   .tri-card[data-tone='warn'] { border-color: color-mix(in oklab, #d97706 35%, transparent); }
   .tri-who { display: flex; align-items: center; gap: 10px; }
   .tri-av {
     display: grid; place-items: center; flex: none;
     width: 34px; height: 34px; border-radius: 50%;
-    background: var(--av); color: white; font-size: 12px; font-weight: 700;
+    background: var(--av); color: white; font-size: var(--t-label); font-weight: 700;
   }
   .tri-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
   .tri-name strong { font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tri-name span { font-size: 12px; color: var(--mut); }
-  .tri-card[data-tone='hot']  .tri-name span { color: #b91c1c; }
-  .tri-card[data-tone='warn'] .tri-name span { color: #b45309; }
-  .tri-ago { flex: none; font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
+  .tri-name span { font-size: var(--t-label); color: var(--mut); }
+  .tri-card[data-tone='hot']  .tri-name span { color: var(--stamp-red); }
+  .tri-card[data-tone='warn'] .tri-name span { color: var(--rust); }
+  .tri-ago { flex: none; font-size: var(--t-label); color: var(--mut); font-variant-numeric: tabular-nums; }
   .tri-quote {
     margin: 0; padding: 9px 12px;
     border-radius: 16px 16px 16px 5px;
     background: color-mix(in oklab, var(--ink) 5%, white);
-    font-size: 13.5px; line-height: 1.45; color: var(--ink);
+    font-size: var(--t-sm); line-height: 1.45; color: var(--ink);
     display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .tri-cta {
     margin-top: auto; align-self: flex-start;
     display: inline-flex; align-items: center; gap: 6px;
-    border: 0; border-radius: 999px; padding: 8px 14px;
+    border: 0; border-radius: var(--r-pill); padding: 8px 14px;
     background: var(--ink); color: white;
-    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer;
     transition: transform .15s, background .15s;
   }
   .tri-card[data-tone='ok'] .tri-cta:hover, .tri-cta:hover { background: var(--brand); }
@@ -201,7 +201,7 @@
     .tri-steps li, .tri-card, .tri-dot { animation: none; }
   }
   @media (max-width: 720px) {
-    .tri { padding: 14px; border-radius: 18px; margin-top: 12px; }
+    .tri { padding: 14px; border-radius: var(--r-lg); margin-top: 12px; }
     .tri-live { display: none; }
     /* Phone: a one-glance summary, no sideways carousel. The same people
        sit at the top of the inbox right under this, tagged urgent. */
@@ -217,6 +217,6 @@
     .tri-who { grid-area: who; }
     .tri-quote { grid-area: quote; display: block; white-space: nowrap; text-overflow: ellipsis; min-width: 0; padding: 7px 11px; }
     .tri-cta { grid-area: cta; margin: 0; padding: 7px 12px; }
-    .tri-av { width: 30px; height: 30px; font-size: 11px; }
+    .tri-av { width: 30px; height: 30px; font-size: var(--t-xs); }
   }
 </style>
