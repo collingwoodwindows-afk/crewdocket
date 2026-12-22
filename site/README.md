@@ -14,7 +14,7 @@ Everything works with the script blocked. Served by the `docket-landing` Firebas
 | `js/site.js` | The only script. The CSP allows scripts from this origin only. |
 | `assets/shots/` | Whole app screens with made-up sample data (see below). Each has a smaller `-600`/`-1440` copy for `srcset`. |
 | `assets/frags/` | Cut-outs: single panels of the app on transparent backgrounds. |
-| `assets/fonts/` | Geist and Geist Mono, self-hosted (OFL). |
+| `assets/fonts/` | Instrument Sans (the app's typeface) and Geist Mono, self-hosted (OFL). |
 | `assets/BRAND.md`, `mark.svg`, `mark-mono.svg` | The mark and why it is drawn that way. |
 | `favicon.svg`, `icon-*.png`, `apple-touch-icon.png`, `og.jpg` | Rendered by `app/scripts/tools/render-icons.mjs` (the card from `og-card.source.html`). |
 | `scripts/check.mjs` | Run before a deploy: every link, image and anchor resolves; sitemap/noindex agree. |

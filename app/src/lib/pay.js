@@ -9,7 +9,7 @@
 // implementation and cannot drift apart. Its fallback is the compiled 13%.
 // format.js imports nothing, so this one-way dependency is cycle-free and lets
 // the owner AR math reuse the exact same rule the share links render.
-import { invoiceDue, hstRateOf } from './format.js';
+import { invoiceBalance, invoiceDue, hstRateOf } from './format.js';
 
 // ─── Compiled pay tables ───
 // Empty on purpose: every business sets its own rates (settings.pay, owner
@@ -1749,7 +1749,9 @@ export function computeOwnerStats(jobs, invoices, todayIso, extras = [], payouts
   for (const i of inv) {
     const due = invoiceDue(i, documentHstRate(i));
     if (isInvoicePaid(i)) arPaidTotal += due;
-    else { arOpenCount += 1; arOpenTotal += due; }
+    // Open means what is still to come in: a settled deposit or a part
+    // payment is already in the bank.
+    else { arOpenCount += 1; arOpenTotal += invoiceBalance(i, documentHstRate(i)); }
   }
 
   // NET profit collected = revenue from client-paid jobs minus EVERY

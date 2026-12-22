@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowRight, Camera, Check, Sparkles } from 'lucide-react'
+import { ArrowRight, Camera, Check } from 'lucide-react'
 import { PhoneSimulator, type Run } from './phone-simulator'
 import { APP_URL, TRADES } from '@/lib/site'
 
@@ -19,35 +19,19 @@ export function Hero() {
 
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden pt-28 md:pt-32">
-      <div
-        aria-hidden
-        className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_60%_30%,black,transparent_75%)]"
-      />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 md:px-8 grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pb-24 [&>*]:min-w-0">
         <div className="flex flex-col items-start gap-7">
-          <a
-            href="#how"
-            className="group inline-flex items-center gap-2 rounded-full border border-border bg-background py-1 pl-1 pr-3 text-xs text-muted-foreground shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-colors hover:text-foreground"
-          >
-            <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 font-medium text-primary-strong">
-              <Sparkles className="size-3" aria-hidden />
-              New
-            </span>
-            AI Command is live for every account
-            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-          </a>
-
           <h1
             id="hero-title"
-            className="text-balance text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.05em]"
+            className="text-balance text-[clamp(3rem,7vw,6.25rem)] font-semibold leading-[0.94] tracking-[-0.047em]"
           >
             Customer texts in.
             <span className="block text-primary">Paid jobs out.</span>
           </h1>
 
           <p className="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
-            Paste a customer screenshot or dictate a request. CrewDocket can prepare a quote or booking using your
-            trade price book and local tax rates. Review the details before you confirm.
+            Paste a customer screenshot or dictate a request. CrewDocket prices the job from your price book, adds the right tax and
+            puts it on your schedule. You check it and tap confirm.
           </p>
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -84,16 +68,13 @@ export function Hero() {
         <div id="demo" className="relative flex flex-col items-center">
           <p className="mb-4 flex items-center justify-center gap-2 text-xs font-medium text-muted-foreground">
             <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-            Interactive demo — tap a prompt
+            Tap a prompt to try it
           </p>
           <PhoneSimulator run={run} onRun={start} />
-          <p className="mt-5 text-center text-xs text-muted-foreground">
-            See how the assistant prepares a booking for you to review.
-          </p>
         </div>
       </div>
 
-      <div className="relative border-y border-border bg-subtle py-5">
+      <div className="relative border-t border-border py-6">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 md:px-8">
           <p className="hidden shrink-0 text-xs font-medium text-muted-foreground md:block">Built for</p>
           <div className="relative flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">

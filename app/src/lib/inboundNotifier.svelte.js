@@ -68,7 +68,7 @@ import { route, navigate } from './router.svelte.js';
 import { store } from './store.svelte.js';
 import { openQuote, openInvoice } from './drills.svelte.js';
 import { isInvoicePaid } from './pay.js';
-import { invoiceDue, money, moneyExact, daysSince } from './format.js';
+import { invoiceBalance, invoiceDue, money, moneyExact, daysSince } from './format.js';
 import {
   notify, rankInbound, rankLead, rankEmail, chime, primeAudioOnGesture,
   notifySeen, offerNotifyPermission, notifyState, levelRank,
@@ -197,7 +197,7 @@ function arFor(thread) {
     if (inv.clientId !== thread.matchedId || isInvoicePaid(inv)) continue;
     const age = daysSince(inv.date);
     if (!Number.isFinite(age)) continue;
-    owed += invoiceDue(inv);
+    owed += invoiceBalance(inv);
     if (age > oldest) oldest = age;
   }
   if (!(owed > 0) || oldest < AR_AGE_DAYS) return null;

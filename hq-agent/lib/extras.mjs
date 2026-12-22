@@ -2,6 +2,7 @@
 //  1. Phone alerts: when new cards land, one push to Sam's phone (never during quiet hours).
 //  2. Payment reminders: once a day, invoices 14+ days unpaid become drafted reminder texts.
 //     Drafts only. Each one is a card Sam sends or skips, like everything else in HQ.
+import { owedOf } from './owed.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -118,7 +119,7 @@ export async function reminders(HQ, { force = false } = {}) {
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
     for (const i of list) {
       if (made >= MAX_PER_DAY) break;
-      const owed = Number(i.balance ?? i.grand ?? i.total) || 0;
+      const owed = owedOf(i);
       const age = Math.floor((Date.now() - new Date(String(i.date).slice(0, 10) + 'T12:00:00').getTime()) / 864e5);
       if (owed <= 0 || age < 14) continue;
       const key = `${b.org}:${i.id}`;
@@ -164,7 +165,7 @@ export async function remindOne(HQ, invoiceId) {
       || (await org.collection('invoices').doc(String(invoiceId)).get());
     const i = hit && (hit.data ? hit.data() : null);
     if (!i) continue;
-    const owed = Number(i.balance ?? i.grand ?? i.total) || 0;
+    const owed = owedOf(i);
     if (owed <= 0 || i.paid === true || i.payStatus === 'paid') return 'paid';
     const c = (await org.collection('clients').where('id', '==', i.clientId).get()).docs[0]?.data()
       || (await org.collection('clients').doc(String(i.clientId)).get()).data() || {};

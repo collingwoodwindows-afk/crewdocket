@@ -30,8 +30,8 @@ export function shell({ slug, title, desc: fullDesc, ref, main, ld = [] }) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <link rel="canonical" href="${url}">
-  <meta name="theme-color" content="#050506">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -41,7 +41,7 @@ export function shell({ slug, title, desc: fullDesc, ref, main, ld = [] }) {
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:image" content="https://crewdocket.com/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-sans-v4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/site.css">
 ${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
   <script src="/js/site.js" defer></script>

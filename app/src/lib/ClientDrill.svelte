@@ -26,7 +26,7 @@
   import ThreadIntel from './ThreadIntel.svelte';
   import RecurringPanel from './RecurringPanel.svelte';
   import { seriesStatus, effectiveSeries, freqDays, freqLabel } from './recurring.js';
-  import { money, moneyExact, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays, greetClient } from './format.js';
+  import { invoiceBalance, money, moneyExact, relativeDay, fmtTime, todayISO, daysSince, invoiceDue, initials, colorFor, toDateString, displayCleaner, quoteValue, clientLedger, daysAgo, inDays, greetClient } from './format.js';
   import { isInvoicePaid, isJobPaid, isJobDone, isJobCash, avgGapDays, isClientOverdue, salesAttribution } from './pay.js';
   import { displayName } from './people.js';
   // THE AUDIT TRAIL. audit.js reconstructs the relationship arc from stamps
@@ -405,7 +405,7 @@
   const isCollectedJob = (j) => isJobDone(j) && isJobPaid(j);
   const ledger  = $derived(clientLedger(clientJobs, isJobDone, isJobPaid));
   const revenue = $derived(ledger.collected);
-  const unpaid  = $derived(clientInvoices.filter(i => !isInvoicePaid(i)).reduce((s, i) => s + invoiceDue(i), 0));
+  const unpaid  = $derived(clientInvoices.filter(i => !isInvoicePaid(i)).reduce((s, i) => s + invoiceBalance(i), 0));
   // The last CLEAN: the newest completed job dated today or earlier. This was
   // clientJobs[0] — the newest job of any kind — so a client with a visit
   // booked for next month read "Last clean -25d ago", and the overdue test
@@ -834,7 +834,7 @@
     const out = [];
     for (const i of openInvoices) {
       out.push({ k: 'inv', id: i.id, date: i.date || '', label: 'Invoice #' + (i.id ?? '—'),
-                 sub: i.service || i.notes || 'Balance due', amt: invoiceDue(i), age: daysSince(i.date) });
+                 sub: i.service || i.notes || 'Balance due', amt: invoiceBalance(i), age: daysSince(i.date) });
     }
     for (const q of openQuotes) {
       out.push({ k: 'quote', id: q.id ?? q.num, date: q.date || '', label: 'Quote #' + (q.num ?? q.id ?? '—'),
@@ -893,7 +893,7 @@
   const statementJobs = $derived(clientJobs.filter(j => inStatement(j.date)));
   const statementInvoices = $derived(clientInvoices.filter(i => inStatement(i.date)));
   const statementInvoiced = $derived(statementInvoices.reduce((s, i) => s + invoiceDue(i), 0));
-  const statementOutstanding = $derived(statementInvoices.filter(i => !isInvoicePaid(i)).reduce((s, i) => s + invoiceDue(i), 0));
+  const statementOutstanding = $derived(statementInvoices.filter(i => !isInvoicePaid(i)).reduce((s, i) => s + invoiceBalance(i), 0));
   const statementLines = $derived(statementJobs.length + statementInvoices.length);
 
   // Mirrors the CSV writer in ReportsDrill (quote-escape every cell, join on

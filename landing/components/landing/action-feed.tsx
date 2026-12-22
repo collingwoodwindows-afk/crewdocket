@@ -76,19 +76,15 @@ export function ActionFeed() {
   const remaining = CARDS.filter((c) => !done[c.id]).length
 
   return (
-    <section id="features" aria-labelledby="feed-title" className="border-y border-border bg-subtle py-24 md:py-32">
+    <section id="features" aria-labelledby="feed-title" className="py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl gap-14 px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div className="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
             id="feed-title"
-            eyebrow="Home screen action feed"
             title="Your home screen does the chasing."
             description="CrewDocket watches the forecast, your quotes, your invoices and your route. When something needs you, it shows up as a card with the work already done. One tap and it's handled."
           />
-          <div className="rounded-2xl border border-border bg-background">
-            <p className="border-b border-border px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              What it watches for you
-            </p>
+          <div className="border-y border-border">
             <ul className="divide-y divide-border">
               {[
                 [CloudRain, 'The forecast', 'Rain or snow on a booked outdoor day'],
@@ -98,11 +94,11 @@ export function ActionFeed() {
               ].map(([Icon, label, detail]) => {
                 const I = Icon as LucideIcon
                 return (
-                  <li key={label as string} className="flex items-start gap-3 px-5 py-3.5">
+                  <li key={label as string} className="flex items-start gap-3 py-4">
                     <I className="mt-0.5 size-4 shrink-0 text-primary-strong" aria-hidden />
                     <p className="text-sm leading-relaxed">
                       <span className="font-medium">{label as string}</span>
-                      <span className="text-muted-foreground">{' \u2014 '}{detail as string}</span>
+                      <span className="block text-muted-foreground">{detail as string}</span>
                     </p>
                   </li>
                 )
@@ -119,14 +115,14 @@ export function ActionFeed() {
               {remaining === 0 ? 'All clear' : `${remaining} of ${CARDS.length} left`}
             </p>
           </div>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-4 md:grid-cols-2">
             {CARDS.map((c) => {
               const isDone = !!done[c.id]
               return (
                 <li
                   key={c.id}
                   className={cn(
-                    'shadow-soft flex flex-col rounded-2xl border bg-background p-5 transition-all',
+                    'flex flex-col rounded-2xl border bg-background p-6 transition-all',
                     isDone ? 'border-primary/30' : 'border-border',
                   )}
                 >

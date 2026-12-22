@@ -4,19 +4,18 @@ import { APP_URL, CONTACT_EMAIL, NAV_LINKS, TRADE_PAGES } from '@/lib/site'
 
 export function FinalCta() {
   return (
-    <section aria-labelledby="cta-title" className="px-5 py-24 md:px-8 md:py-32">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-background px-6 py-20 text-center shadow-soft md:py-28">
-        <div aria-hidden className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_70%_at_50%_0%,black,transparent)]" />
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-7">
-          <h2 id="cta-title" className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.04em] md:text-6xl">
-            Your next booking is already sitting in your texts.
-          </h2>
-          <p className="max-w-lg text-pretty text-lg text-muted-foreground">
-            Sign up in under a minute. Paste your first screenshot and watch it become a booked job.
+    <section aria-labelledby="cta-title" className="bg-forest text-white">
+      <div className="mx-auto grid max-w-7xl items-end gap-10 px-5 py-24 md:px-8 md:py-36 lg:grid-cols-[1.7fr_1fr] lg:gap-16">
+        <h2 id="cta-title" className="max-w-[15ch] text-balance text-[clamp(2.75rem,6.4vw,5.5rem)] font-semibold leading-[0.96] tracking-[-0.05em]">
+          Your next booking is already in your texts.
+        </h2>
+        <div className="flex flex-col items-start gap-7">
+          <p className="max-w-sm text-pretty text-lg leading-relaxed text-white/75">
+            Paste your first screenshot and watch it become a booked job.
           </p>
           <a
             href={APP_URL}
-            className="group flex h-12 items-center gap-2 rounded-xl bg-primary-strong px-6 text-[15px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(15_23_42/0.12)] transition-colors hover:bg-primary-strong/90"
+            className="group flex h-13 items-center gap-2 rounded-xl bg-white px-7 text-base font-semibold text-forest transition-colors hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             Start your 30 days free
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -42,8 +41,8 @@ const FREE_RESOURCES = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-10 pt-16 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:px-8">
+    <footer>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-12 px-5 pb-14 pt-16 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:px-8 [&>:first-child]:col-span-2 md:[&>:first-child]:col-span-1">
         <div className="flex flex-col gap-4">
           <Logo />
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -74,9 +73,9 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <nav aria-label="Resources" className="flex flex-col gap-3">
+        <nav aria-label="Resources" className="col-span-2 flex flex-col gap-3 md:col-span-1">
           <p className="text-sm font-medium">Resources</p>
-          <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm md:grid-cols-1 text-muted-foreground">
             <li>
               <a href="https://crewdocket.com/help" className="hover:text-foreground">
                 Help centre

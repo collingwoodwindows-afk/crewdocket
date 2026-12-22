@@ -69,7 +69,7 @@
   import { comms, formatPhone } from './comms.svelte.js';
   import { openClient, openLead } from './drills.svelte.js';
   import { store } from './store.svelte.js';
-  import { money, timeAgo, invoiceDue } from './format.js';
+  import { invoiceBalance, money, timeAgo, invoiceDue } from './format.js';
   import { isInvoicePaid } from './pay.js';
   import { toast } from './toast.svelte.js';
   import Icon from './Icon.svelte';
@@ -173,7 +173,7 @@
     const m = new Map();
     for (const inv of (store.invoices || [])) {
       if (isInvoicePaid(inv)) continue;
-      const due = invoiceDue(inv);
+      const due = invoiceBalance(inv);
       if (!(due > 0)) continue;
       const cid = inv.clientId == null ? null : Number(inv.clientId);
       if (cid == null || Number.isNaN(cid)) continue;

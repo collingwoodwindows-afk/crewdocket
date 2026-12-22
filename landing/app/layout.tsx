@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist_Mono, Instrument_Sans } from 'next/font/google'
 import './globals.css'
 
-const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
+// The app's own typeface, so the site and the product read as one thing.
+const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-app-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
@@ -42,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en-CA" className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang="en-CA" className={`${sans.variable} ${geistMono.variable} bg-background`}>
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LD }} />
         {children}

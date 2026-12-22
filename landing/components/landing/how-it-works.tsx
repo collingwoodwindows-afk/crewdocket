@@ -8,14 +8,13 @@ export function HowItWorks() {
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <SectionHeading
           id="how-title"
-          eyebrow="How it works"
-          align="center"
+          split
           title={'From \u201ccan you come Thursday?\u201d to e-Transfer paid.'}
           description="Three steps. You never fill out a form, and nothing is booked or sent until you tap confirm."
         />
 
-        <ol className="mt-16 grid gap-5 lg:grid-cols-3 lg:grid-rows-[1fr_auto]">
-          <Step n="01" title="Snap it, text it, or tell it" body="Paste a screenshot, tap a one-tap prompt, or text a command from the truck. Zero data entry.">
+        <ol className="mt-16 grid gap-14 lg:grid-cols-3 lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:gap-y-7">
+          <Step n="1" title="Snap it, text it, or tell it" body="Paste a screenshot, tap a one-tap prompt, or text a command from the truck. Zero data entry.">
             <div className="flex flex-col gap-2">
               {[
                 { icon: Camera, label: 'Screenshot from Sarah K.', meta: 'Read in 2 sec' },
@@ -31,7 +30,7 @@ export function HowItWorks() {
             </div>
           </Step>
 
-          <Step n="02" title="Your crew runs the day" body="Stops, checklists, hourly or percentage pay tracking, and one-tap rain-day moves.">
+          <Step n="2" title="Your crew runs the day" body="Stops, checklists, hourly or percentage pay tracking, and one-tap rain-day moves.">
             <div className="overflow-hidden rounded-xl border border-border bg-background">
               {[
                 ['9:00', 'Mike Chen', 'Windows', true],
@@ -57,11 +56,11 @@ export function HowItWorks() {
             </div>
             <p className="mt-2 flex items-center gap-1.5 text-xs text-info">
               <CloudRain className="size-3.5" aria-hidden />
-              Rain Thursday — 1 tap moves 3 jobs
+              Rain Thursday: one tap moves 3 jobs
             </p>
           </Step>
 
-          <Step n="03" title="Done = invoiced and paid" body="Before and after photos, provincial tax, and a one-tap Interac e-Transfer copy button.">
+          <Step n="3" title="Done = invoiced and paid" body="Before and after photos, provincial tax, and a one-tap Interac e-Transfer copy button.">
             <div className="grid grid-cols-2 gap-2">
               <figure className="relative overflow-hidden rounded-xl border border-border">
                 <Image src="/images/driveway-before.png" alt="Driveway before pressure washing" width={300} height={220} className="aspect-[4/3] object-cover" />
@@ -92,12 +91,14 @@ export function HowItWorks() {
 
 function Step({ n, title, body, children }: { n: string; title: string; body: string; children: React.ReactNode }) {
   return (
-    <li className="flex flex-col rounded-3xl border border-border bg-subtle p-2 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0">
-      <div className="flex-1 rounded-[1.2rem] p-4">{children}</div>
-      <div className="rounded-[1.2rem] border border-border bg-background p-6">
-        <p className="font-mono text-xs font-medium text-primary-strong">{n}</p>
-        <h3 className="mt-2 text-xl font-semibold tracking-tight">{title}</h3>
-        <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">{body}</p>
+    <li className="grid gap-7 lg:row-span-2 lg:grid-rows-subgrid">
+      <div className="flex flex-col justify-center rounded-3xl bg-subtle p-6 md:p-7">{children}</div>
+      <div className="border-t border-border pt-6">
+        <h3 className="text-2xl font-semibold tracking-[-0.03em]">
+          <span className="mr-2.5 tabular-nums text-muted-foreground/70">{n}</span>
+          {title}
+        </h3>
+        <p className="mt-2.5 text-pretty leading-relaxed text-muted-foreground">{body}</p>
       </div>
     </li>
   )

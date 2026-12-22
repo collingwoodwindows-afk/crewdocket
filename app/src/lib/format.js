@@ -129,8 +129,8 @@ export function invoiceDue(i, rate) {
  * untouched, and an invoice carrying no `amountPaid` reads exactly as it
  * always has (balance === due). Chase text, the day sheet and the drill's
  * headline figure read THIS so a customer who paid half by card is never
- * asked for the whole bill again. The AR open total (pay.js arOpenTotal)
- * deliberately stays on invoiceDue until the owner rules on partials in AR.
+ * asked for the whole bill again. Every "owed" figure in the office reads it
+ * too (AR total, aging, clients, inbox), so one bill has one balance.
  *
  * Never negative: an overpayment is a refund question (pay.js refundOwed),
  * not a negative balance printed in a text message.
@@ -141,7 +141,12 @@ export function invoiceDue(i, rate) {
  */
 export function invoiceBalance(i, rate) {
   const d = invoiceDue(i, rate);
-  const p = Number(i?.amountPaid) || 0;
+  // A settled deposit counts even when no running total was stamped: the
+  // customer's own page (InvoicePublic paidSoFar) reads it exactly this way,
+  // and the two must never name different figures for one bill.
+  const pct = Number(i?.depositPct) || 0;
+  const dep = i?.depositPaid === true ? (Number(i?.deposit) || (pct > 0 ? d * pct / 100 : 0)) : 0;
+  const p = Number(i?.amountPaid) || dep;
   return Math.max(0, Math.round((d - p) * 100) / 100);
 }
 

@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-app-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -28,6 +28,8 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-subtle: var(--subtle);
+  --color-forest: var(--forest);
+  --color-mint: var(--mint);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-info: var(--info);
@@ -97,6 +99,8 @@
   --accent: oklch(0.968 0.007 247.896);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
+  --forest: #06291f;
+  --mint: #6ee7b7;
   --warning: oklch(0.555 0.163 48.998);
   --warning-soft: oklch(0.987 0.022 95.277);
   --info: oklch(0.488 0.217 264.376);
@@ -117,7 +121,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: 'ss01', 'cv11';
   }
   ::selection {
     background: var(--primary-soft);

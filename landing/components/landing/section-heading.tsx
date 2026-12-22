@@ -1,32 +1,32 @@
 import { cn } from '@/lib/utils'
 
-export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <p className={cn('w-fit text-sm font-medium tracking-[-0.005em] text-primary', className)}>{children}</p>
-  )
-}
-
+// One headline system for the whole page: left edge, one size, no label above.
+// `split` puts the supporting line beside the headline on wide screens.
 export function SectionHeading({
   id,
-  eyebrow,
   title,
   description,
-  align = 'left',
+  split = false,
+  onDark = false,
 }: {
   id: string
-  eyebrow: string
   title: React.ReactNode
   description?: string
-  align?: 'left' | 'center'
+  split?: boolean
+  onDark?: boolean
 }) {
   return (
-    <div className={cn('flex max-w-3xl flex-col gap-5', align === 'center' && 'mx-auto items-center text-center')}>
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 id={id} className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-5xl">
+    <div className={cn('flex flex-col gap-6', split && 'lg:grid lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-16')}>
+      <h2
+        id={id}
+        className="max-w-[18ch] text-balance text-[clamp(2.25rem,4.6vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.038em]"
+      >
         {title}
       </h2>
       {description ? (
-        <p className="max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">{description}</p>
+        <p className={cn('max-w-xl text-pretty text-lg leading-relaxed', onDark ? 'text-white/70' : 'text-muted-foreground')}>
+          {description}
+        </p>
       ) : null}
     </div>
   )

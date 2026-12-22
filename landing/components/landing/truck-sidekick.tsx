@@ -25,7 +25,6 @@ export function TruckSidekick() {
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <SectionHeading
           id="sidekick-title"
-          eyebrow="Truck Sidekick + Inbound leads"
           title="Text it from the truck. Leads file themselves."
           description="Every workspace gets its own business texting number and its own quote link for your website. Both feed the same AI that runs your Command screen."
         />

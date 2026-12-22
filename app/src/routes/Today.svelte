@@ -1,5 +1,5 @@
 <script>
-  import { money, todayISO, isoOffsetDays, invoiceDue } from '../lib/format.js';
+  import { money, todayISO, isoOffsetDays, invoiceBalance } from '../lib/format.js';
   import { isInvoicePaid, isJobDone } from '../lib/pay.js';
   import { store, scopedJobs, scopedInvoices, scopedClients, viewerName, canManage } from '../lib/store.svelte.js';
   import { openJob, openInvoice, openLead, openQuote } from '../lib/drills.svelte.js';
@@ -37,7 +37,7 @@
   const tomorrowToConfirm = $derived(tomorrowJobs.filter((j) => j.status !== 'confirmed').length);
   const weekTotal = $derived(total(jobs.filter((j) => j.date >= today && j.date <= weekEnd)));
   const unpaid = $derived(invoices.filter((i) => !isInvoicePaid(i)));
-  const owed = $derived(unpaid.reduce((s, i) => s + (Number(invoiceDue(i)) || 0), 0));
+  const owed = $derived(unpaid.reduce((s, i) => s + (Number(invoiceBalance(i)) || 0), 0));
 
   const firstName = $derived(String(viewerName() || '').trim().split(/\s+/)[0] || '');
   const hour = $derived(new Date(now).getHours());
@@ -85,7 +85,7 @@
     const list = [];
     const unsent = unpaid.filter((i) => !i.sentAt && !i.sent);
     if (unsent[0])
-      list.push({ label: `Send invoice to ${unsent[0].clientName || 'client'}`, meta: money(invoiceDue(unsent[0])), go: () => openInvoice(unsent[0].id) });
+      list.push({ label: `Send invoice to ${unsent[0].clientName || 'client'}`, meta: money(invoiceBalance(unsent[0])), go: () => openInvoice(unsent[0].id) });
     const accepted = (store.quotes || []).filter((q) => q.status === 'accepted' && !q.jobId);
     if (accepted[0])
       list.push({ label: `Book ${accepted[0].clientName || 'client'}: quote accepted`, meta: 'Quote', go: () => openQuote(accepted[0].id) });
@@ -94,7 +94,7 @@
       list.push({ label: `Reply to ${fresh[0].name || 'new lead'}`, meta: 'New lead', go: () => openLead(fresh[0].id) });
     const late = unpaid.filter((i) => i.dueDate && i.dueDate < today);
     if (late.length)
-      list.push({ label: `Chase ${late.length} late ${late.length === 1 ? 'invoice' : 'invoices'}`, meta: money(late.reduce((s, i) => s + (Number(invoiceDue(i)) || 0), 0)), go: () => navigate('/money') });
+      list.push({ label: `Chase ${late.length} late ${late.length === 1 ? 'invoice' : 'invoices'}`, meta: money(late.reduce((s, i) => s + (Number(invoiceBalance(i)) || 0), 0)), go: () => navigate('/money') });
     return list.slice(0, 5);
   });
   // Ticked to-dos stay ticked for the day on this device (they reset tomorrow).

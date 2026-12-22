@@ -39,7 +39,7 @@
   import ProposalCard from './ProposalCard.svelte';
   import { jobNoun } from './trades.js';
   import { store, canManage } from './store.svelte.js';
-  import {
+  import { invoiceBalance,
     money, daysSince, invoiceDue, todayISO, isoOffsetDays,
     relativeDay, fmtTime, displayCleaner, quoteValue, inDays } from './format.js';
   import {
@@ -217,7 +217,7 @@
     let total = 0;
     for (const inv of (store.invoices || [])) {
       if (isInvoicePaid(inv)) continue;
-      const due = invoiceDue(inv);
+      const due = invoiceBalance(inv);
       if (due <= 0) continue;
       const age = daysSince(inv.date);
       const c = inv.clientId != null ? clientById.get(inv.clientId) : null;

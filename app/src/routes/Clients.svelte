@@ -5,7 +5,7 @@
   import { mapsUrl, directionsUrl } from '../lib/maps.js';
   import ActionMenu from '../lib/ActionMenu.svelte';
   import { navigate, route } from '../lib/router.svelte.js';
-  import { money, daysSince, invoiceDue, colorFor, initials, todayISO, quoteValue } from '../lib/format.js';
+  import { money, daysSince, invoiceBalance, colorFor, initials, todayISO, quoteValue } from '../lib/format.js';
   import { isInvoicePaid, isJobDone, isJobPaid, avgGapDays, isClientOverdue } from '../lib/pay.js';
   import Icon from '../lib/Icon.svelte';
   import { toast } from '../lib/toast.svelte.js';
@@ -216,14 +216,14 @@
       e.value += quoteValue(qt);
       openQuoteByClient.set(qt.clientId, e);
     }
-    // Outstanding per client — uses invoiceDue (HST-included grand) so the
+    // Outstanding per client — uses invoiceBalance (what is left on the HST-included grand) so the
     // "$X owed" chip + the Outstanding KPI tie out to the Invoices page.
     // Previously read inv.total (pre-HST), under-reporting by 13%.
     const unpaidByClient = new Map();
     for (const i of store.invoices) {
       if (i.clientId != null) withRecords.add(i.clientId);
       if (isInvoicePaid(i)) continue;
-      unpaidByClient.set(i.clientId, (unpaidByClient.get(i.clientId) || 0) + invoiceDue(i));
+      unpaidByClient.set(i.clientId, (unpaidByClient.get(i.clientId) || 0) + invoiceBalance(i));
     }
     // ─── What counts as a relationship ───
     // Legacy records carry `type: 'lead'` — enquiries that live on the

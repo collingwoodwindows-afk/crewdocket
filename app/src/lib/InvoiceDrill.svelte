@@ -835,11 +835,10 @@
   // as "Fri, Nov 8" — this November, to anyone reading the hero. On an
   // invoice that is a solvency question: the age is the whole story. Only the
   // hero pays for the extra four characters; the lists keep their short form.
+  // relativeDay already names the year when it isn't this one; adding it again
+  // printed "Jan 15, 2027, 2027".
   function dayWithYear(iso) {
-    const s = relativeDay(iso);
-    if (!s) return String(iso || '') || '—';
-    const y = String(iso || '').slice(0, 4);
-    return (y && y !== String(new Date().getFullYear())) ? s + ', ' + y : s;
+    return relativeDay(iso) || String(iso || '') || '—';
   }
 
   // ─── THE COMMIT BAR IS ONE ROW, NOT A TOOLBAR ──────────────────────────

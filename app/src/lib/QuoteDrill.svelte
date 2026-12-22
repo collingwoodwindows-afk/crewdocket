@@ -1250,11 +1250,10 @@
   // validity lapsed in 2024 both render as a bare "Tue, Mar 5" — which on the
   // one rail you read before phoning a customer about their price says the
   // opposite of the truth. Only these two cells pay for the year.
+  // relativeDay already names the year when it isn't this one; adding it again
+  // printed "Jan 15, 2027, 2027".
   function dayWithYear(iso) {
-    const s = relativeDay(iso);
-    if (!s) return String(iso || '') || '—';
-    const y = String(iso || '').slice(0, 4);
-    return (y && y !== String(new Date().getFullYear())) ? s + ', ' + y : s;
+    return relativeDay(iso) || String(iso || '') || '—';
   }
 
   // ─── THE COMMIT BAR IS ONE ROW, NOT A TOOLBAR ──────────────────────────

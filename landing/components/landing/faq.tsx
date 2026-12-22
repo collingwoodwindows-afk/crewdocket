@@ -35,26 +35,26 @@ const FAQS = [
 
 export function Faq() {
   return (
-    <section id="questions" aria-labelledby="faq-title" className="border-t border-border bg-subtle py-24 md:py-32">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="questions" aria-labelledby="faq-title" className="pb-24 md:pb-32">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
-          <SectionHeading id="faq-title" eyebrow="FAQ" title="Questions crews ask us." />
+          <SectionHeading id="faq-title" title="Questions crews ask us." />
           <p className="text-muted-foreground">
             Something else?{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-primary-strong underline-offset-4 hover:underline">
               Email us
-            </a>{' '}
-            — a real person in Ontario replies.
+            </a>
+            . A real person in Ontario replies.
           </p>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-border bg-background">
+        <div className="border-t border-border">
           {FAQS.map((f) => (
-            <details key={f.q} className="group border-b border-border last:border-0">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 text-left font-medium [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group border-b border-border">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-lg font-semibold tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <Plus className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-45" aria-hidden />
               </summary>
-              <p className="-mt-1 px-6 pb-5 text-pretty leading-relaxed text-muted-foreground">{f.a}</p>
+              <p className="-mt-1 max-w-2xl pb-7 text-pretty leading-relaxed text-muted-foreground">{f.a}</p>
             </details>
           ))}
         </div>

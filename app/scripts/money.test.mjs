@@ -215,6 +215,12 @@ eqN('a passed rate flows through',     invoiceBalance({ total: 100, amountPaid: 
 eqN('junk amountPaid reads as nothing paid', invoiceBalance({ total: 400, amountPaid: 'lots' }), 452);
 eqN('null amountPaid reads as nothing paid', invoiceBalance({ total: 400, amountPaid: null }), 452);
 eqN('missing invoice is $0',           invoiceBalance(null), 0);
+// A deposit marked paid counts even with no running total, so the office and
+// the customer's own page never name two figures for one bill.
+eqN('settled deposit, no running total', invoiceBalance({ grand: 2712, deposit: 1356, depositPaid: true }), 1356);
+eqN('settled deposit by percent',        invoiceBalance({ grand: 1000, depositPct: 30, depositPaid: true }), 700);
+eqN('unpaid deposit changes nothing',    invoiceBalance({ grand: 2712, deposit: 1356, depositPaid: false }), 2712);
+eqN('running total wins over deposit',   invoiceBalance({ grand: 2712, deposit: 1356, depositPaid: true, amountPaid: 2000 }), 712);
 eqN('cents survive the round trip',    invoiceBalance({ total: 100, amountPaid: 33.33 }), 79.67);
 ok('balance never exceeds due',
    [0, 1, 200, 452, 900].every(p => invoiceBalance({ total: 400, amountPaid: p }) <= invoiceDue({ total: 400 })));

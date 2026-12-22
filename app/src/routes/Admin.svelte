@@ -20,7 +20,7 @@
   import { deleteExpense, restoreExpense } from '../lib/expenseWrites.js';
   import { sumExpenses, byCategory, categoryLabel, expenseAmount, sumExpenseTax } from '../lib/expenses.js';
   import { navigate } from '../lib/router.svelte.js';
-  import { money, moneyExact, moneyCents, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
+  import { invoiceBalance, money, moneyExact, moneyCents, todayISO, invoiceDue, colorFor, initials, timeAgo, shortDate } from '../lib/format.js';
   import { workerNoun } from '../lib/trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -626,7 +626,7 @@
   // than `arPending` (period-scoped, job-based): the header number now comes
   // from the same set of records the list is drawn from.
   const openInvoices = $derived(store.invoices.filter(i => !isInvoicePaid(i) && i.date));
-  const openArTotal  = $derived(openInvoices.reduce((s, i) => s + invoiceDue(i), 0));
+  const openArTotal  = $derived(openInvoices.reduce((s, i) => s + invoiceBalance(i), 0));
   const topAR = $derived.by(() => {
     const todayMs = todayDate.getTime();
     return openInvoices
@@ -636,7 +636,7 @@
       .map(i => ({
         ...i,
         _age: Math.round((todayMs - new Date(i.date + 'T12:00:00').getTime()) / 86_400_000),
-        _amt: invoiceDue(i),
+        _amt: invoiceBalance(i),
         _client: clientById.get(i.clientId)?.name || 'Client'
       }));
   });
@@ -731,7 +731,7 @@
     let amt = 0, n = 0;
     for (const i of openInvoices) {
       const age = Math.round((todayMs - new Date(i.date + 'T12:00:00').getTime()) / 86_400_000);
-      if (age > 30) { amt += invoiceDue(i); n += 1; }
+      if (age > 30) { amt += invoiceBalance(i); n += 1; }
     }
     return { amt, n };
   });

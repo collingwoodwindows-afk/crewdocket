@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Calendar, Check, DollarSign, Filter, HardHat, House, MessageSquare, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SectionHeading, Accent } from '@/components/landing/section-heading'
+import { SectionHeading } from '@/components/landing/section-heading'
 
 type Screen = {
   key: string
@@ -26,8 +26,8 @@ const SCREENS: Screen[] = [
     title: 'Open it in the truck. Know the day in one look.',
     body: 'Your route, the next stop with the gate code, and the three things to do before you leave. Navigate, call or text in one tap.',
     points: ['Route with live progress', 'Next stop with notes and crew', 'Before-you-leave checklist'],
-    desk: '/app/desk-today.png',
-    phone: '/app/phone-today.png',
+    desk: '/app/desk-today.jpg',
+    phone: '/app/phone-today.jpg',
     url: 'app.crewdocket.com/today',
   },
   {
@@ -37,8 +37,8 @@ const SCREENS: Screen[] = [
     title: 'A week your crew can actually read.',
     body: 'Drag a job to move it. Rain coming Thursday? Move every outdoor job and text each client in one go.',
     points: ['Week and day views', 'One-tap rain-day moves', 'Crew colour on every job'],
-    desk: '/app/desk-schedule.png',
-    phone: '/app/phone-schedule.png',
+    desk: '/app/desk-schedule.jpg',
+    phone: '/app/phone-schedule.jpg',
     url: 'app.crewdocket.com/schedule',
   },
   {
@@ -48,8 +48,8 @@ const SCREENS: Screen[] = [
     title: 'Who owes you, and how fast you get paid.',
     body: 'Every open invoice by due date, eight weeks of collections, and a chase queue that drafts the polite reminder for you.',
     points: ['Interac e-Transfer built in', 'HST, GST and PST done right', 'Overdue chase in one tap'],
-    desk: '/app/desk-money.png',
-    phone: '/app/phone-money.png',
+    desk: '/app/desk-money.jpg',
+    phone: '/app/phone-money.jpg',
     url: 'app.crewdocket.com/money',
   },
   {
@@ -59,8 +59,8 @@ const SCREENS: Screen[] = [
     title: 'Payday without the spreadsheet.',
     body: 'What each person earned, the cash they are holding, and what you owe them, worked out from the jobs they finished.',
     points: ['Percentage or hourly pay', 'Cash-in-hand offsets', 'Settle and copy the summary'],
-    desk: '/app/desk-crew.png',
-    phone: '/app/phone-crew.png',
+    desk: '/app/desk-crew.jpg',
+    phone: '/app/phone-crew.jpg',
     url: 'app.crewdocket.com/crew',
   },
   {
@@ -70,7 +70,8 @@ const SCREENS: Screen[] = [
     title: 'It tells you who to call today.',
     body: 'CrewDocket learns each client’s usual gap between cleans and flags the ones coming due, with call, text and book right there.',
     points: ['Due-again rhythm per client', 'Lifetime value and owed', 'One-tap rebook'],
-    desk: '/app/desk-clients.png',
+    desk: '/app/desk-clients.jpg',
+    phone: '/app/phone-clients.jpg',
     url: 'app.crewdocket.com/clients',
   },
   {
@@ -80,7 +81,8 @@ const SCREENS: Screen[] = [
     title: 'Every text and email, already sorted.',
     body: 'It reads the inbox for you: unhappy clients, damage reports and referrals rise to the top with a drafted reply.',
     points: ['Texts and email in one inbox', 'Drafted replies to approve', 'Client history beside the thread'],
-    desk: '/app/desk-comms.png',
+    desk: '/app/desk-comms.jpg',
+    phone: '/app/phone-comms.jpg',
     url: 'app.crewdocket.com/comms',
   },
   {
@@ -90,7 +92,8 @@ const SCREENS: Screen[] = [
     title: 'Leads to won work, with nudges built in.',
     body: 'New, talking, quoted, won. Anyone who goes quiet gets flagged before the job goes cold.',
     points: ['Pipeline you can scan', 'Cold-lead nudges', 'Quotes accepted from a phone'],
-    desk: '/app/desk-sales.png',
+    desk: '/app/desk-sales.jpg',
+    phone: '/app/phone-sales.jpg',
     url: 'app.crewdocket.com/quotes',
   },
 ]
@@ -138,15 +141,14 @@ export function ProductTour() {
   const s = SCREENS[active]
 
   return (
-    <section aria-labelledby="tour-title" className="border-y border-border bg-subtle py-24 md:py-32">
+    <section aria-labelledby="tour-title" className="bg-subtle py-24 md:py-32">
       <div className="mx-auto flex max-w-7xl flex-col gap-12 px-5 md:px-8">
         <SectionHeading
           id="tour-title"
-          eyebrow="The real app"
-          align="center"
+          split
           title={
             <>
-              Not a mockup. <Accent>This is CrewDocket.</Accent>
+              Not a mockup. <span className="block text-primary">This is CrewDocket.</span>
             </>
           }
           description="Every screen below is the actual app, running a sample window-cleaning business. Same on the laptop at home and the phone in your pocket."
@@ -156,7 +158,7 @@ export function ProductTour() {
           role="tablist"
           aria-label="App screens"
           onKeyDown={onKey}
-          className="relative mx-auto flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-border bg-background p-1.5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] [scrollbar-width:none]"
+          className="relative -mb-4 flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-border bg-background p-1.5 [scrollbar-width:none]"
         >
           {SCREENS.map((x, i) => {
             const on = i === active
@@ -201,12 +203,14 @@ export function ProductTour() {
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
-          className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-14"
+          className="flex flex-col gap-10 lg:gap-12"
         >
-          <div key={`copy-${s.key}`} className="flex flex-col gap-5 animate-rise lg:order-none order-last">
-            <h3 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] md:text-3xl">{s.title}</h3>
-            <p className="text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">{s.body}</p>
-            <ul className="flex flex-col gap-3">
+          <div key={`copy-${s.key}`} className="order-last grid gap-5 animate-rise lg:grid-cols-[1.35fr_1fr] lg:gap-16">
+            <div className="flex flex-col gap-4">
+              <h3 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.03em] md:text-4xl">{s.title}</h3>
+              <p className="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{s.body}</p>
+            </div>
+            <ul className="flex flex-col gap-3 lg:pt-1.5">
               {s.points.map((p) => (
                 <li key={p} className="flex items-center gap-3 text-sm font-medium md:text-base">
                   <span className="flex size-6 items-center justify-center rounded-full bg-primary-soft text-primary">
@@ -216,14 +220,10 @@ export function ProductTour() {
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-muted-foreground">
-              {active + 1} of {SCREENS.length}
-              <span className="sr-only">: {s.label}</span>
-            </p>
           </div>
 
-          <div className="relative pb-10 lg:pb-0 lg:pr-16">
-            <figure className="overflow-hidden rounded-2xl border border-border bg-background shadow-[0_30px_80px_-30px_rgb(15_23_42/0.35)]">
+          <div className="relative md:pb-8 lg:pb-6 lg:pr-12">
+            <figure className="hidden overflow-hidden rounded-2xl md:block border border-border bg-background shadow-[0_30px_80px_-30px_rgb(15_23_42/0.35)]">
               <div className="flex items-center gap-3 border-b border-border bg-subtle px-4 py-2.5">
                 <div className="flex gap-1.5" aria-hidden>
                   <span className="size-2.5 rounded-full bg-border" />
@@ -242,7 +242,7 @@ export function ProductTour() {
                     src={x.desk || '/placeholder.svg'}
                     alt={`CrewDocket ${x.label} screen on desktop`}
                     fill
-                    sizes="(min-width: 1024px) 860px, 100vw"
+                    sizes="(min-width: 1280px) 1170px, 100vw"
                     priority={i === 0}
                     className={cn(
                       'object-cover object-top transition-opacity duration-500',
@@ -256,7 +256,7 @@ export function ProductTour() {
 
             <div
               className={cn(
-                'absolute -bottom-2 right-2 w-[28%] max-w-[210px] transition-all duration-500 md:right-4 lg:-bottom-10 lg:right-0',
+                'mx-auto w-full max-w-[300px] transition-all duration-500 md:absolute md:-bottom-2 md:right-4 md:w-[26%] md:max-w-[270px] lg:-bottom-4 lg:right-0',
                 s.phone ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
               )}
               aria-hidden={!s.phone}
@@ -269,7 +269,7 @@ export function ProductTour() {
                       src={x.phone! || '/placeholder.svg'}
                       alt={`CrewDocket ${x.label} screen on a phone`}
                       fill
-                      sizes="210px"
+                      sizes="300px"
                       className={cn(
                         'object-cover object-top transition-opacity duration-500',
                         x.key === s.key ? 'opacity-100' : 'opacity-0',

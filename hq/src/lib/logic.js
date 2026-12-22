@@ -74,8 +74,11 @@ export const isPaid = (i) => i?.paid === true || String(i?.payStatus || '') === 
 export const amountOf = (i) => Number(i?.grand ?? i?.total) || 0;
 export function balanceOf(i) {
   if (isPaid(i) || isVoid(i)) return 0;
-  if (i.balance != null && Number.isFinite(Number(i.balance))) return Number(i.balance);
-  return Math.max(0, amountOf(i) - (Number(i.amountPaid) || 0));
+  // Same rule as CrewDocket's invoiceBalance: money in, or a deposit marked
+  // paid. A stamped `balance` is the quote's after-deposit figure, not this.
+  const due = amountOf(i), pct = Number(i.depositPct) || 0;
+  const dep = i.depositPaid === true ? (Number(i.deposit) || (pct > 0 ? due * pct / 100 : 0)) : 0;
+  return Math.max(0, Math.round((due - (Number(i.amountPaid) || dep)) * 100) / 100);
 }
 
 /** Unpaid invoices, oldest first, with how many days each has waited. */

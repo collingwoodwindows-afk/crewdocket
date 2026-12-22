@@ -21,7 +21,7 @@ export function SiteHeader() {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300',
-        scrolled || open ? 'border-border bg-background/85 backdrop-blur-xl' : 'border-transparent bg-transparent',
+        scrolled || open ? 'border-border bg-background' : 'border-transparent bg-transparent',
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
@@ -49,7 +49,7 @@ export function SiteHeader() {
           </a>
           <a
             href={APP_URL}
-            className="flex h-9 items-center rounded-lg bg-primary-strong px-4 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(4_120_87/0.3)] transition-colors hover:bg-primary-strong/90"
+            className="flex h-9 items-center rounded-lg bg-primary-strong px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-strong/90"
           >
             Start free
           </a>

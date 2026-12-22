@@ -23,7 +23,7 @@
   const Worker  = $derived(workerNoun({ cap: true }));
   const worker  = $derived(workerNoun());
   import { jobCut, salesCut, ownerRevenue, isJobDone, isJobPaid, isJobCash, isInvoicePaid, normCleaner, extraCleanerOf, extraSignedAmount, documentHstRate, isOwner } from './pay.js';
-  import { invoiceDue } from './format.js';
+  import { invoiceBalance, invoiceDue } from './format.js';
   import Modal from './Modal.svelte';
   import DrillShell from './DrillShell.svelte';
   import CashBadge from './CashBadge.svelte';
@@ -150,7 +150,7 @@
   // identically instead of one reading the compiled 13% and the other the
   // document's.
   const curInvoices    = $derived(store.invoices.filter(i => i.date && i.date >= cur.start && i.date <= cur.end));
-  const curAR          = $derived(curInvoices.filter(i => !isInvoicePaid(i)).reduce((s, i) => s + invoiceDue(i, documentHstRate(i)), 0));
+  const curAR          = $derived(curInvoices.filter(i => !isInvoicePaid(i)).reduce((s, i) => s + invoiceBalance(i, documentHstRate(i)), 0));
 
   // Like against like: to-date vs to-date for the live month, full vs full for
   // a closed one.

@@ -50,7 +50,7 @@
   import TriageDeck from '../lib/comms/TriageDeck.svelte';
   import { route, navigate } from '../lib/router.svelte.js';
   import { store, canManage, patchData } from '../lib/store.svelte.js';
-  import { money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor, greetClient, colorFor, initials } from '../lib/format.js';
+  import { invoiceBalance, money, moneyExact, fmtTime, invoiceDue, quoteValue, todayISO, relativeDay, recentPaymentFor, greetClient, colorFor, initials } from '../lib/format.js';
   import { isInvoicePaid, isJobDone } from '../lib/pay.js';
   // ONE phone key in the app (forms.js owns the rule). A thread is matched to
   // a campaign roster on the NUMBER, never on the card id: a STOP, a blast and
@@ -725,7 +725,7 @@
     const m = new Map();
     for (const i of store.invoices) {
       if (!i || isInvoicePaid(i)) continue;
-      const due = invoiceDue(i);
+      const due = invoiceBalance(i);
       if (!(due > 0)) continue;
       m.set(i.clientId, (m.get(i.clientId) || 0) + due);
     }

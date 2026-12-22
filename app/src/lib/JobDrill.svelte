@@ -78,11 +78,10 @@
   // happened — reads as this January. Harmless in a list sitting under a year
   // header; a straight misread here. Unparseable dates fall back to the raw
   // string rather than blanking the title.
+  // relativeDay already names the year when it isn't this one; adding it again
+  // printed "Jan 15, 2027, 2027".
   function dayWithYear(iso) {
-    const s = relativeDay(iso);
-    if (!s) return String(iso || '') || '—';
-    const y = String(iso || '').slice(0, 4);
-    return (y && y !== String(new Date().getFullYear())) ? s + ', ' + y : s;
+    return relativeDay(iso) || String(iso || '') || '—';
   }
 
   // ─── THE COMMIT BAR IS ONE ROW, NOT A TOOLBAR ──────────────────────────

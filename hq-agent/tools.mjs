@@ -1,6 +1,7 @@
 // The tools HQ's agent works with, served to Claude Code over MCP (stdio).
 // Reading is free; anything that changes the world is only PROPOSED here and
 // becomes a card in HQ that Sam approves. Execution lives in lib/act.mjs.
+import { owedOf } from './lib/owed.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -128,7 +129,7 @@ server.tool('unpaid_invoices', 'Invoices not yet paid, oldest first.', { org: z.
     for (const d of s.docs) {
       const i = d.data();
       if (i.paid === true || i.payStatus === 'paid' || /^void/i.test(i.payStatus || '')) continue;
-      out.push({ org: o, id: i.id, num: i.num, client: i.clientName || i.billToName, date: i.date, owed: Number(i.balance ?? i.grand ?? i.total) || 0 });
+      out.push({ org: o, id: i.id, num: i.num, client: i.clientName || i.billToName, date: i.date, owed: owedOf(i) });
     }
   }
   return ok(out.sort((a, b) => (a.date < b.date ? -1 : 1)));

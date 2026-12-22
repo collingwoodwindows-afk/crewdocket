@@ -3,7 +3,7 @@
   import { openInvoice, openCleaner, openClient } from './drills.svelte.js';
   import { toast } from './toast.svelte.js';
   import { actionFailed } from './firestore.js';
-  import { money, todayISO, daysSince, invoiceDue, displayCleaner, toDateString, shortDate, inDays } from './format.js';
+  import { invoiceBalance, money, todayISO, daysSince, invoiceDue, displayCleaner, toDateString, shortDate, inDays } from './format.js';
   import { workerNoun } from './trades.js';
 
   // ── Trade vocabulary ──────────────────────────────────────────────────
@@ -156,14 +156,14 @@
           ...i,
           _age: i.date ? daysSince(i.date) : 0,
           // ONE due figure per invoice, computed the way computeOwnerStats
-          // computes arOpenTotal: invoiceDue(i, documentHstRate(i)). The aging
+          // computes arOpenTotal: invoiceBalance(i, documentHstRate(i)). The aging
           // buckets and the row amounts both read this field, so the three
           // AR numbers on this tab — headline, buckets, rows — are the same
           // arithmetic and cannot drift. Before, the headline grossed up at the
           // invoice's own stamped rate while the buckets and rows grossed up at
           // the compiled 13%; identical against today's data and silently
           // divergent the moment a single invoice carries another rate.
-          _due: invoiceDue(i, documentHstRate(i)),
+          _due: invoiceBalance(i, documentHstRate(i)),
           _clientName: client?.name
             || jobClient?.name
             || i.clientName

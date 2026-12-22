@@ -116,7 +116,7 @@ import { refuseWrite, isRefusal } from './firestore.js';
 import { DEMO } from './demo.js';
 import { sendSMS, threadForPhone } from './comms.svelte.js';
 import { isInvoicePaid, isJobDone } from './pay.js';
-import { invoiceDue, money, clockTime } from './format.js';
+import { invoiceBalance, invoiceDue, money, clockTime } from './format.js';
 // ONE segment counter in this app, and it is not this file's. sms-encoding.js
 // knows the GSM 03.38 basic AND extension tables (an extension character costs
 // TWO septets, which every naive regex counter gets wrong) and it carries the
@@ -936,7 +936,7 @@ function unpaidByClient() {
   const owed = new Map();
   for (const inv of store.invoices || []) {
     if (inv?.clientId == null || isInvoicePaid(inv)) continue;
-    owed.set(inv.clientId, (owed.get(inv.clientId) || 0) + (Number(invoiceDue(inv)) || 0));
+    owed.set(inv.clientId, (owed.get(inv.clientId) || 0) + (Number(invoiceBalance(inv)) || 0));
   }
   return owed;
 }
@@ -1103,7 +1103,7 @@ export function buildAudience(key) {
     for (const inv of store.invoices || []) {
       if (isInvoicePaid(inv) || seen.has(inv.clientId)) continue;
       seen.add(inv.clientId);
-      add(byId.get(inv.clientId), (byId.get(inv.clientId)?.name || '') + ' · ' + money(invoiceDue(inv)) + ' owed');
+      add(byId.get(inv.clientId), (byId.get(inv.clientId)?.name || '') + ' · ' + money(invoiceBalance(inv)) + ' owed');
     }
   } else if (key === 'stale') {
     const cutoff = isoOffset(-90);
