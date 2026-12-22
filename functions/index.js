@@ -371,3 +371,6 @@ exports.billingPortal = require('./billing-fns.js').billingPortal;
 exports.billingWebhook = require('./billing-fns.js').billingWebhook;
 exports.supportMessage = require('./support-fns.js').supportMessage;
 exports.hqStatus = require('./hq-fns.js').hqStatus;
+
+// Customer invoice pages follow payments made anywhere.
+exports.syncInvoiceShare = require('./share-sync-fns.js').syncInvoiceShare;
