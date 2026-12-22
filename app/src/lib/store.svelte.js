@@ -88,7 +88,8 @@ import { pctForCleaner, jobCut, salesCut, isJobDone, isJobPaid, normCleaner, isM
 // documented as never importing settings.svelte.js or store.svelte.js, so
 // there is no cycle.
 import { serviceTitleLabel, serviceNoun, defaultJobHours, defaultService as tradeDefaultService } from './trades.js';
-import { publicBusinessSnapshot } from './business.js';
+import { publicBusinessSnapshot, linkDomain } from './business.js';
+import { setLinkOrigin } from './env.js';
 import { isEmptyDraft } from './quoteDraft.js';
 import { SvelteMap } from 'svelte/reactivity';
 import { confirmMoney } from './moneyConfirm.svelte.js';
@@ -274,6 +275,23 @@ export function setCurrentUser(u) {
 
 // The pay math folds 'Owner' / 'Me' into the owner's own key. The roster
 // says who that is; failing that, the signed-in owner.
+// A business's own link address takes over only once CrewDocket has connected
+// it (linkDomains/<host> says live and names this org), so a typo or an
+// unconnected domain can never put dead links in front of a customer.
+let linkHostChecked = '';
+async function syncLinkOrigin() {
+  let host = '';
+  try { host = linkDomain(); } catch { host = ''; }
+  if (host === linkHostChecked) return;
+  linkHostChecked = host;
+  if (!host) { setLinkOrigin(''); return; }
+  try {
+    const d = await fsGetDoc(fsDoc(db, 'linkDomains', host));
+    const ok = d.exists() && d.get('live') === true && d.get('org') === (store.currentUser?.org || null);
+    setLinkOrigin(ok ? `https://${host}` : '');
+  } catch { setLinkOrigin(''); }
+}
+
 function syncOwnerKey() {
   const fromRoster = (store.crewRoster || []).find((m) => m?.role === 'owner');
   const u = store.currentUser;
@@ -788,6 +806,7 @@ function refreshFromLayer(keys) {
     store.emailSignature = typeof sh.emailSignature === 'string' ? sh.emailSignature : '';
     store.crewRoster = Array.isArray(sh.crewRoster) ? sh.crewRoster : [];
     syncOwnerKey();
+    syncLinkOrigin();
   }
   if (want('jobs') || want('__shared')) recomputeCleaners();
   store.raw = L.raw();

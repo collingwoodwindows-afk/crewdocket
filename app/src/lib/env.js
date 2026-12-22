@@ -63,7 +63,11 @@ export function fnUrl(name) {
   return `${FN_BASE}/${String(name || '').replace(/^\/+/, '')}`;
 }
 
-// The origin customer share links are built against.
+// The origin customer share links are built against: the business's own
+// connected address when it has one (my.theirbusiness.ca), else this app.
+let LINK_ORIGIN = '';
+export function setLinkOrigin(origin) { LINK_ORIGIN = String(origin || '').replace(/\/+$/, ''); }
+export function linkOrigin() { return LINK_ORIGIN; }
 export function appOrigin() {
   try { return location.origin; } catch { return ''; }
 }
@@ -78,7 +82,7 @@ export function appOrigin() {
 export function shareLink(token, { preview = false } = {}) {
   const t = String(token || '');
   if (!t) return '';
-  return `${appOrigin()}/s/${encodeURIComponent(t)}${preview ? '?preview=1' : ''}`;
+  return `${(!preview && LINK_ORIGIN) || appOrigin()}/s/${encodeURIComponent(t)}${preview ? '?preview=1' : ''}`;
 }
 
 /** The share token this page was opened with — `/s/<token>` or `?share=<token>` — else ''. */

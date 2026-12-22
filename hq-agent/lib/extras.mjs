@@ -101,6 +101,9 @@ export async function reminders(HQ, { force = false } = {}) {
   for (const b of await businesses()) {
     if (b.org === 'hq-rehearsal') continue;
     const org = db.collection('orgs').doc(b.org);
+    // The business's own connected link address, when CrewDocket has it live.
+    const own = await db.collection('linkDomains').where('org', '==', b.org).where('live', '==', true).limit(1).get();
+    const linkBase = own.empty ? 'https://app.crewdocket.com' : `https://${own.docs[0].id}`;
     const [inv, clients, threads, waiting] = await Promise.all([
       org.collection('invoices').get(), org.collection('clients').get(),
       org.collection('ambientThreads').where('updatedAt', '>', Date.now() - 7 * 864e5).get(),
@@ -126,7 +129,7 @@ export async function reminders(HQ, { force = false } = {}) {
       const out = (await org.collection('leads').where('_phone', '==', toHandle(phone)).get()).docs.some((d) => d.get('smsOptOut'));
       if (out) continue;
       const what = String(i.items?.[0]?.description || i.notes || 'windows').toLowerCase();
-      const link = i.shareId ? ` Here's the invoice: https://app.crewdocket.com/s/${i.shareId}` : '';
+      const link = i.shareId ? ` Here's the invoice: ${linkBase}/s/${i.shareId}` : '';
       const body = `Hi ${first(c.name || i.billToName)}, it's Sam from Collingwood Window Cleaning. Just a friendly reminder about the invoice for the ${what} on ${day(i.date)}, $${owed.toFixed(2).replace(/\.00$/, '')}.${link} E-transfer to collingwoodwindows@gmail.com works great. Thanks!`;
       const name = cleanTitle(c.name || i.billToName || phone);
       await HQ.collection('approvals').doc().set({

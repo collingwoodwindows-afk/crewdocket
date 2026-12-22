@@ -83,6 +83,11 @@ service cloud.firestore {
     function unguessableShareId(token) {
       return token.matches('^(quote|inv|bundle)_[0-9]+_[a-z0-9]{12,40}$');
     }
+    // A business's own connected link address. Written by CrewDocket only.
+    match /linkDomains/{host} {
+      allow get: if true;
+      allow list, write: if false;
+    }
     match /publicShares/{token} {
       allow get: if true;
       allow list: if false;

@@ -588,6 +588,12 @@ export function email()           { return customerFacingField('email', coerceEm
 export function etransferEmail()  { return customerFacingField('etransferEmail', coerceEmail) || email(); }
 /** Marketing site as a bare host, for a document footer. */
 export function website()         { return customerFacingField('website', coerceHost); }
+/**
+ * The business's own address for customer links (my.theirbusiness.ca), as a
+ * bare host. It only takes effect once CrewDocket has connected it — see
+ * env.js setLinkOrigin and the linkDomains collection.
+ */
+export function linkDomain()      { return customerFacingField('linkDomain', coerceHost); }
 /** The same host as a clickable absolute URL. */
 export function websiteUrl() {
   const custom = coerceUrl(rawOverride('business.websiteUrl'));
@@ -992,6 +998,7 @@ export const BUSINESS_SETTINGS_SPECS = Object.freeze([
   spec('email', 'Business email', 'Where customers reply — printed on your quotes and invoices.', 'text', { needsKind: 'email' }),
   spec('etransferEmail', 'E-transfer address', 'Where customers send money. Usually the same as your business email.', 'text', { needsKind: 'email' }),
   spec('website', 'Website', 'Printed in the footer of every customer document.', 'text'),
+  spec('linkDomain', 'Your link address', 'Quote, invoice and booking links use this address, like my.yourbusiness.ca, instead of CrewDocket. It switches on once the address is connected.', 'text'),
   spec('serviceArea', 'Where you work', 'Towns you cover. Blank: your town.', 'text'),
   spec('about', 'About your business', 'A line or two about you.', 'text'),
   spec('city', 'Town', "Map links land in the right place, and the crew's weather forecast is for here.", 'text'),

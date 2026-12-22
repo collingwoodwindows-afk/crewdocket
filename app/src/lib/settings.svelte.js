@@ -916,6 +916,7 @@ const KIND_PROMOTIONS = {
  */
 const KIND_BY_PATH = {
   'business.website': 'host',
+  'business.linkDomain': 'host',
   'business.latitude': 'latitude',
   'business.longitude': 'longitude',
   'trade.vocabulary.worker': 'word',

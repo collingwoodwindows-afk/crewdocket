@@ -160,7 +160,7 @@
       key: 'contact',
       label: 'Contact',
       help: 'How customers reach you, and where they send money.',
-      paths: ['business.phone', 'business.email', 'business.etransferEmail', 'business.website', 'business.reviewUrl']
+      paths: ['business.phone', 'business.email', 'business.etransferEmail', 'business.website', 'business.linkDomain', 'business.reviewUrl']
     },
     {
       key: 'web',

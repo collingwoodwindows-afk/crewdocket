@@ -31,6 +31,20 @@ const SITE_HOSTS = new Set(['crewdocket.web.app', 'crewdocket.firebaseapp.com', 
 const DEFAULT_HOST = 'crewdocket.web.app';
 let shell = { html: '', at: 0, origin: '' };
 
+// A business's own connected link address (linkDomains/<host>, live) is served
+// like our own hosts. Looked up once per five minutes per host.
+const linkHosts = new Map();
+async function allowedHost(asked) {
+  if (SITE_HOSTS.has(asked)) return asked;
+  if (!/^[a-z0-9.-]{4,253}$/.test(asked)) return DEFAULT_HOST;
+  const hit = linkHosts.get(asked);
+  if (hit && Date.now() - hit.at < SHELL_TTL_MS) return hit.ok ? asked : DEFAULT_HOST;
+  let ok = false;
+  try { const d = await db().doc(`linkDomains/${asked}`).get(); ok = d.exists && d.get('live') === true; } catch { ok = false; }
+  linkHosts.set(asked, { ok, at: Date.now() });
+  return ok ? asked : DEFAULT_HOST;
+}
+
 async function shellHtml(origin) {
   const now = Date.now();
   if (shell.html && shell.origin === origin && now - shell.at < SHELL_TTL_MS) return shell.html;
@@ -56,7 +70,7 @@ exports.sharePage = onRequest({ invoker: 'public' }, async (req, res) => {
     // shell is fetched from it — an unknown host must never become a URL the
     // function fetches (or a link it prints).
     const asked = String(req.get('x-forwarded-host') || req.hostname || '').toLowerCase();
-    const host = SITE_HOSTS.has(asked) ? asked : DEFAULT_HOST;
+    const host = await allowedHost(asked);
     const origin = (SHELL_ORIGIN.value() || `https://${host}`).replace(/\/+$/, '');
     const html = P.injectPreview(await shellHtml(origin), preview, `https://${host}/s/${encodeURIComponent(token)}`);
     // Private: the preview names a business and an amount. Short, so a paid
@@ -82,7 +96,7 @@ async function formPage(req, res) {
     const preview = P.formPreviewFor(id, snap.exists ? snap.data() : null);
     if (!preview) return res.redirect(302, fallback);
     const asked = String(req.get('x-forwarded-host') || req.hostname || '').toLowerCase();
-    const host = SITE_HOSTS.has(asked) ? asked : DEFAULT_HOST;
+    const host = await allowedHost(asked);
     const origin = (SHELL_ORIGIN.value() || `https://${host}`).replace(/\/+$/, '');
     const html = P.injectPreview(await shellHtml(origin), preview, `https://${host}/r/${id}`);
     // Public by design (it is the business's own advert), so it may be cached
