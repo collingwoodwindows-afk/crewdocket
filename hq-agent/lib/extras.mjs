@@ -151,7 +151,56 @@ export async function reminders(HQ, { force = false } = {}) {
   return made;
 }
 
+// One reminder on request (the Money screen's Remind button). Same wording
+// and the same refusals as the daily run: STOP numbers, a card already
+// waiting for that person, no phone. It ignores the age and daily caps,
+// because Sam asked for this one.
+export async function remindOne(HQ, invoiceId) {
+  if (await rehearsal()) return 'rehearsal';
+  for (const b of await businesses()) {
+    if (b.org === 'hq-rehearsal') continue;
+    const org = db.collection('orgs').doc(b.org);
+    const hit = (await org.collection('invoices').where('id', '==', Number(invoiceId)).get()).docs[0]
+      || (await org.collection('invoices').doc(String(invoiceId)).get());
+    const i = hit && (hit.data ? hit.data() : null);
+    if (!i) continue;
+    const owed = Number(i.balance ?? i.grand ?? i.total) || 0;
+    if (owed <= 0 || i.paid === true || i.payStatus === 'paid') return 'paid';
+    const c = (await org.collection('clients').where('id', '==', i.clientId).get()).docs[0]?.data()
+      || (await org.collection('clients').doc(String(i.clientId)).get()).data() || {};
+    const phone = c.phone || i.billToPhone || i.clientPhone;
+    if (!phone) return 'no phone';
+    const waiting = await HQ.collection('approvals').where('status', '==', 'waiting').get();
+    if (waiting.docs.some((d) => last10(d.get('text')?.phone) === last10(phone))) return 'already waiting';
+    const out = (await org.collection('leads').where('_phone', '==', toHandle(phone)).get()).docs.some((d) => d.get('smsOptOut'));
+    if (out) return 'stop';
+    const own = await db.collection('linkDomains').where('org', '==', b.org).where('live', '==', true).limit(1).get();
+    const linkBase = own.empty ? 'https://app.crewdocket.com' : `https://${own.docs[0].id}`;
+    const live = i.shareId ? (await db.doc('publicShares/' + i.shareId).get()).exists : false;
+    const link = live ? ` Here's the invoice: ${linkBase}/s/${i.shareId}` : '';
+    const what = String(i.items?.[0]?.description || i.notes || 'windows').toLowerCase();
+    const body = `Hi ${first(c.name || i.billToName)}, it's Sam from Collingwood Window Cleaning. Just a friendly reminder about the invoice for the ${what} on ${day(i.date)}, $${owed.toFixed(2).replace(/\.00$/, '')}.${link} E-transfer to collingwoodwindows@gmail.com works great. Thanks!`;
+    const name = cleanTitle(c.name || i.billToName || phone);
+    await HQ.collection('approvals').doc().set({
+      kind: 'text', org: b.org, orgName: b.name || 'Collingwood Window Cleaning', status: 'waiting', run: 'reminders', createdAt: Date.now(),
+      batch: 'Payment reminders', title: `Text ${name}`,
+      why: `You asked for this one from Money. Invoice ${i.num || i.id}, $${owed}, still unpaid.`,
+      context: [], text: { phone: toHandle(phone), name, body, thread: null }, jobId: i.jobId ?? null
+    });
+    const ref = HQ.collection('state').doc('reminders');
+    await ref.set({ [`${b.org}:${i.id}`]: Date.now() }, { merge: true });
+    return 'made';
+  }
+  return 'not found';
+}
+
 export function startReminders(HQ) {
+  HQ.collection('state').doc('remind').onSnapshot(async (d) => {
+    const id = d.get('id'), at = d.get('at');
+    if (!id || !at || Date.now() - at > 2 * 60 * 1000 || d.get('done')) return;
+    try { const r = await remindOne(HQ, id); log('remind one', id, r); await d.ref.set({ done: r }, { merge: true }); }
+    catch (e) { log('remind one', e.message); }
+  }, (e) => log('remind watch', e.message));
   const run = () => reminders(HQ).catch((e) => log('reminders', e.message));
   setTimeout(run, 90 * 1000);
   setInterval(run, 60 * 60 * 1000);

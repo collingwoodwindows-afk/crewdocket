@@ -59,6 +59,10 @@ service cloud.firestore {
         // The app can ask the Mac for a test alert.
         allow write: if signedIn() && request.auth.uid == uid && id == 'pushtest'
           && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at is number;
+        // The app can ask the Mac for a reminder card for one invoice.
+        allow write: if signedIn() && request.auth.uid == uid && id == 'remind'
+          && request.resource.data.keys().hasOnly(['id', 'at']) && request.resource.data.id is string
+          && request.resource.data.id.size() < 40 && request.resource.data.at is number;
       }
       // Phone alert subscriptions, one per device. The Mac sends; the app only adds or removes its own.
       match /push/{id} {
